@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIGHER.BOUTIQUE — Greatness</title>
+<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- ══ GREATNESS · 28/11/2026 — LE DISCOVER DE HIGHER.BOUTIQUE ═══════════════════════════════════════════════
+     Wah : « ça pourrait être le discover joué par la touche play au début » · « Think same but opposite … le discover »
+     · « Totehmize a stuff and cloth avec ses spécificités mises en évidence (Gucci, Louis Vuitton et Hermès donnent de
+     la force à la marque) et Create Totehm Streetwear Cloth avec ses spécificités ».
+     La touche ▶ GREATNESS de l'accueil ouvre cette page DANS UNE COUCHE (`?embed=1`, même origine, même session —
+     comme `/monetize` sur totehm.com) : la nomenclature commune (`tools/discover.*`) ne peut pas vivre dans l'accueil,
+     dont la page d'un Cloth porte déjà `.dc`, `.dc-sig`, `.dc-who`. Ouverte seule, elle marche aussi.
+     Les MOTS sont ceux de la boutique, inchangés (l'accueil, streetwear, le luxe) ; la vidéo d'abord, avec le son —
+     c'est le doigt qui a appuyé. ══ -->
+<style>
+html{font-family:'Space Mono',monospace}button{font-family:inherit}
+html,body{margin:0;height:100%;background:#000;color:#ddd;overflow:hidden}
+/* ══ DISCOVER — copié de tools/discover.css dans chaque page (jamais importé) ══
+   Wah (15/11) : « une page doit respecter la règle du 60 / 30 / 10. Les textes de découverte, tout ce qui est
+   explicatif comme l'explication d'abonnement, sont trop fourre-tout. Je veux découvrir à la manière de
+   totehm.space/play_lisbon_street?discover=1. » Un écran noir, UNE idée à la fois, qui se succèdent au geste.
+   LA NOMENCLATURE (Wah, 19/11 : « dès que je change le design de la nomenclature, ça change sur tous les discovery ») :
+   tout le dessin d'un Discover vit ICI et dans `discover.js`. On le change ICI, puis `python3 tools/recopier.py` le
+   recopie dans chaque page qui le porte (com, figher.club, higher.boutique). Une page n'apporte que son CONTENU (ses
+   textes, ses illustrations) : elle ne redessine jamais ces classes — `tests/node/discover_nomenclature.mjs` le refuse.
+   LE 60 / 30 / 10, ICI, PAR CONSTRUCTION :
+     60 %  le NOIR — tout le fond, tout le silence autour du texte (`#000`)
+     30 %  le TEXTE — les polices de la vue Higher my ChatGPT (Wah, 18/11) : l'idée (`.dc-h`) comme
+           `#chatgpt-title` (Space Mono gras, capitales espacées, blanc), son appui (`.dc-p`) comme `.lvs-sci` en un peu
+           plus grand et plus clair ; gris sombre pour la structure (rail, chevron)
+     10 %  l'ACCENT, UN SEUL — le corail du TOTEHM (`--dc-ac`), SACRÉ (Wah, 15/11) : il ne colore que le NOM du
+           membre et l'ART de Wah (le papier, la pièce). Ni le prix, ni le bouton : ils restent blancs et gris.
+           Rien d'autre n'est coloré, jamais : ni navy, ni rouge, ni dégradé.
+   L'APPEL À L'ACTION (`.dc-cta`, facultatif : la classe `has-cta` sur l'hôte) reste sous CHAQUE écran. */
+.dc{--dc-ac:#fbd5ca;--dc-ins-t:84px;--dc-ins-x:24px;--dc-ins-b:132px;position:fixed;inset:0;z-index:20;margin:0;width:auto;background:#000;color:#ddd;overflow:hidden;
+  font-family:'Space Mono',monospace;-webkit-font-smoothing:antialiased;touch-action:pan-x;overscroll-behavior:none}
+.dc[hidden],.dc.hide{display:none}
+.dc-stage{position:absolute;inset:0}
+.dc-s{position:absolute;inset:var(--dc-ins-t) var(--dc-ins-x) var(--dc-ins-b);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;text-align:center;opacity:0;visibility:hidden;transform:translateY(14px);
+  transition:opacity .5s ease,transform .5s ease,visibility 0s linear .5s}
+.dc-s.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease,transform .5s ease,visibility 0s}
+/* le sens du voyage se VOIT : l'écran qu'on quitte part vers le haut, le suivant monte d'en bas (et l'inverse au retour) */
+.dc-s.is-avant{transform:translateY(-14px)}
+.dc-s>*{max-width:min(100%,680px)}
+.dc-h{margin:0;font:700 clamp(14px,2.2vw,19px)/1.6 'Space Mono',monospace;color:#fff;letter-spacing:.16em;text-transform:uppercase}
+.dc-p{margin:0;font:400 clamp(13px,1.5vw,15px)/1.7 'Space Mono',monospace;color:#bdbdc4;white-space:pre-line;max-width:min(100%,540px)}
+.dc-ac{color:var(--dc-ac)}
+.dc-n{font-family:Quantico,sans-serif;font-weight:700;color:var(--dc-ac);text-transform:none;letter-spacing:.02em}   /* un NOM de membre, tel qu'il l'a écrit */
+.dc-big{margin:0;font:400 clamp(34px,6vw,60px)/1 Quantico,sans-serif;color:#fff;letter-spacing:.01em}
+.dc-big small{font:400 clamp(12px,1.6vw,16px)/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#888;margin-left:10px}
+.dc-hi{display:inline-block;width:3.2em;height:1.07em;vertical-align:-.14em}   /* « Higher » est TOUJOURS le badge (BRAND) : jamais le mot en texte */
+.dc-fine{margin:0;font:400 11px/1.7 'Space Mono',monospace;letter-spacing:.06em;color:#888;max-width:420px}
+/* LE BOUTON — jamais corail (le corail est réservé au nom et à l'art), mais plus une étiquette plate : il a de la
+   PROFONDEUR (Wah, 25/11 : « des boutons noirs avec une profondeur, un petit effet 3D, comme de vrais boutons
+   console, tout en gardant du minimaliste »). Noir, une arête claire en haut, une ombre portée courte ; enfoncé, il
+   descend d'un pixel et son ombre disparaît. Aucune brillance, aucune couleur : la profondeur se lit en lumière. */
+.dc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,#232329 0%,#141418 58%,#0d0d10 100%);color:#e8e8e8;
+  font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(0,0,0,.65),0 2px 5px rgba(0,0,0,.55);
+  transition:transform .12s ease,box-shadow .12s ease,opacity .15s ease}
+.dc-btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 2px 5px rgba(0,0,0,.7)}
+.dc-cta{position:absolute;left:0;right:0;bottom:146px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 24px;z-index:2}
+.dc-cta:empty{display:none}
+.dc.has-cta{--dc-ins-b:214px}
+.dc.has-cta.is-last .dc-cta{bottom:96px}
+.dc-btn[disabled]{opacity:.45;pointer-events:none}
+.dc-btn.is-quiet{background:none;color:#bdbdbd;box-shadow:inset 0 0 0 1px #3a3a3a}
+.dc-lnk{background:none;border:0;padding:8px;cursor:pointer;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#888;text-decoration:none}
+.dc-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.dc-slot{width:100%}
+.dc-slot:empty{display:none}
+/* « QUI » : une petite ligne au-dessus d'une illustration (« FROM », « TOTEHMIZED BY »…), un nom de membre dedans */
+.dc-who{display:block;margin-bottom:6px;font:400 11px/1.3 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#888}
+.dc-who .dc-n{text-transform:none;letter-spacing:.02em;font-size:14px}
+/* L'ÉCRAN ILLUSTRÉ (facultatif : `is-illustre` sur l'hôte) — Wah, 17/11 : chaque écran porte une illustration faite des
+   éléments NATIFS du site (box, pièce, badge), dans un CADRE de même hauteur sur tous les écrans (`--dc-ill-h`) : le titre
+   ne saute pas d'un écran à l'autre, et ce qui dépasse est RÉDUIT au cadre par le moteur, jamais rogné. Le haut de l'écran
+   est fixe (le cadre, puis le titre) ; seul le texte s'allonge vers le bas. `.dc-ill-c` : l'illustration en colonne. */
+.dc{--dc-ill-h:clamp(128px,22dvh,190px)}
+.dc.is-illustre .dc-s{justify-content:center}
+/* `is-carre` : le cadre est un CARRÉ (Wah, 25/11 : les illustrations « doivent former un tout fluide, cohérent et
+   animé » — elles reprennent donc toutes les mêmes dimensions, celles du papier). */
+.dc.is-carre .dc-ill{width:var(--dc-ill-h)}
+.dc-ill{width:min(100%,340px);height:var(--dc-ill-h);flex:none;display:flex;align-items:center;justify-content:center;
+  text-align:left;pointer-events:none;-webkit-user-select:none;user-select:none}
+.dc-ill-in{flex:none;width:100%;transform-origin:50% 50%}
+.dc-ill-c .dc-ill-in{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+/* L'ÉCRAN LIBRE (facultatif : `is-libre` sur l'écran) — un formulaire, un panneau : il commence en haut, et son panneau
+   `.dc-libre` (avec `data-dc-libre`, que le moteur laisse au doigt et à la molette) défile chez lui */
+.dc-s.is-libre{justify-content:flex-start;padding-top:10px}
+.dc-libre{max-height:100%;overflow-y:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+/* EN COUCHE par-dessus une page (facultatif) : `is-overlay`, invisible tant que `is-open` n'est pas posée ; `.dc-x` la referme */
+.dc.is-overlay{z-index:9000;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+.dc.is-overlay.is-open{opacity:1;visibility:visible;transition:opacity .35s ease,visibility 0s}
+.dc-x{position:absolute;top:8px;right:8px;z-index:3;width:44px;height:44px;border:0;padding:0;background:none;color:#a0a0a0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:color .15s}
+.dc-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+/* la structure : rail, chevron — gris sombre, jamais de couleur. Ni numéro d'écran (« 1 / 10 »), ni consigne écrite : la flèche du bas, qui s'anime, dit le scroll */
+.dc-rail{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
+.dc-rail span{width:18px;height:2px;background:#242424;transition:background .3s}
+.dc-rail{transition:opacity .4s ease}
+.dc-rail span.on{background:#bdbdbd}
+.dc-next{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:none;border:0;padding:10px;cursor:pointer;color:#a0a0a0;transition:color .15s,opacity .3s}
+.dc-next svg{display:block;width:24px;height:24px;animation:dc-bob 1.6s ease-in-out infinite}
+.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.dc-x:focus-visible{outline:1px solid #fff;outline-offset:-6px}
+.dc.is-last .dc-next{opacity:0;pointer-events:none}
+@keyframes dc-bob{0%,100%{transform:none;opacity:.4}50%{transform:translateY(6px);opacity:1}}
+/* LA LIGNE FRAPPÉE (`.dc-tw`) — Wah, 24/11 : la phrase de l'écran s'écrit à la machine, en Quantico blanc, comme
+   `totehm.space/get_higher?paper=1`. C'est la VOIX du récit : une phrase par écran, au-dessus de son explication.
+   Quantico reste en graisse normale (BRAND : le gras corail n'est que le « Get ») ; le curseur est blanc, jamais corail.
+   Le moteur la frappe quand son écran arrive, une seule fois (`is-frappe` pendant la frappe) ; mouvement réduit = déjà écrite. */
+.dc-tw{margin:0;font:400 clamp(19px,3vw,30px)/1.25 Quantico,sans-serif;color:#fff;letter-spacing:.01em;min-height:1.25em}
+.dc-tw::after{content:'';display:inline-block;width:.06em;height:.95em;background:#fff;vertical-align:-.1em;margin-left:.07em;opacity:0}
+.dc-tw.is-frappe::after{animation:dc-car 1s step-end infinite}
+@keyframes dc-car{0%,50%{opacity:1}51%,100%{opacity:0}}
+/* LA PHRASE DE LA FLÈCHE (`.dc-lead`) — l'écran 0 pose la question du récit ; la flèche animée en porte la suite
+   (« Be in touch with »). Ce n'est pas une consigne de défilement (la nomenclature les refuse) : c'est le fil, et il ne
+   vit que sur le PREMIER écran. Le rail des écrans se tait là, pour que l'écran 0 ne dise qu'une chose. */
+.dc-lead{position:absolute;left:0;right:0;bottom:56px;z-index:2;padding:0 24px;text-align:center;pointer-events:none;
+  font:400 11px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#888;
+  opacity:0;transition:opacity .4s ease}
+.dc[data-i="0"] .dc-lead{opacity:1}
+.dc:has(.dc-lead)[data-i="0"] .dc-rail{opacity:0}
+/* LA SIGNATURE (facultative : la page pose le nœud) — Wah, 27/11 : « on oublie le "Get", en gardant seulement le
+   Higher qui veut tout dire ». Le badge SEUL, en haut, sur chaque écran : aucun mot, aucune ponctuation de marque.
+   Le second élément phare, le TOTEHM, n'a pas besoin d'être répété : il EST l'objet qui se transforme au milieu. */
+.dc-sig{position:absolute;left:0;right:0;top:24px;z-index:3;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;-webkit-user-select:none;user-select:none}
+.dc-sig svg{display:block;width:64px;height:21px;flex:none;opacity:.92}
+@media(max-width:380px){.dc-sig svg{width:54px;height:18px}}
+@media(max-height:620px){.dc-sig{top:14px}}
+/* L'ORDRE D'APPARITION (Wah, 26/11 : « on affiche d'abord les animations, ensuite la phrase »).
+   ⚠️ L'OBJET NE DISPARAÎT JAMAIS — « tout au long du discover le totehm mute, se transforme mais ne disparaît
+   jamais ». Il n'est donc lié à AUCUNE étape : il reste là, d'un écran à l'autre, et c'est sa FORME qui change.
+   Les étapes ne gouvernent que ce qui s'écrit : 0 l'objet se transforme · 1 la phrase se frappe · 2 la porte.
+   Mouvement réduit : tout est là d'emblée. */
+.dc-tw{opacity:0;transition:opacity .4s ease}
+.dc[data-etape="1"] .dc-s.is-on .dc-tw,.dc[data-etape="2"] .dc-s.is-on .dc-tw{opacity:1}
+.dc-cta{opacity:0;transition:opacity .5s ease}
+.dc[data-etape="2"] .dc-cta{opacity:1}
+/* L'OBJET QUI VOYAGE (facultatif : `is-hero` sur l'hôte) — Wah, 24/11 : les écrans forment UN récit, « un objet ne
+   disparaît pas pour réapparaître, il se TRANSFORME » (CLAUDE.md, la continuité). Les écrans se succèdent en fondu,
+   mais l'objet, lui, VIT AU-DESSUS d'eux : une seule couche (`.dc-hero`), à la place exacte du cadre d'illustration
+   (`--dc-ins-t` + `--dc-haut`), donc le titre ne bouge toujours pas. Un objet (`.dc-o`) dit les écrans où il VIT
+   (`data-o="0 1 2"`) : le moteur l'allume (`is-on`) sur ceux-là et le laisse en place entre deux — c'est ce qui permet
+   au papier de s'ouvrir, de se retourner puis de devenir une grille SANS jamais disparaître.
+   L'écran garde un `.dc-ill` VIDE : il réserve la place, l'objet se pose dessus. La page apporte ses propres nœuds et
+   ses propres transformations (ses classes à elle, lues sur `.dc[data-i]`) ; la nomenclature ne dit que l'endroit et l'apparition. */
+.dc.is-hero .dc-hero{position:absolute;top:var(--dc-hero-t,0px);left:var(--dc-hero-l,0px);perspective:1000px;
+  width:var(--dc-hero-w,0px);height:var(--dc-hero-h,var(--dc-ill-h));z-index:1;
+  pointer-events:none;-webkit-user-select:none;user-select:none}
+.dc-o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:opacity .5s ease,transform .5s ease,visibility 0s linear .5s}
+.dc-o.is-on{opacity:1;visibility:visible;transition:opacity .5s ease,transform .5s ease,visibility 0s}
+@media(hover:hover){.dc-btn:hover{background:#383838;opacity:1}.dc-next:hover,.dc-x:hover{color:#fff}.dc-lnk:hover{color:#fff}}
+@media(max-width:650px){.dc{--dc-ins-t:76px;--dc-ins-x:20px;--dc-ins-b:140px}.dc-s{gap:16px}}
+/* un écran BAS (fenêtre réduite, téléphone couché) : tout se resserre et rien ne se chevauche — après la règle de largeur */
+@media(max-height:620px){
+  .dc{--dc-ins-t:60px;--dc-ins-x:20px;--dc-ins-b:96px}.dc.has-cta{--dc-ins-b:150px}.dc-s{gap:12px}
+  .dc-cta,.dc.has-cta.is-last .dc-cta{bottom:84px}.dc-next{bottom:12px}.dc-next svg{width:20px;height:20px}.dc-rail{bottom:56px}
+  .dc-h{font-size:clamp(13px,2vw,16px)}.dc-p{font-size:clamp(12px,1.4vw,14px);line-height:1.55}.dc-btn{min-height:42px;padding:9px 22px}
+  .dc-tw{font-size:clamp(17px,2.6vw,22px)}.dc-lead{bottom:44px}
+}
+@media(max-height:440px){
+  .dc{--dc-ins-t:50px;--dc-ins-x:20px;--dc-ins-b:50px}.dc.has-cta{--dc-ins-b:100px}
+  .dc-cta,.dc.has-cta.is-last .dc-cta{bottom:44px}.dc-rail{bottom:22px}.dc-next{display:none}.dc-lead{bottom:24px}
+}
+/* un écran bas : l'illustration se resserre, puis s'efface — le texte passe avant */
+@media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}
+@media(max-height:700px){.dc{--dc-ill-h:clamp(110px,19dvh,150px)}}
+@media(max-height:600px){.dc-ill,.dc-hero{display:none}}
+@media(prefers-reduced-motion:reduce){.dc-s,.dc-s.is-on,.dc-s.is-avant{transition:none;transform:none}.dc-next svg{animation:none}.dc.is-overlay,.dc.is-overlay.is-open{transition:none}
+  .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
+  .dc-cta,.dc-tw{opacity:1!important;transition:none}}
+/* ══ fin DISCOVER ══ */
+/* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
+   Wah (25/11) : « tous les CLOSE / FERMER / DELETE doivent avoir une forme bouton comme la touche croix de la manette
+   PS2, c'est-à-dire une croix rouge-violet sur un fond gris-noir, légèrement 3D : il faut que l'on sente que c'est
+   une touche. » La manette est l'objet de référence de toute l'interface : on navigue au MANCHE (BRAND.md), on ferme
+   et on zoome à la TOUCHE. Une seule nomenclature, ici ; on la change ICI puis `python3 tools/recopier.py`.
+     `.k2`    une touche RONDE (close, zoom, retournement) — gris-noir bombé, une arête claire en haut, une ombre
+              courte. Le GLYPHE porte la couleur, jamais le fond.
+     `.k2-x`  la croix, rouge-violet `#743169`   ·   `.k2-z` la loupe, blanche   ·   `.k2-f` le retournement, navy
+     `.k2.is-s` la même touche en PLUS PETIT   ·   `.is-navy` en NAVY (le TOTEHM déployé)
+     `.k2r`   une touche et son intitulé DESSOUS, en Space Mono : SELECT et MODE sont des RECTANGLES à ANGLES
+              DROITS (Wah : « le Mine c'est un rectangle sans arrondis »), START est un TRIANGLE (« le play, c'est
+              un triangle ») — la touche EST la forme, rien n'est imprimé dessus.
+     `.k2j`   LE MANCHE : le dôme de la manette, le blanc RÉDUIT, et AUCUN noir autour (ni cerclage, ni puits, ni
+              ombre portée). Dans le TOTEHM déployé il prend la couleur de la vue et porte les trois points.
+   **LA PORTÉE** (Wah, 26/11) : « les boutons PS2, c'est pour le FRONT des 5 vues ; après, quand on rentre dans les
+   détails, ils s'enlèvent. » Donc : l'atterrissage, le TOTEHM déployé et ce qui ferme une VUE portent la touche ;
+   un panneau de détail (la prise rapide, le questionnaire d'un spot, un filtre, une box) garde ses boutons à lui.
+   **ON SENT L'APPUI**, au doigt comme à la souris : `tools/ps2.js` pose `is-press` au `pointerdown` (le `:active`
+   d'un navigateur de téléphone n'est pas fiable), la touche s'enfonce et son ombre disparaît.
+   60 / 30 / 10 : la touche est noire (ou navy), le glyphe seul est coloré. */
+.k2{display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:var(--k2-d,34px);height:var(--k2-d,34px);padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle at 50% 32%,#34343b 0 36%,#1d1d22 64%,#121216 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.8),0 2px 0 #08080a,0 4px 7px rgba(0,0,0,.55);
+  color:#d8d8e0;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,filter .2s ease}
+.k2>svg{width:calc(var(--k2-d,34px) * .44);height:calc(var(--k2-d,34px) * .44);display:block;fill:none;
+  stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k2:active,.k2.is-press{transform:translateY(3px) scale(.96);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
+.k2:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2[disabled]{opacity:.45;cursor:default}
+.k2.is-s{--k2-d:22px}
+.k2.is-s>svg{stroke-width:2.4}
+.k2-x{color:#743169}
+.k2-f{color:#333366}
+.k2-z{color:#d8d8e0}
+/* NAVY — dans le TOTEHM déployé (Wah, 26/11). Le corps prend le navy de la marque ; la croix reste rouge-violet,
+   et le retournement passe au BLANC (navy sur navy ne se verrait pas). */
+.k2.is-navy{background:radial-gradient(circle at 50% 32%,#3a3a6e 0 36%,#262650 64%,#15152e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
+.k2.is-navy:active,.k2.is-navy.is-press{box-shadow:inset 0 2px 4px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0)}
+.k2.is-navy.k2-f{color:#fff}
+@media(hover:hover){.k2:hover{filter:brightness(1.25)}}
+/* L'INTITULÉ SOUS LA TOUCHE — comme sur la manette : le mot est imprimé SOUS le bouton, petit, espacé, gris. */
+.k2r{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:none;border:0;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.k2r .k2k{position:relative;display:block;width:var(--k2r-w,28px);height:var(--k2r-h,18px);
+  background:linear-gradient(#34343c 0 38%,#1d1d22 72%,#121216 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.8),0 2px 0 #08080a,0 4px 7px rgba(0,0,0,.55);
+  transition:transform .12s ease,box-shadow .12s ease,filter .2s ease}
+.k2r .k2l{font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92;
+  white-space:nowrap;transition:color .2s ease}
+.k2r:active .k2k,.k2r.is-press .k2k{transform:translateY(3px) scaleY(.82);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
+.k2r.is-press .k2l{color:#fff}
+.k2r:focus-visible{outline:none}
+.k2r:focus-visible .k2k{outline:1px solid #fff;outline-offset:3px}
+.k2r[aria-pressed="false"] .k2l{opacity:.5}
+.k2r.is-off{opacity:.55}
+.k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
+@media(hover:hover){.k2r:hover .k2k{filter:brightness(1.25)}.k2r:hover .k2l{color:#fff}}
+/* START EST un triangle (le play de la manette) : la même matière, taillée — donc une ombre PORTÉE, qui suit la
+   découpe, au lieu d'une ombre de boîte qui dessinerait un rectangle autour. MODE garde sa diode. */
+.k2r.is-start .k2k{--k2r-w:24px;--k2r-h:22px;clip-path:polygon(0 0,100% 50%,0 100%);box-shadow:none;
+  background:linear-gradient(#3a3a42 0 30%,#1d1d22 72%,#121216 100%);
+  filter:drop-shadow(0 2px 0 #08080a) drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.k2r.is-start:active .k2k,.k2r.is-start.is-press .k2k{transform:translateY(3px) scale(.92);
+  box-shadow:none;filter:brightness(.78) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.k2r.is-mode .k2k::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;
+  background:rgba(255,255,255,.18);transition:background .2s ease,box-shadow .2s ease}
+.k2r.is-mode[aria-pressed="true"] .k2k::after{background:#fff;box-shadow:0 0 5px rgba(255,255,255,.75)}
+/* ══ LE MANCHE · le dôme de la manette ══ Wah (25/11) : « je veux le joystick très simple, rond uniforme très inspiré
+   par le joystick de la manette PS2, plus gros et imposant que celui actuellement et plus simple. Minimalisme. »
+   26/11 : « en réduisant un peu le blanc si possible mais en tentant de garder au maximum les éléments de la manette
+   PS2 » · « pas de noir autour du joystick ». Donc : le dôme, dont le haut capte la lumière et le bas rentre dans
+   l'ombre — et RIEN autour : ni cerclage, ni puits, ni ombre portée, ni socle carré. Sa couleur vient de `--k2j-c`
+   (la vue, dans le TOTEHM déployé, où il porte aussi les trois points de la marque). Tenu, il s'enfonce. */
+.k2j{position:relative;width:var(--k2j-d,64px);height:var(--k2j-d,64px);flex:none;touch-action:none;cursor:grab;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.k2j:active{cursor:grabbing}
+.k2j .k2j-c{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--k2j-c,#2e2e36) 93%,#fff) 0 8%,var(--k2j-c,#2e2e36) 54%,color-mix(in srgb,var(--k2j-c,#2e2e36) 72%,#000) 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),background-color .42s ease}
+.k2j.tenu .k2j-c,.k2j:active .k2j-c{box-shadow:inset 0 -2px 4px rgba(0,0,0,.6),inset 0 3px 5px rgba(0,0,0,.4)}
+.k2j.tenu .k2j-c{transition:none}
+/* LES TROIS POINTS VERTICAUX DE LA MARQUE, dans le capuchon (bleu · navy · rouge-violet) : la racine de l'arbre. */
+.k2j .k2j-p{position:absolute;inset:0;pointer-events:none;
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),opacity .3s ease}
+.k2j.tenu .k2j-p{transition:opacity .3s ease}
+.k2j .k2j-p i{--d:calc(var(--k2j-d,64px) * .13);position:absolute;left:50%;display:block;width:var(--d);height:var(--d);
+  margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;background:var(--c,#fff);
+  box-shadow:0 1px 2px rgba(0,0,0,.6);transition:opacity .25s ease,transform .25s ease}
+.k2j .k2j-p .o{top:24%}.k2j .k2j-p .h{top:50%}.k2j .k2j-p .r{top:76%}
+.k2j .k2j-p i.is-current{opacity:0;transform:scale(.4)}
+.k2j.is-side .k2j-p{opacity:0}
+@media(prefers-reduced-motion:reduce){.k2,.k2r .k2k,.k2j .k2j-c,.k2j .k2j-p,.k2j .k2j-p i{transition:none}}
+/* ══ fin ps2 ══ */
+/* ── CE QUE CETTE PAGE APPORTE (son contenu, jamais la nomenclature) ── */
+#gt-film{position:relative;display:flex;justify-content:center;align-items:center;width:min(100%,560px)}
+#gt-vid{display:block;max-width:100%;max-height:min(44dvh,360px);background:#000}
+#gt-son{position:absolute;right:8px;bottom:8px;--k2-d:30px}
+#gt-son[hidden]{display:none}
+.gt-pair{display:flex;gap:10px;justify-content:center;align-items:center;height:var(--dc-ill-h)}
+.gt-pair img{height:100%;width:auto;display:block;-webkit-user-drag:none}
+.gt-sticker{height:var(--dc-ill-h);width:auto;display:block;margin:0 auto;-webkit-user-drag:none}
+.gt-tag{letter-spacing:.06em}
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Tout texte devient blanc sous la souris. Les dessins, surfaces
+   et contrôles désactivés gardent leur apparence. */
+@media(hover:hover) and (pointer:fine){
+:is(
+:is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
+div:not(:has(> :not(br,wbr))):hover,
+.dc:hover,
+.dc-p:hover,
+.dc-ac:hover,
+.dc-n:hover,
+.dc-big small:hover,
+.dc-fine:hover,
+.dc-btn:hover,
+.dc-btn.is-quiet:hover,
+.dc-lnk:hover,
+.dc-who:hover,
+.dc-x:hover,
+.dc-next:hover,
+.dc-lead:hover,
+.k2:hover,
+.k2-x:hover,
+.k2-f:hover,
+.k2-z:hover,
+.k2r .k2l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- La pièce [Higher] de la boutique, ses 18 trous : la SIGNATURE en haut de chaque écran (`.dc-sig`). -->
+    <mask id="hmask"><rect width="600" height="200" fill="white"/>
+      <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+      <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+      <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+    </mask>
+    <symbol id="higher-slogan" viewBox="0 0 600 200">
+      <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
+      <g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="dc has-cta is-illustre" id="gt" role="dialog" aria-modal="true" aria-label="Greatness · higher.boutique">
+  <div class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-slogan"></use></svg></div>
+  <button data-hover-art class="dc-x k2 k2-x" id="gt-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="dc-stage">
+    <!-- 0 · LA VOIX DE LA MARQUE, d'abord (Wah : « le discover joué par la touche play au début ») -->
+    <div class="dc-s" data-g="film">
+      <div id="gt-film"><video id="gt-vid" playsinline preload="auto" aria-label="Think same but opposite"></video>
+        <button data-hover-art class="k2 k2-z" id="gt-son" type="button" aria-label="Sound on" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+      <p class="dc-tw">Think same but opposite</p>
+    </div>
+    <!-- 1 · CE QU'EST UNE PIÈCE — le vrai vêtement, recto verso -->
+    <div class="dc-s" data-g="cloth">
+      <div class="dc-ill"><div class="gt-pair"><img src="assets/discover/cloth-front.webp" alt="A Totehm Cloth, front"><img src="assets/discover/cloth-back.webp" alt="A Totehm Cloth, back"></div></div>
+      <p class="dc-tw">A TOTEHM Cloth is born from your story.</p>
+      <p class="dc-p">The name finds your cloth again — and the element of your TOTEHM inside it.</p>
+    </div>
+    <!-- 2 · LE LUXE : les trois marques donnent leur force (Wah) — les NOMS, jamais les logos -->
+    <div class="dc-s" data-g="luxury">
+      <h2 class="dc-h">Totehmize my Cloth &amp; stuff</h2>
+      <p class="dc-p">Hermès · Louis Vuitton · Gucci</p>
+      <p class="dc-fine">One element of your TOTEHM, hand-painted on a piece you already own — by an artist who lives in your city.</p>
+      <p class="dc-fine">Independent. Not affiliated with these brands.</p>
+    </div>
+    <!-- 3 · LE STREETWEAR : la collection du moment, ce qu'il en reste (le serveur le dit) -->
+    <div class="dc-s" data-g="streetwear">
+      <h2 class="dc-h">Create my Totehm Streetwear Cloth</h2>
+      <p class="dc-p">Totehm x Champion 2026</p>
+      <p class="dc-fine" id="gt-left"></p>
+    </div>
+    <!-- 4 · LA PORTE : une box suffit -->
+    <div class="dc-s" data-g="box">
+      <h2 class="dc-h">One box is enough</h2>
+      <p class="dc-p">A TOTEHM Cloth is born from your story. Write ONE box — in any view — then come back.</p>
+    </div>
+    <!-- 5 · NO TRADITIONAL SOCIAL MEDIA — puis totehm.space -->
+    <div class="dc-s" data-g="brand">
+      <div class="dc-ill"><img class="gt-sticker" src="assets/img/no_social_media.jpg" alt="No traditional social media. We got our own."></div>
+      <p class="dc-fine gt-tag">OWN/YOUR/TIME&nbsp;&nbsp;&nbsp;NOW:WON&nbsp;&nbsp;&nbsp;WRLD</p>
+    </div>
+  </div>
+  <div class="dc-cta"><button class="dc-btn" id="gt-go" type="button"></button></div>
+</div>
+
+<script>
+/* ══ DISCOVER — copié de tools/discover.js dans chaque page (jamais importé) ══
+   Le moteur du « découvrir » : des écrans `.dc-s` dans `.dc-stage`, UN visible à la fois, qui se succèdent au scroll, au
+   geste (glisser vers le haut), au clavier (↓ ↑ Page Espace) ou au chevron — comme totehm.space/play_lisbon_street?discover=1.
+   Il ne connaît NI le contenu NI la page : `monter(hote)` lit les écrans qui s'y trouvent, et `rafraichir()` les relit
+   quand la page les a redessinés. Le dernier écran est celui qui AGIT (un bouton) : le chevron s'efface.
+   Un champ, un bouton ou un lien dans un écran garde ses touches (Espace, Entrée) : le moteur ne les vole jamais. */
+window.TOTEHM_DISCOVER = (() => {
+  const FADE = 520, VERROU = FADE + 160, SEUIL_ROUE = 36, SEUIL_DOIGT = 44;
+  const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+  const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const ACTIF = 'input,textarea,select,button,a,[contenteditable]';
+  function monter(hote, opt){
+    const o = Object.assign({ surChangement:null }, opt || {});
+    let i = 0, ecrans = [], verrou = 0, cumul = 0, tCumul = 0, y0 = null, actif = true, tEtape = 0, frappeSeq = 0;
+    const stage = hote.querySelector('.dc-stage'), rail = document.createElement('div'), next = document.createElement('button');
+    rail.className = 'dc-rail'; rail.setAttribute('aria-hidden', 'true');
+    next.className = 'dc-next'; next.type = 'button'; next.setAttribute('aria-label', 'Next'); next.innerHTML = CHEVRON;
+    hote.append(rail, next);
+    /* L'ILLUSTRATION tient dans son CADRE (`.dc-ill`) : son contenu passe dans `.dc-ill-in`, que le moteur RÉDUIT (largeur
+       ou hauteur) au rendu, à chaque écran et à chaque changement de taille — jamais rogné. */
+    function envelopper(){ hote.querySelectorAll('.dc-ill,.dc-o').forEach(f => { if(f.querySelector(':scope>.dc-ill-in')) return;
+      const n = document.createElement('div'); n.className = 'dc-ill-in'; while(f.firstChild) n.appendChild(f.firstChild); f.appendChild(n); }); }
+    /* L'objet se pose sur le `.dc-ill` de l'écran ACTIF, lu en mise en page (`offset*`) : les écrans se centrent
+       (25/11) et n'ont pas tous la même hauteur, donc la place de l'objet se MESURE au lieu de se calculer. */
+    function cadre(){
+      const e = ecrans[i], f = e && e.querySelector('.dc-ill'), h = hote.querySelector('.dc-hero');
+      if(!f || !h || !f.offsetWidth) return;
+      const v = [[ '--dc-hero-t', e.offsetTop + f.offsetTop ], [ '--dc-hero-l', e.offsetLeft + f.offsetLeft ],
+                 [ '--dc-hero-w', f.offsetWidth ], [ '--dc-hero-h', f.offsetHeight ]];
+      for(const [k, n] of v) hote.style.setProperty(k, n + 'px');
+    }
+    function ajuster(){ cadre(); hote.querySelectorAll('.dc-ill-in').forEach(n => { const f = n.parentNode, H = f.clientHeight, W = f.clientWidth; if(!H || !W) return;
+      const k = Math.min(1, H / Math.max(1, n.offsetHeight), W / Math.max(1, n.scrollWidth));
+      const v = k < .999 ? 'scale(' + k.toFixed(3) + ')' : ''; if(n.style.transform !== v) n.style.transform = v; }); }
+    function lire(){ ecrans = [...stage.querySelectorAll('.dc-s')]; rail.innerHTML = ecrans.map(() => '<span></span>').join(''); envelopper(); }
+    /* L'OBJET QUI VOYAGE (`.dc-o` dans `.dc-hero`) : il dit les écrans où il VIT (`data-o="0 1 2"`) et le moteur
+       l'allume sur ceux-là. Entre deux de ses écrans il ne s'éteint jamais : il reste là et la page le transforme
+       (elle lit `data-i` sur l'hôte). C'est la continuité : un objet ne disparaît pas pour réapparaître. */
+    function objets(){ hote.querySelectorAll('.dc-o').forEach(n => {
+      const ou = (n.dataset.o || '').trim().split(/\s+/);
+      n.classList.toggle('is-on', ou.includes(String(i))); }); }
+    /* LA LIGNE FRAPPÉE (`.dc-tw`) : l'écran qui arrive écrit sa phrase à la machine, UNE fois. Revenir en arrière ne la
+       réécrit pas (on la lit, on ne l'attend pas) ; rouvrir le Discover depuis le premier écran, si (`remettre`). */
+    function frapper(fin){
+      const e = ecrans[i], n = e && e.querySelector('.dc-tw');
+      if(!n){ if(fin) fin(); return; }
+      if(n.dataset.frappe){ if(fin) fin(); return; }
+      const txt = n.dataset.txt || (n.dataset.txt = n.textContent.trim());
+      n.dataset.frappe = '1';
+      if(RM.matches){ n.textContent = txt; if(fin) fin(); return; }
+      const mien = ++frappeSeq;
+      n.textContent = ''; n.classList.add('is-frappe');
+      (function pas(k){
+        if(!n.isConnected || mien !== frappeSeq) return;
+        n.textContent = txt.slice(0, k);
+        if(k < txt.length){ setTimeout(() => pas(k + 1), 21 + Math.random() * 17); return; }
+        n.classList.remove('is-frappe'); if(fin) fin(); })(1);
+    }
+    /* L'ORDRE (Wah, 26/11) : l'objet se transforme d'abord (0), PUIS la phrase se frappe (1), PUIS la porte (2).
+       L'objet, lui, n'attend rien et ne s'éteint jamais : il est déjà là, il change de forme. */
+    function etapes(){
+      clearTimeout(tEtape);
+      const pose = k => { if(hote.dataset.etape !== String(k)) hote.dataset.etape = k; };
+      if(RM.matches){ pose(2); frapper(); return; }
+      pose(0);
+      tEtape = setTimeout(() => { if(!hote.isConnected) return; pose(1);
+        frapper(() => { if(hote.isConnected) pose(2); }); }, 760);
+    }
+    function remettre(){ hote.querySelectorAll('.dc-tw').forEach(n => { delete n.dataset.frappe;
+      if(n.dataset.txt) n.textContent = n.dataset.txt; }); }
+    function peindre(instant){
+      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on));
+        if(instant) e.style.transition = 'none'; else e.style.removeProperty('transition'); });
+      if(instant) void hote.offsetWidth;
+      rail.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
+      hote.classList.toggle('is-last', i >= ecrans.length - 1);
+      hote.dataset.i = i; hote.dataset.n = ecrans.length;
+      objets();
+      ajuster();
+      etapes();
+      if(o.surChangement) o.surChangement(i, ecrans.length);
+    }
+    function aller(k, instant){
+      k = Math.max(0, Math.min(ecrans.length - 1, k)); if(k === i && !instant) return false;
+      if(verrou && !instant) return false;
+      if(k === 0 && instant) remettre();
+      i = k; peindre(instant || RM.matches);
+      if(!instant && !RM.matches){ verrou = setTimeout(() => { verrou = 0; }, VERROU); }
+      return true;
+    }
+    const suivant = () => aller(i + 1), precedent = () => aller(i - 1);
+    /* la molette et le pavé tactile : un geste ET son inertie = UN écran (le verrou dure plus que le fondu) */
+    hote.addEventListener('wheel', e => {
+      if(!actif || e.target.closest('[data-dc-libre]')) return;
+      const t = Date.now(); if(t - tCumul > 180) cumul = 0; tCumul = t; cumul += e.deltaY;
+      if(Math.abs(cumul) >= SEUIL_ROUE){ const d = cumul > 0 ? 1 : -1; cumul = 0; aller(i + d); }
+      e.preventDefault();
+    }, { passive:false });
+    hote.addEventListener('touchstart', e => { y0 = e.touches.length === 1 && !e.target.closest('input,textarea,select,[data-dc-libre]') ? e.touches[0].clientY : null; }, { passive:true });
+    hote.addEventListener('touchmove', e => { if(y0 !== null) e.preventDefault(); }, { passive:false });
+    hote.addEventListener('touchend', e => {
+      if(y0 === null || !e.changedTouches.length) return; const dy = y0 - e.changedTouches[0].clientY; y0 = null;
+      if(Math.abs(dy) >= SEUIL_DOIGT) aller(i + (dy > 0 ? 1 : -1));
+    }, { passive:true });
+    function touche(e){
+      if(!actif) return; const dans = e.target.closest ? e.target.closest(ACTIF) : null, champ = dans && e.target.matches('input,textarea,select');
+      let pris = true;
+      if(['ArrowDown', 'PageDown'].includes(e.key) && !champ) suivant();
+      else if(['ArrowUp', 'PageUp'].includes(e.key) && !champ) precedent();
+      else if(e.key === ' ' && !dans) suivant();
+      else pris = false;
+      /* une touche PRISE ne va pas plus loin : la page dessous (une couche par-dessus un accueil qui navigue aux flèches) ne bouge pas */
+      if(pris){ e.preventDefault(); e.stopPropagation(); }
+    }
+    /* un seul écouteur, EN CAPTURE : une page qui arrête ses flèches en route (totehm.com le fait) ne les lui vole pas.
+       Il n'écoute que si le moteur est visible, et que le focus est dedans ou nulle part. */
+    window.addEventListener('keydown', e => { if(hote.isConnected && !hote.hidden && !hote.classList.contains('hide') && (hote.contains(e.target) || document.activeElement === document.body)) touche(e); }, true);
+    next.addEventListener('click', suivant);
+    window.addEventListener('resize', () => { if(hote.isConnected) requestAnimationFrame(ajuster); });
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
+    lire(); peindre(true);
+    return { aller, suivant, precedent, index:() => i, total:() => ecrans.length, etape:() => +(hote.dataset.etape || 0),
+      derniere:() => aller(ecrans.length - 1, true),
+      rafraichir(garder){ const k = garder ? i : 0; lire(); i = Math.min(k, Math.max(0, ecrans.length - 1)); peindre(true); },
+      ajuster, activer(v){ actif = !!v; } };
+  }
+  return { monter };
+})();
+/* ══ fin DISCOVER ══ */
+</script>
+<script>
+(() => {
+  const BUILD = '2026-11-28-pochette';
+  const $ = id => document.getElementById(id);
+  const P = new URLSearchParams(location.search);
+  const EMBED = P.has('embed');
+  let SIGNED = P.get('in') === '1', MODE = P.get('mode') === 'streetwear' ? 'streetwear' : 'luxury';
+  if(EMBED) document.documentElement.classList.add('is-embed');
+  const SB = 'https://abujjbkbbiumxrokozph.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
+  /* DANS LA COUCHE, la page DIT et l'accueil FAIT (même origine) ; seule, elle y va elle-même. */
+  const dire = (ev, x) => { if(!EMBED) return false;
+    try{ parent.postMessage(Object.assign({ totehm:'g', ev }, x || {}), location.origin); return true; }catch(_){ return false; } };
+  const SEULE = { luxury:'/luxury', streetwear:'/streetwear', box:'/', connect:'/', space:'https://www.totehm.space/' };
+  const aller = go => { if(!dire('go', { go })) location.href = SEULE[go] || '/'; };
+  const fermer = () => { V.pause(); if(!dire('close')) location.href = '/'; };
+  /* SOUS CHAQUE ÉCRAN, LE GESTE DU MOMENT — le mode allumé par SELECT décide des deux premiers. */
+  const LX = { t:'Totehmize my Cloth & stuff', go:'luxury' }, SW = { t:'Create my Totehm Streetwear Cloth', go:'streetwear' };
+  const duMode = () => MODE === 'streetwear' ? SW : LX;
+  const CTA = [duMode, duMode, () => LX, () => SW,
+    () => SIGNED ? { t:'Choose my box', go:'box' } : { t:'Connect with my TOTEHM', go:'connect' },
+    () => ({ t:'Experience our dope branding', go:'space' })];
+  let ici = 0;
+  const peindre = () => { const c = (CTA[ici] || duMode)(); $('gt-go').textContent = c.t; $('gt-go').dataset.go = c.go; };
+  /* LA VIDÉO, AVEC LE SON : c'est le doigt qui a appuyé (la couche délègue `autoplay`). Si le navigateur refuse
+     quand même, elle part muette et une touche rend le son — jamais un écran figé. */
+  const V = $('gt-vid'), SON = $('gt-son');
+  V.src = SB + '/storage/v1/object/public/higher_boutique/same_but_opposite.mp4';
+  let jeu = 0;
+  async function jouer(){
+    const mien = ++jeu; if(ici !== 0) return;
+    V.muted = false;
+    try{ await V.play(); if(mien === jeu) SON.hidden = true; }
+    catch(_){ if(mien !== jeu) return; V.muted = true; try{ await V.play(); }catch(__){} SON.hidden = false; }
+  }
+  SON.addEventListener('click', () => { V.muted = false; V.play().catch(() => {}); SON.hidden = true; });
+  const DC = window.TOTEHM_DISCOVER.monter($('gt'), { surChangement: i => { ici = i; peindre(); if(i === 0) jouer(); else V.pause(); } });
+  $('gt-go').addEventListener('click', () => aller($('gt-go').dataset.go));
+  $('gt-x').addEventListener('click', fermer);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.preventDefault(); fermer(); } });
+  /* Ce qu'il reste de la collection : le serveur le dit, la page ne compte rien. */
+  fetch(SB + '/rest/v1/totehm_cloth_support?select=max_pieces,claimed&active=eq.true',
+        { headers:{ apikey:ANON, authorization:'Bearer ' + ANON } })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(l => { if(!Array.isArray(l) || !l.length) return;
+      const n = l.reduce((t, r) => t + Math.max((r.max_pieces || 0) - (r.claimed || 0), 0), 0);
+      $('gt-left').textContent = n > 0 ? n + ' pieces left' : 'sold out'; })
+    .catch(e => console.error('[totehm_cloth_support]', e));
+  /* L'accueil rouvre la couche : on repart du premier écran, la vidéo rejoue. */
+  window.addEventListener('message', e => {
+    if(e.origin !== location.origin || !e.data || e.data.totehm !== 'g') return;
+    const d = e.data;
+    if(d.cmd === 'open'){
+      if(d.mode) MODE = d.mode === 'streetwear' ? 'streetwear' : 'luxury';
+      if('in' in d) SIGNED = !!d.in;
+      DC.aller(0, true); ici = 0; peindre(); V.currentTime = 0; jouer();
+    }
+    if(d.cmd === 'sleep') V.pause();
+  });
+  window.__totehm_greatness = () => ({ build:BUILD, embed:EMBED, i:DC.index(), n:DC.total(), mode:MODE, signed:SIGNED,
+    cta:$('gt-go').dataset.go || null, video:{ src:!!V.currentSrc, muted:V.muted, paused:V.paused }, left:!!$('gt-left').textContent });
+  peindre();
+  dire('ready');
+})();
+</script>
+<script>
+/* ══ L'APPUI D'UNE TOUCHE — copié de tools/ps2.js dans chaque page (jamais importé) ══
+   Wah (26/11) : « sur version mobile ET ordinateur, on doit vraiment sentir que c'est des boutons quand on appuie
+   dessus. » Le `:active` d'un navigateur de téléphone n'est pas fiable : il n'arrive pas tant que le doigt n'a pas
+   été jugé immobile, et il disparaît au moindre glissement. On pose donc l'état NOUS-MÊMES, au `pointerdown`, et on
+   le retire dès que le doigt part (`pointerup`, `pointercancel`, sortie). Le dessin de l'enfoncement vit dans
+   `tools/ps2.css` (`.is-press`) ; ici, rien que le moment où il s'applique. Passif : aucun geste n'est avalé. */
+(function(){
+  var SEL='.k2,.k2r';
+  var tenue=null;
+  function poser(e){
+    var t=e.target&&e.target.closest?e.target.closest(SEL):null;
+    if(!t||t.hasAttribute('disabled')) return;
+    lacher(); tenue=t; t.classList.add('is-press');
+  }
+  function lacher(){ if(tenue){ tenue.classList.remove('is-press'); tenue=null; } }
+  document.addEventListener('pointerdown',poser,{passive:true,capture:true});
+  for(var i=0,n=['pointerup','pointercancel','pointerleave','dragstart','blur'];i<n.length;i++)
+    document.addEventListener(n[i],lacher,{passive:true,capture:true});
+  /* un glissement qui sort de la touche la relâche, comme un vrai bouton */
+  document.addEventListener('pointermove',function(e){
+    if(!tenue) return;
+    var t=e.target&&e.target.closest?e.target.closest(SEL):null;
+    if(t!==tenue) lacher();
+  },{passive:true,capture:true});
+})();
+/* ══ fin ps2.js ══ */
+</script>
+</body>
+</html>

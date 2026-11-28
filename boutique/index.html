@@ -20,49 +20,142 @@ html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family
   --tile-rep:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%23743169'/%3E%3Ccircle cx='12' cy='0' r='3' fill='%23000000'/%3E%3Ccircle cx='12' cy='24' r='3' fill='%23000000'/%3E%3Ccircle cx='0' cy='12' r='3' fill='%23000000'/%3E%3Ccircle cx='24' cy='12' r='3' fill='%23000000'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);min-height:100%;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
-html{scroll-snap-type:y mandatory}
-body{display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-y:auto}
+/* ══ LA POCHETTE · 28/11/2026 ══ Wah : « moderniser la boutique sur la base de totehm.com, la gamifier, la rendre plus
+   minimaliste ». UN écran, qui ne défile pas — comme l'atterrissage de totehm.com : le HIGHER au centre, les touches
+   de la manette dessous, le manche en bas, le sticker dans un coin. Tout le reste vit derrière un geste. */
+html,body{background:var(--bg);height:100%;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 .hide{display:none!important}
-
-/* SECTIONS : hero (atterrissage) + context (vidéo de marque) + footer (no social) */
-.hero,.context{width:100%;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
-.hero{padding:7vh 22px 4vh}
-.context{padding:5vh 22px}
-.ctx-down{margin-top:4vh;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}
-.ctx-label{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;color:#b0b0b0;transition:color .15s ease}
-.ctx-down:hover .ctx-label{color:#fff}
-.chev{width:22px;height:22px;color:var(--g-mid);transition:color .15s ease}
-.ctx-down:hover .chev,.ctx-up:hover .chev{color:#fff}
-.ctx-up{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:none;border:none;cursor:pointer;padding:8px 14px;-webkit-tap-highlight-color:transparent}
-.ctx-up .chev{width:26px;height:26px}
-.ctx-vid{height:5cm;width:auto;max-width:84vw;display:block;background:#000;margin-bottom:3vh}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-.bob{animation:bob 1.8s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.bob{animation:none}html,body{scroll-behavior:auto}}
+.hero{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
+  padding:0 22px calc(var(--bj-h) + 10px)}
 
 /* La taille vit sur `#hi` (le porte-perspective) : voir « ON LE TOURNE À LA MAIN ». */
 .slogan svg{display:block;width:100%;height:auto}
-.tagline{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;color:var(--g-mid);letter-spacing:0;text-align:center;margin-bottom:5vh}
-.realwrap{margin-top:6vh;display:flex;justify-content:center}
-.real{width:min(44vw,170px);height:auto;display:block;opacity:1;filter:grayscale(0);transition:filter .2s ease}
+/* LE STICKER (Wah : « garde l'image parental advisory qui renvoie sur totehm.com, le plaçant comme un réseau social
+   sur higher.boutique ») — dans le coin, comme sur une pochette d'album. */
+#bq-sticker{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:block;line-height:0;
+  -webkit-tap-highlight-color:transparent}
+.real{width:clamp(58px,15vw,84px);height:auto;display:block;filter:none;transition:filter .2s ease}
 @media(hover:hover){.real:hover{filter:brightness(1.9) contrast(1.05)}}
 .real:active{filter:brightness(1.9) contrast(1.05)}
-.real.color{filter:none;opacity:1;width:85px;animation:paper-float 9s ease-in-out infinite}
-@keyframes paper-float{
-  0%{transform:translate(0,0) rotate(0deg)}
-  25%{transform:translate(3px,-4px) rotate(1deg)}
-  50%{transform:translate(-2px,3px) rotate(-1deg)}
-  75%{transform:translate(4px,2px) rotate(.6deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
-}
-@media(prefers-reduced-motion:reduce){.real.color{animation:none}}
+
+/* ══ LES TOUCHES DE LA MANETTE (`tools/ps2.css`) — ▶ GREATNESS · ▭ SELECT · ⟲ ══
+   Wah : « la touche play » ouvre le Discover ; « quand on appuie sur la touche SELECT type PS2 (le mode streetwear ou
+   luxury) il faudrait afficher les deux modes sur la page d'atterrissage » — l'actif s'allume, comme Map · Grid dans
+   les spots de totehm.com ; « une touche retourner comme sur le totehm version déployé », l'icône seule. */
+#bq-keys{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,7vw,34px);margin-top:26px}
+#bq-keys .k2r{min-width:44px}
+#bq-select .k2l{display:flex;gap:8px}
+#bq-select .k2l span{color:#8a8a92;transition:color .2s ease}
+body[data-mode="streetwear"] #bq-select .bq-sw,body[data-mode="luxury"] #bq-select .bq-lx,
+#bq-select.is-press .k2l span{color:#fff}
+#bq-flip{--k2-d:30px;margin-bottom:12px}
+/* LA LIGNE DU MODE : ce qui fait la force de chacun, une ligne, en fondu — jamais deux à la fois. */
+#bq-line{display:grid;margin-top:16px;min-height:34px}
+.bq-l{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;visibility:hidden;
+  transition:opacity .35s ease,visibility 0s linear .35s}
+body[data-mode="luxury"] .bq-l-lx,body[data-mode="streetwear"] .bq-l-sw{opacity:1;visibility:visible;transition:opacity .35s ease}
+
+/* ══ LE MANCHE · comme l'atterrissage de totehm.com (`#lvjoy`) ══ quatre chevrons autour du dôme (`.k2j`, le MÊME
+   dôme que com), en bas au centre. ↑ ma box · ← mon média · → mon spot · ↓ Decode. Sans compte, le mot DECODE sous
+   la flèche du bas : c'est la seule chose que vient faire quelqu'un qui a vu un nom dans la rue. */
+:root{--bj-b:max(12px,env(safe-area-inset-bottom));--bj-h:calc(150px + var(--bj-b))}
+#bjoy{position:fixed;left:50%;bottom:var(--bj-b);z-index:34;transform:translateX(-50%);
+  display:grid;grid-template-columns:26px 64px 26px;grid-template-rows:26px 64px 34px;gap:14px;
+  align-items:center;justify-content:center;justify-items:center;pointer-events:none}
+.bn{position:relative;width:48px;height:26px;border:0;border-radius:10px;padding:0;pointer-events:auto;background:none;
+  color:#8a8a92;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
+  transition:color .2s ease,filter .2s ease;-webkit-tap-highlight-color:transparent}
+.bn svg{width:14px;height:14px;fill:none;stroke:#626286;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bn-up{grid-area:1/2/2/3}#bn-lf{grid-area:2/1/3/2}#bj-box{grid-area:2/2/3/3}#bn-rt{grid-area:2/3/3/4}#bn-dn{grid-area:3/2/4/3;height:34px}
+.bn-x{width:26px;height:48px}
+.bn:focus-visible{outline:1px solid #fff;outline-offset:3px}
+#bj-box{--k2j-d:64px;pointer-events:auto}
+#bjoy.vers-g #bn-lf,#bjoy.vers-d #bn-rt,#bjoy.vers-h #bn-up,#bjoy.vers-b #bn-dn{filter:brightness(1.45)}
+#bn-dn-w{font:400 8px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92}
+body.is-in #bn-dn-w{display:none}
+@media(hover:hover){.bn:hover svg{stroke:#fff}.bn:hover #bn-dn-w{color:#fff}}
+/* Une couche ouverte : la pochette se tait dessous (rien ne se vise à travers — ni par les trous du Higher agrandi). */
+body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#bq-sticker){visibility:hidden}
+
+/* ══ ↑ ← → · CE QUE JE TOTEHMISE ══ Wah : « la vue en scroll lance la totehmisation par un choix d'une box à
+   totehmiser, la vue de gauche permet de choisir directement un media, la vue de droite un spot ». Une couche noire
+   qui ARRIVE DU CÔTÉ de sa flèche ; le choix ouvre l'achat du mode allumé (`?wear=…&shot=…`). Ce qui vient du TOTEHM
+   garde son dessin exact : la box (`.dc-bx`), le média perforé, le spot aux coins arrondis. */
+#bv{position:fixed;inset:0;z-index:230;background:#000;display:none;flex-direction:column;align-items:center;
+  padding:calc(max(14px,env(safe-area-inset-top)) + 46px) 16px max(22px,env(safe-area-inset-bottom));
+  opacity:0;transform:translate(var(--bv-x,0),var(--bv-y,0));transition:opacity .3s ease,transform .36s cubic-bezier(.22,.61,.36,1)}
+#bv.is-on{display:flex}
+#bv:not(.is-open){pointer-events:none}   /* qui se ferme ne prend plus aucun geste : la pochette les reçoit déjà */
+#bv.is-open{opacity:1;transform:none}
+#bv[data-v="h"]{--bv-y:-28px}#bv[data-v="g"]{--bv-x:-28px}#bv[data-v="d"]{--bv-x:28px}
+#bv-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:14px;flex:none}
+#bv-titre{font:700 11px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
+#bv-mode{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92}
+#bv-list{width:min(100%,460px);flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:6px}
+#bv-list::-webkit-scrollbar{display:none}
+#bv[data-v="g"] #bv-list,#bv[data-v="d"] #bv-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-content:start}
+.bv-g{font:400 8px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8a8a92;margin:10px 0 2px}
+.bv-g:first-child{margin-top:0}
+.bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
+@media(hover:hover){.bv-bx:hover{filter:brightness(1.18)}}
+.bv-bx:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.bv-vide{grid-column:1/-1;font:400 10px/1.6 'Space Mono',monospace;color:#b8b8c2;text-align:center;padding:24px 8px}
+.bv-vide button{margin-top:10px}
+.sh-t{position:relative;aspect-ratio:1;background:#0b0b0d;border:0;padding:0;cursor:pointer;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;transition:filter .18s ease}
+.sh-t.s{border-radius:10px}
+@media(hover:hover){.sh-t:hover{filter:brightness(1.15)}}
+.sh-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
+.sh-t img[src]{opacity:1}
+.sh-t.m img{-webkit-mask-image:var(--perfo-dc);mask-image:var(--perfo-dc);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.sh-t figcaption{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font:400 8px/1.3 'Space Mono',monospace;
+  letter-spacing:.08em;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#bv-x{position:fixed;top:10px;right:10px;z-index:4}
+#bv.is-part{opacity:0;transition:opacity .22s ease}
+@media(prefers-reduced-motion:reduce){#bv,#bv.is-part{transition:none;transform:none}}
+
+/* ══ ▶ GREATNESS · LE DISCOVER, EN COUCHE ══ `/greatness?embed=1` (même origine, même session) : la nomenclature
+   commune ne peut pas vivre ici — la page d'un Cloth porte déjà `.dc`, `.dc-sig`, `.dc-who`. */
+#bxd{position:fixed;inset:0;z-index:9000;background:#000;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .35s ease,visibility 0s linear .35s}
+#bxd.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease,visibility 0s}
+#bxd iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+@media(prefers-reduced-motion:reduce){#bxd,#bxd.is-open{transition:none}}
+
+/* ══ UN TAP SUR LE HIGHER · LA MÉTHODE STONER, EN IMAGES ══ Wah : « lancer la méthode stoner de totehm.space mais
+   juste avec le Higher et les vidéos » · « toute la méthode MAIS sans les phrases ». Le Higher GRANDIT (le même
+   `#hb-bg` que le tableau) et devient le lecteur : les onze films, à la suite, sans un mot ; le sens est sur
+   totehm.space, avec le Totehmpaper. */
+#hm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  padding:max(56px,8dvh) 16px max(30px,env(safe-area-inset-bottom));pointer-events:none}
+#hb[data-mode="method"] #hm{display:flex}
+#hb[data-mode="method"] #hb-ui{display:none}
+#hb.is-open[data-mode="method"] #hm{pointer-events:auto}
+#hm-vid{display:block;width:min(92vw,62dvh,560px);aspect-ratio:1;object-fit:contain;background:#000;
+  opacity:0;transition:opacity .3s ease}
+#hb.is-pret[data-mode="method"] #hm-vid{opacity:1}
+#hm-rail{display:flex;gap:5px}
+#hm-rail span{width:14px;height:2px;background:rgba(255,255,255,.18);transition:background .3s ease}
+#hm-rail span.vu{background:rgba(255,255,255,.45)}
+#hm-rail span.on{background:#fff}
+#hm-fin{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;visibility:hidden;
+  transition:opacity .4s ease,visibility 0s linear .4s}
+#hm-fin.is-on{opacity:1;visibility:visible;transition:opacity .4s ease}
+#hm-fin .btn-sig{padding:9px 16px}
+.hm-fine{font:400 8px/1.3 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+
+/* ══ MY ACCOUNT · dope news et contact (Wah : « mettre l'email news et la prise de contact dans le dashboard ») ══ */
+.hb-row .line-input,.hb-row textarea{width:100%;min-width:0;margin-top:2px}
+.hb-row textarea{font:400 13px/1.5 'Quantico',sans-serif;color:#fff;background:#1f1f24;border:0;border-radius:10px;
+  padding:9px 11px;outline:none;resize:vertical;caret-color:var(--coral)}
+.hb-pot{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}
 
 /* boutons de marque */
 .btn-sig{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;letter-spacing:0;color:#b0b0b0;background:#1f1f24;border-radius:10px;cursor:pointer;border:2px solid transparent;padding:0;line-height:1.5;text-decoration:none;display:inline-block;-webkit-tap-highlight-color:transparent;transition:color .15s ease;text-align:center}
 .higher-inline{height:1.5em;width:auto;vertical-align:-.32em;display:inline-block;margin:0 .04em}
-/* 09/10 — la fonction du domaine, dite une fois, à voix basse. */
-.fn-line{font:400 9.5px/1.4 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#7a7a82;margin:0 0 6px;text-align:center}
 .art-row{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px}
 .wm-totehm{font-family:'Space Mono',monospace;font-weight:700;font-style:normal;color:#fff;letter-spacing:.16em;margin-right:-.16em;text-transform:uppercase}
 @media(hover:hover){.btn-sig:hover{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}}
@@ -77,8 +170,6 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100vh;over
 /* 27/10 (Wah) : « dans le menu central, je veux plus d'aération entre les
    grandes parties ». Chaque bloc respire ; l'intérieur d'un bloc reste serré. */
 nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;max-width:540px}
-.menu-row{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.menu-gap{width:100%;height:4px}
 .line-input{font-family:'Quantico',sans-serif;font-weight:400;font-size:13px;letter-spacing:0;color:#fff;background:#1f1f24;outline:none;border:6px solid transparent;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;padding:0 6px;text-align:center;caret-color:var(--coral);min-width:230px;border-radius:10px}
 .note{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;min-height:12px;text-align:center}
 /* 09/11 (Wah) : « rapprocher un peu les messages résultat de recherche dans la
@@ -346,18 +437,13 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
 #dc-full .dc-x{z-index:302}
 .fs-msg{font-family:'Quantico',sans-serif;font-weight:400;font-size:clamp(18px,4.4vw,26px);color:#fff;line-height:1.55;text-align:center;max-width:640px;font-style:italic;white-space:pre-wrap;overflow-y:auto;max-height:78vh}
 
-/* LUXURY : sous-titre + défilement horizontal logos */
-.lux-block{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
-.brand-subtitle{font-family:'Space Mono',monospace;font-size:8.6px;letter-spacing:.22em;color:var(--g-dark);text-align:center;font-weight:700;text-transform:uppercase}
+/* LA LIGNE DU MODE : les NOMS des marques, jamais les logos (droit des marques) ; la collection et ce qu'il en reste. */
 .brand-names{font-family:'Space Mono',monospace;font-size:11px;color:#b0b0b0;text-align:center}
-.brand-legal{font-family:'Space Mono',monospace;font-size:8.6px;letter-spacing:.12em;color:var(--g-dark);text-align:center;text-transform:uppercase;padding-bottom:8px}
-
-/* STREETWEAR : sous-titre + image support */
-.sw-block{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.brand-legal{font-family:'Space Mono',monospace;font-size:8.6px;letter-spacing:.12em;color:var(--g-dark);text-align:center;text-transform:uppercase}
 #sw-col-sold{font-family:'Space Mono',monospace;font-size:10px;color:var(--g-dark);letter-spacing:.12em;text-transform:uppercase}
 
 
-@media(max-width:600px){.hi{width:min(60vw,185px)}.tagline{font-size:12px}}
+@media(max-width:600px){.hi{width:min(60vw,185px)}}
 
 /* 27/10 (Wah) : « le bouton [Decode a Totehm Cloth] au format NORMAL, comme ses
    homologues ». Plus de boîte navy perforée : c'est un bouton comme [Create my
@@ -474,7 +560,8 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
 #hb-x svg{width:20px;height:20px;color:rgba(255,255,255,.55);display:block;fill:none;stroke:currentColor;stroke-width:1.6}
 @media(hover:hover){#hb-x:hover svg{color:#fff}}
 @media(prefers-reduced-motion:reduce){#hb-bg{transition:none}.hb-after{transition:none}}
-#conn-bar{position:fixed;top:14px;left:16px;z-index:85;display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-family:'Space Mono',monospace;font-weight:400;font-size:12px;letter-spacing:0;color:#b0b0b0;padding:4px;-webkit-tap-highlight-color:transparent;transition:color .2s}
+#bq-top{position:fixed;top:14px;left:16px;z-index:85}
+#conn-bar{position:relative;display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-family:'Space Mono',monospace;font-weight:400;font-size:12px;letter-spacing:0;color:#b0b0b0;padding:4px;-webkit-tap-highlight-color:transparent;transition:color .2s}
 #conn-bar:hover{color:#fff}
 #conn-bar .dot{width:8px;height:8px;border-radius:50%;background:#888}
 #member-window{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.84);display:none;align-items:flex-start;justify-content:center;padding:max(44px,8dvh) 24px 24px}
@@ -694,8 +781,8 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
   transition:opacity .25s,visibility 0s}
 @media(hover:hover){.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
 @media(prefers-reduced-motion:reduce){.mc.is-in{animation:none}.mcp{will-change:auto}.mcp-l{display:none}.mc-terms{transition:none}}
-/* Ici la page défile par écrans : les conditions vivent au bas du DERNIER, pas sur l'écran. */
-.context .mc-terms{position:absolute}
+/* La pochette (28/11) : le sticker tient le coin gauche, les conditions passent dans le coin droit. */
+body>.mc-terms{left:auto;right:12px}
 
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
    ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
@@ -742,11 +829,14 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
 :is(
 :is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
 div:not(:has(> :not(br,wbr))):hover,
-.ctx-label:hover,
-.chev:hover,
-.tagline:hover,
+#bq-select .k2l span:hover,
+.bn:hover,
+#bn-dn-w:hover,
+#bv-mode:hover,
+.bv-g:hover,
+.bv-vide:hover,
+.hm-fine:hover,
 .btn-sig:hover,
-.fn-line:hover,
 .btn-coral:hover,
 .btn-back:hover,
 .note.ok:hover,
@@ -776,7 +866,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-draw summary:hover,
 .dc-draw .in:hover,
 .dc-draw .in b:hover,
-.brand-subtitle:hover,
 .brand-names:hover,
 .brand-legal:hover,
 #sw-col-sold:hover,
@@ -871,7 +960,7 @@ div:not(:has(> :not(br,wbr))):hover,
 <!-- Pas de `role=button` : la pièce PORTE une saisie, et un bouton ne contient
      pas de champ. Comme `#gate-asteroid` sur COM, c'est un objet qu'on prend —
      le clavier l'ouvre par Entrée ou Espace (`aria-label` + `tabindex`). -->
-<div class="hi" id="hi" tabindex="0" aria-label="My Higher — turn it to open my board">
+<div class="hi" id="hi" tabindex="0" aria-label="My Higher — tap it to play the method, turn it over to open my board">
 <div class="slogan" id="slogan">
   <div class="hi-face hi-front">
     <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use>
@@ -887,70 +976,45 @@ div:not(:has(> :not(br,wbr))):hover,
 </div>
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
-<div class="tagline">OWN/YOUR/TIME&nbsp;&nbsp;&nbsp;NOW:WON&nbsp;&nbsp;&nbsp;<span id="tag-loc">WRLD</span></div>
 
-
-<nav>
-  <div id="menu-main" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">
-
-    <!-- DECODE EN PREMIER : l'unicité de la marque, c'est l'œuvre née d'une box
-         du TOTEHM — on la retrouve par son nom. Le bouton ET la saisie sont la
-         BOÎTE navy perforée, toujours, pas seulement au survol. -->
-    <div class="menu-row">
-      <button class="btn-sig" id="decode-btn">Decode a Totehm Cloth</button>
-    </div>
-
-    <!-- Physical creation and orders stay on higher.boutique. -->
-    <div class="fn-line">Totehm Cloths · wear it</div>
-
-    <!-- 1 : Streetwear -->
-    <div class="sw-block">
-      <a class="btn-sig" href="streetwear.html">Create my Totehm Streetwear Cloth</a>
-      <!-- 05/10 : la collection du moment, au format des marques — un NOM, jamais un logo. -->
-      <span class="brand-subtitle">COLLECTION OF THE MOMENT</span>
-      <div class="brand-names" id="collab">Totehm x Champion 2026</div>
-      <div id="sw-col-sold"></div>
-    </div>
-
-    <!-- 2 : Luxury -->
-    <div class="lux-block">
-      <a class="btn-sig" href="/luxury">Totehmize my Cloth &amp; stuff</a>
-      <!-- 02/10 : les NOMS, jamais les logos (droit des marques). -->
-      <span class="brand-subtitle">BRAND WE TOTEHMIZE</span>
-      <div class="brand-names">Hermès · Louis Vuitton · Gucci</div>
-      <div class="brand-legal">Independent. Not affiliated with these brands.</div>
-    </div>
-
-    <div class="menu-row">
-      <button class="btn-sig" id="email-btn">Email for dope news</button>
-      <input class="line-input hide" id="email-input" type="email" maxlength="120" placeholder="your@email">
-      <div class="note dim hide" id="email-note"></div>
-    </div>
-
-  </div>
-</nav>
-
-<div class="realwrap"><a href="https://www.totehm.com" target="_blank" rel="noopener"><img src="assets/img/no_social_media.jpg" alt="No Social Media" class="real" id="real-img"></a></div>
-  
-  <!-- accès au contexte de marque -->
-  <button class="ctx-down" id="ctx-down" aria-label="Think same but opposite">
-    <span class="ctx-label">Think same but opposite</span>
-    <svg class="chev bob" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
+<!-- ══ LA POCHETTE · 28/11/2026 ══ Le HIGHER, puis trois touches de la manette (`tools/ps2.css`) et la ligne du mode.
+     Tout le reste vit derrière un geste : ▶ le Discover (`/greatness`, avec Think same but opposite), ▭ STREETWEAR ·
+     LUXURY, ⟲ mon tableau ; le manche : ↑ ma box · ← mon média · → mon spot · ↓ Decode. Un tap sur le Higher joue
+     la méthode Stoner. -->
+<div id="bq-keys" role="group" aria-label="The controller">
+  <button type="button" id="bq-start" class="k2r is-start" aria-label="Greatness — discover higher.boutique"><i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true">Greatness</span></button>
+  <button type="button" id="bq-select" class="k2r is-select" aria-label="Select — luxury or streetwear"><i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="bq-sw">Streetwear</span><span class="bq-lx">Luxury</span></span></button>
+  <button type="button" id="bq-flip" class="k2 k2-f is-navy" data-hover-art aria-label="Turn it over — my board"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
+</div>
+<div id="bq-line" aria-live="polite">
+  <!-- 02/10 : les NOMS, jamais les logos (droit des marques). -->
+  <div class="bq-l bq-l-lx"><div class="brand-names">Hermès · Louis Vuitton · Gucci</div><div class="brand-legal">Independent. Not affiliated with these brands.</div></div>
+  <!-- 05/10 : la collection du moment, au format des marques — un NOM, jamais un logo. -->
+  <div class="bq-l bq-l-sw"><div class="brand-names" id="collab">Totehm x Champion 2026</div><div id="sw-col-sold"></div></div>
+</div>
 </section>
 
-<!-- SECTION CONTEXTE : vidéo de marque -->
-<section class="context" id="context">
-  <button class="ctx-up" id="ctx-up" aria-label="Remonter">
-    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
-  </button>
-  <video class="ctx-vid" id="ctx-vid" playsinline muted controls preload="none"></video>
-  <!-- Dope branding : juste sous la vidéo -->
-  <!-- 05/10 : le branding vit sur totehm.com — un lien, par le pont (arrive connecté). -->
-  <!-- 27/10 (Wah) : il renvoie DIRECTEMENT sur totehm.space (par le pont : on y arrive connecté). -->
-  <a class="btn-sig" id="brand-btn" href="https://www.totehm.space/" data-space="/">Experience our dope branding</a>
-  <a class="mc-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>
-</section>
+<div id="bjoy" role="group" aria-label="Where I go">
+  <button id="bn-up" class="bn" type="button" aria-label="My TOTEHM — choose a box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg></button>
+  <button id="bn-lf" class="bn bn-x" type="button" aria-label="My media"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg></button>
+  <div id="bj-box" class="k2j" aria-hidden="true"><span class="k2j-c"></span></div>
+  <button id="bn-rt" class="bn bn-x" type="button" aria-label="My spots"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg></button>
+  <button id="bn-dn" class="bn" type="button" aria-label="Decode a Totehm Cloth"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6 L8 11 L13 6"/></svg><span id="bn-dn-w">decode</span></button>
+</div>
+<!-- Wah : « garde l'image parental advisory qui renvoie sur totehm.com, le plaçant comme un réseau social sur
+     higher.boutique (et bien plus par la suite) » — par le pont : un membre y arrive connecté. -->
+<a id="bq-sticker" href="https://www.totehm.com" data-com="" aria-label="No traditional social media — totehm.com"><img src="assets/img/no_social_media.jpg" alt="No traditional social media. We got our own." class="real" id="real-img"></a>
+<a class="mc-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>
+
+<!-- ↑ ← → : CE QUE JE TOTEHMISE -->
+<div id="bv" role="dialog" aria-modal="true" aria-label="What I totehmize" aria-hidden="true">
+  <div id="bv-head"><span id="bv-titre"></span><span id="bv-mode"></span></div>
+  <div id="bv-list"></div>
+  <div class="note dim" id="bv-note" role="status"></div>
+  <button id="bv-x" type="button" data-hover-art class="k2 k2-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+<!-- ▶ GREATNESS : la couche du Discover (`/greatness?embed=1`), créée au premier appui -->
+<div id="bxd" aria-hidden="true"></div>
 
 <!-- FULL-SCREEN : le Totehm Cloth décodé — l'élément en tête (08/10) -->
 <!-- 26/10 (Wah) : LE HIGHER RETOURNÉ — la recherche dedans, et dessous mon
@@ -970,6 +1034,12 @@ div:not(:has(> :not(br,wbr))):hover,
     <section id="hb-luxury" class="hb-panel hb-after" role="tabpanel" aria-label="My Totehmizations"></section>
     <section id="hb-account" class="hb-panel hb-after" role="tabpanel" aria-label="My account"></section>
   </div>
+  <!-- UN TAP SUR LE HIGHER : la méthode Stoner, ses onze films, sans un mot (28/11, Wah). -->
+  <div id="hm" aria-label="The Stoner method">
+    <video id="hm-vid" playsinline preload="auto"></video>
+    <div id="hm-rail" aria-hidden="true"></div>
+    <div id="hm-fin"><a class="btn-sig" id="hm-go" href="https://www.totehm.space/stoner" data-space="/stoner">Get the whole method</a><span class="hm-fine">on totehm.space · the Totehmpaper</span></div>
+  </div>
   <button id="hb-x" type="button" data-hover-art class="k2 k2-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 </div>
 
@@ -982,7 +1052,9 @@ div:not(:has(> :not(br,wbr))):hover,
   <div class="dc" id="decode-msg"></div>
 </div>
 
-<button id="conn-bar" class="mc" type="button" aria-label="member space"><span class="dot"></span>CONNECT WITH MY TOTEHM</button>
+<!-- 28/11 : le coin membre tient son coin dans un en-tête FIXE (comme /luxury) — connecté, le bloc commun pose
+     `position:relative` sur la pièce, qui sans lui tombait sur le manche. -->
+<header id="bq-top"><button id="conn-bar" class="mc" type="button" aria-label="member space"><span class="dot"></span>CONNECT WITH MY TOTEHM</button></header>
 <!-- 23/10 : plus de fenêtre membre ici. L'espace membre vit sur totehm.com ;
      cette page ne fait que CONNECTER (PKCE vers totehm.com/auth) et, connecté,
      montrer le nom qui ramène chez soi. -->
@@ -1144,18 +1216,13 @@ document.addEventListener('click',e=>{
 },true);
 
 const $=id=>document.getElementById(id);
-const SBURL='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/higher_boutique/';
 
 window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;
   $('decode-fs').classList.remove('show');
+  /* Revenir d'une page d'achat par « précédent » : la couche du choix est déjà refermée. */
+  $('bv').classList.remove('is-on','is-open','is-part'); document.body.classList.remove('is-bv');
 });
-
-/* La saisie remplace son bouton et VIENT à l'écran (une transition, jamais une
-   @keyframes : elle rejouerait à chaque redessin). */
-function morph(btn,input,note){btn.onclick=()=>{btn.classList.add('hide');input.classList.remove('hide');if(note){note.classList.remove('hide');}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>input.classList.add('is-in')));
-  setTimeout(()=>input.focus({preventScroll:true}),100);};}
 
 /* DECODE a Totehm Cloth — 08/10 : LA PAGE DU CLOTH, L'ÉLÉMENT EN TÊTE.
    Wah : « c'est ce nom du totehm cloth que l'on peut accéder au design généré :
@@ -1609,15 +1676,16 @@ function hbDos(mode,deLaMain){
   HI.bloquer(mode==='q');
   /* Le dos arrive par le MOTEUR, pas par une classe : c'est le même
      retournement, qu'il vienne du bouton ou de la main. Venu de la MAIN, le
-     geste le pose lui-même : on ne lui commande pas un second atterrissage. */
-  if(!deLaMain) HI.aller(1);
+     geste le pose lui-même : on ne lui commande pas un second atterrissage.
+     28/11 — LA MÉTHODE ne retourne pas la pièce : le Higher GRANDIT tel quel. */
+  if(!deLaMain&&mode!=='method') HI.aller(1);
   if(mode==='q'){
     q.value=hbPrefix(); $('dc-note').className='note dim'; $('dc-note').textContent='';
     setTimeout(()=>{ try{ q.focus({preventScroll:true}); q.setSelectionRange(q.value.length,q.value.length); }catch(_){} },420);
     return;
   }
   const r=$('hb');
-  r.classList.add('is-on'); r.dataset.tab=r.dataset.tab||'cloths';
+  r.classList.add('is-on'); r.dataset.tab=r.dataset.tab||'cloths'; r.dataset.mode=mode;
   /* LA PIÈCE GARDE SON RAPPORT 3 : elle grandit d'un seul coup, ses perforations
      restent rondes et elle déborde — jamais étirée. On la mesure SUR le Higher
      pour qu'elle en parte exactement, à sa taille et à sa place. */
@@ -1628,12 +1696,13 @@ function hbDos(mode,deLaMain){
   r.style.setProperty('--dx',Math.round(b.left+b.width/2-innerWidth/2)+'px');
   r.style.setProperty('--dy',Math.round(b.top+b.height/2-innerHeight/2)+'px');
   requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('is-open')));
+  if(mode==='method'){ setTimeout(()=>{ if(HB.mode==='method'){ r.classList.add('is-pret'); METHODE.jouer(); } },340); return; }
   setTimeout(()=>{ if(HB.mode==='board')r.classList.add('is-pret'); },340);
   hbTableau();
 }
 function hbFermer(){
   if(!HB.mode)return;
-  const plein=HB.mode==='board'; HB.mode=null;
+  const plein=HB.mode==='board'||HB.mode==='method'; if(HB.mode==='method') METHODE.arreter(); HB.mode=null;
   const r=$('hb'); r.classList.remove('is-open','is-pret');
   $('hb-note').textContent=''; $('dc-note').textContent='';
   try{ $('decode-q').blur(); }catch(_){}
@@ -1644,9 +1713,15 @@ function hbFermer(){
    face, il referme tout. Le geste décide, le reste suit. */
 HI.surVerso=()=>{ if(!HB.mode) hbDos('board',true); };
 HI.surFace=f=>{ if(f===0&&HB.mode) hbFermer(); };
-$('decode-btn').onclick=()=>{ HB.mode==='q'?hbFermer():hbDos('q'); };
-/* Un tap vaut un retournement (COM : un clic sur le papier le retourne aussi). */
-$('hi').onclick=()=>{ if(HI.occupe())return; HB.mode?hbFermer():hbDos('board'); };
+/* ↓ — DECODE (28/11) : le Higher se retourne SUR PLACE et l'on écrit le nom à son dos — comme ↓ sur totehm.com
+   retourne le TOTEHM pour chercher un écosystème. La flèche du bas, le manche, la molette, le doigt y mènent. */
+function decoder(){ if(HI.occupe())return; if(HB.mode==='q'){ hbFermer(); return; } if(!HB.mode) hbDos('q'); }
+/* 28/11 (Wah : « quand t'appuies sur le Higher, ce serait drôle de lancer la méthode stoner de totehm.space, mais
+   juste avec le Higher et les vidéos ») : un TAP joue la méthode ; le RETOURNER (à la main, ou ⟲) ouvre mon tableau. */
+$('hi').onclick=()=>{ if(HI.occupe())return; HB.mode?hbFermer():hbDos('method'); };
+/* ⟲ — « une touche retourner comme sur le totehm version déployé… certaines personnes ne sauront pas qu'il faille
+   retourner le Higher pour accéder à leur dashboard » (Wah, 28/11). */
+$('bq-flip').onclick=()=>{ if(HI.occupe())return; HB.mode?hbFermer():hbDos('board'); };
 /* ⚠️ La saisie VIT DANS le Higher : sa touche Entrée remonterait jusqu'ici et
    refermerait l'objet au moment même où l'on décode (mesuré). Le clavier du
    Higher ne répond donc qu'à LUI. */
@@ -1663,7 +1738,43 @@ $('hb').addEventListener('click',e=>{
   if(d){ decode(d.dataset.hbDecode); return; }
   if(e.target.closest('[data-hb-connect]')){ ECO_AUTH.login(false,'/'); return; }
   if(e.target.closest('[data-hb-com]')){ ssoVersDomaine(sb,'com','https://www.totehm.com/totehm'); return; }
-  if(e.target.closest('[data-hb-out]')){ ECO_AUTH.logout().then(()=>location.reload()); }
+  if(e.target.closest('[data-hb-out]')){ ECO_AUTH.logout().then(()=>location.reload()); return; }
+  if(e.target.closest('[data-hb-news]')){ nouvelles(); }
+});
+/* ══ MY ACCOUNT · DOPE NEWS ET CONTACT (28/11, Wah : « mettre l'email news et la prise de contact dans le
+   dashboard ») ══ Connecté, un tap suffit : l'adresse est celle de la session. Sans compte, on la tape, comme avant.
+   Le contact passe par la fonction `contact` — higher.boutique ne reçoit aucun email : le message est ÉCRIT en base,
+   puis relayé aux administrateurs (pot de miel `website`, trois par heure). */
+async function nouvelles(){
+  const n=$('hb-news-n'); if(!n)return;
+  const q=$('hb-news-q'), {data:{session}}=await sb.auth.getSession();
+  const v=(q?q.value:(session?.user?.email||'')).trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ n.className='note no'; n.textContent='invalid email'; return; }
+  n.className='note dim'; n.textContent='…';
+  const {error}=await sb.from('subscribers').insert({email:v});
+  if(error&&error.code!=='23505'){ console.error('[subscribers]',error.message); n.className='note no'; n.textContent='try again'; return; }
+  n.className='note ok'; n.textContent=error?'already in':"you're in"; if(q)q.disabled=true;
+  const b=$('hb').querySelector('[data-hb-news]'); if(b)b.disabled=true;
+}
+$('hb').addEventListener('keydown',e=>{ if(e.target.id==='hb-news-q'&&e.key==='Enter'){ e.preventDefault(); nouvelles(); } });
+$('hb').addEventListener('submit',async e=>{
+  const f=e.target.closest('#hb-contact'); if(!f)return; e.preventDefault();
+  const n=$('hb-contact-n'), b=f.querySelector('button[type="submit"]');
+  const email=f.elements.email.value.trim(), message=f.elements.message.value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ n.className='note no'; n.textContent='your email first'; return; }
+  if(message.length<2){ n.className='note no'; n.textContent='your message'; return; }
+  b.disabled=true; n.className='note dim'; n.textContent='sending…';
+  let ok=false, why='';
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(SSO_FN+'contact',{method:'POST',headers:{'content-type':'application/json','apikey':SB_ANON,
+      'authorization':'Bearer '+(session?.access_token||SB_ANON)},
+      body:JSON.stringify({email,message,website:f.elements.website.value})});
+    const j=await r.json().catch(()=>({})); ok=r.ok&&j.ok===true; why=j.error||String(r.status);
+  }catch(x){ why=x&&x.message||'network'; }
+  if(!ok){ console.error('[contact]',why); b.disabled=false; n.className='note no';
+    n.textContent=why==='later'?'one moment — try again later':why==='email'?'your email first':'try again'; return; }
+  n.className='note ok'; n.textContent='sent — we answer by email'; f.elements.message.value=''; f.elements.message.disabled=true;
 });
 $('decode-q').addEventListener('keydown',e=>{ e.stopPropagation();
   if(e.key==='Enter')decode($('decode-q').value.trim());
@@ -1675,6 +1786,17 @@ const HB_ETAT={making:'in the making',production:'in production',shipped:'shippe
 const HB_LUX={quoted:'deposited',paid:'paid',requested:'studied',declined:'refunded',cancelled:'cancelled'};
 const hbVide=t=>'<div class="hb-vide">'+esc(t)+'</div>';
 const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<br><button type="button" data-hb-connect="1">connect with my totehm</button></div>';
+/* 28/11 — MY ACCOUNT : dope news et contact. Les titres sont des LIGNES grises (`span`) : le corail est le nom
+   du membre, rien d'autre. */
+const hbNews=signe=>'<div class="hb-row"><span>dope news</span>'
+  +(signe?'<div class="hb-acts"><button type="button" data-hb-news="1">email me dope news</button></div>'
+         :'<input class="line-input" id="hb-news-q" type="email" maxlength="120" placeholder="your@email" autocomplete="email" enterkeyhint="send">')
+  +'<div class="note dim" id="hb-news-n" role="status"></div></div>';
+const hbContact=email=>'<form class="hb-row" id="hb-contact" novalidate><span>contact</span>'
+  +'<input class="line-input" name="email" type="email" maxlength="254" placeholder="your@email" autocomplete="email" value="'+esc(email)+'">'
+  +'<textarea name="message" maxlength="2000" rows="4" placeholder="your message"></textarea>'
+  +'<input class="hb-pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+  +'<div class="hb-acts"><button type="submit">send</button></div><div class="note dim" id="hb-contact-n" role="status"></div></form>';
 async function hbTableau(){
   const seq=++HB.seq;
   const{data,error}=await sb.rpc('my_boutique_board');
@@ -1689,7 +1811,7 @@ async function hbTableau(){
   $('sl-name').textContent=HB.pseudo||'my totehm';
   if(!d.signed_in){
     $('hb-cloths').innerHTML=hbConnect; $('hb-luxury').innerHTML=hbConnect;
-    $('hb-account').innerHTML=hbConnect; return;
+    $('hb-account').innerHTML=hbConnect+hbNews(false)+hbContact(''); return;
   }
   const cl=Array.isArray(d.cloths)?d.cloths:[];
   $('hb-cloths').innerHTML=cl.length?cl.map(c=>'<div class="hb-row"><b>'+esc(c.name||'')+'</b>'
@@ -1708,7 +1830,8 @@ async function hbTableau(){
   $('hb-account').innerHTML='<div class="hb-row"><b>'+esc(d.pseudo||'my totehm')+'</b>'
     +'<div class="hb-acts"><button type="button" data-hb-com="1">my totehm</button>'
     +'<button type="button" data-hb-out="1">sign out</button>'
-    +'<a href="/terms_of_sale" target="_blank" rel="noopener">simple terms of sale</a></div></div>';
+    +'<a href="/terms_of_sale" target="_blank" rel="noopener">simple terms of sale</a></div></div>'
+    +hbNews(true)+hbContact((await sb.auth.getSession()).data.session?.user?.email||'');
 }
 $('decode-back').onclick=()=>{$('decode-fs').classList.remove('show');if(new URLSearchParams(location.search).has('decode'))history.replaceState(null,'','/');};
 /* Le câblage de la page d'un Cloth : le dope, et une photo qu'on ouvre en entier.
@@ -1768,34 +1891,6 @@ window.addEventListener('keydown',e=>{
 /* EXPERIENCE OUR BRANDING */
 document.querySelectorAll('[data-com]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();ssoVersDomaine(sb,'com','https://www.totehm.com'+a.dataset.com);}));
 
-/* EMAIL for dope news */
-morph($('email-btn'),$('email-input'),$('email-note'));
-$('email-input').addEventListener('keydown',async(e)=>{
-  if(e.key!=='Enter')return;
-  const v=$('email-input').value.trim();const note=$('email-note');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){note.className='note no';note.textContent='invalid email';return;}
-  note.className='note dim';note.textContent='…';
-  const {error}=await sb.from('subscribers').insert({email:v});
-  if(error){note.className= error.code==='23505'?'note ok':'note no';note.textContent= error.code==='23505'?'already in':'try again';return;}
-  note.className='note ok';note.textContent="you're in";$('email-input').disabled=true;
-});
-
-/* CONTEXTE DE MARQUE */
-(function(){
-  const ctx=$('context'),hero=$('hero'),v=$('ctx-vid');
-  let vloaded=false;
-  const loadVid=()=>{ if(!vloaded){ v.src=SBURL+'same_but_opposite.mp4'; vloaded=true; } };
-  $('ctx-down').addEventListener('click',()=>{ loadVid(); v.muted=false; ctx.scrollIntoView({behavior:'smooth'}); v.play().catch(()=>{}); });
-  $('ctx-up').addEventListener('click',()=>{ hero.scrollIntoView({behavior:'smooth'}); });
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){ loadVid(); v.play().catch(()=>{}); }
-      else{ v.pause(); }
-    });
-  },{threshold:0.55});
-  io.observe(ctx);
-})();
-
 (async()=>{
   const {data,error}=await sb.from('totehm_cloth_support').select('max_pieces,claimed').eq('active',true);
   if(error){console.error('[totehm_cloth_support]',error.message);return;}
@@ -1834,12 +1929,236 @@ document.querySelectorAll('[data-club]').forEach(a => a.addEventListener('click'
   e.preventDefault(); ssoVersDomaine(sb, 'club', 'https://www.figher.club' + a.dataset.club);
 }));
 
+/* ══ LA POCHETTE · LES GESTES · 28/11/2026 ═══════════════════════════════════════════════════════════════
+   Wah : « moderniser la boutique sur la base de totehm.com, la gamifier, la rendre plus minimaliste ». Les MÊMES
+   gestes que l'atterrissage de totehm.com (`#lvjoy`) — molette, trackpad, doigt, clavier, manche, chevrons, avec
+   ses seuils —, mais ce qu'ils ouvrent est à la boutique : ↑ ma box · ← mon média · → mon spot (sans compte : la
+   porte ; ↑ : le Discover) · ↓ Decode. ▶ le Discover, ▭ le mode, ⟲ mon tableau ; un tap sur le Higher : la méthode. */
+let ME=null;
+/* ▭ SELECT — LUXURY allumé par défaut (Wah, dans cet ordre : « en premier, totehmize a stuff and cloth… »), retenu
+   pour ce navigateur (une commodité : sans stockage, la page marche pareil). */
+const MODE=(()=>{
+  let m='luxury';
+  try{ const s=localStorage.getItem('bq_mode'); if(s==='streetwear'||s==='luxury') m=s; }catch(_){}
+  const peindre=()=>{ document.body.dataset.mode=m;
+    $('bq-select').setAttribute('aria-label','Select — '+m+' is on; switch to '+(m==='luxury'?'streetwear':'luxury')); };
+  peindre();
+  return { get:()=>m, set(v){ m=v==='streetwear'?'streetwear':'luxury'; try{ localStorage.setItem('bq_mode',m); }catch(_){} peindre(); },
+           basculer(){ this.set(m==='luxury'?'streetwear':'luxury'); } };
+})();
+$('bq-select').onclick=()=>MODE.basculer();
+
+/* LA MÉTHODE STONER — les onze films du seau public `stoner-method`, à la suite, sans un mot. Le son part avec le
+   doigt qui a tapé ; refusé, le film part muet plutôt que de figer. Un film qui manque est sauté. */
+const METHODE=(()=>{
+  const BASE='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/stoner-method/';
+  const FILMS=['step_0_know_yourself','step_1_repulsion','step_2_breath','step_3_amplify_breath','step_4_fully_aware',
+    'step_5_determination','step_6_make_it_Happen','step_7_step_by_step','step_8_love_the_process','step_9_express','step_10_Time'];
+  const v=$('hm-vid'), rail=$('hm-rail'), fin=$('hm-fin'); let i=0, seq=0, actif=false;
+  rail.innerHTML=FILMS.map(()=>'<span></span>').join('');
+  const peindre=()=>rail.querySelectorAll('span').forEach((s,k)=>{ s.classList.toggle('on',k===i); s.classList.toggle('vu',k<i); });
+  const finir=()=>{ i=FILMS.length; peindre(); fin.classList.add('is-on'); };
+  async function lancer(k){
+    const mien=++seq; i=k; peindre(); fin.classList.remove('is-on');
+    v.src=BASE+FILMS[k]+'.mp4'; v.muted=false;
+    try{ await v.play(); }
+    catch(_){ if(mien!==seq||!actif) return; v.muted=true; try{ await v.play(); }catch(e){ console.error('[method]',e&&e.message||e); } }
+  }
+  v.addEventListener('ended',()=>{ if(!actif) return; if(i+1<FILMS.length) lancer(i+1); else finir(); });
+  v.addEventListener('error',()=>{ if(!actif||!v.getAttribute('src')) return; console.error('[method] film',FILMS[i]);
+    const k=i; setTimeout(()=>{ if(actif&&i===k){ if(k+1<FILMS.length) lancer(k+1); else finir(); } },600); });
+  /* Un tap sur le film le met en pause ; un autre le relance. */
+  v.addEventListener('click',()=>{ if(!actif) return; v.paused?v.play().catch(()=>{}):v.pause(); });
+  return { jouer(){ actif=true; lancer(0); },
+           arreter(){ actif=false; seq++; v.pause(); v.removeAttribute('src'); try{ v.load(); }catch(_){} fin.classList.remove('is-on'); },
+           etat:()=>({actif, film:i, n:FILMS.length, fin:fin.classList.contains('is-on'), muet:v.muted, src:!!v.getAttribute('src')}) };
+})();
+
+/* ↑ ← → — CE QUE JE TOTEHMISE. Rien ne se croit sur l'adresse : la page d'achat relit la box dans MON TOTEHM
+   (`my_totehm`) et le paiement relit la photo (`_box_shots`). `my_media_shots` et `my_spot_shots` rendent exactement
+   ce que le paiement sait relire : mes images d'une box vivante, mes spots publiés avec photo. */
+const VUES=(()=>{
+  const el=$('bv'), liste=$('bv-list'), note=$('bv-note');
+  const TITRE={h:'my totehm · choose a box', g:'my media · choose a photo', d:'my spots · choose a spot'};
+  const GENRE={h:'habit',o:'objective',r:'repulsion',w:'story',v:'vision'};
+  /* L'ordre de streetwear (MY STORY · MY GRIND · MY VISION) et ses couleurs de papier. */
+  const VUE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],['habits','habit','my habits','#333366'],
+             ['repulsions','repulsion','my repulsions','#743169'],['visions','vision','my vision','#36498c']];
+  let ouvert=null, seq=0, hist=false;
+  const lien=(kind,ref,shot)=>'/'+MODE.get()+'?wear='+encodeURIComponent(kind+':'+ref)+(shot?'&shot='+encodeURIComponent(shot):'');
+  const vide=(t,ecrire)=>'<div class="bv-vide">'+esc(t)+(ecrire?'<br><button type="button" class="btn-sig" data-bv-com="1">'+esc(ecrire)+'</button>':'')+'</div>';
+  function ouvrir(d){
+    if(!ME){ ECO_AUTH.login(false,'/'); return; }
+    if(ouvert) return; ouvert=d; const s=++seq;
+    el.dataset.v=d; el.classList.remove('is-part'); el.classList.add('is-on'); el.setAttribute('aria-hidden','false');
+    document.body.classList.add('is-bv');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(ouvert===d) el.classList.add('is-open'); }));
+    $('bv-titre').textContent=TITRE[d]; $('bv-mode').textContent=MODE.get(); note.textContent='';
+    liste.innerHTML='<div class="bv-vide">…</div>'; liste.scrollTop=0;
+    try{ history.pushState({bv:1},''); hist=true; }catch(_){ hist=false; }
+    setTimeout(()=>{ try{ $('bv-x').focus({preventScroll:true}); }catch(_){} },60);
+    (d==='h'?boites:d==='g'?medias:spots)(s);
+  }
+  function rendre(){ if(!ouvert) return; ouvert=null; hist=false; seq++;
+    el.classList.remove('is-open'); el.setAttribute('aria-hidden','true'); document.body.classList.remove('is-bv');
+    setTimeout(()=>{ if(!ouvert) el.classList.remove('is-on'); },360); }
+  function fermer(){ if(!ouvert) return; if(hist&&history.state&&history.state.bv) history.back(); else rendre(); }
+  addEventListener('popstate',()=>{ if(ouvert) rendre(); });
+  async function boites(s){
+    const {data,error}=await sb.rpc('my_totehm'); if(s!==seq) return;
+    if(error){ console.error('[my_totehm]',error.message); liste.innerHTML=vide('unavailable, try again'); return; }
+    const t=data||{}, html=[], habs=[], vus=new Set();
+    /* Une Habit n'a pas d'identifiant : son TEXTE est sa référence (`_box_matter`) — toutes, dans leur ordre. */
+    (t.habits||[]).forEach(h=>{ const x=(h.t||'').trim(); if(!x||vus.has(x)) return; vus.add(x);
+      habs.push({ref:x,text:x,is:Array.isArray(h.is)&&h.is.length?h.is:(h.i?[h.i]:[])}); });
+    const net=a=>(a||[]).filter(x=>(x.text||'').trim()).map(x=>({ref:x.id,text:x.text,is:x.is||[]}));
+    const par={stories:net(t.stories),visions:net(t.visions),objectives:net(t.objectives),habits:habs,repulsions:net(t.repulsions)};
+    for(const [k,kind,nom,skin] of VUE){
+      const l=par[k]||[]; if(!l.length) continue;
+      html.push('<div class="bv-g">'+esc(nom)+'</div>');
+      l.forEach(o=>{ const tick=(o.is||[]).filter(i=>DC_INT[i]).map(i=>'<i style="background:'+DC_INT[i][1]+'"></i>').join('');
+        const i0=(o.is||[]).find(i=>DC_INT[i]);
+        html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin+'" data-href="'+esc(lien(kind,String(o.ref)))+'">'
+          +(tick?'<span class="tick">'+tick+'</span>':'')+'<div class="nm">'+esc(o.text)+'</div>'
+          +(i0?'<div class="sb"><span style="color:'+DC_INT[i0][1]+';font-weight:700">'+DC_INT[i0][0]+'</span><span>'+DC_INT[i0][2]+'</span></div>':'')
+          +'</div>'); });
+    }
+    liste.innerHTML=html.length?html.join(''):vide('Your TOTEHM is empty. One box is enough.','write it on totehm.com');
+  }
+  /* Une tuile lit sa VIGNETTE (`<chemin>.jpg`, `tools/vignette.js`) et retombe sur la photo si elle manque. */
+  async function tuiles(s,rpc,bucket,classe,href){
+    const {data,error}=await sb.rpc(rpc); if(s!==seq) return;
+    if(error){ console.error('['+rpc+']',error.message); liste.innerHTML=vide('unavailable, try again'); return; }
+    const l=Array.isArray(data)?data:[];
+    if(!l.length){ liste.innerHTML=vide(classe==='m'?'No photo in your TOTEHM yet.':'No spot with a photo yet.','add one on totehm.com'); return; }
+    liste.innerHTML=l.map((x,k)=>'<button type="button" class="sh-t '+classe+'" data-k="'+k+'" data-href="'+esc(href(x))+'" aria-label="'
+      +esc(x.txt||'')+'"><img alt="" loading="lazy">'+(classe==='s'?'<figcaption>'+esc(x.txt||'')+'</figcaption>':'')+'</button>').join('');
+    const chemins=l.map(x=>String(x.path||''));
+    const {data:u,error:e2}=await sb.storage.from(bucket).createSignedUrls(chemins.flatMap(p=>[p+'.jpg',p]),3600);
+    if(s!==seq) return;
+    if(e2){ console.error('[signed urls]',e2.message); return; }
+    const url=new Map((u||[]).filter(r=>r&&r.signedUrl).map(r=>[r.path,r.signedUrl]));
+    liste.querySelectorAll('.sh-t[data-k]').forEach(b=>{ const p=chemins[+b.dataset.k], im=b.querySelector('img'), vg=url.get(p+'.jpg'), o=url.get(p);
+      if(vg){ im.onerror=()=>{ if(o&&im.src!==o) im.src=o; }; im.src=vg; } else if(o) im.src=o; });
+  }
+  const medias=s=>tuiles(s,'my_media_shots','element-media','m',x=>lien(GENRE[x.kind],x.ref,x.id));
+  const spots=s=>tuiles(s,'my_spot_shots','moments','s',x=>lien('habit',x.habit,x.id));
+  /* Le choix : la couche s'efface, et l'achat du mode allumé s'ouvre avec la source déjà choisie. */
+  function choisir(t){ const h=t&&t.dataset.href; if(!h) return;
+    hist=false; try{ history.replaceState(null,''); }catch(_){}
+    el.classList.add('is-part'); setTimeout(()=>{ location.href=h; },200); }
+  liste.addEventListener('click',e=>{ if(e.target.closest('[data-bv-com]')){ ssoVersDomaine(sb,'com','https://www.totehm.com/totehm'); return; }
+    choisir(e.target.closest('[data-href]')); });
+  liste.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.bv-bx')){ e.preventDefault(); choisir(e.target); } });
+  $('bv-x').onclick=fermer;
+  addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fermer(); } },true);
+  return { ouvrir, fermer, ouvert:()=>ouvert };
+})();
+
+/* ▶ GREATNESS — LE DISCOVER, EN COUCHE (`/greatness?embed=1`), comme `/monetize` sur totehm.com : la page DIT
+   (`{totehm:'g', ev}`), l'accueil FAIT. Le cadre délègue `autoplay` : la vidéo part avec le son du doigt. */
+const GREAT=(()=>{
+  const racine=$('bxd'); let f=null, pret=false, ouvert=false, hist=false, apres=null;
+  const envoyer=m=>{ if(pret&&f&&f.contentWindow) f.contentWindow.postMessage(Object.assign({totehm:'g'},m),location.origin); };
+  function ouvrir(){
+    if(ouvert) return; ouvert=true;
+    if(!f){ f=document.createElement('iframe'); f.title='Greatness'; f.allow='autoplay; fullscreen';
+      f.src='/greatness?embed=1&mode='+MODE.get()+'&in='+(ME?1:0); racine.append(f); }
+    else envoyer({cmd:'open', mode:MODE.get(), in:!!ME});
+    racine.classList.add('is-open'); racine.setAttribute('aria-hidden','false'); document.body.classList.add('is-great');
+    try{ history.pushState({great:1},''); hist=true; }catch(_){ hist=false; }
+    setTimeout(()=>{ try{ f.focus(); }catch(_){} },80);
+  }
+  function rendre(){ if(!ouvert) return; ouvert=false; hist=false;
+    racine.classList.remove('is-open'); racine.setAttribute('aria-hidden','true'); document.body.classList.remove('is-great');
+    envoyer({cmd:'sleep'}); const g=apres; apres=null; if(g) setTimeout(g,380); }
+  function fermer(g){ if(!ouvert) return; apres=g||null; if(hist&&history.state&&history.state.great) history.back(); else rendre(); }
+  addEventListener('popstate',()=>{ if(ouvert) rendre(); });
+  addEventListener('message',e=>{
+    if(e.origin!==location.origin||!e.data||e.data.totehm!=='g'||!f||e.source!==f.contentWindow) return;
+    const d=e.data;
+    if(d.ev==='ready'){ pret=true; return; }
+    if(d.ev==='close'){ fermer(); return; }
+    if(d.ev==='go') fermer(()=>agir(String(d.go||'')));
+  });
+  addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fermer(); } },true);
+  return { ouvrir, fermer, ouvert:()=>ouvert, pret:()=>pret };
+})();
+/* Ce que demande le Discover : l'achat du mode, mes box, la porte, ou totehm.space par le pont. */
+function agir(go){
+  if(go==='luxury'||go==='streetwear'){ location.href='/'+go; return; }
+  if(go==='box'){ VUES.ouvrir('h'); return; }
+  if(go==='connect'){ ECO_AUTH.login(false,'/'); return; }
+  if(go==='space') ssoVersDomaine(sb,'space','https://www.totehm.space/');
+}
+$('bq-start').onclick=()=>GREAT.ouvrir();
+
+/* LE MANCHE — les gestes de l'atterrissage de totehm.com : 75 px de trackpad en X, 70 en Y, un verrou de 350 ms
+   que l'inertie prolonge ; le doigt au-delà de 60 px en moins de 0,9 s ; le manche tiré dans un sens (15 px de
+   course). Pas sur le Higher : il se tourne. Rien ne passe quand une couche est ouverte. */
+(function manche(){
+  const jy=$('bjoy'), bx=$('bj-box'), RAYON=15, SEUIL=6;
+  const libre=()=>!HB.mode&&!VUES.ouvert()&&!GREAT.ouvert()&&!$('decode-fs').classList.contains('show')
+    &&!$('dc-full').classList.contains('show')&&!document.body.classList.contains('eco-modal')&&!HI.occupe();
+  const vise=v=>['g','d','h','b'].forEach(k=>jy.classList.toggle('vers-'+k,k===v));
+  const pose=(a,b)=>{ bx.style.setProperty('--mx',a.toFixed(1)+'px'); bx.style.setProperty('--my',b.toFixed(1)+'px'); };
+  const centre=()=>{ pose(0,0); bx.classList.remove('tenu'); vise(null); };
+  let repos=0;
+  function pousse(d){ const p={g:[-RAYON,0],d:[RAYON,0],h:[0,-RAYON],b:[0,RAYON]}[d]; if(!p) return;
+    vise(d); pose(p[0],p[1]); clearTimeout(repos); repos=setTimeout(centre,240); }
+  function aller(d){
+    if(!libre()) return false;
+    pousse(d);
+    if(d==='b') decoder();
+    else if(d==='h'){ if(ME) VUES.ouvrir('h'); else GREAT.ouvrir(); }
+    else VUES.ouvrir(d);
+    return true;
+  }
+  $('bn-up').onclick=()=>aller('h'); $('bn-dn').onclick=()=>aller('b'); $('bn-lf').onclick=()=>aller('g'); $('bn-rt').onclick=()=>aller('d');
+  let id=null, x0=0, y0=0, dx=0, dy=0;
+  const sens=()=>Math.max(Math.abs(dx),Math.abs(dy))<SEUIL?null:(Math.abs(dx)>Math.abs(dy)?(dx<0?'g':'d'):(dy<0?'h':'b'));
+  bx.addEventListener('pointerdown',e=>{ if(!libre()) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; dx=dy=0;
+    bx.classList.add('tenu'); try{ bx.setPointerCapture(id); }catch(_){} });
+  bx.addEventListener('pointermove',e=>{ if(id===null||e.pointerId!==id) return;
+    const ax=e.clientX-x0, ay=e.clientY-y0, n=Math.hypot(ax,ay), k=n>RAYON?RAYON/n:1; dx=ax*k; dy=ay*k; pose(dx,dy); vise(sens()); });
+  bx.addEventListener('pointerup',e=>{ if(id===null||e.pointerId!==id) return; const v=sens();
+    try{ bx.releasePointerCapture(id); }catch(_){} id=null; centre(); if(v) aller(v); });
+  bx.addEventListener('pointercancel',()=>{ id=null; centre(); });
+  addEventListener('keydown',e=>{
+    if(!libre()||e.metaKey||e.ctrlKey||e.altKey) return;
+    const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')) return;
+    const d={ArrowUp:'h',ArrowDown:'b',ArrowLeft:'g',ArrowRight:'d'}[e.key]; if(!d) return;
+    e.preventDefault(); aller(d);
+  });
+  let sensR='', sum=0, last=0, verrou=0;
+  addEventListener('wheel',e=>{
+    if(!libre()) return;
+    const f=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1, x=e.deltaX*f, y=e.deltaY*f;
+    const hor=Math.abs(x)>Math.abs(y)*1.25; if(!hor&&Math.abs(y)<=Math.abs(x)*1.25) return;
+    const d=hor?(x>0?'g':'d'):(y>0?'h':'b'), now=Date.now();
+    e.preventDefault();
+    if(now<verrou){ verrou=now+260; return; }
+    if(now-last>180||d!==sensR) sum=0;
+    sensR=d; last=now; sum+=Math.min(160,Math.abs(hor?x:y));
+    if(sum>=(hor?75:70)){ sum=0; verrou=now+350; aller(d); }
+  },{passive:false});
+  let p=null;
+  addEventListener('touchstart',e=>{ p=null; if(!libre()||e.touches.length>1) return; const t=e.target;
+    if(t&&t.closest&&t.closest('#hi,input,textarea,select,a,#bjoy')) return;
+    p={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; },{passive:true});
+  addEventListener('touchend',e=>{ const q=p; p=null; if(!q||!libre()||Date.now()-q.t>900||!e.changedTouches.length) return;
+    const dx=e.changedTouches[0].clientX-q.x, dy=e.changedTouches[0].clientY-q.y;
+    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3) aller(dy<0?'h':'b');
+    else if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3) aller(dx<0?'g':'d'); },{passive:true});
+})();
+
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-19-vocabulaire-boutique';
-window.__totehm_boutique=()=>({ build:BUILD, page:'home', luxury_link:!!document.querySelector('a[href="/luxury"]'),
+const BUILD='2026-11-28-pochette';
+window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
+  keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
+  sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),
   club_links:document.querySelectorAll('[data-club]').length, logos:document.querySelectorAll('.brand-logo,img[src*="champion"]').length,
-  collab:/Champion 2026/.test(document.getElementById('collab')?.textContent||''), branding_space:document.getElementById('brand-btn')?.dataset.space==='/',
-  decode_first:(()=>{const m=document.getElementById('menu-main');return !!m&&m.firstElementChild?.contains(document.getElementById('decode-btn'));})(),
+  collab:/Champion 2026/.test(document.getElementById('collab')?.textContent||''),
   member_window:!!document.getElementById('member-window'), connect:document.getElementById('conn-bar')?.dataset.in||'0',
   higher:{ouvert:!!HB.mode, mode:HB.mode, face:HI.face(), tourne:HI.occupe(),
           onglet:document.getElementById('hb').dataset.tab||null, pret:document.getElementById('hb').classList.contains('is-pret')},
@@ -1863,15 +2182,17 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', luxury_link:!!document
     $('conn-bar').textContent=name;
     $('conn-bar').dataset.in=me?'1':'0';
     $('conn-bar').classList.toggle('is-in',!!me);
+    /* 28/11 : toute la pochette le sait — sans compte, DECODE se lit sous la flèche du bas. */
+    document.body.classList.toggle('is-in',!!me);
   }
   $('conn-bar').onclick=()=>{
     if(me)ssoVersDomaine(sb,'com','https://www.totehm.com/totehm');
     else ECO_AUTH.login(false,'/');
   };
   sb.auth.onAuthStateChange((_event,session)=>{
-    me=session?.user||null;setTimeout(mbPaint,0);
+    me=ME=session?.user||null;setTimeout(mbPaint,0);
   });
-  sb.auth.getSession().then(({data:{session}})=>{me=session?.user||null;mbPaint();});
+  sb.auth.getSession().then(({data:{session}})=>{me=ME=session?.user||null;mbPaint();});
 })();
 </script>
 <script data-ecosystem-ui="2026-10-05">

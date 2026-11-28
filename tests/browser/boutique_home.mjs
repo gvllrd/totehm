@@ -34,7 +34,10 @@ const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.hi
 await pg.goto('https://www.higher.boutique/');
 await pg.waitForFunction(() => window.__totehm_boutique && /47 pieces left/.test(document.querySelector('#sw-col-sold').textContent));
 const d = await pg.evaluate(() => window.__totehm_boutique());
-ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.decode_first && !d.member_window, 'the physical landing page: DECODE first, no member window here');
+/* 28/11 — LA POCHETTE (Wah : « moderniser sur la base de totehm.com, la gamifier, la rendre plus minimaliste ») :
+   le Higher, trois touches, le manche — et plus de menu empilé. Les gestes eux-mêmes : `boutique_pochette.mjs`. */
+ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && d.manche && !d.member_window,
+  '28/11 · la pochette : le Higher, ▶ ▭ ⟲ et le manche ; aucune fenêtre membre ici');
 // 30/10 (Wah) : « la face verso du [Higher] doit avoir EXACTEMENT les mêmes
 // perforations que la face recto — logique, on retourne la même pièce ». Donc
 // UN SEUL masque dans le document, et les deux faces le référencent.
@@ -52,14 +55,12 @@ const piece = await pg.evaluate(() => {
 ok(piece.masques === 1 && piece.trous === 18 && piece.faces === '#higher-slogan,#higher-dos'
    && piece.refs === 'url(#hmask),url(#hmask)' && piece.memeBoite && piece.ratio === 3,
   '30/10 · une seule pièce : les deux faces partagent LE MÊME masque (18 trous) et la même boîte ' + JSON.stringify(piece));
-// 27/10 (Wah) : « au format NORMAL, comme ses homologues ».
-const deco = await pg.evaluate(() => { const d = getComputedStyle(document.querySelector('#decode-btn')),
-  a = getComputedStyle(document.querySelector('a[href="streetwear.html"]'));
-  return { bord: d.borderImageSource, fond: d.backgroundColor, meme: d.backgroundColor === a.backgroundColor && d.fontSize === a.fontSize }; });
-ok(deco.bord === 'none' && deco.meme, 'Decode est un bouton comme les autres ' + JSON.stringify(deco));
 ok(!(await pg.$('.seam')) && !/one seam/i.test(await pg.textContent('body')), 'the landing page is bare again: no seam drawing, no caption');
-// 27/10 (Wah) : le Higher se retourne SUR PLACE, et le nom s'écrit À SON DOS.
-await pg.click('#decode-btn');
+const nu = await pg.evaluate(() => ({ menu: !!document.querySelector('#decode-btn,#menu-main,a[href="streetwear.html"],a[href="/luxury"],#context,.tagline'),
+  defile: document.scrollingElement.scrollHeight > innerHeight + 1 }));
+ok(!nu.menu && !nu.defile, '28/11 · plus de menu empilé ni de section vidéo : UN écran, qui ne défile pas ' + JSON.stringify(nu));
+// 27/10 (Wah) : le Higher se retourne SUR PLACE, et le nom s'écrit À SON DOS — 28/11 : par ↓, comme ↓ sur totehm.com.
+await pg.click('#bn-dn');
 await pg.waitForFunction(() => document.activeElement === document.querySelector('#decode-q'));
 await pg.waitForTimeout(760);
 const dec = await pg.evaluate(() => { const i = document.querySelector('#decode-q'), s = getComputedStyle(i);
@@ -78,14 +79,11 @@ ok(dec.focus && dec.v === '0.' && dec.caret === 2 && /251, 213, 202/.test(dec.co
   '27/10 · le Higher se retourne SUR PLACE : le nom s\'écrit à son DOS (le même papier perforé), et rien ne passe en plein écran ' + JSON.stringify(dec));
 await pg.screenshot({ path: OUT + '/bq_dos.png' });
 await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique && /47 pieces left/.test(document.querySelector('#sw-col-sold').textContent));
-ok(await pg.locator('a[data-space][href="https://www.totehm.space/"]').count()===1 && await pg.locator('#higher-btn,#lisbon-btn,a[href="/market"],a[href="/origins"]').count()===0,'digital art has one explicit SPACE destination; the physical homepage keeps its Cloth paths');
-ok(d.collab && d.logos === 0 && d.luxury_link, 'Totehm x Champion 2026 under Create, written, no logo');
-ok(d.branding_space && d.club_links === 0 && !(await pg.$('a[href="https://www.totehm.space/"].btn-sig:not(#brand-btn)')),
-  '27/10 · [Digital art · SPACE] est parti ; le branding mène DIRECTEMENT à totehm.space');
-const order = await pg.evaluate(() => { const a = document.querySelector('a[href="streetwear.html"]').getBoundingClientRect().top, c = document.querySelector('#collab').getBoundingClientRect().top, l = document.querySelector('a[href="/luxury"]').getBoundingClientRect().top; return a < c && c < l; });
-ok(order, 'the collection sits under [Create my Totehm Streetwear Cloth], above Luxury');
+ok(await pg.locator('#higher-btn,#lisbon-btn,a[href="/market"],a[href="/origins"]').count()===0 && d.club_links === 0,
+  'the physical homepage keeps its Cloth paths: no digital-art detour, no Club link');
+ok(d.collab && d.logos === 0, 'Totehm x Champion 2026, written, no logo');
 await pg.screenshot({ path: OUT + '/bq_landing.png' });
-await pg.click('#decode-btn');
+await pg.click('#bn-dn');
 await pg.waitForFunction(() => document.activeElement === document.querySelector('#decode-q'));
 await pg.waitForTimeout(700);   // le Higher finit de tourner : à 90° il n'a plus de largeur
 for(const [name, re, lvl] of [['0.hill', /Run the hill/, 'public'], ['0.lock', /reserved for its owner and their subscribers/, 'locked'], ['0.old', /I stay higher/, 'full']]){
@@ -264,7 +262,8 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:true, network:geo });
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique);
-  await pg.click('#hi');
+  /* 28/11 : ⟲ — « une touche retourner comme sur le totehm version déployé » (un tap sur la pièce joue la méthode). */
+  await pg.click('#bq-flip');
   await pg.waitForFunction(() => window.__totehm_boutique().higher.pret);
   await pg.waitForFunction(() => document.querySelectorAll('#hb-cloths .hb-row').length === 1);
   await pg.waitForTimeout(400);
@@ -272,7 +271,7 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
     onglet: window.__totehm_boutique().higher.onglet,
     pseudo: document.querySelector('#hb-nom').textContent.trim(),
     dos: document.querySelector('#sl-name').textContent.trim(),
-    rien: !document.querySelector('#hb input'),
+    rien: !document.querySelector('#hb input:not(#hb-account input)'),   /* 28/11 : MY ACCOUNT porte dope news et le contact */
     plein: (() => { const b = document.querySelector('#hb-bg').getBoundingClientRect();
       return b.width >= innerWidth && b.height >= innerHeight; })(),
     rang: (() => { const b = [...document.querySelectorAll('#hb-tabs button')].map(e => Math.round(e.getBoundingClientRect().top));
