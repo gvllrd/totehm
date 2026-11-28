@@ -84,12 +84,14 @@ export async function memberMedia(db:Client,grant:string,member:string,focus:Ele
   })),truncated:all.length>limit,element_available:true};
 }
 
+const CLUB_MATCHES = new Set(['same','words','intentions','close','pillar','echo']);
+
 /** Project already authorized Club views. No coordinates, snapshots, private
  * storage paths or file contents cross MCP, even if the native RPC contains them. */
 export function projectClubSpots(value:unknown){
   const r=obj(value);
   return {items:list(r.items).filter(x=>UUID.test(ref(x.spot_id||x.id))).map(x=>{
-    const exact=obj(x.exact), box=obj(x.habit_box);
+    const exact=obj(x.exact), box=obj(x.habit_box), reason=obj(x.kin).why;
     return {ref:ref(x.spot_id||x.id),url:'https://www.totehm.com/totehm?open=spot&id='+encodeURIComponent(ref(x.spot_id||x.id)),member:txt(x.creator||x.pseudo||x.owner_pseudo,80),
       habit:txt(box.name||x.habit),city:txt(x.city,120),place:txt(exact.place,160)||null,
       mode:txt(x.mode,20)||null,comment:txt(x.comment,400),audience:txt(x.audience,20)||null,
@@ -97,17 +99,22 @@ export function projectClubSpots(value:unknown){
       period:x.state==='will'?'future':x.state==='was'?'past':'now',
       intentions:Array.isArray(x.intentions)?x.intentions.filter((i:unknown)=>typeof i==='string').slice(0,7):[],
       objectives:list(box.objectives).map(o=>txt(o.text)),repulsions:list(box.repulsions).map(o=>txt(o.text)),
+      ...(CLUB_MATCHES.has(reason)?{match_reason:reason}:{}),
       presence_verified:false,source:'figher_club',
     };
   }),has_more:r.has_more===true,next_offset:Number(r.next_offset)||0,as_of:txt(r.as_of,80)};
 }
 export async function clubSpots(db:Client,grant:string,options:Row){
-  const r=await ecosystemRead(db,grant,'spots',{
+  const filters:Row={};
+  if(options.city)filters.city=options.city;
+  if(options.intentions)filters.intentions=options.intentions;
+  if(options.mode)filters.mode=options.mode;
+  if(options.habit_ref)filters[options.habit_match==='similar'?'akin':'habit']=options.habit_ref;
+  const result=await ecosystemRead(db,grant,'spots',{
     p_period:options.period,p_pseudo:options.member||null,p_limit:options.limit||6,p_offset:options.offset||0,
-    p_filters:{...(options.city?{city:options.city}:{}),...(options.intentions?{intentions:options.intentions}:{}),...(options.habit_ref?{habit:options.habit_ref}:{})},
+    p_filters:filters,
   });
-  // Native discovery intentionally matches names without case. An attachment
-  // bundle must retain the exact server reference, before labels are shortened.
-  const exact=options.habit_ref===undefined?r:{...r,items:list(r.items).filter(x=>(obj(x.habit_box).name||x.habit)===options.habit_ref)};
-  return projectClubSpots(exact);
+  // Resource attachments continue to match the exact server reference.
+  const exact=options.habit_ref!==undefined&&options.habit_match!=='similar';
+  return projectClubSpots(exact?{...result,items:list(result.items).filter(x=>(obj(x.habit_box).name||x.habit)===options.habit_ref)}:result);
 }

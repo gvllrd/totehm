@@ -13,12 +13,13 @@ const cases=[['habit',steps[0].t,'Écrire & lire / 読む #1','habits'],['object
  ['objective',id(2),'Transmit','visions']];   // 19/11 : objectif et vision = la MÊME box ; un lien « objective » retrouve celle devenue vision
 let checks=0;const check=(v,m)=>{assert(v,m);checks++;};
 const browser=await launch();
-async function sample({session=true,member=false,denied=false,delay=0}={}){
+async function sample({session=true,member=false,denied=false,delay=0,spot=null}={}){
  const writes=[];
  const {pg,ctx,log}=await page(browser,{dir:'com',origin,session,
  tables:{profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:steps,updated_at:'2026-11-08T12:00:00Z'}]},
  rpc:{my_totehm:async()=>{if(delay)await new Promise(r=>setTimeout(r,delay));return tree;},
- totehm_read:denied?{ok:false,why:'private'}:tree,my_landing:{signed_in:session,pseudo:'fixture'},element_orders_for:{ok:true,orders:{}}},
+ totehm_read:denied?{ok:false,why:'private'}:tree,my_landing:{signed_in:session,pseudo:'fixture'},element_orders_for:{ok:true,orders:{}},
+ spot_get:args=>spot&&args.p_id===spot.id?{ok:true,spot}:{ok:false,why:'nothing'}},
  network:(url,req)=>{if(url.pathname==='/rest/v1/totehms'&&req.method()!=='GET')writes.push(url.pathname);return null;}});
  return {pg,ctx,log,writes};
 }
@@ -66,5 +67,20 @@ try{
   await x.pg.waitForSelector('body.is-door');
   check(await x.pg.evaluate(()=>window.__totehm_element_link().state==='pending'&&document.body.classList.contains('gate')),'Without a session the login gate keeps the pending intention');
   check(!x.log.rpc.some(r=>r.name==='my_totehm'||r.name==='totehm_read'),'No account tree is read before signing in');await x.ctx.close();}
+ const spot={id:id(70),format:'spot',state:'will',starts_at:'2099-06-01T17:00:00Z',duration_min:20,city:'Lisbon',
+   exact:{place:'Authorized fixture studio'},mode:'social',audience:'figher',habit:'Draw outside',habit_box:{name:'Draw outside',ints:['express']}};
+ const spotUrl=origin+'/totehm?open=spot&id='+spot.id;
+ {const x=await sample({spot});await x.pg.goto(spotUrl);
+  await x.pg.waitForFunction(()=>window.__totehm_vx?.().ouvert==='spots'&&window.__totehm_vx().pret);
+  check(x.log.rpc.filter(r=>r.name==='spot_get').length===1&&x.log.rpc.some(r=>r.name==='spot_get'&&r.body.p_id===spot.id),'A shared spot opens by its exact ID without a list match');
+  check((await x.pg.locator('#vx').textContent()).includes('Draw outside'),'The native reader shows the authorized Habit from the exact spot');
+  await x.ctx.close();}
+ {const x=await sample();await x.pg.goto(spotUrl);
+  await x.pg.waitForFunction(()=>window.__totehm_vx?.().introuvables===1);
+  check(!await x.pg.locator('body.is-vx').count()&&x.writes.length===0,'An unavailable or refused spot closes without a substitute or write');
+  await x.ctx.close();}
+ {const x=await sample({session:false,spot});await x.pg.goto(spotUrl);await x.pg.waitForSelector('body.is-door');
+  check(!x.log.rpc.some(r=>r.name==='spot_get')&&new URL(x.pg.url()).searchParams.get('id')===spot.id,'The signed-out link retains the spot intention until login');
+  await x.ctx.close();}
  console.log(JSON.stringify({suite:'TOTEHM source links',checks,passed:checks}));
 }finally{await browser.close();}

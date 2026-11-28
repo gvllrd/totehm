@@ -24,6 +24,7 @@ try{
    rpc:{my_landing:{signed_in:true,pseudo:'fixture',telegram:true,offer:{enabled:false},higher:{active:false},sm:{}},
     my_board:{ok:true,today,tz:'Europe/Lisbon',telegram:true,habits:[],days:[],week:{},totals:{},heat:[],objectives:[{t:'Read a book',jours:10,temps:.7}],feed:[]},
     tracking_summary_for_me:async({p_days})=>{if(delayed&&p_days===28){delayed=false;await new Promise(r=>release=r);}return snapshot(p_days,settings);},tracking_settings_get:()=>({ok:true,settings}),
+    chatgpt_my_status:()=>({ok:true,connected:true,share_tracking:settings.share_chatgpt}),
     tracking_settings_set:({p_changes})=>{settings={...settings,...p_changes};return {ok:true,settings};},
     my_totehm:{signed_in:true,objectives:[],repulsions:[],stories:[],visions:[],objs:{}},element_orders_for:{ok:true,orders:{}}}});
   await pg.addInitScript(()=>{window.__copied=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.__copied.push(text)}});});
@@ -34,16 +35,22 @@ try{
   const v=await pg.evaluate(()=>{const g=document.getElementById('mw-gpt'),t=document.getElementById('mw-menu');
     return {dash:!!document.getElementById('vs-dash'),grille:document.querySelectorAll('.tracking-matrix,.tracking-cell,.db-o').length,
       ordre:!!(g&&t&&(g.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)),chap:[...g.querySelectorAll('[data-ch]')].map(b=>b.textContent).join('|')};});
-  check(!v.dash&&v.grille===0&&v.ordre&&v.chap==='This week|This month','No dashboard: Higher GPT (My Chapter) then TotehmBot → '+JSON.stringify(v));
+  check(!v.dash&&v.grille===0&&v.ordre&&v.chap==='Last 7 days|Last 28 days','No dashboard: Higher GPT (My Chapter) then TotehmBot → '+JSON.stringify(v));
   check(!log.rpc.some(x=>x.name==='my_board'||x.name==='tracking_summary_for_me'),'The verso no longer reads a dashboard');
   await pg.locator('#tracking-manage').click();await pg.waitForSelector('#tracking-settings form');
-  check(!await pg.locator('[name="share_chatgpt"]').isChecked()&&log.rpc.filter(x=>x.name==='tracking_settings_set').length===0,'Opening configuration never grants sharing');
-  await pg.locator('[name="share_chatgpt"]').check();await pg.locator('[name="max_daily"]').fill('3');
+  check(!await pg.locator('[name="share_chatgpt"]').count()&&log.rpc.filter(x=>x.name==='tracking_settings_set').length===0,'The bot configuration has no second practice-sharing control');
+  await pg.waitForFunction(()=>window.__totehm_gpt?.().lu);
+  await pg.locator('#mw-gpt-share').click();
+  await pg.waitForFunction(()=>window.__totehm_gpt?.().partage);
+  await pg.locator('[name="max_daily"]').fill('3');
   await pg.locator('#tracking-settings button[type="submit"]').click();
   await pg.waitForFunction(()=>document.querySelector('[data-track-notice]')?.textContent==='Saved.');
-  check(settings.share_chatgpt&&settings.max_daily===3,'Only an explicit save changes sharing and notification limits');
-  await pg.locator('[name="share_chatgpt"]').uncheck();await pg.locator('[name="paused"]').check();await pg.locator('#tracking-settings button[type="submit"]').click();
-  await pg.waitForTimeout(800);
+  const lastSave=log.rpc.filter(x=>x.name==='tracking_settings_set').at(-1).body.p_changes;
+  check(settings.share_chatgpt&&settings.max_daily===3&&!('share_chatgpt' in lastSave),'Saving notifications leaves practice sharing with the Higher GPT control');
+  await pg.locator('#mw-gpt-share').click();
+  await pg.waitForFunction(()=>window.__totehm_gpt?.().lu&&!window.__totehm_gpt?.().partage);
+  await pg.locator('[name="paused"]').check();await pg.locator('#tracking-settings button[type="submit"]').click();
+  await pg.waitForFunction(()=>document.querySelector('[data-track-notice]')?.textContent==='Saved.');
   check(!settings.share_chatgpt&&settings.paused,'Sharing can be revoked independently of pausing notifications');
   check(!await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),'Configuration fits the viewport');
   await pg.screenshot({path:out+'/settings-'+width+'.png'});

@@ -35,6 +35,7 @@ check(sent.filter(s=>s.method==='sendMessage').length===beforeSend,'Answering cr
 check(sent.at(-1).payload.reply_markup.inline_keyboard.flat().map(b=>b.text).join()==='Saved · On It · Change','A neutral acknowledgement with Change, no Prepare');
 answer={...answer,already:true,status:'no_time'};await handleTrackingUpdate(db,callback('o:9007199254740993:done'),telegram);
 check(sent.at(-1).payload.text.endsWith('Saved · No Time'),'Legacy replay shows the saved fact, never the requested replacement');
+ check(sent.at(-1).payload.reply_markup.inline_keyboard.flat().some(button=>button.text==='Open my Habit'&&button.url==='https://www.totehm.com/totehm?telegram=1#practice=9007199254740993'),'A blocked response links to the exact original Habit on the same message');
 await handleTrackingUpdate(db,callback('t:e:9007199254740993:open','Write\n\nSaved · On It'),telegram);
 check(sent.at(-1).method==='editMessageReplyMarkup'&&sent.at(-1).payload.reply_markup.inline_keyboard.at(-1).length===3&&sent.at(-1).payload.reply_markup.inline_keyboard.at(-1).every(b=>b.callback_data.startsWith('t:c:')),'Change opens the three answers again on the same message');
 answer={...answer,already:false,status:'no_energy'};await handleTrackingUpdate(db,callback('t:c:9007199254740993:no_energy','Write\n\nSaved · On It'),telegram);

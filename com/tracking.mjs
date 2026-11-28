@@ -12,12 +12,10 @@ export function createTrackingControls({sb,host,button,getUserId,onChange}){
    +'<div class="tracking-hours">'+hr('quiet_from','Quiet from',s.quiet_from)+hr('quiet_to','Quiet until',s.quiet_to)+'</div>'
    +'<label>Daily limit · 0 stops notifications, maximum 6<input name="max_daily" type="number" min="0" max="6" value="'+number(s.max_daily)+'" required></label>'
    +'<label class="tracking-check"><input name="paused" type="checkbox"'+(s.paused?' checked':'')+'>Pause notifications</label>'
-   +'<label class="tracking-check"><input name="share_chatgpt" type="checkbox"'+(s.share_chatgpt?' checked':'')+'> <span>Use my practice in <svg class="vs-hi" viewBox="0 0 600 200" aria-label="Higher"><use href="#higher-badge"/></svg> ChatGPT</span></label>'
-   +'<p class="tracking-caption">Shares practice summaries, including any earlier optional reports. Private notes stay private. Turning this off stops future reads.</p>'
    +'<button class="vs-act" type="submit">Save</button><p data-track-notice class="tracking-caption" role="status"></p></form>';
   host.querySelector('form').addEventListener('submit',async e=>{
    e.preventDefault();if(busy||getUserId()!==loadedUser){if(getUserId()!==loadedUser)reset();return;}
-   const form=e.currentTarget,fields=new FormData(form),changes={timezone:String(fields.get('timezone')).trim(),quiet_from:Number(fields.get('quiet_from')),quiet_to:Number(fields.get('quiet_to')),max_daily:Number(fields.get('max_daily')),paused:fields.has('paused'),share_chatgpt:fields.has('share_chatgpt')};
+   const form=e.currentTarget,fields=new FormData(form),changes={timezone:String(fields.get('timezone')).trim(),quiet_from:Number(fields.get('quiet_from')),quiet_to:Number(fields.get('quiet_to')),max_daily:Number(fields.get('max_daily')),paused:fields.has('paused')};
    busy=true;form.querySelector('button').disabled=true;const ticket=++seq,uid=loadedUser;
    try{const r=await sb.rpc('tracking_settings_set',{p_changes:changes});if(ticket!==seq||getUserId()!==uid)return;
     if(r.error||!r.data?.ok){if(r.error)console.error('[tracking_settings_set]',r.error.message);message('Not saved. Check the timezone, hours and limit.');return;}

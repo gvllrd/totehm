@@ -200,6 +200,10 @@ try{
  }
  r=await tool(access,'get_context',{query:'review',purpose:'action',review:true});check(r.data.error?.code===-32602,'A review must be explicitly requested as inspection');
  r=await tool(access,'list_club_spots',{period:'future',intentions:['productive']});check(r.data.error?.code===-32602,'Unknown Club intentions cannot become a broader filter');
+ for(const invalid of [{mode:'anywhere'},{habit_match:'similar'},{habit_match:'approximate',habit_ref:'Draw'},{habit_match:'similar',habit_ref:'x'.repeat(201)}]){
+  r=await tool(access,'list_club_spots',{period:'future',...invalid});
+  check(r.data.error?.code===-32602,'Invalid Club mode or Habit match is refused before reading');
+ }
  data.intention_music=[{user_id:A,intention:'express',title:'Jazz',url:'https://example.test/playlist?lang=ja',active:true},{user_id:B,intention:'express',title:'Private other member',url:'https://example.test/private',active:true}];
  r=await tool(access,'get_context',{query:'創作したい',purpose:'action',intentions:['express'],kinds:['habit'],search_terms:[],include_sound:true});
  check(r.data.result.structuredContent.selection==='intentions','Canonical intention retrieves owner records across query languages');
