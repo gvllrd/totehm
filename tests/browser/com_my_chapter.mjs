@@ -3,7 +3,8 @@
 // modèle. Le Grind reste dessous. Tout est simulé. LANCER : node com_my_chapter.mjs /tmp
 import {launch,page,ok} from './harness.mjs';
 const origin='https://www.totehm.com', UID='11111111-1111-4111-8111-111111111111';
-const rpc={my_landing:{signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled:false},telegram:true},
+let connected=true;
+const rpc={chatgpt_my_status:()=>({ok:true,connected,share_tracking:false}),my_landing:{signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled:false},telegram:true},
   my_totehm:{signed_in:true,objectives:[],repulsions:[],stories:[],visions:[]},
   my_board:{ok:true,today:'2026-11-23',tz:'UTC',telegram:true,habits:[],days:[],week:{},totals:{},heat:[],objectives:[],feed:[]},
   tracking_summary_for_me:{ok:true,days_count:7,counts:{on_it:2,no_energy:1,unanswered:0},habits:[],days:[]}};
@@ -16,15 +17,25 @@ try{
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1200);
   await pg.locator('#gate-enter').press('ArrowRight');await pg.waitForFunction(()=>document.getElementById('srch').classList.contains('is-open'),null,{timeout:9000});
   await pg.waitForSelector('#mw-gpt [data-ch]',{timeout:8000});
+  await pg.waitForFunction(()=>window.__totehm_gpt?.().lu);
   const a=await pg.evaluate(()=>{const g=document.getElementById('mw-gpt');
     return {b:[...g.querySelectorAll('[data-ch]')].map(x=>x.textContent),k:[...g.querySelectorAll('.vs-k')].map(x=>x.textContent).join('|'),dash:!!document.getElementById('vs-dash')};});
-  ok(a.b.join('|')==='This week|This month'&&a.k.startsWith('My Chapter|ChatGPT')&&!a.dash,nom+' · My Chapter en tête de la section Higher GPT ; plus de dashboard → '+JSON.stringify(a));
+  ok(a.b.join('|')==='Last 7 days|Last 28 days'&&a.k.startsWith('My Chapter|ChatGPT')&&!a.dash,nom+' · My Chapter en tête de la section Higher GPT ; plus de dashboard → '+JSON.stringify(a));
   await pg.click('#mw-gpt [data-ch="28"]');await pg.waitForTimeout(300);
   const o=await pg.evaluate(()=>({u:window.__ouvert.at(-1)||'',c:window.__copie.at(-1)||'',dit:document.getElementById('mw-gpt-note').textContent}));
   ok(/^https:\/\/chatgpt\.com\/\?q=/.test(o.u)&&/last 28 days/.test(decodeURIComponent(o.u))&&o.c===decodeURIComponent(o.u.split('?q=')[1])&&/Opened in ChatGPT/.test(o.dit),
-     nom+' · « This month » : ChatGPT s\'ouvre avec la demande (28 jours), copiée aussi → '+JSON.stringify(o.dit));
+     nom+' · « Last 28 days » : ChatGPT s\'ouvre avec la demande (28 jours), copiée aussi → '+JSON.stringify(o.dit));
   ok(!log.functions.some(f=>/chapter/.test(f.name))&&!log.rpc.some(r=>/chapter|my_board|tracking_summary/.test(r.name)),nom+' · le site n\'appelle aucun modèle ni aucune fonction de chapitre');
   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
   await pg.context().close();
  }
+ connected=false;
+ const {pg}=await page(browser,{dir:'com',origin,rpc,tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:[]}]}});
+ await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1200);
+ await pg.locator('#gate-enter').press('ArrowRight');
+ await pg.waitForFunction(()=>window.__totehm_gpt?.().lu&&!window.__totehm_gpt?.().connecte);
+ const setup=pg.waitForURL('**/chatgpt');
+ await pg.locator('#mw-gpt [data-ch="7"]').click();await setup;
+ ok(pg.url().endsWith('/chatgpt'),'My Chapter leads to connection before opening a conversation');
+ await pg.context().close();
 }finally{await browser.close();}

@@ -35,7 +35,7 @@ export async function handleTrackingUpdate(db:DB,u:any,telegram:Telegram,pause:(
   const chat=String(msg.chat.id),tg=from.id;
   const say=(text:string,reply_markup?:unknown)=>telegram('sendMessage',{chat_id:chat,text,reply_markup,link_preview_options:{is_disabled:true}});
   const call=async(name:string,args:Record<string,unknown>)=>{const r=await db.rpc(name,args);if(r.error)throw new Error(name+'_failed');return r.data;};
-  const unavailable=()=>say('This check-in is no longer available. Open your dashboard to review your practice.',{inline_keyboard:[[{text:'My dashboard',url:APP+'#settings'}]]});
+  const unavailable=()=>say('This check-in is no longer available. Open Go Higher for your settings.',{inline_keyboard:[[{text:'Go Higher',url:APP+'#settings'}]]});
   const notifications=()=>say('Your Habit check-ins arrive here automatically, within your notification settings. Read the Habit, then tap On It, No Time or No Energy. No selection menu. /pause to pause questions.',{inline_keyboard:[[{text:'TotehmBot settings',url:APP+'#settings'}]]});
   // Retain already-delivered link controls when an answer is confirmed. Their next
   // tap revalidates owner and current links; saving a report does not read more text.
@@ -45,7 +45,10 @@ export async function handleTrackingUpdate(db:DB,u:any,telegram:Telegram,pause:(
   // l'accusé, neutre : « Saved · No Energy », et [Change] ; les liens REMEMBER restent en haut
   const savedMessage=async(id:string,status:string)=>{
     const label=STATUS_LABEL[status];
-    const markup={inline_keyboard:[...deliveredLinks(id),[{text:'Saved · '+label+' · Change',callback_data:`t:e:${id}:open`}]]};
+    const rows=[...deliveredLinks(id)];
+    if(validPracticeId(id)&&(status==='no_time'||status==='no_energy'))rows.push([{text:'Open my Habit',url:practiceURL(id)}]);
+    rows.push([{text:'Saved · '+label+' · Change',callback_data:`t:e:${id}:open`}]);
+    const markup={inline_keyboard:rows};
     const original=String(msg.text??'').replace(/\n\nSaved(: (Done|Missed|In part|Set aside)| · (On It|No Time|No Energy|Not on it))$/, '');
     const text=original+'\n\nSaved · '+label;
     // Legacy messages can already fill Telegram's limit. Preserve their full text.
@@ -78,11 +81,14 @@ export async function handleTrackingUpdate(db:DB,u:any,telegram:Telegram,pause:(
       const context=await readPracticeLinks(db,target,focus);
       if(op==='k'){
         if(!context.items.some(i=>i.kind==='habit'&&i.ref===target.habit)){await linkedUnavailable();return true;}
-        const reports=(Array.isArray(msg.reply_markup?.inline_keyboard)?msg.reply_markup.inline_keyboard:[])
-          .filter((row:any)=>Array.isArray(row)&&row.length&&row.every((b:any)=>typeof b.callback_data==='string'&&
+        const keyboard=Array.isArray(msg.reply_markup?.inline_keyboard)?msg.reply_markup.inline_keyboard:[];
+        const reports=keyboard.filter((row:any)=>Array.isArray(row)&&row.length&&row.every((b:any)=>typeof b.callback_data==='string'&&
             ['t:a:','t:c:','t:e:'].some(prefix=>b.callback_data.startsWith(prefix+id+':'))));
+        const nativeURL=practiceURL(id);
+        const hasHabitLink=keyboard.some((row:any)=>Array.isArray(row)&&row.some(button=>button.url===nativeURL&&button.text==='Open my Habit'));
         await telegram('editMessageReplyMarkup',{chat_id:chat,message_id:msg.message_id,
           reply_markup:{inline_keyboard:[...linkedPracticeRows(context,target.habit,id,Number(value)),
+            ...(hasHabitLink?[[{text:'Open my Habit',url:nativeURL}]]:[]),
             ...(reports.length?reports:[trackingKeyboard(id).inline_keyboard.at(-1)])]}});
       }else{
         const text=linkedPracticeText(context,target.habit,value as 'w'|'r',parts[4]);
@@ -135,16 +141,16 @@ export async function handleTrackingUpdate(db:DB,u:any,telegram:Telegram,pause:(
   if(['/suivi','/track','/start tracking'].includes(text)){await notifications();return true;}
   if(['/bilan','/review','/moi','/me'].includes(text)){
     const r=await call('tracking_bot_summary',{p_telegram:tg});
-    await say(r?.ok?trackingReview(r):'Connect TotehmBot from your dashboard on totehm.com.',
-      {inline_keyboard:[[{text:'My dashboard',url:APP+'#settings'}]]});return true;
+    await say(r?.ok?trackingReview(r):'Connect TotehmBot in Go Higher on totehm.com.',
+      {inline_keyboard:[[{text:'Go Higher',url:APP+'#settings'}]]});return true;
   }
   if(['/pause','/reprendre','/resume'].includes(text)){
     const paused=text==='/pause',r=await call('tracking_bot_pause',{p_telegram:tg,p_paused:paused});
-    await say(!r?.ok?'Connect TotehmBot from your dashboard.':paused?'Questions paused. Your reports are kept. /resume whenever you want.':'Questions resumed with your schedule and daily limit. Manage notifications in your dashboard.');return true;
+    await say(!r?.ok?'Connect TotehmBot in Go Higher.':paused?'Questions paused. Your reports are kept. /resume whenever you want.':'Questions resumed with your schedule and daily limit. Manage notifications in Go Higher.');return true;
   }
   if(['/reglages','/settings'].includes(text)){
     const r=await call('tracking_bot_summary',{p_telegram:tg}),s=r?.settings;
-    await say(s?`${s.timezone} · quiet hours ${s.quiet_from}:00 to ${s.quiet_to}:00 · ${s.max_daily} questions maximum per day.\n\n${s.paused?'Questions paused.':'Questions enabled.'}\n\nManage settings and ChatGPT sharing in your dashboard.`:'Connect TotehmBot from your dashboard.',
+    await say(s?`${s.timezone} · quiet hours ${s.quiet_from}:00 to ${s.quiet_to}:00 · ${s.max_daily} questions maximum per day.\n\n${s.paused?'Questions paused.':'Questions enabled.'}\n\nOpen Go Higher to change your settings.`:'Connect TotehmBot in Go Higher.',
       {inline_keyboard:[[{text:'Tracking settings',url:APP+'#settings'}]]});return true;
   }
   const r=await db.from('bot_drafts').select('kind,data,updated_at').eq('telegram_id',tg).maybeSingle(),draft=r.data;

@@ -44,7 +44,7 @@ try {
       ('${other}','Foreign plan',now(),now(),'published','spot',38),
       ('${owner}','Old format',now(),now(),'published','space',38);
   `);
-  await db.exec(await readFile(new URL('../../backend/supabase/migrations/20261128174900_chatgpt_chapter_practice_privacy.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../../backend/supabase/migrations/20261128175341_chatgpt_chapter_practice_privacy.sql', import.meta.url), 'utf8'));
 
   const privateChapter = await read();
   assert.equal(privateChapter.available, true);

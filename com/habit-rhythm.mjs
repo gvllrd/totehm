@@ -70,7 +70,7 @@ const RULES=[
  rule('every_other_day','every other day|every second day|un jour sur deux|tous les deux jours|dia sim dia não|a cada dois dias|cada dos días|dia por medio|a giorni alterni|ogni due giorni|jeden zweiten tag|om de dag|через день|كل يومين|每两天|每兩天|隔天|一日おき|2日に1回|이틀에 한번|이틀에 한 번'),
  rule('weekly','every week|each week|weekly|once a week|chaque semaine|toutes les semaines|hebdomadaire|toda semana|todas as semanas|semanalmente|cada semana|ogni settimana|jede woche|wochentlich|elke week|wekelijks|каждую неделю|еженедельно|كل اسبوع|اسبوعيا|每周|每週|毎週|매주'),
  rule('biweekly','every two weeks|every other week|toutes les deux semaines|tous les quinze jours|a cada duas semanas|cada dos semanas|ogni due settimane|alle zwei wochen|om de twee weken|каждые две недели|كل اسبوعين|每两周|每兩週|2週間ごと|격주'),
- rule('monthly','every month|monthly|once a month|chaque mois|tous les mois|mensuellement|todo mês|todos os meses|mensalmente|cada mes|ogni mese|jeden monat|monatlich|elke maand|maandelijks|каждый месяц|ежемесячно|كل شهر|شهريا|每月|毎月|매월|매달'),
+ rule('monthly','every month|monthly|once a month|einmal im monat|chaque mois|tous les mois|mensuellement|todo mês|todos os meses|mensalmente|cada mes|ogni mese|jeden monat|monatlich|elke maand|maandelijks|каждый месяц|ежемесячно|كل شهر|شهريا|每月|毎月|매월|매달'),
  rule('quarterly','every quarter|quarterly|chaque trimestre|tous les trimestres|a cada trimestre|cada trimestre|ogni trimestre|jedes quartal|elk kwartaal|каждый квартал|كل ثلاثة اشهر|每季度|四半期ごと|분기마다'),
  rule('seasonal','every season change|each change of season|à chaque changement de saison|a cada mudança de estação|cada cambio de estación|a ogni cambio di stagione|bei jedem jahreszeitenwechsel|bij elke seizoenswisseling|каждую смену сезона|كل تغير موسم|每次换季|季節の変わり目ごと|계절이 바뀔 때마다'),
  rule('semiannual','every six months|twice a year|tous les six mois|a cada seis meses|cada seis meses|ogni sei mesi|alle sechs monate|om de zes maanden|каждые полгода|كل ستة اشهر|每半年|半年ごと|6개월마다'),
@@ -81,7 +81,7 @@ const RULES=[
  rule('every_15th_month','every 15th of the month|le 15 de chaque mois|le 15 du mois|no dia 15 de cada mês|el 15 de cada mes|il 15 di ogni mese|am 15 jedes monats|op de 15e van elke maand|15 числа каждого месяца|يوم 15 من كل شهر|每月15日|毎月15日|매월 15일'),
  rule('hourly','every hour|hourly|chaque heure|toutes les heures|a cada hora|cada hora|ogni ora|jede stunde|elk uur|каждый час|كل ساعة|每小时|毎時間|매시간'),
  rule('every_minute','every minute|chaque minute|toutes les minutes|a cada minuto|cada minuto|ogni minuto|jede minute|elke minuut|каждую минуту|كل دقيقة|每分钟|毎分|매분'),
- rule('sometimes','sometimes|occasionally|from time to time|parfois|de temps en temps|de vez em quando|a veces|de vez en cuando|ogni tanto|manchmal|ab und zu|af en toe|иногда|احيانا|偶尔|ときどき|가끔'),
+ rule('sometimes','sometimes|occasionally|from time to time|now and then|parfois|de temps en temps|de vez em quando|a veces|de vez en cuando|ogni tanto|manchmal|ab und zu|af en toe|иногда|احيانا|偶尔|ときどき|가끔'),
  rule('randomly','randomly|at random|aléatoirement|aleatoriamente|casualmente|zufallig|willekeurig|случайным образом|عشوائيا|随机|ランダムに|무작위로')
 ];
 // European everyday recurrence expressions. Each family also has a negative / conditional
@@ -114,8 +114,8 @@ const EUROPEAN=[
 const EUROPEAN_FREQS=['daily','weekly','monthly','yearly','every_morning','every_afternoon','every_evening','every_night'];
 for(const [language, ...phrases] of EUROPEAN)phrases.forEach((text,i)=>{if(text)RULES.push(rule(EUROPEAN_FREQS[i],text,language));});
 RULES.push(rule('biweekly','fortnightly|every fortnight|once a fortnight|every second week|tous les 15 jours|toutes les 2 semaines|quinzenalmente|de quinze em quinze dias|cada quince días|ogni quindici giorni|alle 14 tage|alle vierzehn tage|varannan vecka|hver anden uge|annenhver uke|joka toinen viikko|co dwa tygodnie|každé dva týdny|každé dva týždne|la fiecare două săptămâni|κάθε δύο εβδομάδες|кожні два тижні|iki haftada bir'));
-RULES.push(rule('every_other_day','alternate days|on alternate days|dia sim, dia não|días alternos|a días alternos|um dia sim e outro não|varannan dag|hver anden dag|annenhver dag|joka toinen päivä|co drugi dzień|obden|každý druhý deň|o dată la două zile|minden második nap|κάθε δεύτερη μέρα|через день|iki günde bir'));
-RULES.push(rule('every_weekday','Monday to Friday|Monday through Friday|Mon to Fri|Mon through Fri|Monday-Friday|Mon-Fri|du lundi au vendredi|de segunda a sexta|de lunes a viernes|dal lunedì al venerdì|Montag bis Freitag|van maandag tot vrijdag|de dilluns a divendres|od poniedziałku do piątku|od pondělí do pátku|de luni până vineri|måndag till fredag|mandag til fredag|maanantaista perjantaihin'));
+RULES.push(rule('every_other_day','alternate days|on alternate days|dia sim, dia não|días alternos|a días alternos|em dias alternados|um dia sim e outro não|varannan dag|hver anden dag|annenhver dag|joka toinen päivä|co drugi dzień|obden|každý druhý deň|o dată la două zile|minden második nap|κάθε δεύτερη μέρα|через день|iki günde bir'));
+RULES.push(rule('every_weekday','Monday to Friday|Monday through Friday|Mon to Fri|Mon through Fri|Monday-Friday|Mon-Fri|du lundi au vendredi|de segunda a sexta|de lunes a viernes|dal lunedì al venerdì|Montag bis Freitag|montags bis freitags|van maandag tot vrijdag|de dilluns a divendres|od poniedziałku do piątku|od pondělí do pátku|de luni până vineri|måndag till fredag|mandag til fredag|maanantaista perjantaihin'));
 RULES.push(rule('every_weekend','at weekends|at the weekend|on the weekends|weekends|le week end|les week ends|aos fins de semana|el fin de semana|los fines de semana|nel fine settimana|am wochenende|in het weekend|caps de setmana|w weekendy|o víkendu|cez víkend|în fiecare weekend|hétvégén|varje helg|hver weekend|hver helg|joka viikonloppu|κάθε σαββατοκύριακο|щовихідних|her hafta sonu'));
 RULES.push(rule('every_night','nightly'));
 RULES.push(rule('every_morning','mornings|in the mornings|le matin|de manhã|por la mañana|al mattino|morgens|s ochtends'));
@@ -129,8 +129,11 @@ const DAYS=[
  ['saturday','saturday','samedi','sábado','sábado','sabato','samstag','zaterdag','субботу','السبت','六','土','토'],
  ['sunday','sunday','dimanche','domingo','domingo','domenica','sonntag','zondag','воскресенье','الاحد','日','日','일']
 ];
-for(const [id,en,fr,pt,es,it,de,nl,ru,ar,zh,ja,ko] of DAYS)RULES.push(rule('every_'+id,
- `every ${en}|each ${en}|on ${en}s|${en}s|chaque ${fr}|tous les ${fr}s|le ${fr}|les ${fr}s|toda ${pt}|todo ${pt}|às ${pt}s|cada ${es}|los ${es}|ogni ${it}|jeden ${de}|am ${de}|elke ${nl}|${de}s|каждый ${ru}|каждую ${ru}|каждое ${ru}|كل يوم ${ar}|كل ${ar}|每周${zh}|每週${zh}|毎週${ja}曜日|매주 ${ko}요일`));
+for(const [id,en,fr,pt,es,it,de,nl,ru,ar,zh,ja,ko] of DAYS){
+ const day=pt.split(' ')[0],plural=pt.endsWith(' feira')?day+'s feiras':day+'s';
+ RULES.push(rule('every_'+id,
+ `every ${en}|each ${en}|on ${en}s|${en}s|chaque ${fr}|tous les ${fr}s|le ${fr}|les ${fr}s|toda ${pt}|todo ${pt}|às ${day}s|às ${plural}|nas ${plural}|todas as ${plural}|aos ${plural}|todos os ${plural}|cada ${es}|los ${es.endsWith('s')?es:es+'s'}|ogni ${it}|jeden ${de}|am ${de}|elke ${nl}|${de}s|каждый ${ru}|каждую ${ru}|каждое ${ru}|كل يوم ${ar}|كل ${ar}|每周${zh}|每週${zh}|毎週${ja}曜日|매주 ${ko}요일`));
+}
 const EUROPEAN_DAYS=[
  ['cada dilluns','cada dimarts','cada dimecres','cada dijous','cada divendres','cada dissabte','cada diumenge'],
  ['w każdy poniedziałek','w każdy wtorek','w każdą środę','w każdy czwartek','w każdy piątek','w każdą sobotę','w każdą niedzielę'],
@@ -180,8 +183,9 @@ const ADVERB_COUNT=new RegExp('(?<![\\p{L}\\p{N}])(\\d{1,3})\\s*(?:'+TIMES+')\\s
 const SHORT_COUNT=new RegExp('(?<![\\p{L}\\p{N}])(\\d{1,3})\\s*/\\s*('+UNITS+')(?![\\p{L}\\p{N}])','gu');
 const INTERVAL=new RegExp('(?:every|tous les|toutes les|a cada|cada|ogni|alle|elke|каждые|كل)\\s+(\\d{1,3})\\s+('+UNITS+')(?![\\p{L}\\p{N}])','gu');
 const DURATION=/(?:\d+\s*(?:minutes?|mins?|minutos?|minuti|minuten|minutt?er?|minuter|minuuttia|minut|min|минут\p{L}*|دقيقة|دقائق|分钟|分鐘|分間|분|hours?|heures?|horas?|ore|stunden|timmar|timer|tuntia|godzin\p{L}*|hodin\p{L}*|час\p{L}*|ساعات?|小时|小時|時間|시간|h)|vingt minutes|twenty minutes|vinte minutos|veinte minutos|venti minuti|zwanzig minuten|half an hour|half hour|demi heure|meia hora|media hora|mezz ora|halbe stunde)/u;
-const CLOCK=/(?:\b\d{1,2}\s*:\s*\d{2}\b|\b\d{1,2}h\d{2}\b|\b\d{1,2}\s*(?:a\.?\s*m\.?|p\.?\s*m\.?)(?![\p{L}])|(?:at|a|as|a las|alle|um|om|kl|klo|в|الساعة)\s*\d{1,2}\b|\d{1,2}\s*[点點時시]|\b(?:noon|midnight|midi|minuit|mezzogiorno|mezzanotte|middernacht)\b)/u;
+const CLOCK=/(?:\b\d{1,2}\s*:\s*\d{2}\b|\b\d{1,2}h\d{2}\b|\b\d{1,2}\s*(?:a\.?\s*m\.?|p\.?\s*m\.?)(?![\p{L}])|(?:at|a|as|a las|alle|um|om|kl|klo|в|الساعة)\s*\d{1,2}\b|(?:at|a|as|a las|alle|um|om|kl|klo)\s*\d{1,2}h\b|\d{1,2}\s*[点點時시]|\b(?:noon|midnight|midi|minuit|mezzogiorno|mezzanotte|middernacht)\b)/u;
 const QUALIFIER=bounded(any(['from','starting','beginning','after','before','almost','nearly','roughly','about','approximately','at least','at most','up to','minimum','maximum','jusque','jusqu au','dès','après','avant','environ','presque','au moins','au plus','desde','a partir','casi','aproximadamente','al menos','como minimo','desde','quase','pelo menos','a menos','da quando','quasi','almeno','circa','fast','etwa','mindestens','hochstens','vanaf','bijna','ongeveer','minstens','until','through','jusqu','à partir de','a partir de','hasta','fino a','bis','tot en met','до','حتى','not','never','don t','no','non','nicht','nie','niet','nooit','не','никогда','except','unless','if','or','alternating','ne pas','jamais','sauf','si possible','si besoin','ou','não','nunca','exceto','se puder','se chover','sinon','salvo','o bien','oppure','außer','ausser','wenn','oder','behalve','als','если','кроме','или','если','inte','aldrig','utom','om inte','kanske','ikke','aldrig','hvis','unntatt','aldri','dersom','ei','älä','jos','paitsi','ellei','jeśli','jezeli','nie','nigdy','chyba','oprócz','prawie','pokud','ne','nikdy','kromě','jestli','ak','nikdy','okrem','nu','niciodata','daca','exceptand','fara','nem','ne','ha','kiveve','soha','δεν','μην','αν','εκτός','περίπου','не','ніколи','якщо','крім','майже','eğer','degil','asla','hariç','yaklaşık','ако','освен','никога','ako','osim','nikad','če','razen','kui','mitte','välja arvatud','izņemot','nav','ne','jei','nebent','išskyrus','ní','mura','seachas','mhux','jekk','ħlief','ekki','ef','nema','لا','ليس','الا','اذا','او']));
+const FR_EXCLUSION=/(?:^|[,;]\s*|\smais\s+)pas\s+(?:le|la|les|chaque|tous|toutes|en|du)\b/u;
 const CJK_QUALIFIER=/(?:如果|除外|除了|或者|直到|截至|不|または|以外|まで|ない|ません|않|제외|까지)/u;
 const UNSUPPORTED_PRECISION=/(?:\d+\s*[.,]\s*\d+\s*(?:times?|fois|vezes|veces|volte|mal|keer|razy|[x×])|(?<![\p{L}\p{N}])[.,]\d+\s*(?:times?|[x×])|\d+\s*(?:[-–—~〜]|to|à|a|bis|tot|až|do)\s*\d+\s*(?:times?|fois|vezes|veces|volte|mal|keer|razy|[x×]))/iu;
 const COMPOUND_COUNT=new RegExp('(?<![\\p{L}\\p{N}])\\d+\\s+(?:(?:and|et|y|e|und)\\s+)?\\d+\\s*(?:'+TIMES+')(?![\\p{L}])','u');
@@ -223,7 +227,9 @@ export function parseHabitRhythm(value,{mode='habit'}={}){
   if(bare)return {...result,status:'matched',frequency:MAP[bare[0]]};
  }
  const hits=RULES.flatMap(r=>r.patterns.map(p=>{const span=p.find(stripped);return span?{...span,frequency:r.frequency,language:r.language}:null;}).filter(Boolean));
- const found=hits.map(hit=>hit.frequency);
+ const isWeekday=id=>/^every_(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(id);
+ const weekdayRanges=hits.filter(h=>h.frequency==='every_weekday');
+ const found=hits.filter(h=>!isWeekday(h.frequency)||!weekdayRanges.some(r=>r.start<=h.start&&h.end<=r.end)).map(hit=>hit.frequency);
  const intervalMap={day:{1:'daily',2:'every_other_day'},week:{1:'weekly',2:'biweekly'},month:{1:'monthly',3:'quarterly',6:'semiannual'},year:{1:'yearly'}};
  for(const i of intervals){const frequency=intervalMap[i.unit]?.[i.count];if(!frequency)return {...result,status:'review',reason:'unsupported_interval'};found.push(frequency);}
  if(targets.some(t=>t.count<1||t.count>100))return {...result,status:'review',reason:'unsupported_count'};
@@ -246,11 +252,13 @@ export function parseHabitRhythm(value,{mode='habit'}={}){
  for(const h of hits.filter(h=>h.frequency==='every_weekday')){
   const phrase=stripped.slice(h.start,h.end);guardText=guardText.replace(phrase,' ');
  }
- if((ids.length||hasClock)&&(QUALIFIER.test(guardText)||CJK_QUALIFIER.test(guardText)||hits.some(h=>h.language==='fi')&&bounded(any(['en','et','emme','ette','eivät'])).test(text)||hits.some(h=>h.language==='ga')&&bounded(any(['ná','níl','murach'])).test(text)))return {...result,status:'review',reason:'conditional_or_negative'};
+ if((ids.length||hasClock)&&(QUALIFIER.test(guardText)||FR_EXCLUSION.test(guardText)||CJK_QUALIFIER.test(guardText)||hits.some(h=>h.language==='fi')&&bounded(any(['en','et','emme','ette','eivät'])).test(text)||hits.some(h=>h.language==='ga')&&bounded(any(['ná','níl','murach'])).test(text)))return {...result,status:'review',reason:'conditional_or_negative'};
  const mentionedWindows=[['morning','matin','manha','mañana','mattina','morgen','ochtend','утро','صباح'],['afternoon','apres midi','tarde','pomeriggio','nachmittag','middag'],['evening','soir','sera','abend','avond','вечер','مساء'],['night','nuit','noite','noche','notte','nacht','ночь','ليلة']].filter(names=>names.some(name=>bounded(escape(fold(name))).test(n)));
  if(ids.some(id=>windows.includes(id))&&mentionedWindows.length>1)return {...result,status:'review',reason:'multiple_day_windows'};
- const namedDays=DAYS.filter(([, ...names],i)=>[...names.slice(0,9),...EUROPEAN_DAYS.map(row=>row[i].split(' ').at(-1))].some(name=>bounded(escape(fold(name))).test(text)));
- if(ids.some(id=>/^every_(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(id))&&namedDays.length>1)return {...result,status:'review',reason:'multiple_weekdays'};
+ const namedDays=DAYS.filter(([,en,fr,pt,es,it,de,nl,ru,ar],i)=>
+  [en,en+'s',fr,fr+'s',pt,pt.split(' ')[0],pt.split(' ')[0]+'s',es,it,de,de+'s',nl,ru,ar,
+   ...EUROPEAN_DAYS.map(row=>row[i].split(' ').at(-1))].some(name=>bounded(escape(fold(name))).test(guardText)));
+ if(ids.some(isWeekday)&&namedDays.length>1)return {...result,status:'review',reason:'multiple_weekdays'};
  const dayWindow=bounded(any(['morning','mornings','afternoon','afternoons','evening','evenings','night','nights','matin','soir','nuit','manha','noite','mañana','tarde','noche','mattina','sera','notte','morgen','abend','nacht','ochtend','avond','rano','wieczorem','ráno','večer','dimineața','seară','reggel','este','kväll','aften','kveld','aamu','ilta','πρωί','βράδυ','ранку','вечора','sabah','akşam'])).test(text);
  if(ids.length&&dayWindow&&!ids.some(id=>windows.includes(id)))return {...result,status:'review',reason:'combined_schedule'};
  if(intervals.length&&namedDays.length)return {...result,status:'review',reason:'combined_schedule'};
@@ -269,82 +277,11 @@ export function rhythmSummary(result){
  return label+' check-in'+(result.target?' · target '+result.target.count+' / '+PERIOD_LABEL[result.target.unit]:'');
 }
 
-// ══ LE TIME FREQUENCY · 23/11 (Wah) ══ « l'utilisateur entre son Time Frequency dans sa langue et boom : sélection
-// automatique parmi les 33 options, ou ce qui s'en rapproche le plus » — français, anglais, portugais, allemand, espagnol.
-// TOUJOURS une réponse (jamais « à confirmer ») : un nombre par période se ramène à l'intervalle le plus proche
-// (échelle logarithmique), un mot de moment de la journée, un jour nommé, une fête ; sinon l'analyseur ci-dessus ;
-// sinon « sometimes ». Zéro réseau, zéro centime.
-const CF_NUM={un:1,une:1,one:1,um:1,uma:1,uno:1,una:1,ein:1,eine:1,einmal:1,once:1,
- deux:2,two:2,dois:2,duas:2,dos:2,zwei:2,zweimal:2,twice:2,
- trois:3,three:3,tres:3,drei:3,dreimal:3,thrice:3,quatre:4,four:4,quatro:4,cuatro:4,vier:4,
- cinq:5,five:5,cinco:5,funf:5,six:6,seis:6,sechs:6,sept:7,seven:7,sete:7,siete:7,sieben:7,huit:8,eight:8,oito:8,ocho:8,acht:8,
- dix:10,ten:10,dez:10,diez:10,zehn:10,quinze:15,fifteen:15,quince:15,funfzehn:15};
-const CF_UNIT=[['minute',1,'minutes?|minutos?|minuten?|mins?'],['hour',60,'heures?|hours?|horas?|stunden?|h'],
- ['day',1440,'jours?|journees?|days?|dias?|tage?n?'],['week',10080,'semaines?|weeks?|semanas?|wochen?'],
- ['month',43200,'mois|months?|mes|meses|monate?n?'],['year',525600,'ans?|annees?|years?|anos?|jahre?n?']];
-const CF_UNIT_RE=CF_UNIT.map(u=>u[2]).join('|');
-const cfUnit=w=>CF_UNIT.find(u=>new RegExp('^(?:'+u[2]+')$').test(w));
-const CF_GENERIC=['every_minute','hourly','several_daily','daily','every_other_day','twice_week','weekly','biweekly','twice_month','monthly','quarterly','semiannual','yearly'];
-const cfNearest=minutes=>CF_GENERIC.map(id=>FREQS.find(f=>f.id===id)).reduce((a,f)=>Math.abs(Math.log(f.w/minutes))<Math.abs(Math.log(a.w/minutes))?f:a).id;
-const cfHas=(t,words)=>new RegExp('(?:^| )(?:'+words+')(?= |$)').test(t);
-const CF_RULES=[
- ['several_daily','plusieurs fois par jour|plusieurs fois dans la journee|several times a day|many times a day|varias vezes ao dia|varias vezes por dia|varias veces al dia|varias veces por dia|mehrmals am tag|mehrmals taglich|a chaque repas|apres chaque repas|avant chaque repas|after every meal|after each meal|before each meal|depois de cada refeicao|antes de cada refeicao|despues de cada comida|antes de cada comida|nach jeder mahlzeit|vor jeder mahlzeit|a chaque fois que|chaque fois que|every time|each time|toda vez que|cada vez que|jedes mal wenn|jedes mal'],
- ['every_other_day','un jour sur deux|tous les deux jours|every other day|every second day|dia sim dia nao|dia sim outro nao|dia si dia no|un dia si y otro no|cada dos dias|cada otro dia|jeden zweiten tag|alle zwei tage'],
- ['every_1st_month','1er du mois|1er de chaque mois|premier du mois|premier de chaque mois|1st of the month|first of the month|first of every month|primeiro dia do mes|primeiro do mes|dia 1 de cada mes|dia primero|primero de mes|primero de cada mes|1 de cada mes|ersten des monats|ersten jedes monats|monatsanfang|debut du mois|debut de mois|beginning of the month|inicio do mes|inicio de mes|principio de mes'],
- ['every_15th_month','15 du mois|15 de chaque mois|mi mois|milieu du mois|15th of the month|mid month|middle of the month|dia 15|meio do mes|meados do mes|15 de cada mes|mitte des monats|15 des monats'],
- ['every_birthday','anniversaire|birthday|aniversario|cumpleanos|geburtstag'],
- ['every_newyear','nouvel an|jour de l an|reveillon|new year|new years|ano novo|ano nuevo|neujahr|silvester'],
- ['seasonal','saison|saisons|season|seasons|seasonal|estacao|estacoes|estacion|estaciones|jahreszeit|jahreszeiten'],
- ['quarterly','trimestre|trimestriel|trimestrielle|quarter|quarterly|trimestral|quartal|quartalsweise|vierteljahrlich'],
- ['semiannual','semestre|semestriel|semestrielle|semiannual|semi annual|biannual|semestral|halbjahrlich|halbjahr'],
-];
-const CF_DAYS=[['monday','lundis?|mondays?|segunda feira|segundas? feiras?|segundas|lunes|montags?'],['tuesday','mardis?|tuesdays?|terca feira|tercas? feiras?|tercas|martes|dienstags?'],
- ['wednesday','mercredis?|wednesdays?|quarta feira|quartas? feiras?|quartas|miercoles|mittwochs?'],['thursday','jeudis?|thursdays?|quinta feira|quintas? feiras?|quintas|jueves|donnerstags?'],
- ['friday','vendredis?|fridays?|sexta feira|sextas? feiras?|sextas|viernes|freitags?'],['saturday','samedis?|saturdays?|sabados?|samstags?|sonnabends?'],
- ['sunday','dimanches?|sundays?|domingos?|sonntags?']];
-const CF_LATE=[
- ['every_weekend','week end|week ends|weekend|weekends|fim de semana|fins de semana|fin de semana|fines de semana|wochenende|wochenenden'],
- ['every_weekday','en semaine|jours ouvres|jours ouvrables|jours de semaine|weekday|weekdays|workday|workdays|dias uteis|dias de semana|dias laborables|dias habiles|entre semana|werktags?|werktagen|wochentags'],
- ['every_morning','matin|matins|matinal|matinee|au reveil|reveil|en me levant|au lever|morning|mornings|wake up|waking up|breakfast|petit dejeuner|manha|manhas|ao acordar|acordar|cafe da manha|pequeno almoco|manana|mananas|al despertar|despertar|desayuno|morgen|morgens|fruh|aufwachen|nach dem aufstehen|aufstehen|fruhstuck'],
- ['every_afternoon','apres midi|aprem|afternoon|afternoons|lunch|dejeuner|a tarde|as tardes|almoco|por la tarde|las tardes|almuerzo|nachmittag|nachmittags|mittag|mittags'],
- ['every_evening','soir|soirs|soiree|evening|evenings|diner|dinner|apres le boulot|apres le travail|after work|fim do dia|depois do trabalho|fin del dia|despues del trabajo|abend|abends|feierabend|nach der arbeit'],
- ['every_night','nuit|nuits|coucher|avant de dormir|au lit|night|nights|bedtime|before bed|before sleep|sleep|noite|noites|antes de dormir|dormir|noche|noches|acostarme|nacht|nachts|schlafen|vor dem schlafen|bett'],
- ['hourly','toutes les heures|chaque heure|every hour|each hour|hourly|toda hora|todas as horas|a cada hora|cada hora|stundlich|jede stunde'],
- ['every_minute','chaque minute|toutes les minutes|every minute|a cada minuto|cada minuto|jede minute|minutlich'],
- ['randomly','au hasard|aleatoire|aleatoirement|n importe quand|random|randomly|anytime|any time|aleatorio|aleatoriamente|qualquer hora|qualquer momento|cualquier momento|en cualquier momento|zufallig|irgendwann'],
- ['sometimes','parfois|quelquefois|de temps en temps|de temps a autre|occasionnellement|quand je peux|quand j ai le temps|sometimes|occasionally|now and then|from time to time|once in a while|when i can|as vezes|de vez em quando|ocasionalmente|quando posso|a veces|de vez en cuando|cuando puedo|manchmal|ab und zu|hin und wieder|gelegentlich|wenn ich kann'],
- ['daily','chaque jour|tous les jours|quotidien|quotidienne|quotidiennement|journalier|every day|each day|daily|everyday|todos os dias|todo dia|todo o dia|cada dia|diariamente|diario|diaria|todos los dias|a diario|jeden tag|taglich|pro tag|am tag'],
- ['weekly','chaque semaine|toutes les semaines|par semaine|hebdo|hebdomadaire|every week|each week|weekly|a week|per week|toda semana|todas as semanas|por semana|semanal|semanalmente|cada semana|todas las semanas|a la semana|jede woche|pro woche|wochentlich|in der woche'],
- ['monthly','chaque mois|tous les mois|par mois|mensuel|mensuelle|every month|each month|monthly|a month|per month|todo mes|todos os meses|por mes|ao mes|mensal|mensalmente|cada mes|todos los meses|al mes|mensual|mensualmente|jeden monat|pro monat|monatlich|im monat'],
- ['yearly','chaque annee|tous les ans|par an|une fois l an|annuel|annuelle|annuellement|every year|each year|yearly|annual|annually|a year|per year|todo ano|todos os anos|por ano|ao ano|anual|anualmente|cada ano|todos los anos|al ano|jedes jahr|pro jahr|jahrlich|im jahr'],
-];
-export function closestFrequency(value){
- const raw=String(value??'').trim();
- if(!raw)return null;
- const t=' '+fold(raw).replace(/[^\p{L}\p{N}]+/gu,' ').replace(/(\d)\s*(?:x|×)(?= |$)/g,'$1 fois').trim()+' ';
- const s=t.trim();
- const exact=FREQS.find(f=>fold(f.label)===s||f.id===s);
- if(exact)return exact.id;
- const n=w=>/^\d+$/.test(w)?Number(w):CF_NUM[w];
- // « 3 fois par semaine », « twice a month », « zweimal pro Woche », « 2x/semana » : un nombre PAR période
- const NUMW='\\d+|'+Object.keys(CF_NUM).join('|');
- const count=new RegExp('(?:^| )('+NUMW+')(?: (?:fois|times?|vezes|vez|veces|mal))?(?: (?:par|per|a|an|por|pro|al|ao|a la|au|in der|im|am|each|every|cada|chaque|la|le|o|el|na|en))+ ('+CF_UNIT_RE+')(?= |$)');
- const loose=new RegExp('(?:^| )('+NUMW+') (?:fois|times?|vezes|vez|veces|mal)(?= |$)');
- // « tous les 3 jours », « every 2 weeks », « alle zwei Wochen », « a cada 15 dias » : un INTERVALLE
- const every=new RegExp('(?:^| )(?:tous les|toutes les|every|a cada|cada|alle|todos os|todas as|todos los|todas las|de) ('+NUMW+') ('+CF_UNIT_RE+')(?= |$)');
- if(!CF_RULES.slice(0,2).some(([id,w])=>cfHas(s,w))){
-  let m=every.exec(t);
-  if(m){ const k=n(m[1]), u=cfUnit(m[2]); if(k&&u) return cfNearest(u[1]*k); }
-  m=count.exec(t);
-  if(m){ const k=n(m[1]), u=cfUnit(m[2]); if(k&&u) return cfNearest(u[1]/k); }
- }
- for(const [id,w] of CF_RULES) if(cfHas(s,w)) return id;
- if(cfHas(s,'du lundi au vendredi|lundi au vendredi|monday to friday|monday through friday|segunda a sexta|de lunes a viernes|lunes a viernes|montag bis freitag')) return 'every_weekday';
- for(const [id,w] of CF_DAYS) if(cfHas(s,w)) return 'every_'+id;
- // un nombre sans période (« 3 fois ») : par semaine, la période la plus fréquente d'une Habit
- const lm=loose.exec(t); if(lm&&n(lm[1])) return cfNearest(10080/n(lm[1]));
- for(const [id,w] of CF_LATE) if(cfHas(s,w)) return id;
- const p=parseHabitRhythm(raw,{mode:'rhythm'});
- if(p.status==='matched'&&p.frequency) return p.frequency;
- return 'sometimes';
+// The field preserves the wording and sets only a supported check-in rhythm.
+export function checkInRhythm(words){
+ const result=parseHabitRhythm(words,{mode:'rhythm'});
+ if(result.target?.count!==2)return result;
+ if(result.target.unit==='week')return {...result,frequency:'twice_week'};
+ if(result.target.unit==='month')return {...result,frequency:'twice_month'};
+ return result;
 }

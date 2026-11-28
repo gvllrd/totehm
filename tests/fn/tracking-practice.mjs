@@ -110,6 +110,7 @@ check(previewButton.text.isWellFormed()&&previewButton.text.length<80&&previewBu
 const fullLinkedText=linkedPracticeText(previewGraph,habit,'w',goalRefs[0]);
 check(fullLinkedText.startsWith('Why · Deadline: 2027-06-01\n\n')&&fullLinkedText.includes(previewText.trim()),'Opening an objective returns its complete authored text with its recorded deadline');
 check(linkedPracticeText(nativeGraph,habit,'w',visionRefs[0]).startsWith('Why · vision\n\n')&&linkedPracticeText(nativeGraph,habit,'r',repRefs[0]).startsWith('Trigger\n\n'),'Undated whys state vision and repulsions are read as a Trigger');
+check(linkedPracticeText(nativeGraph,habit,'r',repRefs[0]).includes('\n\nInstead: '+habit),'An explicit Trigger read shows the linked replacement Habit');
 check(linkedPracticeText(nativeGraph,habit,'w',id(390))===null&&linkedPracticeText(nativeGraph,habit,'w',id(391))===null&&linkedPracticeText(nativeGraph,habit,'r',goalRefs[0])===null,'Even valid owned IDs require the exact current direct relation and category');
 const shiftedSnapshot=structuredClone(nativeSnapshot);shiftedSnapshot.objectives.find(x=>x.id===goalRefs[0]).target_at=null;
 check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0]).startsWith('Why · vision\n\n'),'The same UUID callback survives moving a why from objective to vision');

@@ -21,6 +21,7 @@ jobs:
           node-version: '24'
       - run: npm install --prefix tests/fn --ignore-scripts
       - run: node tests/node/vocabulaire.mjs
+      - run: node tests/node/time_frequency.mjs
       - run: npm --prefix tests/fn run test:chatgpt
       - name: Verify public production access boundaries
         run: node tests/prod/chatgpt-public.mjs
@@ -60,6 +61,8 @@ jobs:
         run: node tests/browser/com_usual_place.mjs work/chatgpt-usual-place
       - if: ${{ !cancelled() }}
         run: node tests/browser/com_tracking.mjs work/chatgpt-tracking
+      - if: ${{ !cancelled() }}
+        run: node tests/browser/com_my_chapter.mjs work/chatgpt-chapter
       - if: ${{ !cancelled() }}
         run: node tests/browser/com_verso_dashboard.mjs work/chatgpt-dashboard
       - if: ${{ !cancelled() }}

@@ -71,7 +71,8 @@ export function linkedPracticeText(context:ContextGraph,habit:string,category:'w
  if(!box)return null;
  const title=box.kind==='repulsion'?'Trigger':box.kind==='vision'?'Why · vision':'Why · Deadline: '+box.target_at;
  const partial=box.text_truncated||(box.text_length??box.text.length)>box.text.length;
- return title+'\n\n'+box.text+(partial?'\n\nThis text continues in the original box. Open my Habit to read it.':'');
+ const replacement=box.kind==='repulsion'?'\n\nInstead: '+excerpt(habit,160):'';
+ return title+'\n\n'+box.text+(partial?'\n\nThis text continues in the original box. Open my Habit to read it.':'')+replacement;
 }
 export async function readPracticeLinks(db:any,target:{user_id:string;habit:string},focus?:ElementRef){
  const graph=await retrieveOwnerGraph(db,target.user_id,focus??{kind:'habit',ref:target.habit});

@@ -55,3 +55,17 @@ const exactSpots=await clubSpots(caseDb,'validated-grant',{member:'artist',habit
 assert.equal(exactSpots.items.length,1);assert.equal(exactSpots.items[0].place,'Exact studio');
 assert(exactSpots.has_more&&exactSpots.next_offset===2);
 console.log('Habit spot association preserves exact case before label projection, with partial pagination disclosed');
+
+const related=await clubSpots({rpc:async(name,args)=>{
+  assert.equal(name,'chatgpt_read_ecosystem');
+  assert.equal(args.p_grant,'validated-grant');
+  assert.deepEqual(args.p_filters,{city:'Lisbon',intentions:['express'],mode:'social',akin:'Draw'});
+  return {data:{ok:true,items:[{id:O,habit_box:{name:'Sketch with ink'},mode:'social',state:'will',
+    exact:{place:'Authorized studio',lat:38,lng:-9},kin:{why:'intentions',score:0.8}}]},error:null};
+}},'validated-grant',{period:'future',city:'Lisbon',intentions:['express'],mode:'social',habit_ref:'Draw',habit_match:'similar'});
+assert.equal(related.items[0].habit,'Sketch with ink');
+assert.equal(related.items[0].match_reason,'intentions');
+assert.equal(related.items[0].mode,'social');
+assert.equal(related.items[0].presence_verified,false);
+assert(!JSON.stringify(related).includes('"lat"'));
+console.log('Club similarity uses native authorized filters and a permitted match reason');

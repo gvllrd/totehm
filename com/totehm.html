@@ -3498,7 +3498,9 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
 .db-o .j.is-tard{color:#b8b8c2;font-weight:400}
 .db-o .db-bar{grid-column:1/-1}
 /* MY CHAPTER (23/11) : dans la section Higher GPT, deux boutons côte à côte */
-.vs-two{display:flex;gap:6px;flex:none}
+.vs-two{display:flex;gap:6px;flex:none;flex-wrap:wrap;max-width:100%;margin-inline-start:auto}
+#mw-gpt .vs-item:has(.vs-two){flex-wrap:wrap}
+#mw-gpt .vs-item:has(.vs-two) .vs-h{flex:1 1 6em}
 /* La liste personnelle reste sous la recherche quand le champ est vide. */
 .mb-abos{display:grid;gap:2px}
 .mb-abos-t{margin:0 0 8px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#d0d0e2}
@@ -5232,7 +5234,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <!-- 23/11 (Wah) : « Higher GPT dans le dashboard, AVANT la section Telegram, avec la possibilité de le configurer » -->
         <section class="vs" id="mw-gpt" aria-label="Higher GPT configuration">
           <header class="vs-head"><h3 class="vs-t">Higher GPT</h3><p class="vs-s">My TOTEHM in ChatGPT · read only</p></header>
-          <div class="vs-item"><span class="vs-k">My Chapter</span><span class="vs-h">my week, told from everything I did</span><span class="vs-two"><button class="vs-act" type="button" data-ch="7">This week</button><button class="vs-act" type="button" data-ch="28">This month</button></span></div>
+          <div class="vs-item"><span class="vs-k">My Chapter</span><span class="vs-h">My choices and plans, told in my words</span><span class="vs-two"><button class="vs-act" type="button" data-ch="7">Last 7 days</button><button class="vs-act" type="button" data-ch="28">Last 28 days</button></span></div>
           <div class="vs-item"><span class="vs-k">ChatGPT</span><span class="vs-h" id="mw-gpt-h">not connected</span><button class="vs-act" id="mw-gpt-go" type="button">Connect</button></div>
           <div class="vs-item"><span class="vs-k">My practice</span><span class="vs-h" id="mw-gpt-sh">kept private</span><button class="vs-act" id="mw-gpt-share" type="button" aria-pressed="false">Share</button></div>
           <div class="lv-note" id="mw-gpt-note" role="status"></div>
@@ -5475,7 +5477,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseElementLink, resolveElementLink } from '/totehm-link.mjs';
 import {parsePracticeLink,installTelegramShell} from '/telegram-practice.mjs';
 import {createTrackingControls} from '/tracking.mjs';
-import {FREQS,parseHabitRhythm,rhythmSummary,closestFrequency} from '/habit-rhythm.mjs';
+import {FREQS,parseHabitRhythm,rhythmSummary,checkInRhythm} from '/habit-rhythm.mjs';
 installTelegramShell();
 let lienElement=parseElementLink(location.hash), lienEnCours=false;
 let pratique=parsePracticeLink(location.hash), pratiqueEnCours=false;
@@ -9344,21 +9346,37 @@ const VX=(()=>{
     if(!SH.montrer(items,'em:'+id,hote(),fini)) fini();
     return true;
   }
-  /* → une mini-box spot : les spots de son Habit (à venir, maintenant, passés), en commençant par celui-là. Sans Habit
-     (un lien `?open=spot`), tout ce que j'ai le droit de voir. Le serveur décide de ce qui se voit. */
+  /* Une mini-box ouvre le fil de son Habit. Un lien direct ouvre le spot exact, soumis aux droits natifs. */
   async function spot(id,habit){
-    if(qui||!id) return;
-    qui='spots'; diag.spots++; const n=++seq, uid=me?me.id:null;
-    ouvrirHote(); hote().classList.add('is-spots');
-    const qn=RO||monPseudo(), f=habit?{habit:String(habit)}:{};
-    const lire=p=>qn&&habit?sb.rpc('club_spots_of',{p_pseudo:qn,p_period:p,p_filters:f,p_limit:40,p_offset:0}):sb.rpc('club_spots',{p_period:p,p_filters:f,p_limit:40,p_offset:0});
-    const rs=await Promise.all(['future','now','past'].map(lire));
-    if(n!==seq||qui!=='spots'||(me?me.id:null)!==uid) return;
-    const vus=new Set(); let l=[];
-    rs.forEach(({data,error})=>{ if(error) console.error('[vx spots]',error.message); else if(data&&data.ok&&Array.isArray(data.items)) l=l.concat(data.items); });
-    l=l.filter(z=>z&&z.id&&!vus.has(String(z.id))&&vus.add(String(z.id)));
-    l.sort((a,b)=>String(b.starts_at||'').localeCompare(String(a.starts_at||'')));
-    if(!l.some(z=>String(z.id)===String(id))){ diag.introuvables++; fini(); return; }
+    if(qui||!id)return;
+    qui='spots';diag.spots++;const n=++seq,uid=me?.id??null;
+    ouvrirHote();hote().classList.add('is-spots');
+    let l=[];
+    if(habit){
+      const qn=RO||monPseudo(),f={habit:String(habit)};
+      const lire=p=>qn?sb.rpc('club_spots_of',{p_pseudo:qn,p_period:p,p_filters:f,p_limit:40,p_offset:0}):sb.rpc('club_spots',{p_period:p,p_filters:f,p_limit:40,p_offset:0});
+      const rs=await Promise.all(['future','now','past'].map(lire));
+      rs.forEach(({data,error})=>{
+        if(error)console.error('[vx spots]',error.message);
+        else if(data?.ok&&Array.isArray(data.items))l=l.concat(data.items);
+      });
+      const vus=new Set();
+      l=l.filter(z=>z?.id&&!vus.has(String(z.id))&&vus.add(String(z.id)));
+      l.sort((a,b)=>String(b.starts_at||'').localeCompare(String(a.starts_at||'')));
+    }else{
+      const {data,error}=await sb.rpc('spot_get',{p_id:id});
+      if(error)console.error('[spot_get]',error.message);
+      const spot=data?.ok?data.spot:null;
+      if(String(spot?.id)===String(id))l=[spot];
+    }
+    if(n!==seq||qui!=='spots')return;
+    if((me?.id??null)!==uid){fini();return;}
+    if(!l.some(z=>String(z.id)===String(id))){
+      diag.introuvables++;fini();
+      const message='This spot is no longer available.';
+      if(document.body.classList.contains('gate')&&lvDire)lvDire(message);else dis(message);
+      return;
+    }
     porterX(true);
     if(!SHS.montrer(SHS.depuis(l),'sp:'+id,hote(),fini)) fini();
   }
@@ -10539,7 +10557,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-28-ecosystemes-resultats';
+const BUILD='2026-11-28-higher-continuity';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -11344,26 +11362,36 @@ function refreshRhythmHint(x){
   if(host)host.innerHTML=rhythmHint(x);
 }
 
-/* ══ 23/11 (Wah) — LE TIME FREQUENCY S'ÉCRIT DANS SA LANGUE, ET BOOM ══ « sélection automatique parmi les 33 options ou
-   ce qui s'en rapproche le plus » (FR · EN · PT · DE · ES) : `closestFrequency` rend TOUJOURS une option ; elle s'allume
-   dans la liste à la frappe et s'enregistre seule (pause de 700 ms, Entrée, ou la sortie du champ). Plus de « à confirmer ». */
-function freqFeedback(x,words){
-  const f=String(words||'').trim()?closestFrequency(words):null;
-  return f?'<span class="pk-say" role="status">→ '+esc(flabel(f))+'</span>':'';
+/* La frappe donne un aperçu. Entrée ou la sortie du champ enregistre les mots et le rythme reconnu.
+   Une phrase non représentable conserve le rythme enregistré. */
+function freqFeedback(x,words,result){
+  if(!words.trim())return '';
+  let line;
+  if(result?.frequency)line='→ '+(result.frequency.startsWith('twice_')?flabel(result.frequency)+' check-in':rhythmSummary(result));
+  else if(!result&&x.f)line=flabel(x.f)+' check-in';
+  else line=x.f?'Current check-in kept · choose another below':'Choose a check-in rhythm below';
+  return '<span class="pk-say" role="status">'+esc(line)+'</span>';
 }
-let fqTimer=null;
-function updateFreqInput(t){
-  if(!pk||pk.q!=='freq'||String(pk.id)!==t.dataset.fqin)return;
-  pk.txt=t.value;pk.dirty=true;const x=habOf(pk.id);if(!x)return;
-  const f=String(t.value).trim()?closestFrequency(t.value):null;pk.devine=f;
-  const w=t.closest('.pkw');
-  if(w) w.querySelectorAll('.pk-o[data-fq]').forEach(b=>b.classList.toggle('on',b.dataset.fq.split('|')[1]===(f||x.f)));
-  const feedback=w&&w.querySelector('[data-fq-feedback]');if(feedback)feedback.innerHTML=freqFeedback(x,t.value);
-  clearTimeout(fqTimer);
-  if(f) fqTimer=setTimeout(()=>{ if(habOf(x.id)===x) confirmRhythm(x,f,t.value); },700);
+function updateFreqInput(input){
+  if(pk?.q!=='freq'||String(pk.id)!==input.dataset.fqin)return;
+  pk.txt=input.value;pk.dirty=true;
+  const x=habOf(pk.id),picker=input.closest('.pkw');
+  if(!x||!picker)return;
+  const result=checkInRhythm(input.value);
+  picker.querySelectorAll('.pk-o[data-fq]').forEach(b=>b.classList.toggle('on',b.dataset.fq.split('|')[1]===(result.frequency??x.f)));
+  const feedback=picker.querySelector('[data-fq-feedback]');
+  if(feedback)feedback.innerHTML=freqFeedback(x,input.value,result);
+}
+function commitFrequencyInput(input){
+  if(RO||pk?.q!=='freq'||String(pk.id)!==input.dataset.fqin||!pk.dirty||pk.composing)return;
+  const x=habOf(pk.id);if(!x)return;
+  const words=timingWords(input.value);
+  confirmRhythm(x,checkInRhythm(words).frequency??x.f,words);
 }
 function confirmRhythm(x,frequency,words=''){
-  x.f=frequency;const text=timingWords(words);
+  const text=timingWords(words);
+  if(x.f===frequency&&(x.rhythm_text||'')===text)return;
+  x.f=frequency;
   if(text)x.rhythm_text=text;else delete x.rhythm_text;
   rhythmIgnored.set(String(x.id),x.t);save();
 }
@@ -12402,8 +12430,8 @@ function cable(box){
       confirmRhythm(x,result.frequency,x.rhythm_text||'');pk=null;renderZone();return;
     }
     if(d.fq){ const p=d.fq.split('|'); const x=habOf(p[0]);
-      clearTimeout(fqTimer);   /* un choix à la main l'emporte sur la frappe en attente */
-      if(x&&FREQ_BY_ID[p[1]])confirmRhythm(x,p[1],(pk?.dirty||x.f===p[1])?pk?.txt||'':'');pk=null;renderZone();return; }
+      if(x&&FREQ_BY_ID[p[1]])confirmRhythm(x,p[1],pk?.txt??x.rhythm_text??'');
+      pk=null;renderZone();return; }
     if(d.lien){ const p=d.lien.split('|'), q=p[0].split(':');
       attache(q[0],q[1],p[1]); pk=null; renderZone(); return; }
     if(d.unlink){ const p=d.unlink.split('|'), q=p[0].split(':');
@@ -12479,11 +12507,17 @@ function cable(box){
       return;
     }
     /* Le rythme écrit dans sa langue : on devine à la frappe, sans réseau. */
-    if(t.dataset.fqin&&pk){pk.txt=t.value;if(!e.isComposing)updateFreqInput(t);}
+    if(t.dataset.fqin&&pk?.q==='freq'&&String(pk.id)===t.dataset.fqin){
+      pk.composing=e.isComposing;pk.txt=t.value;
+      if(!pk.composing)updateFreqInput(t);
+    }
   });
   box.addEventListener('compositionend',e=>{
     if(RO)return;
-    if(e.target.dataset.fqin){updateFreqInput(e.target);return;}
+    if(e.target.dataset.fqin){
+      if(pk?.q==='freq'&&String(pk.id)===e.target.dataset.fqin)pk.composing=false;
+      updateFreqInput(e.target);return;
+    }
     if(!e.target.dataset.edit?.startsWith('h:'))return;
     const x=habOf(e.target.dataset.edit.slice(2));if(x)refreshRhythmHint(x);
   });
@@ -12505,6 +12539,7 @@ function cable(box){
      partaient à la poubelle. `focusout` remonte (contrairement à
      `blur`), donc un seul écouteur sur la boîte suffit. */
   box.addEventListener('focusout',e=>{
+    if(e.target?.dataset.fqin&&!e.relatedTarget?.closest?.('[data-fq]'))commitFrequencyInput(e.target);
     if(e.target?.dataset.spot!==undefined)saveUsualPlace(e.target);
     if(e.target&&e.target.dataset&&e.target.dataset.son) ecritSon(e.target);
     /* le curseur quitte un champ : ce qu'il portait part sans attendre la pause */
@@ -12555,8 +12590,8 @@ function cable(box){
       if(!v){ pk=null; renderZone(); return true; }
       const q=t.dataset.nw.split(':'); neufEtAttache(q[0],q[1],v); return true; }
     if(t.dataset.fqin){
-      if(pk){const f=String(t.value).trim()?closestFrequency(t.value):null,x=habOf(pk.id);clearTimeout(fqTimer);if(x&&f){confirmRhythm(x,f,t.value);pk=null;renderZone();}}
-      return true; }
+      commitFrequencyInput(t);pk=null;renderZone();return true;
+    }
     /* ⚠️ LE TITRE D'UNE BOÎTE — le cas qui manquait. Entrée POUSSE
        l'écriture différée (sinon elle dort 700 ms de plus) et rend le
        clavier : au téléphone, « j'ai fini d'écrire » et « referme le
@@ -14007,26 +14042,29 @@ async function lierTelegram(){
    coupe l'accès en DEUX gestes (`chatgpt_my_disconnect`) ; « My practice » partage — ou non — mon suivi avec ChatGPT
    (`tracking_settings_set({share_chatgpt})`, privé par défaut). */
 const GPT=(()=>{
-  let st=null, arme=false, armeT=0, seq=0;
+  let st=null, stUid=null, arme=false, armeT=0, seq=0;
+  const current=()=>stUid===me?.id?st:null;
   const note=t=>{ $('mw-gpt-note').textContent=t||''; };
   const jour=t=>{ try{ return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }catch(_){ return ''; } };
   function peindre(){
-    const c=!!(st&&st.connected), sh=!!(st&&st.share_tracking);
-    $('mw-gpt-h').textContent=c?'connected'+(st.since?' since '+jour(st.since):''):'not connected';
+    const account=current(),c=!!account?.connected,sh=!!account?.share_tracking;
+    $('mw-gpt-h').textContent=c?'connected'+(account.since?' since '+jour(account.since):''):'not connected';
     $('mw-gpt-go').textContent=c?(arme?'Disconnect?':'Disconnect'):'Connect';
     $('mw-gpt-go').classList.toggle('is-sur',c&&arme);
     $('mw-gpt-sh').textContent=sh?'shared with ChatGPT':'kept private';
     $('mw-gpt-share').textContent=sh?'Stop sharing':'Share'; $('mw-gpt-share').setAttribute('aria-pressed',String(sh));
   }
   async function charger(){
-    if(!me) return; const s=++seq;
+    if(!me)return;
+    const uid=me.id,s=++seq;
+    if(stUid!==uid){st=null;arme=false;clearTimeout(armeT);peindre();}
     const {data,error}=await sb.rpc('chatgpt_my_status');
-    if(s!==seq) return;
-    if(error){ console.error('[chatgpt_my_status]',error.message); return; }
-    if(data&&data.ok){ st=data; peindre(); }
+    if(s!==seq||uid!==me?.id)return;
+    if(error){console.error('[chatgpt_my_status]',error.message);return;}
+    if(data?.ok){st=data;stUid=uid;peindre();}
   }
   $('mw-gpt-go').onclick=async()=>{
-    if(!(st&&st.connected)){ location.assign('/chatgpt'); return; }
+    if(!current()?.connected){ location.assign('/chatgpt'); return; }
     if(!arme){ arme=true; clearTimeout(armeT); armeT=setTimeout(()=>{ arme=false; peindre(); note(''); },6000); peindre();
       note('ChatGPT loses access to my TOTEHM now. I can connect again anytime.'); return; }
     clearTimeout(armeT); arme=false; note('…');
@@ -14035,7 +14073,9 @@ const GPT=(()=>{
     note('disconnected'); await charger();
   };
   $('mw-gpt-share').onclick=async()=>{
-    const v=!(st&&st.share_tracking); note('…');
+    const account=current();
+    if(!account){note('Opening your settings…');await charger();return;}
+    const v=!account.share_tracking;note('…');
     const {data,error}=await sb.rpc('tracking_settings_set',{p_changes:{share_chatgpt:v}});
     if(error||!data||!data.ok){ if(error) console.error('[tracking_settings_set]',error.message); note('try again'); return; }
     note(v?'my practice is shared with ChatGPT':'my practice stays private'); await charger();
@@ -14043,13 +14083,16 @@ const GPT=(()=>{
   /* MY CHAPTER (23/11, Wah) : « tout ce qui a été fait dans le TOTEHM — spots compris — analysé par ChatGPT » : ChatGPT s'ouvre
      avec la demande prête (copiée aussi) ; Higher GPT lit tout en lecture seule (`get_my_activity`) et raconte. */
   let chapitres=0;
-  const DEMANDE=n=>'Use TOTEHM. Write My Chapter: the story of my last '+n+' days, from everything I did in my TOTEHM (boxes, media, spots, answers). First person, my own words, nothing invented.';
-  $('mw-gpt').addEventListener('click',async e=>{ const b=e.target.closest('[data-ch]'); if(!b) return;
-    const q=DEMANDE(b.dataset.ch==='28'?28:7); chapitres++;
-    try{ await navigator.clipboard.writeText(q); }catch(_){}
+  const DEMANDE=n=>'Use TOTEHM. Write My Chapter for my last '+n+' days from my recorded choices, media, spot plans and any practice I have shared. First person, in the language of my words, with my labels verbatim. Distinguish plans and answers from things I did. Link an original when available.';
+  $('mw-gpt').addEventListener('click',e=>{
+    const b=e.target.closest('[data-ch]');if(!b)return;
+    if(!current()?.connected){location.assign('/chatgpt');return;}
+    const q=DEMANDE(b.dataset.ch==='28'?28:7);chapitres++;
     window.open('https://chatgpt.com/?q='+encodeURIComponent(q),'_blank','noopener');
-    note(st&&st.connected?'Opened in ChatGPT · the request is also copied.':'Opened in ChatGPT · connect Higher GPT first so it can read my TOTEHM.'); });
-  window.__totehm_gpt=()=>({lu:!!st, connecte:!!(st&&st.connected), partage:!!(st&&st.share_tracking), chapitres});
+    note('Opened in ChatGPT.');
+    navigator.clipboard?.writeText?.(q)?.catch(()=>{});
+  });
+  window.__totehm_gpt=()=>({lu:!!current(),connecte:!!current()?.connected,partage:!!current()?.share_tracking,chapitres});
   return {charger};
 })();
 $('mw-telegram').onclick=async()=>{
@@ -17439,12 +17482,25 @@ window.addEventListener('pageshow',e=>{
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!bouge) sloganPour(vue); sloFini(); });
     else requestAnimationFrame(sloFini);
 
-    /* 13/10 — `/@nom` ouvre un space ou un spot SUR PLACE : `?open=space|spot&id=<uuid>` (un identifiant, jamais une URL
-       reçue). 29/10 : un spot s'ouvre dans la visionneuse de la vue de droite (`VX`, ce que le serveur me laisse voir). */
-    { const qs=new URLSearchParams(location.search), k=qs.get('open'), id=qs.get('id')||'';
-      if((k==='space'||k==='spot')&&/^[0-9a-f-]{36}$/i.test(id)){
-        history.replaceState(null,'',location.pathname);
-        setTimeout(()=>{ if(k==='spot') VX.spot(id,''); else XO.ouvrir('space','spot='+encodeURIComponent(id)); },0); } }
+    /* Le lien désigne une prise déjà publiée. Il attend la session et la lecture de ses droits. */
+    { const qs=new URLSearchParams(location.search),k=qs.get('open'),id=(qs.get('id')||'').toLowerCase();
+      if((k==='space'||k==='spot')&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)){
+        const openSpot=async()=>{
+          await sesWait();
+          const url=new URL(location.href);
+          if(url.searchParams.get('open')!==k||url.searchParams.get('id')?.toLowerCase()!==id)return;
+          if(k==='spot'&&!inscrit()){
+            if(ouvrirPorte(null))LA_PORTE.reste=openSpot;
+            return;
+          }
+          url.searchParams.delete('open');url.searchParams.delete('id');
+          history.replaceState(null,'',url.pathname+url.search+url.hash);
+          if(k==='spot')await VX.spot(id,'');
+          else XO.ouvrir('space','spot='+encodeURIComponent(id));
+        };
+        setTimeout(openSpot,0);
+      }
+    }
 
     /* Old commercial links now lead to the free, explicitly consented connector. */
     { const retour=new URLSearchParams(location.search).get('higher');
