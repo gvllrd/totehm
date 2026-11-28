@@ -49,16 +49,16 @@ try{
    ok(await pg.locator('#srch #member-window.show').count()===1&&!await pg.locator('#mw-avatar,#mw-who,#mwc-save,#acct-cancel').count()
       &&await pg.$eval('#member-window',e=>getComputedStyle(e).position==='static'),'the account follows inside the back — no picture, no second name, no Save button, no dead « cancel » (20/10)');
    const dash=await pg.evaluate(()=>({subs:document.getElementById('mwc-subs').textContent,month:document.getElementById('mwc-month').textContent,next:document.getElementById('mwc-next').textContent,
-     due:document.getElementById('vs-due').textContent,price:document.getElementById('vs-price').textContent,say:document.getElementById('mwc-say').textContent,
+     due:document.getElementById('vs-due').textContent,price:document.getElementById('mwc-price').value,say:document.getElementById('mwc-say').textContent,
      etat:document.getElementById('vs-open').dataset.etat,pay:document.getElementById('vs-pay-v').textContent}));
-   ok(dash.subs==='12'&&dash.month==='€192'&&dash.next==='1 Nov'&&dash.due==='€192'&&dash.price==='€24 / year'&&dash.say==='100 subscribers = €1,920 for me'&&dash.etat==='off'&&dash.pay==='to set',
+   ok(dash.subs==='12'&&dash.month==='€192'&&dash.next==='1 Nov'&&dash.due==='€192'&&dash.price==='24'&&dash.say==='80% to you per subscription'&&dash.etat==='off'&&dash.pay==='Set method',
       'what I earn, open or not, my price, where to pay me — read from the server → '+JSON.stringify(dash));
    ok(log.rpc.some(x=>x.name==='creator_dashboard')&&log.rpc.some(x=>x.name==='my_console'),'two reads, in parallel: creator_dashboard + my_console');
    await onglet(pg,'money');
    /* 23/11 (Wah) : « n'importe quel montant », 0 € compris : une saisie libre en euros */
    ok(await pg.getAttribute('#mwc-price','type')==='number','the price is typed in euros, no slider');
-   await pg.$eval('#mwc-price',e=>{e.value='36';e.dispatchEvent(new Event('input',{bubbles:true}));});
-   ok(await pg.textContent('#vs-price')==='€36 / year','the price follows the typing live');
+   await pg.locator('#mwc-price').fill('36');
+   ok(await pg.locator('#mwc-price').inputValue()==='36'&&!await pg.locator('#vs-price').count(),'one editable yearly price');
    await pg.$eval('#mwc-price',e=>e.dispatchEvent(new Event('change',{bubbles:true})));
    await pg.waitForFunction(()=>document.getElementById('mwc-note').textContent==='saved');
    ok(log.rpc.some(x=>x.name==='monetization_set'&&x.body.p_price_cents===3600&&x.body.p_enabled===null),'leaving the field saves the price in cents (monetization_set, enabled untouched) — no Save button');
@@ -70,7 +70,7 @@ try{
    await pg.$eval('#mwc-price',e=>{e.value='1000000';e.dispatchEvent(new Event('change',{bubbles:true}));});await pg.waitForTimeout(300);
    ok(log.rpc.filter(x=>x.name==='monetization_set').length===avant&&/€0 to €999,999/.test(await pg.textContent('#mwc-note')),'above Stripe\'s ceiling (€999,999.99): nothing is sent, the bounds are said');
    await pg.$eval('#mwc-price',e=>{e.value='36';e.dispatchEvent(new Event('change',{bubbles:true}));});await pg.waitForTimeout(400);
-   await pg.click('#vs-open');await pg.waitForFunction(()=>/where to pay me first/.test(document.getElementById('mwc-note').textContent));
+   await pg.click('#vs-open');await pg.waitForFunction(()=>/Set a payout method first/.test(document.getElementById('mwc-note').textContent));
    ok(log.rpc.some(x=>x.name==='monetization_set'&&x.body.p_enabled===true)&&await pg.isVisible('#vs-pay-in'),'opening without a payout: the SERVER refuses (payout_first) and the payout field opens');
    await pg.click('[data-paym="paypal"]');ok(await pg.getAttribute('#vs-pay-in','placeholder')==='my PayPal email','IBAN / PayPal');
    await pg.fill('#vs-pay-in','me@paypal.test');await pg.click('#vs-pay-save');await pg.waitForFunction(()=>document.getElementById('mwc-note').textContent==='saved');
@@ -80,7 +80,8 @@ try{
    ok(!await pg.isVisible('#vs-subs-s'),'Go Higher contains no subscription list, only practice and TotehmBot configuration');
    await onglet(pg,'money');
    ok(await pg.isVisible('#vs-subs-s'),'Member subscriptions remain available under Monetize my TOTEHM');
-   ok(await pg.textContent('#vs-subs .vs-nom')==='alice'&&/renews 1 Mar/.test(await pg.textContent('#vs-subs')),'what I pay: the Totehms I subscribe to, one line each');
+   ok(await pg.textContent('#vs-subs .vs-nom')==='alice'&&/renews 1 Mar/.test(await pg.textContent('#vs-subs'))
+      &&await pg.getAttribute('#vs-subs .vs-nom','href')==='/totehm?members=alice','active subscriptions open the native ecosystem search');
    await pg.click('#vs-subs [data-stop]');await pg.waitForFunction(()=>/stops on/.test(document.getElementById('vs-subs-note').textContent));
    ok(log.functions.some(f=>f.name==='club-billing'&&f.body.action==='cancel_creator'&&f.body.pseudo==='alice'),'Stop = club-billing cancel_creator, at the end of the year');
    ok(await pg.isVisible('#vs-subs-note'),'Subscription feedback remains visible beside its action');
