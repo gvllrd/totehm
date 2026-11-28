@@ -2068,6 +2068,36 @@ paintBrands(); paintBudget();
    (`?paid=1`), sans quoi l'écran serait noir : `done` ferme tout le reste. */
 etape(new URLSearchParams(location.search).get('paid') === '1' ? 'done' : 'intro', 'none');
 await load();
+/* ══ 28/11 — UNE SOURCE CHOISIE SUR L'ACCUEIL ═══════════════════════════════
+   Wah : « la vue de gauche permet de choisir directement un media à totehmiser et la vue de droite un
+   spot », SELECT décidant Streetwear ou Luxury. L'accueil ouvre `/luxury?wear=<kind>:<ref>[&shot=<id>]` :
+   la box est déjà choisie quand on arrive à son étape, et la photo du média ou du spot part ALLUMÉE.
+   On ne croit rien de l'adresse : `my_totehm` tranche la box, `luxury-quote` relit la photo
+   (`_box_shots`). `wisdom` : PONT, l'ancien nom de `story`. */
+function parseWear(q){
+  const m = /^(habit|objective|repulsion|story|wisdom|vision):([\s\S]{1,160})$/.exec(String(q || ''));
+  return m ? { kind: m[1] === 'wisdom' ? 'story' : m[1], ref: m[2] } : null;
+}
+async function choisirDepuisAdresse(){
+  const P = new URLSearchParams(location.search), w = parseWear(P.get('wear'));
+  if(!w) return false;
+  const shot = /^[\w-]{1,64}$/.test(P.get('shot') || '') ? P.get('shot') : null;
+  P.delete('wear'); P.delete('shot');
+  history.replaceState(history.state, '', '/luxury' + (P.toString() ? '?' + P : ''));
+  if(!ME) return false;
+  if(!TOT) await loadTotehm();
+  const v = Object.keys(KIND).find(x => KIND[x] === w.kind);
+  const k = v && TOT ? (TOT[v] || []).findIndex(o => String(o.ref) === String(w.ref)) : -1;
+  if(k < 0){ console.info('[wear] element not found'); return false; }
+  const o = TOT[v][k];
+  vue = v; PICK = { kind: w.kind, ref: String(o.ref), view: v, text: o.text };
+  LIE = { matter: [], shots: shot ? [shot] : [] };
+  openTz(); renderEl();
+  const b = $('el-list').querySelector('.bx[data-k="' + k + '"]');
+  if(b) await openEl(b);
+  return true;
+}
+await choisirDepuisAdresse();
 </script>
 <script data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into each independent page; no runtime import. */

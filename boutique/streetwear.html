@@ -1349,7 +1349,12 @@ function applyWant(){
   const v=VUE_DE[w.kind];if(!v)return false;
   const o=(TOT[v]||[]).find(x=>String(x.ref)===String(w.ref));
   if(!o){console.info('[wear] element not found');return false;}
-  F.el={kind:w.kind,ref:String(o.ref),view:v,text:o.text,is:o.is||[]};vue=v;return true;
+  F.el={kind:w.kind,ref:String(o.ref),view:v,text:o.text,is:o.is||[]};vue=v;
+  /* 28/11 — un MÉDIA ou un SPOT choisi sur l'accueil (← / →) arrive avec sa box ET sa photo (`&shot=`) :
+     elle part ALLUMÉE. `create-checkout` la relit dans `_box_shots` — une photo qui n'est pas à cette box
+     n'entre pas. */
+  if(w.shot)F.pick={matter:[],shots:[String(w.shot)]};
+  return true;
 }
 async function arrive(want){
   clearFlow();F.want=want;F.el=null;
@@ -1775,6 +1780,7 @@ async function showDone(id){
   if(P.get('paid'))await showDone(P.get('cloth'));
   else{
     const fl=readFlow(),want=parseWear(P.get('wear'));
+    if(want&&/^[\w-]{1,64}$/.test(P.get('shot')||''))want.shot=P.get('shot');
     if(want)await arrive(want);else if(fl)await restore(fl,P.get('cancel')==='1');else show('cloth');
     if(P.has('cancel')||P.has('wear'))history.replaceState(history.state,'','/streetwear');
   }

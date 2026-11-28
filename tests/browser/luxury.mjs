@@ -281,4 +281,21 @@ ok(!log.errors.length, 'luxe : aucune erreur ' + log.errors.join(' | '));
   log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
   ok(!log.errors.length, 'retour de paiement : aucune erreur ' + log.errors.join(' | '));
 }
+
+// ── 28/11 · UNE SOURCE CHOISIE SUR L'ACCUEIL (Wah : « la vue de gauche permet de choisir directement un
+//    media à totehmiser et la vue de droite un spot ») : la box ET sa photo arrivent choisies.
+{
+  const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, network:net });
+  await pg.goto('https://www.higher.boutique/luxury?wear=story:w1&shot=sp1');
+  await pg.waitForFunction(() => window.__totehm_luxury && window.__totehm_luxury().box);
+  await pg.waitForFunction(() => document.querySelector('#shots .sh-t[data-id="sp1"]') && window.__totehm_luxury().papers);
+  const s = await pg.evaluate(() => ({ d: window.__totehm_luxury(), url: location.pathname + location.search,
+    allume: document.querySelector('#shots .sh-t[data-id="sp1"]').classList.contains('is-on'),
+    eteinte: !document.querySelector('#shots .sh-t[data-id="em1"]').classList.contains('is-on') }));
+  ok(s.d.box && s.d.shots === 1 && s.d.papers && s.allume && s.eteinte && s.url === '/luxury',
+    '28/11 · /luxury?wear=…&shot=… : la box est choisie, la photo du spot part ALLUMÉE, l\'adresse se nettoie '
+    + JSON.stringify({ box:s.d.box, shots:s.d.shots, papers:s.d.papers, allume:s.allume, url:s.url }));
+  log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
+  ok(!log.errors.length, '28/11 · source choisie : aucune erreur ' + log.errors.join(' | '));
+}
 await browser.close();

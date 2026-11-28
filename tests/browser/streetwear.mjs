@@ -482,6 +482,9 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, session:false });
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().supports === 2);
+  /* 28/11 : la porte de totehm.com répond (une page vide) — sans elle, le clic attendait une navigation que le
+     banc ne servait jamais, et la série s'arrêtait ici depuis le 19/11. */
+  await pg.route('https://www.totehm.com/**', r => r.fulfill({ status:200, contentType:'text/html', body:'ok' }));
   const req = pg.waitForRequest(r => /www\.totehm\.com\/auth\?client=boutique/.test(r.url()));
   await pg.click('#cl-go');
   const u = new URL((await req).url());
@@ -494,9 +497,11 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   let sent = null;
   await ctx.route(SB + '/functions/v1/create-checkout', r => { sent = JSON.parse(r.request().postData()); r.fulfill({ status:200, contentType:'application/json', body:'{"url":"https://checkout.stripe.test/c","name":"0.sea"}' }); });
   await ctx.route('https://checkout.stripe.test/**', r => r.fulfill({ status:200, contentType:'text/html', body:'ok' }));
-  await pg.goto('https://www.higher.boutique/streetwear?wear=wisdom:w1');
+  /* 28/11 : l'accueil ouvre aussi `&shot=<id>` — un MÉDIA ou un SPOT choisi sur ← / → arrive avec sa photo. */
+  await pg.goto('https://www.higher.boutique/streetwear?wear=wisdom:w1&shot=sp1');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().element === 'story');
   const d = await pg.evaluate(() => window.__totehm_cloth());
+  ok(d.shots === 1, '28/11 · &shot= : la photo du média ou du spot choisi sur l\'accueil part ALLUMÉE (' + d.shots + ')');
   // 02/11 (Wah) : « la première section concerne simplement le choix du vêtement :
   // pas besoin d'afficher la box héritée de la deuxième section ». L'élément est
   // bien gardé — il ne s'affiche simplement plus ici.
@@ -530,6 +535,8 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   await pg.click('#od-go');
   await pg.waitForURL(/checkout\.stripe\.test/);
   ok(sent && sent.box.kind === 'story' && sent.box.ref === 'w1' && sent.name === 'sea' && sent.size === 'M', 'the order carries the element chosen in COM (an old wisdom: link → story · w1)');
+  ok(sent && JSON.stringify(sent.pick.shots) === '["sp1"]' && sent.public === true,
+    '28/11 · la photo choisie sur l\'accueil part avec la commande, en RÉFÉRENCE (le serveur la relit) ' + JSON.stringify(sent && sent.pick));
   ok(!log.errors.length, 'from COM: no page error ' + log.errors.join(' | '));
 }
 // ── 23/10 · n'importe quelle box arrive de COM : une VISION, une HABIT
