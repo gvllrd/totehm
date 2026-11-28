@@ -1,0 +1,1062 @@
+diff --git a/com/totehm.html b/com/totehm.html
+--- a/com/totehm.html
++++ b/com/totehm.html
+@@ -1852,7 +1852,7 @@
+ #member-window .mw-card{background:none;max-width:none;width:100%;margin:0;padding:0;max-height:none;overflow:visible;text-align:center}
+ #member-window .mw-close{display:none}      /* la croix du verso ferme tout : une seule sortie */
+ /* La charnière entre MES RÉGLAGES et MON COMPTE : un trait, pas un titre. */
+-#mw-in-state{margin-top:18px}
++#mw-in-state{margin-top:4px}
+ #srch #settings{margin-top:4px}
+ /* ══ LE DASHBOARD : #settings vit désormais dans la fenêtre membre ══
+    Tous les réglages (nom, visibilité, abonnement, suppression) sous un seul toit. */
+@@ -2307,7 +2307,7 @@
+ #srch-bg{position:absolute;left:50%;top:50%;width:var(--s,1200px);height:var(--s,1200px);
+   margin:calc(var(--s,1200px) / -2) 0 0 calc(var(--s,1200px) / -2);transform-origin:50% 50%;
+   will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+-#srch-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
++#srch-ui{--verso-column:min(100%,420px);position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+   padding:max(54px,8dvh) 16px max(28px,env(safe-area-inset-bottom));pointer-events:none;
+   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+ #srch-ui::-webkit-scrollbar{display:none}
+@@ -2889,10 +2889,13 @@
+ .tracking-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+ .tracking-panel.is-open{grid-template-rows:1fr}
+ #tracking-settings{overflow:hidden;min-height:0}
+-.tracking-form{padding:12px 0;display:grid;gap:12px}
++.tracking-form{padding:12px 14px;display:grid;gap:12px;background:#101017}
+ .tracking-form label{display:grid;gap:6px;font:11px/1.6 'Space Mono',monospace;color:#b8b8c2}
+ .tracking-form input:not([type=checkbox]){width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #666;border-radius:10px;padding:10px;font:12px 'Space Mono',monospace}
+-.tracking-hours{display:grid;grid-template-columns:1fr 1fr;gap:12px}
++.tracking-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
++.tracking-form input:not([type=checkbox]){min-width:0;min-height:44px}
++.tracking-form [type=submit]{justify-self:start}
++@media(prefers-reduced-motion:reduce){.tracking-panel{transition:none}}
+ .tracking-form .tracking-check{display:flex;align-items:flex-start;gap:9px}
+ .tracking-check .vs-hi{display:inline-block;width:65px;height:22px;vertical-align:middle;margin:0}
+ .tracking-check input{accent-color:#333366;margin-top:3px}
+@@ -3300,7 +3303,7 @@
+    La saisie a la police, la taille, l'interlettrage et le corail de `#self-name` (le nom d'un membre est corail). */
+ #mb-form,#mb-res{display:none}
+ #srch.is-cherche #mb-form{display:grid;grid-template-columns:66px minmax(0,1fr) 66px;align-items:center;
+-  gap:3px;width:min(400px,100%);border-bottom:1px solid #626286}
++  gap:3px;width:var(--verso-column);border-bottom:1px solid #626286}
+ #srch.is-cherche #mb-form:focus-within{border-color:#a5a5bd}
+ #mb-q{grid-column:2;grid-row:1;width:100%;min-width:0;height:44px;margin:0;padding:0;
+   border:0;border-radius:0;outline:none;background:none;font:400 clamp(19px,5vw,26px)/1.2 'Quantico',sans-serif;
+@@ -3316,8 +3319,11 @@
+ #mb-clear svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square}
+ #mb-go{grid-column:3;font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+ #srch.is-cherche :is(#self-name,#self-mail,#vs-tabs,#vs-vide,#lv-card,#member-window){display:none!important}
+-#srch.is-cherche #mb-res{display:block;width:min(400px,100%);flex:none;margin:8px 0 0;outline:none}
++#srch.is-cherche #mb-res{display:block;width:var(--verso-column);flex:none;margin:8px 0 0;outline:none}
+ #srch.is-cherche #mb-res:empty{display:none}
++#mb-club{display:none}
++#srch.is-cherche #mb-club{display:inline-flex;min-height:44px;align-items:center;margin-top:8px;
++  font:400 12px/1.4 'Space Mono',monospace;color:#e0e0ed;text-underline-offset:4px}
+ #mb-annonce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .mb-result{background:#000;border-top:2px solid #626286}
+ .mb-result:has(.mb-intentions){border-top:0}
+@@ -3349,8 +3355,9 @@
+ /* ══ LE VERSO = MON ARGENT, EN UN ÉCRAN · 20/10/2026 ══ Une colonne, des BOÎTES noires carrées sur le papier navy
+    (elles se détachent par leur valeur, aucune bordure), des contrôles gris arrondis à 10 px, le texte au minimum :
+    un label gris à gauche, la valeur blanche à droite. Les noms restent Coral (Quantico). */
+-#srch #lv-card{width:min(94vw,420px);flex:none}
+-#srch #member-window{width:min(94vw,420px);flex:none}
++#srch :is(#lv-card,#member-window){width:var(--verso-column);min-width:0;flex:none}
++#srch[data-tab="higher"] #lv-card:not(:has(#ident-block > :not(.hide):not(.claimed),#lv-guest:not(.hide))){display:none}
++#srch.is-cherche .vs-nav{display:none}
+ #lv-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:6px 0 2px}
+ #lv-card #ident-block{display:flex;flex-direction:column;align-items:center;gap:6px}
+ #lv-card #ident-block:not(:has(> :not(.hide):not(.claimed))){display:none}
+@@ -3359,15 +3366,25 @@
+ #lv-card #name-btn.claimed{display:none}
+ #lv-card #set-name{caret-color:#fbd5ca;width:220px}
+ .vs{display:flex;flex-direction:column;gap:2px;width:100%}
+-/* Creator income and subscriptions live in Monetize; practice and bot configuration in the dashboard. */
+-.vs-head{display:flex;flex-direction:column;gap:5px;padding:0 2px 8px;text-align:left}
+-.vs-t{margin:0;display:flex;align-items:center;gap:8px;font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff}
++/* Outils et compte sur le même papier. */
++.vs-head{display:flex;flex-direction:column;gap:5px;padding:0 2px 10px;text-align:left}
++.vs-t{margin:0;display:flex;align-items:center;gap:8px;font:700 14px/1.25 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+ .vs-t .vs-hi{width:66px;height:22px}
+-.vs-s{margin:0;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.04em;color:#d2d2da}
+-#srch #vs-subs-s,#srch #vs-fans-s{margin-top:26px}
++.vs-s{margin:0;font:400 11px/1.5 'Space Mono',monospace;color:#d6d6de}
++#srch :is(#vs-subs-s,#vs-fans-s){margin-top:18px}
+ #vs-fans .vs-act.is-todo{color:#fff;box-shadow:inset 0 0 0 1px #fff}   /* 18/11 — le second geste de [Cut off] se voit */
+-#mw-menu .vs-h{white-space:normal;overflow:visible}
+ .vs.hide{display:none}
++#settings > .vs{gap:1px}
++#settings .vs-head{padding:12px 14px;background:#09090d}
++#settings .vs-item{background:#101017}
++#settings .vs-chapter{align-items:start;flex-direction:column;gap:10px;padding:14px}
++.vs-copy{display:grid;flex:1 1 9em;gap:5px;min-width:0}
++.vs-row-actions{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto;max-width:100%}
++.vs-chapter .vs-copy{flex:none}
++.vs-chapter .vs-row-actions{margin-inline-start:0}
++#settings .vs-note{padding:8px 14px;margin:0;text-align:left}
++#settings .vs-note:empty,#settings .vs-act[hidden]{display:none}
++#mw-gpt-disconnect.is-sur{box-shadow:inset 0 0 0 1px #fff}
+ .vs-top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;padding:18px 16px 16px}
+ .vs-month{display:flex;flex-direction:column;gap:6px;min-width:0}
+ .vs-month b{font:700 clamp(28px,8vw,36px)/1 'Space Mono',monospace;color:#fff;white-space:nowrap}
+@@ -3378,51 +3395,45 @@
+ .vs-tog[data-etat="open"] span{background:#fff}
+ .vs-tog[data-etat="open"] em{color:#fff}
+ .vs-tog[data-etat="paused"] span{background:none;box-shadow:inset 0 0 0 1.5px #b0b0b0}
+-.vs-n{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
++.vs-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ .vs-n span{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:#000;padding:11px 12px;min-width:0}
+-.vs-n b{font:700 14px/1 'Space Mono',monospace;color:#fff;white-space:nowrap}
+-.vs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#000;padding:12px 16px;min-height:44px}
++.vs-n b{font:700 14px/1.2 'Space Mono',monospace;color:#fff;overflow-wrap:anywhere}
++.vs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#000;padding:9px 14px;min-height:44px}
+ .vs-row.hide{display:none}
+ .vs-row b{font:700 12.5px/1.2 'Space Mono',monospace;color:#fff}
+ .vs-row a{flex:1;min-width:0;text-align:right;font:400 11px/1.2 'Space Mono',monospace;color:#cfcfd6;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+-.vs-prix{background:#000;padding-bottom:12px}
+-.vs-prix .vs-row{padding-bottom:4px}
+-/* 23/11 (Wah) : « n'importe quel montant » — une saisie libre en euros (0 € → 999 999 €), plus un curseur */
+-#mwc-price{display:block;box-sizing:border-box;width:calc(100% - 32px);margin:6px 16px 2px;-moz-appearance:textfield}
++.vs-prix{display:grid;gap:7px;background:#000;padding:12px 14px;text-align:left}
++.vs-prix .vs-in{width:100%;min-height:44px}
++#mwc-price{-moz-appearance:textfield}
+ #mwc-price::-webkit-inner-spin-button,#mwc-price::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+-.mwc-say{padding:4px 16px 0;font:400 10.5px/1.4 'Space Mono',monospace;color:#b8b8c2;text-align:left}
+-.mwc-say b{color:#fff}
++.vs-price-label,.mwc-say{font:400 11px/1.45 'Space Mono',monospace;color:#c7c7d2}
++#vs-open-row{margin-top:12px}
++#mwc-disc-row{margin-top:8px}
+ .vs-val,.vs-act,.vs-btn,.vs-seg button{flex:none;border:0;border-radius:10px;background:#1f1f24;color:#e4e4ea;cursor:pointer;
+-  font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 11px;white-space:nowrap}
++  min-height:44px;font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase;padding:8px 11px;white-space:nowrap}
++#srch :is(.vs-val,.vs-act,.vs-btn,.vs-tog,.vs-acc,.vs-in,#vs-tabs button,#vs-loupe,#mb-club):focus-visible{
++  outline:2px solid #d8d8ef;outline-offset:-2px}
++#srch .vs-primary{box-shadow:inset 0 0 0 1px #66668c}
+ .vs-val{letter-spacing:.06em;text-transform:none;font-weight:400;font-size:11px}
+ .vs-val.is-todo{color:#fff}
+ .vs-pay{display:flex;flex-wrap:wrap;gap:8px;background:#000;padding:4px 16px 14px}
+ .vs-pay.hide{display:none}
+ .vs-seg{display:flex;gap:6px;width:100%}
+ .vs-seg button.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px #fff}
+-/* ── LES DEUX PARTIES DU VERSO (26/10, Wah : « deux parties bien distinctes ») : MONETIZE MY TOTEHM (ce que je gagne) ·
+-   GO [HIGHER] (ouverte à chaque retournement : tableau de bord, configuration TotehmBot, abonnements aux membres).
+-   Une partie ne fait que montrer ses blocs ; le nom, l'invité et le pied (Sign out, Delete, conditions) restent partout. ── */
+-#vs-tabs{display:flex;gap:6px;width:min(94vw,420px);flex:none;margin:2px 0 4px}
+-#vs-tabs button{flex:1;min-width:0;border:0;border-radius:10px;background:#1f1f24;color:#b8b8c2;cursor:pointer;
+-  font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 4px;white-space:nowrap}
+-#vs-tabs button:hover{color:#fff}
+-#vs-tabs button.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px #fff}
+-#vs-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
++.vs-nav{display:flex;gap:6px;width:var(--verso-column);flex:none;margin:2px 0 4px}
++#vs-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-width:0}
++#vs-tabs button,#vs-loupe{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
++  min-width:0;border:0;border-radius:10px;background:#1f1f24;color:#d2d2df;cursor:pointer;
++  font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:8px 6px}
++#vs-tabs button:hover,#vs-loupe:hover{color:#fff}
++#vs-tabs button.is-on,#vs-loupe[aria-pressed=true]{background:#373755;color:#fff;box-shadow:inset 0 0 0 1px #9b9bb8}
+ #vs-tabs .vs-hi{width:45px;height:15px}
+-/* LA LOUPE DU VERSO · 10/11 — Wah : « le contenu des parties MONETIZE MY TOTEHM et GO Higher doit pouvoir être zoomé
+-   en un coup, c'est quelquefois difficilement lisible ». La loupe des boxes, au bout des deux onglets : un tap agrandit
+-   la partie montrée EN PLACE (+25 %, le texte se remet en page dans la même colonne), un second la rend. L'état tient
+-   d'une partie à l'autre. */
+-#vs-tabs .vs-loupe{flex:none;width:40px;padding:0}
+-#vs-tabs .vs-loupe svg{width:15px;height:15px;fill:none;stroke:var(--rail-color);stroke-width:1.8;stroke-linecap:round}
+-#vs-tabs .vs-loupe[aria-pressed=true]{background:#3a3a42;color:#fff}
++#vs-loupe{flex:none;width:44px;padding:0}
++#vs-loupe svg{width:16px;height:16px;fill:none;stroke:var(--rail-color);stroke-width:1.8;stroke-linecap:round}
+ #srch.is-loupe #mw-creator,#srch.is-loupe #settings{zoom:1.25}
+ #srch[data-tab="higher"] #mw-creator,
+ #srch[data-tab="money"] #settings{display:none}
+-/* la partie porte déjà le nom : le titre du bloc s'efface, sa promesse reste */
+-#mw-creator > .vs-head .vs-t{display:none}
+-#vs-vide{margin:0;width:min(94vw,420px);background:#000;padding:16px;font:400 10px/1.4 'Space Mono',monospace;color:#d2d2da;text-align:left}
++#vs-vide{margin:0;width:var(--verso-column);background:#000;padding:14px;font:400 12px/1.45 'Space Mono',monospace;color:#d2d2da;text-align:left}
+ #vs-vide.hide{display:none}
+ /* ── LE TABLEAU DE BORD (24/10) : 60 % noir, les données en blanc, les SEPT INTENTIONS en point ou en trait (jamais une
+    surface). Ce que le membre a écrit (ses Habits, ses objectifs) en Quantico ; tout le reste en Space Mono. ── */
+@@ -3497,10 +3508,6 @@
+ .db-o .j{font:700 10px/1 'Space Mono',monospace;color:#fff;letter-spacing:.06em}
+ .db-o .j.is-tard{color:#b8b8c2;font-weight:400}
+ .db-o .db-bar{grid-column:1/-1}
+-/* MY CHAPTER (23/11) : dans la section Higher GPT, deux boutons côte à côte */
+-.vs-two{display:flex;gap:6px;flex:none;flex-wrap:wrap;max-width:100%;margin-inline-start:auto}
+-#mw-gpt .vs-item:has(.vs-two){flex-wrap:wrap}
+-#mw-gpt .vs-item:has(.vs-two) .vs-h{flex:1 1 6em}
+ /* La liste personnelle reste sous la recherche quand le champ est vide. */
+ .mb-abos{display:grid;gap:2px}
+ .mb-abos-t{margin:0 0 8px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#d0d0e2}
+@@ -3514,14 +3521,16 @@
+ .lv-note.is-ok{color:#cfcfd6}
+ .vs-list{display:flex;flex-direction:column;gap:2px;width:100%}
+ .vs-list.hide{display:none}
+-.vs-item{display:flex;align-items:center;gap:10px;background:#000;padding:10px 12px 10px 16px;min-height:48px;text-align:left}
+-.vs-k{flex:none;font:700 10.5px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+-.vs-k.vs-nom{font:400 14px/1.2 'Quantico',sans-serif;letter-spacing:0;text-transform:none;color:#fbd5ca;text-decoration:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.vs-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#000;padding:10px 14px;min-height:48px;text-align:left}
++.vs-k{margin:0;font:700 11px/1.25 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:#fff}
++.vs-k.vs-nom{font:400 15px/1.2 'Quantico',sans-serif;letter-spacing:0;text-transform:none;color:#fbd5ca;text-decoration:none;overflow-wrap:anywhere}
+ .vs-hi{display:block;width:54px;height:18px}
+-.vs-h{flex:1;min-width:0;font:400 10px/1.3 'Space Mono',monospace;color:#bdbdc7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.vs-h{min-width:0;font:400 11px/1.45 'Space Mono',monospace;color:#c9c9d3;overflow-wrap:anywhere}
++.vs-list a.vs-nom{text-decoration:underline;text-decoration-color:#626286;text-underline-offset:3px}
+ #srch .lv-note{color:#c8c8d0}
+ /* LE COMPTE : des boutons gris arrondis, ajustés au label, comme tous les contrôles du verso ; puis les conditions. */
+-.vs-foot{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:30px}
++.vs-foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px;padding-top:12px;border-top:1px solid #626286}
++.vs-foot .lv-note:empty{display:none}
+ .vs-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+ .vs-acts #acct{display:contents}
+ .vs-acts .vs-acc{margin:0;display:inline-flex;align-items:center;border:0;border-radius:10px;background:#1f1f24;color:#e4e4ea;
+@@ -5149,7 +5158,7 @@
+         <button id="mb-clear" class="mb-query-key" type="button" aria-label="Clear name" hidden>
+           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M4 12l8-8"/></svg>
+         </button>
+-        <input id="mb-q" maxlength="200" placeholder="a name" aria-label="A TOTEHM name" aria-controls="mb-res"
++        <input id="mb-q" maxlength="200" placeholder="Name or link" aria-label="A TOTEHM name or link" aria-controls="mb-res"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+         <button id="mb-go" class="mb-query-key" type="submit" disabled>Search</button>
+       </form>
+@@ -5158,14 +5167,14 @@
+     <p id="self-mail" class="srch-after"><span class="mw-mail" id="mw-mail"></span><span class="mw-sync" id="mw-sync"></span></p>
+     <section id="mb-res" class="srch-after" aria-label="Search result" tabindex="-1"></section>
+     <p id="mb-annonce" class="srch-after" role="status"></p>
+-    <!-- DEUX PARTIES : ce que je GAGNE (Monetize my TOTEHM) · Go Higher, ouverte par défaut : Higher GPT (My Chapter, la
+-         connexion, le partage) puis TotehmBot — plus de tableau de bord (23/11). Elles ne font que montrer ou cacher des
+-         blocs (`#mw-creator` · `#settings`) : chacun garde son câblage. -->
+-    <nav id="vs-tabs" class="srch-after" role="tablist" aria-label="My TOTEHM">
+-      <button type="button" role="tab" data-vs-tab="money" aria-selected="false">Monetize my TOTEHM</button>
+-      <button type="button" role="tab" data-vs-tab="higher" class="is-on" aria-selected="true">Go<svg class="vs-hi" viewBox="0 0 600 200" role="img" aria-label="Higher"><use href="#higher-badge"/></svg></button>
++    <a id="mb-club" class="srch-after" href="https://www.figher.club/">Explore Club spots</a>
++    <div class="vs-nav srch-after">
++      <div id="vs-tabs" role="tablist" aria-label="My TOTEHM">
++        <button id="vs-tab-higher" type="button" role="tab" data-vs-tab="higher" aria-controls="settings" class="is-on" aria-selected="true">Go<svg class="vs-hi" viewBox="0 0 600 200" role="img" aria-label="Higher"><use href="#higher-badge"/></svg></button>
++        <button id="vs-tab-money" type="button" role="tab" data-vs-tab="money" aria-controls="mw-creator" aria-selected="false" tabindex="-1">Monetize my TOTEHM</button>
++      </div>
+       <button type="button" class="vs-loupe" id="vs-loupe" aria-pressed="false" aria-label="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7.5 10h5M10 7.5v5"/></svg></button>
+-    </nav>
++    </div>
+     <p id="vs-vide" class="srch-after hide" role="status"></p>
+     <div id="lv-card" class="srch-after hide">
+       <div id="ident-block">
+@@ -5173,40 +5182,36 @@
+         <input class="line-input hide" id="set-name" maxlength="24" placeholder="my TOTEHM" autocomplete="off" spellcheck="false">
+         <div class="note dim hide" id="name-note"></div>
+       </div>
+-      <!-- ══ LE VERSO = MON ARGENT, EN UN ÉCRAN · 20/10/2026 ══ Wah : « le verso c'est l'espace membre axé sur
+-           la monétisation ULTRA-SIMPLIFIÉ ». Avant : le nom cinq fois, les abonnés deux fois, le prix deux fois
+-           (curseur ET champ), et toute la page `/console` empilée en `iframe`, avec un réglage de lecteurs que la
+-           confidentialité PAR BOX (18/10) a rendu faux. Maintenant UNE colonne, dans l'ordre où l'on gagne :
+-           ce que je gagne → ouvert ou pas → mon prix → où me payer → ma page à partager. Le serveur dit tout
+-           (`creator_dashboard` + `my_console`, en parallèle) ; chaque écriture passe par SA fonction. -->
+-      <section id="mw-creator" class="vs hide" aria-label="Monetize my TOTEHM">
+-        <!-- Ce que JE GAGNE : mes lecteurs paient à l'année, je suis payé chaque mois (le 1er, dès 25 €). -->
+-        <header class="vs-head"><h3 class="vs-t">Monetize my TOTEHM</h3><p class="vs-s">and get paid every month</p></header>
+-        <!-- 18/11 (Wah : « ça c'est le Discover qui va dans la section [Monetize my TOTEHM] ») : SON texte, en cinq écrans
+-             (`/monetize`), par-dessus le verso (`XO`, cadre `monetize`) ; [Set my price] le referme sur ce réglage. -->
+-        <div class="vs-row"><i>the creator economy</i><button class="vs-act" id="mwc-disc" type="button">Discover</button></div>
+-        <div class="vs-top">
+-          <div class="vs-month"><b id="mwc-month">0</b><i>this month</i></div>
+-          <button class="vs-tog" id="vs-open" type="button" aria-pressed="false"><span aria-hidden="true"></span><em id="vs-open-t">off</em></button>
+-        </div>
+-        <div class="vs-n"><span><b id="mwc-subs">0</b><i>subscribers</i></span><span><b id="vs-due">0</b><i>to be paid</i></span><span><b id="mwc-next">—</b><i>payout</i></span></div>
++      <section id="mw-creator" class="vs hide" role="tabpanel" aria-labelledby="vs-tab-money">
++        <header class="vs-head"><h3 class="vs-t">Earnings</h3></header>
++        <div class="vs-top"><div class="vs-month"><b id="mwc-month">—</b><i>This month</i></div></div>
++        <div class="vs-n">
++          <span><b id="mwc-subs">—</b><i>Subscribers</i></span>
++          <span><b id="vs-due">—</b><i>Pending payout</i></span>
++          <span><b id="mwc-next">—</b><i>Next payout</i></span>
++        </div>
++        <div class="vs-row" id="vs-open-row">
++          <i>Accept subscriptions</i>
++          <button class="vs-tog" id="vs-open" type="button" aria-label="Accept subscriptions" aria-pressed="false"><span aria-hidden="true"></span><em id="vs-open-t">Off</em></button>
++        </div>
+         <div class="vs-prix">
+-          <div class="vs-row"><i>price</i><b id="vs-price">—</b></div>
+-          <input id="mwc-price" class="vs-in" type="number" inputmode="decimal" min="0" max="999999" step="any" placeholder="my yearly price in €" aria-label="My yearly price, in euros">
++          <label class="vs-price-label" for="mwc-price">Yearly price (€)</label>
++          <input id="mwc-price" class="vs-in" type="number" inputmode="decimal" min="0" max="999999.99" step="any" aria-describedby="mwc-say">
+           <div class="mwc-say" id="mwc-say"></div>
+         </div>
+-        <div class="vs-row" id="vs-pay"><i>pay me</i><button class="vs-val" id="vs-pay-v" type="button">to set</button></div>
++        <div class="vs-row" id="vs-pay"><i>Payout method</i><button class="vs-val" id="vs-pay-v" type="button" aria-controls="vs-pay-f" aria-expanded="false">Set method</button></div>
+         <div class="vs-pay hide" id="vs-pay-f">
+-          <div class="vs-seg"><button type="button" data-paym="iban" class="is-on">IBAN</button><button type="button" data-paym="paypal">PayPal</button></div>
++          <div class="vs-seg"><button type="button" data-paym="iban" class="is-on" aria-pressed="true">IBAN</button><button type="button" data-paym="paypal" aria-pressed="false">PayPal</button></div>
+           <input class="vs-in" id="vs-pay-in" autocomplete="off" spellcheck="false" placeholder="my IBAN" aria-label="Where to pay me">
+           <button class="vs-btn" id="vs-pay-save" type="button">Save</button>
+         </div>
+-        <div class="vs-row hide" id="vs-page"><i>my page</i><a id="vs-page-a" href="/"></a><button class="vs-val" id="vs-copy" type="button">copy</button></div>
++        <div class="vs-row hide" id="vs-page"><i>My page</i><a id="vs-page-a" href="/"></a><button class="vs-val" id="vs-copy" type="button">Copy link</button></div>
+         <div class="lv-note" id="mwc-note" role="status"></div>
++        <div class="vs-row" id="mwc-disc-row"><i>Creator economy</i><button class="vs-act" id="mwc-disc" type="button">Discover</button></div>
+         <!-- 18/11 (Wah : « your subscribers play by your rules or get cut off instantly ») : MES abonnés, par leur nom TOTEHM ;
+              [Cut off] en DEUX gestes (le second dit ce qui arrive : sans remboursement, pour toujours) — `creator-cut-off`. -->
+         <section class="vs hide" id="vs-fans-s" aria-label="My subscribers">
+-          <header class="vs-head"><h3 class="vs-t">My subscribers</h3><p class="vs-s">they play by your rules or get cut off</p></header>
++          <header class="vs-head"><h3 class="vs-t">My subscribers</h3></header>
+           <div class="vs-list" id="vs-fans"></div>
+           <div class="lv-note" id="vs-fans-note" role="status"></div>
+         </section>
+@@ -5230,22 +5235,46 @@
+         <input class="mw-input hide" id="mw-save-code" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+         <div class="mw-note dim" id="mw-save-note"></div>
+       </div>
+-      <div id="settings" class="mw-dash">
+-        <!-- 23/11 (Wah) : « Higher GPT dans le dashboard, AVANT la section Telegram, avec la possibilité de le configurer » -->
++      <div id="settings" class="mw-dash" role="tabpanel" aria-labelledby="vs-tab-higher">
+         <section class="vs" id="mw-gpt" aria-label="Higher GPT configuration">
+-          <header class="vs-head"><h3 class="vs-t">Higher GPT</h3><p class="vs-s">My TOTEHM in ChatGPT · read only</p></header>
+-          <div class="vs-item"><span class="vs-k">My Chapter</span><span class="vs-h">My choices and plans, told in my words</span><span class="vs-two"><button class="vs-act" type="button" data-ch="7">Last 7 days</button><button class="vs-act" type="button" data-ch="28">Last 28 days</button></span></div>
+-          <div class="vs-item"><span class="vs-k">ChatGPT</span><span class="vs-h" id="mw-gpt-h">not connected</span><button class="vs-act" id="mw-gpt-go" type="button">Connect</button></div>
+-          <div class="vs-item"><span class="vs-k">My practice</span><span class="vs-h" id="mw-gpt-sh">kept private</span><button class="vs-act" id="mw-gpt-share" type="button" aria-pressed="false">Share</button></div>
+-          <div class="lv-note" id="mw-gpt-note" role="status"></div>
++          <header class="vs-head"><h3 class="vs-t">Higher GPT</h3><p class="vs-s">Read-only access to your TOTEHM</p></header>
++          <div class="vs-item vs-chapter">
++            <div class="vs-copy"><h4 class="vs-k">My Chapter</h4><span class="vs-h">Your choices and plans, in your words</span></div>
++            <div class="vs-row-actions">
++              <button class="vs-act vs-primary" type="button" data-ch="7">Last 7 days</button>
++              <button class="vs-act vs-primary" type="button" data-ch="28">Last 28 days</button>
++            </div>
++          </div>
++          <div class="vs-item">
++            <span class="vs-copy"><span class="vs-k">Find a spot</span><span class="vs-h">A place to put your Habit into practice</span></span>
++            <button class="vs-act" id="mw-gpt-spot" type="button">Ask ChatGPT</button>
++          </div>
++          <div class="vs-item">
++            <span class="vs-copy"><span class="vs-k">ChatGPT access</span><span class="vs-h" id="mw-gpt-h">Checking connection…</span></span>
++            <span class="vs-row-actions">
++              <button class="vs-act" id="mw-gpt-go" type="button">Connect</button>
++              <button class="vs-act" id="mw-gpt-disconnect" type="button" hidden>Disconnect</button>
++            </span>
++          </div>
++          <div class="vs-item">
++            <span class="vs-copy"><span class="vs-k">Telegram answers</span><span class="vs-h" id="mw-gpt-sh">Checking sharing…</span></span>
++            <button class="vs-act" id="mw-gpt-share" type="button" aria-pressed="false" disabled>Share</button>
++          </div>
++          <div class="lv-note vs-note" id="mw-gpt-note" role="status"></div>
+         </section>
+         <section class="vs" id="mw-menu" aria-label="TotehmBot configuration">
+-          <header class="vs-head"><h3 class="vs-t">TotehmBot</h3><p class="vs-s">Notifications · On It · No Time · No Energy</p></header>
+-          <div class="vs-item"><span class="vs-k">Telegram</span><span class="vs-h" id="mw-tg-hint">One notification, one response</span><button class="vs-act" id="mw-telegram" type="button">Connect</button></div>
+-          <div class="vs-item"><span class="vs-k">Configuration</span><button class="vs-act" id="tracking-manage" type="button" aria-controls="tracking-settings">Configure</button></div>
++          <header class="vs-head"><h3 class="vs-t">TotehmBot</h3><p class="vs-s">Habit check-ins in Telegram</p></header>
++          <div class="vs-item">
++            <span class="vs-copy"><span class="vs-k">Telegram</span><span class="vs-h" id="mw-tg-hint">Checking connection…</span></span>
++            <button class="vs-act vs-primary" id="mw-telegram" type="button">Connect</button>
++          </div>
++          <div class="vs-item">
++            <span class="vs-k">Notification settings</span>
++            <button class="vs-act" id="tracking-manage" type="button" aria-controls="tracking-settings" aria-expanded="false">Configure</button>
++          </div>
+           <div class="tracking-panel"><div id="tracking-settings"></div></div>
+-        </section>
+-        <div class="lv-note" id="mw-menu-note" role="status"></div>
++          <div class="lv-note vs-note" id="mw-menu-note" role="status"></div>
++        </section>
+       </div>
+       <!-- Le compte : des BOUTONS (Delete demande un second tap), puis les conditions, la dernière entrée. -->
+       <div class="vs-foot">
+@@ -5254,6 +5283,7 @@
+           <div id="acct" class="hide"><button class="vs-acc acct-btn" id="acct-wipe" type="button">Delete my Totehm</button></div>
+           <button class="vs-acc mw-out" id="mw-signout" type="button">Sign out</button>
+         </div>
++        <div class="lv-note" id="mw-account-note" role="status"></div>
+         <a class="mw-terms" href="/terms" target="_blank" rel="noopener">Simple terms of use</a>
+       </div>
+     </div>
+@@ -10557,7 +10587,7 @@
+    fois.
+ 
+    Cette ligne coûte quatre caractères et répond en trois secondes. */
+-const BUILD='2026-11-28-higher-continuity';
++const BUILD='2026-11-28-verso';
+ let open=null, ordering=false;
+ 
+ /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
+@@ -13918,7 +13948,7 @@
+   $('mw-retry-profile').classList.toggle('hide',!(me&&!myProfile&&!guest()&&profilIndisponible));
+   $('mw-in-state').classList.toggle('hide',!(me&&(myProfile||guest())));
+   $('mw-save').classList.toggle('hide',!guest());
+-  $('mw-menu').classList.toggle('hide',guest());
++  $('settings').classList.toggle('hide',guest());
+   if(guest()) $('mw-mail').textContent='guest · only on this device';
+   peindreInvite();
+   /* `body.member` : le coin membre n'existe que pour un inscrit. */
+@@ -14018,9 +14048,12 @@
+    `mw-note` avec la porte et s'écrivait dans un nœud caché. */
+ const mwNote=t=>{ $('mw-menu-note').textContent=t||''; };
+ function paintMe(){
+-  if(!me) return;
+-  $('mw-telegram').textContent=LAND?.telegram?'Open':'Connect';
+-  try{ GPT.charger(); }catch(_){}   /* Higher GPT (23/11) : déclaré plus bas */
++  if(!me||guest())return;
++  const linked=!!LAND?.telegram, button=$('mw-telegram');
++  button.textContent=linked?'Open':'Connect';
++  button.setAttribute('aria-label',linked?'Open Telegram':'Connect Telegram');
++  $('mw-tg-hint').textContent=LAND?(linked?'Connected':'Not connected'):'Checking connection…';
++  GPT.charger();
+ }
+ const trackingControls=createTrackingControls({sb,host:$('tracking-settings'),button:$('tracking-manage'),getUserId:()=>me?.id,onChange:async()=>{if(lvRefresh)await lvRefresh();}});
+ /* TotehmBot : un code de liaison (10 min), puis Telegram. */
+@@ -14038,66 +14071,98 @@
+     return true;
+   }finally{telegramLinking=false;}
+ }
+-/* ══ HIGHER GPT · 23/11 ══ l'état vient du serveur (`chatgpt_my_status`) ; [Connect] mène à /chatgpt ; connecté, [Disconnect]
+-   coupe l'accès en DEUX gestes (`chatgpt_my_disconnect`) ; « My practice » partage — ou non — mon suivi avec ChatGPT
+-   (`tracking_settings_set({share_chatgpt})`, privé par défaut). */
++/* L'accès ChatGPT et le partage des réponses Telegram sont indépendants. */
+ const GPT=(()=>{
+-  let st=null, stUid=null, arme=false, armeT=0, seq=0;
++  let st=null,stUid=null,arme=false,armeT=0,seq=0,saving=false,chapitres=0,unavailable=false;
+   const current=()=>stUid===me?.id?st:null;
+-  const note=t=>{ $('mw-gpt-note').textContent=t||''; };
+-  const jour=t=>{ try{ return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }catch(_){ return ''; } };
+-  function peindre(){
+-    const account=current(),c=!!account?.connected,sh=!!account?.share_tracking;
+-    $('mw-gpt-h').textContent=c?'connected'+(account.since?' since '+jour(account.since):''):'not connected';
+-    $('mw-gpt-go').textContent=c?(arme?'Disconnect?':'Disconnect'):'Connect';
+-    $('mw-gpt-go').classList.toggle('is-sur',c&&arme);
+-    $('mw-gpt-sh').textContent=sh?'shared with ChatGPT':'kept private';
+-    $('mw-gpt-share').textContent=sh?'Stop sharing':'Share'; $('mw-gpt-share').setAttribute('aria-pressed',String(sh));
+-  }
+-  async function charger(){
+-    if(!me)return;
++  const note=t=>{ $('mw-gpt-note').textContent=t; };
++  const jour=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
++  function peindre(){
++    const account=current(),connected=!!account?.connected,shared=!!account?.share_tracking;
++    $('mw-gpt-h').textContent=account?(connected?'Connected'+(account.since?' since '+jour(account.since):''):'Not connected')
++      :unavailable?'Connection status unavailable':'Checking connection…';
++    $('mw-gpt-go').textContent=connected?'Open':'Connect';
++    $('mw-gpt-go').setAttribute('aria-label',connected?'Open ChatGPT':'Connect ChatGPT');
++    const disconnect=$('mw-gpt-disconnect');
++    disconnect.hidden=!connected;disconnect.disabled=saving;
++    disconnect.textContent=arme?'Disconnect?':'Disconnect';disconnect.classList.toggle('is-sur',arme);
++    const share=$('mw-gpt-share');
++    $('mw-gpt-sh').textContent=account?(shared?'Shared with ChatGPT':'Private'):unavailable?'Sharing status unavailable':'Checking sharing…';
++    share.textContent=shared?'Stop sharing':'Share';
++    share.setAttribute('aria-pressed',String(shared));share.disabled=!account||saving;
++  }
++  async function charger(){
++    if(!me||guest())return;
+     const uid=me.id,s=++seq;
+-    if(stUid!==uid){st=null;arme=false;clearTimeout(armeT);peindre();}
+-    const {data,error}=await sb.rpc('chatgpt_my_status');
+-    if(s!==seq||uid!==me?.id)return;
+-    if(error){console.error('[chatgpt_my_status]',error.message);return;}
+-    if(data?.ok){st=data;stUid=uid;peindre();}
+-  }
+-  $('mw-gpt-go').onclick=async()=>{
+-    if(!current()?.connected){ location.assign('/chatgpt'); return; }
+-    if(!arme){ arme=true; clearTimeout(armeT); armeT=setTimeout(()=>{ arme=false; peindre(); note(''); },6000); peindre();
+-      note('ChatGPT loses access to my TOTEHM now. I can connect again anytime.'); return; }
+-    clearTimeout(armeT); arme=false; note('…');
+-    const {data,error}=await sb.rpc('chatgpt_my_disconnect');
+-    if(error||!data||!data.ok){ if(error) console.error('[chatgpt_my_disconnect]',error.message); note('try again'); peindre(); return; }
+-    note('disconnected'); await charger();
+-  };
+-  $('mw-gpt-share').onclick=async()=>{
++    if(stUid!==uid){ st=null;stUid=uid;arme=false;clearTimeout(armeT);note(''); }
++    unavailable=false;peindre();
++    try{
++      const {data,error}=await sb.rpc('chatgpt_my_status');
++      if(s!==seq||uid!==me?.id)return;
++      if(error)console.error('[chatgpt_my_status]',error.message);
++      if(data?.ok&&!error)st=data;
++      else unavailable=true;
++    }catch{
++      if(s!==seq||uid!==me?.id)return;
++      unavailable=true;
++    }
++    peindre();
++  }
++  async function modifier(fn,args,changes,done){
++    const uid=me?.id;
++    if(saving||!current())return;
++    saving=true;peindre();note('Saving…');
++    try{
++      const {data,error}=await sb.rpc(fn,args);
++      if(uid!==me?.id)return;
++      if(error||!data?.ok){
++        if(error)console.error('['+fn+']',error.message);
++        note('Could not save. Try again.');return;
++      }
++      ++seq;st={...current(),...changes};note(done);
++    }catch{
++      if(uid===me?.id)note('Could not save. Try again.');
++    }finally{ saving=false;peindre(); }
++  }
++  function ouvrirChatGPT(question){
++    if(!current()?.connected){ location.assign('/chatgpt');return false; }
++    window.open('https://chatgpt.com/'+(question?'?q='+encodeURIComponent(question):''),'_blank','noopener');
++    if(question){ note('Opened in ChatGPT.');navigator.clipboard?.writeText?.(question)?.catch(()=>{}); }
++    return true;
++  }
++  $('mw-gpt-go').onclick=()=>ouvrirChatGPT();
++  $('mw-gpt-disconnect').onclick=()=>{
++    if(!current()?.connected||saving)return;
++    if(!arme){
++      arme=true;clearTimeout(armeT);
++      armeT=setTimeout(()=>{ arme=false;peindre();note(''); },6000);
++      peindre();note('Confirm to revoke ChatGPT access to your TOTEHM.');return;
++    }
++    clearTimeout(armeT);arme=false;
++    modifier('chatgpt_my_disconnect',undefined,{connected:false},'ChatGPT disconnected.');
++  };
++  $('mw-gpt-share').onclick=()=>{
+     const account=current();
+-    if(!account){note('Opening your settings…');await charger();return;}
+-    const v=!account.share_tracking;note('…');
+-    const {data,error}=await sb.rpc('tracking_settings_set',{p_changes:{share_chatgpt:v}});
+-    if(error||!data||!data.ok){ if(error) console.error('[tracking_settings_set]',error.message); note('try again'); return; }
+-    note(v?'my practice is shared with ChatGPT':'my practice stays private'); await charger();
+-  };
+-  /* MY CHAPTER (23/11, Wah) : « tout ce qui a été fait dans le TOTEHM — spots compris — analysé par ChatGPT » : ChatGPT s'ouvre
+-     avec la demande prête (copiée aussi) ; Higher GPT lit tout en lecture seule (`get_my_activity`) et raconte. */
+-  let chapitres=0;
+-  const DEMANDE=n=>'Use TOTEHM. Write My Chapter for my last '+n+' days from my recorded choices, media, spot plans and any practice I have shared. First person, in the language of my words, with my labels verbatim. Distinguish plans and answers from things I did. Link an original when available.';
++    if(!account)return;
++    const v=!account.share_tracking;
++    modifier('tracking_settings_set',{p_changes:{share_chatgpt:v}},{share_tracking:v},
++      v?'Your Telegram answers are shared with ChatGPT.':'Your Telegram answers are private.');
++  };
++  const chapitre=n=>'Use TOTEHM. Write My Chapter for my last '+n+' days from my recorded choices, media, spot plans and any practice I have shared. First person, in the language of my words, with my labels verbatim. Distinguish plans and answers from things I did. Link an original when available.';
+   $('mw-gpt').addEventListener('click',e=>{
+     const b=e.target.closest('[data-ch]');if(!b)return;
+-    if(!current()?.connected){location.assign('/chatgpt');return;}
+-    const q=DEMANDE(b.dataset.ch==='28'?28:7);chapitres++;
+-    window.open('https://chatgpt.com/?q='+encodeURIComponent(q),'_blank','noopener');
+-    note('Opened in ChatGPT.');
+-    navigator.clipboard?.writeText?.(q)?.catch(()=>{});
+-  });
++    if(ouvrirChatGPT(chapitre(b.dataset.ch==='28'?28:7)))chapitres++;
++  });
++  $('mw-gpt-spot').onclick=()=>ouvrirChatGPT('Use TOTEHM to help me find a place for a Habit. Ask for my city or neighborhood and when I want to go if I have not said. Use the Habit, its intentions and conditions. When relevant, look for Figher Club spots I can access and distinguish meeting people from practising quietly.');
+   window.__totehm_gpt=()=>({lu:!!current(),connecte:!!current()?.connected,partage:!!current()?.share_tracking,chapitres});
+   return {charger};
+ })();
+ $('mw-telegram').onclick=async()=>{
+   if(LAND&&LAND.telegram){ window.open('https://t.me/TotehmBot?start=tracking','_blank','noopener'); return; }
+-  mwNote(await lierTelegram()?'in Telegram, press Start':'try again');
++  const button=$('mw-telegram');button.disabled=true;
++  try{ mwNote(await lierTelegram()?'Press Start in Telegram to finish connecting.':'Could not connect. Try again.'); }
++  catch{ mwNote('Could not connect. Try again.'); }
++  finally{ button.disabled=false; }
+ };
+ const _mpOrig=memberPaint;
+ memberPaint=function(){
+@@ -15362,6 +15427,7 @@
+   function modeCherche(on, nom, retour){
+     const avant=srch.classList.contains('is-cherche');
+     srch.classList.toggle('is-cherche',!!on);
++    if(on||avant)sUi.scrollTop=0;
+     srch.setAttribute('aria-label',on?'Search a TOTEHM ecosystem':'My TOTEHM settings');
+     if(sX) sX.setAttribute('aria-label',on?'Close the search':'Close my settings');
+     { const f=$('srch-flip'); if(f) f.setAttribute('aria-label',on?'Turn it over · their TOTEHM':'Turn it over · my TOTEHM'); }
+@@ -15536,7 +15602,7 @@
+   if(srch) srch.addEventListener('keydown',e=>{
+     if(e.key!=='Tab'||!sOpen) return;
+     const f=Array.from(srch.querySelectorAll('input,textarea,select,button,a[href]'))
+-      .filter(e=>!e.disabled&&e.getClientRects().length&&!e.closest('.hide,[hidden],[inert]')&&getComputedStyle(e).visibility==='visible');
++      .filter(e=>!e.disabled&&e.tabIndex>=0&&e.getClientRects().length&&!e.closest('.hide,[hidden],[inert]')&&getComputedStyle(e).visibility==='visible');
+     if(!f.length) return;
+     const i=f.indexOf(document.activeElement);
+     const j=e.shiftKey ? (i<=0?f.length-1:i-1) : (i<0||i===f.length-1?0:i+1);
+@@ -15545,6 +15611,12 @@
+   /* Échap ferme mes réglages — sauf s'il annulait déjà un renommage (`#set-name`). */
+   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sOpen&&!e.defaultPrevented){ e.preventDefault(); if(enRecherche()) CHERCHE.fermer(); else fermerVerso(); } });
+ 
++  $('mb-club').onclick=e=>{
++    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
++    e.preventDefault();
++    ssoVersDomaine(sb,'club',e.currentTarget.href);
++  };
++
+   /* Un nom donne un seul résultat. L'offre et l'accès viennent du serveur.
+      Le recto se prépare seulement lorsqu'un résultat annonce un accès. */
+   const CHERCHE=(()=>{
+@@ -16295,12 +16367,12 @@
+     /* ⚠️ 16/10 · RETOURNER LE PAPIER AFFICHE LE MENU MEMBRE. Wah : « quand tu retournes le totehm verso,
+        c'est le menu membre qui s'affiche ». Donc il est là d'emblée, sans second geste : mes réglages,
+        un filet, puis mon compte — dans cet ordre, l'un sous l'autre, zéro blabla. */
+-    /* 24/10 : il s'ouvre sur le TABLEAU DE BORD ; la monétisation et mon tableau de bord se lisent ensemble (1,8 s au plus). */
+-    surReglages=()=>{ peindreCarte(); DASH.onglet('higher'); const lu=Promise.all([CREA.charger(),DASH.charger()]).then(()=>DASH.vide());
+-      if(me){ $('member-window').classList.add('show');
+-              if(typeof memberPaint==='function') memberPaint();
+-              if(typeof paintMe==='function') paintMe(); }
+-      return lu; };
++    surReglages=()=>{
++      sUi.scrollTop=0;
++      peindreCarte();DASH.onglet('higher');
++      if(me){ $('member-window').classList.add('show');memberPaint();paintMe(); }
++      CREA.charger();
++    };
+     /* L'espace membre (hors de ce module) ouvre ou ferme mes réglages par ici. */
+     lvReglages={ouvrir:()=>versMine(()=>ouvrirVerso()), fermer:f=>{ if(sOpen) fermerVerso(f); else f(); }};
+     function reset(){
+@@ -17277,31 +17349,28 @@
+        Le prix s'écrit en euros, librement (0 € → 999 999 €), et part en quittant le champ ou par Entrée — plus de bouton Save. ── */
+     const CREA=(()=>{
+       const box=$('mw-creator'), r=$('mwc-price'), say=$('mwc-say'), note=$('mwc-note'), tog=$('vs-open');
+-      let d=null, C=null, seq=0, paym='iban';
++      let d=null, C=null, seq=0, paym='iban', loading=false;
+       const fmt=(c,cur)=>{ try{ return new Intl.NumberFormat('en',{style:'currency',currency:(cur||'eur').toUpperCase(),maximumFractionDigits:c%100?2:0}).format(c/100); }catch(_){ return (c/100)+' '+(cur||''); } };
+       const jour=s=>{ const t=new Date(String(s).slice(0,10)+'T12:00:00'); return Number.isNaN(t.getTime())?'—':t.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
+       const dit=(t,k)=>{ note.textContent=t||''; note.className='lv-note'+(k?' is-'+k:''); };
+       /* le prix saisi, en centimes ; null s'il est hors bornes (0 → 99 999 999, le plafond d'un montant Stripe) */
+       const cents=()=>{ const v=String(r.value).trim(); if(v==='') return null; const c=Math.round(+v.replace(',','.')*100);
+         return Number.isFinite(c)&&c>=0&&c<=99999999?c:null; };
+-      const WHY={price:'€0 to €999,999 a year',price_first:'set my price first',payout_first:'where to pay me first',signin:'sign in again'};
+-      function dire(){
+-        if(!d) return; const c=cents(), part=d.part||80; if(c===null) return;
+-        $('vs-price').textContent=fmt(c,d.currency)+' / year';
+-        say.innerHTML='100 subscribers = <b>'+esc(fmt(Math.floor(c*part/100)*100,d.currency))+'</b> for me';
+-      }
++      const WHY={price:'€0 to €999,999.99 a year',price_first:'Set your yearly price first.',payout_first:'Set a payout method first.',signin:'Sign in again.'};
+       function peindre(){
+         if(!d) return; const o=(C&&C.offer)||{}, pseudo=(C&&C.pseudo)||(myProfile&&myProfile.pseudo)||'';
+         $('mwc-subs').textContent=String(d.subscribers|0);
+         $('mwc-month').textContent=fmt(d.month_cents|0,d.currency);
+         $('vs-due').textContent=fmt(d.pending_cents|0,d.currency);
+         $('mwc-next').textContent=jour(d.next_payout);
+-        /* Trois états, dits par la pastille seule : ouvert · en pause (offre allumée, Totehm fermé) · éteint. */
+-        const etat=o.open?'open':o.enabled?'paused':'off';
+-        tog.dataset.etat=etat; tog.setAttribute('aria-pressed',String(!!o.enabled)); $('vs-open-t').textContent=etat;
+-        if(o.payout_method) paym=o.payout_method;
+-        $('vs-pay-v').textContent=o.payout_fin?(o.payout_method==='paypal'?'PayPal':'IBAN')+' ···· '+o.payout_fin:'to set';
+-        $('vs-pay-v').classList.toggle('is-todo',!o.payout_fin);
++        say.textContent=(d.part??80)+'% to you per subscription';
++        const etat=!C?'unavailable':o.open?'open':o.enabled?'paused':'off';
++        tog.dataset.etat=etat;tog.disabled=!C;tog.setAttribute('aria-pressed',String(!!o.enabled));
++        $('vs-open-t').textContent={open:'Open',paused:'Paused',off:'Off',unavailable:'Unavailable'}[etat];
++        if(o.payout_method)paym=o.payout_method;
++        const payout=$('vs-pay-v');
++        payout.textContent=o.payout_fin?(o.payout_method==='paypal'?'PayPal':'IBAN')+' ···· '+o.payout_fin:'Set method';
++        payout.disabled=!C;
+         peindrePaym();
+         const url=pseudo?'totehm.com/@'+pseudo:'';
+         $('vs-page').classList.toggle('hide',!(o.open&&pseudo));
+@@ -17309,17 +17378,22 @@
+         peindreAbos();
+       }
+       function peindrePaym(){
+-        $('vs-pay-f').querySelectorAll('[data-paym]').forEach(b=>b.classList.toggle('is-on',b.dataset.paym===paym));
++        $('vs-pay-f').querySelectorAll('[data-paym]').forEach(b=>{
++          const active=b.dataset.paym===paym;b.classList.toggle('is-on',active);b.setAttribute('aria-pressed',String(active));
++        });
+         $('vs-pay-in').placeholder=paym==='paypal'?'my PayPal email':'my IBAN';
+       }
+       /* Ce que JE paie : une ligne par Totehm suivi, un seul geste (arrêter à la fin de l'année). */
+       function peindreAbos(){
+-        const l=((C&&C.subscriptions)||[]), el=$('vs-subs');
++        const l=C?.subscriptions||[],el=$('vs-subs');
+         $('vs-subs-s').classList.toggle('hide',!l.length);
+-        el.innerHTML=l.map(x=>{ const vit=['active','trialing'].includes(x.status);
+-          return '<div class="vs-item"><a class="vs-k vs-nom" href="/@'+encodeURIComponent(x.creator||'')+'">'+esc(x.creator||'—')+'</a>'
+-            +'<span class="vs-h">'+esc(fmt(x.price_cents|0,x.currency))+' / year'+(x.renews?' · '+(x.ending?'ends ':'renews ')+esc(jour(x.renews)):'')+'</span>'
+-            +(vit&&!x.ending?'<button class="vs-act" type="button" data-stop="'+esc(x.creator||'')+'">Stop</button>':'')+'</div>'; }).join('');
++        el.innerHTML=l.map(x=>{
++          const active=['active','trialing'].includes(x.status);
++          const lien=(active?'/totehm?members=':'/@')+encodeURIComponent(x.creator||'');
++          return '<div class="vs-item"><span class="vs-copy"><a class="vs-k vs-nom" href="'+lien+'">'+esc(x.creator||'—')+'</a>'
++            +'<span class="vs-h">'+esc(fmt(x.price_cents|0,x.currency))+' / year'+(x.renews?' · '+(x.ending?'ends ':'renews ')+esc(jour(x.renews)):'')+'</span></span>'
++            +(active&&!x.ending?'<button class="vs-act" type="button" data-stop="'+esc(x.creator||'')+'">Stop renewal</button>':'')+'</div>';
++        }).join('');
+         $('mw-pay').hidden=!(C&&C.membership&&C.membership.portal);
+       }
+       /* 18/11 — MES abonnés (`creator_subscribers` : leur nom TOTEHM et leurs dates, rien d'autre). [Cut off] en DEUX gestes :
+@@ -17327,8 +17401,8 @@
+       let fans=[], arme=null, armeT=0;
+       function peindreFans(){
+         $('vs-fans-s').classList.toggle('hide',!fans.length);
+-        $('vs-fans').innerHTML=fans.map(x=>'<div class="vs-item"><span class="vs-k vs-nom">'+esc(x.pseudo||'—')+'</span>'
+-          +'<span class="vs-h">since '+esc(jour(x.since))+(x.until?' · '+(x.ending?'ends ':'renews ')+esc(jour(x.until)):'')+'</span>'
++        $('vs-fans').innerHTML=fans.map(x=>'<div class="vs-item"><span class="vs-copy"><span class="vs-k vs-nom">'+esc(x.pseudo||'—')+'</span>'
++          +'<span class="vs-h">since '+esc(jour(x.since))+(x.until?' · '+(x.ending?'ends ':'renews ')+esc(jour(x.until)):'')+'</span></span>'
+           +'<button class="vs-act'+(arme===x.pseudo?' is-todo':'')+'" type="button" data-cut="'+esc(x.pseudo||'')+'">'+(arme===x.pseudo?'Confirm':'Cut off')+'</button></div>').join('');
+       }
+       async function chargerFans(s){
+@@ -17341,7 +17415,8 @@
+         const b=e.target.closest('[data-cut]'); if(!b||b.disabled) return;
+         const n=b.dataset.cut, say=$('vs-fans-note');
+         if(arme!==n){ arme=n; clearTimeout(armeT); armeT=setTimeout(()=>{ arme=null; peindreFans(); say.textContent=''; },6000);
+-          peindreFans(); say.textContent=n+' loses access now, with no refund, and can never subscribe to you again.'; return; }
++          peindreFans();$('vs-fans').querySelector('.is-todo')?.focus({preventScroll:true});
++          say.textContent=n+' loses access now, with no refund, and can never subscribe to you again.';return; }
+         clearTimeout(armeT); arme=null; b.disabled=true; say.textContent='…';
+         const {status,d:x}=await fnAppel('creator-cut-off',{pseudo:n});
+         if(status!==200||!x||!x.ok){ say.textContent=({not_subscriber:'not one of your subscribers anymore',nobody:'no TOTEHM by that name',self:'this is you'})[x&&x.error]||'try again'; b.disabled=false; peindreFans(); return; }
+@@ -17350,17 +17425,25 @@
+         charger();
+       });
+       async function charger(){
+-        if(!(me&&inscrit())||guest()){ box.classList.add('hide'); $('vs-subs-s').classList.add('hide'); $('vs-fans-s').classList.add('hide'); return; }
+-        const s=++seq, uid=me.id;
+-        const [a,b]=await Promise.all([sb.rpc('creator_dashboard'),sb.rpc('my_console')]);
+-        if(s!==seq||(me?.id||null)!==uid) return;
+-        if(a.error) console.error('[creator_dashboard]',a.error.message);
+-        if(b.error) console.error('[my_console]',b.error.message);
+-        if(a.error||!a.data?.ok){ box.classList.add('hide'); return; }
+-        d=a.data; C=b.error?null:(b.data||null); box.classList.remove('hide'); dit('');
+-        chargerFans(s);
+-        const p=d.price_cents??2400; r.value=String(p/100);
+-        dire(); peindre();
++        if(!inscrit()||guest()){ vider();return; }
++        const s=++seq,uid=me.id;
++        loading=true;DASH.vide();
++        try{
++          const [a,b]=await Promise.all([sb.rpc('creator_dashboard'),sb.rpc('my_console')]);
++          if(s!==seq||me?.id!==uid)return;
++          if(a.error)console.error('[creator_dashboard]',a.error.message);
++          if(b.error)console.error('[my_console]',b.error.message);
++          if(a.error||!a.data?.ok){ vider();return; }
++          d=a.data;C=b.error?null:b.data||null;
++          box.classList.remove('hide');dit('');
++          r.value=String((d.price_cents??2400)/100);
++          peindre();chargerFans(s);
++        }catch(error){
++          if(s===seq&&me?.id===uid){console.error('[monetize]',error?.message||error);vider();}
++        }finally{
++          if(s===seq)loading=false;
++          DASH.vide();
++        }
+       }
+       /* Une écriture de l'offre : la réponse dit ok ou pourquoi ; puis on RELIT (le serveur décide de l'état). */
+       async function offre(enabled,cents){
+@@ -17371,12 +17454,16 @@
+         if(!data?.ok){ dit(WHY[data?.why]||'try again','no'); if(data?.why==='payout_first') ouvrirPay(); return false; }
+         await charger(); dit('saved','ok'); return true;
+       }
+-      r.addEventListener('input',dire);
+       r.addEventListener('change',()=>{ if(!d) return; const c=cents(); if(c===null){ dit(WHY.price,'no'); return; } if(c!==d.price_cents) offre(null,c); });
+       r.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); r.blur(); } });
+       tog.onclick=()=>{ if(!d) return; const o=(C&&C.offer)||{}, c=cents(); if(c===null){ dit(WHY.price,'no'); return; } offre(!o.enabled,c); };
+-      const ouvrirPay=()=>{ $('vs-pay-f').classList.remove('hide'); setTimeout(()=>{ try{ $('vs-pay-in').focus(); }catch(_){} },60); };
+-      $('vs-pay-v').onclick=()=>{ $('vs-pay-f').classList.contains('hide')?ouvrirPay():$('vs-pay-f').classList.add('hide'); };
++      function peindreVersement(open){
++        $('vs-pay-f').classList.toggle('hide',!open);
++        $('vs-pay-v').setAttribute('aria-expanded',String(open));
++        if(open)$('vs-pay-in').focus();
++      }
++      const ouvrirPay=()=>peindreVersement(true);
++      $('vs-pay-v').onclick=()=>peindreVersement($('vs-pay-f').classList.contains('hide'));
+       $('vs-pay-f').addEventListener('click',e=>{ const b=e.target.closest('[data-paym]'); if(!b) return; paym=b.dataset.paym; peindrePaym(); try{ $('vs-pay-in').focus(); }catch(_){} });
+       async function payer(){
+         const v=$('vs-pay-in').value.trim();
+@@ -17386,7 +17473,7 @@
+         if(s!==seq||me?.id!==uid) return;
+         if(error){ console.error('[creator_payout_set]',error.message); dit('try again','no'); return; }
+         $('vs-pay-in').value='';   /* un IBAN affiché est un IBAN lu par-dessus l'épaule */
+-        $('vs-pay-f').classList.add('hide'); await charger(); dit('saved','ok');
++        peindreVersement(false);await charger();dit('saved','ok');
+       }
+       $('vs-pay-save').onclick=payer;
+       $('vs-pay-in').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); payer(); } });
+@@ -17401,40 +17488,63 @@
+         $('vs-subs-note').textContent='stops on '+jour(x.until); charger();
+       });
+       $('mw-pay').onclick=async()=>{
+-        mwNote('…'); const {d:x}=await fnAppel('club-billing',{action:'portal'});
+-        if(x.url){ location.href=x.url; return; } mwNote('try again');
+-      };
+-      return {charger, vider(){ seq++; d=null; C=null; fans=[]; arme=null; box.classList.add('hide'); $('vs-subs-s').classList.add('hide'); $('vs-fans-s').classList.add('hide'); $('vs-pay-f').classList.add('hide'); $('vs-subs-note').textContent=''; $('vs-fans-note').textContent=''; dit(''); },
+-        etat:()=>({vu:!box.classList.contains('hide'), prix:d?d.price_cents:null, offre:tog.dataset.etat||null, versement:!!(C&&C.offer&&C.offer.payout_fin), abonnements:((C&&C.subscriptions)||[]).length})};
+-    })();
+-
+-    /* ══ LE TABLEAU DE BORD DU VERSO · 24/10 ══ Wah : « enregistrer TOUT ce que fait l'utilisateur dans son Totehm et le
+-       mettre sous forme de visuels » ; « le Telegram sert de tracking, pas le verso ». Le verso MONTRE, il ne coche rien :
+-       la base journalise tout (`totehm_journal`, ses déclencheurs) et calcule tout (`my_board`, SQL) ; la page dessine.
+-       Deux parties : Monetize my TOTEHM · Go [Higher] (par défaut, à chaque retournement : le tableau de bord en tête). */
+-    /* ══ L'ONGLET GO HIGHER · 23/11 (Wah : « je me demande s'il ne faudrait pas retirer le dashboard… juste ChatGPT et
+-       Telegram ») : plus de grille de pratique ni d'objectifs à échéance (le TOTEHM les montre, `/review` et Higher GPT
+-       les racontent). L'onglet ne porte plus que Higher GPT (My Chapter, la connexion, le partage) puis TotehmBot.
+-       `DASH` garde les deux onglets, la loupe et la ligne « vide » de Monetize. */
++        const notice=$('mw-account-note');notice.textContent='Opening payments…';
++        const {d:x}=await fnAppel('club-billing',{action:'portal'});
++        if(x.url){ location.href=x.url;return; }
++        notice.textContent='Could not open payments. Try again.';
++      };
++      function vider(){
++        seq++;loading=false;d=null;C=null;fans=[];arme=null;clearTimeout(armeT);
++        for(const id of ['mw-creator','vs-subs-s','vs-fans-s'])$(id).classList.add('hide');
++        $('mw-pay').hidden=true;delete tog.dataset.etat;
++        $('vs-pay-in').value='';peindreVersement(false);
++        for(const id of ['vs-subs-note','vs-fans-note','mw-account-note'])$(id).textContent='';
++        dit('');
++      }
++      return {charger,vider,enCours:()=>loading,
++        etat:()=>({vu:!box.classList.contains('hide'),prix:d?.price_cents??null,offre:tog.dataset.etat||null,versement:!!C?.offer?.payout_fin,abonnements:(C?.subscriptions||[]).length})};
++    })();
++
+     const DASH=(()=>{
+-      const srch=$('srch'); let ong='higher';
++      const srch=$('srch'),tablist=$('vs-tabs'),tabs=Array.from(tablist.querySelectorAll('[data-vs-tab]'));
++      let ong='higher';
+       function onglet(t){
+-        ong=t==='money'?'money':'higher'; srch.dataset.tab=ong;
+-        document.querySelectorAll('#vs-tabs [data-vs-tab]').forEach(b=>{ const on=b.dataset.vsTab===ong; b.classList.toggle('is-on',on); b.setAttribute('aria-selected',on?'true':'false'); });
++        ong=t==='money'?'money':'higher';srch.dataset.tab=ong;
++        for(const b of tabs){
++          const active=b.dataset.vsTab===ong;
++          b.classList.toggle('is-on',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
++        }
+         vide();
+       }
+-      /* Monetize sans offre lisible (invité, ou lecture en échec) : une ligne, jamais une partie blanche. */
+       function vide(){
+-        const v=$('vs-vide'); let t='';
+-        if(ong==='money'&&$('mw-creator').classList.contains('hide')) t=guest()?'Save my TOTEHM with my email to monetize it.':'Monetize · back in a moment.';
+-        v.textContent=t; v.classList.toggle('hide',!t);
+-      }
+-      $('vs-tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-vs-tab]'); if(b) onglet(b.dataset.vsTab); });
+-      /* la loupe du verso : la partie montrée, plus grande, en place ; l'icône dit ce que fera le prochain tap */
+-      $('vs-loupe').addEventListener('click',()=>{ const s=$('srch'), l=$('vs-loupe'), on=!s.classList.contains('is-loupe');
+-        s.classList.toggle('is-loupe',on); l.setAttribute('aria-pressed',String(on)); l.setAttribute('aria-label',on?'Smaller':'Bigger');
+-        const p=l.querySelector('path'); if(p) p.setAttribute('d','M15 15l6 6M7.5 10h5'+(on?'':'M10 7.5v5')); });
+-      return {charger:()=>Promise.resolve(), onglet, vide, vider(){}, etat:()=>({onglet:ong, dashboard:false})};
++        const v=$('vs-vide');let message='';
++        if(ong==='money'&&$('mw-creator').classList.contains('hide')){
++          message=guest()?'Save your TOTEHM with your email to monetize it.'
++            :CREA.enCours()?'Loading earnings…':'Monetization is unavailable. Open your verso again to retry.';
++        }
++        v.textContent=message;v.classList.toggle('hide',!message);
++      }
++      tablist.addEventListener('click',e=>{
++        const b=e.target.closest('[data-vs-tab]');if(b)onglet(b.dataset.vsTab);
++      });
++      tablist.addEventListener('keydown',e=>{
++        const start=tabs.indexOf(e.target);
++        if(start<0)return;
++        const last=tabs.length-1;
++        let i;
++        if(e.key==='ArrowRight')i=(start+1)%tabs.length;
++        else if(e.key==='ArrowLeft')i=(start+last)%tabs.length;
++        else if(e.key==='Home')i=0;
++        else if(e.key==='End')i=last;
++        else return;
++        e.preventDefault();onglet(tabs[i].dataset.vsTab);tabs[i].focus();
++      });
++      $('vs-loupe').addEventListener('click',()=>{
++        const button=$('vs-loupe'),big=srch.classList.toggle('is-loupe');
++        button.setAttribute('aria-pressed',String(big));button.setAttribute('aria-label',big?'Smaller':'Bigger');
++        button.querySelector('path').setAttribute('d','M15 15l6 6M7.5 10h5'+(big?'':'M10 7.5v5'));
++      });
++      return {onglet,vide,etat:()=>({onglet:ong,dashboard:false})};
+     })();
+     window.__totehm_dash=()=>DASH.etat();
+ 
+@@ -17462,10 +17572,9 @@
+       if(error){ console.error('[my_landing]',error.message); return; }
+       LAND=data||null;
+       peindreCarte(); connPaint(); paintMe(); RAM.peindre(vue); peindreNav();
+-      CREA.charger();
+     };
+     lvQuitter=()=>{ landSeq++;
+-                    visSeq++; CREA.vider(); DASH.vider(); OFFRE.vider(); CLUBSP.vider();
++                    visSeq++; CREA.vider(); OFFRE.vider(); CLUBSP.vider();
+                     if(!RO){ MB.nom=null; mode='mine'; body.classList.remove('lv-mb','lv-membre'); peindreMode(); } };
+     window.__totehm_lv=()=>({build:BUILD, vue, mode, bouge, vers, attente:attente?attente.d:null, allers:diag.allers, modes:diag.modes, papier:PAPIER.vue(),
+       debloques:diag.debloques, enAttente:diag.enAttente, refus:{...diag.refus}, dernierRefus:diag.dernier, haut:diagHaut,
+diff --git a/com/tracking.mjs b/com/tracking.mjs
+--- a/com/tracking.mjs
++++ b/com/tracking.mjs
+@@ -5,32 +5,42 @@
+ export function createTrackingControls({sb,host,button,getUserId,onChange}){
+  let seq=0,loadedUser=null,current=null,busy=false;
+  const message=(text)=>{let p=host.querySelector('[data-track-notice]');if(!p){p=document.createElement('p');p.dataset.trackNotice='';p.className='tracking-caption';p.role='status';host.append(p);}p.textContent=text;};
+- const reset=()=>{seq++;loadedUser=null;current=null;busy=false;host.replaceChildren();host.parentElement.classList.remove('is-open');host.inert=true;button.setAttribute('aria-expanded','false');};
++ const show=open=>{
++  host.parentElement.classList.toggle('is-open',open);
++  host.inert=!open;button.setAttribute('aria-expanded',String(open));
++  button.textContent=open?'Close settings':'Configure';
++ };
++ const reset=()=>{seq++;loadedUser=null;current=null;busy=false;host.replaceChildren();show(false);};
+  const draw=s=>{
+   const hr=(name,label,value)=>'<label>'+label+'<input name="'+name+'" type="number" min="0" max="23" value="'+number(value)+'" required></label>';
+-  host.innerHTML='<form class="tracking-form"><p class="db-t">Notifications</p><label>Timezone<input name="timezone" value="'+esc(s.timezone)+'" maxlength="80" required></label>'
+-   +'<div class="tracking-hours">'+hr('quiet_from','Quiet from',s.quiet_from)+hr('quiet_to','Quiet until',s.quiet_to)+'</div>'
+-   +'<label>Daily limit · 0 stops notifications, maximum 6<input name="max_daily" type="number" min="0" max="6" value="'+number(s.max_daily)+'" required></label>'
++  host.innerHTML='<form class="tracking-form"><label>Time zone<input name="timezone" value="'+esc(s.timezone)+'" maxlength="80" required></label>'
++   +'<div class="tracking-hours">'+hr('quiet_from','Quiet from (hour)',s.quiet_from)+hr('quiet_to','Quiet until (hour)',s.quiet_to)+'</div>'
++   +'<label>Check-ins per day<input name="max_daily" type="number" min="0" max="6" value="'+number(s.max_daily)+'" aria-describedby="tracking-limit-hint" required><span id="tracking-limit-hint">0 turns off check-ins. Up to 6 per day.</span></label>'
+    +'<label class="tracking-check"><input name="paused" type="checkbox"'+(s.paused?' checked':'')+'>Pause notifications</label>'
+-   +'<button class="vs-act" type="submit">Save</button><p data-track-notice class="tracking-caption" role="status"></p></form>';
++   +'<button class="vs-act" type="submit">Save settings</button><p data-track-notice class="tracking-caption" role="status"></p></form>';
+   host.querySelector('form').addEventListener('submit',async e=>{
+    e.preventDefault();if(busy||getUserId()!==loadedUser){if(getUserId()!==loadedUser)reset();return;}
+    const form=e.currentTarget,fields=new FormData(form),changes={timezone:String(fields.get('timezone')).trim(),quiet_from:Number(fields.get('quiet_from')),quiet_to:Number(fields.get('quiet_to')),max_daily:Number(fields.get('max_daily')),paused:fields.has('paused')};
+    busy=true;form.querySelector('button').disabled=true;const ticket=++seq,uid=loadedUser;
+    try{const r=await sb.rpc('tracking_settings_set',{p_changes:changes});if(ticket!==seq||getUserId()!==uid)return;
+     if(r.error||!r.data?.ok){if(r.error)console.error('[tracking_settings_set]',r.error.message);message('Not saved. Check the timezone, hours and limit.');return;}
+-    current=r.data.settings;draw(current);message('Saved.');await onChange?.();
++    const restoreFocus=form.contains(document.activeElement);
++    current=r.data.settings;draw(current);message('Saved.');
++    if(restoreFocus)host.querySelector('[type=submit]')?.focus({preventScroll:true});
++    await onChange?.();
+    }catch{if(ticket===seq)message('Not saved. Try again.');}
+    finally{if(ticket===seq){busy=false;const b=host.querySelector('button');if(b)b.disabled=false;}}
+   });
+  };
+  const open=async()=>{
+   const uid=getUserId();if(!uid)return;const ticket=++seq;loadedUser=uid;
+-  host.parentElement.classList.add('is-open');host.inert=false;button.setAttribute('aria-expanded','true');message('Opening settings…');
++  show(true);message('Opening settings…');
+   const r=await sb.rpc('tracking_settings_get');if(ticket!==seq||getUserId()!==uid)return;
+   if(r.error||!r.data?.ok){if(r.error)console.error('[tracking_settings_get]',r.error.message);message('Tracking settings are unavailable. Try again.');return;}
+-  current=r.data.settings;draw(current);host.scrollIntoView({block:'nearest',behavior:'smooth'});
+- };
+- host.inert=true;button.setAttribute('aria-expanded','false');button.addEventListener('click',()=>host.parentElement.classList.contains('is-open')?reset():open());
++  current=r.data.settings;draw(current);
++  host.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
++ };
++ show(false);
++ button.addEventListener('click',()=>host.parentElement.classList.contains('is-open')?reset():open());
+  return {open,reset};
+ }
+diff --git a/tests/browser/com_my_chapter.mjs b/tests/browser/com_my_chapter.mjs
+--- a/tests/browser/com_my_chapter.mjs
++++ b/tests/browser/com_my_chapter.mjs
+@@ -4,7 +4,8 @@
+ import {launch,page,ok} from './harness.mjs';
+ const origin='https://www.totehm.com', UID='11111111-1111-4111-8111-111111111111';
+ let connected=true;
+-const rpc={chatgpt_my_status:()=>({ok:true,connected,share_tracking:false}),my_landing:{signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled:false},telegram:true},
++const rpc={chatgpt_my_status:()=>({ok:true,connected,share_tracking:false}),
++  chatgpt_my_disconnect:()=>{connected=false;return {ok:true};},my_landing:{signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled:false},telegram:true},
+   my_totehm:{signed_in:true,objectives:[],repulsions:[],stories:[],visions:[]},
+   my_board:{ok:true,today:'2026-11-23',tz:'UTC',telegram:true,habits:[],days:[],week:{},totals:{},heat:[],objectives:[],feed:[]},
+   tracking_summary_for_me:{ok:true,days_count:7,counts:{on_it:2,no_energy:1,unanswered:0},habits:[],days:[]}};
+@@ -20,11 +21,23 @@
+   await pg.waitForFunction(()=>window.__totehm_gpt?.().lu);
+   const a=await pg.evaluate(()=>{const g=document.getElementById('mw-gpt');
+     return {b:[...g.querySelectorAll('[data-ch]')].map(x=>x.textContent),k:[...g.querySelectorAll('.vs-k')].map(x=>x.textContent).join('|'),dash:!!document.getElementById('vs-dash')};});
+-  ok(a.b.join('|')==='Last 7 days|Last 28 days'&&a.k.startsWith('My Chapter|ChatGPT')&&!a.dash,nom+' · My Chapter en tête de la section Higher GPT ; plus de dashboard → '+JSON.stringify(a));
++  ok(a.b.join('|')==='Last 7 days|Last 28 days'&&a.k==='My Chapter|Find a spot|ChatGPT access|Telegram answers'&&!a.dash,nom+' · My Chapter en tête de la section Higher GPT ; plus de dashboard → '+JSON.stringify(a));
+   await pg.click('#mw-gpt [data-ch="28"]');await pg.waitForTimeout(300);
+   const o=await pg.evaluate(()=>({u:window.__ouvert.at(-1)||'',c:window.__copie.at(-1)||'',dit:document.getElementById('mw-gpt-note').textContent}));
+   ok(/^https:\/\/chatgpt\.com\/\?q=/.test(o.u)&&/last 28 days/.test(decodeURIComponent(o.u))&&o.c===decodeURIComponent(o.u.split('?q=')[1])&&/Opened in ChatGPT/.test(o.dit),
+      nom+' · « Last 28 days » : ChatGPT s\'ouvre avec la demande (28 jours), copiée aussi → '+JSON.stringify(o.dit));
++  await pg.click('#mw-gpt-spot');
++  const spot=await pg.evaluate(()=>decodeURIComponent(window.__ouvert.at(-1)||''));
++  ok(spot.includes('city or neighborhood')&&spot.includes('when I want to go')&&spot.includes('Figher Club spots I can access'),
++     nom+' · Find a spot asks for place and time and uses authorized Club spots');
++  await pg.click('#mw-gpt-go');
++  ok(await pg.evaluate(()=>window.__ouvert.at(-1))==='https://chatgpt.com/',nom+' · Open goes straight to ChatGPT');
++  await pg.click('#mw-gpt-disconnect');
++  ok(!log.rpc.some(r=>r.name==='chatgpt_my_disconnect'),nom+' · Disconnect requests confirmation');
++  await pg.click('#mw-gpt-disconnect');
++  await pg.waitForFunction(()=>window.__totehm_gpt?.().lu&&!window.__totehm_gpt?.().connecte);
++  ok(!await pg.isVisible('#mw-gpt-disconnect'),nom+' · disconnect removes access and offers connection again');
++  connected=true;
+   ok(!log.functions.some(f=>/chapter/.test(f.name))&&!log.rpc.some(r=>/chapter|my_board|tracking_summary/.test(r.name)),nom+' · le site n\'appelle aucun modèle ni aucune fonction de chapitre');
+   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
+   await pg.context().close();
+diff --git a/tests/browser/com_verso_dashboard.mjs b/tests/browser/com_verso_dashboard.mjs
+--- a/tests/browser/com_verso_dashboard.mjs
++++ b/tests/browser/com_verso_dashboard.mjs
+@@ -10,24 +10,48 @@
+  objectives:[{t:'Run a marathon',jours:12,temps:.62}],feed:['habit','objective','repulsion','vision','story','track'].map(box=>({at:today,box,k:box==='track'?'tracked_on_it':box+'_added',l:'<img src=x onerror=alert(1)>',i:'fight'}))};
+ const practice={ok:true,days_count:7,counts:{on_it:2,no_energy:1,unanswered:1,answered:3},coverage:{total_habits:1,observed_habits:1},habits:[{ref:'Run the hill',habit:'Run the hill',on_it:2,no_energy:1,unanswered:1,day_counts:Array.from({length:7},(_,i)=>({on_it:i<2?1:0,no_energy:i===2?1:0,unanswered:i===3?1:0}))}],days:Array.from({length:7},(_,i)=>({day:'2026-11-'+String(4+i).padStart(2,'0')})),trend:{state:'insufficient'},settings:{linked:false,share_chatgpt:false}};
+ const rpc={my_landing:{signed_in:true,pseudo:'fixture',telegram:false,higher:{active:true}},my_board:board,tracking_summary_for_me:practice,
++ figher_access:{signed_in:true,member:true},creator_page:{ok:true,pseudo:'alice',sale:{open:true,price_cents:4200,currency:'eur'},viewer:{can_read:false}},
+  creator_dashboard:{ok:true,subscribers:3,month_cents:1920,pending_cents:1920,currency:'eur',next_payout:'2026-12-01',threshold_cents:2500,part:80,price_cents:2400,min_cents:300,max_cents:100000},
+- my_console:{signed_in:true,offer:{enabled:true,price_cents:2400,currency:'eur',payout_fin:'1234'},subscriptions:[]},tracking_settings_get:{ok:true,settings:{timezone:'UTC',quiet_from:22,quiet_to:8,max_daily:2,share_chatgpt:false}}};
++ my_console:{signed_in:true,offer:{enabled:true,price_cents:2400,currency:'eur',payout_fin:'1234'},subscriptions:[]},chatgpt_my_status:{ok:true,connected:true,share_tracking:false},tracking_settings_get:{ok:true,settings:{timezone:'UTC',quiet_from:22,quiet_to:8,max_daily:2,share_chatgpt:false}}};
+ try{
+- for(const width of [390,1280]){
+-  const {pg,ctx,log}=await page(browser,{dir:'com',origin,viewport:{width,height:844},hasTouch:width<700,tables:{profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:habits}]},rpc});
++ for(const width of [320,1280]){
++  let releaseEarnings;
++  const earnings=new Promise(resolve=>{releaseEarnings=resolve;});
++  const {pg,ctx,log}=await page(browser,{dir:'com',origin,viewport:{width,height:844},hasTouch:width<700,tables:{profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:habits}]},rpc:{...rpc,creator_dashboard:()=>earnings}});
+   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.locator('#gate-enter').press('ArrowRight');await pg.waitForSelector('#srch.is-pret');
+-  /* 23/11 (Wah) : plus de tableau de bord — Go Higher = Higher GPT (My Chapter) puis TotehmBot */
+-  await pg.waitForTimeout(800);
++  await pg.waitForFunction(()=>window.__totehm_gpt?.().lu);
++  check(log.rpc.some(r=>r.name==='creator_dashboard'),'Earnings are loading in the background');
+   check(await pg.getAttribute('#srch','data-tab')==='higher'&&await pg.isVisible('#mw-gpt')&&await pg.isVisible('#mw-menu')&&!await pg.isVisible('#mw-creator'),'Go Higher opens first: Higher GPT then TotehmBot, separately from monetization');
+   check(!await pg.locator('#vs-dash,.tracking-matrix,.db-o,#mw-higher,[data-hsub]').count()&&!log.rpc.some(r=>r.name==='my_board'||r.name==='tracking_summary_for_me'),'No dashboard and no dashboard read');
++  await pg.screenshot({path:out+'/go-higher-'+width+'.png'});
+   await pg.locator('#tracking-manage').click();await pg.waitForSelector('#tracking-settings form');
++  check(await pg.getAttribute('#tracking-manage','aria-expanded')==='true','Notification settings announce their expanded state');
+   check(log.rpc.filter(r=>r.name==='tracking_settings_get').length===1&&!log.rpc.some(r=>/tracking_(answer|detail|open|settings_set)/.test(r.name)),'Configuration opens without recording practice or consent');
+-  await pg.click('#vs-tabs [data-vs-tab="money"]');
+-  check(await pg.isVisible('#mw-creator')&&!await pg.isVisible('#mw-gpt')&&!await pg.isVisible('#mw-menu'),'Monetization keeps its own independent panel');
+-  await pg.click('#vs-tabs [data-vs-tab="higher"]');await pg.click('#vs-loupe');
+-  check(!await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),'The verso zoom remains inside the viewport');
++  await pg.locator('#vs-tab-higher').press('End');
++  check(await pg.getAttribute('#vs-tab-money','aria-selected')==='true'&&await pg.textContent('#vs-vide')==='Loading earnings…','The keyboard can switch tabs while earnings load');
++  releaseEarnings(rpc.creator_dashboard);
++  await pg.waitForSelector('#mw-creator');
++  check(!await pg.isVisible('#mw-gpt')&&!await pg.isVisible('#mw-menu'),'Monetization keeps its own independent panel');
++  await pg.screenshot({path:out+'/monetize-'+width+'.png'});
++  await pg.locator('#vs-tab-money').press('Home');
++  check(await pg.getAttribute('#vs-tab-higher','aria-selected')==='true'&&await pg.getAttribute('#vs-tab-money','tabindex')==='-1','Only the selected tab is in the tab order');
++  await pg.click('#vs-loupe');
++  check(await pg.evaluate(()=>{
++    const ui=document.querySelector('#srch-ui');
++    return ui.scrollWidth<=ui.clientWidth+1&&[...ui.querySelectorAll('button,input,a')].every(e=>!e.getClientRects().length||e.getBoundingClientRect().right<=ui.getBoundingClientRect().right+1);
++  }),'The verso zoom remains inside its paper at both widths');
+   check(!log.errors.some(e=>e.startsWith('pageerror')),'No runtime errors');
+-  await pg.screenshot({path:out+'/dashboard-'+width+'.png'});await ctx.close();
++  await pg.screenshot({path:out+'/dashboard-'+width+'.png'});
++  if(width===1280){
++   await pg.goto(origin+'/totehm?members=alice');
++   await pg.waitForSelector('#srch.is-cherche.is-pret');
++   await pg.waitForSelector('#mb-res [data-mb="disc"]');
++   check(await pg.getAttribute('#mb-club','href')==='https://www.figher.club/'&&await pg.isVisible('#mb-club'),'Ecosystem search leads to Club spots');
++   check(!await pg.isVisible('#vs-loupe')&&!await pg.isVisible('#mw-gpt')&&!await pg.isVisible('#mw-creator'),'Someone else’s ecosystem hides my controls');
++   check(!log.functions.some(f=>f.name==='sso-mint'),'Displaying the Club link does not start SSO');
++   await pg.screenshot({path:out+'/ecosystems.png'});
++  }
++  await ctx.close();
+  }
+  console.log(JSON.stringify({suite:'Go Higher: Higher GPT and TotehmBot',checks,passed:checks}));
+ }finally{await browser.close();}
+diff --git a/tests/browser/com_member_menu.mjs b/tests/browser/com_member_menu.mjs
+--- a/tests/browser/com_member_menu.mjs
++++ b/tests/browser/com_member_menu.mjs
+@@ -49,16 +49,16 @@
+    ok(await pg.locator('#srch #member-window.show').count()===1&&!await pg.locator('#mw-avatar,#mw-who,#mwc-save,#acct-cancel').count()
+       &&await pg.$eval('#member-window',e=>getComputedStyle(e).position==='static'),'the account follows inside the back — no picture, no second name, no Save button, no dead « cancel » (20/10)');
+    const dash=await pg.evaluate(()=>({subs:document.getElementById('mwc-subs').textContent,month:document.getElementById('mwc-month').textContent,next:document.getElementById('mwc-next').textContent,
+-     due:document.getElementById('vs-due').textContent,price:document.getElementById('vs-price').textContent,say:document.getElementById('mwc-say').textContent,
++     due:document.getElementById('vs-due').textContent,price:document.getElementById('mwc-price').value,say:document.getElementById('mwc-say').textContent,
+      etat:document.getElementById('vs-open').dataset.etat,pay:document.getElementById('vs-pay-v').textContent}));
+-   ok(dash.subs==='12'&&dash.month==='€192'&&dash.next==='1 Nov'&&dash.due==='€192'&&dash.price==='€24 / year'&&dash.say==='100 subscribers = €1,920 for me'&&dash.etat==='off'&&dash.pay==='to set',
++   ok(dash.subs==='12'&&dash.month==='€192'&&dash.next==='1 Nov'&&dash.due==='€192'&&dash.price==='24'&&dash.say==='80% to you per subscription'&&dash.etat==='off'&&dash.pay==='Set method',
+       'what I earn, open or not, my price, where to pay me — read from the server → '+JSON.stringify(dash));
+    ok(log.rpc.some(x=>x.name==='creator_dashboard')&&log.rpc.some(x=>x.name==='my_console'),'two reads, in parallel: creator_dashboard + my_console');
+    await onglet(pg,'money');
+    /* 23/11 (Wah) : « n'importe quel montant », 0 € compris : une saisie libre en euros */
+    ok(await pg.getAttribute('#mwc-price','type')==='number','the price is typed in euros, no slider');
+-   await pg.$eval('#mwc-price',e=>{e.value='36';e.dispatchEvent(new Event('input',{bubbles:true}));});
+-   ok(await pg.textContent('#vs-price')==='€36 / year','the price follows the typing live');
++   await pg.locator('#mwc-price').fill('36');
++   ok(await pg.locator('#mwc-price').inputValue()==='36'&&!await pg.locator('#vs-price').count(),'one editable yearly price');
+    await pg.$eval('#mwc-price',e=>e.dispatchEvent(new Event('change',{bubbles:true})));
+    await pg.waitForFunction(()=>document.getElementById('mwc-note').textContent==='saved');
+    ok(log.rpc.some(x=>x.name==='monetization_set'&&x.body.p_price_cents===3600&&x.body.p_enabled===null),'leaving the field saves the price in cents (monetization_set, enabled untouched) — no Save button');
+@@ -70,7 +70,7 @@
+    await pg.$eval('#mwc-price',e=>{e.value='1000000';e.dispatchEvent(new Event('change',{bubbles:true}));});await pg.waitForTimeout(300);
+    ok(log.rpc.filter(x=>x.name==='monetization_set').length===avant&&/€0 to €999,999/.test(await pg.textContent('#mwc-note')),'above Stripe\'s ceiling (€999,999.99): nothing is sent, the bounds are said');
+    await pg.$eval('#mwc-price',e=>{e.value='36';e.dispatchEvent(new Event('change',{bubbles:true}));});await pg.waitForTimeout(400);
+-   await pg.click('#vs-open');await pg.waitForFunction(()=>/where to pay me first/.test(document.getElementById('mwc-note').textContent));
++   await pg.click('#vs-open');await pg.waitForFunction(()=>/Set a payout method first/.test(document.getElementById('mwc-note').textContent));
+    ok(log.rpc.some(x=>x.name==='monetization_set'&&x.body.p_enabled===true)&&await pg.isVisible('#vs-pay-in'),'opening without a payout: the SERVER refuses (payout_first) and the payout field opens');
+    await pg.click('[data-paym="paypal"]');ok(await pg.getAttribute('#vs-pay-in','placeholder')==='my PayPal email','IBAN / PayPal');
+    await pg.fill('#vs-pay-in','me@paypal.test');await pg.click('#vs-pay-save');await pg.waitForFunction(()=>document.getElementById('mwc-note').textContent==='saved');
+@@ -80,7 +80,8 @@
+    ok(!await pg.isVisible('#vs-subs-s'),'Go Higher contains no subscription list, only practice and TotehmBot configuration');
+    await onglet(pg,'money');
+    ok(await pg.isVisible('#vs-subs-s'),'Member subscriptions remain available under Monetize my TOTEHM');
+-   ok(await pg.textContent('#vs-subs .vs-nom')==='alice'&&/renews 1 Mar/.test(await pg.textContent('#vs-subs')),'what I pay: the Totehms I subscribe to, one line each');
++   ok(await pg.textContent('#vs-subs .vs-nom')==='alice'&&/renews 1 Mar/.test(await pg.textContent('#vs-subs'))
++      &&await pg.getAttribute('#vs-subs .vs-nom','href')==='/totehm?members=alice','active subscriptions open the native ecosystem search');
+    await pg.click('#vs-subs [data-stop]');await pg.waitForFunction(()=>/stops on/.test(document.getElementById('vs-subs-note').textContent));
+    ok(log.functions.some(f=>f.name==='club-billing'&&f.body.action==='cancel_creator'&&f.body.pseudo==='alice'),'Stop = club-billing cancel_creator, at the end of the year');
+    ok(await pg.isVisible('#vs-subs-note'),'Subscription feedback remains visible beside its action');

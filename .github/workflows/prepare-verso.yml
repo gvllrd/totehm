@@ -1,0 +1,38 @@
+name: Prepare the verso test branch
+on:
+  push:
+    branches: [codex/totehm-verso-prepare]
+    paths:
+      - 'work/totehm-verso.patch'
+      - '.github/workflows/prepare-verso.yml'
+jobs:
+  apply:
+    if: github.repository == 'gvllrd/totehm' && github.ref == 'refs/heads/codex/totehm-verso-prepare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      BASE_COMMIT: '05f5f72ff2c60ab788ef1dda500d3c45e5271149'
+      TARGET_REF: 'refs/heads/codex/totehm-verso'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply the reviewed patch to the test branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "$TARGET_REF" | cut -f1)" = "$BASE_COMMIT"
+          git show "$GITHUB_SHA:work/totehm-verso.patch" > "$RUNNER_TEMP/totehm-verso.patch"
+          git checkout --detach "$BASE_COMMIT"
+          git apply --check "$RUNNER_TEMP/totehm-verso.patch"
+          git apply "$RUNNER_TEMP/totehm-verso.patch"
+          git diff --check
+          expected=$(printf '%s\n' com/totehm.html com/tracking.mjs tests/browser/com_member_menu.mjs tests/browser/com_my_chapter.mjs tests/browser/com_verso_dashboard.mjs)
+          test "$(git diff --name-only)" = "$expected"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- com/totehm.html com/tracking.mjs tests/browser/com_member_menu.mjs tests/browser/com_my_chapter.mjs tests/browser/com_verso_dashboard.mjs
+          git commit -m 'Reorganize the TOTEHM verso around everyday actions'
+          git push origin "HEAD:$TARGET_REF"
