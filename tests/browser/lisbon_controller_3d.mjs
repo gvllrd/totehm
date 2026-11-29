@@ -80,8 +80,9 @@ try{
   }finally{model.dispose();}
   for(const owned of [false,true]){
     const logged=[];
-    const fixture=await page(browser,{dir:'space',origin:url,session:owned,viewport:{width:1280,height:850},functions:{'stoner-gate':{access:owned}},network:(address,request)=>{
+    const fixture=await page(browser,{dir:'space',origin:url,session:owned,viewport:{width:1280,height:850},tables:{profiles:[{pseudo:'Wah'}]},functions:{'stoner-gate':{access:owned}},network:(address,request)=>{
       if(address.pathname==='/controller-host')return {contentType:'text/html',body:'<!doctype html><style>html,body{margin:0;width:100%;height:100%;background:#000}iframe{width:100%;height:100%;border:0}</style><iframe src="/play_lisbon_street?board=1&embedded=1"></iframe>'};
+      if(address.href==='https://www.totehm.com/')return {contentType:'text/html',body:'<!doctype html><title>TOTEHM</title>'};
       if(address.pathname==='/functions/v1/lisbon-street-media'){
         const payload=JSON.parse(request.postData()),id=payload.id||payload.sign;logged.push(id);
         return {status:200,contentType:'application/json',body:JSON.stringify({access:true,sign:id,url:'https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/sign/play-signals/'+id+'.mp4?token=controller-fixture'})};
@@ -97,6 +98,7 @@ try{
       const before=await child.evaluate(()=>__totehm_controller_entry());
       check(before.owned===owned&&before.model.physical&&before.model.keys===22&&before.model.loaded===22,'The shared controller prepares twenty-two physical keys, entitlement '+owned);
       check(await child.locator('.street-rock[role=button]').count()===0&&logged.length===0,'Preparation activates neither controls nor signed video, entitlement '+owned);
+      if(owned)await fixture.pg.emulateMedia({reducedMotion:'no-preference'});
       await child.evaluate(()=>window.dispatchEvent(new Event('totehm:controller-enter')));
       if(owned){
         await child.waitForFunction(()=>__totehm_controller_entry().phase==='board');
@@ -111,10 +113,17 @@ try{
         'The controller credits Wah with the signature from the Totehmpaper');
         const meaning=child.getByRole('link',{name:'Get Higher to understand'});
         check(await meaning.isVisible()&&await meaning.getAttribute('href')==='/get_higher?paper=1'&&await meaning.locator('use[href="#higher-slogan"]').count()===1,'The controller reveals the native Higher slogan invitation');
+        const totehm=child.getByRole('link',{name:'With your Totehm',exact:true});
+        check(await totehm.isVisible()&&await totehm.getAttribute('href')==='https://www.totehm.com/','With your Totehm links to the TOTEHM home');
         check(await meaning.evaluate(link=>{
-          const bounds=link.getBoundingClientRect(),credit=document.getElementById('controller-credit').getBoundingClientRect();
-          return Math.abs(bounds.x+bounds.width/2-innerWidth/2)<1&&bounds.bottom<=credit.top+1;
-        }),'The invitation is centred in the grip gap above the signed credit');
+          const higher=link.getBoundingClientRect(),totehm=link.nextElementSibling.getBoundingClientRect();
+          const credit=document.getElementById('controller-credit').getBoundingClientRect();
+          return higher.right<=totehm.left&&Math.abs((higher.left+totehm.right)/2-innerWidth/2)<1&&totehm.bottom<=credit.top+1;
+        }),'Both links share the centred invitation above the signed credit');
+        await child.waitForFunction(()=>__totehm_mot().tourne&&document.querySelectorAll('#controller-totehm .tw-b [data-c]').length===3);
+        const initialAngle=await totehm.locator('.tw').evaluate(piece=>piece.style.getPropertyValue('--tw-th'));
+        await child.waitForFunction(angle=>document.querySelector('#controller-totehm .tw').style.getPropertyValue('--tw-th')!==angle,initialAngle);
+        check(await totehm.locator('.tw-r').evaluate(face=>getComputedStyle(face).backgroundImage.startsWith('url(')),'The native TOTEHM rotates with its logo and the member name');
         check(await meaning.locator('.get-word').evaluate(word=>getComputedStyle(word).fontFamily.includes('Quantico')&&getComputedStyle(word).color==='rgb(251, 213, 202)'),'Get uses the authored Quantico coral lettering');
         check(await child.evaluate(()=>['experience-front-canvas','sdisc-cover-next'].every(id=>getComputedStyle(document.getElementById(id)).display==='none')),'Direct entry hides the front canvas and Discover button immediately');
         const screen=await child.locator('.street-rock[role=button]').evaluateAll(keys=>({
@@ -140,7 +149,6 @@ try{
         await fixture.pg.screenshot({path:directory+'/owned.png'});
         // Hold a real pointer down before the click. Reading the retained GPU
         // frame proves that feedback changes the rendered object itself.
-        await fixture.pg.emulateMedia({reducedMotion:'no-preference'});
         await snapshotPixels(child);
         const stop=await child.getByRole('button',{name:'stop',exact:true}).boundingBox();
         await fixture.pg.mouse.move(stop.x+stop.width/2,stop.y+stop.height/2);await fixture.pg.mouse.down();
@@ -215,6 +223,8 @@ try{
         await child.waitForFunction(()=>__totehm_lisbon().artwork&&__totehm_lisbon().activeSign==='destination');
         check(logged.length===beforeDisplay+1&&logged.at(-1)==='destination','The embedded mini-screen retains its own original signed destination film');
         await child.locator('#xp-close').click();await child.waitForFunction(()=>__totehm_lisbon().activeSign===null);
+        await Promise.all([fixture.pg.waitForURL('https://www.totehm.com/'),totehm.locator('.tw').click()]);
+        check(await fixture.pg.title()==='TOTEHM','Clicking the rotating piece opens totehm.com in the top-level tab');
       }else{
         await child.waitForFunction(()=>document.body.classList.contains('is-controller-locked'));
         check(await child.locator('.street-rock[role=button]').count()===0&&logged.length===0,'The locked model exposes no playable keys or private media');
