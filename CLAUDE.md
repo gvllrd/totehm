@@ -40,7 +40,7 @@ Priorités : chaque liste garde son propre classement ; Higher GPT le lit avec l
 
 `com/` `club/` `boutique/` `space/` = un site et un projet Vercel chacun ; les alias www et apex se vérifient sur
 le déploiement de production de chaque projet. `backend/` n'est servi par
-personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbiumxrokozph`), un webhook Stripe.
+personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbiumxrokozph`), un webhook Stripe, les emails sur `higher.boutique` (Resend envoie, ImprovMX reçoit : `backend/CLAUDE.md`, ligne « emails »).
 - Produits indépendants = fichiers indépendants : un bloc commun se COPIE depuis `tools/`, jamais importé (`python3 tools/recopier.py` recopie et vérifie ; `tests/node/blocs_copies.mjs` tient com et club).
 - Chaque page porte `BUILD` et un diagnostic `__totehm_*()` (booléens et compteurs, jamais une donnée de membre).
 - Aucun `.md` n'est servi (`.vercelignore`).
