@@ -106,6 +106,9 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 .sh-t{position:relative;aspect-ratio:1;background:#0b0b0d;border:0;padding:0;cursor:pointer;overflow:hidden;
   -webkit-tap-highlight-color:transparent;transition:filter .18s ease}
 .sh-t.s{border-radius:10px}
+/* Une tuile de SPOT porte sa légende : le bloc commun (`tools/ecosystem_ui`) la prenait pour un bouton de texte,
+   ajusté à son label (`inline-size:fit-content`) — elle s'écrasait à 25 px (mesuré le 29/11). Elle garde sa case. */
+#bv-list .sh-t.eco-text-btn{inline-size:auto!important;min-inline-size:0!important;padding:0!important}
 @media(hover:hover){.sh-t:hover{filter:brightness(1.15)}}
 .sh-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
 .sh-t img[src]{opacity:1}
@@ -2153,7 +2156,7 @@ $('bq-start').onclick=()=>GREAT.ouvrir();
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-28-pochette';
+const BUILD='2026-11-29-tuile-spot';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),

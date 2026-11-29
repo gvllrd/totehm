@@ -138,9 +138,11 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.mouse.up();
   await pg.waitForFunction(() => window.__totehm_boutique().vue === 'd' && document.querySelectorAll('#bv-list .sh-t.s').length === 1);
   const sp = await pg.evaluate(() => ({ coins: getComputedStyle(document.querySelector('#bv-list .sh-t.s')).borderRadius,
-    lieu: document.querySelector('#bv-list .sh-t.s figcaption').textContent, href: document.querySelector('#bv-list .sh-t.s').dataset.href }));
+    lieu: document.querySelector('#bv-list .sh-t.s figcaption').textContent, href: document.querySelector('#bv-list .sh-t.s').dataset.href,
+    l: Math.round(document.querySelector('#bv-list .sh-t.s').getBoundingClientRect().width), case: Math.round((document.querySelector('#bv-list').clientWidth - 6) / 3) }));
   ok(vise && sp.coins === '10px' && sp.lieu === 'Lisbon' && sp.href === '/luxury?wear=habit%3ARun%20the%20hill&shot=sp1',
     '28/11 · → (le manche tiré à droite, la flèche s\'allume) : mes spots aux coins arrondis, et un spot emmène SA Habit et SA photo ' + JSON.stringify(sp));
+  ok(Math.abs(sp.l - sp.case) <= 1, '29/11 · la tuile d\'un spot garde sa case (un tiers de la liste) : sa légende n\'en fait pas un bouton de texte rétréci · ' + sp.l + ' px pour ' + sp.case);
   await pg.click('#bv-x');
   await pg.waitForFunction(() => !window.__totehm_boutique().vue);
   // ↑ au DOIGT : glisser vers le haut, hors du Higher.
@@ -181,7 +183,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.click('#hb-contact button[type="submit"]');
   await pg.waitForFunction(() => /sent/.test(document.querySelector('#hb-contact-n').textContent));
   ok(champ === 'wah@example.test' && CONTACT && CONTACT.email === 'wah@example.test' && CONTACT.message === 'Hello from the street' && CONTACT.website === '',
-    '28/11 · le contact part par la fonction `contact` (higher.boutique ne reçoit aucun email), le pot de miel vide ' + JSON.stringify(CONTACT));
+    '28/11 · le contact part par la fonction `contact` (jamais un `mailto:`), le pot de miel vide ' + JSON.stringify(CONTACT));
   await pg.screenshot({ path: OUT + '/bp_account.png' });
   log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
   ok(!log.errors.length, 'connecté : aucune erreur ' + log.errors.join(' | '));

@@ -24,7 +24,7 @@ papiers portent la couleur. **Le nom est un IDENTIFIANT** (minuscules, sans espa
 pièce elle-même (`#higher-dos` + `#hmask`, copiés de l'accueil), pas une bordure qui l'imite ; le serveur pose le `0.`.
 ⚠️ `tools/ecosystem_ui*` écrase la taille d'un bouton portant du texte — `#totehmize`, `#tz-papers`, `#matter`,
 `#shots`, `#hb` en sont exemptés (dans les copies ET dans
-`tools/`) ; plié, un papier n'a pas de prise (`pointer-events:none`), sinon celui de droite mange le tap du logo ;
+`tools/`), et l'accueil le défait sur `#bv-list .sh-t` (la tuile d'un spot porte sa légende : elle s'écrasait à 25 px) ; plié, un papier n'a pas de prise (`pointer-events:none`), sinon celui de droite mange le tap du logo ;
 `.pap{min-width:0}`, sinon un titre décentre.
 
 | fichier | rôle |
@@ -57,4 +57,4 @@ C, `compose-artwork`) → **production** (n8n D) → **shipped** (n8n E) → l'�
 - **L'essai visuel est OUVERT** (03/11) : endpoint de test `we_1UXQzu`, les deux `STRIPE_TEST_*` posés. `telegram_shared_key_valid` reste à faux : il mesure `TELEGRAM_BOT_TOKEN` côté Supabase, pas Telegram lui-même (le `TG_TOKEN` de la VM est bon) ; sans effet sur la curation.
 - **Le contrôle qualité Printful et le bouton RETRY n'ont jamais tourné en vrai** : le premier demande une commande payée (un essai s'arrête avant l'imprimeur), le second repaierait sept images.
 - **COM** : « + totehmize » est offert dans les CINQ vues depuis le 12/11 (Wah) — `?wear=<kind>:<ref>`, une habit par son TEXTE serveur, les quatre autres par leur id ; `parseWear` + `applyWant` ouvrent la vue et choisissent la box. Reste à faire : `element_cloths` ne rend encore que les Cloths de MY STORY, donc une box d'une autre vue n'affiche pas les siens. **Une seule porte** : tout passe par `totehm.com/auth` (PKCE) ; connecté, le nom ramène à COM.
-Tests : `tests/browser/` streetwear (102, tous verts depuis le 28/11, dont le geste tactile sur une étape qui déborde), luxury (46), conquer (23, les deux pages de vente), boutique_home (65), boutique_pochette (30, les gestes de la pochette), com_cloths (16), art_bridge (24) ; `tests/sql/` streetwear_immersive, luxury, luxury_material, outreach, box_shots, boutique_board ; `tests/n8n/streetwear/offline.mjs`.
+Tests : `tests/browser/` streetwear (102, tous verts depuis le 28/11, dont le geste tactile sur une étape qui déborde), luxury (46), conquer (23, les deux pages de vente), boutique_home (65), boutique_pochette (31, les gestes de la pochette et la taille des tuiles), com_cloths (16), art_bridge (24) ; `tests/sql/` streetwear_immersive, luxury, luxury_material, outreach, box_shots, boutique_board ; `tests/n8n/streetwear/offline.mjs`.
