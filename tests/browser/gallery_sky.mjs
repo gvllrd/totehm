@@ -30,7 +30,7 @@ try{
    const {skyMotion,dimension,catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography}=sample.reducedStart.sky;
    catalogues.push({catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography});
    check(stars===23500&&stellarColours===7&&brightAnchors===14&&lunarRelief&&sample.reducedStart.sky.photographicStarPoints===4608&&sample.reducedStart.sky.photographicLocalContrast&&comet===false&&shootingStars===0,city+' keeps the shared authored stars and lunar relief');
-   check(skyGrade==='astrophotographic-night'&&skyPalette==='black-cobalt-violet-turquoise-gold'&&galacticPlate.projection==='full-sphere-astrophotography'&&skyMotion.stellarScintillation&&astrophotography?.ready&&astrophotography.local&&astrophotography.dimensions.join(',')==='2048,1024',city+' renders the night-colour ESO panorama and stellar scintillation');
+   check(skyGrade==='astrophotographic-night'&&skyPalette==='black-cobalt-violet-turquoise-gold'&&galacticPlate.projection==='full-sphere-astrophotography'&&skyMotion.stellarScintillation&&skyMotion.travellingPigment&&astrophotography?.ready&&astrophotography.local&&astrophotography.dimensions.join(',')==='2048,1024',city+' renders the night-colour ESO panorama and stellar scintillation');
    const dimensional=city==='origin';
    check(sample.reducedStart.sky.lunarPhotograph.src==='/assets/gallery/sky/lroc-moon-2048.jpg',city+' uses the local NASA lunar map');
    if(!dimensional){

@@ -38,19 +38,29 @@ export const SKY_PLATE_GLSL=`
     float floorLevel=mix(.0048,.0034,smoothstep(.014,.075,localLight));
     float intensity=max(light-floorLevel,0.)*(.32+.73*smoothstep(.005,.039,light))/(1.+.79*light);
     intensity*=1.+fine*structure*.91;
-    float latitude=abs(galactic.y);
-    float violet=smoothstep(.22,.79,.49+.33*sin(dot(galactic,vec3(2.4,1.2,-3.1)))+.13*cos(dot(galactic,vec3(7.8,-3.3,4.1)))+fine*.09);
-    float turquoise=smoothstep(.52,.91,.55+.37*sin(dot(galactic,vec3(-4.7,2.1,4.2)))+fine*.075)
-     *(1.-smoothstep(.04,.42,latitude))*smoothstep(.011,.057,light);
+    // Two travelling swells bend around the sphere and roll into each other.
+    // Offset the pigments only: the photograph and stellar coordinates stay put.
+    float sweep=dot(galactic,vec3(4.1,-1.32,3.62))+.69*sin(galactic.y*4.6+galactic.z*1.9)-time*.30;
+    float undertow=dot(galactic,vec3(-2.25,3.91,1.8))+.47*cos(galactic.x*4.1)-time*.17+.75;
+    float swell=sin(sweep)+.22*sin(2.*sweep+.55);
+    float secondary=sin(undertow);
+    vec3 flow=galactic+cross(vec3(.12,.96,-.19),galactic)*(.24*swell+.14*secondary);
+    float violet=smoothstep(.12,.83,.46+.29*sin(dot(flow,vec3(2.4,1.2,-3.1)))+
+      .12*cos(dot(flow,vec3(7.8,-3.3,4.1)))+.28*swell+fine*.09);
+    float crest=smoothstep(-.28,1.04,sin(sweep-.64)+.26*secondary);
+    float turquoise=smoothstep(.22,.96,.34+.27*sin(dot(flow,vec3(-4.7,2.1,4.2)))+.57*crest+fine*.075)
+     *(1.-smoothstep(.06,.58,abs(galactic.y)))*smoothstep(.008,.043,light);
     float warmth=(signal.r-signal.b)/max(light,.004);
-    float gold=smoothstep(.105,.55,warmth)*smoothstep(.032,.118,light);
+    float upperRim=smoothstep(.60,1.13,sin(sweep-1.09)+.19*secondary);
+    float amberSource=smoothstep(.061,.32,warmth)*smoothstep(.018,.081,light);
+    float gold=amberSource*mix(.24,1.,upperRim)*.64;
+    gold=min(1.,gold+upperRim*smoothstep(.022,.144,light)*(.20+.19*secondary));
     vec3 cobalt=mix(vec3(.20,.43,2.06),vec3(.30,.70,1.96),smoothstep(.026,.13,localLight));
     vec3 tint=mix(cobalt,vec3(.88,.294,1.86),violet);
     tint=mix(tint,vec3(.077,1.31,1.74),turquoise);
     tint=mix(tint,vec3(2.06,1.00,.242),gold);
     tint=mix(tint,signal/max(light,.001),.12);
-    float glimmer=.977+.023*sin(dot(galactic,vec3(9.3,-4.5,10.7))+time*.34);
-    vec3 dust=intensity*tint*mix(1.,glimmer,max(turquoise,gold));
+    vec3 dust=intensity*tint*mix(.90,1.09,crest);
     // Bright compact peaks keep their natural colours. A similarly bright
     // cloud does not desaturate a whole region of the photograph.
     float peak=light-localLight;
@@ -239,7 +249,11 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     vec2 workingSize=vec2(textureSize(uPhotograph,0));
     float footprint=max(length(dx*workingSize),length(dy*workingSize));
     vec3 lowFrequency=textureLod(uPhotograph,plateUV,max(2.05,log2(max(1.,footprint))+1.35)).rgb;
-    vec3 ink=mix(fallback,nightPigment(signal,lowFrequency,galactic,uTime),uPhotographBlend);
+    float pigmentTime=uTime;
+    #ifdef ORIGIN_SKY
+    pigmentTime*=.34;
+    #endif
+    vec3 ink=mix(fallback,nightPigment(signal,lowFrequency,galactic,pigmentTime),uPhotographBlend);
     #ifdef ORIGIN_SKY
     // Retain the unresolved stellar haze within the photographic dust lanes.
     ink=originLight(ink*1.16,d,galactic,uTime);
@@ -445,7 +459,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
   diagnostics:()=>({
    night:true,skyLoaded:true,textureReady:true,catalogue:'totehm-celestial-sphere',fullSphere:true,
    textureSize:[width,height],milkyWay:true,galacticClouds:'local contrast in photographed star clouds and dark interstellar dust lanes',
-   skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:true},
+   skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:true,travellingPigment:true},
    dimension:origin?{refraction:true,auroras:true,dustLayers:stardust.depths,parallax:true,pairedVeils:true,deepField:{stars:deepStars.count,concentrations:deepStars.clusters,fullSphere:true},passage:+passage.value.toFixed(3)}:null,
    skyGrade:'astrophotographic-night',skyPalette:'black-cobalt-violet-turquoise-gold',
    galacticPlate:{ready:plateReady,failed:plateFailed,blend:plateBlend.value,projection:'full-sphere-astrophotography',
