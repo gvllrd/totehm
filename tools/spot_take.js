@@ -75,6 +75,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     v.onerror=()=>fin(0); setTimeout(()=>fin(0),6000); v.src=u; });
   async function prendre(f){
     const t=String(f&&f.type||'').toLowerCase().split(';')[0], photo=/^image\//.test(t), video=/^video\//.test(t);
+    if(N.boutique&&!photo) return {ok:false, why:'type'};
     if(!photo&&!video) return {ok:false, why:'media'};
     const draft=N, seq=++N.mediaSeq, uid=session();
     let blob=f, secs=0;
@@ -220,11 +221,11 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const actions=html=>'<div class="take-actions">'+html+'</div>';
   const suite=()=>actions(actionPrise('data-ns="continue"','Continue',false,!termine(N.etape)));
   function mediaHTML(){
-    const m=N.media;
+    const m=N.media, passer=N.boutique?'':actionPrise('data-ns="skip"','Continue without media',true);
     if(m) return apercuPrise(m.url,m.type)+actions(actionPrise('data-ns="media-next"','Continue')
-      +actionPrise('data-ns="replace"','Retake',true)+actionPrise('data-ns="skip"','Continue without media',true));
-    return '<div class="sfg"><p class="sfl">Photo or video · up to '+(R.clip_seconds||33)
-      +' s</p><div class="ns-cap"></div></div>'+actions(actionPrise('data-ns="skip"','Continue without media',true));
+      +actionPrise('data-ns="replace"','Retake',true)+passer);
+    const aide=N.boutique?'Add a photo for your totehmization.':'Photo or video · up to '+(R.clip_seconds||33)+' s';
+    return '<div class="sfg"><p class="sfl">'+esc(aide)+'</p><div class="ns-cap"></div></div>'+(passer?actions(passer):'');
   }
   /* WHEN : deux réponses, et la date SEULEMENT si c'est « later ». */
   const quandHTML=()=>grp('when',chip('data-ns="quand" data-v="now"','now',N.quand==='now','I am here')
@@ -292,7 +293,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       (AUD.find(([v])=>v===N.aud)||[])[1],N.mode,dureeTxt(N.dur)];
     return titre('Review spot')+'<div class="take-summary">'+(N.media?apercuPrise(N.media.url,N.media.type):'')
       +'<div class="sfbx">'+habits.box(N.h)+'</div><div class="sfr">'+infos.map(tag).join('')+'</div></div>'+motHTML()
-      +actions(actionPrise('data-ns="go"',plan?'I will be here':'I am here',false,N.occupe||!accessible('publish')));
+      +actions(actionPrise('data-ns="go"',N.boutique?'Publish & return to Higher':plan?'I will be here':'I am here',false,N.occupe||!accessible('publish')));
   }
   function peindre(){
     const p=pan(); if(!p||p.hidden) return;
@@ -312,9 +313,13 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     }
     if(N.etape!=='media'||N.note) h+='<p class="lv-note ns-note" role="status">'+esc(N.note)+'</p>';
     const stage=rendrePrise(p,'data-ns="close"',railPrise('Spot',ETAPES,N.etape,'data-ns="stage"',accessible,N.occupe),N.etape,h);
+    stage.classList.toggle('is-boutique-photo',!!N.boutique);
     p.querySelector('[data-ns="close"]').disabled=N.occupe;
     const ho=stage.querySelector('.ns-cap');
-    if(ho) CAP.ouvrir({hote:ho, prendre, max:R.clip_seconds||33, fini:peindre});
+    if(ho){
+      CAP.ouvrir({hote:ho, prendre, max:R.clip_seconds||33, fini:peindre});
+      if(N.boutique) document.getElementById('cap-f-file').accept='image/*';
+    }
   }
   function dire(t){ N.note=t||''; const n=pan()&&pan().querySelector('.ns-note'); if(n) n.textContent=N.note; }
   /* ── OUVRIR LA BOX DEPUIS ICI (14/11, Wah) ── « On doit pouvoir changer la confidentialité d'une box
@@ -392,15 +397,15 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     if(!courant()) return;
     diag.publies++;
     fermer();
-    apresPublier(plan?'future':'now',pasMedia);
+    apresPublier(plan?'future':'now',pasMedia,{id,boutique:draft.boutique});
   }
-  function ouvrir(x,dejaPris=false){
+  function ouvrir(x,dejaPris=false,boutique=null){
     const p=pan(); if(!p||N.occupe) return false;
     if(!autorise()){ connexion?.(); return false; }
     if(p.hidden&&!carte.moteur.pique()) retour=document.activeElement;
     if(CAP.dans(p)) CAP.fermer();
     if(carte.moteur.pique()) carte.moteur.piquer(null);
-    neuf(); lireRegles(); VID.dispo();
+    neuf(); N.boutique=boutique; lireRegles(); VID.dispo();
     const draft=N;
     const choisir=()=>habits.trouver?.(String(x))||(habits.liste()||[])
       .find(h=>String(habits.ref(h)).trim()===String(x).trim())||null;
@@ -461,6 +466,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       if(c==='stage'){ if(N.etape!==v) aller(v); return; }
       if(c==='skip'||c==='media-next'){
         if(c==='skip'){
+          if(N.boutique) return;
           if(CAP.dans(p)) CAP.fermer();
           ++N.mediaSeq; lacher();
         }

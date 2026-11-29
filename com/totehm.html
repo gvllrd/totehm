@@ -4092,6 +4092,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .m-f .mini-t svg{width:11px;height:11px;flex:none}
 .mf-x{background:none;border:0;color:rgba(255,255,255,.5);cursor:pointer;font:400 13px/1 'Space Mono',monospace;padding:0 5px}
 @media(hover:hover){.mf-x:hover{color:#fff}}
+.is-boutique-photo [data-capk="video"]{display:none}
 /* ══ LES ÉTAPES DE PRISE — copié de tools/spot_capture.css ══ */
 /* ── LA CAPTURE (PHOTO · VIDEO · IMPORT) : une feuille ancrée EN HAUT (le clavier mange le bas), qui naît de
    l'élément (`--cx/--cy`) et y retourne. Sur ordinateur, la caméra de l'appareil (getUserMedia) ; au doigt,
@@ -6444,6 +6445,12 @@ function emRenommer(ancien,nouveau){
   l.forEach(m=>{ m.ref=String(nouveau).trim(); }); emIndexer();
   apres(sb.rpc('element_media_rekey',{p_old:ancien,p_new:nouveau}));
 }
+function retournerPriseBoutique(vue,mode,id){
+  const params=new URLSearchParams({view:vue,mode});
+  if(id) params.set('shot',id);
+  return ssoVersDomaine(sb,'boutique','https://www.higher.boutique/?'+params);
+}
+
 async function emEnvoyer(k,ref,fichier,nom){
   if(RO||!me) return {ok:false,why:'signin'};
   const uid=me.id;
@@ -6472,7 +6479,7 @@ async function emEnvoyer(k,ref,fichier,nom){
   EMEDIA.items.unshift({id:r.data.id, kind:k, ref:String(ref).trim(), path, mime:r.data.mime||mime, bytes:r.data.bytes||blob.size,
                         name:corps.p_name, created_at:new Date().toISOString()});
   emIndexer(); renderZone();
-  return {ok:true};
+  return {ok:true,id:r.data.id};
 }
 
 function fichierPrise(f,nom){
@@ -8483,6 +8490,7 @@ function creerFeed(conf){
     if(m) m.fichier=null;
   }
   function garderFichier(m,f,nom){
+    if(m.boutique&&!/^image\//i.test(f?.type||'')) return {ok:false,why:'type'};
     const r=fichierPrise(f,nom);
     if(!r.ok) return r;
     lacherFichier(m);
@@ -8495,21 +8503,25 @@ function creerFeed(conf){
     const boutons=h=>'<div class="take-actions">'+h+'</div>';
     let h;
     if(m.etape==='media'){
-      h='<h2>Add a media</h2>'+(m.fichier?apercu()+boutons(actionPrise('data-sf="aj-next"','Continue')
+      h=(m.boutique?'<h2>Add a photo</h2><p class="lv-note">Choose a photo and its box to continue on higher.boutique.</p>':'<h2>Add a media</h2>')+(m.fichier?apercu()+boutons(actionPrise('data-sf="aj-next"','Continue')
         +actionPrise('data-sf="aj-replace"','Replace',true)):'<div class="sfg sf-cap"></div>');
     }else if(m.etape==='box'){
       h='<h2>Choose a box</h2>'+choix;
     }else{
       h='<h2>Review media</h2>'+apercu()+'<div class="sfbx" aria-label="Destination box">'+boxAChoisir(m.box)+'</div>'
-        +boutons(actionPrise('data-sf="aj-save"','Save media',false,m.envoi));
+        +boutons(actionPrise('data-sf="aj-save"',m.boutique?'Save & return to Higher':'Save media',false,m.envoi));
     }
     if(m.etape==='review'||m.note) h+='<p class="lv-note" role="status">'+esc(m.note)+'</p>';
     const stage=rendrePrise(p,'data-sf="close"',railPrise('Add a media',ETAPES_MEDIA,m.etape,
       'data-sf="aj-stage"',k=>accesMedia(m,k),m.envoi),m.etape,h);
     p.querySelector('[data-sf="close"]').disabled=m.envoi;
     const ho=stage.querySelector('.sf-cap');
-    if(ho) CAP.ouvrir({hote:ho,tout:true,
-      prendre:(f,nom)=>priseMedia===m?garderFichier(m,f,nom):{ok:false},fini:()=>etapeMedia(m.etape)});
+    stage.classList.toggle('is-boutique-photo',!!m.boutique);
+    if(ho){
+      CAP.ouvrir({hote:ho,tout:true,
+        prendre:(f,nom)=>priseMedia===m?garderFichier(m,f,nom):{ok:false},fini:()=>etapeMedia(m.etape)});
+      if(m.boutique) $('cap-f-file').accept='image/*';
+    }
   }
   function etapeMedia(k){
     const m=priseMedia, p=pan();
@@ -8521,12 +8533,12 @@ function creerFeed(conf){
     sfPaint();
     if(naissance) naitre();
   }
-  function ouvrirMedia(box=null,pris=null){
+  function ouvrirMedia(box=null,pris=null,boutique=null){
     if(!conf.grille||!me||RO||priseMedia?.envoi) return false;
     const p=pan();
     if(CAP.dans(p)) CAP.fermer();
     lacherFichier(priseMedia);
-    const m={etape:'media',vue:box?VUE[box.k]:'',box,fichier:null,envoi:false,note:''};
+    const m={etape:'media',vue:box?VUE[box.k]:'',box,boutique,fichier:null,envoi:false,note:''};
     priseMedia=m;
     if(pris){
       const r=garderFichier(m,pris.f,pris.nom);
@@ -8551,7 +8563,11 @@ function creerFeed(conf){
     const r=await emEnvoyer(k,ref,f,nom).catch(e=>{ console.error('[media]',e?.message||e); return {ok:false}; });
     if(m!==priseMedia) return;
     m.envoi=false;
-    if(r?.ok){ etat.depots=(etat.depots||0)+1; sfOpen(false); return; }
+    if(r?.ok){
+      etat.depots=(etat.depots||0)+1; sfOpen(false);
+      if(m.boutique) retournerPriseBoutique('media',m.boutique,r.id);
+      return;
+    }
     m.note=({type:'choose a supported file',size:'50 MB at most',full:'2,000 files at most',
       not_mine:'save this box first',signin:'sign in again'})[r?.why]||'could not save · try again';
     sfPaint();
@@ -9218,7 +9234,7 @@ function creerFeed(conf){
   /* ⚠️ LA RANGÉE SE PEINT MÊME QUAND LE FEED NE TOURNE PAS : à droite, `SHS` (le polaroid) n'ouvre que sur un spot,
      mais la barre de filtres des spots doit exister sur la carte et la grille. */
   return {ouvrir:entrer, fermer:sortir, pause, maj, vider, pas, flts:peindreFlt, sf:sfOpen,
-          ajouter:sfAjouter,
+          ajouter:sfAjouter, ajouterBoutique:mode=>ouvrirMedia(null,null,mode),
           prise:m=>!!m?.f&&ouvrirMedia(null,m),
           /* Le Totehm docké ouvre DIRECTEMENT le filtre : à gauche les vues puis leurs boxes, à droite les Habits. */
           box:()=>sfOpen(!sfOuvert()),
@@ -9588,6 +9604,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     v.onerror=()=>fin(0); setTimeout(()=>fin(0),6000); v.src=u; });
   async function prendre(f){
     const t=String(f&&f.type||'').toLowerCase().split(';')[0], photo=/^image\//.test(t), video=/^video\//.test(t);
+    if(N.boutique&&!photo) return {ok:false, why:'type'};
     if(!photo&&!video) return {ok:false, why:'media'};
     const draft=N, seq=++N.mediaSeq, uid=session();
     let blob=f, secs=0;
@@ -9733,11 +9750,11 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const actions=html=>'<div class="take-actions">'+html+'</div>';
   const suite=()=>actions(actionPrise('data-ns="continue"','Continue',false,!termine(N.etape)));
   function mediaHTML(){
-    const m=N.media;
+    const m=N.media, passer=N.boutique?'':actionPrise('data-ns="skip"','Continue without media',true);
     if(m) return apercuPrise(m.url,m.type)+actions(actionPrise('data-ns="media-next"','Continue')
-      +actionPrise('data-ns="replace"','Retake',true)+actionPrise('data-ns="skip"','Continue without media',true));
-    return '<div class="sfg"><p class="sfl">Photo or video · up to '+(R.clip_seconds||33)
-      +' s</p><div class="ns-cap"></div></div>'+actions(actionPrise('data-ns="skip"','Continue without media',true));
+      +actionPrise('data-ns="replace"','Retake',true)+passer);
+    const aide=N.boutique?'Add a photo for your totehmization.':'Photo or video · up to '+(R.clip_seconds||33)+' s';
+    return '<div class="sfg"><p class="sfl">'+esc(aide)+'</p><div class="ns-cap"></div></div>'+(passer?actions(passer):'');
   }
   /* WHEN : deux réponses, et la date SEULEMENT si c'est « later ». */
   const quandHTML=()=>grp('when',chip('data-ns="quand" data-v="now"','now',N.quand==='now','I am here')
@@ -9805,7 +9822,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       (AUD.find(([v])=>v===N.aud)||[])[1],N.mode,dureeTxt(N.dur)];
     return titre('Review spot')+'<div class="take-summary">'+(N.media?apercuPrise(N.media.url,N.media.type):'')
       +'<div class="sfbx">'+habits.box(N.h)+'</div><div class="sfr">'+infos.map(tag).join('')+'</div></div>'+motHTML()
-      +actions(actionPrise('data-ns="go"',plan?'I will be here':'I am here',false,N.occupe||!accessible('publish')));
+      +actions(actionPrise('data-ns="go"',N.boutique?'Publish & return to Higher':plan?'I will be here':'I am here',false,N.occupe||!accessible('publish')));
   }
   function peindre(){
     const p=pan(); if(!p||p.hidden) return;
@@ -9825,9 +9842,13 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     }
     if(N.etape!=='media'||N.note) h+='<p class="lv-note ns-note" role="status">'+esc(N.note)+'</p>';
     const stage=rendrePrise(p,'data-ns="close"',railPrise('Spot',ETAPES,N.etape,'data-ns="stage"',accessible,N.occupe),N.etape,h);
+    stage.classList.toggle('is-boutique-photo',!!N.boutique);
     p.querySelector('[data-ns="close"]').disabled=N.occupe;
     const ho=stage.querySelector('.ns-cap');
-    if(ho) CAP.ouvrir({hote:ho, prendre, max:R.clip_seconds||33, fini:peindre});
+    if(ho){
+      CAP.ouvrir({hote:ho, prendre, max:R.clip_seconds||33, fini:peindre});
+      if(N.boutique) document.getElementById('cap-f-file').accept='image/*';
+    }
   }
   function dire(t){ N.note=t||''; const n=pan()&&pan().querySelector('.ns-note'); if(n) n.textContent=N.note; }
   /* ── OUVRIR LA BOX DEPUIS ICI (14/11, Wah) ── « On doit pouvoir changer la confidentialité d'une box
@@ -9905,15 +9926,15 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     if(!courant()) return;
     diag.publies++;
     fermer();
-    apresPublier(plan?'future':'now',pasMedia);
+    apresPublier(plan?'future':'now',pasMedia,{id,boutique:draft.boutique});
   }
-  function ouvrir(x,dejaPris=false){
+  function ouvrir(x,dejaPris=false,boutique=null){
     const p=pan(); if(!p||N.occupe) return false;
     if(!autorise()){ connexion?.(); return false; }
     if(p.hidden&&!carte.moteur.pique()) retour=document.activeElement;
     if(CAP.dans(p)) CAP.fermer();
     if(carte.moteur.pique()) carte.moteur.piquer(null);
-    neuf(); lireRegles(); VID.dispo();
+    neuf(); N.boutique=boutique; lireRegles(); VID.dispo();
     const draft=N;
     const choisir=()=>habits.trouver?.(String(x))||(habits.liste()||[])
       .find(h=>String(habits.ref(h)).trim()===String(x).trim())||null;
@@ -9974,6 +9995,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       if(c==='stage'){ if(N.etape!==v) aller(v); return; }
       if(c==='skip'||c==='media-next'){
         if(c==='skip'){
+          if(N.boutique) return;
           if(CAP.dans(p)) CAP.fermer();
           ++N.mediaSeq; lacher();
         }
@@ -10081,7 +10103,8 @@ const NSPOT=creerPriseSpot({
     ouvrir:h=>AUDB.poser('h',h.id,'subscribers'),sauver:()=>cloudSave()},
   session:()=>me?.id,autorise:()=>!!me&&!RO,
   avantOuvrir:()=>{ SPOTS.fermerVoir(); SPGRID.finOrdre(); SHS.sf(false); },
-  apresPublier:(quand,pasMedia)=>{
+  apresPublier:(quand,pasMedia,prise)=>{
+    if(prise?.boutique){ retournerPriseBoutique('spot',prise.boutique,pasMedia?null:prise.id); return; }
     CLUBSP.montrer(quand);
     loadHabitSpaces().then(()=>renderZone());
     if(pasMedia){ const s=$('rdr-say'); if(s) s.textContent='announced · the media did not go'; }
@@ -10632,7 +10655,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-29-refine';
+const BUILD='2026-11-29-prise-boutique';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17635,6 +17658,25 @@ window.addEventListener('pageshow',e=>{
     const sloFini=()=>{ void slo.offsetWidth; slo.classList.remove('no-anim'); };
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!bouge) sloganPour(vue); sloFini(); });
     else requestAnimationFrame(sloFini);
+
+    /* La boutique passe par les formulaires habituels et conserve le mode choisi au retour. */
+    {
+      const url=new URL(location.href), source=url.searchParams.get('boutique'), mode=url.searchParams.get('mode');
+      if((source==='media'||source==='spot')&&(mode==='streetwear'||mode==='luxury')){
+        const ouvrirPriseBoutique=async()=>{
+          await sesWait();
+          if(!inscrit()){
+            if(ouvrirPorte(null)) LA_PORTE.reste=ouvrirPriseBoutique;
+            return;
+          }
+          url.searchParams.delete('boutique'); url.searchParams.delete('mode');
+          history.replaceState(history.state,'',url.pathname+url.search+location.hash);
+          if(source==='media') aller('g',()=>SH.ajouterBoutique(mode));
+          else aller('d',()=>NSPOT.ouvrir(null,false,mode));
+        };
+        setTimeout(ouvrirPriseBoutique,0);
+      }
+    }
 
     /* Le lien désigne une prise déjà publiée. Il attend la session et la lecture de ses droits. */
     { const qs=new URLSearchParams(location.search),k=qs.get('open'),id=(qs.get('id')||'').toLowerCase();
