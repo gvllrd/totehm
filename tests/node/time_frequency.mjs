@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {checkInRhythm, FREQS} from '../../com/habit-rhythm.mjs';
+import fs from 'node:fs';
+import {checkInRhythm, FREQS, CHECK_IN_CHOICES, NEVER_ASKED, totehmBotAsks} from '../../com/habit-rhythm.mjs';
 
 const examples = [
   ['tous les matins','every_morning'],['chaque soir','every_evening'],['le lundi','every_monday'],
@@ -24,4 +25,26 @@ for(const words of ['trois fois par semaine à 7h','three times a week','três v
   assert.equal(rhythm.frequency,'weekly',words);
   assert.equal(rhythm.target?.count,3,words);
 }
-console.log(JSON.stringify({suite:'Time Frequency check-in decisions',checks:examples.length+FREQS.length+unclear.length+10}));
+
+// The box never promises what TotehmBot does not do: read the bot's own SQL, latest definition first.
+const dir=new URL('../../backend/supabase/migrations/',import.meta.url);
+const latest=re=>fs.readdirSync(dir).filter(f=>f.endsWith('.sql')).sort()
+  .map(f=>fs.readFileSync(new URL(f,dir),'utf8')).filter(s=>re.test(s)).at(-1);
+const minutes=new Set([...latest(/function public\._freq_minutes/).matchAll(/when '([a-z0-9_]+)'\s+then\s+\d+/g)].map(m=>m[1]));
+const refused=new Set([...latest(/function public\.tracking_due/).matchAll(/mins is null or p_frequency='([a-z0-9_]+)'/g)].map(m=>m[1]));
+assert(minutes.size>20&&refused.size>0,'the bot rules are read from SQL');
+const asked=id=>minutes.has(id)&&!refused.has(id);
+let truths=0;
+for(const {id} of FREQS){assert.equal(totehmBotAsks(id)==='TotehmBot never asks',!asked(id),id);truths++;}
+assert.deepEqual([...NEVER_ASKED].sort(),FREQS.map(f=>f.id).filter(id=>!asked(id)).sort());
+const offered=CHECK_IN_CHOICES.flat();
+assert.equal(new Set(offered).size,offered.length,'each option once');
+for(const id of offered)assert(FREQS.some(f=>f.id===id),id);
+for(const id of offered.filter(id=>id!=='sometimes'))assert(asked(id),'offered but never asked: '+id);
+assert(offered.length<FREQS.length,'the box offers a shorter list than the 33');
+assert.equal(totehmBotAsks(null),'TotehmBot asks nothing yet');
+assert.equal(totehmBotAsks('unknown'),'TotehmBot asks nothing yet');
+assert.equal(totehmBotAsks('weekly'),'TotehmBot asks: weekly');
+assert.equal(totehmBotAsks('every_minute'),'TotehmBot asks: several times a day');
+assert.equal(totehmBotAsks('seasonal'),'TotehmBot asks: every quarter');
+console.log(JSON.stringify({suite:'Time Frequency check-in decisions',checks:examples.length+FREQS.length+unclear.length+10+truths+offered.length+7}));

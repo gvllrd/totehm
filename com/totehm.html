@@ -1039,9 +1039,12 @@ body.v-visions{--paper:#2b3a73}
   transition:background .16s ease}
 .pk-o:hover{background:rgba(0,0,0,.55)}
 .pk-o.on{background:var(--navy)}
+/* Les sept jours : une ligne de la liste, sept touches égales. */
+.pk-days{display:flex;gap:3px}
+.pk-days .pk-o{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 /* CE QUE LA MACHINE A COMPRIS. On écrit « tous les matins » et elle
-   propose le rythme le plus proche des trente-trois — dans n'importe
-   quelle langue, sans un appel de modèle, donc sans facture. */
+   allume l'option la plus proche parmi celles que TotehmBot suit — dans
+   n'importe quelle langue, sans un appel de modèle, donc sans facture. */
 .fq-hit{display:block;width:100%;margin-top:6px;background:#2e2e36;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
   border:none;cursor:pointer;padding:8px 10px;font-family:'Quantico',sans-serif;
   font-weight:700;font-size:13px;text-align:left}
@@ -1078,7 +1081,7 @@ body.v-visions{--paper:#2b3a73}
   font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;
   text-transform:uppercase;font-weight:700;transition:opacity .15s}
 .v-b:active{opacity:.6}
-/* Au pouce, une liste de trente-trois se rate. On l'aère. */
+/* Au pouce, une liste se rate. On l'aère. */
 @media(max-width:700px){
   .pk-o{padding:11px 12px;font-size:14px}
   .pk-list{max-height:46vh}
@@ -3437,7 +3440,6 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
 #vs-vide.hide{display:none}
 /* ── LE TABLEAU DE BORD (24/10) : 60 % noir, les données en blanc, les SEPT INTENTIONS en point ou en trait (jamais une
    surface). Ce que le membre a écrit (ses Habits, ses objectifs) en Quantico ; tout le reste en Space Mono. ── */
-[data-rhythm-preview]:empty{display:none}
 .tracking-period,.tracking-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .tracking-period .is-on{box-shadow:inset 0 0 0 1px #fff;color:#fff}
 .tracking-scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
@@ -5549,7 +5551,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseElementLink, resolveElementLink } from '/totehm-link.mjs';
 import {parsePracticeLink,installTelegramShell} from '/telegram-practice.mjs';
 import {createTrackingControls} from '/tracking.mjs';
-import {FREQS,parseHabitRhythm,rhythmSummary,checkInRhythm} from '/habit-rhythm.mjs';
+import {FREQS,parseHabitRhythm,rhythmSummary,checkInRhythm,CHECK_IN_CHOICES,totehmBotAsks} from '/habit-rhythm.mjs';
 installTelegramShell();
 let lienElement=parseElementLink(location.hash), lienEnCours=false;
 let pratique=parsePracticeLink(location.hash), pratiqueEnCours=false;
@@ -10658,7 +10660,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-29-prise-boutique';
+const BUILD='2026-11-29-time-frequency';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -11439,39 +11441,16 @@ let lastView=null;
 const pkOn=(q,k,id)=>!!pk&&pk.q===q&&pk.k===k&&String(pk.id)===String(id);
 function pkSet(q,k,id){ pk = pkOn(q,k,id) ? null : {q,k,id:String(id),...(q==='freq'?{txt:habOf(id)?.rhythm_text||''}:{})}; renderZone(); }
 
-/* The original Habit text remains the source. Suggestions never change a rhythm on typing. */
-const rhythmIgnored=new Map();
-const habitTiming=x=>parseHabitRhythm(x.rhythm_text||x.t,{mode:x.rhythm_text?'rhythm':'habit'});
-function rhythmHint(x){
-  /* 23/11 : un Time Frequency écrit par le membre a déjà choisi — plus de suggestion par-dessus */
-  if(RO||x.rhythm_text||rhythmIgnored.get(String(x.id))===x.t)return '';
-  const result=habitTiming(x);
-  if(result.status==='matched'){
-    if(result.frequency===x.f)return '';
-    return '<span class="pk-say" role="status">Suggested: '+esc(rhythmSummary(result))+'</span>'
-      +(result.target?'<span class="pk-say">One check-in for the whole period, not one notification per session.</span>':'')
-      +(result.hasClock||result.hasDuration?'<span class="pk-say">Session length and exact times stay in your text. Notifications follow your settings.</span>':'')
-      +'<span class="tracking-actions"><button type="button" class="v-b" data-rhythm="'+esc(String(x.id))+'" data-rhythm-frequency="'+result.frequency+'">Use '+esc(flabel(result.frequency))+' check-in</button>'
-      +'<button type="button" class="v-b" data-rhythm-ignore="'+esc(String(x.id))+'">'+(x.f?'Keep current':'Not now')+'</button></span>';
-  }
-  const message=result.status==='review'?'This timing needs a manual choice. Your current rhythm is unchanged.'
-    :result.hasDuration?'A session length is not a rhythm. Add how often, or choose the rhythm above.':'';
-  return message?'<span class="pk-say" role="status">'+message+'</span>':'';
-}
-function refreshRhythmHint(x){
-  const host=[...$('habits').querySelectorAll('[data-rhythm-preview]')].find(el=>el.dataset.rhythmPreview===String(x.id));
-  if(host)host.innerHTML=rhythmHint(x);
-}
+/* 29/11 (Wah) — LE TIME FREQUENCY SE DEMANDE À UN SEUL ENDROIT : son bouton, dans la box. Le titre de
+   l'Habit ne propose plus rien. Les MOTS du membre sont le Time Frequency (Higher GPT les lit, un abonné
+   les voit) ; l'option reconnue est ce que TotehmBot suit, dite DESSOUS comme une conséquence. */
+const court=s=>{const a=[...s];return a.length>48?a.slice(0,47).join('').trimEnd()+'…':s;};
 
-/* La frappe donne un aperçu. Entrée ou la sortie du champ enregistre les mots et le rythme reconnu.
-   Une phrase non représentable conserve le rythme enregistré. */
+/* La frappe donne un aperçu. Entrée ou la sortie du champ enregistre les mots et l'option reconnue.
+   Une phrase non représentable conserve l'option enregistrée. */
 function freqFeedback(x,words,result){
-  if(!words.trim())return '';
-  let line;
-  if(result?.frequency)line='→ '+(result.frequency.startsWith('twice_')?flabel(result.frequency)+' check-in':rhythmSummary(result));
-  else if(!result&&x.f)line=flabel(x.f)+' check-in';
-  else line=x.f?'Current check-in kept · choose another below':'Choose a check-in rhythm below';
-  return '<span class="pk-say" role="status">'+esc(line)+'</span>';
+  const id=(words.trim()&&result?.frequency)||x.f;
+  return '<span class="pk-say" role="status">'+esc(totehmBotAsks(id))+'</span>';
 }
 function updateFreqInput(input){
   if(pk?.q!=='freq'||String(pk.id)!==input.dataset.fqin)return;
@@ -11494,17 +11473,21 @@ function confirmRhythm(x,frequency,words=''){
   if(x.f===frequency&&(x.rhythm_text||'')===text)return;
   x.f=frequency;
   if(text)x.rhythm_text=text;else delete x.rhythm_text;
-  rhythmIgnored.set(String(x.id),x.t);save();
+  save();
 }
+/* La liste ne corrige QUE ce que TotehmBot suit (`CHECK_IN_CHOICES`) : les sept jours tiennent sur une ligne. */
 function freqPicker(x){
   const words=pk?.txt??x.rhythm_text??'';
+  const o=(id,mot)=>'<button type="button" class="pk-o'+(x.f===id?' on':'')+'" data-fq="'+esc(String(x.id))+'|'+id+'"'
+    +(mot?' aria-label="'+esc(flabel(id))+'"':'')+'>'+esc(mot||flabel(id))+'</button>';
   return '<span class="pkw">'
-    +'<input class="in fq" dir="auto" aria-label="Time frequency in your words" maxlength="500" data-fqin="'+esc(String(x.id))+'" autocomplete="off"'
+    +'<input class="in fq" dir="auto" aria-label="Time Frequency in your words" maxlength="500" data-fqin="'+esc(String(x.id))+'" autocomplete="off"'
     +' placeholder="write it in your language" value="'+esc(words)+'">'
     +'<span data-fq-feedback>'+freqFeedback(x,words)+'</span>'
     +'<span class="pk-list">'
-    + FREQS.map(f=>'<button type="button" class="pk-o'+(x.f===f.id?' on':'')
-        +'" data-fq="'+esc(String(x.id))+'|'+f.id+'">'+esc(f.label)+'</button>').join('')
+    + CHECK_IN_CHOICES.map(c=>Array.isArray(c)
+        ? '<span class="pk-days">'+c.map(id=>o(id,flabel(id).replace(/^every /,'').slice(0,3))).join('')+'</span>'
+        : o(c)).join('')
     +'</span></span>';
 }
 
@@ -11649,7 +11632,7 @@ function boiteFiltre(){
       +(ai?intColor(filterI):'rgba(255,255,255,.62)')+'">'
       +esc(ai?intName(filterI):'any intention')+'</button>'
    +'<button type="button" class="v-b" data-pk="ffreq:f:0">'
-      +esc(filterF?flabel(filterF):'any rhythm')+' \u25be</button>';
+      +esc(filterF?flabel(filterF):'any time frequency')+' \u25be</button>';
 
   let haut='';
   if(fpkOn('fint'))
@@ -11658,8 +11641,9 @@ function boiteFiltre(){
       +' aria-pressed="'+(filterI===z.id)+'" style="--ic:'+z.color+'">'
       +'<span class="int-n">'+esc(z.name)+'</span>'
       +'<span class="int-p">'+esc(z.pillar)+'</span></button>').join('')+'</span></span>';
+  /* On ne filtre que par les Time Frequencies que mes Habits portent : pas trente-trois cases vides. */
   if(fpkOn('ffreq'))
-    haut='<span class="pkw"><span class="pk-list">'+FREQS.map(f=>
+    haut='<span class="pkw"><span class="pk-list">'+FREQS.filter(f=>f.id===filterF||(state.habits||[]).some(x=>x.f===f.id)).map(f=>
       '<button type="button" class="pk-o'+(filterF===f.id?' on':'')+'" data-ffq="'+f.id+'">'
       +esc(f.label)+'</button>').join('')+'</span></span>';
 
@@ -11820,8 +11804,8 @@ function vueHabitude(x,k){
   const compte=(n,mot)=>n+' '+mot+(n>1?'S':'');
   const unit = ouverte&&!RO
     ? intBouton(x,'h')
-      +'<button type="button" class="v-b'+(x.f?'':' vit')+'" data-pk="freq:h:'+esc(String(x.id))+'">'
-      +(x.f?esc(flabel(x.f))+' ▾':'+ <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+'</button>'
+      +'<button type="button" class="v-b'+(x.f||x.rhythm_text?'':' vit')+'" dir="auto" title="Time Frequency" data-pk="freq:h:'+esc(String(x.id))+'">'
+      +(x.rhythm_text?esc(court(x.rhythm_text))+' ▾':x.f?esc(flabel(x.f))+' ▾':'+ <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+'</button>'
       +'<button type="button" class="v-b" aria-label="where I usually do it" title="where I usually do it" data-pk="spot:h:'+esc(String(x.id))+'">'
       +esc(lieu||'where I usually do it')+'</button>'
     : intMots(x)
@@ -11872,8 +11856,9 @@ function vueHabitude(x,k){
   if(ouverte&&pkOn('int','h',x.id))  haut=intPicker(x,'h');
   if(ouverte&&pkOn('freq','h',x.id)) haut=freqPicker(x);
   if(ouverte&&pkOn('spot','h',x.id)) haut=spotPicker(x);
-  if(ouverte&&x.rhythm_text)haut='<span class="pk-say" dir="auto">'+esc(x.rhythm_text)+'</span>'+haut;
-  if(ouverte&&!RO)haut='<span class="pkw" data-rhythm-preview="'+esc(String(x.id))+'">'+rhythmHint(x)+'</span>'+haut;
+  /* Un abonné lit les MOTS du créateur ; le propriétaire les a sur son bouton, et lit dessous ce que TotehmBot en fait. */
+  if(ouverte&&RO&&x.rhythm_text)haut='<span class="pk-say" dir="auto">'+esc(x.rhythm_text)+'</span>'+haut;
+  if(ouverte&&!RO&&!haut&&(x.f||x.rhythm_text))haut='<span class="pk-say" role="status">'+esc(totehmBotAsks(x.f))+'</span>'+haut;
   return ligne(boiteHTML({kind:'h',id:x.id,titre:x.t,unit,minis,cloths:groupeCloths('h',x,ouverte),ouverte,haut,medias:false,tue:'Delete habit'}),
     ouverte?'open':'', intCols(x), k+1, x.id, k===0, k===NB-1);
 }
@@ -12452,7 +12437,7 @@ function cable(box){
        qui les traite existait et n'était jamais atteint. */
     const el=e.target.closest('[data-fint],[data-ffq],[data-fclear],[data-fx],'
       +'[data-open],[data-x],[data-pk],[data-int],[data-mv],[data-go],'
-      +'[data-rhythm],[data-rhythm-ignore],[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj]');
+      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj]');
     if(!el)return;
     const d=el.dataset;
     if(d.vobj){ e.stopPropagation(); if(RO) return; VOBJ.add(d.vobj); renderZone();
@@ -12523,13 +12508,6 @@ function cable(box){
     if(d.int){ const p=d.int.split('|');
       const x=habOf(p.length>2?p[1]:p[0]); if(x)intToggle(x,p[p.length-1]);
       renderZone(); return; }
-    if(d.rhythmIgnore){const x=habOf(d.rhythmIgnore);if(x){rhythmIgnored.set(String(x.id),x.t);refreshRhythmHint(x);}return;}
-    if(d.rhythm){
-      const x=habOf(d.rhythm);if(!x)return;
-      const result=habitTiming(x);
-      if(result.status!=='matched'||result.frequency!==d.rhythmFrequency||!FREQ_BY_ID[result.frequency]){refreshRhythmHint(x);return;}
-      confirmRhythm(x,result.frequency,x.rhythm_text||'');pk=null;renderZone();return;
-    }
     if(d.fq){ const p=d.fq.split('|'); const x=habOf(p[0]);
       if(x&&FREQ_BY_ID[p[1]])confirmRhythm(x,p[1],pk?.txt??x.rhythm_text??'');
       pk=null;renderZone();return; }
@@ -12569,7 +12547,7 @@ function cable(box){
          boîte se vidait de ses liens le temps de la frappe. Maintenant
          la mémoire suit la lettre, et seul le réseau attend. */
       if(p[0]==='h'){ const x=habOf(p[1]); if(!x)return;
-        x.t=v; save({local:1});if(!e.isComposing)refreshRhythmHint(x);
+        x.t=v; save({local:1});
         /* Renommer ne doit pas orpheliner ce qui s'y rattache. `t0` est
            l'ancien nom VRAI — celui que la base a — et pas « le texte
            d'il y a une lettre », qui partait avant et cassait les liens
@@ -12619,8 +12597,6 @@ function cable(box){
       if(pk?.q==='freq'&&String(pk.id)===e.target.dataset.fqin)pk.composing=false;
       updateFreqInput(e.target);return;
     }
-    if(!e.target.dataset.edit?.startsWith('h:'))return;
-    const x=habOf(e.target.dataset.edit.slice(2));if(x)refreshRhythmHint(x);
   });
   box.addEventListener('change',e=>{
     /* 19/11 — un objectif OU une vision : la date se pose sur la même box ; elle change de vue à la fermeture. */
@@ -14437,7 +14413,7 @@ $('mw-save-code').addEventListener('input',async()=>{
 let sesSeq=0;
 function quitter(){
   SPOT=Object.create(null);spotSeq++;
-  trackingControls.reset();rhythmIgnored.clear();
+  trackingControls.reset();
   roSeq++; HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map(); visImgSeq++; VISIMG.clear(); ZOOM.clear(); COPIES.clear();
   state={habits:[],vis:'private'}; myProfile=null; cloudMode=false; LAND=null; if(lvQuitter) lvQuitter();
   RANG.vider(); EMEDIA.seq++; EMEDIA.items=[]; EMEDIA.par=new Map(); EMEDIA.retraits.clear(); EMEDIA.charge=false; EMEDIA.erreur=false; SIGNE_EM.clear(); SH.vider(); SHS.vider(); BADGE.vider(); CAP.fermer(); PRISE.fermer();

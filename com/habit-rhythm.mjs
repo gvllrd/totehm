@@ -35,6 +35,22 @@ export const FREQS=[
   {id:'sometimes',         label:'sometimes',               w:9999999}
 ];
 
+// The Time Frequency is the member's words; the option below them is what TotehmBot follows.
+// The Habit box offers only options the bot really keeps (tracking_due); the 33 stay readable.
+// A nested list is one row: the seven days.
+export const CHECK_IN_CHOICES=Object.freeze(['several_daily','every_morning','every_evening','daily','every_other_day',
+  'every_weekday','every_weekend',Object.freeze(['every_monday','every_tuesday','every_wednesday','every_thursday',
+  'every_friday','every_saturday','every_sunday']),'twice_week','weekly','biweekly','twice_month','monthly','yearly','sometimes']);
+// TotehmBot never asks for these: no minutes in _freq_minutes, and no birthday on file.
+export const NEVER_ASKED=Object.freeze(['every_1st_month','every_15th_month','every_birthday','randomly','sometimes']);
+// The bot asks these as another option does: capped per day, or the same quarter.
+const ASKED_AS={every_minute:'several_daily',hourly:'several_daily',seasonal:'quarterly'};
+export function totehmBotAsks(id){
+ if(!id||!FREQS.some(f=>f.id===id))return 'TotehmBot asks nothing yet';
+ if(NEVER_ASKED.includes(id))return 'TotehmBot never asks';
+ return 'TotehmBot asks: '+FREQS.find(f=>f.id===(ASKED_AS[id]??id)).label;
+}
+
 // Explicit language families, not a promise to understand every possible sentence.
 // Recognition is deliberately bounded;
 // durations and clock times are not notification schedules. Unknown is not "sometimes".
