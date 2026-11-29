@@ -108,6 +108,13 @@ await pg.screenshot({ path: OUT + '/lux_intro.png' });
 ok(await pg.evaluate(() => document.getElementById('lxd').hidden && !window.__totehm_lxd().ouvert), 'le Discover est fermé au départ');
 await pg.click('#lx-discover');
 await pg.waitForFunction(() => window.__totehm_lxd().ouvert);
+const croixDiscover=pg.locator('#lxd-x');
+const nouveauCapuchon=await croixDiscover.evaluate(b=>getComputedStyle(b,'::before').content==='""' && b.offsetWidth===40);
+await croixDiscover.click();
+await pg.waitForFunction(() => !window.__totehm_lxd().ouvert);
+ok(nouveauCapuchon && (await D()).stage==='intro','la croix du Discover reprend le capuchon et revient à l’intro');
+await pg.click('#lx-discover');
+await pg.waitForFunction(() => window.__totehm_lxd().ouvert);
 await pg.waitForTimeout(500);
 const how = await pg.textContent('#lxd .dc-stage');
 ok(/primer/i.test(how) && /local/i.test(how) && /30 days/i.test(how) && /two weeks/i.test(how) && /refunded in full/i.test(how),

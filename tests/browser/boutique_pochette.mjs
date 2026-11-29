@@ -107,17 +107,62 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique && document.body.classList.contains('is-in'));
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#bn-dn-w')).display === 'none'), '28/11 · connecté, la flèche du bas se passe de son mot');
-  // ↑ — ma box : le TOTEHM, dans l'ordre de streetwear, chaque box dans son rendu natif.
+  // ↑ part du logo. Les trois touches de GRIND filtrent les box natives sans réinterroger le TOTEHM.
   await pg.click('#bn-up');
-  await pg.waitForFunction(() => window.__totehm_boutique().vue === 'h' && document.querySelectorAll('#bv-list .bv-bx').length);
-  const h = await pg.evaluate(() => ({ groupes: [...document.querySelectorAll('#bv-list .bv-g')].map(e => e.textContent),
-    n: document.querySelectorAll('#bv-list .bv-bx').length, natif: [...document.querySelectorAll('#bv-list .bv-bx')].every(b => b.classList.contains('dc-bx')),
+  await pg.waitForFunction(() => document.querySelector('#bv.is-open') && !document.querySelector('#bv-list').textContent);
+  const logo = pg.getByRole('button',{name:'Unfold my TOTEHM'});
+  ok(await logo.evaluate(b=>b===document.activeElement && b.querySelectorAll('use').length===3)
+     && await pg.getByRole('button',{name:'My story',exact:true}).count()===0,
+    '↑ · le logo seul ouvre le sélecteur');
+  await logo.press('Enter');
+  const story = pg.getByRole('button',{name:'My story',exact:true});
+  const grind = pg.getByRole('button',{name:'My grind',exact:true});
+  const vision = pg.getByRole('button',{name:'My vision',exact:true});
+  ok(await story.isVisible() && await grind.isVisible() && await vision.isVisible(),
+    'le logo se déploie en trois touches STORY · GRIND · VISION');
+  await grind.tap();
+  const stack = await pg.evaluate(()=>{
+    const parent = document.querySelector('.bv-grind').getBoundingClientRect();
+    const keys = [...document.querySelectorAll('#bv-grind-views button')];
+    const rects = keys.map(key=>key.getBoundingClientRect());
+    return keys.map((key,i)=>({ view:key.dataset.bvView, min:rects[i].top>=parent.top,
+      max:rects[i].bottom<=parent.bottom, separate:i===0||rects[i].top>=rects[i-1].bottom }));
+  });
+  ok(stack.map(k=>k.view).join() === 'objectives,habits,repulsions' && stack.every(k=>k.min&&k.max&&k.separate)
+     && await grind.count()===0 && await pg.locator('#bv-list .bv-bx').count()===4,
+    'GRIND · les trois touches seules restent dans le papier et les box du GRIND se voient ensemble');
+  const habits = pg.getByRole('button',{name:'My habits',exact:true});
+  await habits.press('Space');
+  const h = await pg.evaluate(() => ({
+    n: document.querySelectorAll('#bv-list .bv-bx').length,
+    natif: [...document.querySelectorAll('#bv-list .bv-bx')].every(b => b.classList.contains('dc-bx')),
     peau: getComputedStyle(document.querySelector('#bv-list .bv-bx')).backgroundColor, mode: document.querySelector('#bv-mode').textContent,
     hab: [...document.querySelectorAll('#bv-list .bv-bx')].find(b => /Run the hill/.test(b.textContent))?.dataset.href }));
-  ok(h.groupes.join(',') === 'my story,my objectives,my habits,my repulsions,my vision' && h.n === 6 && h.natif && h.peau === 'rgb(116, 49, 105)' && h.mode === 'luxury',
-    '28/11 · ↑ : mon TOTEHM, cinq vues dans l\'ordre de streetwear, une Habit en double comptée une fois, la box native ' + JSON.stringify(h));
-  ok(h.hab === '/luxury?wear=habit%3ARun%20the%20hill', '28/11 · une Habit a son TEXTE pour référence, et le mode allumé décide de l\'achat · ' + h.hab);
+  ok(await habits.getAttribute('aria-pressed')==='true' && h.n===2 && h.natif && h.peau==='rgb(51, 51, 102)' && h.mode==='luxury'
+     && await habits.locator('span').evaluate(el=>getComputedStyle(el).textDecorationLine==='none'),
+    'HABITS · deux box natives, avec une Habit en double comptée une fois ' + JSON.stringify(h));
+  ok(h.hab === '/luxury?wear=habit%3ARun%20the%20hill', 'une Habit garde son texte comme référence · ' + h.hab);
+  await pg.waitForFunction(() => getComputedStyle(document.querySelector('#bv-grind-views')).opacity==='1'
+    && document.querySelector('.bv-vision').getAnimations().length===0);
   await pg.screenshot({ path: OUT + '/bp_up.png' });
+  await vision.click();
+  ok(await pg.getByRole('button',{name:'My habits',exact:true}).count()===0 &&
+     await pg.locator('#bv-list .bv-bx').count()===1 && /studio by the sea/.test(await pg.locator('#bv-list').textContent()),
+    'VISION replie la pile et ouvre sa box');
+  const close = pg.locator('#bv-x');
+  const capuchon = await close.evaluate(b=>({w:b.offsetWidth,color:getComputedStyle(b).color,base:getComputedStyle(b,'::before').content}));
+  ok(capuchon.w===40 && capuchon.color==='rgb(116, 49, 105)' && capuchon.base==='""',
+    'la nouvelle croix reprend le capuchon du dashboard');
+  await close.tap();
+  await pg.waitForFunction(()=>!window.__totehm_boutique().vue && document.activeElement.id==='bn-up');
+  await pg.click('#bn-up');
+  ok(await logo.isVisible() && await pg.getByRole('button',{name:'My story',exact:true}).count()===0,
+    'la croix rend la main au manche et la vue repart du logo');
+  await logo.click();
+  await story.click();
+  ok(await pg.locator('#bv-list .bv-bx').count()===1
+    && await pg.locator('#bv-list .bv-bx').getAttribute('data-href')==='/luxury?wear=story%3Aw1',
+    'STORY affiche sa box, avec le lien du mode allumé');
   const versBox = pg.waitForRequest(r => /\/luxury\?wear=story%3Aw1$/.test(r.url()));
   await pg.click('#bv-list .bv-bx >> nth=0');
   ok(!!(await versBox), '28/11 · une box tapée ouvre /luxury avec la box déjà choisie (?wear=story:w1)');

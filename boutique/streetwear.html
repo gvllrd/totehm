@@ -469,6 +469,26 @@ button.mi.is-on{filter:none}
 .slide-cap:hover{color:#fff}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
+/* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
+.k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d8e0;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;color:#743169}
+.k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+  background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
+  background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color);transition-duration:.035s}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
+@media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
+@media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
+/* ══ fin boutique_keys ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -712,7 +732,7 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
   <div class="kicker" id="pass-n"></div>
   <p class="say">A TOTEHM Cloth is born from your story. Write ONE box — in any view — then come back.</p>
   <button class="btn cta" id="pass-go" type="button">Write my first box</button>
-  <button class="btn-back" id="pass-x" type="button">back</button>
+  <button class="k2 k2-x bq-paper-key bq-close-key" id="pass-x" type="button" data-hover-art aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
 <!-- 23/10 : « How it works » retiré — la totehmisation se raconte toute seule. -->
@@ -2142,6 +2162,34 @@ window.TOTEHM_MOT = (() => {
   return api;
 })();
 /* ══ fin LE MOT TOTEHM ══ */
+</script>
+<script>
+/* ══ L'APPUI D'UNE TOUCHE — copié de tools/ps2.js dans chaque page (jamais importé) ══
+   Wah (26/11) : « sur version mobile ET ordinateur, on doit vraiment sentir que c'est des boutons quand on appuie
+   dessus. » Le `:active` d'un navigateur de téléphone n'est pas fiable : il n'arrive pas tant que le doigt n'a pas
+   été jugé immobile, et il disparaît au moindre glissement. On pose donc l'état NOUS-MÊMES, au `pointerdown`, et on
+   le retire dès que le doigt part (`pointerup`, `pointercancel`, sortie). Le dessin de l'enfoncement vit dans
+   `tools/ps2.css` (`.is-press`) ; ici, rien que le moment où il s'applique. Passif : aucun geste n'est avalé. */
+(function(){
+  var SEL='.k2,.k2r';
+  var tenue=null;
+  function poser(e){
+    var t=e.target&&e.target.closest?e.target.closest(SEL):null;
+    if(!t||t.hasAttribute('disabled')) return;
+    lacher(); tenue=t; t.classList.add('is-press');
+  }
+  function lacher(){ if(tenue){ tenue.classList.remove('is-press'); tenue=null; } }
+  document.addEventListener('pointerdown',poser,{passive:true,capture:true});
+  for(var i=0,n=['pointerup','pointercancel','pointerleave','dragstart','blur'];i<n.length;i++)
+    document.addEventListener(n[i],lacher,{passive:true,capture:true});
+  /* un glissement qui sort de la touche la relâche, comme un vrai bouton */
+  document.addEventListener('pointermove',function(e){
+    if(!tenue) return;
+    var t=e.target&&e.target.closest?e.target.closest(SEL):null;
+    if(t!==tenue) lacher();
+  },{passive:true,capture:true});
+})();
+/* ══ fin ps2.js ══ */
 </script>
 </body>
 </html>

@@ -601,6 +601,10 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   ok(/one box is enough/.test(p.n) && /ONE box/.test(p.dit) && /first box/.test(p.go)
      && (await pg.evaluate(() => window.__totehm_cloth().stage)) === 'cloth',
      'un Totehm VIDE reste a la porte, et la porte dit qu une seule box suffit · ' + JSON.stringify(p));
+  const croix=pg.getByRole('button',{name:'Close',exact:true});
+  const capuchon=await croix.evaluate(b=>getComputedStyle(b,'::before').content==='""' && b.offsetWidth===40);
+  await croix.click();
+  ok(capuchon && !await pg.locator('#pass').isVisible(), 'la croix ferme le passeport et reprend le capuchon du dashboard');
 }
 // ── La collection vide, sur ordinateur : la page tient debout
 {

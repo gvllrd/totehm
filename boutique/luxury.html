@@ -510,6 +510,26 @@ button.mi.is-on{filter:none}
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}
 /* ══ fin DISCOVER ══ */
+/* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
+.k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d8e0;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;color:#743169}
+.k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+  background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
+  background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color);transition-duration:.035s}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
+@media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
+@media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
+/* ══ fin boutique_keys ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -1005,7 +1025,7 @@ div:not(:has(> :not(br,wbr))):hover,
      en gris. Les mots sont ceux de la page, inchangés : les deux idées de l'intro, puis le métier qui vivait replié dans
      « How it works ». La page n'apporte que ce contenu : le dessin est celui de tous les Discover. ══ -->
 <div class="dc is-overlay has-cta" id="lxd" role="dialog" aria-modal="true" aria-label="Discover Totehm Luxury" hidden>
-  <button data-hover-art class="dc-x k2 k2-x" id="lxd-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button data-hover-art class="k2 k2-x bq-paper-key bq-close-key" id="lxd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <div class="dc-stage">
     <div class="dc-s"><h2 class="dc-h">Totehmize my piece</h2>
       <p class="dc-p">One element of your TOTEHM, hand-painted on a piece you already own — by an artist who lives in your city.</p>

@@ -49,22 +49,27 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 #bq-select .k2l span{color:#8a8a92;transition:color .2s ease}
 body[data-mode="streetwear"] #bq-select .bq-sw,body[data-mode="luxury"] #bq-select .bq-lx,
 #bq-select.is-press .k2l span{color:#fff}
-/* Même capuchon et même course que les touches du TOTEHM déployé (com/totehm.html). */
-.k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy);position:relative;isolation:isolate;touch-action:manipulation;
-  background:none;box-shadow:none;transform:none;filter:none;transition:none}
+/* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
+.k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d8e0;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;color:#743169}
+.k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-.k2.bq-paper-key>svg{width:20px;height:20px;transition:transform .12s ease}
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
 .k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color);transition-duration:.035s}
 .k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
 @media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
+/* ══ fin boutique_keys ══ */
 #bq-flip{margin-bottom:2px;color:#fff}
-:is(#hb-x,#bxd-x){position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
 /* LA LIGNE DU MODE : ce qui fait la force de chacun, une ligne, en fondu — jamais deux à la fois. */
 #bq-line{display:grid;margin-top:16px;min-height:34px}
 .bq-l{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;visibility:hidden;
@@ -107,6 +112,52 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 #bv-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:14px;flex:none}
 #bv-titre{font:700 11px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
 #bv-mode{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92}
+/* Le papier de Refine conserve ses douze trous et sa couleur ; son capuchon descend à l'appui. */
+#tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--gap);margin-bottom:20px;isolation:isolate}
+#tz-papers[hidden]{display:none}
+.bv-paper{position:relative;min-width:0;aspect-ratio:1;isolation:isolate;
+  transition:transform .42s cubic-bezier(.22,.61,.36,1),opacity .32s ease}
+.bv-paper::before,.bv-paper::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  -webkit-mask:var(--perfo-dc) 0 0/100% 100% no-repeat;mask:var(--perfo-dc) 0 0/100% 100% no-repeat}
+.bv-paper::before{background:color-mix(in srgb,var(--paper) 62%,#000);transform:translateY(4px)}
+.bv-paper::after{background:var(--paper);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
+  transition:transform .12s ease,filter .18s ease}
+.bv-paper:has(>.bv-view-key:is(:active,.is-press))::after{transform:translateY(3px);transition-duration:.05s}
+.bv-paper:has(>.bv-view-key[aria-pressed="true"]){transform:scale(1.035);z-index:1}
+#tz-papers:not(.is-split) .bv-story{opacity:0;transform:translateX(calc(100% + var(--gap)));pointer-events:none}
+#tz-papers:not(.is-split) .bv-vision{opacity:0;transform:translateX(calc(-100% - var(--gap)));pointer-events:none}
+.bv-story,.bv-grind-repulsions{--paper:var(--rep)}
+.bv-vision,.bv-grind-objectives{--paper:var(--blue)}
+.bv-grind{--paper:var(--navy);z-index:2}
+.bv-grind-habits{--paper:#3a3a70}
+#tz-papers .k2{border-radius:0;color:#fff;touch-action:manipulation;transform:none;filter:none;
+  font:700 clamp(9px,2.6vw,11px)/1.15 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.065em}
+#tz-papers .bv-view-key{position:absolute;inset:0;width:100%;height:100%;padding:0 4px;background:none;box-shadow:none}
+#tz-papers.is-grind #bv-grind{visibility:hidden}
+.bv-view-key>span,.bv-grind-key>span{pointer-events:none;transition:transform .12s ease}
+#tz-papers .k2:is(:active,.is-press)>span{transform:translateY(2px);transition-duration:.05s}
+#tz-papers .bv-logo{position:absolute;inset:0;transition:opacity .26s ease,scale .36s ease}
+.bv-logo svg{position:absolute;display:block;overflow:visible;fill:#fff}
+.bv-logo .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
+.bv-logo .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
+.bv-logo .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
+#tz-papers.is-split .bv-logo{opacity:0;scale:1.12}
+.bv-grind-label{opacity:0;transition:opacity .26s ease,transform .12s ease}
+#tz-papers.is-split .bv-grind-label{opacity:1}
+#bv-grind-views{position:absolute;inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
+  opacity:0;transform:scale(.9);pointer-events:none;transition:opacity .25s ease,transform .28s ease}
+#tz-papers.is-grind #bv-grind-views{opacity:1;transform:none;pointer-events:auto}
+#tz-papers .bv-grind-key{width:100%;height:100%;min-height:0;padding:0 1px;background:var(--paper);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 color-mix(in srgb,var(--paper) 52%,#000);
+  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;transition:box-shadow .12s,background-color .12s}
+#tz-papers .bv-grind-key[aria-pressed="true"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.46)}
+#tz-papers .k2:focus-visible{outline:none}
+.bv-paper:has(>.bv-view-key:focus-visible)::after,#tz-papers .bv-grind-key:focus-visible{filter:brightness(1.3)}
+#tz-papers .bv-grind-key:is(:active,.is-press){box-shadow:inset 0 2px 4px rgba(0,0,0,.6);background:color-mix(in srgb,var(--paper) 80%,#000)}
+@media(hover:hover){.bv-paper:has(>.bv-view-key:hover)::after{filter:brightness(1.13)}
+  #tz-papers .bv-grind-key:hover{background:color-mix(in srgb,var(--paper) 86%,#fff)}}
+@media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo,.bv-grind-label,.k2,.k2>span),#bv-grind-views,.bv-paper::after{transition:none}}
 #bv-list{width:min(100%,460px);flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   display:flex;flex-direction:column;gap:6px}
 #bv-list::-webkit-scrollbar{display:none}
@@ -131,7 +182,6 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 .sh-t figcaption{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font:400 8px/1.3 'Space Mono',monospace;
   letter-spacing:.08em;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-#bv-x{position:fixed;top:10px;right:10px;z-index:4}
 #bv.is-part{opacity:0;transition:opacity .22s ease}
 @media(prefers-reduced-motion:reduce){#bv,#bv.is-part{transition:none;transform:none}}
 
@@ -212,14 +262,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
    un cadre de plus les écrasait. Fond noir, rien autour. */
 #decode-fs{background:#000;border:0;border-image:none;justify-content:flex-start;
   overflow-y:auto;overscroll-behavior:contain;padding:max(52px,7dvh) 16px 48px}
-/* 09/11 (Wah) : « quand je clique sur un media pour fermer je veux la petite
-   croix habituelle ». Elle l'était déjà ici, mais la règle était ENFERMÉE dans
-   `#decode-fs` : en plein écran, la croix n'avait ni taille, ni trait, ni
-   couleur. UNE seule règle, pour les deux. */
-.dc-x{position:fixed;top:14px;right:14px;z-index:262;width:34px;height:34px;padding:0;border:0;
-  background:none;color:#8a8a90;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s ease}
-.dc-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-@media(hover:hover){.dc-x:hover{color:#fff}}
 .dc{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .dc-name{font-family:'Quantico',sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.2;color:var(--coral);background:#111114;border-radius:12px;padding:8px 18px;word-break:break-word}
 .dc-meta{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#909090}
@@ -454,7 +496,7 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   align-items:center;justify-content:center;padding:24px}
 #dc-full.show{display:flex}
 #dc-full img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-#dc-full .dc-x{z-index:302}
+#dc-full-x{z-index:302}
 .fs-msg{font-family:'Quantico',sans-serif;font-weight:400;font-size:clamp(18px,4.4vw,26px);color:#fff;line-height:1.55;text-align:center;max-width:640px;font-style:italic;white-space:pre-wrap;overflow-y:auto;max-height:78vh}
 
 /* LA LIGNE DU MODE : les NOMS des marques, jamais les logos (droit des marques) ; la collection et ce qu'il en reste. */
@@ -840,7 +882,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .note.ok:hover,
 .note.no:hover,
 .note.dim:hover,
-.dc-x:hover,
 .dc-name:hover,
 .dc-meta:hover,
 .dc-el small:hover,
@@ -1002,16 +1043,35 @@ div:not(:has(> :not(br,wbr))):hover,
 <a class="mc-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>
 
 <!-- ↑ ← → : CE QUE JE TOTEHMISE -->
-<div id="bv" role="dialog" aria-modal="true" aria-label="What I totehmize" aria-hidden="true">
+<div id="bv" role="dialog" aria-modal="true" aria-label="What I totehmize" aria-hidden="true" inert>
   <div id="bv-head"><span id="bv-titre"></span><span id="bv-mode"></span></div>
+  <div id="tz-papers" role="group" aria-label="My TOTEHM views" hidden>
+    <div class="bv-paper bv-story" aria-hidden="true" inert>
+      <button id="bv-story" class="k2 bv-view-key" type="button" data-bv-view="stories" aria-controls="bv-list" aria-pressed="false"><span>My story</span></button>
+    </div>
+    <div class="bv-paper bv-grind">
+      <button id="bv-grind" class="k2 bv-view-key" type="button" data-bv-view="grind" aria-label="Unfold my TOTEHM" aria-expanded="false" aria-controls="bv-story bv-vision">
+        <span class="bv-logo" aria-hidden="true"><svg class="g-rail"><use href="#lg-rail"/></svg><svg class="g-t"><use href="#lg-t"/></svg><svg class="g-wm"><use href="#lg-wm"/></svg></span>
+        <span class="bv-grind-label" aria-hidden="true">My grind</span>
+      </button>
+      <div id="bv-grind-views" role="group" aria-label="Grind views" aria-hidden="true" inert>
+        <button class="k2 bv-grind-key bv-grind-objectives" type="button" data-bv-view="objectives" aria-controls="bv-list" aria-pressed="false"><span>My objectives</span></button>
+        <button class="k2 bv-grind-key bv-grind-habits" type="button" data-bv-view="habits" aria-controls="bv-list" aria-pressed="false"><span>My habits</span></button>
+        <button class="k2 bv-grind-key bv-grind-repulsions" type="button" data-bv-view="repulsions" aria-controls="bv-list" aria-pressed="false"><span>My repulsions</span></button>
+      </div>
+    </div>
+    <div class="bv-paper bv-vision" aria-hidden="true" inert>
+      <button id="bv-vision" class="k2 bv-view-key" type="button" data-bv-view="visions" aria-controls="bv-list" aria-pressed="false"><span>My vision</span></button>
+    </div>
+  </div>
   <div id="bv-list"></div>
   <div class="note dim" id="bv-note" role="status"></div>
-  <button id="bv-x" type="button" data-hover-art class="k2 k2-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button id="bv-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 <div id="bxd" role="dialog" aria-label="Greatness" aria-modal="true" inert>
   <video id="gt-vid" controls playsinline preload="none" aria-label="Think same but opposite"></video>
   <a id="gt-go" class="btn-sig" href="https://www.totehm.space/">Experience our dope branding</a>
-  <button id="bxd-x" type="button" data-hover-art class="k2 k2-x bq-paper-key" aria-label="Close Greatness"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+  <button id="bxd-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close Greatness"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
 <!-- FULL-SCREEN : le Totehm Cloth décodé — l'élément en tête (08/10) -->
@@ -1038,15 +1098,15 @@ div:not(:has(> :not(br,wbr))):hover,
     <div id="hm-rail" aria-hidden="true"></div>
     <div id="hm-fin"><a class="btn-sig" id="hm-go" href="https://www.totehm.space/stoner" data-space="/stoner">Get the whole method</a><span class="hm-fine">on totehm.space · the Totehmpaper</span></div>
   </div>
-  <button id="hb-x" type="button" data-hover-art class="k2 k2-x bq-paper-key hb-after" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+  <button id="hb-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key hb-after" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
 <div id="dc-full" role="dialog" aria-modal="true" aria-label="Full screen">
-  <button data-hover-art class="dc-x k2 k2-x" id="dc-full-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button data-hover-art class="k2 k2-x bq-paper-key bq-close-key" id="dc-full-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <img id="dc-full-img" alt="">
 </div>
 <div class="fs-perf" id="decode-fs" role="dialog" aria-label="A decoded Totehm Cloth">
-  <button data-hover-art class="dc-x k2 k2-x" id="decode-back" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button data-hover-art class="k2 k2-x bq-paper-key bq-close-key" id="decode-back" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <div class="dc" id="decode-msg"></div>
 </div>
 
@@ -2020,43 +2080,98 @@ const METHODE=(()=>{
    (`my_totehm`) et le paiement relit la photo (`_box_shots`). `my_media_shots` et `my_spot_shots` rendent exactement
    ce que le paiement sait relire : mes images d'une box vivante, mes spots publiés avec photo. */
 const VUES=(()=>{
-  const el=$('bv'), liste=$('bv-list'), note=$('bv-note');
+  const el=$('bv'), liste=$('bv-list'), note=$('bv-note'), papier=$('tz-papers'), grind=$('bv-grind');
+  const pile=$('bv-grind-views'), cotes=[$('bv-story').parentElement,$('bv-vision').parentElement];
+  const touches=[...papier.querySelectorAll('[aria-pressed]')];
   const TITRE={h:'my totehm · choose a box', g:'my media · choose a photo', d:'my spots · choose a spot'};
   const GENRE={h:'habit',o:'objective',r:'repulsion',w:'story',v:'vision'};
   /* L'ordre de streetwear (MY STORY · MY GRIND · MY VISION) et ses couleurs de papier. */
   const VUE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],['habits','habit','my habits','#333366'],
              ['repulsions','repulsion','my repulsions','#743169'],['visions','vision','my vision','#36498c']];
-  let ouvert=null, seq=0, hist=false;
+  const GRIND=['objectives','habits','repulsions'];
+  let ouvert=null, seq=0, hist=false, retour=null;
+  let boitesParVue=null, vue='', deploye=false;
   const lien=(kind,ref,shot)=>'/'+MODE.get()+'?wear='+encodeURIComponent(kind+':'+ref)+(shot?'&shot='+encodeURIComponent(shot):'');
   const vide=(t,ecrire)=>'<div class="bv-vide">'+esc(t)+(ecrire?'<br><button type="button" class="btn-sig" data-bv-com="1">'+esc(ecrire)+'</button>':'')+'</div>';
+  function peindreSelecteur(){
+    const g=vue==='grind'||GRIND.includes(vue);
+    papier.classList.toggle('is-split',deploye);
+    papier.classList.toggle('is-grind',g);
+    cotes.forEach(cote=>{
+      cote.inert=!deploye;
+      cote.setAttribute('aria-hidden',String(!deploye));
+    });
+    pile.inert=!g; grind.inert=g;
+    pile.setAttribute('aria-hidden',String(!g));
+    grind.setAttribute('aria-label',deploye?'My grind':'Unfold my TOTEHM');
+    grind.setAttribute('aria-expanded',String(deploye?g:false));
+    grind.setAttribute('aria-controls',deploye?'bv-grind-views bv-list':'bv-story bv-vision');
+    touches.forEach(touche=>touche.setAttribute('aria-pressed',String(touche.dataset.bvView===vue)));
+  }
+  papier.addEventListener('click',e=>{
+    const touche=e.target.closest('[data-bv-view]');
+    if(!touche) return;
+    if(!deploye){ deploye=true; }
+    else{
+      const v=touche.dataset.bvView;
+      vue=vue===v?(GRIND.includes(v)?'grind':''):v;
+    }
+    peindreSelecteur();
+    if(touche===grind&&!pile.inert) pile.querySelector('button').focus({preventScroll:true});
+    peindreBoites();
+  });
   function ouvrir(d){
     if(!ME){ ECO_AUTH.login(false,'/'); return; }
     if(ouvert) return; ouvert=d; const s=++seq;
+    retour=document.activeElement===document.body?$('bn-'+{h:'up',g:'lf',d:'rt'}[d]):document.activeElement;
+    bqInerte(true);
+    el.inert=false;
     el.dataset.v=d; el.classList.remove('is-part'); el.classList.add('is-on'); el.setAttribute('aria-hidden','false');
+    papier.hidden=d!=='h';
+    if(d==='h'){
+      boitesParVue=null; vue=''; deploye=false;
+      peindreSelecteur();
+    }
     document.body.classList.add('is-bv');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(ouvert===d) el.classList.add('is-open'); }));
     $('bv-titre').textContent=TITRE[d]; $('bv-mode').textContent=MODE.get(); note.textContent='';
     liste.innerHTML='<div class="bv-vide">…</div>'; liste.scrollTop=0;
     try{ history.pushState({bv:1},''); hist=true; }catch(_){ hist=false; }
-    setTimeout(()=>{ try{ $('bv-x').focus({preventScroll:true}); }catch(_){} },60);
+    if(d==='h') grind.focus({preventScroll:true});
+    else $('bv-x').focus({preventScroll:true});
     (d==='h'?boites:d==='g'?medias:spots)(s);
   }
   function rendre(){ if(!ouvert) return; ouvert=null; hist=false; seq++;
+    el.inert=true;
     el.classList.remove('is-open'); el.setAttribute('aria-hidden','true'); document.body.classList.remove('is-bv');
+    bqInerte(false);
+    retour?.focus({preventScroll:true}); retour=null;
     setTimeout(()=>{ if(!ouvert) el.classList.remove('is-on'); },360); }
   function fermer(){ if(!ouvert) return; if(hist&&history.state&&history.state.bv) history.back(); else rendre(); }
   addEventListener('popstate',()=>{ if(ouvert) rendre(); });
   async function boites(s){
     const {data,error}=await sb.rpc('my_totehm'); if(s!==seq) return;
     if(error){ console.error('[my_totehm]',error.message); liste.innerHTML=vide('unavailable, try again'); return; }
-    const t=data||{}, html=[], habs=[], vus=new Set();
+    const t=data||{}, habs=[], vus=new Set();
     /* Une Habit n'a pas d'identifiant : son TEXTE est sa référence (`_box_matter`) — toutes, dans leur ordre. */
     (t.habits||[]).forEach(h=>{ const x=(h.t||'').trim(); if(!x||vus.has(x)) return; vus.add(x);
       habs.push({ref:x,text:x,is:Array.isArray(h.is)&&h.is.length?h.is:(h.i?[h.i]:[])}); });
     const net=a=>(a||[]).filter(x=>(x.text||'').trim()).map(x=>({ref:x.id,text:x.text,is:x.is||[]}));
-    const par={stories:net(t.stories),visions:net(t.visions),objectives:net(t.objectives),habits:habs,repulsions:net(t.repulsions)};
+    boitesParVue={stories:net(t.stories),visions:net(t.visions),objectives:net(t.objectives),habits:habs,repulsions:net(t.repulsions)};
+    peindreBoites();
+  }
+  function peindreBoites(){
+    if(!boitesParVue) return;
+    liste.scrollTop=0;
+    if(!Object.values(boitesParVue).some(boites=>boites.length)){
+      liste.innerHTML=vide('Your TOTEHM is empty. One box is enough.','write it on totehm.com');
+      return;
+    }
+    if(!vue){ liste.replaceChildren(); return; }
+    const html=[];
     for(const [k,kind,nom,skin] of VUE){
-      const l=par[k]||[]; if(!l.length) continue;
+      if(k!==vue&&!(vue==='grind'&&GRIND.includes(k))) continue;
+      const l=boitesParVue[k]; if(!l.length) continue;
       html.push('<div class="bv-g">'+esc(nom)+'</div>');
       l.forEach(o=>{ const tick=(o.is||[]).filter(i=>DC_INT[i]).map(i=>'<i style="background:'+DC_INT[i][1]+'"></i>').join('');
         const i0=(o.is||[]).find(i=>DC_INT[i]);
@@ -2065,7 +2180,7 @@ const VUES=(()=>{
           +(i0?'<div class="sb"><span style="color:'+DC_INT[i0][1]+';font-weight:700">'+DC_INT[i0][0]+'</span><span>'+DC_INT[i0][2]+'</span></div>':'')
           +'</div>'); });
     }
-    liste.innerHTML=html.length?html.join(''):vide('Your TOTEHM is empty. One box is enough.','write it on totehm.com');
+    liste.innerHTML=html.length?html.join(''):vide('No box in this view yet.','write it on totehm.com');
   }
   /* Une tuile lit sa VIGNETTE (`<chemin>.jpg`, `tools/vignette.js`) et retombe sur la photo si elle manque. */
   async function tuiles(s,rpc,bucket,classe,href){
@@ -2231,7 +2346,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-29-higher';
+const BUILD='2026-11-29-selecteur';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),
