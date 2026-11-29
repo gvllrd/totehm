@@ -35,7 +35,7 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
    sur higher.boutique ») — dans le coin, comme sur une pochette d'album. */
 #bq-sticker{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:block;line-height:0;
   -webkit-tap-highlight-color:transparent}
-.real{width:clamp(58px,15vw,84px);height:auto;display:block;filter:none;transition:filter .2s ease}
+.real{width:min(26vw,144px,calc(50vw - 92px));height:auto;display:block;filter:none;transition:filter .2s ease}
 @media(hover:hover){.real:hover{filter:brightness(1.9) contrast(1.05)}}
 .real:active{filter:brightness(1.9) contrast(1.05)}
 
