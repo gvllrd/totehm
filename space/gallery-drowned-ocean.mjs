@@ -16,7 +16,7 @@ export function createDrownedOcean(scene,{
  const BASE=WORLD_CENTER_Y+WORLD_RADIUS,CALM=110,SPAN=24000;
  const coastal=profile==='lisbon';
  const mainFrequency=coastal?.0105:.0136,mainOmega=coastal?Math.sqrt(9.81*mainFrequency):.365;
- const mainAmplitude=coastal?42:40,mainChop=coastal?1.46:1.8,mainCurl=coastal?9.5:10;
+ const mainAmplitude=coastal?42:40,mainChop=coastal?1.46:1.8,mainCurl=coastal?12.4:10;
  const second=coastal?.26:.30,third=coastal?.095:.12,shoalLift=coastal?9.5:0;
  const [shoreX,shoreZ]=oceanDomain(CRISTO_REI_LOCATION.x,CRISTO_REI_LOCATION.z);
  const shore=`vec2(${shoreX.toFixed(5)},${shoreZ.toFixed(5)})`;
@@ -118,14 +118,14 @@ export function createDrownedOcean(scene,{
    vec2 ga=da*${mainFrequency}+warpGradient,gb=db*.0225+vec2(.0021,.0014)*.21*cos(q.x*.0021+q.y*.0014);
    ${coastal?`
     // Slower propagation in shallower water bunches the long incoming fronts.
-    float approach=clamp((680.-radius)/500.,0.,1.);
+    float approach=clamp((730.-radius)/550.,0.,1.);
     float sector=clamp((-radial.y-.20)/.65,0.,1.);
     float offshore=.63+.37*sector*sector*(3.-2.*sector);
     vec2 sectorGradient=(vec2(0.,-1.)+radial*radial.y)/radius;
     vec2 offshoreGradient=.37*6.*sector*(1.-sector)*sectorGradient/.65;
-    float delay=2.45*approach*approach*(3.-2.*approach);
+    float delay=2.85*approach*approach*(3.-2.*approach);
     pa+=delay*offshore;
-    ga+=delay*offshoreGradient-radial*(offshore*2.45*6.*approach*(1.-approach)/500.);
+    ga+=delay*offshoreGradient-radial*(offshore*2.85*6.*approach*(1.-approach)/550.);
    `:''}
    // Long crests rise and fall along their length, rather than drawing
    // uninterrupted parallel ribbons around the island. The envelope never
@@ -173,14 +173,17 @@ export function createDrownedOcean(scene,{
    ${coastal?`
     // The elevated bore is strongest off the island. It raises only the
     // crests and never deepens the troughs at the submerged monuments.
-    if(radius>192.&&radius<755.){
-     float bankIn=clamp((radius-192.)/142.,0.,1.),bankOut=clamp((755.-radius)/287.,0.,1.);
+    if(radius>178.&&radius<796.){
+     float bankIn=clamp((radius-178.)/154.,0.,1.),bankOut=clamp((796.-radius)/302.,0.,1.);
      float leftBank=bankIn*bankIn*(3.-2.*bankIn),rightBank=bankOut*bankOut*(3.-2.*bankOut);
      float shoal=leftBank*rightBank*offshore;
      vec2 shoalGradient=leftBank*rightBank*offshoreGradient
-      +radial*offshore*(rightBank*6.*bankIn*(1.-bankIn)/142.-leftBank*6.*bankOut*(1.-bankOut)/287.);
-     float crestPhase=.5+.5*sin(pa+.31),crestCap=pow(crestPhase,7.);
-     vec2 crestGradient=ga*(3.5*pow(crestPhase,6.)*cos(pa+.31));
+      +radial*offshore*(rightBank*6.*bankIn*(1.-bankIn)/154.-leftBank*6.*bankOut*(1.-bankOut)/302.);
+     // A broad shoulder on the seaward face carries the narrow crown.
+     // The weighted sum is bounded by the same maximum lift as before.
+     float crestPhase=.5+.5*sin(pa+.31),facePhase=.5+.5*sin(pa-.22);
+     float crestCap=.76*pow(crestPhase,7.)+.24*pow(facePhase,3.);
+     vec2 crestGradient=ga*(.76*3.5*pow(crestPhase,6.)*cos(pa+.31)+.36*facePhase*facePhase*cos(pa-.22));
      float waveEnvelope=e*la*modulation;
      vec2 envelopeGradient=(de*la+radial*(e*dla))*modulation+e*la*modulationGradient;
      float lift=${shoalLift.toFixed(1)}*shoal*crestCap;
@@ -370,11 +373,13 @@ export function createDrownedOcean(scene,{
      // Some of the aerated water spills down the face as stretched curtains.
      // Keep the rest of the wave glassy and dark between those cascades.
      float apronFront=phaseDistance(vPhase.x-1.13);
-     float dropping=smoothstep(.04,.23,apronFront)*(1.-smoothstep(.47,.96,apronFront));
-     vec2 waterfallUV=windSpace/vec2(9.5,43.)+vec2(.005,-.14)*uOceanTime;
+     float dropping=smoothstep(-.015,.21,apronFront)*(1.-smoothstep(.49,1.20,apronFront));
+     vec2 waterfallUV=windSpace/vec2(8.5,47.)+vec2(.005,-.14)*uOceanTime+vec2(.06*sin(vPhase.y),-.44*sin(apronFront));
      vec3 whitewater=texture2D(uFoamMap,waterfallUV).rgb;
      float curtain=smoothstep(.39,.79,whitewater.g*.64+drain.g*.36)*(.24+.76*whitewater.r);
-     foam=clamp(foam+dropping*vEnergy*curtain*.43*mix(.38,1.,smoothstep(.26,.67,vBreaking)),0.,.94);
+     float stream=clamp(dropping*vEnergy*curtain*.57*mix(.32,1.,smoothstep(.24,.64,vBreaking)),0.,.59);
+     foam=clamp(foam+(1.-foam)*stream,0.,.94);
+     colour+=vec3(.009,.042,.056)*dropping*vEnergy*(1.-foam)*smoothstep(.45,.86,curtain)*.78;
     `:''}
     // Fresh aeration is silver-white; old draining foam becomes wet, darker
     // and translucent instead of leaving a coat of frost on every wave.
@@ -434,7 +439,7 @@ export function createDrownedOcean(scene,{
   update(dt,eye,motion){if(disposed)return false;animated=!!motion;const delta=animated?Math.max(0,Math.min(Number(dt)||0,.1)):0;if(delta){time+=delta;uniforms.uOceanTime.value=time;}const foamChanged=foamSimulation.update(time,delta,animated);uniforms.uFoamState.value=foamSimulation.texture;uniforms.uFoamHistory.value=foamSimulation.diagnostics().initialized?1:0;return !!delta||foamChanged;},
   diagnostics:()=>({kind:'rolling-flood-ocean',time:+time.toFixed(4),animated,displacedGeometry:true,swells:3,waveLayers:6,
    baseHeight:BASE,crestUpperBound:+crestUpperBound.toFixed(4),centralCalmRadius:CALM,span:SPAN,
-   triangles:geometry.index.count/3+spindrift.diagnostics().triangles,surfaceTriangles:geometry.index.count/3,lod:'dense near-field / logarithmic horizon',bandLimited:true,geometryDetailRadius:1800,rings,sectors,rolledCrests:true,curledSurface:true,mainChop,profile,contactFoam:coastal,littoralSpilling:coastal,coastalShoaling:coastal,shoalCrestLift:shoalLift,crestFaceCascades:coastal,wavelengthMetres:+(Math.PI*2/mainFrequency).toFixed(1),analyticNormals:true,sphericalWorld:true,worldRadius:WORLD_RADIUS,worldCenterY:WORLD_CENTER_Y,
+   triangles:geometry.index.count/3+spindrift.diagnostics().triangles,surfaceTriangles:geometry.index.count/3,lod:'dense near-field / logarithmic horizon',bandLimited:true,geometryDetailRadius:1800,rings,sectors,rolledCrests:true,curledSurface:true,mainChop,profile,contactFoam:coastal,littoralSpilling:coastal,coastalShoaling:coastal,shoalCrestLift:shoalLift,crestFaceCascades:coastal,wideBoreShoulder:coastal,crestCurlMetres:mainCurl,wavelengthMetres:+(Math.PI*2/mainFrequency).toFixed(1),analyticNormals:true,sphericalWorld:true,worldRadius:WORLD_RADIUS,worldCenterY:WORLD_CENTER_Y,
    foam:'advected and decaying aeration from real compression',foamSimulation:foamSimulation.diagnostics(),spindrift:spindrift.diagnostics(),dominantStormFront:true,windStretchedSpindrift:true,windRippleLayers:3,subHorizonReflections:true,wetFoamAgeing:true,detailMapsLoaded,detailMapFailures,detailTextureSize:[1024,1024],detailTextureFiles:2,detailTexturesLocal:true,translucentLips:true,mainWavePeriod:+(Math.PI*2/mainOmega).toFixed(2),sprayParticles:sprayCount,sprayOnMovingCrests:true,skyReflections:!!environmentTexture,photographicSkyReflection:!!photographUniforms,windAlignedGlints:true,crestFoamShear:true,externalTextures:0,disposed}),
   dispose(){if(disposed)return;disposed=true;animated=false;foamSimulation.dispose();spindrift.dispose();geometry.dispose();material.dispose();sprayGeometry.dispose();sprayMaterial.dispose();for(const t of textures)t.dispose();root.removeFromParent();root.clear();}
  };

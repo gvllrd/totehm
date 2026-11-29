@@ -1,4 +1,5 @@
 import * as T from './vendor/three-0.180.0.mjs';
+import {PHOTOGRAPHIC_STARS} from './gallery-photographic-stars.mjs';
 import {createOriginDeepStars,createOriginStardust,ORIGIN_SKY_FRAGMENT,ORIGIN_STAR_MOTION,ORIGIN_DEFORMATION_RATE} from './gallery-origin-sky.mjs';
 
 export const SKY_ASTROPHOTOGRAPH=Object.freeze({
@@ -256,10 +257,20 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
  const pleiades=[[.32,.58,-.75],[.324,.584,-.748],[.318,.579,-.753],[.328,.576,-.746],[.315,.586,-.751],[.331,.582,-.743],[.322,.574,-.756]];
  const navigationalStars=[[-.15,.88,.44],[-.42,.42,-.81],[-.38,.39,-.83],[-.34,.36,-.85],[-.48,.48,-.73],[-.28,.31,-.91],[.05,.92,-.38]];
  const anchors=[...pleiades,...navigationalStars];
+ const measuredStars=Math.min(PHOTOGRAPHIC_STARS.length/4,mobile?2304:4608);
  for(let i=0;i<starCount;i++){
-  let direction;
+  let direction,measuredBrightness=null,measuredColour=0;
   if(i<anchors.length){
    direction=new T.Vector3(...anchors[i]).normalize();
+  }else if(i<anchors.length+measuredStars){
+   const offset=(i-anchors.length)*4;
+   const longitude=(PHOTOGRAPHIC_STARS[offset]/65535-.5)*Math.PI*2;
+   const latitude=(PHOTOGRAPHIC_STARS[offset+1]/65535-.5)*Math.PI;
+   const flux=PHOTOGRAPHIC_STARS[offset+2]/1023;
+   measuredBrightness=.025+.43*Math.pow(flux,3);
+   measuredColour=PHOTOGRAPHIC_STARS[offset+3];
+   direction=new T.Vector3().copy(plateCore).multiplyScalar(Math.cos(longitude)*Math.cos(latitude))
+    .addScaledVector(plateLongitude,Math.sin(longitude)*Math.cos(latitude)).addScaledVector(plateNormal,Math.sin(latitude));
   }else if(i%5<2){
    const longitude=random()*Math.PI*2,latitude=(random()+random()+random()-1.5)*.085;
    direction=new T.Vector3().copy(plateCore).multiplyScalar(Math.cos(longitude)).addScaledVector(plateLongitude,Math.sin(longitude)).multiplyScalar(Math.cos(latitude)).addScaledVector(plateNormal,Math.sin(latitude));
@@ -267,8 +278,11 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    const dy=random()*2-1,phi=random()*Math.PI*2,r=Math.sqrt(1-dy*dy);direction=new T.Vector3(Math.cos(phi)*r,dy,Math.sin(phi)*r);
   }
   positions.set(direction.multiplyScalar(1220).toArray(),i*3);
-  const sample=Math.pow(random(),19),temperature=random(),bright=i<anchors.length?Math.max(sample,i<7?.29:.65):sample;
-  if(temperature<.06)colour.setHex(0x789eff);
+  const sample=Math.pow(random(),19),temperature=random();
+  const bright=measuredBrightness??(i<anchors.length?Math.max(sample,i<7?.29:.65):sample);
+  if(measuredBrightness!==null){
+   colour.setRGB((measuredColour>>11)/31,((measuredColour>>5)&63)/63,(measuredColour&31)/31,T.SRGBColorSpace);
+  }else if(temperature<.06)colour.setHex(0x789eff);
   else if(temperature<.20)colour.setHex(0xa6c2ff);
   else if(temperature<.52)colour.setHex(0xeef3ff);
   else if(temperature<.70)colour.setHex(0xfff7ee);
@@ -437,7 +451,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    galacticPlate:{ready:plateReady,failed:plateFailed,blend:plateBlend.value,projection:'full-sphere-astrophotography',
     direction:core.toArray(),normal:normal.toArray(),size:[...SKY_ASTROPHOTOGRAPH.dimensions]},
    astrophotography:{...SKY_ASTROPHOTOGRAPH,ready:plateReady,fallback:!plateReady,local:true},
-   brightAnchors:anchors.length,galacticArch:true,galacticNormal:normal.toArray(),stars:starCount,
+   brightAnchors:anchors.length,photographicStarPoints:measuredStars,galacticArch:true,galacticNormal:normal.toArray(),stars:starCount,
    stellarDust:tinyStars,stellarProfile:'anti-aliased chromatic cores, individual diffraction and slow scintillation',photographicLocalContrast:true,
    stellarColours:7,time:+time.toFixed(3),animated,moon:true,moonDirection:moonDirection.toArray(),
    moonDiameterDegrees:moonDiameter,lunarCraters:lunarCraters.length,lunarRelief:true,

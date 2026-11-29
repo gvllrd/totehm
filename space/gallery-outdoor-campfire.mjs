@@ -37,7 +37,7 @@ function charredBirch(radius, length, seed, mobile) {
 function burningWood(clock, logLength, logRadius) {
  const material = new T.MeshStandardMaterial({color:0x302018,roughness:.96,metalness:0});
  material.name = 'Split hardwood, growth rings, scorched bark and incandescent cracks';
- material.customProgramCacheKey = () => 'outdoor-hardwoods-v2';
+ material.customProgramCacheKey = () => 'outdoor-hardwoods-v3';
  material.onBeforeCompile = shader => {
   shader.uniforms.uTimeWood = clock;
   shader.uniforms.uLogLength = {value:logLength};
@@ -74,7 +74,9 @@ function burningWood(clock, logLength, logRadius) {
     float hot=(1.-smoothstep(.022,.071+aa*.17,fissure))*smoothstep(.5,.78,grainNoise(bark*.74))*pow(max(0.,1.-end),1.8)*(1.-smoothstep(.19,.55,aa))*(1.-face);
     hot*=.69+.31*sin(uTimeWood*1.1+bark.x*1.8+bark.y*2.2);
     float fibers=grainNoise(vec2(vWood.z*114.,vWood.y*3.2));
-    vec3 splitWood=mix(vec3(.20,.097,.035),vec3(.074,.032,.013),fibers);
+    float splinters=grainNoise(vec2(vWood.z*235.+vWood.y*4.,vWood.y*13.));
+    vec3 splitWood=mix(vec3(.20,.097,.035),vec3(.064,.029,.011),fibers)*(.69+.31*splinters);
+    cut*=.85+.15*grainNoise(vWood.xz*183.);
     float innerChar=(1.-smoothstep(.17,.87,end))*(.67+.33*grainNoise(bark*.38));
     splitWood=mix(splitWood,shell,innerChar);
     hot+=splitFace*innerChar*(1.-smoothstep(.025,.075+aa*.15,fissure))*.19;
@@ -111,7 +113,7 @@ function flowTexture(mobile) {
 function burningCoals(clock, flow) {
  const material=new T.MeshStandardMaterial({color:0x130b07,roughness:1});
  material.name='Dark charcoal crust, ash and independently breathing ember fissures';
- material.customProgramCacheKey=()=> 'outdoor-coal-fractures-v1';
+ material.customProgramCacheKey=()=> 'outdoor-coal-fractures-v2';
  material.onBeforeCompile=shader=>{
   shader.uniforms.uCoalTime=clock;
   shader.uniforms.uCoalFlow={value:flow.texture};
@@ -132,9 +134,12 @@ function burningCoals(clock, flow) {
     float ash=smoothstep(.53,.78,crustField.g);
     diffuseColor.rgb=mix(vec3(.009,.006,.004),vec3(.16,.14,.115),ash)*(.65+.35*crustField.b);
     float edge=abs(crustField.r-.52),aa=max(fwidth(edge),.008);
-    float fracture=1.-smoothstep(.016,.070+aa*.22,edge);
-    float breath=.57+.20*sin(uCoalTime*(.48+vCoalSeed*.39)+vCoalSeed*41.)+.14*sin(uCoalTime*1.83+vCoalSeed*17.);
-    float coalHeat=fracture*(.23+.77*vCoalSeed)*breath*(1.-ash*.65);`)
+    float fracture=1.-smoothstep(.010,.058+aa*.20,edge);
+    float seam=smoothstep(.35,.84,crustField.b)*(1.-ash*.79);
+    float charLip=(1.-smoothstep(.046,.122,edge))*(1.-fracture);
+    diffuseColor.rgb*=1.-charLip*.54;
+    float breath=.59+.22*sin(uCoalTime*(.48+vCoalSeed*.39)+vCoalSeed*41.)+.13*sin(uCoalTime*1.83+vCoalSeed*17.);
+    float coalHeat=fracture*(.31+.69*vCoalSeed)*breath*mix(.44,1.,seam);`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     totalEmissiveRadiance+=mix(vec3(1.55,.105,.002),vec3(2.45,.52,.025),smoothstep(.52,.93,coalHeat))*coalHeat;`);
  };
@@ -161,14 +166,16 @@ function combustion(clock, flow, center, extent, maxSteps) {
      vec3 p=origin+ray*(start+(float(i)+.5)*stride);float y=p.y+uHalf.y,rise=y/(2.*uHalf.y);
      vec3 slow=flow(vec3(p.x*2.3+6.,y*2.45-uTime*1.32,p.z*2.4+3.));
      vec2 skew=(slow.rb-.5)*(.12+rise*.42)+vec2(rise*.20, -rise*.13);
-     vec2 q=p.xz-skew;
+     float rollPhase=y*8.1-uTime*2.45+slow.g*6.2;
+     vec2 fold=vec2(sin(rollPhase),cos(rollPhase*.78+.8))*(.024+.046*rise);
+     vec2 q=p.xz-skew+fold;
      vec3 rolls=flow(vec3(q.x*6.1+4.,y*5.4-uTime*3.2,q.y*6.2+12.));
      vec3 small=flow(vec3(q.x*18.4+rolls.b*.7,y*9.5-uTime*6.6,q.y*19.2+rolls.r*.7));
      float breadth=mix(.235,.075,rise)*(.76+slow.g*.36);
      vec2 sweep=vec2(.086*sin(y*5.7-uTime*2.1),.07*sin(y*7.3+uTime*1.6))*rise;
      // Roots follow separate burning logs; the rising gas converges into
      // one shifting plume. No fixed row of candle-shaped flames persists.
-     float gather=smoothstep(.12,.87,rise);
+     float gather=smoothstep(.16,.91,rise);
      vec2 plume=vec2(.025,-.015)+vec2(slow.r-.5,slow.b-.5)*rise*.12;
      float left=.96*spot(q,mix(vec2(-.235,.125),plume,gather)+sweep,breadth*.85);
      float right=spot(q,mix(vec2(.225,.105),plume,gather)-sweep,breadth*.88);
@@ -177,18 +184,25 @@ function combustion(clock, flow, center, extent, maxSteps) {
      float body=max(max(left,right),max(back,heart));
      float lean=.10*sin(uTime*1.65+p.x*7.1)+.19*(slow.r-.5);
      float height=1.40-.51*length(p.xz)+lean+.10*sin(uTime*2.7+p.z*8.);
-     float tip=1.-smoothstep(height-.24,height+.15,y);
-     float mixture=rolls.r*.68+small.g*.23+slow.g*.09;
-     float edge=.365+rise*.27+.038*sin(y*23.-uTime*7.9+rolls.g*6.1);
-     float react=smoothstep(edge-.055,edge+.061,mixture);
-     float strands=mix(1.,smoothstep(.32,.69,small.b+rolls.g*.19),smoothstep(.43,.82,rise));
+     float tip=1.-smoothstep(height-.19,height+.10,y);
+     float mixture=rolls.r*.63+small.g*.28+slow.g*.09;
+     float edge=.36+rise*.29+.034*sin(y*24.-uTime*7.6+rolls.g*6.1);
+     float react=smoothstep(edge-.041,edge+.061,mixture);
+     // The hot folds are thin compared with the turbulent orange interior.
+     // The same moving field opens gaps between the long tongues.
+     float foldEdge=1.-smoothstep(.010,.087,abs(mixture-edge-.019));
+     float strands=mix(1.,smoothstep(.26,.71,small.b+rolls.g*.21),smoothstep(.36,.82,rise));
      float boundary=(1.-smoothstep(.50,.68,length(p.xz)))*(1.-smoothstep(1.51,1.68,y));
      float sheet=smoothstep(.024,.30,body*react);
-     float density=body*sheet*tip*strands*boundary*smoothstep(.01,.13,y);
-     float heat=clamp(.67+.31*react-.48*rise+.14*(small.r-.5)-.14*(1.-body),0.,1.);
-     vec3 flame=mix(vec3(1.6,.075,.0014),vec3(3.4,.86,.022),smoothstep(.46,.81,heat));
-     flame=mix(flame,vec3(4.,2.0,.42),smoothstep(.88,.99,heat));
-     float opacity=1.-exp(-12.8*density*stride);light+=(1.-alpha)*opacity*flame;alpha+=(1.-alpha)*opacity;
+     float fuelGap=smoothstep(.30,.68,rolls.b+.17*sin(rollPhase))*smoothstep(.14,.44,rise);
+     float density=body*sheet*tip*mix(.22,1.,strands)*boundary*smoothstep(.01,.13,y);
+     density*=mix(1.,.64,fuelGap)+.26*foldEdge*smoothstep(.21,.71,rise);
+     float heat=clamp(.66+.29*react-.54*rise+.16*(small.r-.5)-.13*(1.-body)+.12*foldEdge,0.,1.);
+     vec3 flame=mix(vec3(1.54,.044,.0015),vec3(3.38,.79,.021),smoothstep(.41,.78,heat));
+     flame=mix(flame,vec3(4.10,2.14,.45),smoothstep(.82,.99,heat));
+     float blueBase=(1.-smoothstep(.07,.22,y))*smoothstep(.66,.94,heat)*foldEdge;
+     flame=mix(flame,vec3(.42,.61,1.42),blueBase*.35);
+     float opacity=1.-exp(-12.4*density*stride);light+=(1.-alpha)*opacity*flame;alpha+=(1.-alpha)*opacity;
     }
     if(alpha<.008)discard;
     // The integrated emitted light is already weighted by its density.
@@ -253,7 +267,7 @@ export function createOutdoorCampfire(scene,{mobile=false,onChange=()=>{},layout
     soot*=.70+.30*stoneNoise(vAncientStoneWorld.xz*31.);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.20,.16,.13),soot);`);
  };
- const anchor = [x,floor+.72,z], minSteps = mobile ? 16 : 24, maxSteps = mobile ? 30 : 48;
+ const anchor = [x,floor+.72,z], minSteps = mobile ? 16 : 24, maxSteps = mobile ? 32 : 54;
  let disposed = false, dirty = true, moving = false, updates = 0, barkMeshes = 0;
  const own = (object,solid=false,pick=false) => {
   root.add(object);geometries.add(object.geometry);if(object.material!==stone.material)materials.add(object.material);
@@ -342,7 +356,7 @@ export function createOutdoorCampfire(scene,{mobile=false,onChange=()=>{},layout
    const change=dirty;dirty=false;return change;
   },
   diagnostics:()=>({kind:'outdoor-lisbon-wood-fire',present:!disposed,ready:!disposed,outdoor:true,position,anchor,hearthDiameter:2*RADIUS,
-   limestoneStones:stones,sootInsideHearth:true,charredLogs:barkMeshes,splitLogFaces:true,brokenEndGrain:true,barkRelief:true,radialEndCracks:true,volumetricFlames:true,mergingFlamePlumes:true,integratedThermalEmission:true,independentEmberHeat:true,flameBounds:FLAME_BOUNDS,
+   limestoneStones:stones,sootInsideHearth:true,charredLogs:barkMeshes,splitLogFaces:true,brokenEndGrain:true,barkRelief:true,radialEndCracks:true,volumetricFlames:true,mergingFlamePlumes:true,integratedThermalEmission:true,filamentFoldCombustion:true,independentEmberHeat:true,flameBounds:FLAME_BOUNDS,
    flameSteps:flameMaterial.uniforms.uSteps.value,maxFlameSteps:maxSteps,distanceLOD:true,clearSmoke:true,smokeParticles:smokeCount,
    smokeDrift:[1.8,3.4,-.92],glassSmokeCollector:false,blackPipe:false,metalCanopy:false,instancedCoals:coalCount,ashFlakes:ashCount,sparks:sparkCount,
    warmLights:2,lightIntensity:+warm.intensity.toFixed(2),time:+clock.value.toFixed(3),updates,moving,disposed}),
