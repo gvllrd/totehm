@@ -262,8 +262,25 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:true, network:geo });
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique);
-  /* 28/11 : ⟲ — « une touche retourner comme sur le totehm version déployé » (un tap sur la pièce joue la méthode). */
   await pg.click('#bq-flip');
+  const depart = await pg.evaluate(() => {
+    const h = window.__totehm_boutique().higher;
+    const $ = id => document.getElementById(id);
+    return { tourne: h.tourne, face: h.face, nom: getComputedStyle($('hb-nom')).visibility,
+      couche: $('hb').classList.contains('is-on'), touche: getComputedStyle($('bq-flip'), '::before').content };
+  });
+  ok(depart.tourne && depart.face === 0 && !depart.couche && depart.nom === 'hidden' && depart.touche === '""',
+    'la nouvelle touche lance le retournement sur place, le nom et le tableau restent cachés ' + JSON.stringify(depart));
+  await pg.waitForFunction(() => document.querySelector('#hb-bg').getAnimations().length > 0);
+  const zoom = await pg.evaluate(() => {
+    const h = window.__totehm_boutique().higher;
+    const $ = id => document.getElementById(id);
+    return { face: h.face, tourne: h.tourne, pret: h.pret,
+      nom: $('hb-nom').getAnimations().length > 0 && getComputedStyle($('hb-nom')).visibility === 'visible',
+      copie: getComputedStyle($('sl-name')).visibility, onglets: getComputedStyle($('hb-tabs')).visibility };
+  });
+  ok(zoom.face === 1 && !zoom.tourne && !zoom.pret && zoom.nom && zoom.copie === 'hidden' && zoom.onglets === 'hidden',
+    'le zoom part du verso posé et emporte le nom avant les onglets ' + JSON.stringify(zoom));
   await pg.waitForFunction(() => window.__totehm_boutique().higher.pret);
   await pg.waitForFunction(() => document.querySelectorAll('#hb-cloths .hb-row').length === 1);
   await pg.waitForTimeout(400);
@@ -305,8 +322,9 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
     'onglet MY LUXURY : le projet déposé, et les pièces s\'effacent');
   await pg.click('#hb-tabs button[data-hb-tab="account"]');
   await pg.waitForFunction(() => window.__totehm_boutique().higher.onglet === 'account');
-  ok(/Vallerand/.test(await pg.textContent('#hb-account')) && /my totehm/i.test(await pg.textContent('#hb-account'))
-     && /sign out/i.test(await pg.textContent('#hb-account')), 'onglet MY ACCOUNT : mon nom, mon TOTEHM, me déconnecter');
+  const compte = await pg.textContent('#hb-account');
+  ok(await pg.textContent('#hb-nom') === 'Vallerand' && !compte.includes('Vallerand') && /my totehm/i.test(compte)
+     && /sign out/i.test(compte), 'dans MY ACCOUNT, le nom ne se voit qu’en tête du verso');
   // Un tap sur « decode it » décode la pièce depuis le tableau, et montre MES photos.
   await pg.click('#hb-tabs button[data-hb-tab="cloths"]');
   await pg.click('#hb-cloths .hb-row [data-hb-decode]');
@@ -372,11 +390,24 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
   await pg.screenshot({ path: OUT + '/bq_tourne.png' });
   // LE DOIGT : le même geste, en tactile — et il referme en revenant sur sa face.
   await pg.click('#hb-x');
+  await pg.waitForFunction(() => document.querySelector('#hb-bg').getAnimations().length > 0);
+  const dezoom = await pg.evaluate(() => {
+    const h = window.__totehm_boutique().higher;
+    return { face: h.face, tourne: h.tourne, pret: h.pret,
+      taille: document.querySelector('#hb-bg').getBoundingClientRect().height,
+      nom: document.querySelector('#hb-nom').getAnimations().length > 0 };
+  });
+  ok(dezoom.face === 1 && !dezoom.tourne && !dezoom.pret && dezoom.taille > 0 && dezoom.nom,
+    'la croix masque le tableau, puis le verso et son nom rétrécissent ensemble ' + JSON.stringify(dezoom));
+  await pg.waitForFunction(() => {
+    const h = window.__totehm_boutique().higher;
+    return h.tourne && !document.querySelector('#hb').classList.contains('is-on');
+  });
   await pg.waitForFunction(() => !window.__totehm_boutique().higher.ouvert);
-  await pg.waitForTimeout(900);
   const t2 = await pg.evaluate(() => ({ face: window.__totehm_boutique().higher.face,
-    plat: document.querySelector('#slogan').classList.contains('is-flat') }));
-  ok(t2.face === 0 && t2.plat, 'refermé, il revient sur sa face, posé');
+    plat: document.querySelector('#slogan').classList.contains('is-flat'),
+    nomCache: document.querySelector('#sl-back').getAttribute('aria-hidden') === 'true' }));
+  ok(t2.face === 0 && t2.plat && t2.nomCache, 'après le dézoom, le Higher se retourne et retrouve son recto, posé');
   await pg.touchscreen.tap(boite.x, boite.y).catch(() => {});
   const doigt = await pg.evaluate(async b => {
     const hi = document.querySelector('#hi');

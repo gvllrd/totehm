@@ -28,12 +28,13 @@ const network = (url, req) => {
   const m = /^\/storage\/v1\/object\/sign\/([\w-]+)$/.exec(url.pathname);
   if(m && req.method() === 'POST'){ const b = JSON.parse(req.postData() || '{}'); SIGNES.push(m[1]);
     return { status:200, contentType:'application/json', body: JSON.stringify((b.paths || []).map(p => ({ path:p, error:null, signedURL:'/object/sign/' + m[1] + '/' + p + '?token=t' }))) }; }
+  if(url.host === 'www.totehm.space' && url.pathname === '/') return { status:200, contentType:'text/html', body:'<!doctype html><title>Totehm Space</title>' };
   if(url.host === 'www.totehm.com') return { status:200, contentType:'text/html', body:'<!doctype html><title>auth</title>' };
   return null;
 };
 const B = pg => pg.evaluate(() => window.__totehm_boutique());
 
-// ══ 1 · SANS COMPTE — la pochette, SELECT, le Discover, la porte ═══════════════════════════════════════════
+// ══ 1 · SANS COMPTE — la pochette, SELECT, GREATNESS, la porte ═══════════════════════════════════════════
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, network, session:false });
   await pg.goto('https://www.higher.boutique/');
@@ -46,13 +47,13 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
       sw: getComputedStyle(document.querySelector('#bq-select .bq-sw')).color, ligneLx: vu('.bq-l-lx'), ligneSw: vu('.bq-l-sw'),
       start: document.querySelector('#bq-start').classList.contains('is-start'), flip: document.querySelector('#bq-flip').classList.contains('k2'),
       ordre: hi.bottom < keys.top && keys.bottom < joy.top, joyBas: joy.bottom > innerHeight * .78 && Math.abs(joy.left + joy.width / 2 - innerWidth / 2) < 2,
-      sticker: document.querySelector('#bq-sticker').getAttribute('href'), stickerCoin: st.left < 40 && st.bottom > innerHeight - 120,
-      termes: tm.right > innerWidth - 40, decode: vu('#bn-dn-w') };
+      sticker: document.querySelector('#bq-sticker').getAttribute('href'), stickerCoin: st.right > innerWidth - 40 && st.bottom > innerHeight - 120 && st.left > r('#bjoy').right,
+      termes: tm.left < 40, decode: vu('#bn-dn-w') };
   });
   ok(p.mode === 'luxury' && /255, 255, 255/.test(p.lux) && !/255, 255, 255/.test(p.sw) && p.ligneLx && !p.ligneSw,
     '28/11 · LUXURY allumé par défaut (Wah : « en premier, totehmize a stuff and cloth »), sa ligne seule : Hermès · LV · Gucci ' + JSON.stringify(p));
   ok(p.start && p.flip && p.ordre && p.joyBas, '28/11 · le Higher, puis ▶ ▭ ⟲, puis le manche en bas au centre — comme l\'atterrissage de totehm.com');
-  ok(p.sticker === 'https://www.totehm.com' && p.stickerCoin && p.termes, '28/11 · le sticker Parental Advisory dans le coin, vers totehm.com ; les conditions dans l\'autre');
+  ok(p.sticker === 'https://www.totehm.com' && p.stickerCoin && p.termes, '28/11 · le sticker Parental Advisory à droite, vers totehm.com, et les conditions à gauche');
   ok(p.decode, '28/11 · sans compte, DECODE se lit sous la flèche du bas');
   await pg.screenshot({ path: OUT + '/bp_landing.png' });
   // ▭ SELECT : les deux modes se voient, l'actif s'allume, sa ligne change — et le choix se retient.
@@ -63,30 +64,35 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     '28/11 · SELECT : STREETWEAR s\'allume, sa ligne dit la collection et ce qu\'il en reste ' + JSON.stringify(s));
   await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique);
   ok((await B(pg)).mode === 'streetwear', '28/11 · le mode choisi est retenu pour ce navigateur');
-  // ▶ GREATNESS : le Discover en couche, la vidéo d'abord, le geste du mode sous l'écran.
   await pg.click('#bq-start');
-  await pg.waitForFunction(() => document.querySelector('#bxd.is-open iframe'));
-  const fr = await (await pg.$('#bxd iframe')).contentFrame();
-  await fr.waitForFunction(() => window.__totehm_greatness && window.__totehm_greatness().video.src);
-  const g = await fr.evaluate(() => window.__totehm_greatness());
-  const src = await pg.getAttribute('#bxd iframe', 'src'), allow = await pg.getAttribute('#bxd iframe', 'allow');
-  ok(g.embed && g.i === 0 && g.n === 6 && g.mode === 'streetwear' && g.cta === 'streetwear' && /\/greatness\?embed=1&mode=streetwear&in=0/.test(src) && /autoplay/.test(allow),
-    '28/11 · ▶ GREATNESS : le Discover en couche (même origine), Think same but opposite d\'abord, le geste du mode dessous ' + JSON.stringify({ g, src }));
-  ok((await B(pg)).great && await pg.evaluate(() => getComputedStyle(document.querySelector('#bjoy')).visibility === 'hidden'),
-    '28/11 · la couche ouverte, la pochette se tait dessous');
-  await fr.press('body', 'ArrowDown'); await pg.waitForTimeout(800);
-  const g2 = await fr.evaluate(() => window.__totehm_greatness());
-  ok(g2.i === 1 && g2.cta === 'streetwear' && g2.video.paused, '28/11 · un écran plus loin : la vidéo s\'arrête, le vrai vêtement paraît ' + JSON.stringify(g2));
-  await fr.evaluate(() => window.TOTEHM_DISCOVER && document.querySelector('#gt'));
-  await fr.click('#gt-x');
-  await pg.waitForFunction(() => !window.__totehm_boutique().great && !document.body.classList.contains('is-great'));
-  ok(true, '28/11 · la croix du Discover referme la couche, l\'accueil n\'a pas bougé');
-  // ↑ par la MOLETTE, sans compte : le Discover (comme le scroll de totehm.com sans compte).
+  await pg.waitForFunction(() => {
+    const film = document.querySelector('#gt-vid');
+    return window.__totehm_boutique().great && !film.paused && film.readyState >= 2;
+  });
+  const g = await pg.evaluate(() => ({
+    source: document.querySelector('#gt-vid').currentSrc,
+    texte: document.querySelector('#gt-go').textContent,
+    lien: document.querySelector('#gt-go').href,
+    videos: document.querySelectorAll('#bxd video').length,
+    autres: document.querySelectorAll('#bxd iframe, #bxd .dc-s').length,
+    manche: getComputedStyle(document.querySelector('#bjoy')).visibility
+  }));
+  ok(g.source.endsWith('/same_but_opposite.mp4') && g.texte === 'Experience our dope branding'
+     && g.lien === 'https://www.totehm.space/' && g.videos === 1 && g.autres === 0 && g.manche === 'hidden',
+    'GREATNESS joue le film et affiche le lien vers totehm.space ' + JSON.stringify(g));
+  await pg.keyboard.press('ArrowDown');
+  ok((await B(pg)).great && await pg.locator('#gt-go').isVisible(), 'la flèche du bas reste dans le lecteur');
+  await pg.waitForFunction(() => getComputedStyle(document.querySelector('#bxd')).opacity === '1');
+  await pg.screenshot({ path: OUT + '/bp_greatness.png' });
+  await pg.click('#bxd-x');
+  await pg.waitForFunction(() => !window.__totehm_boutique().great && document.querySelector('#gt-vid').paused);
+  ok(await pg.evaluate(() => document.activeElement.id === 'bq-start'), 'la croix arrête le film et rend le focus à GREATNESS');
+  // ↑ par la molette, sans compte : le même lecteur.
   await pg.mouse.move(195, 560); await pg.mouse.wheel(0, 240);
-  await pg.waitForFunction(() => window.__totehm_boutique().great);
-  ok(true, '28/11 · la molette vers le haut, sans compte : le Discover');
-  await fr.evaluate(() => document.querySelector('#gt-x').click());
-  await pg.waitForFunction(() => !window.__totehm_boutique().great);
+  await pg.waitForFunction(() => window.__totehm_boutique().great && !document.querySelector('#gt-vid').paused);
+  await pg.goBack();
+  await pg.waitForFunction(() => !window.__totehm_boutique().great && document.querySelector('#gt-vid').paused);
+  ok(true, 'la molette ouvre GREATNESS, précédent le referme');
   ok(!log.errors.filter(e => !/404|Failed to load/.test(e)).length, 'sans compte : aucune erreur ' + log.errors.join(' | '));
   // ← sans compte : la porte (totehm.com/auth, PKCE).
   const porte = pg.waitForRequest(r => /www\.totehm\.com\/auth\?client=boutique/.test(r.url()));
@@ -190,23 +196,14 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.context().close();
 }
 
-// ══ 3 · /greatness SEULE — elle marche hors de la couche ════════════════════════════════════════════════════
+// /greatness reste une entrée directe vers le lecteur.
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, network, session:false });
   await pg.goto('https://www.higher.boutique/greatness');
-  await pg.waitForFunction(() => window.__totehm_greatness && /pieces left/.test(document.querySelector('#gt-left').textContent));
-  const g = await pg.evaluate(() => ({ d: window.__totehm_greatness(), sig: !!document.querySelector('.dc-sig use[href="#higher-slogan"]'),
-    mots: [...document.querySelectorAll('.dc-s')].map(e => e.dataset.g).join(','), lx: document.querySelector('[data-g="luxury"]').textContent }));
-  ok(!g.d.embed && g.d.n === 6 && g.d.mode === 'luxury' && g.d.cta === 'luxury' && g.sig && g.mots === 'film,cloth,luxury,streetwear,box,brand'
-     && /Hermès · Louis Vuitton · Gucci/.test(g.lx) && /Not affiliated/.test(g.lx),
-    '28/11 · /greatness seule : six écrans — la vidéo, le vêtement, le luxe (les trois marques), le streetwear, une box suffit, la marque ' + JSON.stringify(g.d));
-  await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(760);
-  await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(760);
-  await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(760);
-  await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(760);
-  const b = await pg.evaluate(() => window.__totehm_greatness());
-  ok(b.i === 4 && b.cta === 'connect', '28/11 · « One box is enough » : sans compte, la porte ' + JSON.stringify(b));
-  log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
-  ok(!log.errors.length, '/greatness : aucune erreur ' + log.errors.join(' | '));
+  await pg.waitForFunction(() => window.__totehm_boutique?.().great && !document.querySelector('#gt-vid').paused);
+  await pg.click('#gt-go');
+  await pg.waitForURL('https://www.totehm.space/');
+  ok(await pg.title() === 'Totehm Space', 'le bouton Experience our dope branding mène à totehm.space');
+  ok(!log.errors.filter(e => !/404|Failed to load/.test(e)).length, '/greatness : aucune erreur ' + log.errors.join(' | '));
 }
 await browser.close();
