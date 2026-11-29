@@ -107,9 +107,15 @@ try{
   await pg.waitForTimeout(2800);check(stored().at(-1).f===null,'A new Habit gets no Time Frequency from its title');
   check(!(await box.textContent()).includes('TotehmBot'),'Nothing is said about TotehmBot before a Time Frequency exists');
   await pg.screenshot({path:out+'/arabic-'+width+'.png'});
+  check(await button.evaluate(b=>b.classList.contains('vit')),'An empty Time Frequency invites the tap');
+  await button.click();words=pg.locator('[data-fqin]');
+  await words.fill('quand il pleut');await words.press('Enter');await pg.waitForTimeout(1100);
+  check(stored().at(-1).f===null&&stored().at(-1).rhythm_text==='quand il pleut','Words without a clear option are kept, and TotehmBot follows nothing');
+  check(await button.textContent()==='quand il pleut ▾'&&await button.evaluate(b=>b.classList.contains('vit'))&&(await says()).includes('TotehmBot asks nothing yet'),'Words without an option keep inviting the choice (an adopted Habit arrives like this)');
   await button.click();words=pg.locator('[data-fqin]');
   await words.fill('كل يوم');await words.press('Enter');await pg.waitForTimeout(1100);
   check(stored().at(-1).t==='أقرأ كل يوم'&&stored().at(-1).f==='daily'&&stored().at(-1).rhythm_text==='كل يوم','New multilingual Habits use the same Time Frequency field');
+  check(!await button.evaluate(b=>b.classList.contains('vit'))&&(await says()).includes('TotehmBot asks: daily'),'Once TotehmBot has an option, the invitation stops');
   check(!await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),'Words, list and buttons fit the viewport');
   check(!log.functions.length&&!log.network.some(u=>/openai|anthropic/i.test(String(u))),'Recognition never invokes an Edge Function or external model');
   check(!log.rpc.some(r=>r.name==='tracking_settings_set'),'A Time Frequency cannot change bot settings or consent');

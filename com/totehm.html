@@ -10285,7 +10285,11 @@ function paint(){
   applyFloorFx();
 }
 
-/* ══ FREQUENCY PANEL ══ */
+/* ══ FREQUENCY PANEL ══
+   ⚠️ MORT (vérifié le 29/11) : rien n'ouvre ce panneau ni ses deux fenêtres (`openHabitPeek`,
+   `openNewHabitPeek`, `openReadPeek`, `#filter-modal`). Le Time Frequency vit DANS la box Habit
+   (`freqPicker`). À retirer au ménage avec son CSS (`#freq-panel`, `.fp-*`, `.hp-*`, `.fm-*`) et les
+   gardes `fpOpen()` de la navigation. */
 const fpOpen=()=>!$('freq-panel').classList.contains('hide')||!$('habit-peek').classList.contains('hide');
 function showFpStage(stage){
   fpStage=stage;
@@ -10660,7 +10664,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-29-time-frequency';
+const BUILD='2026-11-29-time-frequency-invite';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -11804,7 +11808,7 @@ function vueHabitude(x,k){
   const compte=(n,mot)=>n+' '+mot+(n>1?'S':'');
   const unit = ouverte&&!RO
     ? intBouton(x,'h')
-      +'<button type="button" class="v-b'+(x.f||x.rhythm_text?'':' vit')+'" dir="auto" title="Time Frequency" data-pk="freq:h:'+esc(String(x.id))+'">'
+      +'<button type="button" class="v-b'+(x.f?'':' vit')+'" dir="auto" title="Time Frequency" data-pk="freq:h:'+esc(String(x.id))+'">'
       +(x.rhythm_text?esc(court(x.rhythm_text))+' ▾':x.f?esc(flabel(x.f))+' ▾':'+ <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+'</button>'
       +'<button type="button" class="v-b" aria-label="where I usually do it" title="where I usually do it" data-pk="spot:h:'+esc(String(x.id))+'">'
       +esc(lieu||'where I usually do it')+'</button>'
