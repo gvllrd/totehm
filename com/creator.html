@@ -354,6 +354,9 @@ html.is-embed,html.is-embed body{background:#000}
 @media(max-height:440px){
   .dc{--dc-ins-t:50px;--dc-ins-x:20px;--dc-ins-b:50px}.dc.has-cta{--dc-ins-b:100px}
   .dc-cta,.dc.has-cta.is-last .dc-cta{bottom:44px}.dc-rail{bottom:22px}.dc-next{display:none}.dc-lead{bottom:24px}
+  /* Sur un écran qui défile, le chevron permet de passer à l'idée suivante. */
+  .dc.has-short-nav .dc-next{display:block;bottom:0;padding:5px}
+  .dc.has-short-nav .dc-rail{bottom:38px}
 }
 /* un écran bas : l'illustration se resserre, puis s'efface — le texte passe avant */
 @media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}

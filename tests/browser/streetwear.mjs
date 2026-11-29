@@ -28,7 +28,7 @@ const rpc = {
     repulsion:{ text:'Scrolling at night',  view:'repulsions', palette:['#378ADD'], matter:{ habits:[{ text:'Cold shower' }] }, extra:{} },
   })[b.p_kind] || { text:'Slow is smooth', view:'wisdom', palette:['#378ADD'],
     /* 11/11 — une mini-box LONGUE : c'est elle qui mesure le retour à la ligne. */
-    matter:{ objectives:[{ text:'Marathon in May' }],
+    matter:{ objectives:[{ text:'Marathon in May' }], wisdom:[{ text:'Start before dawn' },{ text:'Leave a little room' }],
              habits:[{ text:'Run the hill' }, { text:'Run the hill again before anyone else wakes up, even when the rain has turned the trail into a river' }] }, extra:{ freq:'every_morning' } },
   /* 26/10 — les photos du monde de la box : un media (perforé) et un spot. */
   my_box_shots: () => ([
@@ -233,16 +233,18 @@ ok(/Marathon in May/.test(matter) && (await D()).open && !(await pg.$('#mt-go'))
    && (await pg.$eval('#s-element', e => e.classList.contains('has-next'))),
   '26/10 · a tap chooses the element: the list folds onto it, its matter stays open, and the NAME waits below — no [Next]');
 ok(!/palette|rhythm|every morning/i.test(matter + await pg.textContent('#el-list')) && !(await pg.$('#matter .pal')), 'no colour palette, no time frequency on screen');
-// 26/10 — TOUT EST ÉTEINT AU DÉPART : sombre, sans trait. Un tap LIE à l'œuvre.
-const avant = await pg.$eval('#matter .mi[data-k="objectives"]', e => ({ on: e.classList.contains('is-on'), press: e.getAttribute('aria-pressed'), f: getComputedStyle(e).filter, line: getComputedStyle(e).textDecorationLine }));
-ok(!avant.on && avant.press === 'false' && /brightness\(0\.34\)/.test(avant.f) && !/line-through/.test(avant.line) && (await D()).linked === 0,
-  '26/10 · par défaut une mini-box est ASSOMBRIE, sans trait, et hors de l\'œuvre ' + JSON.stringify(avant));
-await pg.click('#matter .mi[data-k="objectives"]');
+const lecon=pg.locator('#matter .mi[data-k="wisdom"]').first();
+const miniStyle=el=>{ const s=getComputedStyle(el); return { bg:s.backgroundColor, font:s.fontFamily, color:s.color,
+  filter:s.filter, line:s.textDecorationLine, press:el.getAttribute('aria-pressed'), label:el.parentElement.firstElementChild.textContent }; };
+const avant=await lecon.evaluate(miniStyle);
+ok(avant.press==='false' && avant.line==='line-through' && avant.filter==='none' && avant.bg==='rgb(116, 49, 105)'
+  && avant.color==='rgb(255, 255, 255)' && avant.font.includes('Quantico') && avant.label==='learned from' && (await D()).linked===0,
+  'learned from · texte Quantico blanc, couleur vive et barré au départ ' + JSON.stringify(avant));
+await lecon.click();
 await pg.waitForFunction(() => window.__totehm_cloth().linked === 1);
-await pg.waitForTimeout(260);           // la couleur revient par une transition
-const sub = await pg.$eval('#matter .mi[data-k="objectives"]', e => ({ on: e.classList.contains('is-on'), press: e.getAttribute('aria-pressed'), f: getComputedStyle(e).filter, w: Math.round(e.getBoundingClientRect().width) }));
-ok(sub.on && sub.press === 'true' && !/brightness\(0\.34\)/.test(sub.f) && sub.w < 160,
-  'un tap LIE la mini-box à la totehmisation : elle reprend sa couleur ' + JSON.stringify(sub));
+const sub=await lecon.evaluate(miniStyle);
+ok(sub.press==='true' && sub.line==='none' && sub.bg===avant.bg && sub.color===avant.color,
+  'un tap lie la mini-box et enlève le trait ' + JSON.stringify(sub));
 // 02/11 (Wah) : « quand je sélectionne une box et que je souhaite modifier mon
 // choix, RIEN ne se passe quand j'appuie sur le système de commandes des 5 vues
 // placé juste au-dessus. C'est frustrant… supprime l'étape "je dois d'abord
@@ -265,6 +267,7 @@ await pg.waitForFunction(() => !!window.__totehm_cloth().element);
 await pg.waitForSelector('#matter .mi[data-k="objectives"]');
 await pg.click('#matter .mi[data-k="objectives"]');
 await pg.waitForFunction(() => window.__totehm_cloth().linked === 1);
+await lecon.click();
 // Les PHOTOS de la box : les medias (perforés) et les spots, éteints eux aussi.
 await pg.waitForSelector('#shots .sh-t');
 const ph = await pg.evaluate(() => { const l = [...document.querySelectorAll('#shots .sh-t')];
@@ -306,13 +309,15 @@ const nmf = await pg.evaluate(() => { const f = document.querySelector('#nm-fiel
   const m = [...document.querySelectorAll('mask')].filter(x => x.id === 'hmask');
   const r = d.getBoundingClientRect();
   return { prefix: document.querySelector('#nm-prefix').textContent,
+    centre: Math.abs(document.querySelector('#nm-prefix').getBoundingClientRect().left
+      + document.querySelector('#nm-prefix').getBoundingClientRect().width / 2 - (r.left + r.width / 2)),
     piece: d.getAttribute('viewBox') + ' ' + (d.querySelector('use') || {}).getAttribute?.('href'),
     masque: m.length === 1 && m[0].querySelectorAll('circle').length === 18,
     ref: (document.querySelector('symbol#higher-dos rect') || {}).getAttribute?.('mask'),
     bord: getComputedStyle(f).borderImageSource, ratio: +(r.width / r.height).toFixed(2),
     couvre: Math.abs(r.width - f.getBoundingClientRect().width) < 1 };
 });
-ok(nmf.prefix === '0.' && nmf.piece === '0 0 600 200 #higher-dos' && nmf.masque && nmf.ref === 'url(#hmask)'
+ok(nmf.prefix === '0.' && nmf.centre < 2 && nmf.piece === '0 0 600 200 #higher-dos' && nmf.masque && nmf.ref === 'url(#hmask)'
    && nmf.bord === 'none' && nmf.ratio === 3 && nmf.couvre,
   '30/10 · le nom s\'écrit sur LE DOS DU HIGHER : la même pièce perforée, ses 18 trous, 600 × 200 ' + JSON.stringify(nmf));
 await pg.fill('#nm-input', 'taken');
@@ -365,7 +370,7 @@ await pg.waitForURL(/checkout\.stripe\.test/);
 ok(body && body.public === true, '28/11 · l\'accord part avec la commande (public:true) : create-checkout le pose, jamais la page');
 ok(body && body.garment_id === 's1' && body.box.kind === 'story' && body.box.ref === 'w1' && body.name === 'hillstreet' && body.size === 'M' && body.style_id === 'st1',
   'order sends a reference (story) and the name WITHOUT prefix (the server sets 0.)');
-ok(JSON.stringify(body.pick) === '{"matter":[{"kind":"objectives","text":"Marathon in May"}],"shots":["sp1"]}' && !body.hide,
+ok(JSON.stringify(body.pick) === '{"matter":[{"kind":"objectives","text":"Marathon in May"},{"kind":"wisdom","text":"Start before dawn"}],"shots":["sp1"]}' && !body.hide,
   '26/10 · ce qui est ALLUMÉ part en RÉFÉRENCES (mini-box + photo) ; le serveur relit tout lui-même ' + JSON.stringify(body.pick));
 
 // ── Paiement annulé : retour sur ORDER, tous les choix gardés
@@ -429,7 +434,12 @@ ok((await pg.evaluate(() => { const k = document.getElementById('stages-roll'), 
 // ── Retour payé : le nom, et Decode
 await pg.goto('https://www.higher.boutique/streetwear?paid=1&cloth=c1');
 await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().stage === 'done');
-ok((await pg.textContent('#dn-name')) === '0.hill' && (await pg.getAttribute('#dn-decode', 'href')) === '/?decode=0.hill', 'paid: the name, and Decode it → /?decode=0.hill');
+const recu=await pg.locator('#dn-name').evaluate(el=>{ const n=el.querySelector('#dn-nom'), css=getComputedStyle(n), r=el.getBoundingClientRect();
+  return { nom:n.textContent, papier:el.querySelector('use').getAttribute('href'), ratio:r.width/r.height,
+    font:css.fontFamily, color:css.color, size:css.fontSize, poids:css.fontWeight }; });
+ok(recu.nom==='0.hill' && recu.papier==='#higher-dos' && Math.abs(recu.ratio-3)<.01 && recu.font.includes('Quantico')
+  && recu.color==='rgb(251, 213, 202)' && recu.size==='13px' && recu.poids==='700'
+  && await pg.getAttribute('#dn-decode', 'href')==='/?decode=0.hill', 'paid · le nom reprend le verso du Higher et mène au Decode');
 log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
 ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
 

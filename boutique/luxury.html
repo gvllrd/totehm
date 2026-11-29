@@ -94,11 +94,11 @@ a{color:inherit;text-decoration:none}
   text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;
   opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s,background .2s ease}
 #stages.has-next #st-next{opacity:.82;visibility:visible;transition-delay:0s,0s,0s}
-#st-next svg{width:14px;height:9px;display:block;fill:none;stroke:#fff;stroke-width:1.8}
+#st-next svg{width:14px;height:9px;display:block;fill:none;stroke:#b0b0ba;stroke-width:1.8}
 @media(hover:hover){#st-next:hover{background:rgba(255,255,255,.2);opacity:1}}
 /* L'INTRO : le manifeste se lit à gauche, le reste reste centré. */
-.man{text-align:left;display:flex;flex-direction:column;gap:9px;max-width:420px}
-.man p{font-size:11.5px;line-height:1.75;color:var(--lo)}
+.man{text-align:left;display:flex;flex-direction:column;gap:14px;max-width:420px}
+.man p{font:400 clamp(15px,1.5vw,18px)/1.6 var(--mono);color:#bbb}
 .man b{color:#fff;font-weight:700}
 .man .pin{color:#fff}
 /* LES PASTILLES — la marque, le budget : du gris de figher.club, jamais du navy. */
@@ -121,10 +121,11 @@ a{color:inherit;text-decoration:none}
 .recap .price{color:#fff;font-weight:700;font-family:var(--q);font-size:30px;letter-spacing:.02em;line-height:1.1}
 .kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--lo)}
 h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1.2}
-.say{max-width:38ch;font-size:12.5px}
-.sub{font-size:8.6px;letter-spacing:.22em;color:var(--dim);font-weight:700;text-transform:uppercase}
-.names{font-size:11px}
-.legal{font-size:8.6px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.say{max-width:42ch;font:400 clamp(15px,1.6vw,19px)/1.6 var(--mono);color:#bbb}
+#s-intro .inner>.say{font-size:clamp(16px,2vw,23px);color:#fff}
+.sub{font-size:11px;letter-spacing:.12em;color:#bbb;font-weight:700;text-transform:uppercase}
+.names{font-size:clamp(14px,1.5vw,17px);color:#ddd}
+.legal{font:400 13px/1.6 var(--mono);color:#bbb}
 /* 11/11 — UNE SEULE DÉFINITION DE LA PASTILLE (plus haut, avec le rouleau) :
    l'ancienne, copiée et jamais portée, écrasait la nouvelle et mettait les
    noms de marque en capitales. Un nom de marque s'écrit comme la marque. */
@@ -140,8 +141,6 @@ h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;
 .field{font-family:var(--q);font-size:13px;color:#fff;background:var(--s2);border:none;border-radius:var(--r);padding:11px 12px;width:100%;max-width:320px;
   outline:none;caret-color:#fff;text-align:center}
 .field::placeholder{color:var(--dim)}
-/* 06/10 (ter) — le style du moment et le nom 0.{Nom} (copiés de /streetwear). */
-.cloth-n{font-family:var(--q);font-size:13px;color:#fff}
 .tick{display:flex;gap:8px;align-items:center;justify-content:center;font-size:10px;letter-spacing:.06em;color:var(--lo);cursor:pointer}
 .tick a{text-decoration:underline}.tick input{accent-color:#fff}
 .note{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);min-height:16px}
@@ -187,7 +186,7 @@ h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;
 @media(hover:hover){.bx:hover{filter:brightness(1.16)}}
 .bx .tick{position:absolute;left:0;top:0;bottom:0;width:3px;display:flex;flex-direction:column}
 .bx .tick i{flex:1 1 0;display:block}
-.bx .nm{font-family:var(--q);font-size:14px;line-height:1.5;word-break:break-word}
+.bx .nm{font-family:var(--q);font-size:14px;line-height:1.5;color:#fff;word-break:break-word}
 .bx .sb{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.74);margin-top:4px;display:flex;flex-wrap:wrap;gap:0 10px}
 .bx.is-on{transform:translateX(-3px) scale(1.012);filter:brightness(1.1);cursor:default}
 .v-empty{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);text-align:center;padding:22px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -195,17 +194,12 @@ h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;
 /* LA MATIÈRE : l'élément choisi enfante ce qui lui est relié, à sa place */
 #matter{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:9px;padding:9px 0 2px;border-top:1px solid rgba(255,255,255,.22)}
 #matter .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-#matter .w{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62);min-width:64px}
+#matter .grp-label{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#bcbcc4;min-width:64px}
 .mi{font-family:var(--q);font-size:11px;color:#fff;padding:2px 7px;background:var(--navy);border:0;text-align:left}
-/* 26/10 (Wah) : « par défaut elles sont toutes désélectionnées… quand
-   l'utilisateur appuie sur une mini-box ou une photo il la LIE à la
-   totehmisation », et « seulement en format assombri, sans trait de
-   correction ». Éteinte, la mini-box est donc SOMBRE et entière : on la lit,
-   elle n'est juste pas encore dans l'œuvre. Allumée, elle reprend sa couleur. */
-button.mi{cursor:pointer;-webkit-tap-highlight-color:transparent;filter:brightness(.34) saturate(.5);
-  transition:filter .18s ease,opacity .18s ease}
-button.mi.is-on{filter:none}
-@media(hover:hover){button.mi:hover{filter:brightness(.6) saturate(.8)}button.mi.is-on:hover{filter:brightness(1.15)}}
+/* Les mini-boxes gardent la couleur de leur vue ; barrées tant qu'elles sont écartées. */
+button.mi{cursor:pointer;-webkit-tap-highlight-color:transparent;
+  text-decoration:line-through;text-decoration-thickness:1px}
+button.mi.is-on{text-decoration:none}
 #matter .hint{margin-top:2px;opacity:.75}
 /* LES PHOTOS DE LA BOX (27/10, Wah) — elles SORTENT de la box et se posent
    DESSOUS. Deux formats de totehm.com, copiés tels quels : un media porte la
@@ -221,8 +215,8 @@ button.mi.is-on{filter:none}
 .sh-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
 .sh-t img[src]{opacity:1}
 .sh-t.m img{-webkit-mask-image:var(--perfo);mask-image:var(--perfo);-webkit-mask-size:100% 100%;mask-size:100% 100%}
-.mi.o{background:var(--blue)}.mi.r{background:var(--rep)}.mi.w{background:#5b2652}.mi.v{background:#2b3a73}
-.mi.s{background:rgba(0,0,0,.35);font-family:var(--mono);font-size:10px}
+.mi.o{background:var(--blue)}.mi.r{background:var(--rep)}.mi.w{background:var(--rep)}.mi.v{background:var(--blue)}
+.mi.s{background:rgba(0,0,0,.35);font-size:10px}
 .pal{display:flex;gap:4px}.pal i{width:18px;height:18px;display:block}
 #matter .mono{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.66)}
 /* LE LOGO — le fond perforé (background), le rail, le T, le mot. Quatre pièces,
@@ -308,18 +302,18 @@ button.mi.is-on{filter:none}
 #tz-seam i.is-on{opacity:1;height:14px}
 @media(prefers-reduced-motion:reduce){.pap,#tz-logo,.g3,.pap-lab{transition:none!important}}
 
-/* 3 · LE NOM — une SAISIE de figher.club (`.field` de /create) : du gris, pas
-   de navy, pas de perforation. Le navy et la perforation sont le papier du
-   TOTEHM ; ce champ est à la boutique. C'est un IDENTIFIANT : minuscules, sans
-   espace. Le « 0. » est au serveur. */
-#nm-field{display:flex;align-items:baseline;justify-content:center;gap:1px;background:var(--s2);border:none;
-  border-radius:var(--r);padding:11px 13px;width:100%;max-width:300px;cursor:text;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,0);transition:box-shadow .18s ease}
-#nm-field:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-#nm-prefix{font-family:var(--q);font-size:15px;color:var(--dim);user-select:none;flex:0 0 auto}
-#nm-input{font-family:var(--q);font-size:15px;letter-spacing:.02em;color:#fff;background:none;border:none;outline:none;
-  caret-color:#fff;width:100%;min-width:0;padding:1px 0;text-transform:lowercase}
-#nm-input::placeholder{color:var(--dim);text-transform:lowercase}
+/* Le nom reprend #sl-name de Decode. En saisie, on centre le préfixe et le texte réellement tapé. */
+.cloth-paper{position:relative;display:flex;align-items:center;justify-content:center;padding:0 10px;
+  width:min(200px,100%);aspect-ratio:3/1;font:700 13px/1.25 var(--q);letter-spacing:.02em;color:var(--coral)}
+.cloth-paper>svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.cloth-paper>span{position:relative;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nm-field{width:min(200px,70vw);cursor:text}
+#nm-field>.nm-compose{display:flex;align-items:baseline;font-size:clamp(16px,4.6vw,17px);overflow:visible}
+#nm-prefix{user-select:none;flex:none}
+.nm-edit{position:relative;min-width:2px;overflow:hidden}
+#nm-measure{display:block;min-height:1.25em;visibility:hidden;white-space:pre;padding-right:1px}
+#nm-input{position:absolute;inset:0;width:100%;font:inherit;letter-spacing:inherit;color:var(--coral);
+  background:none;border:0;outline:none;padding:0;text-align:left;caret-color:var(--coral);text-transform:lowercase}
 
 
 /* ── LE DÉPÔT, PLEIN ÉCRAN · 25/10 (Wah) : « full-screen step-by-step…
@@ -501,6 +495,9 @@ button.mi.is-on{filter:none}
 @media(max-height:440px){
   .dc{--dc-ins-t:50px;--dc-ins-x:20px;--dc-ins-b:50px}.dc.has-cta{--dc-ins-b:100px}
   .dc-cta,.dc.has-cta.is-last .dc-cta{bottom:44px}.dc-rail{bottom:22px}.dc-next{display:none}.dc-lead{bottom:24px}
+  /* Sur un écran qui défile, le chevron permet de passer à l'idée suivante. */
+  .dc.has-short-nav .dc-next{display:block;bottom:0;padding:5px}
+  .dc.has-short-nav .dc-rail{bottom:38px}
 }
 /* un écran bas : l'illustration se resserre, puis s'efface — le texte passe avant */
 @media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}
@@ -510,18 +507,26 @@ button.mi.is-on{filter:none}
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}
 /* ══ fin DISCOVER ══ */
+/* Reprend la lecture de Think same but opposite, avec défilement quand le texte dépasse. */
+#lxd{touch-action:pan-y}
+.lx-slide{gap:clamp(10px,2dvh,18px);justify-content:safe center;overflow-y:auto;overscroll-behavior-y:contain;
+  scrollbar-width:thin;scrollbar-color:#6a6a72 transparent}
+.lx-slide>*{flex:none}
+.lx-copy{max-width:min(100%,680px);font:400 clamp(16px,2vw,23px)/1.6 var(--mono);color:#fff}
+.lx-fine{font:400 clamp(13px,1.5vw,16px)/1.6 var(--mono);color:#bbb}
+@media(max-width:650px){.lx-copy{font-size:clamp(15px,4vw,17px);line-height:1.5}}
 /* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
 .k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
-  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d8e0;cursor:pointer;
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#b0b0ba;cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
-.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;color:#743169}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
 .k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
 .k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
@@ -768,7 +773,9 @@ div:not(:has(> :not(br,wbr))):hover,
 .st-card b:hover,
 .recap:hover,
 .kicker:hover,
+.say:hover,
 .sub:hover,
+.names:hover,
 .legal:hover,
 .gh .get:hover,
 .step-h:hover,
@@ -785,9 +792,10 @@ div:not(:has(> :not(br,wbr))):hover,
 .bx .sb:hover,
 .v-empty:hover,
 .v-empty .lnk:hover,
-#matter .w:hover,
+#matter .grp-label:hover,
 #matter .mono:hover,
-#nm-prefix:hover,
+.cloth-paper:hover,
+#nm-input:hover,
 #ph-lab:hover,
 #sr-lab:hover,
 .dc:hover,
@@ -803,9 +811,8 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-x:hover,
 .dc-next:hover,
 .dc-lead:hover,
-.dc-deep:hover,
-.dc-deep[aria-expanded="true"]:hover,
-.dc-more .dc-p:hover,
+.lx-fine:hover,
+.k2.bq-paper-key:hover,
 .eco-connect:hover,
 .eco-connect #member-txt:hover,
 .eco-connect #conn-txt:hover,
@@ -821,7 +828,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .k2-z:hover,
 .k2r .k2l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .field:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
-#nm-input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
@@ -829,13 +835,14 @@ div:not(:has(> :not(br,wbr))):hover,
 <body data-eco-auth="central">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="higher-slogan" viewBox="0 0 600 200">
-      <defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
+    <mask id="hmask"><rect width="600" height="200" fill="white"/>
         <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
         <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
         <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
-      </mask></defs>
-      <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
+    </mask>
+    <symbol id="higher-dos" viewBox="0 0 600 200"><rect width="600" height="200" fill="#333366" mask="url(#hmask)"/></symbol>
+    <symbol id="higher-slogan" viewBox="0 0 600 200">
+      <use href="#higher-dos"/>
       <!-- Higher : le slogan VECTORISÉ (27/09 — aucune webfont) --><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
     </symbol>
 <symbol id="lg-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"><defs><clipPath id="tgr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#tgr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#tgr_95349ecf51)"><g clip-path="url(#tgr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></symbol><symbol id="lg-t" viewBox="79.832 47.921 66.789 66.932" preserveAspectRatio="none"><defs><clipPath id="tgt_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="tgt_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="tgt_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="tgt_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#tgt_ffb4264ddd)"><g clip-path="url(#tgt_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#tgt_0eae0d8cca)"><g clip-path="url(#tgt_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#tgt_92fddf9f0e)"><g clip-path="url(#tgt_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#tgt_7d4c700d36)"><g clip-path="url(#tgt_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></symbol><symbol id="lg-wm" viewBox="74.997 121.602 77.584 46.683" preserveAspectRatio="none"><defs><g/><clipPath id="tgw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#tgw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></symbol>
@@ -979,11 +986,14 @@ div:not(:has(> :not(br,wbr))):hover,
     </div>
   </section>
 
-  <!-- 5 · LE NOM — un IDENTIFIANT, dans une saisie grise (figher.club) -->
+  <!-- 5 · LE NOM — un IDENTIFIANT, sur le verso perforé du Higher -->
   <section class="stage" id="s-name" data-s="name" aria-label="Name the piece">
     <div class="inner">
       <div class="step-h">5 · Engrave its name</div>
-      <label id="nm-field"><span id="nm-prefix">0.</span><input id="nm-input" maxlength="40" placeholder="name" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="The name of the piece"></label>
+      <label class="cloth-paper" id="nm-field">
+        <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg>
+        <span class="nm-compose"><span id="nm-prefix" aria-hidden="true">0.</span><span class="nm-edit"><span id="nm-measure" aria-hidden="true"></span><input id="nm-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="The name of the piece"></span></span>
+      </label>
       <div class="note dim" id="name-note"></div>
     </div>
   </section>
@@ -1024,33 +1034,33 @@ div:not(:has(> :not(br,wbr))):hover,
      geste ; sous CHAQUE écran, le geste du moment (`LXD.geste` : se connecter · Get Higher · déposer) et le prix du dépôt,
      en gris. Les mots sont ceux de la page, inchangés : les deux idées de l'intro, puis le métier qui vivait replié dans
      « How it works ». La page n'apporte que ce contenu : le dessin est celui de tous les Discover. ══ -->
-<div class="dc is-overlay has-cta" id="lxd" role="dialog" aria-modal="true" aria-label="Discover Totehm Luxury" hidden>
+<div class="dc is-overlay has-cta has-short-nav" id="lxd" role="dialog" aria-modal="true" aria-label="Discover Totehm Luxury" hidden>
   <button data-hover-art class="k2 k2-x bq-paper-key bq-close-key" id="lxd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <div class="dc-stage">
-    <div class="dc-s"><h2 class="dc-h">Totehmize my piece</h2>
-      <p class="dc-p">One element of your TOTEHM, hand-painted on a piece you already own — by an artist who lives in your city.</p>
-      <p class="dc-fine">Hermès · Louis Vuitton · Gucci — independent, not affiliated with these brands.</p></div>
-    <div class="dc-s"><h2 class="dc-h">Pigments that outlive us.</h2>
-      <p class="dc-p">Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a luxury piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></div>
-    <div class="dc-s"><h2 class="dc-h">Thirty days, or refunded.</h2>
-      <p class="dc-p">We give ourselves one month to find and secure the right artist — local, through a partner gallery — for your budget and your taste. If the project cannot be done, the deposit is refunded in full. Once the artist is secured, the work is in the gallery within two weeks.</p></div>
-    <div class="dc-s"><h2 class="dc-h">We read the material</h2><p class="dc-fine">100 % bespoke</p>
-      <p class="dc-p">Nothing is painted before your piece is studied. Your photo or video is read automatically, then by us: the material, its texture, its grain, its coating. Leather takes the work differently from coated canvas, and some finishes refuse it altogether. The primer and the paint are then chosen for that piece alone. That answer comes first, and it costs you nothing: if the piece cannot be painted, the deposit is refunded in full.</p></div>
-    <div class="dc-s"><h2 class="dc-h">We find your artist, where you are</h2><p class="dc-fine">local artists, always</p>
-      <p class="dc-p">Ask from Los Angeles, and the artist is from Los Angeles. It is written into the TOTEHM DNA. The mise en relation goes through a partner art gallery — the official and unavoidable intermediary — and we draw on the largest private network of galleries and artists there is. Your city, your budget and the style you chose decide who we go after: the higher the budget, the more prestigious the names we allow ourselves to approach. We give ourselves 30 days; past that, without an artist, you are refunded in full.</p></div>
-    <div class="dc-s"><h2 class="dc-h">We prepare the piece</h2>
-      <p class="dc-p">The step nobody sees, and the only one that decides whether the work lasts: degreasing, a light abrasion of the factory finish, hardware and linings masked, then an adhesion primer mixed for that exact material. A paint laid on an unprepared surface looks perfect for a week and cracks at the first fold.</p></div>
-    <div class="dc-s"><h2 class="dc-h">The artist paints it by hand</h2>
-      <p class="dc-p">Leather-grade pigments — made to bend with the material, never a hardware-store paint — laid in thin layers, each one dried before the next. Your element becomes the artwork. Nothing is printed, nothing is a transfer, nothing is a sticker. The artist has two weeks to finish and to drop the work at the partner gallery.</p></div>
-    <div class="dc-s"><h2 class="dc-h">It holds</h2>
-      <p class="dc-p">The paint is heat-set, then sealed with a flexible top-coat — matte or satin, your call — that takes water, UV and the folds of a piece you actually wear.</p></div>
-    <div class="dc-s"><h2 class="dc-h">A gallery, or an artist?</h2>
-      <p class="dc-p">We take one partner gallery per city, and we mandate local artists through it. Everything we offer — the split, the exclusivity, how a commission runs — is written here:</p>
+    <div class="dc-s lx-slide"><h2 class="dc-h">Totehmize my piece</h2>
+      <p class="dc-p lx-copy">One element of your TOTEHM, hand-painted on a piece you already own — by an artist who lives in your city.</p>
+      <p class="dc-fine lx-fine">Hermès · Louis Vuitton · Gucci — independent, not affiliated with these brands.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">Pigments that outlive us.</h2>
+      <p class="dc-p lx-copy">Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a luxury piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">Thirty days, or refunded.</h2>
+      <p class="dc-p lx-copy">We give ourselves one month to find and secure the right artist — local, through a partner gallery — for your budget and your taste. If the project cannot be done, the deposit is refunded in full. Once the artist is secured, the work is in the gallery within two weeks.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">We read the material</h2><p class="dc-fine lx-fine">100 % bespoke</p>
+      <p class="dc-p lx-copy">Nothing is painted before your piece is studied. Your photo or video is read automatically, then by us: the material, its texture, its grain, its coating. Leather takes the work differently from coated canvas, and some finishes refuse it altogether. The primer and the paint are then chosen for that piece alone. That answer comes first, and it costs you nothing: if the piece cannot be painted, the deposit is refunded in full.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">We find your artist, where you are</h2><p class="dc-fine lx-fine">local artists, always</p>
+      <p class="dc-p lx-copy">Ask from Los Angeles, and the artist is from Los Angeles. It is written into the TOTEHM DNA. The mise en relation goes through a partner art gallery — the official and unavoidable intermediary — and we draw on the largest private network of galleries and artists there is. Your city, your budget and the style you chose decide who we go after: the higher the budget, the more prestigious the names we allow ourselves to approach. We give ourselves 30 days; past that, without an artist, you are refunded in full.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">We prepare the piece</h2>
+      <p class="dc-p lx-copy">The step nobody sees, and the only one that decides whether the work lasts: degreasing, a light abrasion of the factory finish, hardware and linings masked, then an adhesion primer mixed for that exact material. A paint laid on an unprepared surface looks perfect for a week and cracks at the first fold.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">The artist paints it by hand</h2>
+      <p class="dc-p lx-copy">Leather-grade pigments — made to bend with the material, never a hardware-store paint — laid in thin layers, each one dried before the next. Your element becomes the artwork. Nothing is printed, nothing is a transfer, nothing is a sticker. The artist has two weeks to finish and to drop the work at the partner gallery.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">It holds</h2>
+      <p class="dc-p lx-copy">The paint is heat-set, then sealed with a flexible top-coat — matte or satin, your call — that takes water, UV and the folds of a piece you actually wear.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">A gallery, or an artist?</h2>
+      <p class="dc-p lx-copy">We take one partner gallery per city, and we mandate local artists through it. Everything we offer — the split, the exclusivity, how a commission runs — is written here:</p>
       <div class="dc-row"><a class="dc-lnk" href="/atelier">higher.boutique/atelier</a></div></div>
-    <div class="dc-s"><h2 class="dc-h">The deposit</h2>
-      <p class="dc-p"><span id="how-price">770 €</span> deposits the project: it pays for the study of your material, the tests on it and the search for your artist. If no artist is secured within 30 days, or if the piece cannot take the work, you are refunded in full. If it can, we tell you the price of the artwork before anything is painted, and the deposit counts towards it.</p></div>
+    <div class="dc-s lx-slide"><h2 class="dc-h">The deposit</h2>
+      <p class="dc-p lx-copy"><span id="how-price">770 €</span> deposits the project: it pays for the study of your material, the tests on it and the search for your artist. If no artist is secured within 30 days, or if the piece cannot take the work, you are refunded in full. If it can, we tell you the price of the artwork before anything is painted, and the deposit counts towards it.</p></div>
   </div>
-  <div class="dc-cta"><button class="dc-btn" id="lxd-go" type="button">Deposit my project</button><p class="dc-fine" id="lxd-prix"></p></div>
+  <div class="dc-cta"><button class="dc-btn" id="lxd-go" type="button">Deposit my project</button><p class="dc-fine lx-fine" id="lxd-prix"></p></div>
 </div>
 <script>
 /* ══ DISCOVER — copié de tools/discover.js dans chaque page (jamais importé) ══
@@ -1400,13 +1410,18 @@ async function load(){
 }
 
 /* ── MES DEVIS — la Box qui le porte, son statut, le prix posé par Wah ── */
+function clothName(name){
+  if(!name) return '';
+  const text=esc(name);
+  return '<div class="cloth-paper" title="'+text+'"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg><span>'+text+'</span></div>';
+}
 function paintQuotes(){
   const l = (A?.quotes || []).filter(q => q.status !== 'cancelled');
   $('quotes').classList.toggle('hide', !l.length || !A?.signed_in);
   $('quotes').innerHTML = (l.length ? '<div class="step-h">My quotes</div>' : '') + l.map(q => {
     return '<div class="qt" style="--skin:' + (SKINQ[q.view] || 'var(--navy)') + '">' +
       '<small>' + esc(String(q.created_at || '').slice(0, 10)) + '</small>' +
-      (q.name ? '<div class="cloth-n">' + esc(q.name) + '</div>' : '') +
+      clothName(q.name) +
       (q.text ? '<div class="nm">' + esc(q.text) + '</div>' : '') +
       (q.style ? '<small>' + esc(q.style) + '</small>' : '') +
       '<span class="st">' + esc(STATUS[q.status] || q.status) + '</span>' +
@@ -1642,7 +1657,7 @@ $('tz-papers').addEventListener('click',async e=>{
 /* LA MATIÈRE — ce qui est relié à l'élément, calculé en base (`my_box_matter`). */
 /* les GROUPES de mini-box, sous les clés que rend `_box_matter` — PONT : il dit encore `wisdom` pour MY STORY, et le
    paiement relit ces clés ; elles changent avec lui (lot des fonctions d'argent). */
-const MI={habits:['','how'],objectives:['o','why'],repulsions:['r','instead'],wisdom:['w','learned'],visions:['v','sees']};
+const MI={habits:['','how'],objectives:['o','why'],repulsions:['r','instead'],stories:['w','learned from'],wisdom:['w','learned from'],visions:['v','sees']};
 /* 26/10 (Wah) : tout part ÉTEINT ; un tap LIE la mini-box ou la photo à l'œuvre. */
 const estAllume=(k,x)=>LIE.matter.some(h=>h.kind===k&&h.text===x);
 const photoAllumee=id=>LIE.shots.includes(id);
@@ -1662,9 +1677,9 @@ async function openEl(b){
   if(error)console.error('[my_box_matter]',error.message);
   if(error||!m){c.innerHTML='<div class="mono">'+(error?'unavailable, try again':'this element is empty')+'</div>';return;}
   const groups=Object.entries(m.matter||{}).filter(([,a])=>(a||[]).length).map(([k,a])=>
-    '<div class="grp"><span class="w">'+esc((MI[k]||['',k])[1])+'</span>'+a.map(x=>
+    '<div class="grp"><span class="grp-label">'+esc((MI[k]||['',k])[1])+'</span>'+a.map(x=>
       '<button type="button" class="mi '+((MI[k]||[''])[0])+(estAllume(k,x.text)?' is-on':'')+'" data-k="'+esc(k)+'" data-t="'+esc(x.text)+'" aria-pressed="'+estAllume(k,x.text)+'">'+esc(x.text)+'</button>').join('')+'</div>').join('');
-  const son=m.extra&&m.extra.mood?'<div class="grp"><span class="w">sound</span><span class="mi s">'+esc(m.extra.mood)+'</span></div>':'';
+  const son=m.extra&&m.extra.mood?'<div class="grp"><span class="grp-label">sound</span><span class="mi s">'+esc(m.extra.mood)+'</span></div>':'';
   c.innerHTML=groups+son+(groups?'<div class="mono hint">tap what goes into the piece</div>':'');
   c.addEventListener('click',e=>{
     const q=e.target.closest('.mi[data-k]');if(!q)return;
@@ -1730,11 +1745,12 @@ const cleanName=v=>String(v||'').toLowerCase().replace(/^\s*\d+\.\s*/,'').replac
 let NAME_OK=false,NAME_SEQ=0,nameTimer=null;
 $('nm-input').addEventListener('input',()=>{
   const v=cleanName($('nm-input').value);if(v!==$('nm-input').value)$('nm-input').value=v;
+  $('nm-measure').textContent=v;
   NAME_OK=false;clearTimeout(nameTimer);ouvrir();
   const note=$('name-note');
+  const seq=++NAME_SEQ;
   if(v.length<2){note.className='note dim';note.textContent=v?'at least 2 characters':'';return;}
   note.className='note dim';note.textContent='checking…';
-  const seq=++NAME_SEQ;
   nameTimer=setTimeout(async()=>{
     const{data,error}=await sb.rpc('name_available',{candidate:epochPrefix()+v});
     if(seq!==NAME_SEQ)return;            /* une réponse tardive n'écrase pas un nom plus frais */
@@ -1903,6 +1919,7 @@ $('go').onclick=()=>{
    connecter · Get Higher · déposer), avec le prix du dépôt en gris. « précédent » et Échap referment la couche. ══ */
 const LXD=(()=>{
   const el=$('lxd'), cta=$('lxd-go'), prix=$('lxd-prix'), diag={ouvertures:0,gestes:0};
+  const slides=[...el.querySelectorAll('.lx-slide')];
   let dc=null, ouvert=false, origine=null, pousse=false, ensuite=null;
   const vu=id=>!$(id).classList.contains('hide');
   function geste(){
@@ -1913,9 +1930,24 @@ const LXD=(()=>{
     return {html:'…', f:null};
   }
   function peindre(){ const g=geste(); cta.innerHTML=g.html; cta.disabled=!g.f; prix.textContent=$('price').textContent||''; }
+  function ajusterLecture(slide){
+    const defile=slide.scrollHeight>slide.clientHeight+1;
+    slide.toggleAttribute('data-dc-libre',defile);
+    slide.tabIndex=defile&&slide.classList.contains('is-on')?0:-1;
+  }
   function ouvrir(){
     if(ouvert||!window.TOTEHM_DISCOVER) return; ouvert=true; diag.ouvertures++; origine=document.activeElement;
-    el.hidden=false; if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{}); dc.activer(true); dc.aller(0,true); peindre();
+    el.hidden=false;
+    if(!dc){
+      dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:i=>{
+        slides[i].scrollTop=0;
+        slides.forEach(ajusterLecture);
+      }});
+      const taille=new ResizeObserver(entrees=>entrees.forEach(({target})=>ajusterLecture(target)));
+      slides.forEach(slide=>taille.observe(slide));
+      document.fonts.ready.then(()=>slides.forEach(ajusterLecture));
+    }
+    dc.activer(true); dc.aller(0,true); peindre();
     void el.offsetWidth; document.body.classList.add('is-dc'); el.classList.add('is-open');
     try{ history.pushState({lxd:1},''); pousse=true; }catch(_){ pousse=false; }
     setTimeout(()=>{ try{ $('lxd-x').focus({preventScroll:true}); }catch(_){} },60);
@@ -1930,7 +1962,12 @@ const LXD=(()=>{
   addEventListener('popstate',()=>{ if(ouvert){ pousse=false; clore(); } });
   cta.addEventListener('click',()=>{ const g=geste(); if(!g.f) return; diag.gestes++; fermer(g.f); });
   $('lxd-x').addEventListener('click',()=>fermer());
-  addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fermer(); } },true);
+  addEventListener('keydown',e=>{
+    if(!ouvert) return;
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fermer(); }
+    if(e.target.closest?.('.lx-slide[data-dc-libre]')&&['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key))
+      e.stopImmediatePropagation();
+  },true);
   $('lx-discover').addEventListener('click',ouvrir);
   window.__totehm_lxd=()=>({ouvert, ecran:dc?dc.index():-1, total:dc?dc.total():0, ...diag});
   return {ouvrir, fermer};
@@ -2046,9 +2083,9 @@ async function loadAdmin(){
   $('admin-list').innerHTML = ADM.map(q => {
     return '<div class="qa"><small>' + esc(q.pseudo || 'member') + ' · ' + esc(q.email) + ' · ' + esc(String(q.created_at || '').slice(0, 10)) + (q.test ? ' · test' : '') + '</small>' +
       (PHOTOS[q.id] ? '<img class="qa-photo" src="' + esc(PHOTOS[q.id]) + '" alt="the piece">' : '') +
-      (q.name ? '<div class="cloth-n">' + esc(q.name) + '</div>' : '') +
+      clothName(q.name) +
       (q.note ? '<div>' + esc(q.note) + '</div>' : '') +
-      (q.text ? '<div class="nm" style="color:var(--mid)">' + esc(q.text) + '</div>' : '') +
+      (q.text ? '<div class="nm">' + esc(q.text) + '</div>' : '') +
       (q.status === 'quoted' ? '<span class="mono">deposit · ' + money(q.quote_cents, q.currency) + '</span>' : '') +
       '<div class="row"><input class="field" type="number" min="0.5" step="0.01" inputmode="decimal" placeholder="price €" data-cents="' + q.id + '">' +
       '<input class="field" maxlength="280" placeholder="a word (optional)" data-word="' + q.id + '"></div>' +

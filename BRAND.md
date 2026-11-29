@@ -74,8 +74,10 @@ développement personnel, un réseau social classique, une marque streetwear cla
   bleu clair `#36498c`, rouge-violet `#743169` (les panneaux un ton en arrière : `#22224a` · `#263362` · `#51224a`) ·
   10 % les sept intentions, en trait ou en point, jamais une surface. Exception : le TOTEHM déployé, où le navy domine.
 - **Coral `#fbd5ca`** = le NOM d'un TOTEHM (toujours sur son papier navy perforé, même au coin membre), la méthode Stoner, le « Get » de [Get Higher]. Nulle part ailleurs : CONNECT WITH MY TOTEHM est un bouton normal.
-- **Space Mono et Quantico, rien d'autre.** Quantico = ce que le membre tape et le nom d'un TOTEHM (Coral, sans
-  espace, seulement au verso). Space Mono = tout le reste ; un titre = Space Mono Bold en capitales.
+- **Space Mono et Quantico.** Quantico blanc pour le texte des boxes et mini-boxes, y compris « learned from ».
+  Quantico coral pour les noms sur le verso de leur papier. Space Mono pour les titres, les explications et les contrôles.
+- **Icônes des touches en gris.** Le blanc marque le Higher et le logo TOTEHM. Les explications se lisent en Space Mono,
+  avec le texte principal bien contrasté et le texte secondaire en gris clair.
 - Aucune bordure autour d'une box (elle se détache par sa valeur) ; carrée, avec sa loupe (× 1,25, en place) partout où elle est
   détaillée ; une tuile grandit au survol (× 1,06). Contrôles gris, `border-radius:10px`, ajustés au label, jamais un fond blanc ; sur ordinateur, TOUT texte devient blanc au survol, quelle que soit sa couleur au repos (`tools/hover.py`, toutes les feuilles de style) ; surfaces, dessins et contrôles désactivés restent intacts, aucun survol collant au toucher.
 - **Continuité** : rien ne se coupe entre deux vues, deux pages, deux couches — l'objet se transforme, jamais un écran figé.
@@ -93,6 +95,9 @@ Un vêtement porte **n'importe quelle box** du TOTEHM, dans un style artistique 
 (collection 2026-27), retrouvé par Decode. **DEUX PIÈCES, DEUX MODES, JAMAIS DÉFORMÉES.** Le **[Higher]** (600 × 200,
 ratio 3, **18 trous**) : recto = le slogan, la marque ; **verso = le NOM D'UN CLOTH**, Quantico coral. Le **[TOTEHM]**
 (carré, **12 trous**) : recto = le logo ; **verso = le NOM D'UN MEMBRE, coral, sur TOUT le carré** ; zoomé = son tableau de bord.
+Le nom du Cloth s'affiche toujours au centre du verso navy perforé du Higher, en Quantico 700 coral, 13 px et sur une ligne.
+Ce format s'applique à la confirmation Streetwear après paiement, aux projets Luxury et au Decode. La signature « Totehmized by »
+porte le nom coral du membre, centré sur le verso du TOTEHM carré. En saisie, `0.` seul est centré et reste collé au nom quand on tape.
 La forme et les trous ne changent JAMAIS ; les trous laissent voir derrière. Un nom de membre ne rétrécit plus, **il se RÉPARTIT**, lu
 gauche → droite (≤ 5 lettres une ligne, 4 colonnes, 5 au-delà de 16 ; son décalage vient du nom, donc son dessin ne change pas —
 `tools/totehm_name.js`) ; la pièce TOURNE d'un morceau, la retourner sur com reforme UNE ligne. Jamais un aplat ni une bordure qui l'imite, jamais nu. Sept concepts, Wah choisit, le client découvre à l'expédition.

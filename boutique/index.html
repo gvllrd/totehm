@@ -52,15 +52,15 @@ body[data-mode="streetwear"] #bq-select .bq-sw,body[data-mode="luxury"] #bq-sele
 /* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
 .k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
-  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d8e0;cursor:pointer;
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#b0b0ba;cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
-.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;color:#743169}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
 .k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
 .k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
@@ -69,7 +69,7 @@ body[data-mode="streetwear"] #bq-select .bq-sw,body[data-mode="luxury"] #bq-sele
 @media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
 /* ══ fin boutique_keys ══ */
-#bq-flip{margin-bottom:2px;color:#fff}
+#bq-flip{margin-bottom:2px}
 /* LA LIGNE DU MODE : ce qui fait la force de chacun, une ligne, en fondu — jamais deux à la fois. */
 #bq-line{display:grid;margin-top:16px;min-height:34px}
 .bq-l{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;visibility:hidden;
@@ -111,7 +111,7 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 #bv[data-v="h"]{--bv-y:-28px}#bv[data-v="g"]{--bv-x:-28px}#bv[data-v="d"]{--bv-x:28px}
 #bv-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:14px;flex:none}
 #bv-titre{font:700 11px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
-#bv-mode{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92}
+#bv-select-slot{margin-top:7px}
 /* Le papier de Refine conserve ses douze trous et sa couleur ; son capuchon descend à l'appui. */
 #tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--gap);margin-bottom:20px;isolation:isolate}
@@ -131,7 +131,7 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 .bv-vision,.bv-grind-objectives{--paper:var(--blue)}
 .bv-grind{--paper:var(--navy);z-index:2}
 .bv-grind-habits{--paper:#3a3a70}
-#tz-papers .k2{border-radius:0;color:#fff;touch-action:manipulation;transform:none;filter:none;
+#tz-papers .k2{border-radius:0;color:#d8d8e0;touch-action:manipulation;transform:none;filter:none;
   font:700 clamp(9px,2.6vw,11px)/1.15 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.065em}
 #tz-papers .bv-view-key{position:absolute;inset:0;width:100%;height:100%;padding:0 4px;background:none;box-shadow:none}
 #tz-papers.is-grind #bv-grind{visibility:hidden}
@@ -176,7 +176,8 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
   font:700 10px/1.3 'Space Mono',monospace;cursor:pointer;box-shadow:0 2px 0 #292936}
 #bv-guide .bv-choice[aria-pressed="true"]{background:#333366;color:#fff}
 #bv-guide .bv-choice:is(:active,.is-press){transform:translateY(2px);box-shadow:none}
-#bv-copy,#bv-map-note{font:400 11px/1.5 'Space Mono',monospace;color:#b8b8c2;margin:0}
+#bv-copy,#bv-map-note{font:400 12px/1.6 'Space Mono',monospace;color:#bbb;margin:0}
+#bv-copy{font-size:clamp(13px,1.6vw,15px);max-width:42ch}
 #bv-guide .bv-add{padding:5px 10px}
 #bv[data-v="g"] #bv-list,#bv[data-v="d"] #bv-list{gap:10px}
 .sh-t{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:5px;color:#fff;text-decoration:none;cursor:pointer}
@@ -336,11 +337,11 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   color:rgba(255,255,255,.74);margin-top:5px;display:flex;flex-wrap:wrap;gap:0 10px}
 .dc-bx .lock{font-family:'Space Mono',monospace;font-size:11px;line-height:1.7;color:rgba(255,255,255,.88)}
 .dc-grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:9px}
-.dc-grp .w{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;
+.dc-grp .grp-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;
   color:rgba(255,255,255,.5);margin-right:3px}
-.dc-mi{font-family:'Quantico',sans-serif;font-size:11px;color:#fff;padding:2px 7px;background:var(--navy)}
-.dc-mi.o{background:var(--blue)}.dc-mi.r{background:var(--rep)}.dc-mi.w{background:#5b2652}.dc-mi.v{background:#2b3a73}
-.dc-mi.s{background:rgba(0,0,0,.35);font-family:'Space Mono',monospace;font-size:10px}
+.dc-mi{font-family:'Quantico',sans-serif;font-size:11px;color:#fff;padding:2px 7px;background:var(--navy);max-width:100%;overflow-wrap:anywhere}
+.dc-mi.o{background:var(--blue)}.dc-mi.r{background:var(--rep)}.dc-mi.w{background:var(--rep)}.dc-mi.v{background:var(--blue)}
+.dc-mi.s{background:rgba(0,0,0,.35);font-size:10px}
 /* ══ LA CARD D'UN TOTEHM CLOTH · 09/11/2026 (Wah) ═════════════════════════
    « Qq voit l'œuvre et le nom du totehm dans la rue sur le dos du vêtement…
    il atterrit sur la page avec l'œuvre. Il y a une possibilité de le retourner
@@ -352,6 +353,14 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
    La couleur de la card vient de la VUE de la box (Wah, 09/11) : objectif,
    répulsion et habit restent navy ; vision est le bleu clair ; MY STORY le
    rouge-violet. Ce sont les teintes du TOTEHM, pas des couleurs inventées. */
+/* La loupe agrandit aussi le texte et laisse défiler la partie qui dépasse l'écran. */
+.dc-card-frame{position:relative;width:min(100%,340px)}
+.dc-card-frame.is-zoom{width:min(100%,425px)}
+.dc-card-view{width:100%;container-type:inline-size;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.dc-card-view .dc-piece{--dcw:min(100cqw,340px)}
+.dc-card-frame.is-zoom .dc-piece{zoom:1.25;touch-action:auto}
+#dc-zoom{position:absolute;z-index:4;top:8px;right:8px}
+#dc-zoom[aria-pressed="true"] .dc-plus{display:none}
 .dc-piece{--dcw:min(100%,340px);position:relative;width:var(--dcw);aspect-ratio:2/3;
   perspective:1500px;flex:none;--trait:calc(var(--dcw) * .01172)}
 .dc-faces{position:absolute;inset:0;transform-style:preserve-3d;
@@ -398,8 +407,8 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   color:#fff;display:block;line-height:1.5}
 .dc-dos .nm{display:block;font-family:'Quantico',sans-serif;font-size:13px;line-height:1.45;color:#fff;
   word-break:break-word}
-.dc-dos .mi{display:inline-block;font-family:'Quantico',sans-serif;font-size:10px;line-height:1.5;color:#fff;
-  padding:2px 7px;background:rgba(0,0,0,.26);margin:0 4px 4px 0}
+.dc-dos .mi{display:inline-block;font-family:'Quantico',sans-serif;font-size:12px;line-height:1.5;color:#fff;
+  padding:2px 7px;margin:0 4px 4px 0}
 .dc-duo{display:flex;gap:12px;width:100%;margin-top:0}
 .dc-duo>div{flex:1 1 0;min-width:0}
 .dc-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;margin-top:2px}
@@ -608,6 +617,9 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 #hb[data-tab="cloths"] #hb-cloths,#hb[data-tab="luxury"] #hb-luxury,#hb[data-tab="account"] #hb-account{display:flex}
 .hb-row{background:#000;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:4px}
 .hb-row b{font-family:'Quantico',sans-serif;font-weight:400;font-size:15px;color:var(--coral)}
+.hb-cloth-name{position:relative;display:flex;align-items:center;justify-content:center;padding:0 10px;width:min(170px,100%);aspect-ratio:3}
+.hb-cloth-name>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hb-row .hb-cloth-name>b{position:relative;font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hb-row span{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#b8b8c2}
 /* 02/11 (Wah) : MY TOTEHM, SIGN OUT et SIMPLE TERMS OF SALE sont des BOUTONS de
    la marque — du gris, aucun surlignage. C'est le même habit que les onglets. */
@@ -887,11 +899,17 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
 :is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
 div:not(:has(> :not(br,wbr))):hover,
 #bq-select .k2l span:hover,
+.k2.bq-paper-key:hover,
 .bn:hover,
 #bn-dn-w:hover,
-#bv-mode:hover,
+#tz-papers .k2:hover,
 .bv-g:hover,
 .bv-vide:hover,
+#bv-guide .bv-choice:hover,
+#bv-copy:hover,
+#bv-map-note:hover,
+#rdr-loc-note:hover,
+#rdr-map-credit:hover,
 .hm-fine:hover,
 .btn-sig:hover,
 .btn-coral:hover,
@@ -908,7 +926,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-facts .by-w i:hover,
 .dc-bx .sb:hover,
 .dc-bx .lock:hover,
-.dc-grp .w:hover,
+.dc-grp .grp-label:hover,
 .dc-devant .dc-art span:hover,
 .dc-f .k:hover,
 .dc-duo .k:hover,
@@ -1061,12 +1079,8 @@ div:not(:has(> :not(br,wbr))):hover,
 
 <!-- ↑ ← → : CE QUE JE TOTEHMISE -->
 <div id="bv" role="dialog" aria-modal="true" aria-label="What I totehmize" aria-hidden="true" inert>
-  <div id="bv-head"><span id="bv-titre"></span><span id="bv-mode"></span></div>
+  <div id="bv-head"><span id="bv-titre"></span><span id="bv-select-slot"></span></div>
   <div id="bv-guide" hidden>
-    <div class="bv-choose" role="group" aria-label="Totehmization mode">
-      <button type="button" class="k2r bv-choice" data-bv-mode="streetwear" aria-pressed="false">Streetwear</button>
-      <button type="button" class="k2r bv-choice" data-bv-mode="luxury" aria-pressed="false">Luxury</button>
-    </div>
     <p id="bv-copy" aria-live="polite"></p>
     <a class="btn-sig bv-add" id="bv-add" href="https://www.totehm.com/totehm">Add a photo</a>
     <div class="bv-choose" id="bv-spot-layout" role="group" aria-label="Spot display" hidden>
@@ -1343,7 +1357,7 @@ const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
    respectivement bleu clair ou rouge-violet. » Ce sont les teintes du TOTEHM. */
 const DC_CARD={habits:'#333366',objectives:'#333366',repulsions:'#333366',visions:'#36498c',stories:'#743169'};
 /* Le mot de chaque vue au-dessus de ses mini-boxes, comme dans streetwear. */
-const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'my story',visions:'vision'};
+const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
 const DC_STAGE={making:'in the making',production:'in production',shipped:'shipped',cancelled:'cancelled'};
 /* 28/11 — DECODE GRATUIT POUR LA RUE (Wah : « un nom qui permet de retrouver l'input en ligne par
    toutes les personnes qui ont vu l'œuvre et le nom dans la rue »). `reveal_cloth` rend `public` :
@@ -1370,7 +1384,7 @@ function dcBox(d){
   /* Les mini-boxes ne sont PAS dissociées de leur box-mère : elles vivent dedans,
      groupées par vue, comme au moment où le membre les a allumées. */
   const grp=d.matter&&typeof d.matter==='object'?Object.entries(d.matter).filter(([,a])=>(Array.isArray(a)?a:[]).length)
-    .map(([k,a])=>'<div class="dc-grp"><span class="w">'+esc((DC_MW[vueDuJour(k)]||k))+'</span>'+
+    .map(([k,a])=>'<div class="dc-grp"><span class="grp-label">'+esc((DC_MW[vueDuJour(k)]||k))+'</span>'+
       a.map(x=>'<span class="dc-mi '+(DC_MI[vueDuJour(k)]||'')+'">'+esc(x&&x.text||'')+'</span>').join('')+'</div>').join(''):'';
   return '<div class="dc-bx" style="--skin:'+V[1]+'">'+(tick?'<span class="tick">'+tick+'</span>':'')+
     '<div class="sb">'+esc(V[0])+'</div><div class="nm">'+esc(d.text||'')+'</div>'+
@@ -1402,7 +1416,7 @@ function decodeHTML(d,signed){
     if(d.matter&&typeof d.matter==='object')
       corps+=Object.entries(d.matter).filter(([,a])=>(Array.isArray(a)?a:[]).length)
         .map(([k,a])=>'<div class="dc-f mat"><span class="k">'+esc(DC_MW[vueDuJour(k)]||k)+'</span>'+
-          a.map(x=>'<span class="mi">'+esc(x&&x.text||'')+'</span>').join('')+'</div>').join('');
+          a.map(x=>'<span class="mi dc-mi '+(DC_MI[vueDuJour(k)]||'')+'">'+esc(x&&x.text||'')+'</span>').join('')+'</div>').join('');
   }
   /* LES PHOTOS : dans la card, pas dessous. Un tap les ouvre en plein écran. */
   const media=d.mine?'<div class="dc-f"><span class="k">media</span><div class="dc-ph" id="dc-shots"></div></div>':'';
@@ -1417,7 +1431,7 @@ function decodeHTML(d,signed){
   /* LE TOTEHMISATEUR : son papier perforé, le mot TOTEHM dessus, son nom en
      coral — et un tap mène à sa page d'ABONNEMENT sur COM. */
   const nom=esc(d.owner||'');
-  const sig=d.owner?'<div class="dc-sig"><i class="pap"></i><span class="k">totehmized by</span>'+
+  const sig=d.owner?'<div class="dc-sig"><i class="pap" aria-hidden="true"></i><span class="k">totehmized by</span>'+
     (d.owner_id?'<a class="who" href="'+COM_AT(d.owner)+'" rel="noopener">'+nom+'</a>'
                :'<span class="who">'+nom+'</span>')+
     '</div><span class="dc-wm" aria-hidden="true"><svg class="gl"><use href="#lg-wm"/></svg></span>':'';
@@ -1428,10 +1442,13 @@ function decodeHTML(d,signed){
         '<span class="dc-cap" aria-hidden="true"><svg class="gl"><use href="#lg-t"/></svg></span>'+
         corps+media+duo+support+etape+sig+
       '</div></div>';
-  const card='<div class="dc-piece" id="dc-piece" style="--skin:'+skin+'">'+
+  const card='<div class="dc-card-frame" id="dc-card-frame"><div class="dc-card-view" id="dc-card-view" role="region" aria-label="Totehm Cloth card">'
+      +'<div class="dc-piece" id="dc-piece" style="--skin:'+skin+'">'+
       '<div class="dc-faces">'+
         '<div class="dc-face dc-devant" id="dc-devant">'+art+'</div>'+dos+
-      '</div></div>';
+      '</div></div></div>'
+      +'<button type="button" class="k2 bq-paper-key" id="dc-zoom" data-hover-art aria-label="Zoom the card" aria-pressed="false" aria-controls="dc-card-view">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7.5 10h5"/><path class="dc-plus" d="M10 7.5v5"/></svg></button></div>';
   /* SOUS LA CARD, UNE SEULE TUILE QUI SE TRANSFORME : le NOM au recto, le DOPE
      au verso. Même papier perforé, même place — rien ne disparaît. */
   /* LA PIÈCE [HIGHER] en mode VERSO : elle porte le NOM du Cloth au recto de la
@@ -1931,6 +1948,7 @@ $('decode-q').addEventListener('click',e=>e.stopPropagation());
 const HB_ETAT={making:'in the making',production:'in production',shipped:'shipped',cancelled:'cancelled'};
 const HB_LUX={quoted:'deposited',paid:'paid',requested:'studied',declined:'refunded',cancelled:'cancelled'};
 const hbVide=t=>'<div class="hb-vide">'+esc(t)+'</div>';
+const hbClothName=name=>'<div class="hb-cloth-name">'+HIGHER_SVG+'<b>'+esc(name)+'</b></div>';
 const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<br><button type="button" data-hb-connect="1">connect with my totehm</button></div>';
 /* 28/11 — MY ACCOUNT : dope news et contact. Les titres sont des LIGNES grises (`span`) : le corail est le nom
    du membre, rien d'autre. */
@@ -1956,14 +1974,14 @@ async function hbTableau(){
     $('hb-account').innerHTML=hbConnect+hbNews(false)+hbContact(''); return;
   }
   const cl=Array.isArray(d.cloths)?d.cloths:[];
-  $('hb-cloths').innerHTML=cl.length?cl.map(c=>'<div class="hb-row"><b>'+esc(c.name||'')+'</b>'
+  $('hb-cloths').innerHTML=cl.length?cl.map(c=>'<div class="hb-row">'+(c.name?hbClothName(c.name):'')
     +'<span>'+[c.garment,c.size,c.at,c.test?'test':''].filter(Boolean).map(esc).join(' · ')+'</span>'
     +'<span>'+esc(HB_ETAT[c.stage]||c.stage||'')+'</span>'
     +(c.tracking?'<a href="'+esc(c.tracking)+'" target="_blank" rel="noopener">track it</a>':'')
     +'<button type="button" data-hb-decode="'+esc(c.name||'')+'">decode it</button></div>').join('')
     :hbVide('No cloth yet. A box of your TOTEHM becomes one.');
   const lx=Array.isArray(d.luxury)?d.luxury:[];
-  $('hb-luxury').innerHTML=lx.length?lx.map(q=>'<div class="hb-row"><b>'+esc(q.name||q.brand||'')+'</b>'
+  $('hb-luxury').innerHTML=lx.length?lx.map(q=>'<div class="hb-row">'+(q.name?hbClothName(q.name):'<b>'+esc(q.brand||'')+'</b>')
     +'<span>'+[q.brand,q.piece,q.at].filter(Boolean).map(esc).join(' · ')+'</span>'
     +'<span>'+esc(HB_LUX[q.status]||q.status||'')+'</span></div>').join('')
     :hbVide('No luxury project yet.');
@@ -1984,6 +2002,16 @@ $('decode-fs').addEventListener('click',e=>{
     if(p&&p.classList.contains('is-back'))dope(); else dcRetourner();
     return;
   }
+  const loupe=e.target.closest('#dc-zoom');
+  if(loupe){
+    const zoom=$('dc-card-frame').classList.toggle('is-zoom'), zone=$('dc-card-view');
+    const debord=zone.scrollWidth-zone.clientWidth;
+    loupe.setAttribute('aria-pressed',String(zoom));
+    zone.tabIndex=zoom&&debord>0?0:-1;
+    zone.scrollLeft=zoom?debord/2:0;
+    DC_PRIS=false;
+    return;
+  }
   if(e.target.closest('#dc-turn')){dcRetourner();return;}
   const fig=e.target.closest('.dc-ph figure');
   if(fig){const im=fig.querySelector('img');if(im&&im.src)plein(im.src);return;}
@@ -1997,7 +2025,7 @@ $('decode-fs').addEventListener('click',e=>{
    lui : le scroll leur disputait le geste. */
 $('decode-fs').addEventListener('touchstart',e=>{
   const p=e.target.closest&&e.target.closest('.dc-piece');
-  DC_PRIS=!!p; if(p){DC_X=e.touches[0].clientX;DC_Y=e.touches[0].clientY;}
+  DC_PRIS=!!p&&!$('dc-card-frame')?.classList.contains('is-zoom'); if(DC_PRIS){DC_X=e.touches[0].clientX;DC_Y=e.touches[0].clientY;}
 },{passive:true});
 $('decode-fs').addEventListener('touchmove',e=>{
   if(!DC_PRIS)return;
@@ -2010,7 +2038,7 @@ $('decode-fs').addEventListener('touchmove',e=>{
 $('decode-fs').addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch')return;
   const p=e.target.closest&&e.target.closest('.dc-piece');
-  DC_PRIS=!!p; if(p){DC_X=e.clientX;DC_Y=e.clientY;}
+  DC_PRIS=!!p&&!$('dc-card-frame')?.classList.contains('is-zoom'); if(DC_PRIS){DC_X=e.clientX;DC_Y=e.clientY;}
 });
 $('decode-fs').addEventListener('pointermove',e=>{
   if(!DC_PRIS||e.pointerType==='touch'||!e.buttons)return;
@@ -2086,7 +2114,10 @@ const MODE=(()=>{
   return { get:()=>m, set(v){ m=v==='streetwear'?'streetwear':'luxury'; try{ localStorage.setItem('bq_mode',m); }catch(_){} peindre(); },
            basculer(){ this.set(m==='luxury'?'streetwear':'luxury'); } };
 })();
-$('bq-select').onclick=()=>MODE.basculer();
+$('bq-select').onclick=()=>{
+  MODE.basculer();
+  VUES.modeChange();
+};
 
 /* LA MÉTHODE STONER — les onze films du seau public `stoner-method`, à la suite, sans un mot. Le son part avec le
    doigt qui a tapé ; refusé, le film part muet plutôt que de figer. Un film qui manque est sauté. */
@@ -2711,15 +2742,12 @@ const VUES=(()=>{
   });
   function guide(){
     const mode=MODE.get(), source=ouvert==='d'?'spot':'photo';
-    $('bv-mode').hidden=ouvert!=='h';
-    $('bv-mode').textContent=mode;
     $('bv-copy').textContent=mode==='streetwear'
       ? 'Choose a '+source+' to create a Totehm Cloth with its box.'
       : 'Choose a '+source+' and its box to guide an artist in transforming a piece you own.';
     const ajout=ouvert==='d'?'spot':'media';
     $('bv-add').textContent=ouvert==='d'?'Add a spot':'Add a photo';
     $('bv-add').href='https://www.totehm.com/totehm?boutique='+ajout+'&mode='+mode;
-    el.querySelectorAll('[data-bv-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bvMode===mode)));
     el.querySelectorAll('.sh-t').forEach(a=>{ const x=prises[Number(a.dataset.k)]; if(x) a.href=lien(GENRE[x.kind],x.ref,x.id); });
   }
   function clicNormal(e){ return !e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey; }
@@ -2729,7 +2757,6 @@ const VUES=(()=>{
   };
   $('bv-guide').addEventListener('click',e=>{
     const b=e.target.closest('button');
-    if(b?.dataset.bvMode){ MODE.set(b.dataset.bvMode); guide(); }
     if(b?.dataset.bvLayout) choisirDisposition(b.dataset.bvLayout);
   });
   async function situerSpots(s){
@@ -2772,6 +2799,7 @@ const VUES=(()=>{
     retour=document.activeElement===document.body?$('bn-'+{h:'up',g:'lf',d:'rt'}[d]):document.activeElement;
     bqInerte(true);
     el.inert=false;
+    $('bv-select-slot').append($('bq-select'));
     el.dataset.v=d; el.classList.remove('is-part'); el.classList.add('is-on'); el.setAttribute('aria-hidden','false');
     papier.hidden=d!=='h';
     $('bv-guide').hidden=d==='h';
@@ -2785,7 +2813,7 @@ const VUES=(()=>{
     }
     document.body.classList.add('is-bv');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(ouvert===d) el.classList.add('is-open'); }));
-    $('bv-titre').textContent=TITRE[d]; $('bv-mode').textContent=MODE.get(); note.textContent='';
+    $('bv-titre').textContent=TITRE[d]; note.textContent='';
     liste.innerHTML='<div class="bv-vide">…</div>'; liste.scrollTop=0;
     try{ history.pushState({bv:1},''); hist=true; }catch(_){ hist=false; }
     if(d==='h') grind.focus({preventScroll:true});
@@ -2794,6 +2822,7 @@ const VUES=(()=>{
   }
   function rendre(){ if(!ouvert) return; ouvert=null; hist=false; seq++;
     carte.fermer();
+    $('bq-keys').insertBefore($('bq-select'),$('bq-flip'));
     el.inert=true;
     el.classList.remove('is-open'); el.setAttribute('aria-hidden','true'); document.body.classList.remove('is-bv');
     bqInerte(false);
@@ -2895,7 +2924,14 @@ const VUES=(()=>{
   liste.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.bv-bx')){ e.preventDefault(); choisir(e.target); } });
   $('bv-x').onclick=fermer;
   addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fermer(); } },true);
-  return { ouvrir, fermer, ouvert:()=>ouvert };
+  return { ouvrir, fermer, ouvert:()=>ouvert, modeChange(){
+    if(!ouvert) return;
+    if(ouvert==='h') liste.querySelectorAll('.bv-bx[data-href]').forEach(b=>{
+      const h=b.dataset.href;
+      b.dataset.href='/'+MODE.get()+h.slice(h.indexOf('?'));
+    });
+    else guide();
+  } };
 })();
 
 /* GREATNESS : le clic lance le film dans la page, avec le son si le navigateur l'autorise. */

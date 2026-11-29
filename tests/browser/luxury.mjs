@@ -25,7 +25,7 @@ const rpc = {
     visions:[{ id:'v1', text:'A studio by the sea', is:['express'] }],
   },
   my_box_matter: () => ({ text:'Slow is smooth', view:'wisdom', palette:['#378ADD'],
-    matter:{ objectives:[{ text:'Marathon in May' }],
+    matter:{ objectives:[{ text:'Marathon in May' }], stories:[{ text:'Start before dawn' }],
              habits:[{ text:'Run the hill again before anyone else wakes up, even when the rain has turned the trail into a river' }] },
     extra:{ mood:'Low end theory' } }),
   my_box_shots: () => ([
@@ -109,7 +109,8 @@ ok(await pg.evaluate(() => document.getElementById('lxd').hidden && !window.__to
 await pg.click('#lx-discover');
 await pg.waitForFunction(() => window.__totehm_lxd().ouvert);
 const croixDiscover=pg.locator('#lxd-x');
-const nouveauCapuchon=await croixDiscover.evaluate(b=>getComputedStyle(b,'::before').content==='""' && b.offsetWidth===40);
+const nouveauCapuchon=await croixDiscover.evaluate(b=>getComputedStyle(b,'::before').content==='""' && b.offsetWidth===40
+  && getComputedStyle(b.querySelector('svg')).stroke==='rgb(176, 176, 186)');
 await croixDiscover.click();
 await pg.waitForFunction(() => !window.__totehm_lxd().ouvert);
 ok(nouveauCapuchon && (await D()).stage==='intro','la croix du Discover reprend le capuchon et revient à l’intro');
@@ -127,11 +128,31 @@ const lx = await pg.evaluate(() => ({ ...window.__totehm_lxd(), go: document.get
   visibles: [...document.querySelectorAll('#lxd .dc-s')].filter(e => getComputedStyle(e).visibility === 'visible').length }));
 ok(lx.total === 10 && lx.ecran === 0 && lx.visibles === 1 && /Deposit my project/.test(lx.go) && /770/.test(lx.prix),
   '19/11 · dix écrans, UN visible ; sous chacun, le geste du moment et le prix du dépôt ' + JSON.stringify(lx));
+const texteDiscover=await pg.locator('#lxd .dc-s.is-on').evaluate(el=>[...el.querySelectorAll('p')].map(p=>{
+  const s=getComputedStyle(p); return { px:parseFloat(s.fontSize), font:s.fontFamily, color:s.color };
+}));
+ok(texteDiscover[0].px>=15 && texteDiscover[0].font.includes('Space Mono') && texteDiscover[0].color==='rgb(255, 255, 255)'
+  && texteDiscover[1].px>=13 && texteDiscover[1].color==='rgb(187, 187, 187)', 'Discover reprend une lecture Space Mono, texte principal et secondaire');
 await pg.keyboard.press('ArrowDown');
 await pg.waitForTimeout(700);
 ok((await pg.evaluate(() => window.__totehm_lxd().ecran)) === 1 && (await D()).stage === 'intro',
   'une flèche tourne UN écran du Discover, et le rouleau dessous ne bouge pas');
 await pg.screenshot({ path: OUT + '/lux_discover.png' });
+
+const viewport=pg.viewportSize();
+await pg.setViewportSize({width:360,height:430});
+await pg.emulateMedia({reducedMotion:'reduce'});
+for(let i=2;i<=4;i++){
+  await pg.locator('#lxd .dc-next').click();
+  await pg.waitForFunction(i=>window.__totehm_lxd().ecran===i,i);
+}
+const ecranLong=pg.locator('#lxd .lx-slide.is-on[data-dc-libre]');
+await ecranLong.focus();
+await pg.keyboard.press('PageDown');
+await pg.waitForFunction(()=>document.querySelector('#lxd .lx-slide.is-on').scrollTop>0);
+ok((await pg.evaluate(()=>window.__totehm_lxd().ecran))===4, 'un écran long défile chez lui sur une petite fenêtre');
+await pg.setViewportSize(viewport);
+await pg.emulateMedia({reducedMotion:'no-preference'});
 
 // ── LE GESTE DU MOMENT : il referme le Discover et ouvre le dépôt (il connecte et vérifie le TotehmPaper)
 await pg.click('#lxd-go');
@@ -203,6 +224,10 @@ ok(tot.papier === 'rgb(51, 51, 102)' && tot.perfo && tot.box !== 'rgb(21, 21, 26
   '27/10 · le TOTEHM garde ses couleurs : le papier navy perforé et la box ' + JSON.stringify({ p:tot.papier, b:tot.box }));
 ok(tot.blanc === 'normal' && tot.lignes >= 2 && !tot.coupe,
   '11/11 · ici aussi, une mini-box longue revient à la ligne et se lit en entier ' + JSON.stringify({ l:tot.lignes }));
+const lecon=pg.locator('#matter .mi[data-k="stories"]');
+ok(await lecon.evaluate(el=>{const s=getComputedStyle(el);return s.color==='rgb(255, 255, 255)' && s.fontFamily.includes('Quantico')
+  && s.filter==='none' && s.backgroundColor==='rgb(116, 49, 105)' && s.textDecorationLine==='line-through';}),
+  'learned from · la mini-box est vive et barrée avant sélection');
 await pg.click('#matter .mi[data-k="objectives"]');
 await pg.waitForFunction(() => window.__totehm_luxury().linked === 1);
 await pg.waitForSelector('#shots .sh-t');
@@ -223,10 +248,9 @@ ok((await D()).next, 'le budget choisi ouvre la suite');
 // ── 5 · LE NOM
 await suivant();
 await pg.waitForFunction(() => window.__totehm_luxury().stage === 'name');
-const nmf = await pg.$eval('#nm-field', e => { const s = getComputedStyle(e);
-  return { bg: s.backgroundColor, img: s.borderImageSource, r: s.borderTopLeftRadius }; });
-ok(nmf.bg === 'rgb(21, 21, 26)' && nmf.img === 'none' && nmf.r === '10px',
-  '27/10 · le nom se tape dans une SAISIE GRISE (figher.club), ni navy ni perforée ' + JSON.stringify(nmf));
+const nmf = await pg.$eval('#nm-field',e=>({papier:e.querySelector('use').getAttribute('href'),
+  trous:document.querySelectorAll('#hmask circle').length,color:getComputedStyle(e.querySelector('input')).color}));
+ok(nmf.papier==='#higher-dos' && nmf.trous===18 && nmf.color==='rgb(251, 213, 202)', 'le nom s’écrit en coral sur le verso natif du Higher');
 await pg.fill('#nm-input', '0.Sea Bag');
 await pg.waitForFunction(() => /available/.test(document.querySelector('#name-note').textContent));
 ok((await pg.inputValue('#nm-input')) === 'seabag' && (await D()).next,
@@ -287,6 +311,13 @@ ok(!log.errors.length, 'luxe : aucune erreur ' + log.errors.join(' | '));
     'retour de paiement : l\'étape finale est SEULE et visible ' + JSON.stringify(f));
   log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
   ok(!log.errors.length, 'retour de paiement : aucune erreur ' + log.errors.join(' | '));
+  await pg.goto('https://www.higher.boutique/luxury');
+  await pg.waitForFunction(()=>window.__totehm_luxury?.().price_loaded);
+  const texte=pg.locator('#s-intro .man p').first();
+  const avant=await texte.evaluate(e=>getComputedStyle(e).color);
+  await texte.hover();
+  ok(avant==='rgb(187, 187, 187)' && await texte.evaluate(e=>getComputedStyle(e).color)==='rgb(255, 255, 255)',
+    'sur ordinateur, le texte secondaire gris passe au blanc sous la souris');
 }
 
 // ── 28/11 · UNE SOURCE CHOISIE SUR L'ACCUEIL (Wah : « la vue de gauche permet de choisir directement un

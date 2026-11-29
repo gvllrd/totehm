@@ -11,7 +11,7 @@ const CLOTHS = {
               garment:'Higher Champion Sweatshirt', size:null, style:'Ink Realism', stage:'production', edition:1, edition_of:177, art:false, dopes:0, i_doped:false },
   '0.old':  { found:true, name:'0.Old', legacy:true, level:'full', message:'I stay higher', created_at:'2026-09-01' },
   '0.sea':  { found:true, name:'0.Sea', legacy:false, level:'full', line:'streetwear', view:'visions', created_at:'2026-10-06', palette:['#1D9E75'], text:'A studio by the sea',
-              is:['express'], owner:'wah', matter:{ objectives:[{ text:'Save 10k' }] }, garment:'Higher Champion Sweatshirt', size:'M', style:'Analog Grain', stage:'shipped', edition:2, edition_of:177, art:true, mine:true,
+              is:['express'], owner:'wah', matter:{ objectives:[{ text:'Save 10k' }], wisdom:[{ text:'Start before dawn' }] }, garment:'Higher Champion Sweatshirt', size:'M', style:'Analog Grain', stage:'shipped', edition:2, edition_of:177, art:true, mine:true,
               style_no:2, style_of:9, owner_id:'u-wah', garment_details:'82% cotton', dopes:3, i_doped:true },
 };
 const BOARD = { signed_in:true, pseudo:'Vallerand',
@@ -115,7 +115,7 @@ for(const [name, re, lvl] of [['0.hill', /Run the hill/, 'public'], ['0.lock', /
         papier_profil: p.querySelector('.dc-sig .pap') ? /svg/.test(getComputedStyle(p.querySelector('.dc-sig .pap')).maskImage || getComputedStyle(p.querySelector('.dc-sig .pap')).webkitMaskImage || '') : false,
         piece_higher: !!document.querySelector('#dc-tile use[href="#higher-dos"]'),
         tuile: document.querySelector('#dc-tile').textContent.trim() }; });
-    ok(c.ordre.startsWith('dc-piece,dc-joint'), 'la CARD, puis la tuile sous elle · ' + c.ordre);
+    ok(c.ordre.startsWith('dc-card-frame,dc-joint'), 'la card et sa loupe précèdent la tuile · ' + c.ordre);
     ok(c.cadre === 'none', 'plus de bordure perforee autour de l ecran');
     ok(c.ratio === 0.667 && c.oeuvre && c.certif,
        "09/11 · une CARD a format FIXE (2/3) : l oeuvre devant, la certification derriere · " + JSON.stringify(c));
@@ -162,6 +162,21 @@ for(const [name, re, lvl] of [['0.hill', /Run the hill/, 'public'], ['0.lock', /
        "09/11 · au VERSO la MEME piece Higher devient « dope N » · " + tour.tuile);
     ok(tour.defile === 'auto',
        'le verso DEFILE chez lui quand la box est longue · ' + tour.defile);
+    await pg.waitForFunction(()=>document.querySelector('.dc-faces').getAnimations().length===0);
+    const mesurer=()=>pg.evaluate(()=>{const p=document.querySelector('#dc-piece'), vue=document.querySelector('#dc-card-view');
+      const r=p.getBoundingClientRect(), texte=p.querySelector('.dc-dos .nm'), mot=document.createRange();
+      mot.selectNodeContents(texte);
+      return {l:r.width,h:r.height,texte:mot.getBoundingClientRect().height,debord:vue.scrollWidth-vue.clientWidth,
+        pan:vue.scrollLeft,verso:p.classList.contains('is-back'),pressed:document.querySelector('#dc-zoom').getAttribute('aria-pressed')};});
+    const normal=await mesurer();
+    await pg.locator('#dc-zoom').click();
+    const agrandi=await mesurer();
+    ok(agrandi.pressed==='true' && agrandi.verso && Math.abs(agrandi.l/normal.l-1.25)<.01
+      && Math.abs(agrandi.l/agrandi.h-2/3)<.01 && agrandi.texte>normal.texte && agrandi.debord>0 && agrandi.pan>0,
+      'la loupe agrandit aussi le texte de la certification et permet de cadrer la card sur mobile');
+    await pg.locator('#dc-zoom').click();
+    const retabli=await mesurer();
+    ok(retabli.verso && retabli.pressed==='false' && retabli.l===normal.l && retabli.pan===0, 'la loupe rend le cadrage d’origine et garde le verso');
     /* ── ON RETOURNE AU SWIPE HORIZONTAL · 09/11 (Wah) ──────────────────
        « Ça ne va pas, le scroll pour retourner la card : ça interfère avec le
        défilement de la liste. Pour retourner, on utilise seulement le SWIPE
@@ -251,6 +266,11 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
   await pg.waitForFunction(() => document.querySelector('#decode-fs').classList.contains('show') && document.querySelector('#dc-art img'));
   const txt = await pg.textContent('#decode-msg');
   ok(ART.includes('0.Sea') && /A studio by the sea/.test(txt) && /Save 10k/.test(txt) && /shipped/i.test(txt), 'shipped: the artwork shows (cloth-art), with the element, its matter and the stage');
+  const lecon=await pg.locator('.dc-dos .dc-mi.w').evaluate(el=>{const s=getComputedStyle(el);
+    return {label:el.previousElementSibling.textContent,texte:el.textContent,police:s.fontFamily,couleur:s.color,fond:s.backgroundColor,trait:s.textDecorationLine};});
+  ok(lecon.label==='learned from' && lecon.texte==='Start before dawn' && lecon.police.includes('Quantico')
+    && lecon.couleur==='rgb(255, 255, 255)' && lecon.fond==='rgb(116, 49, 105)' && lecon.trait==='none',
+    'Decode montre la mini-box liée en Quantico blanc sous « learned from »');
   /* 09/11 (Wah) : la couleur de la CARD suit la vue — vision = le bleu clair. */
   ok('#36498c' === await pg.evaluate(() => getComputedStyle(document.querySelector('#dc-piece')).getPropertyValue('--skin').trim()),
      'une VISION fait une card bleu clair');

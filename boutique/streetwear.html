@@ -140,7 +140,7 @@ a{color:inherit;text-decoration:none}
   text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;
   opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s,background .2s ease}
 #stages.has-next #st-next{opacity:.82;visibility:visible;transition-delay:0s,0s,0s}
-#st-next svg{width:14px;height:9px;display:block;fill:none;stroke:#fff;stroke-width:1.8}
+#st-next svg{width:14px;height:9px;display:block;fill:none;stroke:#b0b0ba;stroke-width:1.8}
 @media(hover:hover){#st-next:hover{background:rgba(255,255,255,.2);opacity:1}}
 @media(prefers-reduced-motion:reduce){#stages{scroll-behavior:auto}.stage,#st-next{transition:none}}
 
@@ -192,7 +192,7 @@ a{color:inherit;text-decoration:none}
 @media(hover:hover){.bx:hover{filter:brightness(1.16)}}
 .bx .tick{position:absolute;left:0;top:0;bottom:0;width:3px;display:flex;flex-direction:column}
 .bx .tick i{flex:1 1 0;display:block}
-.bx .nm{font-family:var(--q);font-size:14px;line-height:1.5;word-break:break-word}
+.bx .nm{font-family:var(--q);font-size:14px;line-height:1.5;color:#fff;word-break:break-word}
 .bx .sb{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.74);margin-top:4px;display:flex;flex-wrap:wrap;gap:0 10px}
 .bx.is-on{transform:translateX(-3px) scale(1.012);filter:brightness(1.1);cursor:default}
 .v-empty{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);text-align:center;padding:22px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -200,23 +200,18 @@ a{color:inherit;text-decoration:none}
 /* LA MATIÈRE : l'élément choisi enfante ce qui lui est relié, à sa place */
 #matter{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:9px;padding:9px 0 2px;border-top:1px solid rgba(255,255,255,.22)}
 #matter .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-#matter .w{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62);min-width:64px}
+#matter .grp-label{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#bcbcc4;min-width:64px}
 .mi{font-family:var(--q);font-size:11px;color:#fff;padding:2px 7px;background:var(--navy);border:0;text-align:left}
-/* 26/10 (Wah) : « par défaut elles sont toutes désélectionnées… quand
-   l'utilisateur appuie sur une mini-box ou une photo il la LIE à la
-   totehmisation », et « seulement en format assombri, sans trait de
-   correction ». Éteinte, la mini-box est donc SOMBRE et entière : on la lit,
-   elle n'est juste pas encore dans l'œuvre. Allumée, elle reprend sa couleur. */
-button.mi{cursor:pointer;-webkit-tap-highlight-color:transparent;filter:brightness(.34) saturate(.5);
-  transition:filter .18s ease,opacity .18s ease}
-button.mi.is-on{filter:none}
-@media(hover:hover){button.mi:hover{filter:brightness(.6) saturate(.8)}button.mi.is-on:hover{filter:brightness(1.15)}}
+/* Les mini-boxes gardent la couleur de leur vue ; barrées tant qu'elles sont écartées. */
+button.mi{cursor:pointer;-webkit-tap-highlight-color:transparent;
+  text-decoration:line-through;text-decoration-thickness:1px}
+button.mi.is-on{text-decoration:none}
 #matter .hint{margin-top:2px;opacity:.75}
 /* LES PHOTOS DE LA BOX (27/10, Wah) — elles SORTENT de la box et se posent
    dessous, jamais dedans : la box reste une box. Trois par ligne, carrées,
    l'image seule — un media porte la perforation du TOTEHM (la grille de la vue
    de gauche de COM), un spot ses coins arrondis (la vue de droite). Éteinte :
-   sombre, comme une mini-box. */
+   la photo est assombrie. */
 #shots{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:6px}
 #shots:empty{display:none}
 .sh-t{position:relative;aspect-ratio:1;background:#0b0b0d;border:0;padding:0;cursor:pointer;overflow:hidden;
@@ -227,8 +222,8 @@ button.mi.is-on{filter:none}
 .sh-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
 .sh-t img[src]{opacity:1}
 .sh-t.m img{-webkit-mask-image:var(--perfo);mask-image:var(--perfo);-webkit-mask-size:100% 100%;mask-size:100% 100%}
-.mi.o{background:var(--blue)}.mi.r{background:var(--rep)}.mi.w{background:#5b2652}.mi.v{background:#2b3a73}
-.mi.s{background:rgba(0,0,0,.35);font-family:var(--mono);font-size:10px}
+.mi.o{background:var(--blue)}.mi.r{background:var(--rep)}.mi.w{background:var(--rep)}.mi.v{background:var(--blue)}
+.mi.s{background:rgba(0,0,0,.35);font-size:10px}
 .pal{display:flex;gap:4px}.pal i{width:18px;height:18px;display:block}
 #matter .mono{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.66)}
 /* LE TOTEHM, LA COMMANDE — il se décompose, on choisit, il se replie.
@@ -335,19 +330,18 @@ button.mi.is-on{filter:none}
    avec SES perforations (sept en haut, sept en bas, deux de chaque côté) — le
    même rapport 600 × 200 que le Higher, la même largeur, Quantico Coral
    dessus. Le format vient du dos du Higher, il ne le ressemble pas. */
-/* 02/11 (Wah) : « je veux que le 0. soit COLLÉ directement avec le nom ». Aucun
-   écart (`gap:0`), le préfixe à son opacité pleine, et la saisie fait la LARGEUR
-   DE CE QU'ON TAPE (`nmLarge` pose son `size`) : les deux se lisent comme une
-   seule chaîne, centrée dans la pièce. */
-#nm-field{position:relative;display:flex;align-items:center;justify-content:center;gap:0;
-  padding:0 10px;width:min(200px,70vw);aspect-ratio:3/1;cursor:text}
-#nm-dos{position:absolute;inset:0;width:100%;height:100%;display:block}
-#nm-prefix,#nm-input{position:relative;z-index:2}
-#nm-prefix{font-family:var(--q);font-weight:700;font-size:clamp(13px,4.6vw,17px);color:var(--coral);user-select:none;flex:0 0 auto}
-#nm-input{font-family:var(--q);font-weight:700;font-size:clamp(13px,4.6vw,17px);letter-spacing:.02em;color:var(--coral);
-  background:none;border:none;outline:none;text-align:left;
-  caret-color:var(--coral);flex:0 1 auto;width:auto;max-width:100%;min-width:0;padding:1px 0;text-transform:lowercase}
-#nm-input::placeholder{color:rgba(251,213,202,.3);text-transform:lowercase}
+/* Le nom reprend #sl-name de Decode. En saisie, on centre le préfixe et le texte réellement tapé. */
+.cloth-paper{position:relative;display:flex;align-items:center;justify-content:center;padding:0 10px;
+  width:min(200px,100%);aspect-ratio:3/1;font:700 13px/1.25 var(--q);letter-spacing:.02em;color:var(--coral)}
+.cloth-paper>svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.cloth-paper>span{position:relative;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nm-field{width:min(200px,70vw);cursor:text}
+#nm-field>.nm-compose{display:flex;align-items:baseline;font-size:clamp(16px,4.6vw,17px);overflow:visible}
+#nm-prefix{user-select:none;flex:none}
+.nm-edit{position:relative;min-width:2px;overflow:hidden}
+#nm-measure{display:block;min-height:1.25em;visibility:hidden;white-space:pre;padding-right:1px}
+#nm-input{position:absolute;inset:0;width:100%;font:inherit;letter-spacing:inherit;color:var(--coral);
+  background:none;border:0;outline:none;padding:0;text-align:left;caret-color:var(--coral);text-transform:lowercase}
 
 /* 4 · STYLE — les styles du moment, au doigt */
 #st-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;padding:6px 4px 10px}
@@ -380,9 +374,6 @@ button.mi.is-on{filter:none}
 #od-test{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--c1);border-radius:8px;padding:5px 10px;white-space:nowrap}
 .blind{font-size:10px;line-height:1.75;color:var(--lo);max-width:360px;text-align:center}
 .blind a{text-decoration:underline}
-
-/* DONE — le nom, en grand */
-#dn-name{font-family:var(--q);font-size:28px;color:var(--coral);background:#111114;border-radius:12px;padding:10px 18px;word-break:break-word;text-align:center}
 
 /* LE MEMBRE */
 #member{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.9);display:none;align-items:flex-start;justify-content:center;padding:max(44px,8dvh) 16px 16px}
@@ -432,55 +423,18 @@ button.mi.is-on{filter:none}
 
 
 
-/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
-/* Le gris en survol devient blanc. Généré depuis la feuille
-   elle-même : un nouveau bloc gris entre ici tout seul.        */
-@media(hover:hover){
-.kicker:hover,
-.say:hover,
-.note.dim:hover,
-.lnk:hover,
-.btn-back:hover,
-#conn-bar:hover,
-#hud-say:hover,
-.model .none:hover,
-#cl-facts:hover,
-#cl-hint:hover,
-#cl-detail:hover,
-#el-q:hover,
-#el-sub:hover,
-.bx .sb:hover,
-.v-empty:hover,
-.v-empty .lnk:hover,
-#matter .w:hover,
-#matter .mono:hover,
-.el-tile small:hover,
-#nm-input:hover::placeholder,
-.st-card b:hover,
-.st-card span:hover,
-.recap:hover,
-.sz:hover,
-.blind:hover,
-.mw-body:hover,
-.mw-input:hover::placeholder,
-.mw-row .st:hover,
-.mw-mail:hover,
-.step-h:hover,
-.slide-cap:hover{color:#fff}
-}
-/* ══ FIN DU BLOC GÉNÉRÉ ══ */
 /* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
 .k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
-  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d8e0;cursor:pointer;
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#b0b0ba;cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
-.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;color:#743169}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
 .k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
 .k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
@@ -513,7 +467,6 @@ body[data-eco-auth="central"] #mw-email,body[data-eco-auth="central"] #mw-code,b
 /* Standalone interface T glyphs are forbidden. The rotating TOTEHM paper keeps its brand artwork. */
 #bigT>svg{visibility:hidden!important}.tv-T{display:none!important}
 @media(hover:hover){.eco-close:hover{background:#34343a;color:#fff}.eco-connect:hover{color:#fff!important}}
-
 </style>
 <style data-boutique-type="2026-10-06">
 /* 06/10 — Wah : « réduis un peu la police sur higher.boutique ; le texte d'un
@@ -568,6 +521,57 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
 .tw.is-plat .tw-p{transform:none}
 @media(prefers-reduced-motion:reduce){.tw-p{transform:rotateY(180deg)}.tw.is-plat .tw-p{transform:none}}
 /* ══ fin LE MOT TOTEHM ══ */
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Tout texte devient blanc sous la souris. Les dessins, surfaces
+   et contrôles désactivés gardent leur apparence. */
+@media(hover:hover) and (pointer:fine){
+:is(
+:is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
+div:not(:has(> :not(br,wbr))):hover,
+.kicker:hover,
+.say:hover,
+.note.ok:hover,
+.note.dim:hover,
+.lnk:hover,
+.btn-back:hover,
+#conn-bar:hover,
+.model .none:hover,
+#cl-facts:hover,
+#cl-facts .left i:hover,
+#cl-facts .left em:hover,
+#cl-facts .out:hover,
+#cl-detail:hover,
+#el-sub:hover,
+.bx .sb:hover,
+.v-empty:hover,
+.v-empty .lnk:hover,
+#matter .grp-label:hover,
+#matter .mono:hover,
+.el-tile small:hover,
+.cloth-paper:hover,
+#nm-input:hover,
+.st-card b:hover,
+.st-card span:hover,
+.st-card span.out:hover,
+.recap:hover,
+.sz:hover,
+.blind:hover,
+.mw-body:hover,
+.mw-row:hover,
+.mw-row .st:hover,
+.mw-mail:hover,
+.step-h:hover,
+.slide-cap:hover,
+.k2.bq-paper-key:hover,
+.eco-connect:hover,
+.eco-connect #member-txt:hover,
+.eco-connect #conn-txt:hover,
+.eco-box-zoom:hover,
+.eco-close:hover,
+.tw .tn-l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+.mw-input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
 </head>
 <body data-eco-auth="central" data-stage="cloth" class="is-boot">
@@ -679,7 +683,10 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
   <section class="stage" id="s-name" data-s="name" aria-label="Name the cloth">
     <div class="inner">
       <!-- LE DOS DU HIGHER : la pièce perforée, et le nom écrit dessus (30/10) -->
-      <label id="nm-field"><svg id="nm-dos" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"></use></svg><span id="nm-prefix">0.</span><input id="nm-input" size="4" maxlength="14" placeholder="name" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="The name of the cloth"></label>
+      <label class="cloth-paper" id="nm-field">
+        <svg id="nm-dos" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg>
+        <span class="nm-compose"><span id="nm-prefix" aria-hidden="true">0.</span><span class="nm-edit"><span id="nm-measure" aria-hidden="true"></span><input id="nm-input" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="The name of the cloth"></span></span>
+      </label>
       <div class="note dim" id="nm-note"></div>
       <!-- 02/11 (Wah) : dire ce que le nom et le « 0. » veulent dire. -->
       <div class="say">The name finds your cloth again — and the element of your TOTEHM inside it. <b>0</b> is year zero of the brand: 2026.</div>
@@ -704,7 +711,7 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
   <section class="stage" id="s-done" data-s="done" aria-label="In the making">
     <div class="inner">
       <div class="kicker">Totehm Cloth · in the making</div>
-      <div id="dn-name"></div>
+      <div class="cloth-paper hide" id="dn-name"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg><span id="dn-nom"></span></div>
       <div class="say">Your element becomes an original artwork. You will not see it before it lands.</div>
       <a class="btn" id="dn-decode" href="/">Decode it</a>
       <button class="lnk" id="dn-again" type="button">Another cloth</button>
@@ -1494,7 +1501,7 @@ $('tz-papers').addEventListener('click',e=>{
    calculés en base (`my_box_matter`), jamais ici. */
 /* les GROUPES de mini-box, sous les clés que rend `_box_matter` — PONT : il dit encore `wisdom` pour MY STORY, et le
    paiement relit ces clés ; elles changent avec lui (lot des fonctions d'argent). */
-const MI={habits:['','how'],objectives:['o','why'],repulsions:['r','instead'],wisdom:['w','learned'],visions:['v','sees']};
+const MI={habits:['','how'],objectives:['o','why'],repulsions:['r','instead'],stories:['w','learned from'],wisdom:['w','learned from'],visions:['v','sees']};
 let MT_SEQ=0;
 /* 24/10 (Wah) : « pas besoin de bouton wear the element, simplement cliquer sur
    la box et la mettre en mode choisi, comme sur totehm.com ». Le choix est donc
@@ -1521,15 +1528,15 @@ async function openEl(b){
   if(seq!==MT_SEQ)return;
   if(error)console.error('[my_box_matter]',error.message);
   if(error||!m){c.innerHTML='<div class="mono">'+(error?'unavailable, try again':'this element is empty')+'</div>';return;}
-  /* Chaque mini-box est un bouton, SOMBRE au départ : un tap la lie à l'œuvre.
+  /* Chaque mini-box est un bouton barré au départ : un tap la lie à l'œuvre.
      La page ne garde qu'une RÉFÉRENCE ; `create-checkout` relit la matière en
      base et ne garde que ce qui correspond — rien n'est reçu sur parole. */
   const groups=Object.entries(m.matter||{}).filter(([,a])=>(a||[]).length).map(([k,a])=>
-    '<div class="grp"><span class="w">'+esc((MI[k]||['',k])[1])+'</span>'+a.map(x=>
+    '<div class="grp"><span class="grp-label">'+esc((MI[k]||['',k])[1])+'</span>'+a.map(x=>
       '<button type="button" class="mi '+((MI[k]||[''])[0])+(estAllume(k,x.text)?' is-on':'')+'" data-k="'+esc(k)+'" data-t="'+esc(x.text)+'" aria-pressed="'+estAllume(k,x.text)+'">'+esc(x.text)+'</button>').join('')+'</div>').join('');
   /* La box PRESQUE ENTIÈRE (24/10) : ce qui lui est relié, en mini-boxes, et le
      SON de son intention (`intention_music`). Toujours ni palette ni rythme. */
-  const son=m.extra&&m.extra.mood?'<div class="grp"><span class="w">sound</span><span class="mi s">'+esc(m.extra.mood)+'</span></div>':'';
+  const son=m.extra&&m.extra.mood?'<div class="grp"><span class="grp-label">sound</span><span class="mi s">'+esc(m.extra.mood)+'</span></div>':'';
   /* 02/11 (Wah) : « TAP WHAT GOES INTO THE BUILDING OF THE ARTWORK ». Ce qu'on
      allume n'apparaît PAS tel quel dans l'œuvre : c'est de la MATIÈRE que n8n
      donne au modèle pour la construire. Le mot juste dit ce qui se passe. */
@@ -1618,7 +1625,7 @@ function paintTile(el,box){
 }
 /* La saisie fait la LARGEUR de ce qu'on tape : c'est ainsi que le « 0. » reste
    collé au nom et que l'ensemble demeure centré dans la pièce (02/11). */
-const nmLarge=()=>{ const i=$('nm-input'); i.size=Math.max(4,Math.min(24,(i.value||i.placeholder||'').length+1)); };
+const nmLarge=()=>{ $('nm-measure').textContent=$('nm-input').value; };
 function enterName(){
   $('nm-prefix').textContent=epochPrefix();
   if($('nm-input').value!==F.nameRaw)$('nm-input').value=F.nameRaw;
@@ -1637,9 +1644,9 @@ async function checkName(raw){
 }
 function checkNow(){
   const raw=F.nameRaw.trim();clearTimeout(nmTimer);F.nameOk=false;offrir();
+  const seq=++NM_SEQ;
   if(raw.length<2){note('nm-note','dim',raw?'at least 2 characters':'');return;}
   note('nm-note','dim','checking…');
-  const seq=++NM_SEQ;
   nmTimer=setTimeout(async()=>{
     const free=await checkName(raw);
     if(seq!==NM_SEQ)return;          /* une réponse tardive n'écrase pas un nom plus frais */
@@ -1791,7 +1798,8 @@ async function restore(fl,cancelled){
 async function showDone(id){
   let label='';
   if(id&&me){const{data,error}=await sb.from('totehm_clothes').select('name').eq('id',id).maybeSingle();if(error)console.error('[paid]',error.message);label=data?.name||'';}
-  $('dn-name').textContent=label||'Your Totehm Cloth';
+  $('dn-nom').textContent=label;
+  $('dn-name').classList.toggle('hide',!label);
   $('dn-decode').href=label?'/?decode='+encodeURIComponent(label):'/';$('dn-decode').classList.toggle('hide',!label);
   show('done');
 }

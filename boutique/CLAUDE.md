@@ -14,18 +14,15 @@ MY OBJECTIVES · MY HABITS · MY REPULSIONS dans son navy — les titres se LISE
 sur une vue donne ses boxes ; **une box tapée EST le choix** : elle s'ouvre presque entière — ses mini-boxes
 (`my_box_matter`), le SON de son intention —, la liste se réduit à ELLE, et la retaper la rouvre. ⚠️ **UN SEUL TAP**
 (02/11) : taper une des cinq vues pendant qu'une box est choisie DÉFAIT le choix et ouvre cette vue — on ne retape plus
-la box d'abord. **UNE MINI-BOX SE LIT EN ENTIER** (11/11, Wah) : le bloc boutique du 06/10 met un bouton sur UNE ligne (`white-space:nowrap!important`) — une mini-box n'est pas un bouton d'interface mais un TEXTE du TOTEHM, elle en est exemptée (`.mi`, `.bx .nm`) et revient à la ligne. **TOUT PART ÉTEINT**
-(26/10) : une mini-box assombrie (`button.mi`, jamais barrée) et, HORS de la box, posées DESSOUS (27/10), les PHOTOS de
-son monde (`#shots`, `my_box_shots`) — SEULEMENT les images, trois par ligne : un media masqué par la perforation du
-TOTEHM (grille de gauche de COM), un spot en rectangle à coins arrondis (vue de droite). Un tap LIE : la page envoie
-`pick:{matter,shots}`, des RÉFÉRENCES, et le serveur relit `_box_matter` et `_box_shots` puis ne garde que ça — jamais
-un texte ni un chemin reçu. Sept intentions = une COUTURE sous les papiers (UN seul `#tz-seam`). Scène NOIRE, les
-papiers portent la couleur. **Le nom est un IDENTIFIANT** (minuscules, sans espace) écrit SUR LE DOS DU HIGHER — la
-pièce elle-même (`#higher-dos` + `#hmask`, copiés de l'accueil), pas une bordure qui l'imite ; le serveur pose le `0.`.
+la box d'abord. **UNE MINI-BOX SE LIT EN ENTIER**. Le texte des boxes et des mini-boxes est en Quantico blanc et revient à la ligne (`.mi`, `.bx .nm`). Chaque mini-box garde sa couleur vive. Barrée au départ, elle rejoint la totehmisation au tap et son trait disparaît. « Learned from » est le libellé du groupe Story (`stories` ou `wisdom`). Les photos vivent sous la box (`#shots`, `my_box_shots`) et s'éclairent au tap.
+`pick:{matter,shots}` transmet des références. Le serveur relit `_box_matter` et `_box_shots` pour figer les éléments choisis dans `box_snapshot`, que lisent le Decode complet et la génération n8n. Les sept intentions dessinent la couture sous les papiers (`#tz-seam`).
+Le nom du Cloth suit le format de `#sl-name` de Decode et le papier natif `#higher-dos` + `#hmask`, y compris sur la confirmation Streetwear (`#dn-name`) et les devis Luxury. Dans le champ de saisie, `0.` est centré seul et se lit d'un trait avec le nom dès la première lettre. La signature « Totehmized by » suit le verso du TOTEHM carré. Les deux formats sont dans `BRAND.md`.
 ⚠️ `tools/ecosystem_ui*` écrase la taille d'un bouton portant du texte — `#totehmize`, `#tz-papers`, `#matter`,
 `#shots`, `#hb` en sont exemptés (dans les copies ET dans
 `tools/`), et l'accueil le défait sur `#bv-list .sh-t` (la tuile d'un spot porte sa légende : elle s'écrasait à 25 px) ; plié, un papier n'a pas de prise (`pointer-events:none`), sinon celui de droite mange le tap du logo ;
 `.pap{min-width:0}`, sinon un titre décentre.
+
+La même touche SELECT (`#bq-select`) passe du groupe d'accueil aux vues ↑ ← → puis revient à sa place. Les icônes des capuchons partagés sont grises (`tools/boutique_keys.css`). La loupe du Decode agrandit les deux faces et leur texte × 1,25 en gardant le rapport 2/3. Sur un petit écran on peut déplacer la card agrandie et la retourner avec le bouton. Dans Luxury, les explications reprennent le Space Mono et les gris de *Think same but opposite* et les écrans longs du Discover défilent.
 
 | fichier | rôle |
 |---|---|

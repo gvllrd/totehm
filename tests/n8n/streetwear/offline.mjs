@@ -220,7 +220,9 @@ test('B reads the photographs the member lit, and folds them into the prompt',as
   assert.equal(lecture.length,1);
   assert.equal(lecture[0].body.messages[1].content.filter(c=>c.type==='image_url').length,2);
   assert.match(lecture[0].body.messages[0].content,/Never describe a person/);
-  assert.match(hits(r,'/images/generations')[0].body.prompt,/Low sun on wet stone/);
+  const prompt=hits(r,'/images/generations')[0].body.prompt;
+  assert.match(prompt,/Low sun on wet stone/);
+  assert.match(prompt,/Linked material: .*Fixture objective/);
   assert.equal(hits(r,'streetwear_checkpoint').filter(o=>o.body.p_data?.photos_read===2).length,1);
 });
 // 08/11 : un style artistique n'avait qu'un NOM. `system_prompt_prefix` dit ce qu'il EST,

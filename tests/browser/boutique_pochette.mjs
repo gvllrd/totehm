@@ -108,6 +108,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique && document.body.classList.contains('is-in'));
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#bn-dn-w')).display === 'none'), '28/11 · connecté, la flèche du bas se passe de son mot');
+  const select=await pg.locator('#bq-keys #bq-select').elementHandle();
   // ↑ part du logo. Les trois touches de GRIND filtrent les box natives sans réinterroger le TOTEHM.
   await pg.click('#bn-up');
   await pg.waitForFunction(() => document.querySelector('#bv.is-open') && !document.querySelector('#bv-list').textContent);
@@ -137,12 +138,17 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   const h = await pg.evaluate(() => ({
     n: document.querySelectorAll('#bv-list .bv-bx').length,
     natif: [...document.querySelectorAll('#bv-list .bv-bx')].every(b => b.classList.contains('dc-bx')),
-    peau: getComputedStyle(document.querySelector('#bv-list .bv-bx')).backgroundColor, mode: document.querySelector('#bv-mode').textContent,
+    peau: getComputedStyle(document.querySelector('#bv-list .bv-bx')).backgroundColor, mode: document.body.dataset.mode,
     hab: [...document.querySelectorAll('#bv-list .bv-bx')].find(b => /Run the hill/.test(b.textContent))?.dataset.href }));
   ok(await habits.getAttribute('aria-pressed')==='true' && h.n===2 && h.natif && h.peau==='rgb(51, 51, 102)' && h.mode==='luxury'
      && await habits.locator('span').evaluate(el=>getComputedStyle(el).textDecorationLine==='none'),
     'HABITS · deux box natives, avec une Habit en double comptée une fois ' + JSON.stringify(h));
   ok(h.hab === '/luxury?wear=habit%3ARun%20the%20hill', 'une Habit garde son texte comme référence · ' + h.hab);
+  const habitsLink=pg.locator('#bv-list .bv-bx').first();
+  await select.click();
+  ok(await select.evaluate(b=>b.parentElement.id==='bv-select-slot') && await habits.getAttribute('aria-pressed')==='true'
+    && (await habitsLink.getAttribute('data-href')).startsWith('/streetwear?'), '↑ la touche SELECT d’origine suit la vue et garde la box sélectionnée');
+  await select.click();
   await pg.waitForFunction(() => getComputedStyle(document.querySelector('#bv-grind-views')).opacity==='1'
     && document.querySelector('.bv-vision').getAnimations().length===0);
   await pg.screenshot({ path: OUT + '/bp_up.png' });
@@ -151,11 +157,11 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
      await pg.locator('#bv-list .bv-bx').count()===1 && /studio by the sea/.test(await pg.locator('#bv-list').textContent()),
     'VISION replie la pile et ouvre sa box');
   const close = pg.locator('#bv-x');
-  const capuchon = await close.evaluate(b=>({w:b.offsetWidth,color:getComputedStyle(b).color,base:getComputedStyle(b,'::before').content}));
-  ok(capuchon.w===40 && capuchon.color==='rgb(116, 49, 105)' && capuchon.base==='""',
-    'la nouvelle croix reprend le capuchon du dashboard');
+  const capuchon = await close.evaluate(b=>({w:b.offsetWidth,stroke:getComputedStyle(b.querySelector('svg')).stroke,base:getComputedStyle(b,'::before').content}));
+  ok(capuchon.w===40 && capuchon.stroke==='rgb(176, 176, 186)' && capuchon.base==='""', 'la croix reprend le capuchon et son glyphe gris');
   await close.tap();
   await pg.waitForFunction(()=>!window.__totehm_boutique().vue && document.activeElement.id==='bn-up');
+  ok(await select.evaluate(b=>b.parentElement.id==='bq-keys'), 'la même touche SELECT revient sur l’accueil');
   await pg.click('#bn-up');
   ok(await logo.isVisible() && await pg.getByRole('button',{name:'My story',exact:true}).count()===0,
     'la croix rend la main au manche et la vue repart du logo');
@@ -169,6 +175,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   ok(!!(await versBox), '28/11 · une box tapée ouvre /luxury avec la box déjà choisie (?wear=story:w1)');
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique && document.body.classList.contains('is-in'));
+  const selectEnVue=pg.locator('#bv-select-slot #bq-select');
   // ← — mon média : des tuiles PERFORÉES (la grille de gauche de COM), vignette d'abord.
   await pg.keyboard.press('ArrowLeft');
   await pg.waitForFunction(() => window.__totehm_boutique().vue === 'g' && document.querySelectorAll('#bv-list .sh-t img[src]').length === 2);
@@ -180,12 +187,12 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     '28/11 · ← (au clavier) : mes photos, perforées comme la grille de gauche de COM, la VIGNETTE d\'abord ' + JSON.stringify(gm));
   ok(gm.hrefs[1] === '/luxury?wear=habit%3ARun%20the%20hill&shot=em2' && gm.hrefs[0] === '/luxury?wear=story%3Aw1&shot=em1',
     '28/11 · un média emmène SA box et SA photo (`&shot=`), la lettre de sa vue traduite (w → story, h → habit) ' + gm.hrefs.join(' '));
-  await pg.click('#bv-guide [data-bv-mode="streetwear"]');
+  await selectEnVue.click();
   ok((await pg.locator('#bv-copy').textContent()).includes('create a Totehm Cloth')
     && (await pg.locator('#bv-list .sh-t').first().getAttribute('href')).startsWith('/streetwear?')
     && (await pg.locator('#bv-add').getAttribute('href')).includes('boutique=media&mode=streetwear'),
     '← le mode commute sur place, actualise le guide, le lien d’ajout et la totehmisation');
-  await pg.click('#bv-guide [data-bv-mode="luxury"]');
+  await selectEnVue.click();
   await pg.keyboard.press('Escape');
   await pg.waitForFunction(() => !window.__totehm_boutique().vue);
   // → — mon spot : par le MANCHE tiré à droite.
@@ -210,11 +217,11 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.waitForSelector('#bv-map-pick .dc-bx');
   ok(await pg.locator('#bv-list').isHidden() && await pg.locator('#bv-map-pick .nm').textContent()==='Run the hill',
     'World · le repère ouvre le spot et sa box');
-  await pg.click('#bv-guide [data-bv-mode="streetwear"]');
+  await selectEnVue.click();
   ok((await pg.locator('#bv-map-pick a').getAttribute('href')).startsWith('/streetwear?')
     && (await pg.locator('#bv-add').getAttribute('href')).includes('boutique=spot&mode=streetwear'),
     'World · le mode actualise aussi le repère choisi et le formulaire d’ajout');
-  await pg.click('#bv-guide [data-bv-mode="luxury"]');
+  await selectEnVue.click();
   await pg.click('#bv-guide [data-bv-layout="grid"]');
   ok(await pg.locator('#bv-map').isHidden() && await pg.locator('#bv-list .sh-t.s').isVisible(),
     'Grid · le spot reste disponible après le globe');
