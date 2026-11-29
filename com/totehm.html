@@ -3752,6 +3752,44 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sfpile i.is-on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 @media(hover:hover){.lsh-sf .sfpile i:hover{filter:brightness(1.25)}}
 @media(prefers-reduced-motion:reduce){.lsh-sf .sfcmd .sfv,.lsh-sf .sf-lg,.lsh-sf .sfpile,.lsh-sf .sf-lab{transition:none}}
+/* Refine reprend les touches perforées et espacées de higher.boutique.
+   Le Discover garde son illustration animée ; ici les touches sont des boutons natifs. */
+.lsh-sf .sfcmd.sf-touch{--gap:clamp(10px,3.5vw,16px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(100%,460px);height:auto;gap:var(--gap);isolation:isolate;margin-bottom:4px}
+.lsh-sf .sf-touch .sfv-sq{position:relative;width:100%;height:auto;aspect-ratio:1;padding:0;
+  background:none;-webkit-mask:none;mask:none;isolation:isolate;filter:none}
+.lsh-sf .sf-touch .sfv-sq::before,.lsh-sf .sf-touch .sfv-sq::after{content:"";position:absolute;inset:0;
+  z-index:-1;pointer-events:none;-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
+.lsh-sf .sf-touch .sfv-sq::before{background:color-mix(in srgb,var(--skin,var(--navy)) 62%,#000);transform:translateY(4px)}
+.lsh-sf .sf-touch .sfv-sq::after{background:var(--skin,var(--navy));box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
+  transition:transform .12s ease,filter .18s ease}
+.lsh-sf .sf-touch .sfv-g{z-index:2;cursor:default}
+.lsh-sf .sf-touch.is-split .sfv-sq.is-on:not(.sfv-g){transform:scale(1.035)}
+.lsh-sf .sf-touch.is-split .sfv-g.is-on{transform:none;z-index:2}
+.lsh-sf .sf-touch.is-logo .sfv-s{transform:translateX(calc(100% + var(--gap)));visibility:hidden}
+.lsh-sf .sf-touch.is-logo .sfv-v{transform:translateX(calc(-100% - var(--gap)));visibility:hidden}
+.lsh-sf .sf-touch .sf-key{width:100%;height:100%;border-radius:0;padding:0 4px;background:none;box-shadow:none;filter:none;
+  transform:none;touch-action:manipulation;font:700 clamp(9px,2.6vw,11px)/1.15 'Space Mono',monospace;
+  letter-spacing:.065em;text-transform:uppercase;color:#fff}
+.lsh-sf .sf-touch .sfv-g>.sf-key{position:absolute;inset:0}
+.lsh-sf .sf-touch.is-split.is-grind .sfv-g>.sf-key{visibility:hidden}
+.lsh-sf .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press))::after{transform:translateY(3px);transition-duration:.05s}
+.lsh-sf .sf-touch .sf-key>span:not(.sf-lg){transition:transform .12s ease,opacity .26s ease;pointer-events:none}
+.lsh-sf .sf-touch .sf-key:is(:active,.is-press)>span:not(.sf-lg){transform:translateY(2px);transition-duration:.05s}
+.lsh-sf .sf-touch .sfpile{inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
+  transform:scale(.9);visibility:hidden}
+.lsh-sf .sf-touch.is-split.is-grind .sfpile{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+.lsh-sf .sf-touch .sfpile .sf-key{min-width:0;min-height:0;padding:0 1px;background:var(--skin);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 color-mix(in srgb,var(--skin) 52%,#000);
+  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap;transition:box-shadow .12s,background-color .12s}
+.lsh-sf .sf-touch .sfpile .sf-key[aria-pressed="true"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.46)}
+.lsh-sf .sf-touch .sfpile .sf-key:is(:active,.is-press){box-shadow:inset 0 2px 4px rgba(0,0,0,.6);background:color-mix(in srgb,var(--skin) 80%,#000)}
+.lsh-sf .sf-touch .sf-key:focus-visible{outline:none}
+.lsh-sf .sf-touch .sfv-sq:has(>.sf-key:focus-visible)::after,.lsh-sf .sf-touch .sfpile .sf-key:focus-visible{filter:brightness(1.3)}
+@media(hover:hover){.lsh-sf .sf-touch .sfv-sq:hover{filter:none}
+  .lsh-sf .sf-touch .sfv-sq:has(>.sf-key:hover)::after{filter:brightness(1.13)}
+  .lsh-sf .sf-touch .sfpile .sf-key:hover:not(:active,.is-press){background:color-mix(in srgb,var(--skin) 86%,#fff)}}
+@media(prefers-reduced-motion:reduce){.lsh-sf .sf-touch .sfv-sq::after,.lsh-sf .sf-touch .sf-key,.lsh-sf .sf-touch .sf-key>span{transition:none}}
 .lsh-sf .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 .lsh-sf .sfb,.lsh-pick .pk-b{cursor:pointer;width:min(92vw,420px)}
 .lsh-sf .sfb.is-on{outline:1px solid #fff;outline-offset:1px}
@@ -8043,7 +8081,7 @@ function creerFeed(conf){
      n'aurait aucun sens — c'est donc un ET entre les groupes, un OU dedans. Zéro appel de plus. */
   const SF={box:null, on:new Set(), ints:new Set(), piliers:new Set(), freq:false, type:'', vue:'', quand:'', aud:'', ou:'', rayon:50,
             etape:'box', geo:'', requete:0,
-            plie:true, grind:false,    /* le bloc de commande EST le logo ; il naît décomposé du TOTEHM docké (26/10) */
+            plie:true,    /* le bloc de commande EST le logo ; il naît décomposé du TOTEHM docké (26/10) */
             ajout:false, replie:false};             /* 24/11 : la box choisie reste SEULE dans le Refine ; un tap sur elle rouvre la liste */
   let priseMedia=null;
   const ETAPES_MEDIA=[['media','Media'],['box','Box'],['review','Review']];
@@ -8377,23 +8415,24 @@ function creerFeed(conf){
       const cur=m?m.vue:SF.vue;
       /* 23/11 (Wah) : « [Grind] doit pouvoir être tel quel : GRIND, sans obliger à choisir l'un des trois » — `grind` est une vue */
       const gOn=cur==='grind'||GRIND.includes(cur);
-      const vb=(v,cl)=>'<button type="button" class="sfv '+cl+' '+(PEAU[VUE_K[v]]||'')+(cur===v?' is-on':'')+'"'
-        +' data-sf="vue" data-v="'+v+'" aria-pressed="'+(cur===v)+'"><span>'+esc(MOT[v]||v)+'</span></button>';
-      const pile=['objectives','habits','repulsions'].map(v=>'<i'+(cur===v?' class="is-on"':'')
-        +' data-sf="vue" data-v="'+v+'">'+esc(MOT[v]||v)+'</i>').join('');
-      let h='<div class="sfg"><div class="sfcmd'+(SF.plie?' is-logo':' is-melt is-split')+((m?gOn:SF.grind)?' is-grind':'')
-        +'" role="group" aria-label="My TOTEHM">'+vb('stories','sfv-sq sfv-s')
-        +'<button type="button" class="sfv sfv-sq sfv-g'+(gOn?' is-on':'')+'" style="--skin:#333366" data-sf="grind" aria-label="My grind" aria-pressed="'+gOn+'">'
+      const touche=(v,style='')=>'<button type="button" class="k2 sf-key'+(cur===v?' is-on':'')+'"'
+        +' data-sf="vue" data-v="'+v+'" aria-pressed="'+(cur===v)+'"'+style+'><span>'+esc(MOT[v])+'</span></button>';
+      const vb=(v,cl)=>'<div class="sfv sfv-sq '+cl+' '+PEAU[VUE_K[v]]+(cur===v?' is-on':'')+'">'+touche(v)+'</div>';
+      const pile=GRIND.map((v,i)=>touche(v,' style="--skin:'+['#36498c','#3a3a70','#743169'][i]+'"')).join('');
+      let h='<div class="sfg"><div class="sfcmd sf-touch'+(SF.plie?' is-logo':' is-melt is-split')+(gOn?' is-grind':'')
+        +'" role="group" aria-label="My TOTEHM">'+vb('stories','sfv-s')
+        +'<div class="sfv sfv-sq sfv-g'+(gOn?' is-on':'')+'"><button type="button" class="k2 sf-key" data-sf="grind"'
+        +' aria-label="'+(SF.plie?'Unfold my TOTEHM':'My grind')+'" aria-expanded="'+(!SF.plie&&gOn)+'">'
         +'<span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg>'
         +'<svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span>'
-        +'<span class="sf-lab">my grind</span><span class="sfpile">'+pile+'</span></button>'
-        +vb('visions','sfv-sq sfv-v')+'</div></div>';
+        +'<span class="sf-lab" aria-hidden="true">my grind</span></button><div class="sfpile" role="group" aria-label="Grind views">'+pile+'</div></div>'
+        +vb('visions','sfv-v')+'</div></div>';
       if(cur){
         /* 24/11 (Wah) : « quand on sélectionne une box, il faut que les autres se ferment ; quand tu rappuies sur la box
            sélectionnée, ça rouvre la liste » — dans les deux vues ; le « + » garde sa propre liste. */
         const l=mesElements().filter(x=>dansVue(VUE[x.k],cur)
           &&(m||!SF.replie||!b||(b.vue===VUE[x.k]&&b.txt===x.txt)));
-        h+='<div class="sfg"><div class="sfl">'+esc(MOT[cur]||cur)+'</div><div class="sfbx">'
+        h+='<div class="sfg">'+(cur==='grind'?'':'<div class="sfl">'+esc(MOT[cur]||cur)+'</div>')+'<div class="sfbx">'
           +(l.length?l.map(x=>{ const on=m?m.box?.k===x.k&&m.box?.ref===x.ref:!!b&&b.vue===VUE[x.k]&&b.txt===x.txt;
               return '<div class="sfb'+(on?' is-on':'')+'" role="button" tabindex="0" data-sf="box" data-v="'+esc(x.k+'|'+x.ref)+'" aria-pressed="'+on+'">'
                 +boxAChoisir(x)+'</div>'; }).join('')
@@ -8539,7 +8578,6 @@ function creerFeed(conf){
     }
     if(naissance){
       SF.plie=true;
-      if(!m) SF.grind=SF.vue==='grind'||GRIND.includes(SF.vue);
     }
     if(conf.grille) document.body.classList.toggle('sf-nait',!!open&&avecLogo);
     sfPaint(); peindreFlt();
@@ -8553,7 +8591,15 @@ function creerFeed(conf){
     const p=pan(), cmd=p&&p.querySelector('.sfcmd'), g=cmd&&cmd.querySelector('.sfv-g');
     SF.plie=false; etat.naissances=(etat.naissances||0)+1;
     if(!g) return;
-    const fin=()=>{ cmd.classList.remove('is-logo'); cmd.classList.add('is-melt','is-split'); };
+    const fin=()=>{
+      const touche=cmd.querySelector('[data-sf="grind"]');
+      cmd.classList.remove('is-logo'); cmd.classList.add('is-melt','is-split');
+      touche.setAttribute('aria-label','My grind');
+      if(cmd.classList.contains('is-grind')){
+        touche.setAttribute('aria-expanded','true');
+        if(document.activeElement===touche) cmd.querySelector('.sfpile button').focus({preventScroll:true});
+      }
+    };
     if(RMS()) return fin();
     const a=$('gate-asteroid'), ra=a?a.getBoundingClientRect():null, rg=g.getBoundingClientRect();
     if(ra&&ra.width>4&&rg.width>4){
@@ -9120,20 +9166,19 @@ function creerFeed(conf){
           return;
         }
       }
-      /* Le logo se décompose SANS repeindre le panneau : une peinture rejouerait
-         la scène à l'état final et on ne verrait jamais le papier fondre. */
       if(c==='grind'){
-        const cmd=t.closest('.sfcmd'); if(!cmd) return;
-        if(cmd.classList.contains('is-logo')){
-          SF.plie=false; cmd.classList.add('is-melt');
-          setTimeout(()=>{ cmd.classList.remove('is-logo'); cmd.classList.add('is-split'); },340);
-          return;
+        if(t.closest('.sfcmd').classList.contains('is-logo')) return;  /* le déploiement du logo est en cours */
+        if(m){ m.vue='grind'; m.box=null; sfPaint(); }
+        else{
+          SF.vue='grind';
+          if(SF.box&&!dansVue(SF.box.vue,SF.vue)) sfBox(null);
+          sfApply();
         }
-        /* 23/11 : un tap sur GRIND le CHOISIT tel quel (ses trois boutons s'ouvrent pour affiner) ; un second le rend */
-        if(m){ m.vue=m.vue==='grind'?'':'grind'; m.box=null; sfPaint(); return; }
-        SF.vue=SF.vue==='grind'?'':'grind'; SF.grind=SF.vue==='grind';
-        if(SF.box&&!dansVue(SF.box.vue,SF.vue)) sfBox(null);
-        sfApply(); return;
+        const pile=p.querySelector('.sfpile');
+        if(!RMS()) pile?.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],
+          {duration:280,easing:'cubic-bezier(.22,.61,.36,1)'});
+        pile?.querySelector('button')?.focus({preventScroll:true});
+        return;
       }
       if(c==='pick') return choix('box');
       if(c==='unbox') sfBox(null);
@@ -9144,7 +9189,7 @@ function creerFeed(conf){
       else if(c==='pil'){ SF.piliers.has(v)?SF.piliers.delete(v):SF.piliers.add(v); }
       else if(c==='freq') SF.freq=!SF.freq;
       else if(c==='type') SF.type=SF.type===v?'':v;
-      else if(c==='vue'){ SF.vue=SF.vue===v?(GRIND.includes(v)?'grind':''):v; SF.grind=SF.vue==='grind'||GRIND.includes(SF.vue);
+      else if(c==='vue'){ SF.vue=SF.vue===v?(GRIND.includes(v)?'grind':''):v;
         if(conf.grille&&SF.box&&!dansVue(SF.box.vue,SF.vue)) sfBox(null); }
       else if(c==='box'){ const [k,ref]=String(v||'').split('|'); const x=mesElements().find(z=>z.k===k&&z.ref===ref);
         if(!x) return; const meme=SF.box&&SF.box.vue===VUE[k]&&SF.box.txt===x.txt;
@@ -10587,7 +10632,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-28-verso';
+const BUILD='2026-11-29-refine';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────

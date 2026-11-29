@@ -382,14 +382,14 @@ try{
     return {split:c.classList.contains('is-split'), lg:+getComputedStyle(c.querySelector('.sf-lg')).opacity,
       cotes:[...c.querySelectorAll('.sfv-s,.sfv-v')].map(e=>+getComputedStyle(e).opacity),
       pile:+getComputedStyle(p).opacity, large:Math.round(p.getBoundingClientRect().width), papier:Math.round(g.width),
-      noms:[...p.querySelectorAll('i')].map(e=>e.textContent)};});
+      noms:[...p.querySelectorAll('button')].map(e=>e.textContent)};});
   ok(ouvert.split&&ouvert.lg<0.05&&ouvert.cotes.every(o=>o>0.9),
     '… sans second tap : les calques ont fondu, les deux papiers ont glissé aux extrémités');
   await pg.click('#lv-sh-sf [data-sf="grind"]');await pg.waitForTimeout(600);
   const grind=await pg.evaluate(()=>{const c=document.querySelector('#lv-sh-sf .sfcmd'),p=c.querySelector('.sfpile');
     return {op:+getComputedStyle(p).opacity, large:Math.round(p.getBoundingClientRect().width),
       papier:Math.round(c.querySelector('.sfv-g').getBoundingClientRect().width),
-      noms:[...p.querySelectorAll('i')].map(e=>e.textContent)};});
+      noms:[...p.querySelectorAll('button')].map(e=>e.textContent)};});
   ok(grind.op>0.9&&grind.large<=grind.papier&&grind.noms.join(',')==='my objectives,my habits,my repulsions',
     '… et MY GRIND empile ses trois boutons DANS son navy : courts ('+grind.large+' px pour un papier de '+grind.papier+' px)');
   await pg.click('#lv-sh-sf [data-sf="vue"][data-v="objectives"]');await pg.waitForTimeout(400);

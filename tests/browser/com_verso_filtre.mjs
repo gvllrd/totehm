@@ -99,9 +99,10 @@ try{
    const ne=await pg.evaluate(()=>({split:!!document.querySelector('.lsh-sf .sfcmd.is-split'),dock:+getComputedStyle(document.getElementById('gate-asteroid')).opacity}));
    ok(plie.logo&&plie.calques===3&&plie.dock&&ne.split&&ne.dock<0.05,nom+' · 26/10 · le logo naît du Totehm docké (le rail, le T et le mot), puis se décompose seul ; le docké s\'est effacé');
    await pg.click('.lsh-sf [data-sf="grind"]');await pg.waitForTimeout(600);
-   const g=await pg.evaluate(()=>{const r={};document.querySelectorAll('.lsh-sf [data-sf="vue"]').forEach(b=>{const x=b.getBoundingClientRect(),c=getComputedStyle(b);
+   const g=await pg.evaluate(()=>{const r={};document.querySelectorAll('.lsh-sf [data-sf="vue"]').forEach(b=>{const papier=b.closest('.sfv-sq'), cote=b.parentElement===papier;
+       const x=b.getBoundingClientRect(),c=cote?getComputedStyle(papier,'::after'):getComputedStyle(b);
        r[b.dataset.v]={l:x.left,t:x.top,r:x.right,b:x.bottom,w:x.width,h:x.height,m:(c.maskImage||c.webkitMaskImage||'').includes('svg'),bg:c.backgroundColor};});
-     const gr=document.querySelector('.lsh-sf .sfv-g').getBoundingClientRect(), cg=getComputedStyle(document.querySelector('.lsh-sf .sfv-g'));
+     const gr=document.querySelector('.lsh-sf .sfv-g').getBoundingClientRect(), cg=getComputedStyle(document.querySelector('.lsh-sf .sfv-g'),'::after');
      r.grind={l:gr.left,t:gr.top,r:gr.right,b:gr.bottom,w:gr.width,h:gr.height,m:(cg.maskImage||cg.webkitMaskImage||'').includes('svg'),bg:cg.backgroundColor};
      return r;});
    const {stories:w,visions:v,objectives:o,habits:h,repulsions:p,grind:gr}=g, px=1.5;
@@ -110,7 +111,7 @@ try{
    ok(w.bg==='rgb(116, 49, 105)'&&v.bg==='rgb(54, 73, 140)'&&gr.bg==='rgb(51, 51, 102)',
      nom+' · dans leur couleur : rouge-violet, navy, bleu clair → '+w.bg+' · '+gr.bg+' · '+v.bg);
    ok(o.b<=h.t+px&&h.b<=p.t+px&&Math.abs(o.l-h.l)<px&&Math.abs(h.l-p.l)<px&&!o.m,nom+' · OBJECTIVES en haut, HABITS au milieu, REPULSIONS en bas, empilés');
-   ok(o.l>=gr.l-px&&p.r<=gr.r+px&&o.t>gr.t&&p.b<gr.b&&w.r<=gr.l+px&&gr.r<=v.l+px,
+   ok(o.l>=gr.l-px&&p.r<=gr.r+px&&o.t>gr.t&&p.b<gr.b&&gr.l-w.r>=9&&v.l-gr.r>=9,
      nom+' · la pile est DANS le navy, plus courte que lui ('+Math.round(p.r-o.l)+' px pour '+Math.round(gr.w)+' px)');
    await pg.click('.lsh-sf [data-sf="vue"][data-v="stories"]');await pg.waitForTimeout(300);
    const on=await pg.evaluate(()=>[...document.querySelectorAll('.lsh-sf [data-sf="vue"].is-on')].map(b=>b.dataset.v));

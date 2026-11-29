@@ -52,6 +52,6 @@ seuls `/totehm` et `/totehm.html` autorisent les cadres Telegram (CSP). `overflo
   `?telegram=1#practice=<id>` ouvre la box native (jamais d'identité par le SDK). Liens : `totehm-link.mjs`.
 - La pièce TOTEHM tourne sur les pièces VISIBLES, jamais sur `:root` (21–25 images/s au déploiement → 60). Le socle
   `#lv-socket` donne la taille du boîtier : ne pas le retirer. Toute sortie de verso rend `LV.aspirer(false)`.
-- Les touches rondes du recto et du verso utilisent `tools/ps2.js` pour l’appui. Tree, Map · Grid et Refine utilisent le même rectangle SELECT. Les boutons du questionnaire et des boxes gardent leur format.
+- Les touches rondes du recto et du verso utilisent `tools/ps2.js` pour l’appui. Tree, Map · Grid et Refine utilisent le même rectangle SELECT. Dans Refine, le logo TOTEHM se déploie en trois touches perforées espacées. Les trois touches empilées remplacent le titre de GRIND à l’ouverture. Les boutons du questionnaire et des boxes gardent leur format.
 
 Diagnostics `__totehm_lv|discover|dash|audb|sh|rdr|nspot|save|retour|mot()` · Tests `tests/browser/com_*.mjs` (`harness.mjs`).

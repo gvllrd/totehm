@@ -63,15 +63,16 @@ try{
   /* 23/11 (Wah) : GRIND se choisit TEL QUEL (objectifs + habits + répulsions), ses trois boutons affinent ; tout en pleine couleur */
   await pg.click('#lv-sh-sf [data-sf="grind"]');await pg.waitForTimeout(600);
   const g0=await pg.evaluate(()=>({f:window.__totehm_sh().filtre,n:window.__totehm_sh().items,on:document.querySelector('#lv-sh-sf .sfv-g').classList.contains('is-on'),
-    q:document.querySelector('#lv-sh-sf .sfv-g').getBoundingClientRect().width,pile:[...document.querySelectorAll('#lv-sh-sf .sfpile i')].map(i=>Math.round(i.getBoundingClientRect().height))}));
-  ok(g0.f==='grind'&&g0.n===3&&g0.on&&g0.pile.length===3,nom+' · GRIND seul : ses objectifs, habits et répulsions, sans choisir un sous-bouton (les trois boutons gardent leurs proportions) → '+JSON.stringify(g0));
-  await pg.click('#lv-sh-sf .sfpile i[data-v="habits"]');await pg.waitForTimeout(500);
+    titre:getComputedStyle(document.querySelector('#lv-sh-sf [data-sf=grind]')).visibility,
+    q:document.querySelector('#lv-sh-sf .sfv-g').getBoundingClientRect().width,pile:[...document.querySelectorAll('#lv-sh-sf .sfpile button')].map(i=>Math.round(i.getBoundingClientRect().height))}));
+  ok(g0.f==='grind'&&g0.n===3&&g0.on&&g0.titre==='hidden'&&g0.pile.length===3,nom+' · GRIND seul : ses objectifs, habits et répulsions, sans choisir un sous-bouton (les trois boutons gardent leurs proportions) → '+JSON.stringify(g0));
+  await pg.locator('#lv-sh-sf .sfpile button[data-v="habits"]').press('Space');await pg.waitForTimeout(500);
   await pg.mouse.move(2,2);await pg.waitForTimeout(300);
-  const g=await pg.evaluate(()=>({pile:[...document.querySelectorAll('#lv-sh-sf .sfpile i')].map(i=>({on:i.classList.contains('is-on'),
-    trait:getComputedStyle(i).boxShadow,f:getComputedStyle(i).filter})),vues:[...document.querySelectorAll('#lv-sh-sf .sfv')].map(v=>getComputedStyle(v).filter),filtre:window.__totehm_sh().filtre}));
-  ok(g.filtre==='habits'&&g.pile.length===3&&g.pile.every(x=>x.trait==='none'&&x.f==='none')&&g.pile.filter(x=>x.on).length===1&&g.vues.every(f=>f==='none'),
+  const g=await pg.evaluate(()=>({pile:[...document.querySelectorAll('#lv-sh-sf .sfpile button')].map(i=>({on:i.classList.contains('is-on'),
+    trait:getComputedStyle(i.firstElementChild).textDecorationLine,f:getComputedStyle(i).filter})),vues:[...document.querySelectorAll('#lv-sh-sf .sfv')].map(v=>getComputedStyle(v).filter),filtre:window.__totehm_sh().filtre}));
+  ok(g.filtre==='habits'&&g.pile.length===3&&g.pile.every(x=>x.trait==='none'&&(x.f==='none'||x.on&&x.f==='brightness(1.3)'))&&g.pile.filter(x=>x.on).length===1&&g.vues.every(f=>f==='none'),
      nom+' · MY HABITS affine ; tout reste en PLEINE couleur, aucun trait blanc → '+JSON.stringify(g));
-  await pg.click('#lv-sh-sf .sfpile i[data-v="habits"]');await pg.waitForTimeout(400);
+  await pg.click('#lv-sh-sf .sfpile button[data-v="habits"]');await pg.waitForTimeout(400);
   ok(await pg.evaluate(()=>window.__totehm_sh().filtre)==='grind',nom+' · re-taper MY HABITS revient à GRIND entier');
   await pg.click('#lv-sh-sf [data-sf="close"]');await pg.waitForTimeout(500);
   /* 23/11 (Wah) : « + » commence par la PRISE (photo / vidéo / fichier), PUIS la box */
