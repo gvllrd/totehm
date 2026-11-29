@@ -184,6 +184,8 @@ a{color:inherit;text-decoration:none}
 
 /* 2 · ELEMENT — le Totehm déplié, sur son papier ; la manette n'existe qu'ici */
 #s-element{background:#000}
+#s-element.is-project :is(#el-head,#el-list,#shots){display:none}
+#cl-project-note[hidden]{display:none}
 #el-rail{display:none}  /* 23/10 : les papiers sont sur du NOIR, sans rail */
 #el-head{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
 #el-sub{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:9px;min-height:12px}
@@ -443,6 +445,55 @@ button.mi.is-on{text-decoration:none}
 @media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
 /* ══ fin boutique_keys ══ */
+/* ══ TOTEHMISATION · copié de tools/boutique_project.css ══ */
+.bp-project[hidden],.bp-project [hidden]{display:none!important}
+.bp-project{width:min(100%,460px);min-width:0;flex:none;color:#bcbcc5;font:400 13px/1.6 'Space Mono',monospace;text-align:center}
+.bp-content{display:grid;justify-items:center;gap:12px;padding:4px 3px 7px}
+.bp-content.is-entering{animation:bp-enter .22s ease-out both}
+@keyframes bp-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bp-content h2{font:700 13px/1.45 'Space Mono',monospace;color:#ddd;letter-spacing:.05em;margin:0}
+.bp-actions,.bp-input-choices{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}
+.bp-key{min-height:38px;max-width:100%;padding:5px 11px;border:0;border-radius:5px;background:linear-gradient(#272730,#16161b);
+  color:#bcbcc5;font:700 11px/1.3 'Space Mono',monospace;white-space:normal!important;cursor:pointer;
+  box-shadow:inset 0 1px 0 #454550,0 3px 0 #0b0b10;transition:transform .12s,box-shadow .12s,background .2s}
+.bp-key.is-main{background:linear-gradient(#3c3c6a,#222240);box-shadow:inset 0 1px 0 #65658d,0 3px 0 #171729}
+.bp-key[aria-pressed="true"]{background:#333366;box-shadow:inset 0 2px 4px #17172a}
+.bp-key:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #101017}
+.bp-key:disabled{opacity:.45;cursor:default}
+.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #e5e5ea;outline-offset:2px}
+.bp-status{margin:0;font-size:11px;color:#bbb}
+.bp-status:empty{display:none}
+.bp-box{position:relative;width:100%;padding:12px 12px 12px 16px;background:var(--skin,#333366);text-align:left;color:#fff}
+.bp-box .bp-tick{display:flex;flex-direction:column;position:absolute;inset:0 auto 0 0;width:3px}
+.bp-box .bp-tick i{flex:1}
+.bp-box .bp-text{font:400 15px/1.5 'Quantico',sans-serif;overflow-wrap:anywhere}
+.bp-groups{display:grid;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff36}
+.bp-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.bp-group-label{color:#e0dce7;font:400 9px/1.35 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.bp-mini{padding:2px 7px;border:0;background:#333366;color:#fff;font:400 12px/1.5 'Quantico',sans-serif;text-align:left;
+  cursor:pointer;white-space:normal!important;overflow-wrap:anywhere;text-decoration:line-through}
+.bp-mini[aria-pressed="true"]{text-decoration:none}
+.bp-mini.objectives,.bp-mini.visions{background:#36498c}
+.bp-mini.stories,.bp-mini.repulsions{background:#743169}
+.bp-hero{width:min(100%,230px);margin:0;display:grid;gap:5px}
+.bp-hero figcaption,.bp-place-label{color:#bcbcc5;font-size:11px}
+.bp-hero .bp-image,.bp-pic .bp-image{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#111117}
+.bp-image img{display:block;width:100%;height:100%;object-fit:cover}
+.bp-image.is-spot{border-radius:50%}
+.bp-image.is-media{-webkit-mask-image:var(--perfo-dc,var(--perfo));mask-image:var(--perfo-dc,var(--perfo));
+  -webkit-mask-size:100% 100%;mask-size:100% 100%}
+.bp-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.bp-pic{width:100%;min-width:0;min-height:0;padding:2px!important;border:1px solid transparent;background:none;
+  cursor:pointer;transition:border-color .16s}
+.bp-pic .bp-image{opacity:.45;transition:opacity .16s}
+.bp-pic[aria-pressed="true"]{border-color:#8a8aa0}
+.bp-pic[aria-pressed="true"] .bp-image{opacity:1}
+.bp-place{width:min(100%,270px);padding:8px 10px;border:0;border-radius:5px;background:#1b1b21;color:#e4e4eb;
+  font:400 16px/1.3 'Quantico',sans-serif;text-align:center}
+.bp-place-label{display:grid;gap:5px}
+@media(hover:hover){.bp-key:hover{color:#fff}.bp-pic:hover .bp-image{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
+/* ══ fin TOTEHMISATION CSS ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -563,6 +614,14 @@ div:not(:has(> :not(br,wbr))):hover,
 .step-h:hover,
 .slide-cap:hover,
 .k2.bq-paper-key:hover,
+.bp-project:hover,
+.bp-content h2:hover,
+.bp-key:hover,
+.bp-status:hover,
+.bp-group-label:hover,
+.bp-hero figcaption:hover,
+.bp-place-label:hover,
+.bp-place:hover,
 .eco-connect:hover,
 .eco-connect #member-txt:hover,
 .eco-connect #conn-txt:hover,
@@ -608,6 +667,7 @@ div:not(:has(> :not(br,wbr))):hover,
 <div id="stages-roll">
   <!-- 1 · CLOTH -->
   <section class="stage" id="s-cloth" data-s="cloth" aria-label="Choose the cloth">
+    <a class="lnk" id="cl-project-note" href="/?mode=streetwear" hidden>Open Higher to choose your source again</a>
     <div class="inner">
       <!-- Les curseurs du manche de totehm.com, posés TOUT AUTOUR de l'image :
            ← → un autre vêtement, ↑ ↓ une autre vue du même vêtement. -->
@@ -675,6 +735,7 @@ div:not(:has(> :not(br,wbr))):hover,
          la box : media perforé (grille de gauche de COM) ou spot aux coins
          arrondis (vue de droite). L'image seule, rien d'écrit dessus. -->
     <div id="shots"></div>
+    <div id="project-review" class="bp-project" hidden></div>
     <!-- Plus de bouton. La box tapée est choisie ; ses mini-boxes et ses photos
          s'allument tranquillement, et le nom attend plus bas. -->
   </section>
@@ -748,6 +809,235 @@ div:not(:has(> :not(br,wbr))):hover,
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://abujjbkbbiumxrokozph.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us');
 const $=id=>document.getElementById(id);
+
+/* ══ TOTEHMISATION · copié de tools/boutique_project.js ══ */
+const HIGHER_PROJECT=(()=>{
+  const KEY='higher-project:', MAX_PHOTOS=24;
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const SKIN={story:'#743169',vision:'#36498c',objective:'#36498c',habit:'#333366',repulsion:'#743169'};
+  const INT={fight:'#E24B4A',flow:'#e48b31',enrich:'#fcbe21',love:'#639922',express:'#1D9E75',focus:'#378ADD',celebrate:'#7F77DD'};
+  const LABEL={habits:'how',objectives:'why',repulsions:'instead',stories:'learned from',visions:'sees'};
+  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  function draft(owner,source,box=null,primary=null){
+    return {id:crypto.randomUUID(),owner,source,box,primary,includeBox:source==='box',matter:[],shots:[],uploads:[]};
+  }
+  function remember(p){
+    try{sessionStorage.setItem(KEY+p.id,JSON.stringify(p));return true;}catch(_){return false;}
+  }
+  function read(id,owner){
+    if(!owner||!UUID.test(id||''))return null;
+    try{
+      const p=JSON.parse(sessionStorage.getItem(KEY+id));
+      if(p?.owner===owner&&p.id===id&&['box','media','spot'].includes(p.source))return p;
+    }catch(_){}
+    return null;
+  }
+  function ready(p){
+    if(p.source==='box')return !!p.box;
+    return !!p.primary&&(p.source!=='spot'||!p.primary.uploaded||(p.primary.place||'').trim().length>=2);
+  }
+  function publicCopy(p){
+    return p&&!p.includeBox?'Only you can decode this photo project.':'Anyone who types this name will read this element.';
+  }
+  function payload(p){
+    const box=p.includeBox&&p.box?{kind:p.box.kind,ref:p.box.ref}:null;
+    const selected=new Set(p.shots);
+    return {
+      box,
+      pick:{matter:box?p.matter:[],shots:p.source==='box'?p.shots:[]},
+      project:{source:p.source,
+        primary:p.primary?{id:p.primary.id,uploaded:!!p.primary.uploaded,place:p.primary.place}:undefined,
+        uploads:p.source==='box'?p.uploads.filter(x=>selected.has(x.id)).map(x=>({id:x.id})):[]}
+    };
+  }
+  async function jpeg(file){
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    try{
+      img.src=url;
+      await img.decode();
+      const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));
+      if(!photo)throw new Error('image');
+      return photo;
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function upload(sb,owner,file,kind){
+    const photo=await jpeg(file),id=crypto.randomUUID(),bucket='element-media';
+    const path=owner+'/higher-projects/'+id+'.jpg';
+    const {error}=await sb.storage.from(bucket).upload(path,photo,{contentType:'image/jpeg',upsert:false});
+    if(error)throw error;
+    return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
+  }
+  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
+  const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
+  function editor(host,sb,p,{review=false,startUpload=false,back,change,proceed,label,viewName=k=>k}={}){
+    const events=new AbortController(),signal=events.signal, signed=new Map();
+    let step=p.source==='box'?'box':'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let gallery=[],renderedStep=null;
+    host.hidden=false;
+    function stop(){events.abort();host.replaceChildren();host.hidden=true;}
+    function status(txt){issue=txt;const node=host.querySelector('.bp-status');if(node)node.textContent=txt;}
+    function isPicked(kind,text){return p.matter.some(x=>x.kind===kind&&x.text===text);}
+    function changed(){change?.(p);}
+    async function loadBox(){
+      if(!p.box||!p.includeBox||matter||boxLoading)return;
+      boxLoading=true;
+      try{
+        const {data,error}=await sb.rpc('my_box_matter',{p_kind:p.box.kind,p_ref:p.box.ref});
+        if(error||!data?.text)throw error||new Error('missing box');
+        matter=data;
+      }catch(_){matter=false;}
+      boxLoading=false;
+      if(!signal.aborted)paint();
+    }
+    async function loadPhotos(){
+      if(!p.box||photos||photoLoading)return;
+      photoLoading=true;
+      try{
+        const {data,error}=await sb.rpc('my_box_shots',{p_kind:p.box.kind,p_ref:p.box.ref});
+        if(error)throw error;
+        photos=Array.isArray(data)?data:[];
+      }catch(_){photos=false;}
+      photoLoading=false;
+      if(!signal.aborted&&step==='photos')paint();
+    }
+    function boxHTML(){
+      const box=p.box;
+      if(!box)return '';
+      const tick=(box.is||[]).filter(i=>INT[i]).map(i=>'<i style="background:'+INT[i]+'"></i>').join('');
+      const groups=Object.entries(matter?.matter||{}).filter(([,xs])=>Array.isArray(xs)&&xs.length).map(([kind,xs])=>{
+        const view=viewName(kind);
+        return '<div class="bp-group"><span class="bp-group-label">'+escape(LABEL[view]||view)+'</span>'+
+          xs.map(x=>'<button type="button" class="bp-mini '+escape(view)+'" data-bp="mini" data-kind="'+escape(kind)+'" data-text="'+escape(x.text)+'" aria-pressed="'+isPicked(kind,x.text)+'">'+escape(x.text)+'</button>').join('')+'</div>';
+      }).join('');
+      return '<div class="bp-box" style="--skin:'+(SKIN[box.kind]||'#333366')+'">'+(tick?'<span class="bp-tick">'+tick+'</span>':'')
+        +'<div class="bp-text">'+escape(matter?.text||box.text)+'</div>'
+        +(groups?'<div class="bp-groups">'+groups+'</div>':'')+'</div>'
+        +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
+        +(matter===false?key('retry-box','Retry loading the box'):'');
+    }
+    function chooser(){
+      if(!more)return key('pick-file',p.source==='box'?'+ Photo':p.primary?'Change photo':'+ Photo',busy?'disabled':'');
+      return '<div class="bp-input-choices">'+
+        key('camera','Take a photo',busy?'disabled':'')+key('library','Choose a photo',busy?'disabled':'')+
+        '<input type="file" accept="image/*" capture="environment" data-bp-input="camera" hidden>'+
+        '<input type="file" accept="image/*" data-bp-input="library" hidden></div>';
+    }
+    function confirmKey(){
+      return proceed?key('continue',label?.()||'Continue',busy||!ready(p)?'disabled':''):'';
+    }
+    function images(){
+      host.querySelectorAll('[data-bp-img]').forEach(img=>{
+        const x=gallery[Number(img.dataset.bpImg)];
+        if(!x?.path||!['element-media','moments'].includes(x.bucket))return;
+        const id=x.bucket+'/'+x.path;
+        if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
+          .then(r=>r.data?.signedUrl||'').catch(()=> ''));
+        signed.get(id).then(url=>{if(img.isConnected&&url)img.src=url;});
+      });
+    }
+    function paint(){
+      const focus=host.contains(document.activeElement)?document.activeElement.dataset.bp:null;
+      gallery=[];
+      let title='',content='',actions='';
+      if(step==='box'){
+        title='Choose what goes in';
+        content=boxHTML();
+        actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
+      }else if(step==='photos'){
+        title='Add photos';
+        gallery=[...p.uploads,...(photos||[])];
+        content=(gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
+          '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
+          +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
+          +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+        actions=key('box','Back to box')+confirmKey();
+      }else{
+        title=p.source==='spot'?'Your spot':'Your photo';
+        if(p.primary){
+          gallery=[p.primary];
+          content='<figure class="bp-hero">'+photoMarkup(p.primary,0)
+            +(p.primary.kind==='spot'&&!p.primary.uploaded?'<figcaption>'+escape(p.primary.txt)+'</figcaption>':'')+'</figure>';
+        }
+        if(p.primary?.uploaded&&p.source==='spot'){
+          content+='<label class="bp-place-label">Place<input type="text" class="bp-place" maxlength="100" autocomplete="off" data-bp-place value="'+escape(p.primary.place)+'"></label>';
+        }
+        if(p.box)content+=key('include','Include the box','aria-pressed="'+p.includeBox+'"')+(p.includeBox?boxHTML():'');
+        if(!p.primary||more||review)content+=chooser();
+        actions=(back?key('back','Back'):'')+confirmKey();
+      }
+      host.innerHTML='<div class="bp-content'+(step!==renderedStep?' is-entering':'')+'"><h2 tabindex="-1">'+title+'</h2>'+content+
+        '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
+      renderedStep=step;
+      images();
+      if(focus)host.querySelector('[data-bp="'+focus+'"]:not(:disabled)')?.focus({preventScroll:true});
+    }
+    function toggle(values,index,value){
+      if(index>=0)values.splice(index,1);else values.push(value);
+    }
+    host.addEventListener('click', e=>{
+      const b=e.target.closest('[data-bp]'); if(!b||!host.contains(b))return;
+      const action=b.dataset.bp;
+      if(action==='mini'){
+        const {kind,text}=b.dataset,index=p.matter.findIndex(x=>x.kind===kind&&x.text===text);
+        if(index<0&&p.matter.length>=60)return;
+        toggle(p.matter,index,{kind,text});b.setAttribute('aria-pressed',String(index<0));changed();
+      }else if(action==='shot'){
+        const x=gallery[Number(b.dataset.index)];if(!x)return;
+        const i=p.shots.indexOf(x.id);
+        if(i<0&&p.shots.length>=MAX_PHOTOS){status('You can include up to 24 photos.');return;}
+        toggle(p.shots,i,x.id);b.setAttribute('aria-pressed',String(i<0));status('');changed();
+      }else if(action==='include'){
+        p.includeBox=!p.includeBox;changed();loadBox();paint();
+      }else if(action==='photos'){
+        step='photos';loadPhotos();paint();host.querySelector('h2').focus({preventScroll:true});
+      }else if(action==='box'){
+        step='box';paint();host.querySelector('h2').focus({preventScroll:true});
+      }else if(action==='retry-box'){matter=null;loadBox();paint();}
+      else if(action==='retry-photos'){photos=null;loadPhotos();paint();}
+      else if(action==='pick-file'){more=true;paint();host.querySelector('[data-bp="camera"]').focus();}
+      else if(action==='camera'||action==='library'){host.querySelector('[data-bp-input="'+action+'"]').click();}
+      else if(action==='back')back?.();
+      else if(action==='continue'&&ready(p)&&!busy)proceed?.(p);
+    },{signal});
+    host.addEventListener('input',e=>{
+      if(!e.target.matches('[data-bp-place]')||!p.primary)return;
+      p.primary.place=e.target.value;
+      const b=host.querySelector('[data-bp="continue"]');
+      if(b)b.disabled=!ready(p)||busy;
+      changed();
+    },{signal});
+    host.addEventListener('change',async e=>{
+      if(!e.target.matches('[data-bp-input]')||!e.target.files?.length||busy)return;
+      if(p.source==='box'&&(p.shots.length>=MAX_PHOTOS||p.uploads.length>=MAX_PHOTOS)){status('You can include up to 24 photos.');return;}
+      const file=e.target.files[0];
+      busy=true;issue='Adding your photo…';paint();changed();
+      try{
+        const x=await upload(sb,p.owner,file,p.source==='spot'?'spot':'media');
+        if(signal.aborted)return;
+        if(p.source==='box'){p.uploads.unshift(x);p.shots.unshift(x.id);}
+        else{p.primary=x;p.box=null;p.includeBox=false;p.matter=[];}
+        more=false;issue='';
+      }catch(_){issue='Could not add this photo. Try another image.';}
+      finally{
+        busy=false;
+        if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
+      }
+    },{signal});
+    loadBox();paint();
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
+  }
+  return {draft,remember,read,ready,publicCopy,payload,editor};
+})();
+/* ══ fin TOTEHMISATION JS ══ */
+
 const SB_URL='https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
 const FN=SB_URL+'/functions/v1/';
@@ -898,7 +1188,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVe
 
 
 /* ══ L'ÉTAT — une pièce en cours, cinq scènes ═════════════════════════ */
-const BUILD='2026-11-21-argent-story';
+const BUILD='2026-11-29-totehmisation-project';
 /* 02/11 (Wah) : « le style artistique en section deux, et ensuite la sélection
    de la box ». La taille, elle, a rejoint le vêtement. */
 const STAGES=['cloth','style','element','name','order','done'];
@@ -908,7 +1198,18 @@ let supports=[],ci=0,ai=0,stage='cloth';
 const IMG={},ANG={};
 let me=null,myProfile=null,TOT=null,vue=null,styles=[],stylesLoaded=false,TEST=false;
 const F={support:null,el:null,pick:{matter:[],shots:[]},want:null,nameRaw:'',nameOk:false,style:null,size:''};
-let OPEN=null,ORDERING=false,GOING=false;
+let OPEN=null,ORDERING=false,GOING=false,PROJECT=null,projectEditor=null;
+const hasSource=()=>PROJECT?HIGHER_PROJECT.ready(PROJECT)&&!projectEditor?.busy():!!F.el;
+function showProject(){
+  if(!projectEditor)projectEditor=HIGHER_PROJECT.editor($('project-review'),sb,PROJECT,{
+    review:true,viewName:vueServeur,change(){HIGHER_PROJECT.remember(PROJECT);offrir();save();paintOrderBtn();}
+  });
+}
+function projectState(p){
+  PROJECT=p;
+  $('s-element').classList.toggle('is-project',!!p);
+  if(p)$('s-element').setAttribute('aria-label','Review your totehmization');
+}
 const PRINT={};   /* les photos de la zone d'impression, par vêtement */
 /* L'historique est une pile LINÉAIRE des scènes (cloth → … → order) : le bouton
    Back, la barre des étapes et le geste « retour » du téléphone disent la même chose. */
@@ -931,11 +1232,12 @@ function note(id,cls,txt){const n=$(id);n.className='note '+cls;n.textContent=tx
 window.__totehm_cloth=()=>({build:BUILD,ready:READY,stage,side:document.body.dataset.side||'none',desktop:desktop(),signed_in:!!me,supports:supports.length,model:ci,angles:imgs(cur()).length,angle:ai,
   print:(PRINT[F.support?.id]||[]).length,papers:$('el-head').classList.contains('is-split'),melt:$('el-head').classList.contains('is-melt'),grind:$('el-head').classList.contains('is-grind'),
   views:TOT?Object.values(TOT).filter(a=>a.length).length:0,view:vue,open:!!OPEN,seam:$('tz-seam').querySelectorAll('i.is-on').length,
-  element:F.el?F.el.kind:null,linked:F.pick.matter.length,shots:F.pick.shots.length,wanted:!!F.want,named:F.nameOk,style:!!F.style,size:!!F.size,test:TEST,
+  project:PROJECT?.source||null,element:PROJECT?(PROJECT.includeBox?PROJECT.box?.kind:null):F.el?.kind||null,
+  linked:PROJECT?(PROJECT.includeBox?PROJECT.matter.length:0):F.pick.matter.length,shots:PROJECT?(PROJECT.primary?1:PROJECT.shots.length):F.pick.shots.length,wanted:!!F.want,named:F.nameOk,style:!!F.style,size:!!F.size,test:TEST,
   left:avail(cur()),style_left:F.style?styleLeft(F.style):null});
 
 /* ── La pièce en cours survit à l'aller-retour (connexion, Stripe annulé) ── */
-function save(s){try{sessionStorage.setItem(FLOW_KEY,JSON.stringify({s:s||stage,sid:F.support?.id??null,ai,el:F.el,pk:F.pick,wt:F.want,nm:F.nameRaw,st:F.style?.id??null,sz:F.size||''}));}catch(_){}}
+function save(s){try{sessionStorage.setItem(FLOW_KEY,JSON.stringify({s:s||stage,sid:F.support?.id??null,ai,el:F.el,pk:F.pick,wt:F.want,nm:F.nameRaw,st:F.style?.id??null,sz:F.size||'',project:PROJECT?.id||null}));}catch(_){}}
 function readFlow(){try{return JSON.parse(sessionStorage.getItem(FLOW_KEY)||'null');}catch(_){return null;}}
 function clearFlow(){try{sessionStorage.removeItem(FLOW_KEY);}catch(_){}}
 
@@ -943,10 +1245,10 @@ function clearFlow(){try{sessionStorage.removeItem(FLOW_KEY);}catch(_){}}
 function canShow(s){
   if(s==='cloth'||s==='done')return true;
   if(!F.support)return false;
-  if(s==='style')return !!TOT;              /* le passeport est vérifié : le style s'ouvre */
-  if(s==='element')return !!TOT&&!!F.style;
-  if(s==='name')return !!F.style&&!!F.el;
-  if(s==='order')return !!F.style&&!!F.el&&F.nameOk;
+  if(s==='style')return !!(PROJECT||TOT);
+  if(s==='element')return !!(PROJECT||TOT)&&!!F.style;
+  if(s==='name')return !!F.style&&hasSource();
+  if(s==='order')return !!F.style&&hasSource()&&F.nameOk;
   return false;
 }
 /* 26/10 (Wah) : « à la place des boutons [next], un système de scrolling
@@ -989,7 +1291,7 @@ function entrer(x){
 let EL_VU=false;
 function arriver(x){
   if(x!=='element'||EL_VU)return;
-  EL_VU=true;openTz();renderEl();
+  EL_VU=true;if(PROJECT)showProject();else{openTz();renderEl();}
 }
 /* Ce qui arrive sous les yeux DEVIENT l'étape courante.
    ⚠️ LE ROULEAU NE TOUCHE PAS À L'HISTORIQUE (27/10, mesuré : il s'empilait à
@@ -1289,6 +1591,10 @@ async function loadTest(){
 sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{
   const{data:{session}}=await sb.auth.getSession();const was=me?.id||null;me=session?.user||null;
   if((me?.id||null)===was)return;
+  if(PROJECT&&PROJECT.owner!==me?.id){
+    projectEditor?.stop();projectEditor=null;projectState(null);clearFlow();EL_VU=false;
+    show('cloth');
+  }
   await loadProfile();TOT=null;loadTest();
   if(!me&&stage!=='cloth'&&stage!=='done')show('cloth');
 },0);});
@@ -1297,7 +1603,7 @@ sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{
 async function totehmize(){
   const s=cur();if(!s||avail(s)<=0||GOING)return;
   F.support=s;save('element');
-  if(!me){ssoLogin(false,'/streetwear');return;}
+  if(!me){ssoLogin(false,'/streetwear'+location.search);return;}
   if(!myProfile){ssoVersDomaine(sb,'com',COM_IN);return;}
   await toElement();
 }
@@ -1319,16 +1625,16 @@ async function ensureTotehm(){
 async function toElement(){
   if(GOING)return;GOING=true;const b=$('totehmize');b.disabled=true;b.classList.add('is-busy');
   try{
-    if(!await ensureTotehm())return;
+    if(!PROJECT&&!await ensureTotehm())return;
     /* Un élément déjà choisi (arrivé de COM, ou repris) rouvre SA vue ; sinon le
        TOTEHM s'ouvre sans rien de choisi, et c'est Wah qui tape. */
-    if(!applyWant()&&F.el)vue=F.el.view;else if(!F.el)vue=null;
+    if(!PROJECT){if(!applyWant()&&F.el)vue=F.el.view;else if(!F.el)vue=null;}
     /* 02/11 : le STYLE vient d'abord. On ouvre donc là où il reste à choisir —
        le style s'il manque, sinon la box, sinon le nom. Et on ne décompose le
        TOTEHM que si l'on va VRAIMENT le voir : sinon il s'ouvrirait dans le vide
        et l'on arriverait plus tard sur trois papiers déjà dépliés. */
-    const ou=!F.style?'style':(F.el?'name':'element');
-    if(ou!=='style'){EL_VU=true;openTz();renderEl();}
+    const ou=!F.style?'style':(!PROJECT&&F.el?'name':'element');
+    if(ou!=='style'&&!PROJECT){EL_VU=true;openTz();renderEl();}
     show(ou);
   }finally{GOING=false;$('totehmize').classList.remove('is-busy');paintCloth();}
 }
@@ -1706,30 +2012,38 @@ function enterOrder(){
   $('od-test').classList.toggle('hide',!TEST);
   paintOrderBtn();
 }
-function paintOrderBtn(){const b=$('od-go');b.textContent='Order · '+price(F.support);b.disabled=!F.size||ORDERING;}
+function paintOrderBtn(){
+  const b=$('od-go');b.textContent='Order · '+price(F.support);b.disabled=!F.size||ORDERING||!hasSource();
+  $('od-public').textContent=HIGHER_PROJECT.publicCopy(PROJECT);
+}
 $('od-go').onclick=order;
 async function order(){
-  if(ORDERING||!F.size||!F.style||!F.nameOk||!F.el||!F.support)return;
+  if(ORDERING||!F.size||!F.style||!F.nameOk||!hasSource()||!F.support)return;
   const{data:{session}}=await sb.auth.getSession();
-  if(!session){save('order');ssoLogin(false,'/streetwear');return;}
+  if(!session){save('order');ssoLogin(false,'/streetwear'+location.search);return;}
   ORDERING=true;paintOrderBtn();note('od-note','dim','opening the secure page…');
   /* ⚠️ UNE RÉFÉRENCE, PAS UN TEXTE ; le nom SANS préfixe : le serveur pose « 0. ». */
   let data={},status=0;
   try{
+    const input=PROJECT?HIGHER_PROJECT.payload(PROJECT):{box:{kind:F.el.kind,ref:F.el.ref},
+      pick:{matter:F.pick.matter.slice(0,60),shots:F.pick.shots.slice(0,24)}};
     const r=await fetch(FN+'create-checkout',{method:'POST',headers:{'content-type':'application/json','apikey':SB_ANON,'authorization':'Bearer '+session.access_token},
-      body:JSON.stringify({garment_id:F.support.id,box:{kind:F.el.kind,ref:F.el.ref},
-        pick:{matter:F.pick.matter.slice(0,60),shots:F.pick.shots.slice(0,24)},
-        name:F.nameRaw,size:F.size,style_id:F.style.id,public:true})});
+      body:JSON.stringify({garment_id:F.support.id,...input,
+        name:F.nameRaw,size:F.size,style_id:F.style.id,public:!!input.box})});
     status=r.status;data=await r.json().catch(()=>({}));
   }catch(e){console.error('[create-checkout]',e&&e.message||e);}
   ORDERING=false;paintOrderBtn();
   if(data?.url){save('order');note('od-note','dim','');window.top.location.href=data.url;return;}
   console.error('[create-checkout]',status,data?.error);
   const err=data?.error;
-  if(err==='signin'){save('order');ssoLogin(false,'/streetwear');return;}
+  if(err==='signin'){save('order');ssoLogin(false,'/streetwear'+location.search);return;}
   if(err==='passport'){ensureTotehm();note('od-note','no','complete your TOTEHM first');return;}
   if(err==='name taken'||err==='name'){F.nameOk=false;goBackTo('name');return;}
   if(err==='style'||err==='style sold out'){F.style=null;await loadStyles(true);goBackTo('style');return;}
+  if(PROJECT&&['source_photo','box not found','choose an element'].includes(err)){
+    goBackTo('element');projectEditor?.status(err==='source_photo'?'That photo is unavailable. Choose another image.':'That box is unavailable. Update the selection.');
+    return;
+  }
   if(err==='box not found'||err==='choose a box'||err==='choose an element'){F.el=null;TOT=null;if(await ensureTotehm())renderEl();goBackTo('element');return;}
   if(err==='sold out'){await loadSupports();goBackTo('cloth');return;}
   note('od-note','no',({size:'choose a size',test_unavailable:'test mode is not ready yet',stripe:'payment page unavailable, try again'})[err]||'error, try again');
@@ -1776,15 +2090,15 @@ async function restore(fl,cancelled){
   const target=cancelled?'order':(fl.s||'cloth');
   if(target==='cloth'||target==='done'||!me){show('cloth');return;}
   if(!myProfile){show('cloth');return;}
-  if(!await ensureTotehm()){show('cloth');return;}
-  const wanted=applyWant();
+  if(!PROJECT&&!await ensureTotehm()){show('cloth');return;}
+  const wanted=!PROJECT&&applyWant();
   if(!wanted&&F.el)vue=F.el.view;else if(!F.el)vue=null;
   /* Le rouleau rouvre à l'étape où on l'avait laissé, sans animation. */
-  const pile=s=>{ if(s!=='style'){EL_VU=true;openTz();renderEl();} show(s,'none'); };
+  const pile=s=>{ if(s!=='style'&&!PROJECT){EL_VU=true;openTz();renderEl();} show(s,'none'); };
   /* Le style d'abord : on relit ce qui a été gardé AVANT de décider où rouvrir. */
   if(fl.st){await loadStyles();F.style=styles.find(s=>String(s.id)===String(fl.st)&&styleLeft(s)>0)||null;}
   if(!F.style){pile('style');return;}
-  if((target==='element'&&!wanted)||!F.el){pile('element');return;}
+  if((target==='element'&&!wanted)||!hasSource()){pile('element');return;}
   if(F.nameRaw){const free=await checkName(F.nameRaw);F.nameOk=free===true;}
   /* 02/11 : l'ordre est vêtement · style · box · nom · commande — on rouvre à la
      dernière étape VRAIMENT atteinte, jamais plus loin. */
@@ -1796,6 +2110,7 @@ async function restore(fl,cancelled){
   if(s==='name'&&F.nameRaw&&!F.nameOk)note('nm-note','no','already taken');
 }
 async function showDone(id){
+  clearFlow();
   let label='';
   if(id&&me){const{data,error}=await sb.from('totehm_clothes').select('name').eq('id',id).maybeSingle();if(error)console.error('[paid]',error.message);label=data?.name||'';}
   $('dn-nom').textContent=label;
@@ -1809,8 +2124,16 @@ async function showDone(id){
   else{
     const fl=readFlow(),want=parseWear(P.get('wear'));
     if(want&&/^[\w-]{1,64}$/.test(P.get('shot')||''))want.shot=P.get('shot');
-    if(want)await arrive(want);else if(fl)await restore(fl,P.get('cancel')==='1');else show('cloth');
-    if(P.has('cancel')||P.has('wear'))history.replaceState(history.state,'','/streetwear');
+    const ticket=P.get('project');
+    const p=HIGHER_PROJECT.read(ticket||(want?null:fl?.project),me?.id);
+    projectState(p);
+    if(want&&!ticket)await arrive(want);
+    else if(fl&&(p?fl.project===p.id:!fl.project&&!ticket))await restore(fl,P.get('cancel')==='1');
+    else if(ticket&&!p&&me){
+      clearFlow();show('cloth');
+      $('cl-project-note').hidden=false;
+    }else{if(ticket&&p)clearFlow();show('cloth');}
+    if(P.has('cancel')||P.has('wear'))history.replaceState(history.state,'','/streetwear'+(p?'?project='+encodeURIComponent(p.id):''));
   }
   READY=true;
 }

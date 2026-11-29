@@ -225,6 +225,16 @@ test('B reads the photographs the member lit, and folds them into the prompt',as
   assert.match(prompt,/Linked material: .*Fixture objective/);
   assert.equal(hits(r,'streetwear_checkpoint').filter(o=>o.body.p_data?.photos_read===2).length,1);
 });
+test('B can generate from a private Higher project photo on its own',async()=>{
+  const input=ticket('generation');
+  input.cloth.message='A photograph inspired this piece.';
+  input.cloth.box_kind=null;
+  input.cloth.box_snapshot={source:'media',view:'media',matter:{},shots:[
+    {kind:'media',id:'project',bucket:'element-media',path:'u/higher-projects/project.jpg'}]};
+  const result=await processNode('B',input,generationResponder);ok(result);
+  assert.equal(hits(result,'/chat/completions','POST').length,1);
+  assert.match(hits(result,'/images/generations')[0].body.prompt,/Low sun on wet stone/);
+});
 // 08/11 : un style artistique n'avait qu'un NOM. `system_prompt_prefix` dit ce qu'il EST,
 // `negative_prompt` ce qu'il REFUSE ; les deux entrent dans le prompt comme matière. Un style
 // encore vide ne change rien — c'est ce qui permet de les remplir un par un.

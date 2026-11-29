@@ -30,14 +30,13 @@ const PLAFONDS = {
   'com/totehm-link.mjs': { story: 2 },                       // pont : les liens `wisdom` déjà envoyés
   'com/totehm.html': { story: 15 },                           // objective, repulsion, habit : 0 depuis le 19/11
   'boutique/index.html': { story: 2 },                        // ponts : la base dit encore `wisdom`
-  'boutique/luxury.html': { story: 6 },                        // ponts : luxury-quote, _box_matter, projets déposés
+  'boutique/luxury.html': { story: 5 },                        // ponts : luxury-quote, _box_matter, projets déposés
   'boutique/streetwear.html': { story: 7 },                    // ponts : create-checkout, _box_matter, liens d'avant
   'backend/supabase/functions/_shared/chatgpt-server.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/bot-reply/index.ts': { story: 1 }, // pont d’entrée uniquement
-  'backend/supabase/functions/create-checkout/index.ts': { story: 1 },
+  'backend/supabase/functions/_shared/boutique-project.ts': { story: 1 }, // pont commun des deux paiements
   'backend/supabase/functions/higher-checkout/index.ts': { habit: 1 },
   'backend/supabase/functions/higher-map/index.ts': { habit: 4 },
-  'backend/supabase/functions/luxury-quote/index.ts': { story: 1 },
   'backend/supabase/functions/stoner-gate/index.ts': { habit: 1 },
   'backend/supabase/functions/stripe-webhook/index.ts': { habit: 1 },
 };

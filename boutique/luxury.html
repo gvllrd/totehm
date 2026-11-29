@@ -168,6 +168,8 @@ h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;
 .qa .field{max-width:150px;padding:9px 10px;font-size:12px;background:var(--s3)}
 .qa .btn{min-width:0;padding:3px 4px;font-size:11px}
 .qa-photo{width:100%;max-width:260px;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:var(--r)}
+.qa-refs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.qa-refs .qa-photo{max-width:none}
 
 @media(hover:hover){.lnk:hover{background:var(--s4);color:#fff}.btn-back:hover{color:#fff;background:var(--s2)}}
 
@@ -179,6 +181,8 @@ h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;
   padding:5px 12px;cursor:pointer;line-height:1.35;-webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease}
 .btn.cta{font-size:14px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.1);padding:7px 16px}
 .btn:disabled{color:var(--dim);background:var(--c1);cursor:default}
+#s-element.is-project :is(#el-head,#el-list,#shots,.step-h){display:none}
+#lx-project-note[hidden]{display:none}
 #el-head{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
 #el-sub{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:9px;min-height:12px}
 #el-list{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;gap:6px;transition:opacity .3s ease,transform .34s var(--ease)}
@@ -535,6 +539,55 @@ button.mi.is-on{text-decoration:none}
 @media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
 /* ══ fin boutique_keys ══ */
+/* ══ TOTEHMISATION · copié de tools/boutique_project.css ══ */
+.bp-project[hidden],.bp-project [hidden]{display:none!important}
+.bp-project{width:min(100%,460px);min-width:0;flex:none;color:#bcbcc5;font:400 13px/1.6 'Space Mono',monospace;text-align:center}
+.bp-content{display:grid;justify-items:center;gap:12px;padding:4px 3px 7px}
+.bp-content.is-entering{animation:bp-enter .22s ease-out both}
+@keyframes bp-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bp-content h2{font:700 13px/1.45 'Space Mono',monospace;color:#ddd;letter-spacing:.05em;margin:0}
+.bp-actions,.bp-input-choices{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}
+.bp-key{min-height:38px;max-width:100%;padding:5px 11px;border:0;border-radius:5px;background:linear-gradient(#272730,#16161b);
+  color:#bcbcc5;font:700 11px/1.3 'Space Mono',monospace;white-space:normal!important;cursor:pointer;
+  box-shadow:inset 0 1px 0 #454550,0 3px 0 #0b0b10;transition:transform .12s,box-shadow .12s,background .2s}
+.bp-key.is-main{background:linear-gradient(#3c3c6a,#222240);box-shadow:inset 0 1px 0 #65658d,0 3px 0 #171729}
+.bp-key[aria-pressed="true"]{background:#333366;box-shadow:inset 0 2px 4px #17172a}
+.bp-key:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #101017}
+.bp-key:disabled{opacity:.45;cursor:default}
+.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #e5e5ea;outline-offset:2px}
+.bp-status{margin:0;font-size:11px;color:#bbb}
+.bp-status:empty{display:none}
+.bp-box{position:relative;width:100%;padding:12px 12px 12px 16px;background:var(--skin,#333366);text-align:left;color:#fff}
+.bp-box .bp-tick{display:flex;flex-direction:column;position:absolute;inset:0 auto 0 0;width:3px}
+.bp-box .bp-tick i{flex:1}
+.bp-box .bp-text{font:400 15px/1.5 'Quantico',sans-serif;overflow-wrap:anywhere}
+.bp-groups{display:grid;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff36}
+.bp-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.bp-group-label{color:#e0dce7;font:400 9px/1.35 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.bp-mini{padding:2px 7px;border:0;background:#333366;color:#fff;font:400 12px/1.5 'Quantico',sans-serif;text-align:left;
+  cursor:pointer;white-space:normal!important;overflow-wrap:anywhere;text-decoration:line-through}
+.bp-mini[aria-pressed="true"]{text-decoration:none}
+.bp-mini.objectives,.bp-mini.visions{background:#36498c}
+.bp-mini.stories,.bp-mini.repulsions{background:#743169}
+.bp-hero{width:min(100%,230px);margin:0;display:grid;gap:5px}
+.bp-hero figcaption,.bp-place-label{color:#bcbcc5;font-size:11px}
+.bp-hero .bp-image,.bp-pic .bp-image{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#111117}
+.bp-image img{display:block;width:100%;height:100%;object-fit:cover}
+.bp-image.is-spot{border-radius:50%}
+.bp-image.is-media{-webkit-mask-image:var(--perfo-dc,var(--perfo));mask-image:var(--perfo-dc,var(--perfo));
+  -webkit-mask-size:100% 100%;mask-size:100% 100%}
+.bp-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.bp-pic{width:100%;min-width:0;min-height:0;padding:2px!important;border:1px solid transparent;background:none;
+  cursor:pointer;transition:border-color .16s}
+.bp-pic .bp-image{opacity:.45;transition:opacity .16s}
+.bp-pic[aria-pressed="true"]{border-color:#8a8aa0}
+.bp-pic[aria-pressed="true"] .bp-image{opacity:1}
+.bp-place{width:min(100%,270px);padding:8px 10px;border:0;border-radius:5px;background:#1b1b21;color:#e4e4eb;
+  font:400 16px/1.3 'Quantico',sans-serif;text-align:center}
+.bp-place-label{display:grid;gap:5px}
+@media(hover:hover){.bp-key:hover{color:#fff}.bp-pic:hover .bp-image{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
+/* ══ fin TOTEHMISATION CSS ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -813,6 +866,14 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-lead:hover,
 .lx-fine:hover,
 .k2.bq-paper-key:hover,
+.bp-project:hover,
+.bp-content h2:hover,
+.bp-key:hover,
+.bp-status:hover,
+.bp-group-label:hover,
+.bp-hero figcaption:hover,
+.bp-place-label:hover,
+.bp-place:hover,
 .eco-connect:hover,
 .eco-connect #member-txt:hover,
 .eco-connect #conn-txt:hover,
@@ -866,8 +927,9 @@ div:not(:has(> :not(br,wbr))):hover,
   <section class="stage" id="s-intro" data-s="intro" aria-label="Totehm Luxury">
     <div class="inner">
       <div class="kicker">Totehm · Luxury</div>
+      <a class="lnk" id="lx-project-note" href="/?mode=luxury" hidden>Open Higher to choose your source again</a>
       <h1>Totehmize<br>my piece</h1>
-      <p class="say">One element of your TOTEHM, hand-painted on a piece you already own — by an artist who lives in your city.</p>
+      <p class="say">A box or a photograph inspires an artwork, hand-painted on a piece you own by an artist in your city.</p>
       <!-- 12/11 (Wah) : DEUX blocs au-dessus du bouton, pas quatre — sur
            téléphone, le dépôt arrivait après deux écrans de lecture. Ce qui
            reste : ce qui DURE, et ce qu'on GARANTIT. Le sur-mesure et
@@ -974,6 +1036,7 @@ div:not(:has(> :not(br,wbr))):hover,
       <div id="el-list"></div>
       <!-- Les photos vivent HORS de la box, sous elle (27/10) -->
       <div id="shots"></div>
+      <div id="project-review" class="bp-project" hidden></div>
     </div>
   </section>
 
@@ -1038,7 +1101,7 @@ div:not(:has(> :not(br,wbr))):hover,
   <button data-hover-art class="k2 k2-x bq-paper-key bq-close-key" id="lxd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <div class="dc-stage">
     <div class="dc-s lx-slide"><h2 class="dc-h">Totehmize my piece</h2>
-      <p class="dc-p lx-copy">One element of your TOTEHM, hand-painted on a piece you already own — by an artist who lives in your city.</p>
+      <p class="dc-p lx-copy">A box or a photograph inspires an artwork, hand-painted on a piece you own by an artist in your city.</p>
       <p class="dc-fine lx-fine">Hermès · Louis Vuitton · Gucci — independent, not affiliated with these brands.</p></div>
     <div class="dc-s lx-slide"><h2 class="dc-h">Pigments that outlive us.</h2>
       <p class="dc-p lx-copy">Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a luxury piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></div>
@@ -1199,6 +1262,235 @@ const SB_URL = 'https://abujjbkbbiumxrokozph.supabase.co';
 const sb = createClient(SB_URL, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us');
 const $ = id => document.getElementById(id);
 
+/* ══ TOTEHMISATION · copié de tools/boutique_project.js ══ */
+const HIGHER_PROJECT=(()=>{
+  const KEY='higher-project:', MAX_PHOTOS=24;
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const SKIN={story:'#743169',vision:'#36498c',objective:'#36498c',habit:'#333366',repulsion:'#743169'};
+  const INT={fight:'#E24B4A',flow:'#e48b31',enrich:'#fcbe21',love:'#639922',express:'#1D9E75',focus:'#378ADD',celebrate:'#7F77DD'};
+  const LABEL={habits:'how',objectives:'why',repulsions:'instead',stories:'learned from',visions:'sees'};
+  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  function draft(owner,source,box=null,primary=null){
+    return {id:crypto.randomUUID(),owner,source,box,primary,includeBox:source==='box',matter:[],shots:[],uploads:[]};
+  }
+  function remember(p){
+    try{sessionStorage.setItem(KEY+p.id,JSON.stringify(p));return true;}catch(_){return false;}
+  }
+  function read(id,owner){
+    if(!owner||!UUID.test(id||''))return null;
+    try{
+      const p=JSON.parse(sessionStorage.getItem(KEY+id));
+      if(p?.owner===owner&&p.id===id&&['box','media','spot'].includes(p.source))return p;
+    }catch(_){}
+    return null;
+  }
+  function ready(p){
+    if(p.source==='box')return !!p.box;
+    return !!p.primary&&(p.source!=='spot'||!p.primary.uploaded||(p.primary.place||'').trim().length>=2);
+  }
+  function publicCopy(p){
+    return p&&!p.includeBox?'Only you can decode this photo project.':'Anyone who types this name will read this element.';
+  }
+  function payload(p){
+    const box=p.includeBox&&p.box?{kind:p.box.kind,ref:p.box.ref}:null;
+    const selected=new Set(p.shots);
+    return {
+      box,
+      pick:{matter:box?p.matter:[],shots:p.source==='box'?p.shots:[]},
+      project:{source:p.source,
+        primary:p.primary?{id:p.primary.id,uploaded:!!p.primary.uploaded,place:p.primary.place}:undefined,
+        uploads:p.source==='box'?p.uploads.filter(x=>selected.has(x.id)).map(x=>({id:x.id})):[]}
+    };
+  }
+  async function jpeg(file){
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    try{
+      img.src=url;
+      await img.decode();
+      const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));
+      if(!photo)throw new Error('image');
+      return photo;
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function upload(sb,owner,file,kind){
+    const photo=await jpeg(file),id=crypto.randomUUID(),bucket='element-media';
+    const path=owner+'/higher-projects/'+id+'.jpg';
+    const {error}=await sb.storage.from(bucket).upload(path,photo,{contentType:'image/jpeg',upsert:false});
+    if(error)throw error;
+    return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
+  }
+  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
+  const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
+  function editor(host,sb,p,{review=false,startUpload=false,back,change,proceed,label,viewName=k=>k}={}){
+    const events=new AbortController(),signal=events.signal, signed=new Map();
+    let step=p.source==='box'?'box':'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let gallery=[],renderedStep=null;
+    host.hidden=false;
+    function stop(){events.abort();host.replaceChildren();host.hidden=true;}
+    function status(txt){issue=txt;const node=host.querySelector('.bp-status');if(node)node.textContent=txt;}
+    function isPicked(kind,text){return p.matter.some(x=>x.kind===kind&&x.text===text);}
+    function changed(){change?.(p);}
+    async function loadBox(){
+      if(!p.box||!p.includeBox||matter||boxLoading)return;
+      boxLoading=true;
+      try{
+        const {data,error}=await sb.rpc('my_box_matter',{p_kind:p.box.kind,p_ref:p.box.ref});
+        if(error||!data?.text)throw error||new Error('missing box');
+        matter=data;
+      }catch(_){matter=false;}
+      boxLoading=false;
+      if(!signal.aborted)paint();
+    }
+    async function loadPhotos(){
+      if(!p.box||photos||photoLoading)return;
+      photoLoading=true;
+      try{
+        const {data,error}=await sb.rpc('my_box_shots',{p_kind:p.box.kind,p_ref:p.box.ref});
+        if(error)throw error;
+        photos=Array.isArray(data)?data:[];
+      }catch(_){photos=false;}
+      photoLoading=false;
+      if(!signal.aborted&&step==='photos')paint();
+    }
+    function boxHTML(){
+      const box=p.box;
+      if(!box)return '';
+      const tick=(box.is||[]).filter(i=>INT[i]).map(i=>'<i style="background:'+INT[i]+'"></i>').join('');
+      const groups=Object.entries(matter?.matter||{}).filter(([,xs])=>Array.isArray(xs)&&xs.length).map(([kind,xs])=>{
+        const view=viewName(kind);
+        return '<div class="bp-group"><span class="bp-group-label">'+escape(LABEL[view]||view)+'</span>'+
+          xs.map(x=>'<button type="button" class="bp-mini '+escape(view)+'" data-bp="mini" data-kind="'+escape(kind)+'" data-text="'+escape(x.text)+'" aria-pressed="'+isPicked(kind,x.text)+'">'+escape(x.text)+'</button>').join('')+'</div>';
+      }).join('');
+      return '<div class="bp-box" style="--skin:'+(SKIN[box.kind]||'#333366')+'">'+(tick?'<span class="bp-tick">'+tick+'</span>':'')
+        +'<div class="bp-text">'+escape(matter?.text||box.text)+'</div>'
+        +(groups?'<div class="bp-groups">'+groups+'</div>':'')+'</div>'
+        +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
+        +(matter===false?key('retry-box','Retry loading the box'):'');
+    }
+    function chooser(){
+      if(!more)return key('pick-file',p.source==='box'?'+ Photo':p.primary?'Change photo':'+ Photo',busy?'disabled':'');
+      return '<div class="bp-input-choices">'+
+        key('camera','Take a photo',busy?'disabled':'')+key('library','Choose a photo',busy?'disabled':'')+
+        '<input type="file" accept="image/*" capture="environment" data-bp-input="camera" hidden>'+
+        '<input type="file" accept="image/*" data-bp-input="library" hidden></div>';
+    }
+    function confirmKey(){
+      return proceed?key('continue',label?.()||'Continue',busy||!ready(p)?'disabled':''):'';
+    }
+    function images(){
+      host.querySelectorAll('[data-bp-img]').forEach(img=>{
+        const x=gallery[Number(img.dataset.bpImg)];
+        if(!x?.path||!['element-media','moments'].includes(x.bucket))return;
+        const id=x.bucket+'/'+x.path;
+        if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
+          .then(r=>r.data?.signedUrl||'').catch(()=> ''));
+        signed.get(id).then(url=>{if(img.isConnected&&url)img.src=url;});
+      });
+    }
+    function paint(){
+      const focus=host.contains(document.activeElement)?document.activeElement.dataset.bp:null;
+      gallery=[];
+      let title='',content='',actions='';
+      if(step==='box'){
+        title='Choose what goes in';
+        content=boxHTML();
+        actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
+      }else if(step==='photos'){
+        title='Add photos';
+        gallery=[...p.uploads,...(photos||[])];
+        content=(gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
+          '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
+          +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
+          +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+        actions=key('box','Back to box')+confirmKey();
+      }else{
+        title=p.source==='spot'?'Your spot':'Your photo';
+        if(p.primary){
+          gallery=[p.primary];
+          content='<figure class="bp-hero">'+photoMarkup(p.primary,0)
+            +(p.primary.kind==='spot'&&!p.primary.uploaded?'<figcaption>'+escape(p.primary.txt)+'</figcaption>':'')+'</figure>';
+        }
+        if(p.primary?.uploaded&&p.source==='spot'){
+          content+='<label class="bp-place-label">Place<input type="text" class="bp-place" maxlength="100" autocomplete="off" data-bp-place value="'+escape(p.primary.place)+'"></label>';
+        }
+        if(p.box)content+=key('include','Include the box','aria-pressed="'+p.includeBox+'"')+(p.includeBox?boxHTML():'');
+        if(!p.primary||more||review)content+=chooser();
+        actions=(back?key('back','Back'):'')+confirmKey();
+      }
+      host.innerHTML='<div class="bp-content'+(step!==renderedStep?' is-entering':'')+'"><h2 tabindex="-1">'+title+'</h2>'+content+
+        '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
+      renderedStep=step;
+      images();
+      if(focus)host.querySelector('[data-bp="'+focus+'"]:not(:disabled)')?.focus({preventScroll:true});
+    }
+    function toggle(values,index,value){
+      if(index>=0)values.splice(index,1);else values.push(value);
+    }
+    host.addEventListener('click', e=>{
+      const b=e.target.closest('[data-bp]'); if(!b||!host.contains(b))return;
+      const action=b.dataset.bp;
+      if(action==='mini'){
+        const {kind,text}=b.dataset,index=p.matter.findIndex(x=>x.kind===kind&&x.text===text);
+        if(index<0&&p.matter.length>=60)return;
+        toggle(p.matter,index,{kind,text});b.setAttribute('aria-pressed',String(index<0));changed();
+      }else if(action==='shot'){
+        const x=gallery[Number(b.dataset.index)];if(!x)return;
+        const i=p.shots.indexOf(x.id);
+        if(i<0&&p.shots.length>=MAX_PHOTOS){status('You can include up to 24 photos.');return;}
+        toggle(p.shots,i,x.id);b.setAttribute('aria-pressed',String(i<0));status('');changed();
+      }else if(action==='include'){
+        p.includeBox=!p.includeBox;changed();loadBox();paint();
+      }else if(action==='photos'){
+        step='photos';loadPhotos();paint();host.querySelector('h2').focus({preventScroll:true});
+      }else if(action==='box'){
+        step='box';paint();host.querySelector('h2').focus({preventScroll:true});
+      }else if(action==='retry-box'){matter=null;loadBox();paint();}
+      else if(action==='retry-photos'){photos=null;loadPhotos();paint();}
+      else if(action==='pick-file'){more=true;paint();host.querySelector('[data-bp="camera"]').focus();}
+      else if(action==='camera'||action==='library'){host.querySelector('[data-bp-input="'+action+'"]').click();}
+      else if(action==='back')back?.();
+      else if(action==='continue'&&ready(p)&&!busy)proceed?.(p);
+    },{signal});
+    host.addEventListener('input',e=>{
+      if(!e.target.matches('[data-bp-place]')||!p.primary)return;
+      p.primary.place=e.target.value;
+      const b=host.querySelector('[data-bp="continue"]');
+      if(b)b.disabled=!ready(p)||busy;
+      changed();
+    },{signal});
+    host.addEventListener('change',async e=>{
+      if(!e.target.matches('[data-bp-input]')||!e.target.files?.length||busy)return;
+      if(p.source==='box'&&(p.shots.length>=MAX_PHOTOS||p.uploads.length>=MAX_PHOTOS)){status('You can include up to 24 photos.');return;}
+      const file=e.target.files[0];
+      busy=true;issue='Adding your photo…';paint();changed();
+      try{
+        const x=await upload(sb,p.owner,file,p.source==='spot'?'spot':'media');
+        if(signal.aborted)return;
+        if(p.source==='box'){p.uploads.unshift(x);p.shots.unshift(x.id);}
+        else{p.primary=x;p.box=null;p.includeBox=false;p.matter=[];}
+        more=false;issue='';
+      }catch(_){issue='Could not add this photo. Try another image.';}
+      finally{
+        busy=false;
+        if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
+      }
+    },{signal});
+    loadBox();paint();
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
+  }
+  return {draft,remember,read,ready,publicCopy,payload,editor};
+})();
+/* ══ fin TOTEHMISATION JS ══ */
+
+
 const SSO_FN = 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/';
 /* ⚠️ LA CLÉ ANONYME EST OBLIGATOIRE : les Edge Functions sont déployées
    avec `verify_jwt` ; sans en-tête, 401 avant notre code. Elle est
@@ -1348,14 +1640,16 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVe
 
 
 /* ══ L'ÉTAT — une lecture, un écran ═════════════════════════════════ */
-const BUILD = '2026-11-21-argent-story';
+const BUILD = '2026-11-29-totehmisation-project';
 let A = null, ADM = [], SEQ = 0, BUSY = false, ME = null;
 /* Le diagnostic — des booléens et des compteurs, jamais une valeur de membre. */
 window.__totehm_luxury = () => ({ build: BUILD, signed_in: !!A?.signed_in, thp: !!A?.thp, open: !!A?.open,
   price_loaded: A?.price_cents != null, deposit: A?.price_cents ?? null, mode: A?.mode || null,
   quotes: (A?.quotes || []).length, quoted: (A?.quotes || []).filter(q => q.status === 'quoted').length,
   admin: !!A?.admin, to_answer: ADM.length, test: !!A?.test_mode,
-  photo: !!PHOTO, media: MEDIA_KIND, box: !!PICK, linked: LIE.matter.length, shots: LIE.shots.length, named: NAME_OK,
+  photo: !!PHOTO, media: MEDIA_KIND, project:PROJECT?.source||null,box:PROJECT?PROJECT.includeBox:!!PICK,
+  linked:PROJECT?(PROJECT.includeBox?PROJECT.matter.length:0):LIE.matter.length,
+  shots:PROJECT?(PROJECT.primary?1:PROJECT.shots.length):LIE.shots.length,named: NAME_OK,
   brand: !!BRAND, product: $('product').value.trim().length > 1, city: $('city').value.trim().length > 1,
   style: !!STYLE, style_ref: !!STYLE_REF, budget: BUDGET,
   papers: $('el-head')?.classList.contains('is-split') || false,
@@ -1569,6 +1863,13 @@ const KIND=Object.fromEntries(Object.entries(VIEWS).map(([k,v])=>[k,v.kind]));
 const NOM=Object.fromEntries(Object.entries(VIEWS).map(([k,v])=>[k,[v.nom,v.sub]]));
 const GRIND=['objectives','habits','repulsions'];
 let TOT=null, vue=null, PICK=null, LIE={matter:[],shots:[]}, OPEN=null, MT_SEQ=0, TOT_SEQ=0;
+let PROJECT=null,projectEditor=null;
+const hasSource=()=>PROJECT?HIGHER_PROJECT.ready(PROJECT)&&!projectEditor?.busy():!!PICK;
+function showProject(){
+  if(!projectEditor)projectEditor=HIGHER_PROJECT.editor($('project-review'),sb,PROJECT,{
+    review:true,viewName:vueServeur,change(){HIGHER_PROJECT.remember(PROJECT);ouvrir();paintDepot();}
+  });
+}
 async function loadTotehm(){
   const seq=++TOT_SEQ;
   const{data,error}=await sb.rpc('my_totehm');
@@ -1661,6 +1962,7 @@ const MI={habits:['','how'],objectives:['o','why'],repulsions:['r','instead'],st
 /* 26/10 (Wah) : tout part ÉTEINT ; un tap LIE la mini-box ou la photo à l'œuvre. */
 const estAllume=(k,x)=>LIE.matter.some(h=>h.kind===k&&h.text===x);
 const photoAllumee=id=>LIE.shots.includes(id);
+const vueServeur=v=>v==='wisdom'?'stories':v;
 async function openEl(b){
   const o=((TOT&&TOT[vue])||[])[+b.dataset.k];if(!o)return;
   document.querySelectorAll('#el-list .bx').forEach(x=>x.classList.toggle('is-on',x===b));
@@ -1689,9 +1991,7 @@ async function openEl(b){
     if(on)LIE.matter.push({kind:k,text:x});
   });
   peindrePhotos(seq,KIND[v],ref);
-  /* 19/11 — PONT : `_box_matter` nomme encore la vue MY STORY `wisdom` ; la page dit `stories`. */
-const vueServeur=v=>v==='wisdom'?'stories':v;
-if(PICK&&PICK.ref===ref&&PICK.kind===KIND[v]){PICK.text=m.text||o.text;PICK.view=vueServeur(m.view)||v;}
+  if(PICK&&PICK.ref===ref&&PICK.kind===KIND[v]){PICK.text=m.text||o.text;PICK.view=vueServeur(m.view)||v;}
 }
 /* 26/10 (Wah) : les photos du monde de la box — ses medias (perforés) et les
    spots qu'on y a vécus. La base rend des CHEMINS (mes lignes seules) ; la page
@@ -1783,9 +2083,9 @@ function canShow(x){
   if(x==='piece')return true;
   if(x==='style')return !!PHOTO;
   if(x==='element')return !!PHOTO&&!!(STYLE||STYLE_REF);
-  if(x==='budget')return !!PICK;
-  if(x==='name')return !!PICK&&!!BUDGET;
-  if(x==='pay')return !!PICK&&!!BUDGET&&NAME_OK;
+  if(x==='budget')return hasSource();
+  if(x==='name')return hasSource()&&!!BUDGET;
+  if(x==='pay')return hasSource()&&!!BUDGET&&NAME_OK;
   return false;
 }
 let VUS=new Set();
@@ -1812,7 +2112,7 @@ function entrer(x){
 let EL_VU=false;
 function arriver(x){
   if(x!=='element'||EL_VU)return;
-  EL_VU=true;if(ME&&!TOT)loadTotehm();
+  EL_VU=true;if(PROJECT)showProject();else if(ME&&!TOT)loadTotehm();
 }
 /* LE ROULEAU SE POSE — il ne défile pas. */
 function aller(x,doux){
@@ -1908,7 +2208,7 @@ window.addEventListener('keydown',e=>{
    « suivant » : le reste se descend. ═══════════════════════════════════ */
 let OUVERT=false;
 $('go').onclick=()=>{
-  if(!ME){ssoLogin(false,'/luxury');return;}
+  if(!ME){ssoLogin(false,'/luxury'+location.search);return;}
   if(!A?.thp){$('go-note').className='note no';$('go-note').textContent='a TotehmPaper is needed';return;}
   if(!A?.open){$('go-note').className='note no';$('go-note').textContent='closed for now';return;}
   OUVERT=true;$('go-note').textContent='';etape('piece');
@@ -2021,6 +2321,7 @@ function paintDepot(){
   const dep=A?.price_cents!=null?money(A.price_cents,A.currency):null;
   $('pay-price').innerHTML=dep?'<span class="price">'+esc(dep)+'</span><span>deposit</span>':'<span>on quote</span>';
   $('ask').textContent=dep?'Deposit · '+dep:'Deposit my project';
+  $('pay-public').textContent=HIGHER_PROJECT.publicCopy(PROJECT);
 }
 $('ask').onclick = async () => {
   if(BUSY) return;
@@ -2031,17 +2332,18 @@ $('ask').onclick = async () => {
   if($('product').value.trim().length < 2) return manque('the exact name of your product', 'piece');
   if($('city').value.trim().length < 2) return manque('your city — the artist will be local', 'piece');
   if(!STYLE && !STYLE_REF) return manque('pick a style, or send one', 'style');
-  if(!PICK) return manque('pick the element', 'element');
+  if(!hasSource()) return manque('choose what goes into your piece', 'element');
   if(!BUDGET) return manque('your budget for the artwork', 'budget');
   if(!NAME_OK) return manque('engrave its name', 'name');
   if(!$('terms').checked){ n.className = 'note no'; n.textContent = 'tick the box to continue'; return; }
   BUSY = true; $('ask').disabled = true; n.className = 'note'; n.textContent = 'depositing…';
+  const input=PROJECT?HIGHER_PROJECT.payload(PROJECT):{box:{kind:PICK.kind,ref:PICK.ref},
+    pick:{matter:LIE.matter.slice(0,60),shots:LIE.shots.slice(0,24)}};
   const { d } = await call('luxury-quote', { action:'request', note: $('note').value, photo: PHOTO,
     media: MEDIA_PATH || PHOTO, media_kind: MEDIA_KIND,
     brand: BRAND, product: $('product').value.trim(), city: $('city').value.trim(),
     style: STYLE ? STYLE.id : undefined, style_ref: STYLE_REF || undefined, budget_cents: BUDGET,
-    box: { kind: PICK.kind, ref: PICK.ref }, name: $('nm-input').value.trim(),
-    pick: { matter: LIE.matter.slice(0, 60), shots: LIE.shots.slice(0, 24) }, public: true });
+    ...input, name: $('nm-input').value.trim(), public:!!input.box });
   if(d.ok && d.id){
     n.textContent = 'opening checkout…';
     const r = await call('luxury-checkout', { quote_id: d.id });
@@ -2062,8 +2364,11 @@ $('ask').onclick = async () => {
   if(['choose_a_style'].includes(d.error)) etape('style');
   if(['brand','product','city','photo'].includes(d.error)) etape('piece');
   if(d.error === 'budget') etape('budget');
+  if(PROJECT&&['source_photo','choose_a_box','box_not_found'].includes(d.error)){
+    etape('element');projectEditor?.status(d.error==='source_photo'?'That photo is unavailable. Choose another image.':'That box is unavailable. Update the selection.');
+  }
 };
-$('signin').onclick = () => ssoLogin(false, '/luxury');
+$('signin').onclick = () => ssoLogin(false, '/luxury'+location.search);
 $('get-higher').onclick = () => { location.href = '/discover'; };   /* 09/10 : Get Higher est ici, sur la boutique */
 $('member').onclick = () => { if(!ME) ssoLogin(false, '/luxury'); else location.href = '/#luxury'; };
 
@@ -2077,12 +2382,15 @@ async function loadAdmin(){
   ]);
   if(seq !== admSeq) return;
   if(error || data?.error){ console.error('[luxury_quotes_admin]', error?.message || data?.error); $('admin').classList.add('hide'); return; }
-  PHOTOS = {}; (ph?.d?.photos || []).forEach(x => { PHOTOS[x.id] = x.url; });
+  PHOTOS = {}; (ph?.d?.photos || []).forEach(x => { PHOTOS[x.id] = x; });
   ADM = data?.quotes || [];
   $('admin').classList.toggle('hide', !ADM.length);
   $('admin-list').innerHTML = ADM.map(q => {
+    const photos=PHOTOS[q.id];
+    const refs=photos?.references?.length?'<small>Artwork references</small><div class="qa-refs">'+photos.references.map(url=>
+      '<img class="qa-photo" src="'+esc(url)+'" loading="lazy" alt="Artwork reference">').join('')+'</div>':'';
     return '<div class="qa"><small>' + esc(q.pseudo || 'member') + ' · ' + esc(q.email) + ' · ' + esc(String(q.created_at || '').slice(0, 10)) + (q.test ? ' · test' : '') + '</small>' +
-      (PHOTOS[q.id] ? '<img class="qa-photo" src="' + esc(PHOTOS[q.id]) + '" alt="the piece">' : '') +
+      (photos ? '<img class="qa-photo" src="' + esc(photos.url) + '" alt="the piece">' : '') + refs +
       clothName(q.name) +
       (q.note ? '<div>' + esc(q.note) + '</div>' : '') +
       (q.text ? '<div class="nm">' + esc(q.text) + '</div>' : '') +
@@ -2118,25 +2426,38 @@ async function mePaint(){
     if(error) console.error('[profiles]', error.message); if(seq !== meSeq || ME?.id !== uid) return; name = data?.pseudo || name; }
   $('member').textContent = name; $('member').classList.toggle('eco-connect', !ME); $('member').classList.toggle('is-in', !!ME);
 }
-sb.auth.onAuthStateChange((ev, session) => { ME = session?.user || null; setTimeout(mePaint, 0); if(ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(load, 0); });
+sb.auth.onAuthStateChange((ev, session) => {
+  ME = session?.user || null;
+  if(PROJECT&&PROJECT.owner!==ME?.id){
+    projectEditor?.stop();projectEditor=null;PROJECT=null;EL_VU=false;OUVERT=false;
+    $('s-element').classList.remove('is-project');etape('intro','none');
+  }
+  setTimeout(mePaint, 0);
+  if(ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(load, 0);
+});
 { const { data:{ session } } = await sb.auth.getSession(); ME = session?.user || null; mePaint(); }
 paintBrands(); paintBudget();
 /* LE ROULEAU S'OUVRE SUR L'INTRO — et sur l'étape FINALE au retour de Stripe
    (`?paid=1`), sans quoi l'écran serait noir : `done` ferme tout le reste. */
 etape(new URLSearchParams(location.search).get('paid') === '1' ? 'done' : 'intro', 'none');
 await load();
-/* ══ 28/11 — UNE SOURCE CHOISIE SUR L'ACCUEIL ═══════════════════════════════
-   Wah : « la vue de gauche permet de choisir directement un media à totehmiser et la vue de droite un
-   spot », SELECT décidant Streetwear ou Luxury. L'accueil ouvre `/luxury?wear=<kind>:<ref>[&shot=<id>]` :
-   la box est déjà choisie quand on arrive à son étape, et la photo du média ou du spot part ALLUMÉE.
-   On ne croit rien de l'adresse : `my_totehm` tranche la box, `luxury-quote` relit la photo
-   (`_box_shots`). Ce lien est NEUF : il ne connaît que les mots du jour. */
+/* ══ PROJET DE L'ACCUEIL OU LIEN DEPUIS LE TOTEHM ═══════════════════════ */
 function parseWear(q){
   const m = /^(habit|objective|repulsion|story|vision):([\s\S]{1,160})$/.exec(String(q || ''));
   return m ? { kind: m[1], ref: m[2] } : null;
 }
 async function choisirDepuisAdresse(){
-  const P = new URLSearchParams(location.search), w = parseWear(P.get('wear'));
+  const P = new URLSearchParams(location.search), ticket=P.get('project');
+  if(ticket){
+    PROJECT=HIGHER_PROJECT.read(ticket,ME?.id);
+    if(PROJECT){
+      $('s-element').classList.add('is-project');
+      $('s-element').setAttribute('aria-label','Review your totehmization');
+      ouvrir();
+    }else if(ME)$('lx-project-note').hidden=false;
+    return !!PROJECT;
+  }
+  const w = parseWear(P.get('wear'));
   if(!w) return false;
   const shot = /^[\w-]{1,64}$/.test(P.get('shot') || '') ? P.get('shot') : null;
   P.delete('wear'); P.delete('shot');

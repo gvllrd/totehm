@@ -1,7 +1,7 @@
 // TOTEHM · create-checkout — le Checkout d'un TOTEHM Cloth
 // ═══════════════════════════════════════════════════════════════════════
-// MASTER §49-54 · 23/09/2026 : une Box, de n'importe laquelle des cinq
-// vues, devient un Cloth. Il n'y a plus de message libre.
+// Un Cloth part d'une box, d'une photo ou d'un spot. La matière est
+// vérifiée par boutiqueProject, avec le compte de la session.
 //
 // ⚠️ LA MATIÈRE EST RELUE EN BASE, JAMAIS REÇUE. La page envoie une
 // RÉFÉRENCE (`box: { kind, ref }`) ; le texte, les intentions, ce qui est
@@ -16,7 +16,7 @@
 // envoie la clé anon + le jeton de session), mais l'identité est lue par
 // `auth.getUser()`, jamais crue sur parole.
 //
-// ⚠️ LE PASSEPORT : un Totehm et UNE box suffisent (08/11, Wah). Vérifié ici.
+// Le passeport d'une box est vérifié ici. Une photo peut suffire au projet.
 //
 // `message` reste rempli avec le texte de la Box : c'est ce que lit la
 // chaîne n8n. On change la matière première sans casser l'usine.
@@ -56,14 +56,11 @@
 import Stripe from 'npm:stripe@14';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders, SITE_BOUT } from '../_shared/origins.ts';
+import { boutiqueProject, BoutiqueProjectError } from '../_shared/boutique-project.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!);
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   { auth: { persistSession: false } });
-
-const KINDS = ['story', 'vision', 'objective', 'habit', 'repulsion'];
-// PONT (21/11) : une page en cache dit encore l'ancien nom de MY STORY ; on écrit toujours `story`.
-const kindDuJour = (k?: string) => (k === 'wisdom' ? 'story' : k);
 
 // L'année de collection : 0 = juin 2026 → mai 2027 (comme compose-artwork et luxury-quote).
 function epochPrefix(): string {
@@ -90,12 +87,6 @@ Deno.serve(async (req) => {
   const name = epochPrefix() + raw;
   const size = String(body.size ?? '');
   const style_id = String(body.style_id ?? '');
-  const box = (body.box ?? {}) as { kind?: string; ref?: string };
-  box.kind = kindDuJour(box.kind);
-
-  if (!box.kind || !KINDS.includes(box.kind) || !box.ref) {
-    return Response.json({ error: 'choose an element' }, { status: 422, headers: cors });
-  }
   // 09/11 (Wah) : « 14 caracteres maximum ». Le nom s'ecrit sur le DOS DU HIGHER,
   // en une seule ligne, au meme format partout — sur le vetement, dans la recherche
   // et sur la card. Au-dela de 14, ce format ne tient plus : on refuse ici, pas
@@ -104,59 +95,29 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'name' }, { status: 422, headers: cors });
   }
 
-  // ── Le passeport
-  const { data: pass, error: pErr } = await sb.rpc('totehm_complete', { p_user: user.id });
-  if (pErr) {
-    console.error('[create-checkout] passport', pErr.message);
+  let material: Awaited<ReturnType<typeof boutiqueProject>>;
+  try {
+    material = await boutiqueProject(sb, user.id, body);
+  } catch (e) {
+    if (e instanceof BoutiqueProjectError) {
+      const code = ({ choose_a_box: 'choose an element', box_not_found: 'box not found' } as Record<string, string>)[e.code] ?? e.code;
+      return Response.json({ error: code }, { status: e.status, headers: cors });
+    }
+    console.error('[create-checkout] material', e);
     return Response.json({ error: 'try again' }, { status: 503, headers: cors });
   }
-  // 08/11 (Wah) : totehmiser demande UNE box, pas les cinq vues. `any` dit
-  // « au moins une box non vide, n'importe ou » ; `complete` reste la regle du
-  // Club et des autres portes. Le gate est ici AUSSI : la page ne decide rien.
-  if (!pass?.any) {
-    return Response.json({ error: 'passport', remplies: pass?.remplies ?? 0 }, { status: 409, headers: cors });
-  }
+  const { box, snap } = material;
 
-  // ── La matière : relue en base, dans le Totehm de la session
-  const { data: snap, error: sErr } = await sb.rpc('_box_matter',
-    { p_user: user.id, p_kind: box.kind, p_ref: String(box.ref) });
-  if (sErr) {
-    console.error('[create-checkout] box', sErr.message);
-    return Response.json({ error: 'try again' }, { status: 503, headers: cors });
-  }
-  if (!snap?.text) return Response.json({ error: 'box not found' }, { status: 404, headers: cors });
-
-  // ── 26/10 : CE QUI EST ALLUMÉ (Wah). La page n'envoie que des RÉFÉRENCES — la
-  //    vue + le texte pour une mini-box, un identifiant pour une photo — et on
-  //    GARDE, dans ce qu'on vient de relire en base, ce qui correspond. Rien
-  //    n'entre par ici : une référence inconnue n'ajoute rien.
-  const pick = (body.pick ?? {}) as { matter?: unknown; shots?: unknown };
-  const on = new Set((Array.isArray(pick.matter) ? pick.matter as { kind?: unknown; text?: unknown }[] : [])
-    .slice(0, 60).filter((h) => h && typeof h.kind === 'string' && typeof h.text === 'string')
-    .map((h) => h.kind + '\u0000' + h.text));
-  let garde = 0;
-  if (snap.matter && typeof snap.matter === 'object') {
-    const m = snap.matter as Record<string, { text?: unknown }[]>;
-    for (const k of Object.keys(m)) {
-      m[k] = (m[k] ?? []).filter((x) => on.has(k + '\u0000' + String(x?.text ?? '')));
-      garde += m[k].length;
+  if (box) {
+    const { data: pass, error: pErr } = await sb.rpc('totehm_complete', { p_user: user.id });
+    if (pErr) {
+      console.error('[create-checkout] passport', pErr.message);
+      return Response.json({ error: 'try again' }, { status: 503, headers: cors });
+    }
+    if (!pass?.any) {
+      return Response.json({ error: 'passport', remplies: pass?.remplies ?? 0 }, { status: 409, headers: cors });
     }
   }
-
-  // ── Les PHOTOS liées : relues elles aussi, jamais reçues. `_box_shots` ne rend
-  //    que MES lignes (media non retiré, spot publié) ; on ne garde que celles
-  //    que le membre a allumées. C'est cette liste que la chaîne n8n analysera.
-  const ids = new Set((Array.isArray(pick.shots) ? pick.shots as unknown[] : [])
-    .slice(0, 24).map((x) => String(x ?? '')).filter(Boolean));
-  let shots: unknown[] = [];
-  if (ids.size) {
-    const { data: all, error: shErr } = await sb.rpc('_box_shots',
-      { p_user: user.id, p_kind: box.kind, p_ref: String(box.ref) });
-    if (shErr) console.error('[create-checkout] shots', shErr.message);
-    shots = (Array.isArray(all) ? all : []).filter((s) => ids.has(String((s as { id?: unknown })?.id ?? '')));
-  }
-  (snap as Record<string, unknown>).shots = shots;
-  console.log('[create-checkout] allumés:', JSON.stringify({ matter: garde, shots: shots.length }));
 
   // ── Prix + stock : source de vérité = DB
   const { data: g } = await sb.from('totehm_cloth_support').select('*').eq('id', garment_id).maybeSingle();
@@ -191,7 +152,7 @@ Deno.serve(async (req) => {
   //    est libre s'il n'est tenu que par MON brouillon (paiement abandonné).
   const { data: put, error } = await sb.rpc('_cloth_draft_put', {
     p_user: user.id, p_email: user.email ?? null, p_name: name, p_garment: garment_id, p_size: size,
-    p_style: style_id, p_price: g.price, p_test: test === true, p_kind: box.kind, p_ref: String(box.ref), p_snap: snap,
+    p_style: style_id, p_price: g.price, p_test: test === true, p_kind: box?.kind ?? null, p_ref: box?.ref ?? null, p_snap: snap,
   });
   if (error) {
     console.error('[create-checkout] draft', error.message);
@@ -243,7 +204,7 @@ Deno.serve(async (req) => {
   // `reveal_cloth` ouvre alors la box IMPRIMÉE à tous, jamais ce qui lui est relié.
   const { error: uErr } = await sb.from('totehm_clothes').update({
     stripe_session_id: session.id,
-    public_at: body.public === true ? new Date().toISOString() : null,
+    public_at: box && body.public === true ? new Date().toISOString() : null,
   }).eq('id', cloth.id).eq('status', 'draft');
   if (uErr) console.error('[create-checkout] session id', uErr.message);
   return Response.json({ url: session.url, name }, { headers: cors });

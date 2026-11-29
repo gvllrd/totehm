@@ -31,6 +31,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, SITE_BOUT } from "../_shared/origins.ts";
+import { boutiqueProject, BoutiqueProjectError } from "../_shared/boutique-project.ts";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -39,9 +40,6 @@ const admin = createClient(
 );
 
 const PIECES = ["bag", "jacket", "shoes", "other"] as const;
-const KINDS = ["habit", "objective", "repulsion", "story", "vision"] as const;
-// PONT (21/11) : une page en cache dit encore l'ancien nom de MY STORY ; on écrit toujours `story`.
-const kindDuJour = (k?: string) => (k === "wisdom" ? "story" : k);
 // 11/11 (Wah) : « le nom exact du produit, parmi les 3 marques d'exception avec
 // lesquelles nous travaillons ». Trois, pas une de plus : la page les propose,
 // le serveur les VÉRIFIE — une marque reçue qui n'est pas là est refusée.
@@ -132,35 +130,15 @@ Deno.serve(async (req) => {
     if (thpErr) { console.error("[luxury-quote] thp:", thpErr.message); return json({ error: "unavailable" }, 503); }
     if (thp !== true) return json({ error: "thp_required" }, 402);
 
-    const box = (body.box ?? {}) as { kind?: string; ref?: string };
-    box.kind = kindDuJour(box.kind);
-    if (!box.kind || !KINDS.includes(box.kind as typeof KINDS[number]) || !box.ref) return json({ error: "choose_a_box" }, 422);
-    const { data: snap, error: sErr } = await admin.rpc("_box_matter", { p_user: user.id, p_kind: box.kind, p_ref: String(box.ref) });
-    if (sErr) { console.error("[luxury-quote] box:", sErr.message); return json({ error: "unavailable" }, 503); }
-    if (!snap?.text) return json({ error: "box_not_found" }, 404);
-
-    // 26/10 : CE QUI EST ALLUMÉ, comme sur /streetwear — la page n'envoie que des
-    // RÉFÉRENCES et on GARDE, dans ce qu'on vient de relire en base, ce qui
-    // correspond. Rien n'est coché au départ : une page muette donne la box seule.
-    const pick = (body.pick ?? {}) as { matter?: unknown; shots?: unknown };
-    const on = new Set((Array.isArray(pick.matter) ? pick.matter as { kind?: unknown; text?: unknown }[] : [])
-      .slice(0, 60).filter((h) => h && typeof h.kind === "string" && typeof h.text === "string")
-      .map((h) => h.kind + "\u0000" + h.text));
-    if (snap.matter && typeof snap.matter === "object") {
-      const m = snap.matter as Record<string, { text?: unknown }[]>;
-      for (const k of Object.keys(m)) m[k] = (m[k] ?? []).filter((x) => on.has(k + "\u0000" + String(x?.text ?? "")));
+    let material: Awaited<ReturnType<typeof boutiqueProject>>;
+    try {
+      material = await boutiqueProject(admin, user.id, body);
+    } catch (e) {
+      if (e instanceof BoutiqueProjectError) return json({ error: e.code }, e.status);
+      console.error("luxury-quote material:", e);
+      return json({ error: "unavailable" }, 503);
     }
-    // Les photos de la box, relues elles aussi (`_box_shots` : mes lignes seules).
-    const ids = new Set((Array.isArray(pick.shots) ? pick.shots as unknown[] : [])
-      .slice(0, 24).map((x) => String(x ?? "")).filter(Boolean));
-    let shots: unknown[] = [];
-    if (ids.size) {
-      const { data: all, error: shErr } = await admin.rpc("_box_shots",
-        { p_user: user.id, p_kind: box.kind, p_ref: String(box.ref) });
-      if (shErr) console.error("[luxury-quote] shots:", shErr.message);
-      shots = (Array.isArray(all) ? all : []).filter((x) => ids.has(String((x as { id?: unknown })?.id ?? "")));
-    }
-    (snap as Record<string, unknown>).shots = shots;
+    const { box, snap } = material;
 
     const { count, error: cErr } = await admin.from("luxury_quotes").select("id", { count: "exact", head: true })
       .eq("user_id", user.id).in("status", ["requested", "quoted"]);
@@ -221,7 +199,7 @@ Deno.serve(async (req) => {
     const email = user.email.trim().toLowerCase();
     const { data: q, error } = await admin.from("luxury_quotes").insert({
       user_id: user.id, email, piece, brand, product, city, note,
-      box_kind: box.kind, box_ref: String(box.ref),
+      box_kind: box?.kind ?? null, box_ref: box?.ref ?? null,
       box_snapshot: snap, palette: snap.palette ?? [], name, style_id, photo_path: photo,
       media_path: media, media_kind, style_ref_path: styleRef || null, budget_cents: budget,
       status: "quoted", quote_cents: depot, currency: String(o.currency ?? "eur"),
@@ -229,7 +207,7 @@ Deno.serve(async (req) => {
       // 28/11 (Wah : « rendre le decode gratuit pour la street ») : la page a DIT, avant
       // le dépôt, « Anyone who types this name will read this element. ». Sans ce mot
       // (une page en cache), la pièce reste fermée aux autres : l'accord ne se présume jamais.
-      public_at: body.public === true ? new Date().toISOString() : null,
+      public_at: box && body.public === true ? new Date().toISOString() : null,
     }).select("id").single();
     if (error?.code === "23505") return json({ error: "name_taken" }, 409);   // deux demandes, un nom : l'index tranche
     if (error) { console.error("[luxury-quote] insert:", error.message); return json({ error: "db" }, 500); }
@@ -266,7 +244,7 @@ Deno.serve(async (req) => {
     if (aErr) { console.error("[luxury-quote] admin:", aErr.message); return json({ error: "unavailable" }, 503); }
     if (isAdmin !== true) return json({ error: "forbidden" }, 403);
     const { data: rows, error } = await admin.from("luxury_quotes")
-      .select("id, photo_path, media_path, media_kind, style_ref_path").in("status", ["requested", "quoted", "paid"])
+      .select("id, photo_path, media_path, media_kind, style_ref_path, box_snapshot").in("status", ["requested", "quoted", "paid"])
       .not("photo_path", "is", null).order("created_at", { ascending: false }).limit(40);
     if (error) { console.error("[luxury-quote] photos:", error.message); return json({ error: "db" }, 500); }
     const signer = async (p: unknown) => {
@@ -274,7 +252,7 @@ Deno.serve(async (req) => {
       const { data: s } = await admin.storage.from("luxury-pieces").createSignedUrl(String(p), 3600);
       return s?.signedUrl ?? null;
     };
-    const out: { id: string; url: string; media?: string; kind?: string; style?: string }[] = [];
+    const out: { id: string; url: string; media?: string; kind?: string; style?: string; references: string[] }[] = [];
     for (const r of rows ?? []) {
       const url = await signer(r.photo_path);
       if (!url) continue;
@@ -283,7 +261,17 @@ Deno.serve(async (req) => {
       // vérifié qui demande.
       const media = r.media_path && r.media_path !== r.photo_path ? await signer(r.media_path) : null;
       const style = await signer(r.style_ref_path);
-      out.push({ id: r.id, url, ...(media ? { media, kind: String(r.media_kind ?? "video") } : {}), ...(style ? { style } : {}) });
+      const shots: { bucket?: string; path?: string }[] = Array.isArray(r.box_snapshot?.shots) ? r.box_snapshot.shots.slice(0, 24) : [];
+      const signed = new Map<string, string>();
+      await Promise.all(['element-media', 'moments'].map(async (bucket) => {
+        const paths = shots.flatMap(x => x?.bucket === bucket && typeof x.path === 'string' ? [x.path] : []);
+        if (!paths.length) return;
+        const { data } = await admin.storage.from(bucket).createSignedUrls(paths, 3600);
+        for (const x of data ?? []) if (x.signedUrl) signed.set(bucket + '/' + x.path, x.signedUrl);
+      }));
+      const references = shots.map(x => signed.get(x?.bucket + '/' + x?.path)).filter((x): x is string => !!x);
+      out.push({ id: r.id, url, ...(media ? { media, kind: String(r.media_kind ?? "video") } : {}),
+        ...(style ? { style } : {}), references });
     }
     return json({ ok: true, photos: out });
   }

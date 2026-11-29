@@ -139,15 +139,15 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     n: document.querySelectorAll('#bv-list .bv-bx').length,
     natif: [...document.querySelectorAll('#bv-list .bv-bx')].every(b => b.classList.contains('dc-bx')),
     peau: getComputedStyle(document.querySelector('#bv-list .bv-bx')).backgroundColor, mode: document.body.dataset.mode,
-    hab: [...document.querySelectorAll('#bv-list .bv-bx')].find(b => /Run the hill/.test(b.textContent))?.dataset.href }));
+    hab: [...document.querySelectorAll('#bv-list .bv-bx')].find(b => /Run the hill/.test(b.textContent))?.dataset.bvRef }));
   ok(await habits.getAttribute('aria-pressed')==='true' && h.n===2 && h.natif && h.peau==='rgb(51, 51, 102)' && h.mode==='luxury'
      && await habits.locator('span').evaluate(el=>getComputedStyle(el).textDecorationLine==='none'),
     'HABITS · deux box natives, avec une Habit en double comptée une fois ' + JSON.stringify(h));
-  ok(h.hab === '/luxury?wear=habit%3ARun%20the%20hill', 'une Habit garde son texte comme référence · ' + h.hab);
+  ok(h.hab === 'Run the hill', 'une Habit garde son texte comme référence · ' + h.hab);
   const habitsLink=pg.locator('#bv-list .bv-bx').first();
   await select.click();
   ok(await select.evaluate(b=>b.parentElement.id==='bv-select-slot') && await habits.getAttribute('aria-pressed')==='true'
-    && (await habitsLink.getAttribute('data-href')).startsWith('/streetwear?'), '↑ la touche SELECT d’origine suit la vue et garde la box sélectionnée');
+    && (await B(pg)).mode==='streetwear' && await habitsLink.isVisible(), '↑ la touche SELECT d’origine suit la vue et garde la box sélectionnée');
   await select.click();
   await pg.waitForFunction(() => getComputedStyle(document.querySelector('#bv-grind-views')).opacity==='1'
     && document.querySelector('.bv-vision').getAnimations().length===0);
@@ -168,11 +168,15 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await logo.click();
   await story.click();
   ok(await pg.locator('#bv-list .bv-bx').count()===1
-    && await pg.locator('#bv-list .bv-bx').getAttribute('data-href')==='/luxury?wear=story%3Aw1',
-    'STORY affiche sa box, avec le lien du mode allumé');
-  const versBox = pg.waitForRequest(r => /\/luxury\?wear=story%3Aw1$/.test(r.url()));
-  await pg.click('#bv-list .bv-bx >> nth=0');
-  ok(!!(await versBox), '28/11 · une box tapée ouvre /luxury avec la box déjà choisie (?wear=story:w1)');
+    && await pg.locator('#bv-list .bv-bx').getAttribute('data-bv-kind')==='story',
+    'STORY affiche sa box dans le sélecteur');
+  await pg.click('#bv-list .bv-bx');
+  await pg.waitForSelector('#bv-project .bp-box');
+  ok(await pg.locator('#bv-project [data-bp="continue"]').count()===0, 'la box ouvre d’abord le choix de sa matière');
+  await pg.click('#bv-project [data-bp="photos"]');
+  const versBox = pg.waitForRequest(r => /\/luxury\?project=[0-9a-f-]+$/.test(r.url()));
+  await pg.click('#bv-project [data-bp="continue"]');
+  ok(!!(await versBox), 'la box puis les photos passent au parcours Luxury');
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique && document.body.classList.contains('is-in'));
   const selectEnVue=pg.locator('#bv-select-slot #bq-select');
@@ -182,17 +186,21 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   const gm = await pg.evaluate(() => ({ n: document.querySelectorAll('#bv-list .sh-t.m').length,
     perfo: /svg/.test(getComputedStyle(document.querySelector('#bv-list .sh-t.m .sh-photo')).maskImage || getComputedStyle(document.querySelector('#bv-list .sh-t.m .sh-photo')).webkitMaskImage || ''),
     vignette: /m-1\.jpg\.jpg/.test(document.querySelector('#bv-list .sh-t img').getAttribute('src')),
-    hrefs: [...document.querySelectorAll('#bv-list .sh-t')].map(b => b.getAttribute('href')) }));
+    boxes: [...document.querySelectorAll('#bv-list .sh-t .dc-bx .nm')].map(b => b.textContent) }));
   ok(gm.n === 2 && gm.perfo && gm.vignette && SIGNES.includes('element-media'),
     '28/11 · ← (au clavier) : mes photos, perforées comme la grille de gauche de COM, la VIGNETTE d\'abord ' + JSON.stringify(gm));
-  ok(gm.hrefs[1] === '/luxury?wear=habit%3ARun%20the%20hill&shot=em2' && gm.hrefs[0] === '/luxury?wear=story%3Aw1&shot=em1',
-    '28/11 · un média emmène SA box et SA photo (`&shot=`), la lettre de sa vue traduite (w → story, h → habit) ' + gm.hrefs.join(' '));
+  ok(gm.boxes.join('|')==='Slow is smooth|Run the hill','chaque média indique sa box liée');
   await selectEnVue.click();
   ok((await pg.locator('#bv-copy').textContent()).includes('create a Totehm Cloth')
-    && (await pg.locator('#bv-list .sh-t').first().getAttribute('href')).startsWith('/streetwear?')
-    && (await pg.locator('#bv-add').getAttribute('href')).includes('boutique=media&mode=streetwear'),
-    '← le mode commute sur place, actualise le guide, le lien d’ajout et la totehmisation');
+    && await pg.locator('#bv-add').evaluate(b=>b.tagName==='BUTTON'),
+    '← le mode commute sur place et la prise se fait dans Higher');
+  await pg.locator('#bv-list .sh-t').first().click();
+  ok(await pg.locator('#bv-project .bp-hero').isVisible()
+    && await pg.locator('#bv-project [data-bp="include"]').getAttribute('aria-pressed')==='false'
+    && (await pg.locator('#bv-project [data-bp="continue"]').textContent()).includes('Streetwear'),
+    '← la photo est en premier et sa box est une option');
   await selectEnVue.click();
+  await pg.click('#bv-project [data-bp="back"]');
   await pg.keyboard.press('Escape');
   await pg.waitForFunction(() => !window.__totehm_boutique().vue);
   // → — mon spot : par le MANCHE tiré à droite.
@@ -205,11 +213,11 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   const sp = await pg.evaluate(() => {
     const t=document.querySelector('#bv-list .sh-t.s'), photo=t.querySelector('.sh-photo'), r=photo.getBoundingClientRect();
     return {coins:getComputedStyle(photo).borderRadius,photo:[r.width,r.height], lieu:t.querySelector('.sh-place').textContent,
-      href:t.getAttribute('href'), box:t.querySelector('.dc-bx .nm').textContent};
+      box:t.querySelector('.dc-bx .nm').textContent};
   });
   ok(vise && sp.coins==='50%' && Math.abs(sp.photo[0]-sp.photo[1])<1 && sp.lieu==='Lisbon'
-    && sp.box==='Run the hill' && sp.href==='/luxury?wear=habit%3ARun%20the%20hill&shot=sp1',
-    '→ le spot reste rond et porte sa box, avec la photo et la Habit dans le lien ' + JSON.stringify(sp));
+    && sp.box==='Run the hill',
+    '→ le spot reste rond et indique la Habit liée ' + JSON.stringify(sp));
   await pg.click('#bv-guide [data-bv-layout="world"]');
   await pg.waitForFunction(()=>document.querySelector('#bv-map-note').textContent.includes('Choose a point'));
   const centre=await pg.locator('#rdr-map').boundingBox();
@@ -218,10 +226,12 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   ok(await pg.locator('#bv-list').isHidden() && await pg.locator('#bv-map-pick .nm').textContent()==='Run the hill',
     'World · le repère ouvre le spot et sa box');
   await selectEnVue.click();
-  ok((await pg.locator('#bv-map-pick a').getAttribute('href')).startsWith('/streetwear?')
-    && (await pg.locator('#bv-add').getAttribute('href')).includes('boutique=spot&mode=streetwear'),
-    'World · le mode actualise aussi le repère choisi et le formulaire d’ajout');
+  await pg.click('#bv-map-pick .sh-t');
+  ok(await pg.locator('#bv-project .bp-hero').isVisible()
+    && (await pg.locator('#bv-project [data-bp="continue"]').textContent()).includes('Streetwear'),
+    'World · le repère choisi ouvre le projet dans le mode actif');
   await selectEnVue.click();
+  await pg.click('#bv-project [data-bp="back"]');
   await pg.click('#bv-guide [data-bv-layout="grid"]');
   ok(await pg.locator('#bv-map').isHidden() && await pg.locator('#bv-list .sh-t.s').isVisible(),
     'Grid · le spot reste disponible après le globe');
@@ -278,7 +288,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.goto('https://www.higher.boutique/?view=spot&mode=streetwear&shot=sp1');
   await pg.waitForSelector('#bv-list .sh-t.is-new');
   ok((await B(pg)).vue==='d' && (await B(pg)).mode==='streetwear' &&
-    (await pg.locator('#bv-list .sh-t.is-new').getAttribute('href'))==='/streetwear?wear=habit%3ARun%20the%20hill&shot=sp1',
+    (await pg.locator('#bv-list .sh-t.is-new .dc-bx .nm').textContent())==='Run the hill',
     'retour à Higher · la nouvelle prise est repérée, avec le mode choisi et sa box');
   await pg.context().close();
 }

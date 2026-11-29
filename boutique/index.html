@@ -100,7 +100,7 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 
 /* ══ ↑ ← → · CE QUE JE TOTEHMISE ══ Wah : « la vue en scroll lance la totehmisation par un choix d'une box à
    totehmiser, la vue de gauche permet de choisir directement un media, la vue de droite un spot ». Une couche noire
-   qui ARRIVE DU CÔTÉ de sa flèche ; le choix ouvre l'achat du mode allumé (`?wear=…&shot=…`). Ce qui vient du TOTEHM
+   qui ARRIVE DU CÔTÉ de sa flèche ; le choix prépare le projet dans le mode allumé. Ce qui vient du TOTEHM
    garde son dessin exact : la box (`.dc-bx`), le média perforé, la photo ronde du spot. */
 #bv{position:fixed;inset:0;z-index:230;background:#000;display:none;flex-direction:column;align-items:center;
   padding:calc(max(14px,env(safe-area-inset-top)) + 46px) 16px max(22px,env(safe-area-inset-bottom));
@@ -112,6 +112,7 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 #bv-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:14px;flex:none}
 #bv-titre{font:700 11px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
 #bv-select-slot{margin-top:7px}
+#bv-project{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 /* Le papier de Refine conserve ses douze trous et sa couleur ; son capuchon descend à l'appui. */
 #tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--gap);margin-bottom:20px;isolation:isolate}
@@ -178,7 +179,6 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 #bv-guide .bv-choice:is(:active,.is-press){transform:translateY(2px);box-shadow:none}
 #bv-copy,#bv-map-note{font:400 12px/1.6 'Space Mono',monospace;color:#bbb;margin:0}
 #bv-copy{font-size:clamp(13px,1.6vw,15px);max-width:42ch}
-#bv-guide .bv-add{padding:5px 10px}
 #bv[data-v="g"] #bv-list,#bv[data-v="d"] #bv-list{gap:10px}
 .sh-t{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:5px;color:#fff;text-decoration:none;cursor:pointer}
 .sh-photo{position:relative;display:block;width:100%;aspect-ratio:1;background:#101016;overflow:hidden}
@@ -772,6 +772,55 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .k2j.is-side .k2j-p{opacity:0}
 @media(prefers-reduced-motion:reduce){.k2,.k2r .k2k,.k2j .k2j-c,.k2j .k2j-p,.k2j .k2j-p i{transition:none}}
 /* ══ fin ps2 ══ */
+/* ══ TOTEHMISATION · copié de tools/boutique_project.css ══ */
+.bp-project[hidden],.bp-project [hidden]{display:none!important}
+.bp-project{width:min(100%,460px);min-width:0;flex:none;color:#bcbcc5;font:400 13px/1.6 'Space Mono',monospace;text-align:center}
+.bp-content{display:grid;justify-items:center;gap:12px;padding:4px 3px 7px}
+.bp-content.is-entering{animation:bp-enter .22s ease-out both}
+@keyframes bp-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bp-content h2{font:700 13px/1.45 'Space Mono',monospace;color:#ddd;letter-spacing:.05em;margin:0}
+.bp-actions,.bp-input-choices{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}
+.bp-key{min-height:38px;max-width:100%;padding:5px 11px;border:0;border-radius:5px;background:linear-gradient(#272730,#16161b);
+  color:#bcbcc5;font:700 11px/1.3 'Space Mono',monospace;white-space:normal!important;cursor:pointer;
+  box-shadow:inset 0 1px 0 #454550,0 3px 0 #0b0b10;transition:transform .12s,box-shadow .12s,background .2s}
+.bp-key.is-main{background:linear-gradient(#3c3c6a,#222240);box-shadow:inset 0 1px 0 #65658d,0 3px 0 #171729}
+.bp-key[aria-pressed="true"]{background:#333366;box-shadow:inset 0 2px 4px #17172a}
+.bp-key:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #101017}
+.bp-key:disabled{opacity:.45;cursor:default}
+.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #e5e5ea;outline-offset:2px}
+.bp-status{margin:0;font-size:11px;color:#bbb}
+.bp-status:empty{display:none}
+.bp-box{position:relative;width:100%;padding:12px 12px 12px 16px;background:var(--skin,#333366);text-align:left;color:#fff}
+.bp-box .bp-tick{display:flex;flex-direction:column;position:absolute;inset:0 auto 0 0;width:3px}
+.bp-box .bp-tick i{flex:1}
+.bp-box .bp-text{font:400 15px/1.5 'Quantico',sans-serif;overflow-wrap:anywhere}
+.bp-groups{display:grid;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff36}
+.bp-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.bp-group-label{color:#e0dce7;font:400 9px/1.35 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.bp-mini{padding:2px 7px;border:0;background:#333366;color:#fff;font:400 12px/1.5 'Quantico',sans-serif;text-align:left;
+  cursor:pointer;white-space:normal!important;overflow-wrap:anywhere;text-decoration:line-through}
+.bp-mini[aria-pressed="true"]{text-decoration:none}
+.bp-mini.objectives,.bp-mini.visions{background:#36498c}
+.bp-mini.stories,.bp-mini.repulsions{background:#743169}
+.bp-hero{width:min(100%,230px);margin:0;display:grid;gap:5px}
+.bp-hero figcaption,.bp-place-label{color:#bcbcc5;font-size:11px}
+.bp-hero .bp-image,.bp-pic .bp-image{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#111117}
+.bp-image img{display:block;width:100%;height:100%;object-fit:cover}
+.bp-image.is-spot{border-radius:50%}
+.bp-image.is-media{-webkit-mask-image:var(--perfo-dc,var(--perfo));mask-image:var(--perfo-dc,var(--perfo));
+  -webkit-mask-size:100% 100%;mask-size:100% 100%}
+.bp-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.bp-pic{width:100%;min-width:0;min-height:0;padding:2px!important;border:1px solid transparent;background:none;
+  cursor:pointer;transition:border-color .16s}
+.bp-pic .bp-image{opacity:.45;transition:opacity .16s}
+.bp-pic[aria-pressed="true"]{border-color:#8a8aa0}
+.bp-pic[aria-pressed="true"] .bp-image{opacity:1}
+.bp-place{width:min(100%,270px);padding:8px 10px;border:0;border-radius:5px;background:#1b1b21;color:#e4e4eb;
+  font:400 16px/1.3 'Quantico',sans-serif;text-align:center}
+.bp-place-label{display:grid;gap:5px}
+@media(hover:hover){.bp-key:hover{color:#fff}.bp-pic:hover .bp-image{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
+/* ══ fin TOTEHMISATION CSS ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -974,6 +1023,14 @@ div:not(:has(> :not(br,wbr))):hover,
 .k2-f:hover,
 .k2-z:hover,
 .k2r .k2l:hover,
+.bp-project:hover,
+.bp-content h2:hover,
+.bp-key:hover,
+.bp-status:hover,
+.bp-group-label:hover,
+.bp-hero figcaption:hover,
+.bp-place-label:hover,
+.bp-place:hover,
 .eco-connect:hover,
 .eco-connect #member-txt:hover,
 .eco-connect #conn-txt:hover,
@@ -1082,7 +1139,7 @@ div:not(:has(> :not(br,wbr))):hover,
   <div id="bv-head"><span id="bv-titre"></span><span id="bv-select-slot"></span></div>
   <div id="bv-guide" hidden>
     <p id="bv-copy" aria-live="polite"></p>
-    <a class="btn-sig bv-add" id="bv-add" href="https://www.totehm.com/totehm">Add a photo</a>
+    <button class="bp-key" id="bv-add" type="button">+ Photo</button>
     <div class="bv-choose" id="bv-spot-layout" role="group" aria-label="Spot display" hidden>
       <button type="button" class="k2r bv-choice" data-bv-layout="world" aria-pressed="false">World</button>
       <button type="button" class="k2r bv-choice" data-bv-layout="grid" aria-pressed="true">Grid</button>
@@ -1108,6 +1165,7 @@ div:not(:has(> :not(br,wbr))):hover,
     </div>
   </div>
   <div id="bv-list"></div>
+  <div id="bv-project" class="bp-project" hidden></div>
   <div id="bv-map" hidden>
     <div id="bv-world">
       <canvas id="rdr-base" aria-hidden="true"></canvas><canvas id="rdr-map" aria-label="World map of my spots"></canvas>
@@ -1327,6 +1385,235 @@ document.addEventListener('click',e=>{
 
 const $=id=>document.getElementById(id);
 
+/* ══ TOTEHMISATION · copié de tools/boutique_project.js ══ */
+const HIGHER_PROJECT=(()=>{
+  const KEY='higher-project:', MAX_PHOTOS=24;
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const SKIN={story:'#743169',vision:'#36498c',objective:'#36498c',habit:'#333366',repulsion:'#743169'};
+  const INT={fight:'#E24B4A',flow:'#e48b31',enrich:'#fcbe21',love:'#639922',express:'#1D9E75',focus:'#378ADD',celebrate:'#7F77DD'};
+  const LABEL={habits:'how',objectives:'why',repulsions:'instead',stories:'learned from',visions:'sees'};
+  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  function draft(owner,source,box=null,primary=null){
+    return {id:crypto.randomUUID(),owner,source,box,primary,includeBox:source==='box',matter:[],shots:[],uploads:[]};
+  }
+  function remember(p){
+    try{sessionStorage.setItem(KEY+p.id,JSON.stringify(p));return true;}catch(_){return false;}
+  }
+  function read(id,owner){
+    if(!owner||!UUID.test(id||''))return null;
+    try{
+      const p=JSON.parse(sessionStorage.getItem(KEY+id));
+      if(p?.owner===owner&&p.id===id&&['box','media','spot'].includes(p.source))return p;
+    }catch(_){}
+    return null;
+  }
+  function ready(p){
+    if(p.source==='box')return !!p.box;
+    return !!p.primary&&(p.source!=='spot'||!p.primary.uploaded||(p.primary.place||'').trim().length>=2);
+  }
+  function publicCopy(p){
+    return p&&!p.includeBox?'Only you can decode this photo project.':'Anyone who types this name will read this element.';
+  }
+  function payload(p){
+    const box=p.includeBox&&p.box?{kind:p.box.kind,ref:p.box.ref}:null;
+    const selected=new Set(p.shots);
+    return {
+      box,
+      pick:{matter:box?p.matter:[],shots:p.source==='box'?p.shots:[]},
+      project:{source:p.source,
+        primary:p.primary?{id:p.primary.id,uploaded:!!p.primary.uploaded,place:p.primary.place}:undefined,
+        uploads:p.source==='box'?p.uploads.filter(x=>selected.has(x.id)).map(x=>({id:x.id})):[]}
+    };
+  }
+  async function jpeg(file){
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    try{
+      img.src=url;
+      await img.decode();
+      const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));
+      if(!photo)throw new Error('image');
+      return photo;
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function upload(sb,owner,file,kind){
+    const photo=await jpeg(file),id=crypto.randomUUID(),bucket='element-media';
+    const path=owner+'/higher-projects/'+id+'.jpg';
+    const {error}=await sb.storage.from(bucket).upload(path,photo,{contentType:'image/jpeg',upsert:false});
+    if(error)throw error;
+    return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
+  }
+  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
+  const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
+  function editor(host,sb,p,{review=false,startUpload=false,back,change,proceed,label,viewName=k=>k}={}){
+    const events=new AbortController(),signal=events.signal, signed=new Map();
+    let step=p.source==='box'?'box':'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let gallery=[],renderedStep=null;
+    host.hidden=false;
+    function stop(){events.abort();host.replaceChildren();host.hidden=true;}
+    function status(txt){issue=txt;const node=host.querySelector('.bp-status');if(node)node.textContent=txt;}
+    function isPicked(kind,text){return p.matter.some(x=>x.kind===kind&&x.text===text);}
+    function changed(){change?.(p);}
+    async function loadBox(){
+      if(!p.box||!p.includeBox||matter||boxLoading)return;
+      boxLoading=true;
+      try{
+        const {data,error}=await sb.rpc('my_box_matter',{p_kind:p.box.kind,p_ref:p.box.ref});
+        if(error||!data?.text)throw error||new Error('missing box');
+        matter=data;
+      }catch(_){matter=false;}
+      boxLoading=false;
+      if(!signal.aborted)paint();
+    }
+    async function loadPhotos(){
+      if(!p.box||photos||photoLoading)return;
+      photoLoading=true;
+      try{
+        const {data,error}=await sb.rpc('my_box_shots',{p_kind:p.box.kind,p_ref:p.box.ref});
+        if(error)throw error;
+        photos=Array.isArray(data)?data:[];
+      }catch(_){photos=false;}
+      photoLoading=false;
+      if(!signal.aborted&&step==='photos')paint();
+    }
+    function boxHTML(){
+      const box=p.box;
+      if(!box)return '';
+      const tick=(box.is||[]).filter(i=>INT[i]).map(i=>'<i style="background:'+INT[i]+'"></i>').join('');
+      const groups=Object.entries(matter?.matter||{}).filter(([,xs])=>Array.isArray(xs)&&xs.length).map(([kind,xs])=>{
+        const view=viewName(kind);
+        return '<div class="bp-group"><span class="bp-group-label">'+escape(LABEL[view]||view)+'</span>'+
+          xs.map(x=>'<button type="button" class="bp-mini '+escape(view)+'" data-bp="mini" data-kind="'+escape(kind)+'" data-text="'+escape(x.text)+'" aria-pressed="'+isPicked(kind,x.text)+'">'+escape(x.text)+'</button>').join('')+'</div>';
+      }).join('');
+      return '<div class="bp-box" style="--skin:'+(SKIN[box.kind]||'#333366')+'">'+(tick?'<span class="bp-tick">'+tick+'</span>':'')
+        +'<div class="bp-text">'+escape(matter?.text||box.text)+'</div>'
+        +(groups?'<div class="bp-groups">'+groups+'</div>':'')+'</div>'
+        +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
+        +(matter===false?key('retry-box','Retry loading the box'):'');
+    }
+    function chooser(){
+      if(!more)return key('pick-file',p.source==='box'?'+ Photo':p.primary?'Change photo':'+ Photo',busy?'disabled':'');
+      return '<div class="bp-input-choices">'+
+        key('camera','Take a photo',busy?'disabled':'')+key('library','Choose a photo',busy?'disabled':'')+
+        '<input type="file" accept="image/*" capture="environment" data-bp-input="camera" hidden>'+
+        '<input type="file" accept="image/*" data-bp-input="library" hidden></div>';
+    }
+    function confirmKey(){
+      return proceed?key('continue',label?.()||'Continue',busy||!ready(p)?'disabled':''):'';
+    }
+    function images(){
+      host.querySelectorAll('[data-bp-img]').forEach(img=>{
+        const x=gallery[Number(img.dataset.bpImg)];
+        if(!x?.path||!['element-media','moments'].includes(x.bucket))return;
+        const id=x.bucket+'/'+x.path;
+        if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
+          .then(r=>r.data?.signedUrl||'').catch(()=> ''));
+        signed.get(id).then(url=>{if(img.isConnected&&url)img.src=url;});
+      });
+    }
+    function paint(){
+      const focus=host.contains(document.activeElement)?document.activeElement.dataset.bp:null;
+      gallery=[];
+      let title='',content='',actions='';
+      if(step==='box'){
+        title='Choose what goes in';
+        content=boxHTML();
+        actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
+      }else if(step==='photos'){
+        title='Add photos';
+        gallery=[...p.uploads,...(photos||[])];
+        content=(gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
+          '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
+          +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
+          +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+        actions=key('box','Back to box')+confirmKey();
+      }else{
+        title=p.source==='spot'?'Your spot':'Your photo';
+        if(p.primary){
+          gallery=[p.primary];
+          content='<figure class="bp-hero">'+photoMarkup(p.primary,0)
+            +(p.primary.kind==='spot'&&!p.primary.uploaded?'<figcaption>'+escape(p.primary.txt)+'</figcaption>':'')+'</figure>';
+        }
+        if(p.primary?.uploaded&&p.source==='spot'){
+          content+='<label class="bp-place-label">Place<input type="text" class="bp-place" maxlength="100" autocomplete="off" data-bp-place value="'+escape(p.primary.place)+'"></label>';
+        }
+        if(p.box)content+=key('include','Include the box','aria-pressed="'+p.includeBox+'"')+(p.includeBox?boxHTML():'');
+        if(!p.primary||more||review)content+=chooser();
+        actions=(back?key('back','Back'):'')+confirmKey();
+      }
+      host.innerHTML='<div class="bp-content'+(step!==renderedStep?' is-entering':'')+'"><h2 tabindex="-1">'+title+'</h2>'+content+
+        '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
+      renderedStep=step;
+      images();
+      if(focus)host.querySelector('[data-bp="'+focus+'"]:not(:disabled)')?.focus({preventScroll:true});
+    }
+    function toggle(values,index,value){
+      if(index>=0)values.splice(index,1);else values.push(value);
+    }
+    host.addEventListener('click', e=>{
+      const b=e.target.closest('[data-bp]'); if(!b||!host.contains(b))return;
+      const action=b.dataset.bp;
+      if(action==='mini'){
+        const {kind,text}=b.dataset,index=p.matter.findIndex(x=>x.kind===kind&&x.text===text);
+        if(index<0&&p.matter.length>=60)return;
+        toggle(p.matter,index,{kind,text});b.setAttribute('aria-pressed',String(index<0));changed();
+      }else if(action==='shot'){
+        const x=gallery[Number(b.dataset.index)];if(!x)return;
+        const i=p.shots.indexOf(x.id);
+        if(i<0&&p.shots.length>=MAX_PHOTOS){status('You can include up to 24 photos.');return;}
+        toggle(p.shots,i,x.id);b.setAttribute('aria-pressed',String(i<0));status('');changed();
+      }else if(action==='include'){
+        p.includeBox=!p.includeBox;changed();loadBox();paint();
+      }else if(action==='photos'){
+        step='photos';loadPhotos();paint();host.querySelector('h2').focus({preventScroll:true});
+      }else if(action==='box'){
+        step='box';paint();host.querySelector('h2').focus({preventScroll:true});
+      }else if(action==='retry-box'){matter=null;loadBox();paint();}
+      else if(action==='retry-photos'){photos=null;loadPhotos();paint();}
+      else if(action==='pick-file'){more=true;paint();host.querySelector('[data-bp="camera"]').focus();}
+      else if(action==='camera'||action==='library'){host.querySelector('[data-bp-input="'+action+'"]').click();}
+      else if(action==='back')back?.();
+      else if(action==='continue'&&ready(p)&&!busy)proceed?.(p);
+    },{signal});
+    host.addEventListener('input',e=>{
+      if(!e.target.matches('[data-bp-place]')||!p.primary)return;
+      p.primary.place=e.target.value;
+      const b=host.querySelector('[data-bp="continue"]');
+      if(b)b.disabled=!ready(p)||busy;
+      changed();
+    },{signal});
+    host.addEventListener('change',async e=>{
+      if(!e.target.matches('[data-bp-input]')||!e.target.files?.length||busy)return;
+      if(p.source==='box'&&(p.shots.length>=MAX_PHOTOS||p.uploads.length>=MAX_PHOTOS)){status('You can include up to 24 photos.');return;}
+      const file=e.target.files[0];
+      busy=true;issue='Adding your photo…';paint();changed();
+      try{
+        const x=await upload(sb,p.owner,file,p.source==='spot'?'spot':'media');
+        if(signal.aborted)return;
+        if(p.source==='box'){p.uploads.unshift(x);p.shots.unshift(x.id);}
+        else{p.primary=x;p.box=null;p.includeBox=false;p.matter=[];}
+        more=false;issue='';
+      }catch(_){issue='Could not add this photo. Try another image.';}
+      finally{
+        busy=false;
+        if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
+      }
+    },{signal});
+    loadBox();paint();
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
+  }
+  return {draft,remember,read,ready,publicCopy,payload,editor};
+})();
+/* ══ fin TOTEHMISATION JS ══ */
+
+
 window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;
   $('decode-fs').classList.remove('show');
@@ -1348,7 +1635,7 @@ const esc=v=>{const d=document.createElement('div');d.textContent=v==null?'':Str
 /* 19/11 — la 5e vue s'appelle MY STORY (`stories`) ; PONT : la base nomme encore sa vue et son groupe de mini-box
    `wisdom`, la page les lit sous leur nom du jour (`vueDuJour`). */
 const vueDuJour=v=>v==='wisdom'?'stories':v;
-const DC_VIEW={habits:['my habits','#333366'],objectives:['my objectives','#36498c'],repulsions:['my repulsions','#743169'],stories:['my story','#743169'],visions:['my vision','#36498c']};
+const DC_VIEW={habits:['my habits','#333366'],objectives:['my objectives','#36498c'],repulsions:['my repulsions','#743169'],stories:['my story','#743169'],visions:['my vision','#36498c'],media:['photo','#333366'],spot:['spot','#333366']};
 const DC_INT={fight:['Fight','#E24B4A','BODY'],flow:['Flow','#e48b31','BODY'],enrich:['Enrich','#fcbe21','MENTAL'],love:['Love','#639922','SPIRIT'],
   express:['Express','#1D9E75','SOUL'],focus:['Focus','#378ADD','MENTAL'],celebrate:['Celebrate','#7F77DD','SOUL']};
 const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
@@ -2683,9 +2970,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
 }
 /* ══ fin LA CARTE DES SPOTS ══ */
 
-/* ↑ ← → — CE QUE JE TOTEHMISE. Rien ne se croit sur l'adresse : la page d'achat relit la box dans MON TOTEHM
-   (`my_totehm`) et le paiement relit la photo (`_box_shots`). `my_media_shots` et `my_spot_shots` rendent exactement
-   ce que le paiement sait relire : mes images d'une box vivante, mes spots publiés avec photo. */
+/* Les trois entrées préparent le même projet. La photo et la box ont leurs propres choix. */
 const VUES=(()=>{
   const el=$('bv'), liste=$('bv-list'), note=$('bv-note'), papier=$('tz-papers'), grind=$('bv-grind');
   const pile=$('bv-grind-views'), cotes=[$('bv-story').parentElement,$('bv-vision').parentElement];
@@ -2696,6 +2981,8 @@ const VUES=(()=>{
   const VUE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],['habits','habit','my habits','#333366'],
              ['repulsions','repulsion','my repulsions','#743169'],['visions','vision','my vision','#36498c']];
   const GRIND=['objectives','habits','repulsions'];
+  const chantier=$('bv-project');
+  let edition=null, selection=null, debut=null, part=false;
   let ouvert=null, seq=0, hist=false, retour=null;
   let boitesParVue=null, vue='', deploye=false;
   let prises=[], miseEnPage='grid', lieux=[], chargeLieux=false, lieuxTermines=false;
@@ -2706,12 +2993,11 @@ const VUES=(()=>{
       const x=prises.find(o=>'sp:'+o.id===cle);
       if(!x) return;
       poserCarte($('bv-map-pick'),[x]);
-      $('bv-map-pick').querySelector('a')?.focus({preventScroll:true});
+      $('bv-map-pick').querySelector('[data-k]')?.focus({preventScroll:true});
     },
     positionAuto:()=>false, position:localisation,
     geometrie:(w,h)=>({cx:w/2,cy:h/2,R0:Math.min(w,h)*.43})
   });
-  const lien=(kind,ref,shot)=>'/'+MODE.get()+'?wear='+encodeURIComponent(kind+':'+ref)+(shot?'&shot='+encodeURIComponent(shot):'');
   const vide=(t,ecrire)=>'<div class="bv-vide">'+esc(t)+(ecrire?'<br><button type="button" class="btn-sig" data-bv-com="1">'+esc(ecrire)+'</button>':'')+'</div>';
   function peindreSelecteur(){
     const g=vue==='grind'||GRIND.includes(vue);
@@ -2741,19 +3027,40 @@ const VUES=(()=>{
     peindreBoites();
   });
   function guide(){
-    const mode=MODE.get(), source=ouvert==='d'?'spot':'photo';
-    $('bv-copy').textContent=mode==='streetwear'
-      ? 'Choose a '+source+' to create a Totehm Cloth with its box.'
-      : 'Choose a '+source+' and its box to guide an artist in transforming a piece you own.';
-    const ajout=ouvert==='d'?'spot':'media';
-    $('bv-add').textContent=ouvert==='d'?'Add a spot':'Add a photo';
-    $('bv-add').href='https://www.totehm.com/totehm?boutique='+ajout+'&mode='+mode;
-    el.querySelectorAll('.sh-t').forEach(a=>{ const x=prises[Number(a.dataset.k)]; if(x) a.href=lien(GENRE[x.kind],x.ref,x.id); });
+    const source=ouvert==='d'?'spot':'photo';
+    $('bv-copy').textContent=MODE.get()==='streetwear'
+      ? 'Choose a '+source+' to create a Totehm Cloth.'
+      : 'Choose a '+source+' to guide the artwork on your piece.';
+    $('bv-add').textContent=ouvert==='d'?'Add a spot':'+ Photo';
   }
-  function clicNormal(e){ return !e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey; }
+  function nomMode(){return MODE.get()==='streetwear'?'Continue to Streetwear':'Continue to Luxury';}
+  function retourChoix(){
+    edition?.stop();edition=null;selection=null;
+    papier.hidden=ouvert!=='h';$('bv-guide').hidden=ouvert==='h';
+    $('bv-titre').textContent=TITRE[ouvert];
+    choisirDisposition(miseEnPage);
+    debut?.focus({preventScroll:true});debut=null;
+  }
+  function preparer(project,origine,ajout=false){
+    if(edition||!ME)return;
+    selection=project;debut=origine;
+    papier.hidden=true;$('bv-guide').hidden=true;liste.hidden=true;$('bv-map').hidden=true;carte.fermer();
+    $('bv-titre').textContent=project.source==='box'?'My TOTEHM':project.source==='spot'?'My spots':'My media';
+    edition=HIGHER_PROJECT.editor(chantier,sb,project,{
+      startUpload:ajout,back:retourChoix,label:nomMode,viewName:vueDuJour,
+      proceed(p){
+        if(part)return;
+        if(!HIGHER_PROJECT.remember(p)){edition.status('Could not keep the selection. Try again.');return;}
+        part=true;
+        el.classList.add('is-part');
+        location.href='/'+MODE.get()+'?project='+encodeURIComponent(p.id);
+      }
+    });
+    chantier.scrollTop=0;edition.focus();
+  }
   $('bv-add').onclick=e=>{
-    if(!clicNormal(e)) return;
-    e.preventDefault(); ssoVersDomaine(sb,'com',e.currentTarget.href);
+    if(!ouvert||ouvert==='h')return;
+    preparer(HIGHER_PROJECT.draft(ME.id,ouvert==='d'?'spot':'media'),e.currentTarget,true);
   };
   $('bv-guide').addEventListener('click',e=>{
     const b=e.target.closest('button');
@@ -2794,8 +3101,8 @@ const VUES=(()=>{
   }
   let retourPrise='';
   function ouvrir(d,prise=''){
-    if(!ME){ ECO_AUTH.login(false,d==='h'?'/':'/?view='+(d==='d'?'spot':'media')+'&mode='+MODE.get()); return; }
-    if(ouvert) return; ouvert=d; retourPrise=prise; const s=++seq;
+    if(!ME){ ECO_AUTH.login(false,'/?view='+({h:'box',d:'spot',g:'media'})[d]+'&mode='+MODE.get()); return; }
+    if(ouvert) return; ouvert=d; part=false; retourPrise=prise; const s=++seq;
     retour=document.activeElement===document.body?$('bn-'+{h:'up',g:'lf',d:'rt'}[d]):document.activeElement;
     bqInerte(true);
     el.inert=false;
@@ -2821,6 +3128,7 @@ const VUES=(()=>{
     (d==='h'?boites:d==='g'?medias:spots)(s);
   }
   function rendre(){ if(!ouvert) return; ouvert=null; hist=false; seq++;
+    edition?.stop();edition=null;selection=null;debut=null;part=false;
     carte.fermer();
     $('bq-keys').insertBefore($('bq-select'),$('bq-flip'));
     el.inert=true;
@@ -2854,7 +3162,7 @@ const VUES=(()=>{
       if(k!==vue&&!(vue==='grind'&&GRIND.includes(k))) continue;
       const l=boitesParVue[k]; if(!l.length) continue;
       html.push('<div class="bv-g">'+esc(nom)+'</div>');
-      l.forEach(o=>html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin+'" data-href="'+esc(lien(kind,String(o.ref)))+'">'+corpsBox(o)+'</div>'));
+      l.forEach(o=>html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin+'" data-bv-kind="'+kind+'" data-bv-ref="'+esc(o.ref)+'">'+corpsBox(o)+'</div>'));
     }
     liste.innerHTML=html.length?html.join(''):vide('No box in this view yet.','write it on totehm.com');
   }
@@ -2870,9 +3178,9 @@ const VUES=(()=>{
     else if(x.photo) image.src=x.photo;
   }
   function poserCarte(hote,items){
-    hote.innerHTML=items.map(x=>'<a class="sh-t '+x.classe+'" data-k="'+x.k+'" href="'+esc(lien(GENRE[x.kind],x.ref,x.id))+'">'
+    hote.innerHTML=items.map(x=>'<div class="sh-t '+x.classe+'" data-k="'+x.k+'" role="button" tabindex="0">'
       +'<span class="sh-photo"><img alt="" loading="lazy"></span><span class="sh-place">'+esc(x.txt||'')+'</span>'
-      +(x.box?'<div class="dc-bx" style="--skin:'+x.skin+'">'+corpsBox(x.box)+'</div>':'')+'</a>').join('');
+      +(x.box?'<div class="dc-bx" style="--skin:'+x.skin+'">'+corpsBox(x.box)+'</div>':'')+'</div>').join('');
     hote.querySelectorAll('.sh-t').forEach((a,i)=>chargerPhoto(a.querySelector('img'),items[i]));
   }
   /* L'identifiant reste celui que la page d'achat sait relire. */
@@ -2911,27 +3219,42 @@ const VUES=(()=>{
   }
   const medias=s=>tuiles(s,'my_media_shots','element-media','m');
   const spots=s=>tuiles(s,'my_spot_shots','moments','s');
-  /* Le choix : la couche s'efface, et l'achat du mode allumé s'ouvre avec la source déjà choisie. */
-  function choisir(t){ const h=t?.getAttribute('href')||t?.dataset.href; if(!h) return;
-    hist=false; try{ history.replaceState(null,''); }catch(_){}
-    el.classList.add('is-part'); setTimeout(()=>{ location.href=h; },200); }
+  function choisir(t){
+    if(!t||edition)return;
+    if(t.matches('.bv-bx')){
+      const {bvKind:kind,bvRef:ref}=t.dataset;
+      const v=VUE.find(x=>x[1]===kind);
+      const box=v&&boitesParVue?.[v[0]]?.find(x=>String(x.ref)===ref);
+      if(box)preparer(HIGHER_PROJECT.draft(ME.id,'box',{...box,kind,ref}),t);
+      return;
+    }
+    const x=prises[Number(t.dataset.k)];if(!x)return;
+    const source=ouvert==='d'?'spot':'media';
+    const primary={kind:source,id:x.id,path:x.path,txt:x.txt,bucket:source==='spot'?'moments':'element-media'};
+    const box=x.box?{...x.box,kind:GENRE[x.kind],ref:String(x.ref)}:null;
+    preparer(HIGHER_PROJECT.draft(ME.id,source,box,primary),t);
+  }
+  const pick='[data-bv-kind],.sh-t[data-k]';
   el.addEventListener('click',e=>{
     if(e.target.closest('[data-bv-com]')){ ssoVersDomaine(sb,'com','https://www.totehm.com/totehm'); return; }
-    const a=e.target.closest('a.sh-t');
-    if(a){ if(clicNormal(e)){ e.preventDefault(); choisir(a); } return; }
-    choisir(e.target.closest('[data-href]'));
+    choisir(e.target.closest(pick));
   });
-  liste.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.bv-bx')){ e.preventDefault(); choisir(e.target); } });
+  el.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches(pick)){e.preventDefault();choisir(e.target);}
+  });
   $('bv-x').onclick=fermer;
-  addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fermer(); } },true);
+  addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){e.preventDefault();e.stopPropagation();if(edition)retourChoix();else fermer();} },true);
+  addEventListener('pageshow',e=>{
+    if(!e.persisted||!selection)return;
+    const saved=HIGHER_PROJECT.read(selection.id,ME?.id);
+    if(saved){Object.assign(selection,saved);edition?.refresh();}
+    el.classList.remove('is-part');part=false;
+  });
   return { ouvrir, fermer, ouvert:()=>ouvert, modeChange(){
-    if(!ouvert) return;
-    if(ouvert==='h') liste.querySelectorAll('.bv-bx[data-href]').forEach(b=>{
-      const h=b.dataset.href;
-      b.dataset.href='/'+MODE.get()+h.slice(h.indexOf('?'));
-    });
-    else guide();
+    if(!ouvert)return;
+    guide();edition?.refresh();
   } };
+
 })();
 
 /* GREATNESS : le clic lance le film dans la page, avec le son si le navigateur l'autorise. */
@@ -3068,7 +3391,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-29-vues-boutique';
+const BUILD='2026-11-29-totehmisation-project';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),
@@ -3112,18 +3435,20 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
     else ECO_AUTH.login(false,'/');
   };
   sb.auth.onAuthStateChange((_event,session)=>{
-    me=ME=session?.user||null;setTimeout(mbPaint,0);
+    const next=session?.user||null;
+    if(next?.id!==me?.id)VUES.fermer();
+    me=ME=next;setTimeout(mbPaint,0);
   });
   sb.auth.getSession().then(({data:{session}})=>{
     me=ME=session?.user||null; mbPaint();
     const url=new URL(location.href), vue=url.searchParams.get('view');
-    if(vue!=='media'&&vue!=='spot') return;
+    if(!['box','media','spot'].includes(vue)) return;
     const mode=url.searchParams.get('mode'), prise=url.searchParams.get('shot')||'';
     if(!ME){ ECO_AUTH.login(false,url.pathname+url.search); return; }
     if(mode==='streetwear'||mode==='luxury') MODE.set(mode);
     for(const k of ['view','mode','shot']) url.searchParams.delete(k);
     history.replaceState(history.state,'',url);
-    VUES.ouvrir(vue==='spot'?'d':'g',prise);
+    VUES.ouvrir(({box:'h',media:'g',spot:'d'})[vue],prise);
   });
 })();
 </script>

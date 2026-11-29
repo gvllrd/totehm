@@ -91,7 +91,7 @@ Origins présente un seul livre noir sur son socle cérémoniel, au bout du coul
 
 ## Les vêtements
 
-Un vêtement porte **n'importe quelle box** du TOTEHM, dans un style artistique déterminé ; nom unique `0.Nom`
+Un vêtement part d’une **box du TOTEHM** ou d’une **photo**. Les photos s’affichent dans la sélection média de Higher et la box garde son texte en Quantico. Le style artistique donne forme à la pièce, identifiée par un nom unique `0.Nom`
 (collection 2026-27), retrouvé par Decode. **DEUX PIÈCES, DEUX MODES, JAMAIS DÉFORMÉES.** Le **[Higher]** (600 × 200,
 ratio 3, **18 trous**) : recto = le slogan, la marque ; **verso = le NOM D'UN CLOTH**, Quantico coral. Le **[TOTEHM]**
 (carré, **12 trous**) : recto = le logo ; **verso = le NOM D'UN MEMBRE, coral, sur TOUT le carré** ; zoomé = son tableau de bord.
