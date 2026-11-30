@@ -275,7 +275,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     vec3 lowFrequency=textureLod(uPhotograph,plateUV,max(2.05,log2(max(1.,footprint))+1.35)).rgb;
     float pigmentTime=uTime;
     #ifdef ORIGIN_SKY
-    pigmentTime*=.34;
+    pigmentTime*=.80;
     #endif
     float neutral=mix(skyLuminance(fallback)*.68,neutralGalacticLight(signal),uPhotographBlend);
     vec3 ink=mix(fallback*vec3(.010,.021,.047),nightPigment(signal,lowFrequency,photographDirection,pigmentTime),uPhotographBlend);
