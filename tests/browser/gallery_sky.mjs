@@ -19,14 +19,33 @@ try{
   const {pg,ctx,log}=await page(browser,{dir:'space',origin,session:false,viewport:{width:1440,height:900},hasTouch:false});
   const sample={city};results.push(sample);
   try{
+   if(city==='origin'){
+    await pg.addInitScript(()=>{
+     window.__skyOpeningTrace=[];
+     function sample(){
+      const scene=window.__totehm_origin?.();
+      const phase=scene?.sky?.colourOpening?.phase;
+      if(scene?.frames>0&&phase&&window.__skyOpeningTrace.at(-1)!==phase)window.__skyOpeningTrace.push(phase);
+      if(phase!=='settled')requestAnimationFrame(sample);
+     }
+     requestAnimationFrame(sample);
+    });
+    await pg.emulateMedia({reducedMotion:'no-preference'});
+    await pg.goto(origin+path,{waitUntil:'domcontentloaded'});
+    await pg.waitForFunction(()=>window.__skyOpeningTrace?.at(-1)==='settled',null,{timeout:90000});
+    sample.opening=await pg.evaluate(()=>window.__skyOpeningTrace);
+    assert.deepEqual(sample.opening,['black','colour','settled']);
+    check(true,'Origins opens with black sky, then reveals the photograph exactly once');
+   }
    await pg.emulateMedia({reducedMotion:'reduce'});
    await pg.goto(origin+path);
    await pg.waitForFunction(()=>{
     const scene=window.__totehm_origin?.()??window.__totehm_gallery?.();
     const sky=scene?.sky??scene?.landscape?.sky;
-    return scene?.frames>0&&sky?.fullSphere&&sky.galacticPlate?.ready&&!sky.galacticPlate.failed&&sky.galacticPlate.blend===1&&sky.lunarPhotograph?.ready&&sky.lunarPhotograph.blend===1;
+    return scene?.frames>0&&sky?.fullSphere&&sky.galacticPlate?.ready&&!sky.galacticPlate.failed&&sky.galacticPlate.blend===1&&sky.colourOpening?.phase==='settled'&&sky.lunarPhotograph?.ready&&sky.lunarPhotograph.blend===1;
    },null,{timeout:90000});
    sample.reducedStart=await state(pg);
+   check(sample.reducedStart.sky.colourOpening.phase==='settled',city+' shows the final sky immediately with reduced motion');
    const {skyMotion,dimension,catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography}=sample.reducedStart.sky;
    catalogues.push({catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography});
    check(stars===23500&&stellarColours===7&&brightAnchors===14&&lunarRelief&&sample.reducedStart.sky.photographicStarPoints===4608&&sample.reducedStart.sky.photographicLocalContrast&&comet===false&&shootingStars===0,city+' keeps the shared authored stars and lunar relief');
@@ -39,7 +58,7 @@ try{
    }
    check(skyMotion.paintedShear===dimensional&&skyMotion.driftingDust===dimensional&&skyMotion.colourScintillation===dimensional,city+' uses the intended sky motion');
    if(dimensional)check(dimension?.deepField?.fullSphere&&dimension.deepField.stars===384000&&dimension.deepField.concentrations===16,'Origins renders an independent dense star field over the whole sky');
-   check(dimensional?dimension?.refraction&&dimension?.auroras&&dimension?.parallax&&dimension?.dustLayers===4&&dimension?.pairedVeils&&dimension.passage===0:dimension===null,city+' respects the dimensional boundary');
+   check(dimensional?dimension?.refraction&&dimension?.auroras===false&&dimension?.photographicPigments&&dimension?.parallax&&dimension?.dustLayers===4&&dimension.passage===0:dimension===null,city+' respects the dimensional boundary');
    await pg.waitForTimeout(600);
    sample.reducedEnd=await state(pg);
    check(sample.reducedEnd.sky.time===sample.reducedStart.sky.time&&!sample.reducedEnd.sky.animated&&!sample.reducedEnd.sky.meteor,city+' freezes the sky in reduced motion');

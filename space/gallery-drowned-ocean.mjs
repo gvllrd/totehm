@@ -278,7 +278,8 @@ export function createDrownedOcean(scene,{
      float lod=max(1.45+roughness*7.5,log2(max(1.,footprint))+1.1);
      vec3 blurred=textureLod(uPhotograph,uv,lod).rgb;
      vec3 reflectedGalacticLight=nightPigment(blurred,blurred,galactic,uOceanTime);
-     environment=mix(environment,.52*reflectedGalacticLight,uPhotographBlend);
+     vec2 opening=openingLight(galactic);
+     environment=mix(environment,.52*reflectedGalacticLight*opening.y,uPhotographBlend*opening.x);
     }
     #endif
     fill+=environment;

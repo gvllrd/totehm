@@ -17,49 +17,6 @@ export const ORIGIN_SKY_FRAGMENT=`
     vec3 surge=cross(vec3(.66,-.16,.72),galactic)*tide;
     vec3 fold=cross(vec3(.38,.22,-.88),galactic)*roll;
     return normalize(galactic+(swirl*.063+surge*.028+fold*.021)*bulge*(1.+uWarpPassage*1.10));
-   }
-   float gaussianVeil(float offset,float scale){
-    float width=offset/scale;
-    return exp(-width*width);
-   }
-   vec3 prismaticVeil(float along,float altitude,float gate,float phase,float breadth){
-    float wave=along*4.15+phase*.24;
-    float fold=sin(along*19.2+sin(wave)*1.8-phase*.51);
-    float pleat=sin(along*43.1+sin(wave*1.62)*2.7+phase*.38);
-    float crest=.21+sin(wave)*.205+sin(along*9.1-phase*.33)*.072;
-    float fall=altitude-crest-.031*fold;
-    float transmission=smoothstep(.15,.86,.49+.27*sin(along*13.7-phase*.37)+.16*fold+.09*pleat);
-    float granularity=.66+.34*pleat;
-    vec3 cobalt=vec3(.032,.074,.51),violet=vec3(.35,.027,.59),turquoise=vec3(.011,.55,.56);
-    float hue=smoothstep(.21,.82,.52+.23*sin(wave*1.5)+.16*fold);
-    vec3 cloth=mix(cobalt,violet,hue);
-    float rose=smoothstep(.39,.89,.52+.29*sin(wave*.82-.65)+.16*pleat);
-    cloth=mix(cloth,vec3(.47,.043,.31),rose*.68);
-    vec3 lip=mix(turquoise,vec3(.17,.16,.66),hue);
-    lip=mix(lip,vec3(.58,.11,.35),rose*.63);
-    float shell=gaussianVeil(fall+.023,.087*breadth)*(.040+.050*transmission);
-    float rim=gaussianVeil(fall-.024,.014*breadth)*(.043+.24*transmission);
-    float seam=gaussianVeil(fall-.042-.009*pleat,.007*breadth)*transmission*granularity*.11;
-    float trailing=gaussianVeil(fall+.108+.033*sin(wave*1.65),.043*breadth)*transmission*.044;
-    vec3 glow=cloth*(shell+trailing)+lip*(rim+seam);
-    return glow*gate*(1.-smoothstep(.70,1.0,abs(along)));
-   }
-   vec3 originLight(vec3 ink,vec3 direction,vec3 galactic,float time){
-    float longitude=dot(direction,vec3(.94,.05,.33));
-    float altitude=dot(direction,vec3(-.12,.98,.12));
-    float front=smoothstep(-.23,.65,-direction.z);
-    float drift=time*${ORIGIN_DEFORMATION_RATE};
-    vec3 nearLight=prismaticVeil(longitude,altitude,front,drift,1.);
-    float side=dot(direction,vec3(-.20,.14,.97));
-    float high=dot(direction,vec3(.19,.91,-.34));
-    float farGate=smoothstep(-.08,.62,direction.x)+.36*smoothstep(.18,.85,direction.z);
-    vec3 farLight=prismaticVeil(side,high-.22,farGate,drift*-.72+12.,.65)*.64;
-    float reflected=galactic.y+.24+sin(galactic.x*7.+drift*.22)*.095;
-    float filaments=gaussianVeil(reflected,.041)*smoothstep(.04,.82,.48+.38*sin(galactic.z*13.+time*.33));
-    vec3 ember=mix(vec3(.023,.18,.35),vec3(.65,.32,.027),smoothstep(.05,.82,galactic.x));
-    ember=mix(ember,vec3(.47,.057,.29),.57*smoothstep(.15,.74,-galactic.z));
-    float breathing=.94+.06*sin(time*.47+altitude*3.7);
-    return ink*breathing+(nearLight+farLight)*(1.+uPassage*.41)+ember*filaments*.047;
    }`;
 
 export const ORIGIN_STAR_MOTION=`
@@ -71,7 +28,7 @@ export const ORIGIN_STAR_MOTION=`
     point+=(1.-aAnchor*.72)*(4.8+7.5*uWarpPassage)*
      vec3(sin(aPhase+drift*.24),cos(aPhase*2.2+drift*.18),sin(aPhase+drift*.21));`;
 
-export function createOriginStardust(scene,{mobile,time,passage}){
+export function createOriginStardust(scene,{mobile,time,passage,normal,colourReveal}){
  const count=mobile?1380:3560;
  const positions=new Float32Array(count*3),seeds=new Float32Array(count*2);
  const depths=[58,165,355,690];
@@ -90,11 +47,12 @@ export function createOriginStardust(scene,{mobile,time,passage}){
  geometry.setAttribute('aSeed',new T.BufferAttribute(seeds,2));
  const pixelRatio={value:1};
  const material=new T.ShaderMaterial({
-  uniforms:{uTime:time,uPassage:passage,uPixelRatio:pixelRatio},
+  uniforms:{uTime:time,uPassage:passage,uPixelRatio:pixelRatio,uGalacticNormal:{value:normal},uSkyReveal:colourReveal},
   transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,
   vertexShader:`
    attribute vec2 aSeed;
-   uniform float uTime,uPassage,uPixelRatio;
+   uniform float uTime,uPassage,uPixelRatio,uSkyReveal;
+   uniform vec3 uGalacticNormal;
    varying vec3 vTint;
    varying float vIntensity;
    void main(){
@@ -109,7 +67,10 @@ export function createOriginStardust(scene,{mobile,time,passage}){
     vec3 point=vec3(drift.x,position.y+rise*(1.+uPassage),drift.y);
     vec3 violet=mix(vec3(.32,.51,1.),vec3(.52,.15,1.),smoothstep(.18,.60,aSeed.x));
     vec3 cyan=mix(vec3(.07,.88,1.),vec3(1.,.52,.18),smoothstep(.86,1.,aSeed.x));
-    vTint=mix(violet,cyan,smoothstep(.59,.72,aSeed.x));
+    vec3 tint=mix(violet,cyan,smoothstep(.59,.72,aSeed.x));
+    float galacticBand=1.-smoothstep(.17,.48,abs(dot(normalize(point),uGalacticNormal)));
+    float coloured=smoothstep(.10,.53,uSkyReveal)*galacticBand;
+    vTint=mix(vec3(dot(tint,vec3(.2126,.7152,.0722))),tint,coloured);
     float breath=pow(.5+.5*sin(angle*4.2+uTime*(.8+.43*aSeed.y)),3.);
     vec4 viewPosition=modelViewMatrix*vec4(point,1.);
     float nearby=1.-smoothstep(65.,170.,depth);
@@ -141,7 +102,7 @@ export function createOriginStardust(scene,{mobile,time,passage}){
  };
 }
 
-export function createOriginDeepStars(parent,{mobile,time,core,east,normal}){
+export function createOriginDeepStars(parent,{mobile,time,core,east,normal,colourReveal}){
  const count=mobile?144000:384000;
  const positions=new Float32Array(count*3),appearance=new Uint8Array(count*4);
  const radius=1238,rotation=Math.PI*(3-Math.sqrt(5));
@@ -207,15 +168,18 @@ export function createOriginDeepStars(parent,{mobile,time,core,east,normal}){
  geometry.setAttribute('aStar',new T.BufferAttribute(appearance,4,true));
  const pixelRatio={value:1};
  const material=new T.ShaderMaterial({
-  uniforms:{uTime:time,uPixelRatio:pixelRatio},
+  uniforms:{uTime:time,uPixelRatio:pixelRatio,uSkyReveal:colourReveal,uGalacticNormal:{value:normal}},
   transparent:true,depthWrite:false,depthTest:true,blending:T.AdditiveBlending,toneMapped:false,fog:false,
   vertexShader:`
    attribute vec4 aStar;
-   uniform float uTime,uPixelRatio;
+   uniform float uTime,uPixelRatio,uSkyReveal;
+   uniform vec3 uGalacticNormal;
    varying vec3 vTint;
    varying float vFlux;
    void main(){
-    vTint=aStar.rgb;
+    float galacticBand=1.-smoothstep(.17,.48,abs(dot(position,uGalacticNormal)/1238.));
+    float coloured=smoothstep(.10,.53,uSkyReveal)*galacticBand;
+    vTint=mix(vec3(dot(aStar.rgb,vec3(.2126,.7152,.0722))),aStar.rgb,coloured);
     // Remote stars scintillate independently. The foreground dust layers
     // supply the moving parallax while these keep an immense fixed backdrop.
     float phase=dot(position,vec3(.927,1.191,.693));

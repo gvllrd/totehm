@@ -30,3 +30,5 @@ The old `painted-nebula.jpg` is retained as an existing repository asset but is 
 TOTEHM projects the map onto the Moon’s nearside and lights the sphere to match the gibbous phase. The procedural disc remains the loading fallback. The sea shares the photograph, orientation and grading of the Earth sky and samples coarser levels of the panorama for rough reflections.
 
 `gallery-photographic-stars.mjs` contains 4,608 compact point highlights derived from the ESO JPEG. Source pixels were screened for local luminance contrast, with a per-tile limit to keep coverage across the sphere. View coordinates, contrast and approximate colours are quantized. This layer restores faint detail on the wide dome and shares the panorama’s orientation.
+
+The celestial opening begins with stars on black and reveals the photographic colour in a short burst once the plate is available. The moving colour follows the photograph’s visible dust, including in Origins. The water shares the opening phase and pigments.
