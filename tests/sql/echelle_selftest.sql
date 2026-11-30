@@ -93,6 +93,19 @@ begin
   if coalesce((public._figher(uc)->>'member')::boolean, true) is not false then fails := array_append(fails, 'c_vision_seule_pas_membre'); end if;
   if public._figher(uc)->'needs' <> '["why"]'::jsonb then fails := array_append(fails, ('c_needs ' || (public._figher(uc)->'needs')::text)); end if;
 
+  -- 7 · UNE BOX PARTOUT (migration `l_echelle_2`) : la box Habit du club, de space, d'un spot et d'une pièce imprimée
+  --     ne montre que ses objectifs DATÉS — un ancien lien direct vers une vision (écrit avant l'échelle) reste caché.
+  insert into public.objective_habits(objective_id, user_id, habit_text) values (v1, ua, 'Run the hill');   -- l'ancien lien direct
+  t := public._space_habit_box(ua, '{"t":"Run the hill","i":"fight"}'::jsonb);
+  if not (t->'objectives' @> jsonb_build_array(jsonb_build_object('id', o1))) or t->'objectives' @> jsonb_build_array(jsonb_build_object('id', v1)) then
+    fails := array_append(fails, 'space_habit_box ' || (t->'objectives')::text); end if;
+  t := public.spot_habit_context('Run the hill');
+  if not ((t->'objectives')::text like '%Marathon in May%') or (t->'objectives')::text like '%A strong body%' then
+    fails := array_append(fails, 'spot_habit_context ' || (t->'objectives')::text); end if;
+  t := public._box_matter(ua, 'habit', 'Run the hill');
+  if not (t::text like '%Marathon in May%') or t::text like '%A strong body%' then
+    fails := array_append(fails, 'box_matter ' || coalesce(t::text, 'null')); end if;
+
   -- 6 · les droits ne bougent pas
   if has_function_privilege('anon', 'public.objective_vision_link(uuid,uuid)', 'EXECUTE')
      or not has_function_privilege('authenticated', 'public.objective_vision_link(uuid,uuid)', 'EXECUTE')
