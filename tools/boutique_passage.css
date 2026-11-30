@@ -1,0 +1,24 @@
+/* ══ PASSAGE · copié de tools/boutique_passage.css ══ */
+/* 30/11/2026 — LE PASSAGE ENTRE L'ACCUEIL ET UN ATELIER EST UN TOUR DE PAGE (Wah) : la page qu'on quitte monte et
+   sort par le haut, la suivante arrive d'en bas (`tp-monte`) ; le retour fait le geste inverse (`tp-descend`). La
+   course et la courbe sont celles du rouleau de Streetwear et de Luxury (.42 s). C'est le navigateur qui tourne la
+   page entre les deux documents ; `tp-attend` FIGE le tour tant que la nouvelle page n'est pas prête : l'ancienne
+   reste à l'écran — plus d'écran noir —, et rien ne s'anime dessous pendant ce temps. Le reste :
+   `tools/boutique_passage.js`. */
+@view-transition{navigation:auto}
+:root.tp-monte::view-transition-old(root),:root.tp-monte::view-transition-new(root),
+:root.tp-descend::view-transition-old(root),:root.tp-descend::view-transition-new(root){
+  animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.61,.36,1);animation-fill-mode:both;
+  mix-blend-mode:normal}
+:root.tp-monte::view-transition-old(root){animation-name:tp-sort-haut}
+:root.tp-monte::view-transition-new(root){animation-name:tp-entre-bas}
+:root.tp-descend::view-transition-old(root){animation-name:tp-sort-bas}
+:root.tp-descend::view-transition-new(root){animation-name:tp-entre-haut}
+:root.tp-attend::view-transition-old(root),:root.tp-attend::view-transition-new(root){animation-play-state:paused}
+:root.tp-attend *,:root.tp-attend *::before,:root.tp-attend *::after{transition:none!important}
+@keyframes tp-sort-haut{to{transform:translateY(-100%)}}
+@keyframes tp-entre-bas{from{transform:translateY(100%)}}
+@keyframes tp-sort-bas{to{transform:translateY(100%)}}
+@keyframes tp-entre-haut{from{transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+/* ══ fin boutique_passage.css ══ */

@@ -65,9 +65,10 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{review=false,startUpload=false,back,change,proceed,label,viewName=k=>k}={}){
+  /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
+  function editor(host,sb,p,{review=false,startUpload=false,start='',back,change,proceed,label,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
-    let step=p.source==='box'?'box':'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let step=p.source==='box'?(start==='photos'?'photos':'box'):'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[],renderedStep=null;
     host.hidden=false;
     function stop(){events.abort();host.replaceChildren();host.hidden=true;}
@@ -219,7 +220,7 @@ const HIGHER_PROJECT=(()=>{
         if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
       }
     },{signal});
-    loadBox();paint();
+    loadBox();if(step==='photos')loadPhotos();paint();
     return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
   }
   return {draft,remember,read,ready,publicCopy,payload,editor};

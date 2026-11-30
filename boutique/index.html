@@ -1045,6 +1045,112 @@ div:not(:has(> :not(br,wbr))):hover,
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
+<style>
+/* ══ PASSAGE · copié de tools/boutique_passage.css ══ */
+/* 30/11/2026 — LE PASSAGE ENTRE L'ACCUEIL ET UN ATELIER EST UN TOUR DE PAGE (Wah) : la page qu'on quitte monte et
+   sort par le haut, la suivante arrive d'en bas (`tp-monte`) ; le retour fait le geste inverse (`tp-descend`). La
+   course et la courbe sont celles du rouleau de Streetwear et de Luxury (.42 s). C'est le navigateur qui tourne la
+   page entre les deux documents ; `tp-attend` FIGE le tour tant que la nouvelle page n'est pas prête : l'ancienne
+   reste à l'écran — plus d'écran noir —, et rien ne s'anime dessous pendant ce temps. Le reste :
+   `tools/boutique_passage.js`. */
+@view-transition{navigation:auto}
+:root.tp-monte::view-transition-old(root),:root.tp-monte::view-transition-new(root),
+:root.tp-descend::view-transition-old(root),:root.tp-descend::view-transition-new(root){
+  animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.61,.36,1);animation-fill-mode:both;
+  mix-blend-mode:normal}
+:root.tp-monte::view-transition-old(root){animation-name:tp-sort-haut}
+:root.tp-monte::view-transition-new(root){animation-name:tp-entre-bas}
+:root.tp-descend::view-transition-old(root){animation-name:tp-sort-bas}
+:root.tp-descend::view-transition-new(root){animation-name:tp-entre-haut}
+:root.tp-attend::view-transition-old(root),:root.tp-attend::view-transition-new(root){animation-play-state:paused}
+:root.tp-attend *,:root.tp-attend *::before,:root.tp-attend *::after{transition:none!important}
+@keyframes tp-sort-haut{to{transform:translateY(-100%)}}
+@keyframes tp-entre-bas{from{transform:translateY(100%)}}
+@keyframes tp-sort-bas{to{transform:translateY(100%)}}
+@keyframes tp-entre-haut{from{transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+/* ══ fin boutique_passage.css ══ */
+</style>
+<script>
+/* ══ PASSAGE · copié de tools/boutique_passage.js ══ */
+/* 30/11/2026 — Wah : « la transition entre les 3 vues de totehmisation et les deux autres html streetwear et luxury
+   ne se fait pas bien. Ça manque de fluidité. » Mesuré avant : la sélection restait figée, puis 0,5 à 0,7 s d'ÉCRAN
+   NOIR, puis le vêtement tombait d'un coup — et [Back] rechargeait l'accueil sur la pochette.
+   LE PASSAGE EST UN TOUR DE PAGE (Wah, 30/11) : `tools/boutique_passage.css` dessine le tour ; ce bloc décide QUAND
+   il tourne et dans quel SENS. Il ne tourne que sur un passage VOULU — la page qu'on quitte le note dans l'onglet
+   (`partir`, `retour`, ou `pageswap` pour le « précédent » du navigateur) — sinon la nouvelle page l'annule. Elle
+   le FIGE (`tp-attend`) jusqu'à ce qu'elle se dise prête (`pret`, ses images visibles comprises), jamais plus de
+   2,5 s. Sans transition entre documents (navigateur ancien) : la navigation d'avant.
+   ⚠️ Script CLASSIQUE dans <head> : `pagereveal` part au premier rendu, avant les modules de la page. */
+const PASSAGE=(()=>{
+  const CLE='higher-passage',DEPART='higher-passage-depart',ATTENTE_MAX=2500,IMAGES_MAX=900,FRAIS=15000;
+  const ATELIERS=/^\/(streetwear|luxury)$/,racine=document.documentElement;
+  const diag={tours:0,sens:null,annules:0,attente_ms:null,relache:null,relache_t:null,animations:[]};
+  let pret=false,attend=false,garde=0,debut=0;
+  const lire=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(_){return null;}};
+  const ecrire=(k,v)=>{try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+  const chemin=u=>{try{const x=new URL(u,location.href);
+    return x.origin===location.origin?x.pathname.replace(/\.html$/,'').replace(/\/index$/,'/'):null;}catch(_){return null;}};
+  const visible=i=>{const r=i.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight;};
+  function relacher(cause){
+    if(!attend)return;
+    attend=false;clearTimeout(garde);
+    diag.attente_ms=Math.round(performance.now()-debut);diag.relache=cause;diag.relache_t=Date.now();
+    racine.classList.remove('tp-attend');
+  }
+  addEventListener('pagereveal',e=>{
+    const m=lire(CLE);ecrire(CLE,null);
+    const vt=e.viewTransition;if(!vt)return;
+    if(!m||!/^(monte|descend)$/.test(m.sens)||!(Date.now()-m.t<FRAIS)){diag.annules++;vt.skipTransition();return;}
+    diag.tours++;diag.sens=m.sens;
+    racine.classList.add('tp-'+m.sens);
+    if(!pret){attend=true;debut=performance.now();racine.classList.add('tp-attend');garde=setTimeout(()=>relacher('delai'),ATTENTE_MAX);}
+    vt.ready.then(()=>{diag.animations=document.getAnimations()
+      .filter(a=>String(a.effect?.pseudoElement||'').startsWith('::view-transition-')).map(a=>a.animationName);}).catch(()=>{});
+    vt.finished.finally(()=>{relacher('fin');racine.classList.remove('tp-monte','tp-descend');});
+  });
+  /* Le « précédent » du navigateur tourne la page lui aussi : vers l'accueil, elle descend ; vers un atelier, elle monte. */
+  addEventListener('pageswap',e=>{
+    if(!e.viewTransition||lire(CLE))return;
+    const vers=chemin(e.activation?.entry?.url||'')||'',ici=chemin(location.href)||'';
+    if(vers==='/'&&ATELIERS.test(ici))ecrire(CLE,{sens:'descend',t:Date.now()});
+    else if(ATELIERS.test(vers)&&ici==='/')ecrire(CLE,{sens:'monte',t:Date.now()});
+  });
+  /* Le diagnostic : des compteurs et des noms d'animation, jamais une donnée de membre. */
+  window.__totehm_passage=()=>({...diag,attend});
+  return {
+    tourne:'onpagereveal' in window&&!!window.CSS?.supports?.('view-transition-name','a'),
+    /* La page est prête à être vue : ses images VISIBLES d'abord (0,9 s au plus), puis le tour part. */
+    async pret(hote){
+      if(pret)return;
+      pret=true;
+      if(attend&&hote){
+        const imgs=[...hote.querySelectorAll('img')].filter(i=>i.getAttribute('src')&&!i.complete&&visible(i));
+        if(imgs.length)await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,IMAGES_MAX))]);
+      }
+      requestAnimationFrame(()=>requestAnimationFrame(()=>relacher('pret')));
+    },
+    /* Quitter en tournant la page. `depart` ({from, project}) : où revenir, sélection intacte. */
+    partir(sens,url,depart){
+      ecrire(CLE,{sens,t:Date.now()});
+      if(depart)ecrire(DEPART,{...depart,t:Date.now()});
+      location.href=url;
+    },
+    /* Revenir d'un atelier à la vue de l'accueil d'où vient CE projet : le « précédent » si l'accueil est juste
+       derrière (la page revient telle quelle), sinon son adresse, qui rouvre la vue et le projet. */
+    retour(){
+      const d=lire(DEPART),projet=new URLSearchParams(location.search).get('project');
+      if(!d?.from||!projet||d.project!==projet)return false;
+      ecrire(CLE,{sens:'descend',t:Date.now()});
+      let ref=null;try{ref=document.referrer?new URL(document.referrer):null;}catch(_){}
+      if(ref&&ref.origin===location.origin&&ref.pathname==='/'&&history.length>1)history.back();
+      else location.replace(d.from);
+      return true;
+    }
+  };
+})();
+/* ══ fin boutique_passage.js ══ */
+</script>
 </head>
 <body data-eco-auth="central">
 
@@ -1452,9 +1558,10 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{review=false,startUpload=false,back,change,proceed,label,viewName=k=>k}={}){
+  /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
+  function editor(host,sb,p,{review=false,startUpload=false,start='',back,change,proceed,label,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
-    let step=p.source==='box'?'box':'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let step=p.source==='box'?(start==='photos'?'photos':'box'):'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[],renderedStep=null;
     host.hidden=false;
     function stop(){events.abort();host.replaceChildren();host.hidden=true;}
@@ -1606,7 +1713,7 @@ const HIGHER_PROJECT=(()=>{
         if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
       }
     },{signal});
-    loadBox();paint();
+    loadBox();if(step==='photos')loadPhotos();paint();
     return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
   }
   return {draft,remember,read,ready,publicCopy,payload,editor};
@@ -3041,19 +3148,24 @@ const VUES=(()=>{
     choisirDisposition(miseEnPage);
     debut?.focus({preventScroll:true});debut=null;
   }
-  function preparer(project,origine,ajout=false){
+  function preparer(project,origine,ajout=false,etape=''){
     if(edition||!ME)return;
     selection=project;debut=origine;
     papier.hidden=true;$('bv-guide').hidden=true;liste.hidden=true;$('bv-map').hidden=true;carte.fermer();
     $('bv-titre').textContent=project.source==='box'?'My TOTEHM':project.source==='spot'?'My spots':'My media';
     edition=HIGHER_PROJECT.editor(chantier,sb,project,{
-      startUpload:ajout,back:retourChoix,label:nomMode,viewName:vueDuJour,
+      startUpload:ajout,start:etape,back:retourChoix,label:nomMode,viewName:vueDuJour,
       proceed(p){
         if(part)return;
         if(!HIGHER_PROJECT.remember(p)){edition.status('Could not keep the selection. Try again.');return;}
         part=true;
-        el.classList.add('is-part');
-        location.href='/'+MODE.get()+'?project='+encodeURIComponent(p.id);
+        /* 30/11 — LE PASSAGE EST UN TOUR DE PAGE (Wah ; `tools/boutique_passage.*`) : la vue reste à l'écran et
+           monte quand l'atelier est prêt. Son adresse garde la vue et le projet : un retour, avec ou sans le cache
+           du navigateur, rouvre la même vue, sélection intacte. Sans tour de page : le fondu d'avant. */
+        const id=encodeURIComponent(p.id),m=MODE.get(),ici='/?view='+({h:'box',g:'media',d:'spot'})[ouvert]+'&mode='+m+'&project='+id;
+        try{history.replaceState(history.state,'',ici);}catch(_){}
+        if(!PASSAGE.tourne)el.classList.add('is-part');
+        PASSAGE.partir('monte','/'+m+'?project='+id,{from:ici,project:p.id});
       }
     });
     chantier.scrollTop=0;edition.focus();
@@ -3122,7 +3234,8 @@ const VUES=(()=>{
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(ouvert===d) el.classList.add('is-open'); }));
     $('bv-titre').textContent=TITRE[d]; note.textContent='';
     liste.innerHTML='<div class="bv-vide">…</div>'; liste.scrollTop=0;
-    try{ history.pushState({bv:1},''); hist=true; }catch(_){ hist=false; }
+    /* Rouverte au retour d'un atelier, la vue est DÉJÀ sur son entrée d'historique : on n'en empile pas une seconde. */
+    try{ if(!history.state?.bv) history.pushState({bv:1},''); hist=true; }catch(_){ hist=false; }
     if(d==='h') grind.focus({preventScroll:true});
     else $('bv-x').focus({preventScroll:true});
     (d==='h'?boites:d==='g'?medias:spots)(s);
@@ -3249,10 +3362,19 @@ const VUES=(()=>{
     const saved=HIGHER_PROJECT.read(selection.id,ME?.id);
     if(saved){Object.assign(selection,saved);edition?.refresh();}
     el.classList.remove('is-part');part=false;
+    const u=new URL(location.href);
+    if(u.searchParams.has('project')){ for(const k of ['view','mode','project']) u.searchParams.delete(k); history.replaceState(history.state,'',u); }
   });
   return { ouvrir, fermer, ouvert:()=>ouvert, modeChange(){
     if(!ouvert)return;
     guide();edition?.refresh();
+  },
+  /* 30/11 — le retour d'un atelier sans le cache du navigateur : la vue rouvre le chantier du projet gardé dans l'onglet. */
+  reprendre(id){
+    const p=ME&&HIGHER_PROJECT.read(id,ME.id);
+    if(!p||!ouvert)return false;
+    preparer(p,null,false,'photos');
+    return true;
   } };
 
 })();
@@ -3391,7 +3513,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-29-totehmisation-project';
+const BUILD='2026-11-30-passage';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),
@@ -3439,16 +3561,25 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
     if(next?.id!==me?.id)VUES.fermer();
     me=ME=next;setTimeout(mbPaint,0);
   });
-  sb.auth.getSession().then(({data:{session}})=>{
+  sb.auth.getSession().then(async({data:{session}})=>{
     me=ME=session?.user||null; mbPaint();
     const url=new URL(location.href), vue=url.searchParams.get('view');
-    if(!['box','media','spot'].includes(vue)) return;
-    const mode=url.searchParams.get('mode'), prise=url.searchParams.get('shot')||'';
+    if(!['box','media','spot'].includes(vue)){ PASSAGE.pret(); return; }
+    const mode=url.searchParams.get('mode'), prise=url.searchParams.get('shot')||'', projet=url.searchParams.get('project');
     if(!ME){ ECO_AUTH.login(false,url.pathname+url.search); return; }
     if(mode==='streetwear'||mode==='luxury') MODE.set(mode);
-    for(const k of ['view','mode','shot']) url.searchParams.delete(k);
+    for(const k of ['view','mode','shot','project']) url.searchParams.delete(k);
     history.replaceState(history.state,'',url);
     VUES.ouvrir(({box:'h',media:'g',spot:'d'})[vue],prise);
+    /* 30/11 — revenu d'un atelier : le chantier du projet rouvre sur ses photos, elles arrivent (0,9 s au plus),
+       PUIS le tour de page (figé jusque-là) redescend — rien ne paraît après coup. */
+    if(projet&&VUES.reprendre(projet)){
+      const h=$('bv-project'), fin=performance.now()+900;
+      const enCours=()=>[...h.querySelectorAll('.bp-status')].some(s=>/…$/.test(s.textContent.trim()))
+        ||[...h.querySelectorAll('img[data-bp-img]')].some(i=>!i.getAttribute('src'));
+      while(enCours()&&performance.now()<fin) await new Promise(r=>setTimeout(r,50));
+    }
+    PASSAGE.pret($('bv'));
   });
 })();
 </script>
