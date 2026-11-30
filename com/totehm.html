@@ -5636,7 +5636,7 @@ let MEMBERS0=(()=>{ try{ const u=new URLSearchParams(location.search); if(!u.has
 /* ══ 18/11 · LE FIGHER CLUB, LU AU SERVEUR ══ Wah : « la recherche est accessible seulement aux membres du figher.club ».
    Membre du Club = un TOTEHM avec une Habit, un objectif, une répulsion : c'est le serveur qui le dit (`figher_access().member`,
    la règle `_figher`), la page ne fait que le relire — à l'entrée d'un compte, au retour d'onglet, et à chaque refus. */
-const HORS_CLUB='Search is for Figher Club members: a TOTEHM with a Habit and its why, an objective or a vision.';
+const HORS_CLUB='Search is for Figher Club members: a TOTEHM with a Habit and a dated objective.';
 const CLUB={uid:null, member:false, t:0, seq:0};
 async function lireClub(force){
   if(!me){ CLUB.uid=null; CLUB.member=false; CLUB.seq++; return false; }
@@ -5898,7 +5898,7 @@ function poserLecture(data){
   state={habits, vis:'subscribers', ord:true};
 
   OBJECTIVES=(data.objectives||[]).map(t=>Object.assign({},t,{
-    is:Array.isArray(t.is)?t.is:[]}));
+    is:Array.isArray(t.is)?t.is:[], visions:(t.visions||[]).map(String)}));
   OBJ={}; const oj=data.objs||{};
   Object.keys(oj).forEach(k=>{ OBJ[k]=(oj[k]||[]).map(String); });
   REPULSIONS=(data.repulsions||[]).map(r=>({id:r.id, text:r.text||'', obstacle:r.obstacle||'',
@@ -10323,7 +10323,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-30-freq-panel-retire';
+const BUILD='2026-11-30-l-echelle';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -10361,16 +10361,24 @@ const visOf  =id=>VIS.find(v=>String(v.id)===String(id))||null;
    recopies a cinq endroits, c'est cinq endroits ou en oublier un. */
 const objetDe=(k,id)=> k==='h'?habOf(id) : k==='t'?objectiveOf(id) : k==='r'?repOf(id)
                      : k==='w'?storyOf(id) : k==='v'?visOf(id) : null;
-/* ══ UNE SEULE BOX POUR LE WHY · 19/11/2026 ═══════════════════════════
-   Wah : « Un objectif sans deadline est automatiquement déplacé dans la vue vision. Une vision avec
-   deadline est automatiquement déplacée dans la vue objectif. » Objectif et vision sont la MÊME box
-   (`objectives` en base, `visions` = sa vue sans date) : `OBJECTIVES` tient les datées, `VIS` les autres,
-   le MÊME identifiant passe de l'une à l'autre (`deplacerWhy`). Le lien objectif → vision n'existe
-   plus : une Habit sert directement son why (`OBJ`), et le How d'une vision, ce sont SES Habits. */
+/* ══ L'ÉCHELLE · 30/11/2026 ══════════════════════════════════════════
+   Wah : « On a des visions, des objectifs datés qui permettent de s'en approcher, chaque objectif a son
+   lot d'habitudes, chaque Habit a ses répulsions » — et MY STORY, c'est ce que l'on a compris des répulsions.
+   Objectif et vision restent la MÊME box en base (`objectives`, `visions` = sa vue sans date) : `OBJECTIVES`
+   tient les datées, `VIS` les autres, et la date fait passer la box d'une vue à l'autre (`deplacerWhy`) TANT
+   QUE L'ÉCHELLE TIENT. Une Habit sert un objectif DATÉ (`OBJ`) ; un objectif mène à sa vision (`t.visions`
+   et `v.os` : le MÊME lien `objective_visions`, tenu des deux côtés en mémoire). Une vision n'a plus de Habit
+   directe : son How, ce sont ses objectifs, et elle s'arrête là. Les mêmes règles vivent au serveur. */
 const whyOf        =id=>objectiveOf(id)||visOf(id);
-const visionsOfHab =x=>objIdsOf(x).map(visOf).filter(Boolean);
-const habsOfVision =v=>habsOfObjective(v);
+const visionsOfObjective=t=>(t&&t.visions||[]).map(visOf).filter(Boolean);
+const objectivesOfVision=v=>(v&&v.os||[]).map(objectiveOf).filter(Boolean);
+/* Les Habits d'une vision passent par ses objectifs : c'est d'elles que la vision hérite ses couleurs. */
+const habsOfVision =v=>uniqBox(objectivesOfVision(v).reduce((a,t)=>a.concat(habsOfObjective(t)),[]));
+/* Une box qui porte des Habits ou mène à une vision garde sa date (`objective_set_target` le refuse aussi). */
+const objectifTenu =t=>habsOfObjective(t).length>0||visionsOfObjective(t).length>0;
 const SANS_DATE='No deadline: it moves to Vision when you close it.';
+const GARDE_DATE='It has Habits or a vision: it keeps its deadline.';
+const GARDE_VISION='Objectives lead to it: it stays a vision.';
 const storiesOfRep  =r=>(r&&r.stories||[]).map(storyOf).filter(Boolean);
 const repsOfStory   =w=>REPULSIONS.filter(r=>(r.stories||[]).includes(String(w.id)));
 /* `hs` porte des TEXTES d'habitudes — c'est ce que rend le serveur. */
@@ -10568,7 +10576,7 @@ async function loadTotehm(force){
     if(error)throw error;
     if(!data||!data.signed_in)return;
     OBJECTIVES=(data.objectives||[]).map(t=>Object.assign({},t,{
-      is:Array.isArray(t.is)?t.is:[]}));
+      is:Array.isArray(t.is)?t.is:[], visions:(t.visions||[]).map(String)}));
     /* ⚠️ `OBJ` VIENT MAINTENANT DU SERVEUR, ET IL ARRIVE VRAIMENT.
        On lisait `h.objectives` sur chaque habitude — une clé que
        `my_totehm` n'a JAMAIS rendue. `OBJ` restait donc vide et une
@@ -11269,6 +11277,17 @@ function lienPicker(k,id,dejaIds,liste,ph,col){
           +'|'+esc(String(z.id))+'">'+esc(z.txt||'untitled')+'</button>').join('')
     +'</span></span>';
 }
+/* ══ UN OBJECTIF NAÎT AVEC SA DEADLINE · 30/11/2026 ═══════════════════
+   L'échelle : une Habit sert un objectif DATÉ, un objectif daté mène à une vision. Un objectif écrit depuis
+   une Habit ou une vision demande donc son texte (Entrée), PUIS sa date : rien n'est créé avant les deux
+   (`pk.neuf`, puis `objectifNeuf`). Seuls les objectifs datés sont proposés. */
+function lienObjectif(k,id,dejaIds){
+  if(pk&&pk.neuf!=null) return '<span class="pkw k-o">'
+    +'<span class="pk-say" dir="auto">'+esc(pk.neuf)+'</span>'
+    +'<input class="in date vit" type="date" data-nwdate="'+k+':'+esc(String(id))+'" aria-label="its deadline">'
+    +'<span class="pk-say">An objective needs its deadline.</span></span>';
+  return lienPicker(k,id,dejaIds,OBJECTIVES.filter(t=>t.target_at).map(t=>({id:t.id,txt:t.text})),'a new objective','o');
+}
 /* En lecture : aucun « + lien » — absent, pas seulement caché (06/10). */
 const plus=(q,k,id,mot)=>RO?'':'<button type="button" class="dash'+(pkOn(q,k,id)?' on':'')+'"'
   +' data-pk="'+q+':'+k+':'+esc(String(id))+'">'+(pkOn(q,k,id)?'close':'+ '+mot)+'</button>';
@@ -11450,8 +11469,8 @@ function renderZone(){
    C'est le format de la boîte répulsion, dans l'autre sens. */
 function vueHabitude(x,k){
   const ouverte = !!open && open.kind==='h' && String(open.id)===String(x.id);
-  /* 19/11 — le WHY d'une Habit : ses objectifs datés PUIS ses visions (la même box, sans date). */
-  const ts=objectivesOfHab(x), vs=visionsOfHab(x), rs=repsOfHabX(x), l=intIds(x);
+  /* 30/11 — L'ÉCHELLE : le WHY d'une Habit, ce sont ses objectifs DATÉS ; la vision est au-dessus d'eux. */
+  const ts=objectivesOfHab(x).filter(t=>t.target_at), rs=repsOfHabX(x), l=intIds(x);
   /* CE QUI MANQUE RESPIRE. Une habitude sans intention ni rythme n'est pas
      encore une habitude : les deux réglages pulsent comme le T tant qu'ils
      sont vides, et s'arrêtent dès qu'ils sont posés. */
@@ -11481,9 +11500,8 @@ function vueHabitude(x,k){
      la boîte raconte, elle ne liste pas. */
   const gO = ouverte
     ? ts.map(t=>miniDel('o',t.id,t.text,'data-unlink="o:'+esc(String(x.id))+'|'+esc(String(t.id))+'"')).join('')
-      + vs.map(v=>miniDel('v',v.id,v.t,'data-unlink="o:'+esc(String(x.id))+'|'+esc(String(v.id))+'"')).join('')
-      + plus('lien','o',x.id,'objective or vision')
-    : ts.map(t=>mini('o',t.id,t.text)).join('') + vs.map(v=>mini('v',v.id,v.t)).join('');
+      + plus('lien','o',x.id,'objective')
+    : ts.map(t=>mini('o',t.id,t.text)).join('');
   const gR = ouverte
     ? rs.map(r=>miniDel('r',r.id,r.text,'data-unlink="r:'+esc(String(x.id))+'|'+esc(String(r.id))+'"')).join('')
       + plus('lien','r',x.id,'repulsion')
@@ -11495,10 +11513,8 @@ function vueHabitude(x,k){
      toute la boîte : WHY monte vers l'objectif, TRIGGER descend vers ce
      qui fait dérailler. */
   /* Chaque lookup rejoint SON groupe — voir `groupe()`. */
-  /* Un why neuf naît sans date : c'est une vision (Wah, 19/11) — une date, dans SA box, en fera un objectif. */
-  const pkO = (ouverte&&pkOn('lien','o',x.id)) ? lienPicker('o',x.id,
-      ts.concat(vs).map(t=>String(t.id)),
-      OBJECTIVES.map(t=>({id:t.id,txt:t.text})).concat(VIS.map(v=>({id:v.id,txt:v.t}))), 'a new vision','v') : '';
+  /* 30/11 — un why neuf est un OBJECTIF : il naît avec sa deadline (`lienObjectif`). */
+  const pkO = (ouverte&&pkOn('lien','o',x.id)) ? lienObjectif('o',x.id,ts.map(t=>String(t.id))) : '';
   const pkR = (ouverte&&pkOn('lien','r',x.id)) ? lienPicker('r',x.id,
       rs.map(r=>String(r.id)), REPULSIONS.map(r=>({id:r.id,txt:r.text})), 'a new repulsion','r') : '';
   /* ⚠️ 16/10 · PAS D'ICÔNE DANS UNE LISTE (Wah : « [Add a media] c'est mieux, et [Add a spot] pour le
@@ -11530,24 +11546,34 @@ function vueHabitude(x,k){
    Il montre SES habitudes en navy. La deadline se pose ET se retire. */
 function vueObjectif(t,k){
   const ouverte = !!open && open.kind==='t' && String(open.id)===String(t.id);
-  const hs=habsOfObjective(t), late=t.days_left!=null&&t.days_left<0;
+  const hs=habsOfObjective(t), vs=visionsOfObjective(t), late=t.days_left!=null&&t.days_left<0;
+  /* 30/11 — L'ÉCHELLE : sans date, ce n'est pas encore un objectif, rien ne s'y accroche (les « + » attendent la
+     date) ; un objectif qui porte des Habits ou mène à une vision garde sa date (`objectifTenu`). */
+  const date=!!t.target_at, tenu=objectifTenu(t);
   /* PLUS DE COMPTEUR. « 3 habits » ne raconte rien — HOW suivi des trois
      habitudes raconte tout. La deadline reste : elle, elle périme.
      19/11 (Wah) — LA DEADLINE FAIT L'OBJECTIF : sans elle, la box part dans la vue Vision quand on la
      referme (`basculeWhy`). Tant qu'elle manque, le champ RESPIRE et une ligne le dit, simplement. */
   const unit = ouverte&&!RO
     ? '<input class="in date'+(t.target_at?'':' vit')+'" type="date" data-date="'+esc(String(t.id))+'" value="'+esc(dateIn(t.target_at))+'" aria-label="deadline">'
-      +(t.target_at?'<button type="button" class="v-b" data-nodate="'+esc(String(t.id))+'">no deadline</button>':'')
+      +(t.target_at&&!tenu?'<button type="button" class="v-b" data-nodate="'+esc(String(t.id))+'">no deadline</button>':'')
     : (t.days_left!=null||!RO?'<span class="v-frq'+(late?' late':'')+'">'+esc(fmtDue(t.days_left))+'</span>':'');
-  /* HOW descend vers les habitudes. Le grand pourquoi (la vision) n'est plus un lien : c'est la même box,
-     sans date (19/11). */
+  /* HOW descend vers les habitudes, VISION · THE BIG WHY monte vers la vision (12/11, revenu le 30/11) : au-dessus
+     d'un objectif, il n'y a pas une destination, il y a la RAISON de la destination. */
   const pkH = (ouverte&&pkOn('lien','h',t.id)) ? lienPicker('h',t.id,
       hs.map(x=>String(x.id)),
       (state.habits||[]).map(x=>({id:x.id,txt:x.t})), 'a new habit','h') : '';
+  const pkV = (ouverte&&pkOn('lien','ov',t.id)) ? lienPicker('ov',t.id,
+      vs.map(v=>String(v.id)),
+      VIS.filter(v=>!v.target_at).map(v=>({id:v.id,txt:v.t})), 'a new vision','v') : '';
   const minis = groupe('how', ouverte
     ? hs.map(x=>miniDel('h',x.id,x.t,'data-unlink="ho:'+esc(String(t.id))+'|'+esc(String(x.id))+'"')).join('')
-      + plus('lien','h',t.id,'habit')
-    : hs.map(x=>mini('h',x.id,x.t)).join(''), pkH);
+      + (date?plus('lien','h',t.id,'habit'):'')
+    : hs.map(x=>mini('h',x.id,x.t)).join(''), pkH)
+   + groupe('vision · the big why', ouverte
+    ? vs.map(v=>miniDel('v',v.id,v.t,'data-unlink="ov:'+esc(String(t.id))+'|'+esc(String(v.id))+'"')).join('')
+      + (date?plus('lien','ov',t.id,'vision'):'')
+    : vs.map(v=>mini('v',v.id,v.t)).join(''), pkV);
   let haut=(ouverte&&!RO&&!t.target_at)?'<span class="pk-say">'+esc(SANS_DATE)+'</span>':'', bas='';
   return ligne(boiteHTML({kind:'t',id:t.id,titre:t.text,unit,minis,cloths:groupeCloths('t',t,ouverte),ouverte,haut,bas,tue:'Delete objective'}),
     ouverte?'open':'', colsHeritees(hs), k+1, t.id, k===0, k===NB-1);
@@ -11650,29 +11676,23 @@ function uniqBox(l){ const vu=new Set(), out=[];
 const VOBJ=new Set();   /* les visions dont on a demandé la date (« Make it into an objective ») */
 function vueVision(v,k){
   const ouverte = !!open && open.kind==='v' && String(open.id)===String(v.id);
-  /* 19/11 (Wah) — « dans le How des box vision on retrouve les Habits » : la vision est la même box qu'un
-     objectif, sans date ; ses Habits la servent DIRECTEMENT. Une date posée ici en fait un objectif : elle
-     rejoint la vue Objectifs quand on la referme (`basculeWhy`). */
-  const hs=habsOfVision(v);
+  /* 30/11 (Wah) — L'ÉCHELLE : « des objectifs datés qui permettent de s'en approcher ». Le How d'une vision, ce
+     sont SES OBJECTIFS, et elle s'arrête là : plus de « learn from » (« on reste aux objectifs » — les répulsions
+     vivent avec les Habits). Une date posée ici en fait un objectif (`basculeWhy`), tant qu'aucun objectif n'y
+     mène. */
+  const ts=objectivesOfVision(v);
   const img = VISIMG.get(String(v.id))||null;
   const unit = (img ? '<img class="v-img" alt="" data-photo="'+esc(img)+'">' : '')
     /* 23/11 (Wah) : « avant d'afficher le sélecteur de date, un bouton préalable : Make it into an objective » —
        la date ne se montre qu'au geste (`VOBJ`), et le sélecteur s'ouvre aussitôt. */
-    + (ouverte&&!RO ? (VOBJ.has(String(v.id))||v.target_at
+    + (ouverte&&!RO&&!ts.length ? (VOBJ.has(String(v.id))||v.target_at
         ? '<input class="in date" type="date" data-date="'+esc(String(v.id))+'" value="'+esc(dateIn(v.target_at))+'" aria-label="give it a deadline">'
         : '<button type="button" class="dash v-mkobj" data-vobj="'+esc(String(v.id))+'">Make it into an objective</button>') : '');
-  const pkVH = (ouverte&&pkOn('lien','h',v.id)) ? lienPicker('h',v.id,
-      hs.map(x=>String(x.id)),
-      (state.habits||[]).map(x=>({id:x.id,txt:x.t})), 'a new habit','h') : '';
-  /* LEARN FROM est DÉDUIT, il ne s'écrit pas ici : ce sont les répulsions qui barrent la route aux habits
-     de cette vision (vision → habits → répulsions). Aucune croix, aucun « + lien » : on les change là où
-     elles vivent. */
-  const rsV = uniqBox(hs.reduce((a,x)=>a.concat(repsOfHabX(x)),[]));
+  const pkVO = (ouverte&&pkOn('lien','vo',v.id)) ? lienObjectif('vo',v.id,ts.map(t=>String(t.id))) : '';
   const minis = groupe('how', ouverte
-    ? hs.map(x=>miniDel('h',x.id,x.t,'data-unlink="ho:'+esc(String(v.id))+'|'+esc(String(x.id))+'"')).join('')
-      + plus('lien','h',v.id,'habit')
-    : hs.map(x=>mini('h',x.id,x.t)).join(''), pkVH)
-    + groupe('learn from', rsV.map(r=>mini('r',r.id,r.text)).join(''))
+    ? ts.map(t=>miniDel('o',t.id,t.text,'data-unlink="vo:'+esc(String(v.id))+'|'+esc(String(t.id))+'"')).join('')
+      + (v.target_at?'':plus('lien','vo',v.id,'objective'))
+    : ts.map(t=>mini('o',t.id,t.text)).join(''), pkVO)
     /* 20/10 — UN SEUL GESTE POUR ILLUSTRER UNE VISION : [Add a media] (le groupe `files`). Le bouton
        « image » (une pièce jointe de plus, l'image libre de `vision_image_set`) faisait doublon : il est
        parti. Une image déjà posée reste affichée dans la boîte. */
@@ -11680,7 +11700,7 @@ function vueVision(v,k){
   let haut='', bas='';
   return ligne(boiteHTML({kind:'v',id:v.id,titre:v.t,unit,minis,cloths:groupeCloths('v',v,ouverte),ouverte,haut,bas,tue:'Delete vision'}),
     ouverte?'open':'',
-    colsHeritees(hs),
+    colsHeritees(habsOfVision(v)),
     k+1, v.id, k===0, k===NB-1);
 }
 
@@ -11820,7 +11840,7 @@ function deplacerWhy(id,versVision){
   }else{ const v=visOf(k); if(!v||!v.target_at) return false;
     VIS=VIS.filter(z=>String(z.id)!==k);
     OBJECTIVES.push({id:k, text:v.t||'', target_at:v.target_at, days_left:joursRestants(v.target_at),
-      status:'active', habits:[], is:Array.isArray(v.is)?v.is:[]});
+      status:'active', habits:[], is:Array.isArray(v.is)?v.is:[], visions:[]});
   }
   diagWhy.deplaces++; wDirty=true; return true;
 }
@@ -12013,13 +12033,22 @@ function attache(quoi,srcId,cibleId){
      vers `tmp-3` et le serveur répondrait « not yours ». */
   if(estProvisoire(srcId)||estProvisoire(cibleId)){
     dis('one second — still saving'); return; }
-  /* 19/11 — le why d'une Habit est un objectif daté OU une vision (la même box) : `whyOf`. */
-  if(quoi==='o'){ const x=habOf(srcId), t=whyOf(cibleId), k=srv(x); if(!x||!k||!t)return;
+  /* 30/11 — L'ÉCHELLE : une Habit sert un objectif DATÉ (le serveur refuse le reste, `objective_link`). */
+  if(quoi==='o'){ const x=habOf(srcId), t=objectiveOf(cibleId), k=srv(x); if(!x||!k||!t||!t.target_at)return;
     OBJ[k]=(OBJ[k]||[]).concat([String(t.id)]); posePremier(x);
     apres(sb.rpc('objective_link',{p_obj:t.id,p_habit:k})); }
-  else if(quoi==='h'){ const t=whyOf(srcId), x=habOf(cibleId), k=srv(x); if(!t||!x||!k)return;
+  else if(quoi==='h'){ const t=objectiveOf(srcId), x=habOf(cibleId), k=srv(x); if(!t||!x||!k||!t.target_at)return;
     OBJ[k]=(OBJ[k]||[]).concat([String(t.id)]); posePremier(x);
     apres(sb.rpc('objective_link',{p_obj:t.id,p_habit:k})); }
+  /* …et un objectif daté mène à une vision. ON TIENT LES DEUX CÔTÉS EN MÉMOIRE (`t.visions`, `v.os`) : un lien
+     posé depuis l'objectif se voit tout de suite depuis la vision, sans attendre un rechargement. */
+  else if(quoi==='ov'||quoi==='vo'){
+    const t = quoi==='ov' ? objectiveOf(srcId) : objectiveOf(cibleId);
+    const v = quoi==='ov' ? visOf(cibleId) : visOf(srcId);
+    if(!t||!v||!t.target_at||v.target_at)return;
+    if(!(t.visions||[]).map(String).includes(String(v.id)))(t.visions=t.visions||[]).push(String(v.id));
+    if(!(v.os||[]).includes(String(t.id)))(v.os=v.os||[]).push(String(t.id));
+    apres(sb.rpc('objective_vision_link',{p_obj:t.id,p_vision:v.id})); }
   else if(quoi==='r'){ const x=habOf(srcId), r=repOf(cibleId), k=srv(x); if(!x||!k||!r)return;
     if(!(r.hs||[]).includes(k)){r.hs.push(k);
       apres(sb.rpc('repulsion_link',{p_id:r.id,p_habit:k}));} }
@@ -12049,6 +12078,13 @@ function detache(quoi,aId,bId){
   else if(quoi==='hr'){ const r=repOf(aId), x=habOf(bId), k=srv(x); if(!r||!x||!k)return;
     r.hs=(r.hs||[]).filter(t=>t!==k);
     apres(sb.rpc('repulsion_unlink',{p_id:r.id,p_habit:k})); }
+  else if(quoi==='ov'||quoi==='vo'){
+    const t = quoi==='ov' ? objectiveOf(aId) : objectiveOf(bId);
+    const v = quoi==='ov' ? visOf(bId) : visOf(aId);
+    if(!t||!v)return;
+    t.visions=(t.visions||[]).filter(z=>String(z)!==String(v.id));
+    v.os=(v.os||[]).filter(z=>z!==String(t.id));
+    apres(sb.rpc('objective_vision_unlink',{p_obj:t.id,p_vision:v.id})); }
   else if(quoi==='rw'||quoi==='wr'){
     const r = quoi==='rw' ? repOf(aId) : repOf(bId);
     const w = quoi==='rw' ? storyOf(bId) : storyOf(aId);
@@ -12059,12 +12095,14 @@ function detache(quoi,aId,bId){
 }
 /* Écrire du neuf ET l'attacher, d'un seul geste. */
 async function neufEtAttache(quoi,srcId,txt){
-  /* 19/11 — un why écrit depuis une Habit naît SANS date : c'est une vision (la base la range ainsi). */
-  if(quoi==='o'){
+  /* 30/11 — une vision écrite depuis un objectif (« vision · the big why ») naît sans date : c'est sa nature. Un
+     objectif écrit depuis une Habit ou une vision passe par sa deadline (`objectifNeuf`). */
+  if(quoi==='ov'){
     const {data,error}=await sb.rpc('vision_create',{p_text:txt});
     if(error){console.error('[totehm] vision_create:',error.message);return;}
     VIS.unshift({id:String(data),t:txt,t0:txt,is:[],os:[]});
-    attache(quoi,srcId,String(data));}
+    attache('ov',srcId,String(data));}
+  else if(quoi==='o'||quoi==='vo'){ pk=null; renderZone(); return; }
   else if(quoi==='r'||quoi==='wr'){
     /* ⚠️ `repulsion_set` NE SERT PLUS À CRÉER : elle lève sur un texte
        vide et retire l'ancienne répulsion du même obstacle. Ici le texte
@@ -12084,6 +12122,16 @@ async function neufEtAttache(quoi,srcId,txt){
     attache(quoi,srcId,x.id);}
   pk=null; renderZone();
   return;
+}
+/* Le second geste d'un objectif neuf : sa deadline. Il naît DATÉ, puis il s'attache (à la Habit, ou sous la vision). */
+async function objectifNeuf(quoi,srcId,txt,target){
+  if(RO) return;
+  const {data,error}=await sb.rpc('objective_create',{p_text:txt,p_target:target});
+  if(error){console.error('[totehm] objective_create:',error.message);return;}
+  OBJECTIVES.unshift({id:String(data),text:txt,target_at:target,days_left:joursRestants(target),
+    status:'active',habits:[],is:[],visions:[]});
+  attache(quoi,srcId,String(data));
+  pk=null; renderZone();
 }
 
 /* ══ LE CÂBLAGE — un seul, posé sur la liste entière ═════════════════
@@ -12178,7 +12226,9 @@ function cable(box){
       attache(q[0],q[1],p[1]); pk=null; renderZone(); return; }
     if(d.unlink){ const p=d.unlink.split('|'), q=p[0].split(':');
       detache(q[0],q[1],p[1]); renderZone(); return; }
-    if(d.nodate){ const t=objectiveOf(d.nodate); if(t){t.target_at=null;t.days_left=null;
+    if(d.nodate){ const t=objectiveOf(d.nodate);
+      if(t&&objectifTenu(t)){ dis(GARDE_DATE); renderZone(); return; }
+      if(t){t.target_at=null;t.days_left=null;
       apres(sb.rpc('objective_set_target',{p_obj:t.id,p_target:null})); wDirty=true;}
       renderZone(); return; }
     if(d.kill){ const p=d.kill.split(':'); tue(p[0],p[1]); return; }
@@ -12262,6 +12312,11 @@ function cable(box){
     }
   });
   box.addEventListener('change',e=>{
+    /* 30/11 — le second geste d'un objectif neuf : sa deadline (même garde sur l'année que plus bas). */
+    if(e.target.dataset.nwdate){ const v=e.target.value;
+      if(!v||!/^(19|2\d)\d\d-/.test(v)||!pk||pk.neuf==null) return;
+      const q=e.target.dataset.nwdate.split(':'), txt=pk.neuf; pk.neuf=null;
+      objectifNeuf(q[0],q[1],txt,v+'T00:00:00Z'); return; }
     /* 19/11 — un objectif OU une vision : la date se pose sur la même box ; elle change de vue à la fermeture. */
     if(e.target.dataset.date){ const t=whyOf(e.target.dataset.date); if(!t)return;
       const v=e.target.value;
@@ -12269,6 +12324,9 @@ function cable(box){
          date « valide » dès le PREMIER chiffre de l'année (0002-…) : on enregistrait et on redessinait la box, la frappe
          était coupée. Une année à moins de 4 chiffres utiles n'est pas une date : on attend la suite. */
       if(v&&!/^(19|2\d)\d\d-/.test(v)) return;
+      /* 30/11 — L'ÉCHELLE TIENT : la date ne fait changer la box de marche que si rien ne s'y accroche. */
+      if(!v&&objectiveOf(t.id)&&objectifTenu(t)){ e.target.value=dateIn(t.target_at); dis(GARDE_DATE); return; }
+      if(v&&visOf(t.id)&&objectivesOfVision(t).length){ e.target.value=''; dis(GARDE_VISION); return; }
       t.target_at = v ? v+'T00:00:00Z' : null;
       if(objectiveOf(t.id)) t.days_left = t.target_at ? joursRestants(t.target_at) : null;
       apres(sb.rpc('objective_set_target',{p_obj:t.id,p_target:t.target_at}));
@@ -12328,7 +12386,13 @@ function cable(box){
       const v=t.value.trim();
       /* Un champ vide n'est pas une erreur : on referme, c'est tout. */
       if(!v){ pk=null; renderZone(); return true; }
-      const q=t.dataset.nw.split(':'); neufEtAttache(q[0],q[1],v); return true; }
+      const q=t.dataset.nw.split(':');
+      /* 30/11 — un objectif neuf (depuis une Habit ou une vision) demande ensuite sa deadline. */
+      if((q[0]==='o'||q[0]==='vo')&&pk){ pk.neuf=v; renderZone();
+        const i=document.querySelector('input[data-nwdate]');
+        if(i){ i.focus({preventScroll:true}); try{ i.showPicker&&i.showPicker(); }catch(_){} }
+        return true; }
+      neufEtAttache(q[0],q[1],v); return true; }
     if(t.dataset.fqin){
       commitFrequencyInput(t);pk=null;renderZone();return true;
     }
@@ -12409,6 +12473,7 @@ function tue(kind,id){
     save(); emPurger('h',k); }
   else if(kind==='t'){ pousse('t:'+id); wSlots.delete('t:'+id);
     OBJECTIVES=OBJECTIVES.filter(t=>String(t.id)!==String(id));
+    VIS.forEach(v=>{ v.os=(v.os||[]).filter(z=>z!==String(id)); });   /* 30/11 — il ne mène plus à sa vision */
     (state.habits||[]).forEach(x=>{ const k=srv(x); if(k&&OBJ[k]){
       OBJ[k]=OBJ[k].filter(o=>o!==String(id)); posePremier(x);} });
     if(!estProvisoire(id)){ apres(sb.rpc('objective_close',{p_obj:id,p_outcome:'dropped'})); emPurger('o',String(id)); } }
@@ -12424,7 +12489,8 @@ function tue(kind,id){
     if(!estProvisoire(id)){ apres(sb.rpc('story_delete',{p_id:String(id)})); emPurger('w',String(id)); } }
   else if(kind==='v'){ pousse('v:'+id); wSlots.delete('v:'+id);
     VIS=VIS.filter(z=>String(z.id)!==String(id));
-    /* 19/11 — une vision est servie directement par ses Habits : le lien tombe avec elle, en mémoire aussi. */
+    /* 30/11 — ses objectifs la quittent, en mémoire aussi (et les anciens liens directs d'une Habit, d'avant l'échelle). */
+    OBJECTIVES.forEach(t=>{ t.visions=(t.visions||[]).filter(z=>String(z)!==String(id)); });
     (state.habits||[]).forEach(x=>{ const k=srv(x); if(k&&OBJ[k]){
       OBJ[k]=OBJ[k].filter(o=>o!==String(id)); posePremier(x);} });
     if(!estProvisoire(id)){ apres(sb.rpc('vision_delete',{p_id:String(id)})); emPurger('v',String(id)); } }

@@ -1,10 +1,11 @@
 // 12/11 — LES INTITULÉS DE LA STONER METHOD (Wah). Une box n'est pas une liste, c'est une PHRASE :
-//   HABIT      why (ses objectifs datés ET ses visions) · trigger · instead of (ses répulsions) · I was there to practice it
-//   OBJECTIVE  how (ses habits) — plus de « vision · the big why » : objectif et vision sont la MÊME box (19/11)
+//   HABIT      why (ses objectifs DATÉS) · trigger · instead of (ses répulsions) · I was there to practice it
+//   OBJECTIVE  how (ses habits) · vision · the big why (sa vision)
 //   REPULSION  instead (ses habits) · why (ses leçons)
-//   VISION     how (SES habits, 19/11) · learn from (les répulsions DÉDUITES de ses habits)
-// 19/11 — LA DATE DÉCIDE DE LA VUE : un objectif sans deadline part dans Vision quand on le referme, une
-// vision à qui l'on donne une date part dans Objectifs ; une ligne le dit.
+//   VISION     how (SES OBJECTIFS) — elle s'arrête là, plus de « learn from »
+// 30/11 — L'ÉCHELLE (Wah) : vision ← objectif daté ← Habit ← répulsion ← story. Une Habit sert un objectif daté,
+// un objectif daté mène à une vision ; un objectif neuf naît avec sa deadline ; une box ne change de marche (la
+// date décide de la vue, 19/11) que si rien ne s'y accroche.
 // Plus : « + totehmize » dans les cinq vues, [Add a media to visualize it], et la visibilité qui dit sa PORTÉE.
 // LANCER : node com_intitules.mjs /tmp
 import { launch, page, ok } from './harness.mjs';
@@ -12,14 +13,17 @@ const OUT = process.argv[2] || '/tmp'; const browser = await launch(); const ori
 const UID = '11111111-1111-4111-8111-111111111111';
 const STEPS = [{ t:'Run the hill', t0:'Run the hill', is:['flow'], f:'daily', o:'o1' }];
 const trips = { signed_in:true,
-  objectives:[{ id:'o1', text:'Marathon in May', target_at:'2027-05-01T00:00:00Z', days_left:163, habits:['Run the hill'] },
-         { id:'o9', text:'', target_at:null, days_left:null, habits:[] }],
+  objectives:[{ id:'o1', text:'Marathon in May', target_at:'2027-05-01T00:00:00Z', days_left:163, habits:['Run the hill'], visions:['v1'] },
+         { id:'o2', text:'Run 10k', target_at:'2027-02-01T00:00:00Z', days_left:64, habits:[], visions:[] },
+         { id:'o9', text:'', target_at:null, days_left:null, habits:[], visions:[] }],
+  /* « Run the hill » → v1 : un ANCIEN lien direct Habit → vision (d'avant l'échelle) ; il reste en base, il ne se montre plus. */
   objs:{ 'Run the hill':['o1','v1'] },
   repulsions:[{ id:'r1', text:'Scrolling at night', hs:['Run the hill'], habits:['Run the hill'] }],
   stories:[{ id:'w1', text:'Slow is smooth' }],
-  visions:[{ id:'v1', text:'A studio by the sea', os:[] }] };
+  visions:[{ id:'v1', text:'A studio by the sea', os:['o1'] }, { id:'v2', text:'A quiet mind', os:[] }] };
 const land = { signed_in:true, pseudo:'wah', visibility:'private', offer:{ enabled:false },
   higher:{ active:false, price_cents:700, currency:'eur' }, thp:false, subscriptions:0, subscribers:0 };
+let neufs = 0;
 
 async function ouvrir(pg){
   await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(700);
@@ -40,107 +44,165 @@ const lire = (pg, sel) => pg.evaluate(s => {
     baud:[...b.querySelectorAll('.baud-o')].map(x => x.textContent),
     portee:b.querySelector('.baud-n')?.textContent || '' };
 }, sel);
+const groupeDe = (box, mot) => (box.minis.find(g => g[0] === mot) || [mot, []])[1].join(',');
+const clic = (pg, sel) => pg.locator(sel).first().evaluate(e => e.click());
 try{
  const { pg, log } = await page(browser, { dir:'com', origin,
    tables:{ profiles:[{ pseudo:'wah' }], totehms:[{ user_id:UID, habits:STEPS, vis:'private' }] },
    rpc:{ my_landing:land, my_totehm:trips, habit_spaces:{ ok:true, mine:true, habits:[] },
-         my_box_audiences:{ ok:true, h:{}, t:{}, r:{}, w:{}, v:{} } } });
+         my_box_audiences:{ ok:true, h:{}, t:{}, r:{}, w:{}, v:{} },
+         objective_create:() => 'o-n' + (++neufs), objective_link:true, objective_set_target:true } });
  await ouvrir(pg);
+ const dit = () => pg.evaluate(() => document.getElementById('dit')?.textContent || '');
+ const why = () => pg.evaluate(() => window.__totehm_why ? window.__totehm_why() : null);
+ const appels = nom => log.rpc.filter(c => c.name === nom);
 
- /* ── LA HABIT ── */
- await pg.locator('#habits [data-open^="h:"]').first().evaluate(e => e.click()); await pg.waitForTimeout(500);
+ /* ── LA HABIT : son why, ce sont ses objectifs DATÉS ── */
+ await clic(pg, '#habits [data-open^="h:"]'); await pg.waitForTimeout(500);
  const h = await lire(pg, '#habits .habit.open');
  ok(h && h.vu.every(d => d !== 'none'), 'les intitulés SE VOIENT (ils étaient masqués depuis le 13/10) : ' + (h ? h.vu.join(',') : '—'));
  ok(h.mots.slice(0, 2).join(' | ') === 'why | trigger · instead of',
     'HABIT : « why » au-dessus des objectifs, « trigger · instead of » au-dessus des répulsions → ' + h.mots.join(' | '));
- const hw = h.minis.find(g => g[0] === 'why');
- ok(hw && hw[1].join(',') === 'Marathon in May,A studio by the sea',
-    'HABIT : son why montre l\'objectif daté PUIS la vision qu\'elle sert directement → ' + JSON.stringify(hw && hw[1]));
+ ok(groupeDe(h, 'why') === 'Marathon in May',
+    '30/11 · HABIT : son why montre SES OBJECTIFS DATÉS, plus la vision (l\'ancien lien direct ne se montre plus) → ' + groupeDe(h, 'why'));
+ ok(h.media.includes('+ objective') && !h.media.some(t => /vision/.test(t)), 'HABIT : « + objective », plus « + objective or vision » → ' + h.media.join(' | '));
  ok(h.media.some(t => t === 'Add a media'), 'HABIT : [Add a media] (« visualize » est réservé à Vision et Objective, 22/11) → ' + h.media.join(' | '));
  ok(h.wear === 'habit:Run the hill', 'HABIT : « + totehmize » porte son TEXTE serveur → ' + h.wear);
  ok(h.baud.join(' · ') === 'private · subscribers' && h.portee === '' && !h.mots.includes('who sees this box'),
     '16/11 · la confidentialité est MINIMALE dans la box : deux mots, ni intitulé ni note au repos (la portée se dit à la confirmation) « ' + h.portee + ' »');
  await pg.screenshot({ path:OUT + '/com_box_habit.png' });
 
- /* ── L'OBJECTIF ── */
+ /* ── L'OBJECTIF : how (ses Habits) · vision · the big why ── */
  await vers(pg, 'ArrowUp', 'objectives');
- await pg.locator('#habits [data-open="t:o1"]').evaluate(e => e.click()); await pg.waitForTimeout(500);
+ await clic(pg, '#habits [data-open="t:o1"]'); await pg.waitForTimeout(500);
  const o = await lire(pg, '#habits .habit.open');
- ok(o.mots[0] === 'how' && !o.mots.includes('vision · the big why'),
-    'OBJECTIVE : « how » au-dessus des habits, plus de « vision · the big why » → ' + o.mots.join(' | '));
+ ok(o.mots.slice(0, 2).join(' | ') === 'how | vision · the big why',
+    '30/11 · OBJECTIVE : « how » au-dessus des habits, « vision · the big why » au-dessus de sa vision → ' + o.mots.join(' | '));
+ ok(groupeDe(o, 'how') === 'Run the hill' && groupeDe(o, 'vision · the big why') === 'A studio by the sea',
+    'OBJECTIVE : ses Habits en dessous, SA VISION au-dessus → ' + JSON.stringify(o.minis));
  ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open .pk-say')?.textContent.includes('No deadline')),
     'OBJECTIVE daté : aucune ligne « No deadline »');
+ ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open [data-nodate]')),
+    '30/11 · OBJECTIVE qui porte des Habits et une vision : pas de [no deadline]');
+ await pg.locator('#habits .habit.open input[data-date="o1"]').fill(''); await pg.waitForTimeout(300);
+ ok((await dit()) === 'It has Habits or a vision: it keeps its deadline.'
+    && !appels('objective_set_target').some(c => c.body.p_obj === 'o1')
+    && await pg.evaluate(() => document.querySelector('#habits .habit.open input[data-date="o1"]')?.value === '2027-05-01'),
+    '30/11 · vider sa date est REFUSÉ, et une ligne dit pourquoi : « ' + (await dit()) + ' »');
  ok(o.wear === 'objective:o1', 'OBJECTIVE : « + totehmize » → ' + o.wear);
  await pg.screenshot({ path:OUT + '/com_box_objective.png' });
 
+ /* ── un objectif daté mène à une vision : le lien s'écrit, il se voit des deux côtés, il se défait ── */
+ await clic(pg, '#habits [data-open="t:o2"]'); await pg.waitForTimeout(400);
+ await clic(pg, '#habits .habit.open [data-pk="lien:ov:o2"]'); await pg.waitForTimeout(300);
+ const choix = await pg.evaluate(() => [...document.querySelectorAll('#habits .habit.open [data-lien^="ov:o2|"]')].map(b => b.textContent));
+ ok(choix.join(',') === 'A studio by the sea,A quiet mind', 'OBJECTIVE : « + vision » propose les visions → ' + choix.join(','));
+ await clic(pg, '#habits .habit.open [data-lien="ov:o2|v2"]'); await pg.waitForTimeout(300);
+ ok(appels('objective_vision_link').some(c => c.body.p_obj === 'o2' && c.body.p_vision === 'v2'),
+    '30/11 · le lien objectif → vision PART au serveur (objective_vision_link)');
+ ok(groupeDe(await lire(pg, '#habits .habit.open'), 'vision · the big why') === 'A quiet mind', 'il se voit tout de suite dans l\'objectif');
+ ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open [data-nodate]')), '…et l\'objectif garde sa date (plus de [no deadline])');
+ await clic(pg, '#habits .habit.open [data-unlink="ov:o2|v2"]'); await pg.waitForTimeout(300);
+ ok(appels('objective_vision_unlink').some(c => c.body.p_obj === 'o2' && c.body.p_vision === 'v2')
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'vision · the big why') === '',
+    'la croix défait le lien (objective_vision_unlink)');
+
  /* ── LA RÉPULSION ── */
  await vers(pg, 'ArrowDown', 'habits'); await vers(pg, 'ArrowDown', 'repulsions');
- await pg.locator('#habits [data-open="r:r1"]').evaluate(e => e.click()); await pg.waitForTimeout(500);
+ await clic(pg, '#habits [data-open="r:r1"]'); await pg.waitForTimeout(500);
  const r = await lire(pg, '#habits .habit.open');
  ok(r.mots.slice(0, 2).join(' | ') === 'instead | why',
     'REPULSION : « instead » au-dessus des habits, « why » au-dessus des leçons → ' + r.mots.join(' | '));
  ok(r.wear === 'repulsion:r1', 'REPULSION : « + totehmize » → ' + r.wear);
  await pg.screenshot({ path:OUT + '/com_box_repulsion.png' });
 
- /* ── LA VISION ── */
+ /* ── LA VISION : son how, ce sont SES OBJECTIFS, et elle s'arrête là ── */
  await vers(pg, 'ArrowUp', 'habits'); await vers(pg, 'ArrowRight', 'visions');
- await pg.locator('#habits [data-open="v:v1"]').evaluate(e => e.click()); await pg.waitForTimeout(500);
+ await clic(pg, '#habits [data-open="v:v1"]'); await pg.waitForTimeout(500);
  const v = await lire(pg, '#habits .habit.open');
- ok(v.mots.slice(0, 2).join(' | ') === 'how | learn from',
-    'VISION : « how » au-dessus des habits, « learn from » au-dessus des répulsions → ' + v.mots.join(' | '));
- const vh = v.minis.find(g => g[0] === 'how');
- ok(vh && vh[1].join(',') === 'Run the hill', 'VISION : son « how », ce sont SES habits (19/11) → ' + JSON.stringify(vh && vh[1]));
- const lf = v.minis.find(g => g[0] === 'learn from');
- ok(lf && lf[1].join(',') === 'Scrolling at night',
-    'VISION : « learn from » est DÉDUIT de la chaîne vision → habit → répulsion → ' + JSON.stringify(lf && lf[1]));
+ ok(v.mots[0] === 'how' && !v.mots.includes('learn from'),
+    '30/11 · VISION : « how » au-dessus de ses objectifs, plus de « learn from » → ' + v.mots.join(' | '));
+ ok(groupeDe(v, 'how') === 'Marathon in May', 'VISION : son « how », ce sont SES OBJECTIFS (pas les Habits) → ' + groupeDe(v, 'how'));
+ ok(v.media.includes('+ objective') && !v.media.includes('+ habit'), 'VISION : « + objective », plus « + habit » → ' + v.media.join(' | '));
+ ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open [data-vobj]')),
+    '30/11 · VISION vers laquelle mène un objectif : pas de [Make it into an objective]');
  ok(v.wear === 'vision:v1', 'VISION : « + totehmize » → ' + v.wear);
  await pg.screenshot({ path:OUT + '/com_box_vision.png' });
 
  /* ── MY STORY ── */
  await vers(pg, 'ArrowLeft', 'habits'); await vers(pg, 'ArrowLeft', 'stories');
- await pg.locator('#habits [data-open="w:w1"]').evaluate(e => e.click()); await pg.waitForTimeout(500);
+ await clic(pg, '#habits [data-open="w:w1"]'); await pg.waitForTimeout(500);
  const w = await lire(pg, '#habits .habit.open');
  ok(w.mots[0] === 'learned from' && w.wear === 'story:w1',
     'MY STORY : « learned from » gardé, « + totehmize » → ' + w.wear);
 
  /* ── 19/11 · UNE BOX SANS TEXTE NI DATE DISPARAÎT (Wah : « une box vide, elle disparaît ») ── */
  await vers(pg, 'ArrowRight', 'habits'); await vers(pg, 'ArrowUp', 'objectives');
- await pg.locator('#habits [data-open="t:o9"]').evaluate(e => e.click()); await pg.waitForTimeout(400);
+ await clic(pg, '#habits [data-open="t:o9"]'); await pg.waitForTimeout(400);
+ ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open [data-pk^="lien:"]')),
+    '30/11 · un objectif SANS date : rien ne s\'y accroche encore (pas de « + habit », pas de « + vision »)');
  await vers(pg, 'ArrowDown', 'habits');
- const vide = await pg.evaluate(() => window.__totehm_why());
- ok(vide.objectifs === 1 && vide.visions === 1 && vide.vides === 1, 'box vide refermée : effacée, ni objectif ni vision vide → ' + JSON.stringify(vide));
+ const vide = await why();
+ ok(vide.objectifs === 2 && vide.visions === 2 && vide.vides === 1, 'box vide refermée : effacée, ni objectif ni vision vide → ' + JSON.stringify(vide));
  ok(log.rpc.some(c => c.name === 'vision_delete' && c.body.p_id === 'o9'), 'elle est supprimée côté serveur');
 
- /* ── 19/11 · LA DATE DÉCIDE DE LA VUE ── */
- const dit = () => pg.evaluate(() => document.getElementById('dit')?.textContent || '');
- const why = () => pg.evaluate(() => window.__totehm_why ? window.__totehm_why() : null);
+ /* ── 19/11 · LA DATE DÉCIDE DE LA VUE (une vision LIBRE : aucun objectif n'y mène) ── */
  await vers(pg, 'ArrowRight', 'visions');
- await pg.locator('#habits [data-open="v:v1"]').evaluate(e => e.click()); await pg.waitForTimeout(400);
+ await clic(pg, '#habits [data-open="v:v2"]'); await pg.waitForTimeout(400);
  /* 23/11 (Wah) : la date d'une vision ne se montre qu'après « Make it into an objective » */
- const mk = await pg.evaluate(() => ({ b:(document.querySelector('#habits .habit.open [data-vobj="v1"]')||{}).textContent||'',
-   d:!!document.querySelector('#habits .habit.open input[data-date="v1"]') }));
+ const mk = await pg.evaluate(() => ({ b:(document.querySelector('#habits .habit.open [data-vobj="v2"]')||{}).textContent||'',
+   d:!!document.querySelector('#habits .habit.open input[data-date="v2"]') }));
  ok(mk.b === 'Make it into an objective' && !mk.d, 'VISION : « Make it into an objective » AVANT le sélecteur de date → ' + JSON.stringify(mk));
- await pg.locator('#habits .habit.open [data-vobj="v1"]').evaluate(e => e.click()); await pg.waitForTimeout(300);
- await pg.locator('#habits .habit.open input[data-date="v1"]').fill('2027-06-01'); await pg.waitForTimeout(300);
- ok(await pg.evaluate(() => !!document.querySelector('#habits .habit.open[data-id="v1"], #habits .habit.open')),
+ await clic(pg, '#habits .habit.open [data-vobj="v2"]'); await pg.waitForTimeout(300);
+ await pg.locator('#habits .habit.open input[data-date="v2"]').fill('2027-06-01'); await pg.waitForTimeout(300);
+ ok(await pg.evaluate(() => !!document.querySelector('#habits .habit.open')),
     'VISION datée : la box reste ouverte sous le doigt (elle change de vue à la fermeture)');
  await pg.evaluate(() => document.activeElement && document.activeElement.blur());
  await vers(pg, 'ArrowLeft', 'habits');
  let w1 = await why();
- ok(w1 && w1.objectifs === 2 && w1.visions === 0, 'VISION + date → rejoint les objectifs quand on la referme → ' + JSON.stringify(w1));
+ ok(w1 && w1.objectifs === 3 && w1.visions === 1, 'VISION + date → rejoint les objectifs quand on la referme → ' + JSON.stringify(w1));
  ok((await dit()) === 'Deadline set · moved to Objectives', 'une ligne le dit : « ' + (await dit()) + ' »');
- ok(log.rpc.some(c => c.name === 'objective_set_target' && c.body.p_obj === 'v1' && String(c.body.p_target).startsWith('2027-06-01')),
+ ok(appels('objective_set_target').some(c => c.body.p_obj === 'v2' && String(c.body.p_target).startsWith('2027-06-01')),
     'la date part au serveur sur la MÊME box (objective_set_target)');
  await vers(pg, 'ArrowUp', 'objectives');
- await pg.locator('#habits [data-open="t:v1"]').evaluate(e => e.click()); await pg.waitForTimeout(400);
- await pg.locator('#habits [data-nodate="v1"]').evaluate(e => e.click()); await pg.waitForTimeout(300);
+ await clic(pg, '#habits [data-open="t:v2"]'); await pg.waitForTimeout(400);
+ await clic(pg, '#habits [data-nodate="v2"]'); await pg.waitForTimeout(300);
  ok(await pg.evaluate(() => (document.querySelector('#habits .habit.open .pk-say')?.textContent || '').startsWith('No deadline')),
     'OBJECTIVE sans date : la ligne prévient AVANT de refermer');
  await vers(pg, 'ArrowDown', 'habits');
  w1 = await why();
- ok(w1 && w1.objectifs === 1 && w1.visions === 1 && w1.deplaces === 2, 'OBJECTIVE sans deadline → part dans Vision → ' + JSON.stringify(w1));
+ ok(w1 && w1.objectifs === 2 && w1.visions === 2 && w1.deplaces === 2, 'OBJECTIVE libre sans deadline → part dans Vision → ' + JSON.stringify(w1));
  ok((await dit()) === 'No deadline · moved to Vision', 'une ligne le dit : « ' + (await dit()) + ' »');
- ok(!log.rpc.some(c => c.name === 'objective_vision_link' || c.name === 'objective_vision_unlink'), 'plus aucun lien objectif → vision n\'est écrit');
+
+ /* ── 30/11 · une vision reçoit un objectif EXISTANT (daté) dans son how ── */
+ await vers(pg, 'ArrowRight', 'visions');
+ await clic(pg, '#habits [data-open="v:v1"]'); await pg.waitForTimeout(400);
+ await clic(pg, '#habits .habit.open [data-pk="lien:vo:v1"]'); await pg.waitForTimeout(300);
+ const offerts = await pg.evaluate(() => [...document.querySelectorAll('#habits .habit.open [data-lien^="vo:v1|"]')].map(b => b.textContent));
+ ok(offerts.join(',') === 'Run 10k', 'VISION : « + objective » ne propose que les objectifs DATÉS pas encore liés → ' + offerts.join(','));
+ await clic(pg, '#habits .habit.open [data-lien="vo:v1|o2"]'); await pg.waitForTimeout(300);
+ ok(appels('objective_vision_link').some(c => c.body.p_obj === 'o2' && c.body.p_vision === 'v1')
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'how') === 'Marathon in May,Run 10k',
+    'la vision montre ses deux objectifs, et le lien part au serveur');
+
+ /* ── 30/11 · un objectif NEUF depuis une Habit : le texte, PUIS la deadline ── */
+ await vers(pg, 'ArrowLeft', 'habits');
+ await clic(pg, '#habits [data-open^="h:"]'); await pg.waitForTimeout(400);
+ await clic(pg, '#habits .habit.open [data-pk^="lien:o:"]'); await pg.waitForTimeout(300);
+ const nw = pg.locator('#habits .habit.open input[data-nw^="o:"]');
+ await nw.fill('Run a trail race'); await nw.press('Enter'); await pg.waitForTimeout(300);
+ const etape = await pg.evaluate(() => ({ date:!!document.querySelector('#habits .habit.open input[data-nwdate^="o:"]'),
+   dit:[...document.querySelectorAll('#habits .habit.open .pk-say')].map(s => s.textContent).join(' | ') }));
+ ok(etape.date && etape.dit.includes('Run a trail race') && etape.dit.includes('An objective needs its deadline.') && !appels('objective_create').length,
+    '30/11 · Entrée demande SA DEADLINE, rien n\'est créé avant → ' + JSON.stringify(etape));
+ await pg.locator('#habits .habit.open input[data-nwdate^="o:"]').fill('2027-03-01'); await pg.waitForTimeout(500);
+ const cree = appels('objective_create')[0];
+ ok(cree && cree.body.p_text === 'Run a trail race' && String(cree.body.p_target).startsWith('2027-03-01'),
+    'l\'objectif naît DATÉ (objective_create avec sa deadline) → ' + JSON.stringify(cree && cree.body));
+ ok(appels('objective_link').some(c => c.body.p_obj === 'o-n1' && c.body.p_habit === 'Run the hill')
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'why') === 'Marathon in May,Run a trail race',
+    '…puis il s\'attache à la Habit, qui le montre dans son why');
+ await pg.screenshot({ path:OUT + '/com_box_habit_objectif_neuf.png' });
 
  /* ── le mot TOTEHM est la pièce, DANS l'app ── */
  const mot = await pg.evaluate(() => window.__totehm_mot ? window.__totehm_mot() : null);
