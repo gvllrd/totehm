@@ -22,9 +22,9 @@ try{
    await pg.locator('.tour [data-room="0"]').click();await pg.waitForFunction(()=>__totehm_gallery().focused===0);
    check((await pg.evaluate(()=>__totehm_gallery().position[1]))<-2,'Visitors actually enter the building to reach the table at '+viewport.width);
    await pg.screenshot({path:out+'/'+viewport.width+'-laboratory.png',timeout:90000});await pg.locator('#close-info').click();
-   await pg.locator('.tour [data-room="1"]').click();await pg.waitForURL(u=>u.pathname==='/origin');await pg.waitForFunction(()=>window.__totehm_origin?.().frames>0);
-   check(await pg.locator('#origin-return').isVisible(),'Origins is a dedicated galaxy page with a return at '+viewport.width);
-   await pg.locator('#origin-return').click();await pg.waitForFunction(()=>window.__totehm_gallery?.().stations.play.coverReady);
+   await pg.locator('.tour [data-room="1"]').click();await pg.getByRole('button',{name:'Origins · TotehmPaper'}).click();await pg.getByRole('link',{name:'Connect with my TOTEHM'}).waitFor();
+   check(await pg.getByRole('link',{name:'New York · Free'}).isVisible()&&new URL(pg.url()).pathname==='/lisbon-space','The guest can choose free New York but cannot fly to Origins at '+viewport.width);
+   await pg.locator('#close-info').click();
    await pg.locator('.tour [data-room="2"]').click();await pg.waitForFunction(()=>__totehm_gallery().focused===2);
    await pg.locator('#close-info').click();await pg.waitForFunction(()=>__totehm_gallery().room===-1);
    // Closing the info panel preserves the arrived view. The physical optical

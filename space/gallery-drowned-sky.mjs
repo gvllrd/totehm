@@ -14,7 +14,7 @@ export const SKY_ASTROPHOTOGRAPH=Object.freeze({
 const MONOCHROME_HOLD=.60,PLATE_BLEND_DURATION=.32,COLOUR_OPENING=1.04;
 
 export const SKY_PLATE_GLSL=`
-   uniform float uSkyReveal;
+   uniform float uSkyReveal,uPigmentSpeed;
    uniform vec3 uGalacticCore,uGalacticEast,uGalacticNormal;
    vec3 galacticFrame(vec3 direction){
     return vec3(dot(direction,uGalacticCore),dot(direction,uGalacticNormal),dot(direction,uGalacticEast));
@@ -32,6 +32,12 @@ export const SKY_PLATE_GLSL=`
    }
    float skyLuminance(vec3 signal){
     return dot(signal,vec3(.2126,.7152,.0722));
+   }
+   vec3 deepNightExposure(vec3 radiance,float colour){
+    // Darken the photographed haze with a continuous curve. The separate
+    // star geometry keeps its sharp highlights against the deeper sky.
+    float exposure=mix(.065,.18,colour);
+    return radiance*exposure/(1.+1.7*skyLuminance(radiance));
    }
    float neutralGalacticLight(vec3 signal){
     float light=skyLuminance(signal);
@@ -102,11 +108,13 @@ const LUNAR_SURFACE=Object.freeze({
 // through its photographed dust lanes and their reflection in the water.
 export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=false,onChange=()=>{}}={}){
  const origin=profile==='origin';
+ const lisbon=profile==='lisbon',newYork=profile==='new-york',fixedPalette=lisbon||newYork;
  const root=new T.Group();root.name='TOTEHM — the common celestial sphere';scene.add(root);
  const geometries=new Set(),materials=new Set(),textures=new Set();
  const geometry=g=>(geometries.add(g),g),material=m=>(materials.add(m),m);
  let time=0,openingTime=0,disposed=false,dirty=true,animated=false,plateReady=false,plateFailed=false;
- const plateBlend={value:0},colourReveal={value:0};
+ const plateBlend={value:0},colourReveal={value:newYork?COLOUR_OPENING:0};
+ const pigmentSpeed={value:fixedPalette?0:1};
  const photograph=typeof globalThis.document?.createElementNS==='function'?new T.TextureLoader().load(SKY_ASTROPHOTOGRAPH.src,()=>{
   if(disposed)return;
   plateReady=true;dirty=true;onChange();
@@ -243,7 +251,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
  const timeUniform={value:0},passage={value:0},warpPassage={value:0},pixelRatio={value:Math.min(globalThis.devicePixelRatio||1,1.5)};
  const defines=origin?{ORIGIN_SKY:1}:{};
  const photographUniforms={
-  uPhotograph:{value:photograph??environmentTexture},uPhotographBlend:plateBlend,uSkyReveal:colourReveal,
+  uPhotograph:{value:photograph??environmentTexture},uPhotographBlend:plateBlend,uSkyReveal:colourReveal,uPigmentSpeed:pigmentSpeed,
   uGalacticCore:{value:core},uGalacticEast:{value:tangent},uGalacticNormal:{value:normal}
  };
  const skyMaterial=material(new T.ShaderMaterial({defines,uniforms:{
@@ -273,10 +281,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     vec2 workingSize=vec2(textureSize(uPhotograph,0));
     float footprint=max(length(dx*workingSize),length(dy*workingSize));
     vec3 lowFrequency=textureLod(uPhotograph,plateUV,max(2.05,log2(max(1.,footprint))+1.35)).rgb;
-    float pigmentTime=uTime;
-    #ifdef ORIGIN_SKY
-    pigmentTime*=.80;
-    #endif
+    float pigmentTime=uTime*uPigmentSpeed;
     float neutral=mix(skyLuminance(fallback)*.68,neutralGalacticLight(signal),uPhotographBlend);
     vec3 ink=mix(fallback*vec3(.010,.021,.047),nightPigment(signal,lowFrequency,photographDirection,pigmentTime),uPhotographBlend);
     #ifdef ORIGIN_SKY
@@ -284,7 +289,8 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     #endif
     vec2 opening=openingLight(photographDirection);
     float highlight=smoothstep(.22,.72,max(ink.r,max(ink.g,ink.b)));
-    gl_FragColor=vec4(mix(vec3(neutral),ink*mix(opening.y,1.,highlight),opening.x),1.);
+    vec3 galacticLight=mix(vec3(neutral),ink*mix(opening.y,1.,highlight),opening.x);
+    gl_FragColor=vec4(deepNightExposure(galacticLight,opening.x),1.);
     #include <colorspace_fragment>
    }`
  }));
@@ -455,7 +461,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=128;const hx=haloCanvas.getContext('2d'),gradient=hx.createRadialGradient(64,64,0,64,64,64);
  gradient.addColorStop(0,'rgba(193,213,239,.19)');gradient.addColorStop(.12,'rgba(173,201,235,.085)');gradient.addColorStop(.43,'rgba(124,163,216,.023)');gradient.addColorStop(1,'rgba(96,137,203,0)');hx.fillStyle=gradient;hx.fillRect(0,0,128,128);
  const haloTexture=new T.CanvasTexture(haloCanvas);haloTexture.colorSpace=T.SRGBColorSpace;textures.add(haloTexture);
- const haloMaterial=material(new T.MeshBasicMaterial({map:haloTexture,transparent:true,depthWrite:false,depthTest:true,blending:T.AdditiveBlending,toneMapped:false,fog:false,opacity:0}));
+ const haloMaterial=material(new T.MeshBasicMaterial({map:haloTexture,transparent:true,depthWrite:false,depthTest:true,blending:T.AdditiveBlending,toneMapped:false,fog:false,opacity:newYork?1:0}));
  const halo=new T.Mesh(geometry(new T.PlaneGeometry(moonSize*6.4,moonSize*6.4)),haloMaterial);halo.position.copy(moon.position);halo.quaternion.copy(moon.quaternion);halo.renderOrder=-1080;halo.name='A restrained moon halo';halo.frustumCulled=false;root.add(halo);
 
  const deepStars=origin?createOriginDeepStars(root,{mobile,time:timeUniform,core,east:tangent,normal,colourReveal}):null;
@@ -467,7 +473,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    if(disposed)return false;
    if(eye&&!root.position.equals(eye)){root.position.copy(eye);dirty=true;}
    const step=Math.max(0,Math.min(Number(dt)||0,.1));
-   animated=!!motion;if(animated){time+=step;timeUniform.value=time;dirty=true;}
+   animated=!!motion&&!fixedPalette;if(animated){time+=step;timeUniform.value=time;dirty=true;}
    if(origin&&arrival&&animated){
     passage.value=1-smooth(.38,6.2,time);
     // The light settles before the shape of the sky does.
@@ -478,7 +484,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     const blend=animated?Math.min(1,plateBlend.value+step/PLATE_BLEND_DURATION):1;
     if(blend!==plateBlend.value){plateBlend.value=blend;dirty=true;}
    }
-   if(step>0&&colourReveal.value<COLOUR_OPENING&&(plateBlend.value===1||plateFailed||!photograph)){
+   if(!fixedPalette&&step>0&&colourReveal.value<COLOUR_OPENING&&(plateBlend.value===1||plateFailed||!photograph)){
     // A zero-step update during scene construction must not skip the opening.
     // Start the monochrome hold after the photograph is visible, even on a slow load.
     openingTime+=step;
@@ -490,7 +496,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     }
    }
    if(lunarReady&&lunarBlend.value<1){
-    const blend=motion?Math.min(1,lunarBlend.value+step/.75):1;
+    const blend=animated?Math.min(1,lunarBlend.value+step/.75):1;
     if(blend!==lunarBlend.value){lunarBlend.value=blend;dirty=true;}
    }
    const changed=dirty;dirty=false;return changed;
@@ -498,11 +504,11 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
   diagnostics:()=>({
    night:true,skyLoaded:true,textureReady:true,catalogue:'totehm-celestial-sphere',fullSphere:true,
    textureSize:[width,height],milkyWay:true,galacticClouds:'local contrast in photographed star clouds and dark interstellar dust lanes',
-   skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:true,travellingPigment:true},
+   skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:!fixedPalette,travellingPigment:!fixedPalette},
    dimension:origin?{refraction:true,auroras:false,photographicPigments:true,dustLayers:stardust.depths,parallax:true,deepField:{stars:deepStars.count,concentrations:deepStars.clusters,fullSphere:true},passage:+passage.value.toFixed(3)}:null,
    colourOpening:{phase:colourReveal.value===0?'monochrome':colourReveal.value<COLOUR_OPENING?'colour':'settled',
     time:+colourReveal.value.toFixed(3),monochromeHold:MONOCHROME_HOLD,duration:COLOUR_OPENING},
-   skyGrade:'astrophotographic-night',skyPalette:'black-cobalt-violet-turquoise-gold',
+   skyGrade:'astrophotographic-night',skyPalette:lisbon?'black-and-gray':'black-cobalt-violet-turquoise-gold',
    galacticPlate:{ready:plateReady,failed:plateFailed,blend:plateBlend.value,projection:'full-sphere-astrophotography',
     direction:core.toArray(),normal:normal.toArray(),size:[...SKY_ASTROPHOTOGRAPH.dimensions]},
    astrophotography:{...SKY_ASTROPHOTOGRAPH,ready:plateReady,fallback:!plateReady,local:true},

@@ -26,38 +26,6 @@ function grainTexture(texture,anisotropy){
  return grain;
 }
 
-function drawPaintedTongue(context){
- // The open mouth and tongue use the original Get Higher outline, hand-painted on the leather.
- const lips=new Path2D('M47,740C55,728 77.8,694.7 95,668C112.2,641.3 131.7,609.7 150,580C168.3,550.3 186.3,518.3 205,490C223.7,461.7 243.2,432.5 262,410C280.8,387.5 298.7,367.7 318,355C337.3,342.3 354.3,335.5 378,334C401.7,332.5 433,341.7 460,346C487,350.3 513.3,360 540,360C566.7,360 593,350.3 620,346C647,341.7 678.3,332.5 702,334C725.7,335.5 742.7,342.3 762,355C781.3,367.7 799.2,387.5 818,410C836.8,432.5 856.3,461.7 875,490C893.7,518.3 911.7,550.3 930,580C948.3,609.7 967.8,641.3 985,668C1002.2,694.7 1025,728 1033,740L1033,740C1025.5,754.2 1003.5,795.8 988,825C972.5,854.2 957.2,885 940,915C922.8,945 911.7,977.5 885,1005C858.3,1032.5 837.5,1060.8 780,1080C722.5,1099.2 620,1120 540,1120C460,1120 357.5,1099.2 300,1080C242.5,1060.8 221.7,1032.5 195,1005C168.3,977.5 157.2,945 140,915C122.8,885 107.5,854.2 92,825C76.5,795.8 54.5,754.2 47,740Z');
- const mouth=new Path2D('M110,740C124.2,732.3 165.8,709.3 195,694C224.2,678.7 250,665.3 285,648C320,630.7 362.5,596.7 405,590C447.5,583.3 495,608 540,608C585,608 632.5,583.3 675,590C717.5,596.7 760,630.7 795,648C830,665.3 855.8,678.7 885,694C914.2,709.3 955.8,732.3 970,740L970,740C955,747.7 910,771.7 880,786C850,800.3 823.3,815 790,826C756.7,837 721.7,846 680,852C638.3,858 586.7,862 540,862C493.3,862 441.7,858 400,852C358.3,846 323.3,837 290,826C256.7,815 230,800.3 200,786C170,771.7 125,747.7 110,740Z');
- const tongue=new Path2D('M540,762C505,738 460,727 410,727C300,727 207,770 207,880L207,1190C207,1390 360,1540 540,1540C720,1540 872,1390 872,1190L872,880C872,770 780,727 670,727C620,727 575,738 540,762Z');
- const teeth=new Path2D('M285,648C305,638.3 362.5,596.7 405,590C447.5,583.3 495,608 540,608C585,608 632.5,583.3 675,590C717.5,596.7 775,638.3 795,648L795,648C775,651.7 717.5,664.7 675,670C632.5,675.3 585,680 540,680C495,680 447.5,675.3 405,670C362.5,664.7 305,651.7 285,648Z');
- context.save();
- context.translate(625,-2);context.scale(.303,.303);
- context.fillStyle='#873645';context.fill(lips);
- context.lineWidth=20;context.strokeStyle='#f0b185';context.stroke(lips);
- context.fillStyle='#180f24';context.fill(mouth);
- context.fillStyle='#ffe4cb';context.fill(teeth);
- context.save();context.clip(tongue);
- const inks=['#6642ae','#c84980','#ee6d66','#f3a95c','#4ea8a6','#5167ae'];
- const gradient=context.createLinearGradient(275,740,795,1510);
- inks.forEach((ink,index)=>gradient.addColorStop(index/(inks.length-1),ink));
- context.fillStyle=gradient;context.fill(tongue);
- for(let ribbon=0;ribbon<8;ribbon++){
-  const y=685+ribbon*119;
-  context.beginPath();context.moveTo(100,y+160);
-  context.bezierCurveTo(358,y-166,685,y+348,1020,y-42);
-  context.lineWidth=30+ribbon*2;context.globalAlpha=.47;
-  context.strokeStyle=inks[(ribbon+3)%inks.length];context.stroke();
-  context.lineWidth=6;context.strokeStyle='#fbd0ac';context.stroke();
- }
- context.restore();
- context.strokeStyle='#ebb7a2';context.lineWidth=21;context.stroke(tongue);
- context.beginPath();context.moveTo(540,800);context.bezierCurveTo(518,970,570,1135,540,1340);
- context.lineWidth=13;context.strokeStyle='#692e63';context.stroke();
- context.restore();
-}
-
 function paintEmbroidery(context,image){
  const badge=engravingCanvas(600,200);
  if(!badge||!image?.naturalWidth)return false;
@@ -126,12 +94,11 @@ export function createLisbonPaperAttache(parent,{layout,casePositions,top,rounde
  const design=engravingCanvas(1024,540);
  let embroidered=false,designMap=null;
  if(design){
-  drawPaintedTongue(design.context);
   designMap=texture(new T.CanvasTexture(design.canvas));designMap.anisotropy=anisotropy;designMap.colorSpace=T.SRGBColorSpace;
   const paint=material(new T.MeshStandardMaterial({color:0xffffff,map:designMap,alphaTest:.08,roughness:.77}));
   const plate=geometry(new T.PlaneGeometry(width-.055,lidHeight-.053));
-  mesh(plate,paint,[0,lidFace[1],.0185],'Higher embroidery and painted tongue in the lid',lid);
-  const rear=mesh(plate,paint,[0,lidFace[1],-.0195],'Higher embroidery and painted tongue on the exterior',lid);
+  mesh(plate,paint,[0,lidFace[1],.0185],'Higher embroidery in the lid',lid);
+  const rear=mesh(plate,paint,[0,lidFace[1],-.0195],'Higher embroidery on the exterior',lid);
   rear.rotation.y=Math.PI;
  }
  for(const hingeX of [-width*.31,width*.31]){
@@ -159,6 +126,6 @@ export function createLisbonPaperAttache(parent,{layout,casePositions,top,rounde
    embroidered=paintEmbroidery(design.context,image);
    if(embroidered)designMap.needsUpdate=true;
   },
-  diagnostics:()=>({open:true,leather:true,cradles:casePositions.length,higherEmbroidered:embroidered,paintedTongue:!!design,size:layout.size,cradleHeight})
+  diagnostics:()=>({open:true,leather:true,cradles:casePositions.length,higherEmbroidered:embroidered,paintedTongue:false,size:layout.size,cradleHeight})
  };
 }

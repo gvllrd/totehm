@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "functions": {
+    "api/origin-world.mjs": { "includeFiles": "api/_origin-world.mjs" }
+  },
   "trailingSlash": false,
   "redirects": [
     {

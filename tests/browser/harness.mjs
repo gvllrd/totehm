@@ -48,7 +48,7 @@ function interne(dir, f){
   }
   return null;
 }
-export async function page(browser, { dir, origin, rpc = {}, tables = {}, functions = {}, network = null, session = true, viewport = { width:390, height:844 }, geo = { latitude:38.7223, longitude:-9.1393 }, hasTouch = false, deviceScaleFactor = 1 }){
+export async function page(browser, { dir, origin, rpc = {}, tables = {}, functions = {}, network = null, session = true, totehmPaper = false, viewport = { width:390, height:844 }, geo = { latitude:38.7223, longitude:-9.1393 }, hasTouch = false, deviceScaleFactor = 1 }){
   const ctx = await browser.newContext({ viewport, deviceScaleFactor, permissions:['geolocation','camera','microphone'], geolocation: geo, hasTouch });
   const log = { rpc:[], upload:[], functions:[], network:[], tiles:0, other:[], errors:[] };
   if(session) await ctx.addInitScript(([u]) => {
@@ -65,7 +65,9 @@ export async function page(browser, { dir, origin, rpc = {}, tables = {}, functi
       if(p.startsWith('/rest/v1/rpc/')){
         const name = p.slice(13); let body = {}; try{ body = JSON.parse(req.postData() || '{}'); }catch(_){}
         log.rpc.push({ name, body });
-        const h = rpc[name]; const data = typeof h === 'function' ? await h(body, log) : h;
+        const h = Object.hasOwn(rpc,name) ? rpc[name] :
+          dir==='space'&&name==='my_landing'&&totehmPaper ? {signed_in:session,thp:session} : undefined;
+        const data = typeof h === 'function' ? await h(body, log) : h;
         if(h === undefined){ log.other.push('rpc:' + name); return route.fulfill({ status:200, contentType:'application/json', body:'null' }); }
         return route.fulfill({ status:200, contentType:'application/json', body: JSON.stringify(data ?? null) });
       }
@@ -89,6 +91,13 @@ export async function page(browser, { dir, origin, rpc = {}, tables = {}, functi
       return route.fulfill({ status:404, body:'' });
     }
     if(url.origin === origin){
+      if(dir==='space'&&url.pathname==='/api/_origin-world.mjs')return route.fulfill({status:404,body:''});
+      if(dir==='space'&&url.pathname==='/api/origin-world'){
+        if(req.method()!=='POST')return route.fulfill({status:405,body:''});
+        if(!session||req.headers().authorization!=='Bearer test-at')return route.fulfill({status:401,body:''});
+        if(!totehmPaper)return route.fulfill({status:403,body:''});
+        return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(ROOT,'space/api/_origin-world.mjs'))});
+      }
       let f = decodeURIComponent(url.pathname), d = dir;
       /* 12/10 — les réécritures EXTERNES du vercel.json du domaine (totehm.com sert SPACE et le Club
          sous /x/…) : on sert le fichier du domaine visé, comme Vercel. */

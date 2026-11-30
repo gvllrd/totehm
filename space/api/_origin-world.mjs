@@ -6,6 +6,7 @@ import {createRenderQuality} from './gallery-render-quality.mjs';
 import {createBlackHolePortal,createSaucerCockpit} from './gallery-black-hole.mjs';
 import {ORIGIN_RETURN} from './origin-return-journey.mjs';
 import {ORIGIN_BOOK_JOURNEY,sampleOriginBookJourney,sampleOriginBookReveal} from './origin-book-journey.mjs';
+
 const worldOffset=3480,eyeHeight=1.65;
 const ground=(x,z)=>{const height=originsWalkHeight(x,z);return height===null?null:worldOffset+height+eyeHeight;};
 const walkPoint=(x,z)=>[x,ground(x,z),z];

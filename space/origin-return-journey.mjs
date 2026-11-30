@@ -7,3 +7,10 @@ export const ORIGIN_RETURN=freeze({
  href:'/lisbon-space?arrival=origin'
 });
 export const reverseIslandFlight=journey=>journey.outbound.slice().reverse().map(p=>p.slice());
+export const NEW_YORK_FLIGHT=freeze({
+ href:'/new-york?arrival=city',
+ departure:[[12,55,-22],[46,83,-43],[108,103,-63]],
+});
+export function newYorkDeparture(journey){
+ return journey.outbound.slice(0,-3).concat(NEW_YORK_FLIGHT.departure);
+}

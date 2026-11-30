@@ -12,8 +12,9 @@ import {createRenderQuality} from './gallery-render-quality.mjs';
 import {glassRoofHeight} from './gallery-glass-shell.mjs';
 import {createOriginsVessel} from './gallery-origins-vessel.mjs';
 import {createSaucerCockpit} from './gallery-black-hole.mjs';
-import {reverseIslandFlight} from './origin-return-journey.mjs';
+import {NEW_YORK_FLIGHT,newYorkDeparture,reverseIslandFlight} from './origin-return-journey.mjs';
 import {checkLisbonStreetAccess} from './lisbon-street-access.mjs';
+import {checkOriginsAccess} from './origin-access.mjs';
 const TABLETOP_CONTROLLER='/play_lisbon_street?board=1';
 const emptyInstallation=kind=>({pickables:[],setActive(){},reset(){},interact(){return false;},handleKey(){return false;},acceptHit(){return false;},update(){return false;},diagnostics:()=>({kind,active:false,closed:true,opening:false,opened:false})});
 
@@ -37,7 +38,7 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
  let motionReduced=reduced.matches,tween=null,arrival=null,pendingVisit=null,stellarView=null,room=-1,focused=-1,down=null,yaw=0,pitch=0,dragged=false,initialized=false,inspecting=false,inspectionAmount=0,bookDestination=null;
  let architecture=null,book=null,play=null,opposite=null,liberty=null,lisbonMonuments=null,lastStationState='';
  const cockpit=createSaucerCockpit(camera);if(cockpit)scene.add(camera);
- let vessel=null,vesselMode='island',rail=null,seated=false,seatMove=null,gateGeneration=0,streetAccess={state:'idle',owned:false},portalAt=null;
+ let vessel=null,vesselMode='island',rail=null,seated=false,seatMove=null,gateGeneration=0,streetAccess={state:'idle',owned:false},portalAt=null,flightHref=null;
  const invalidate=()=>{dirty=true;};
  const landscape=createTempleLandscape(scene,renderer,{mobile,onChange:invalidate,place});
  architecture=(newYork?ny[0].createNewYorkGallery:createModernGallery)(scene,renderer,{mobile,onChange:invalidate});
@@ -59,7 +60,7 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
  function openExperience({href}){
   // Navigation releases the world instead of leaving its GPU/audio behind an
   // iframe. Independent pages retain their own controls, pixels and access.
-  if(!/^\/origin\?arrival=1&from=(lisbon|new-york)$/.test(href)&&!['/get_higher','/play_lisbon_street','/play_lisbon_street?discover=1','/play_lisbon_street?board=1','/origin?arrival=1','/origins','/origins?open=1','/same_but_opposite'].includes(href)&&!/^\/origins\?work=\d+$/.test(href)&&!/^\/think_same_but_opposite\?work=[a-z-]+$/.test(href))return false;
+  if(!/^\/origin\?arrival=1&from=(lisbon|new-york)$/.test(href)&&![NEW_YORK_FLIGHT.href,'/get_higher','/play_lisbon_street','/play_lisbon_street?discover=1','/play_lisbon_street?board=1','/origin?arrival=1','/origins','/origins?open=1','/same_but_opposite'].includes(href)&&!/^\/origins\?work=\d+$/.test(href)&&!/^\/think_same_but_opposite\?work=[a-z-]+$/.test(href))return false;
   pause();sound.setMuted(true);fireSound?.setMuted(true);renderer.setAnimationLoop(null);location.assign(href);return true;
  }
  play=newYork?ny[3].createNewYorkSuspension(scene,{mobile,onChange:invalidate}):architecture.performance;
@@ -201,13 +202,26 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
   const path=[eye.clone(),...points.map(p=>new T.Vector3(...p))];const curve=new T.CurvePath();for(let i=1;i<path.length;i++)curve.add(new T.LineCurve3(path[i-1],path[i]));rail={curve,elapsed:0,duration:mode==='outbound'?17:12,done};
   if(motionReduced){eye.copy(path.at(-1));rail=null;done();}dirty=true;stationState();return true;
  }
- function visitOrigins(){
+ function fly(href,points){
   stand();
-  if(!vessel||vesselMode==='outbound')return false;if(vesselMode==='chamber')return true;
-  const pickup=new T.Vector3(...vessel.journey.outbound[0]);
-  const floorPath=vesselMode==='island'?walkway.route(eye,pickup):null;
-  const departure=floorPath?floorPath.slice(1).map(p=>[p.x,1.65,p.z]).concat(vessel.journey.outbound.slice(1)):vessel.journey.outbound;
+  const pickup=new T.Vector3(...points[0]),floorPath=walkway.route(eye,pickup);
+  const departure=floorPath?floorPath.slice(1).map(p=>[p.x,1.65,p.z]).concat(points.slice(1)):points;
+  flightHref=href;
   return startJourney('outbound',departure,()=>{vesselMode='portal';document.body.classList.add('is-origin-transit');dirty=true;stationState();portalAt=performance.now();});
+ }
+ const canDepart=()=>!!vessel&&vesselMode==='island'&&!list&&!hidden&&!paused&&experienceFrozenAt===null;
+ async function visitOrigins(){
+  if(!canDepart())return false;
+  cancelTravel();
+  const request=gateGeneration;
+  onArtwork({kind:'origin-entry',state:'checking'});
+  const state=await checkOriginsAccess();
+  if(request!==gateGeneration||!canDepart())return false;
+  onArtwork({kind:'origin-entry',state});
+  return state==='owned'&&fly('/origin?arrival=1&from='+place,vessel.journey.outbound);
+ }
+ function visitNewYork(){
+  return !newYork&&canDepart()&&fly(NEW_YORK_FLIGHT.href,newYorkDeparture(vessel.journey));
  }
  function returnIsland(done=()=>{}){
   if(!vessel||vesselMode==='island')return false;
@@ -321,7 +335,7 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
   let seatSettled=false;
   if(rail){rail.elapsed+=Math.min(elapsed,1);const progress=Math.min(1,rail.elapsed/rail.duration);eye.copy(rail.curve.getPointAt(progress));if(vesselMode==='outbound')vessel?.setFlight?.(eye);else if(vesselMode==='returning')vessel?.setReturnFlight?.(eye);gaze.copy(rail.curve.getPointAt(Math.min(1,progress+.025)));dirty=true;if(progress===1){const done=rail.done;rail=null;done();angles();}}
   const guiding=!!tween;
-  if(vesselMode==='portal'&&portalAt!==null&&now-portalAt>(motionReduced?0:700)){portalAt=null;openExperience({href:'/origin?arrival=1&from='+place});return;}
+  if(vesselMode==='portal'&&portalAt!==null&&now-portalAt>(motionReduced?0:700)){portalAt=null;openExperience({href:flightHref});return;}
   if(vesselMode==='island'){
   if(seatMove){
    const move=seatMove;move.start??=now;const progress=motionReduced?1:Math.min(1,(now-move.start)/680),ease=progress*progress*(3-2*progress);
@@ -376,15 +390,16 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
   syncSound();stationState();
  }
  landscape.update(0,eye,false);architecture.update(0,eye,false);book.update(0,eye,!motionReduced);play.update(0,eye,!motionReduced);if(liberty)liberty.update(0,eye,!motionReduced);if(lisbonMonuments)lisbonMonuments.update(0,eye,!motionReduced);
- if(new URLSearchParams(location.search).get('arrival')==='origin'){
-  const points=reverseIslandFlight(vessel.journey);eye.fromArray(points.shift());gaze.fromArray(points[0]);angles();vessel.setReturnFlight(eye);returnReveal=true;document.body.classList.add('is-origin-transit');
+ const arrivalKind=new URLSearchParams(location.search).get('arrival');
+ if(arrivalKind==='origin'||newYork&&arrivalKind==='city'){
+  const points=reverseIslandFlight(arrivalKind==='city'?{outbound:newYorkDeparture(vessel.journey)}:vessel.journey);eye.fromArray(points.shift());gaze.fromArray(points[0]);angles();vessel.setReturnFlight(eye);returnReveal=true;document.body.classList.add('is-origin-transit');
   startJourney('returning',points.concat([ENTRY]),()=>{vesselMode='island';vessel.resetFlight();physics.reset({x:ENTRY[0],z:ENTRY[2]});eye.fromArray(ENTRY);gaze.fromArray(LOOK);angles();dirty=true;stationState();history.replaceState(history.state,'',location.pathname+location.hash);});
  }
  camera.position.copy(eye);camera.lookAt(renderedTarget.copy(gaze));camera.updateMatrixWorld();initialized=true;stationState();renderer.setAnimationLoop(animate);
  addEventListener('pagehide',()=>{pause();if(liberty)liberty.dispose();if(lisbonMonuments)lisbonMonuments.dispose();renderer.setAnimationLoop(null);});
  addEventListener('pageshow',e=>{if(e.persisted){if(vesselMode!=='island'){vesselMode='island';rail=null;portalAt=null;document.body.classList.remove('is-origin-transit');vessel.resetFlight?.();physics.reset({x:ENTRY[0],z:ENTRY[2]});eye.fromArray(ENTRY);gaze.fromArray(LOOK);angles();}paused=false;hidden=document.hidden;bookDestination=null;book.reset();resetPortals();quality.reset();try{const muted=localStorage.getItem('space-sound-muted')==='true';sound.setMuted(muted);fireSound?.setMuted(muted);}catch{}dirty=true;lastTime=0;syncSound();renderer.setAnimationLoop(animate);}});
  return{visit,enter,enterGallery,overview,sit,stand,openController,visitLevel,invalidate,activateStreetSign,
-  requestStreetEntry,openDiscover,visitOrigins,returnIsland,
+  requestStreetEntry,openDiscover,visitOrigins,visitNewYork,returnIsland,
   replayStreetSign(){return !newYork&&activateStreetSign(play.diagnostics().id||'priority');},muteStreetSign(value){if(!newYork)play.setMuted?.(value);},
   leaveStation(){stopInput();cancelTravel();leaveStation();onOverview();dirty=true;},
   stop(){stopInput();cancelTravel();leaveStation();dirty=true;},

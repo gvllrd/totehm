@@ -55,5 +55,10 @@ body[data-place=lisbon].entry-gated #work-info{background:#000e}body[data-place=
 /* Flight releases the identity/header and leaves one deliberate cancel. */
 body::after{content:'';position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .7s ease}
 body.is-origin-transit::after{opacity:1}
+
+#work-info[data-artwork=saucer]{display:block}
+#work-info[data-artwork=saucer] #work-links{flex-direction:column;align-items:flex-start}
+#work-info[data-artwork=saucer] #work-links a,#work-info[data-artwork=saucer] #work-links button{font:10px var(--mono);text-transform:none;color:#eee;background:#171717;border:1px solid #444;border-radius:8px;padding:10px 12px}
+#work-info[data-artwork=saucer] #work-links button:disabled{opacity:.5;cursor:default}
 .in-origins-vessel #joystick,.in-origins-vessel header,.in-origins-vessel .tour,.in-origins-vessel #work-info{display:none}
 @media(prefers-reduced-motion:reduce){body::after{transition:none}}

@@ -5,3 +5,10 @@ body.is-departing::after{opacity:1;transition-duration:1s}.is-return-flight #ori
 #origin-controls{position:fixed;left:22px;bottom:32px;z-index:4;margin:0;color:#969eac;font-size:10px;pointer-events:none}
 .is-return-flight #origin-controls,.no-webgl #origin-controls{display:none}
 @media(pointer:coarse),(max-width:850px){#origin-controls{display:none}}
+
+[hidden]{display:none!important}
+.origin-locked #origin-action,.origin-locked #origin-stick,.origin-locked #origin-controls,.origin-locked #origin-status{display:none}
+#origin-access{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+#origin-access h1{margin:0;color:#eee;font:32px Quantico,sans-serif}
+#origin-access p{margin:0 0 6px;font-size:12px}
+#origin-access button,#origin-access a{background:#121216;color:#ddd;border:1px solid #363940;border-radius:8px;padding:12px 16px}

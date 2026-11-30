@@ -16,7 +16,7 @@ const state=pg=>pg.evaluate(()=>{
 try{
  const catalogues=[];
  for(const [city,path] of [['lisbon','/lisbon-space'],['new-york','/new-york'],['origin','/origin?arrival=1']]){
-  const {pg,ctx,log}=await page(browser,{dir:'space',origin,session:false,viewport:{width:1440,height:900},hasTouch:false});
+  const {pg,ctx,log}=await page(browser,{dir:'space',origin,session:city==='origin',totehmPaper:city==='origin',viewport:{width:1440,height:900},hasTouch:false});
   const sample={city};results.push(sample);
   try{
    if(city==='origin'){
@@ -42,17 +42,17 @@ try{
    }
    await pg.emulateMedia({reducedMotion:'reduce'});
    await pg.goto(origin+path);
-   await pg.waitForFunction(()=>{
+   await pg.waitForFunction(expected=>{
     const scene=window.__totehm_origin?.()??window.__totehm_gallery?.();
     const sky=scene?.sky??scene?.landscape?.sky;
-    return scene?.frames>0&&sky?.fullSphere&&sky.galacticPlate?.ready&&!sky.galacticPlate.failed&&sky.galacticPlate.blend===1&&sky.colourOpening?.phase==='settled'&&sky.lunarPhotograph?.ready&&sky.lunarPhotograph.blend===1;
-   },null,{timeout:90000});
+    return scene?.frames>0&&sky?.fullSphere&&sky.galacticPlate?.ready&&!sky.galacticPlate.failed&&sky.galacticPlate.blend===1&&sky.colourOpening?.phase===expected&&sky.lunarPhotograph?.ready&&sky.lunarPhotograph.blend===1;
+   },city==='lisbon'?'monochrome':'settled',{timeout:90000});
    sample.reducedStart=await state(pg);
-   check(sample.reducedStart.sky.colourOpening.phase==='settled',city+' shows the final sky immediately with reduced motion');
+   check(sample.reducedStart.sky.colourOpening.phase===(city==='lisbon'?'monochrome':'settled'),city+' shows its intended sky immediately with reduced motion');
    const {skyMotion,dimension,catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography}=sample.reducedStart.sky;
-   catalogues.push({catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography});
+   catalogues.push({catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,astrophotography});
    check(stars===23500&&stellarColours===7&&brightAnchors===14&&lunarRelief&&sample.reducedStart.sky.photographicStarPoints===4608&&sample.reducedStart.sky.photographicLocalContrast&&comet===false&&shootingStars===0,city+' keeps the shared authored stars and lunar relief');
-   check(skyGrade==='astrophotographic-night'&&skyPalette==='black-cobalt-violet-turquoise-gold'&&galacticPlate.projection==='full-sphere-astrophotography'&&skyMotion.stellarScintillation&&skyMotion.travellingPigment&&astrophotography?.ready&&astrophotography.local&&astrophotography.dimensions.join(',')==='2048,1024',city+' renders the night-colour ESO panorama and stellar scintillation');
+   check(skyGrade==='astrophotographic-night'&&skyPalette===(city==='lisbon'?'black-and-gray':'black-cobalt-violet-turquoise-gold')&&galacticPlate.projection==='full-sphere-astrophotography'&&skyMotion.stellarScintillation===(city==='origin')&&skyMotion.travellingPigment===(city==='origin')&&astrophotography?.ready&&astrophotography.local&&astrophotography.dimensions.join(',')==='2048,1024',city+' renders its own palette and motion profile on the ESO panorama');
    const dimensional=city==='origin';
    check(sample.reducedStart.sky.lunarPhotograph.src==='/assets/gallery/sky/lroc-moon-2048.jpg',city+' uses the local NASA lunar map');
    if(!dimensional){
@@ -66,14 +66,15 @@ try{
    sample.reducedEnd=await state(pg);
    check(sample.reducedEnd.sky.time===sample.reducedStart.sky.time&&!sample.reducedEnd.sky.animated&&!sample.reducedEnd.sky.meteor,city+' freezes the sky in reduced motion');
    await pg.emulateMedia({reducedMotion:'no-preference'});
-   await pg.waitForFunction(t=>{
+   await pg.waitForFunction(({t,frames,dimensional})=>{
     const scene=window.__totehm_origin?.()??window.__totehm_gallery?.();
     const sky=scene?.sky??scene?.landscape?.sky;
-    return sky?.animated&&sky.time>t+.6;
-   },sample.reducedEnd.sky.time);
+    return dimensional?sky?.animated&&sky.time>t+.6:scene?.frames>frames+5;
+   },{t:sample.reducedEnd.sky.time,frames:sample.reducedEnd.frames,dimensional});
    sample.animated=await state(pg);
-   check(sample.animated.frames>sample.reducedEnd.frames,city+' keeps rendering an animated sky');
-   await pg.screenshot({path:out+'/'+city+'-animated.png'});
+   check(sample.animated.frames>sample.reducedEnd.frames,city+' keeps rendering the world');
+   check(dimensional||!sample.animated.sky.animated&&sample.animated.sky.time===0,city+' keeps a fixed sky even with normal motion enabled');
+   await pg.screenshot({path:out+'/'+city+'-sky.png'});
    if(dimensional){
     check(sample.animated.sky.dimension.passage>0,'the passage from the event horizon intensifies the moving sky');
     await pg.waitForFunction(()=>window.__totehm_origin?.().sky?.dimension?.passage===0,null,{timeout:60000});
