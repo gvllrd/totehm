@@ -10,13 +10,16 @@ begin
   insert into auth.users(id,email) values(ua,pa||'@example.invalid'),(ub,pb||'@example.invalid'),(uc,pc||'@example.invalid');
   insert into public.profiles(id,pseudo) values(ua,pa),(ub,pb),(uc,pc);
   insert into public.totehms(user_id,totehm_visibility,steps) values
-    (ua,'members',jsonb_build_array(jsonb_build_object('t','Deep practice','f','daily','i','focus','is',jsonb_build_array('focus','express'),'o',ot))),
+    (ua,'members',jsonb_build_array(jsonb_build_object('t','Deep practice','f','daily','rhythm_text','every morning before work','i','focus','is',jsonb_build_array('focus','express'),'o',ot))),
     (ub,'members','[{"t":"Own ritual","f":"weekly","i":"love","is":["love"]}]'),
     (uc,'private','[{"t":"SECRET QUASAR","f":"daily","is":["focus"]}]');
-  insert into public.objectives(id,user_id,text,target_at,"is",i) values(ot,ua,'Build a practice',now()+interval '7 days',array['focus'],'focus');
-  insert into public.repulsions(user_id,habit_text,obstacle,repulsion,"is",i) values(ua,'','Phone','Put the phone away',array['focus'],'focus') returning id into rr;
-  insert into public.visions(id,user_id,text,"is",i) values(wv,ua,'A focused life',array['focus'],'focus');
-  insert into public.wisdom(id,user_id,text,"is",i) values(ww,ua,'Attention is a choice',array['focus'],'focus');
+  -- A box is private until its owner opens it to subscribers (20261111090000_creator_box_privacy).
+  update public.totehms set audience='subscribers' where user_id=ua;
+  insert into public.habit_audience(user_id,habit_text,audience) values(ua,'Deep practice','subscribers');
+  insert into public.objectives(id,user_id,text,target_at,"is",i,audience) values(ot,ua,'Build a practice',now()+interval '7 days',array['focus'],'focus','subscribers');
+  insert into public.repulsions(user_id,habit_text,obstacle,repulsion,"is",i,audience) values(ua,'','Phone','Put the phone away',array['focus'],'focus','subscribers') returning id into rr;
+  insert into public.visions(id,user_id,text,"is",i,audience) values(wv,ua,'A focused life',array['focus'],'focus','subscribers');
+  insert into public.wisdom(id,user_id,text,"is",i,audience) values(ww,ua,'Attention is a choice',array['focus'],'focus','subscribers');
   insert into public.objective_habits(user_id,objective_id,habit_text) values(ua,ot,'Deep practice');
   insert into public.objective_visions(user_id,objective_id,vision_id) values(ua,ot,wv);
   insert into public.repulsion_habits(user_id,repulsion_id,habit_text) values(ua,rr,'Deep practice');
@@ -64,7 +67,9 @@ begin
   if r->>'ok' is distinct from 'true' or (r->>'created')::int<>5 then fails:=array_append(fails,'five_types_imported');end if;
   select steps into s from public.totehms where user_id=ub;
   if jsonb_array_length(s)<>2 or not exists(select 1 from jsonb_array_elements(s) x where x->>'t'='Own ritual') then fails:=array_append(fails,'own_boxes_preserved');end if;
-  if not exists(select 1 from jsonb_array_elements(s) x where x->>'t'='Deep practice' and x->>'f'='daily' and x->'is'='["focus","express"]' and x->>'o'<>ot::text) then fails:=array_append(fails,'habit_content_remapped');end if;
+  if not exists(select 1 from jsonb_array_elements(s) x where x->>'t'='Deep practice' and x->'is'='["focus","express"]' and x->>'o'<>ot::text) then fails:=array_append(fails,'habit_content_remapped');end if;
+  -- The creator's words travel as the example; TotehmBot follows nothing until the member chooses.
+  if not exists(select 1 from jsonb_array_elements(s) x where x->>'t'='Deep practice' and x->>'f' is null and x->>'rhythm_text'='every morning before work') then fails:=array_append(fails,'adopted_words_without_check_in');end if;
   select id into target_o from public.objectives where user_id=ub and text='Build a practice';
   select id into target_r from public.repulsions where user_id=ub and repulsion='Put the phone away';
   select id into target_w from public.wisdom where user_id=ub and text='Attention is a choice';
@@ -89,7 +94,8 @@ begin
   perform set_config('request.jwt.claims',jsonb_build_object('sub',uc,'role','authenticated')::text,true);
   insert into public.creator_subscriptions(creator_id,fan_id,status) values(ua,uc,'active');
   update public.totehms set steps=steps||'[{"t":" DEEP PRACTICE ","f":"weekly","is":["love"]}]'::jsonb where user_id=uc;
-  insert into public.objectives(user_id,text,"is",i) values(uc,'BUILD A PRACTICE',array['love'],'love') returning id into target_o;
+  -- Dated like the creator's: the deadline decides the view, so an undated box would be a vision, not this objective.
+  insert into public.objectives(user_id,text,target_at,"is",i) values(uc,'BUILD A PRACTICE',now()+interval '30 days',array['love'],'love') returning id into target_o;
   r:=public.totehm_import_boxes(pa,jsonb_build_array(sel->0,sel->1,sel->0));
   if (r->>'created')::int is distinct from 0 or (r->>'reused')::int is distinct from 2 then fails:=array_append(fails,'existing_content_reused');end if;
   if not exists(select 1 from public.objective_habits where user_id=uc and objective_id=target_o and habit_text=' DEEP PRACTICE ')
