@@ -85,7 +85,7 @@ body[data-mode="luxury"] .bq-l-lx,body[data-mode="streetwear"] .bq-l-sw{opacity:
   align-items:center;justify-content:center;justify-items:center;pointer-events:none}
 .bn{position:relative;width:48px;height:26px;border:0;border-radius:10px;padding:0;pointer-events:auto;background:none;
   color:#8a8a92;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
-  transition:color .2s ease,filter .2s ease;-webkit-tap-highlight-color:transparent}
+  transition:color .2s ease,filter .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent}
 .bn svg{width:14px;height:14px;fill:none;stroke:#626286;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bn-up{grid-area:1/2/2/3}#bn-lf{grid-area:2/1/3/2}#bj-box{grid-area:2/2/3/3}#bn-rt{grid-area:2/3/3/4}#bn-dn{grid-area:3/2/4/3;height:34px}
 .bn-x{width:26px;height:48px}
@@ -96,7 +96,16 @@ body[data-mode="luxury"] .bq-l-lx,body[data-mode="streetwear"] .bq-l-sw{opacity:
 body.is-in #bn-dn-w{display:none}
 @media(hover:hover){.bn:hover svg{stroke:#fff}.bn:hover #bn-dn-w{color:#fff}}
 /* Une couche ouverte : la pochette se tait dessous (rien ne se vise à travers — ni par les trous du Higher agrandi). */
-body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
+body:is(.is-bv,.is-great) #bq-sticker,body.is-great #bjoy,body:has(#hb.is-on) :is(#bjoy,#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
+/* 30/11 — LA CROIX DE TOTEHM.COM (Wah : « comme sur totehm.com on doit pouvoir changer de vue de n'importe quelle vue ») :
+   le manche RESTE dans les vues ↑ ← → et dans Decode, à la même place, au-dessus de la vue ; seule la flèche qui ramène
+   au CENTRE y vit, les autres s'effacent et gardent leur case (`.lvn.is-mort` de com). Dans le chantier d'un projet —
+   un panneau de DÉTAIL —, ce sont ses boutons : le manche se retire. */
+body:has(#bv.is-on) #bjoy{z-index:240}
+body:has(#bv.is-edit) #bjoy{visibility:hidden}
+body.is-bv #bjoy .bn,body:has(#hi.is-ecrit) #bjoy .bn{opacity:0;pointer-events:none}
+body.is-bv:has(#bv[data-v="h"]) #bn-dn,body.is-bv:has(#bv[data-v="g"]) #bn-rt,body.is-bv:has(#bv[data-v="d"]) #bn-lf,
+body:not(.is-bv):has(#hi.is-ecrit) #bn-up{opacity:1;pointer-events:auto}
 
 /* ══ ↑ ← → · CE QUE JE TOTEHMISE ══ Wah : « la vue en scroll lance la totehmisation par un choix d'une box à
    totehmiser, la vue de gauche permet de choisir directement un media, la vue de droite un spot ». Une couche noire
@@ -109,6 +118,8 @@ body:is(.is-bv,.is-great) :is(#bjoy,#bq-sticker),body:has(#hb.is-on) :is(#bjoy,#
 #bv:not(.is-open){pointer-events:none}   /* qui se ferme ne prend plus aucun geste : la pochette les reçoit déjà */
 #bv.is-open{opacity:1;transform:none}
 #bv[data-v="h"]{--bv-y:-28px}#bv[data-v="g"]{--bv-x:-28px}#bv[data-v="d"]{--bv-x:28px}
+/* 30/11 — le manche reste dans la vue : elle lui laisse sa bande en bas ; le chantier, sans manche, la reprend. */
+#bv{padding-bottom:calc(var(--bj-h) + 8px)}#bv.is-edit{padding-bottom:max(22px,env(safe-area-inset-bottom))}
 #bv-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:14px;flex:none}
 #bv-titre{font:700 11px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
 #bv-select-slot{margin-top:7px}
@@ -3142,7 +3153,7 @@ const VUES=(()=>{
   }
   function nomMode(){return MODE.get()==='streetwear'?'Continue to Streetwear':'Continue to Luxury';}
   function retourChoix(){
-    edition?.stop();edition=null;selection=null;
+    edition?.stop();edition=null;selection=null;el.classList.remove('is-edit');
     papier.hidden=ouvert!=='h';$('bv-guide').hidden=ouvert==='h';
     $('bv-titre').textContent=TITRE[ouvert];
     choisirDisposition(miseEnPage);
@@ -3150,7 +3161,8 @@ const VUES=(()=>{
   }
   function preparer(project,origine,ajout=false,etape=''){
     if(edition||!ME)return;
-    selection=project;debut=origine;
+    /* Le chantier est un panneau de DÉTAIL : ce sont ses boutons, le manche se retire (`#bv.is-edit`). */
+    selection=project;debut=origine;el.classList.add('is-edit');
     papier.hidden=true;$('bv-guide').hidden=true;liste.hidden=true;$('bv-map').hidden=true;carte.fermer();
     $('bv-titre').textContent=project.source==='box'?'My TOTEHM':project.source==='spot'?'My spots':'My media';
     edition=HIGHER_PROJECT.editor(chantier,sb,project,{
@@ -3217,9 +3229,10 @@ const VUES=(()=>{
     if(ouvert) return; ouvert=d; part=false; retourPrise=prise; const s=++seq;
     retour=document.activeElement===document.body?$('bn-'+{h:'up',g:'lf',d:'rt'}[d]):document.activeElement;
     bqInerte(true);
+    $('bjoy').inert=false;   /* 30/11 — la pochette se tait dessous, mais le MANCHE reste dans la vue (la croix de totehm.com) */
     el.inert=false;
     $('bv-select-slot').append($('bq-select'));
-    el.dataset.v=d; el.classList.remove('is-part'); el.classList.add('is-on'); el.setAttribute('aria-hidden','false');
+    el.dataset.v=d; el.classList.remove('is-part','is-edit'); el.classList.add('is-on'); el.setAttribute('aria-hidden','false');
     papier.hidden=d!=='h';
     $('bv-guide').hidden=d==='h';
     $('bv-spot-layout').hidden=d!=='d';
@@ -3248,7 +3261,7 @@ const VUES=(()=>{
     el.classList.remove('is-open'); el.setAttribute('aria-hidden','true'); document.body.classList.remove('is-bv');
     bqInerte(false);
     retour?.focus({preventScroll:true}); retour=null;
-    setTimeout(()=>{ if(!ouvert) el.classList.remove('is-on'); },360); }
+    setTimeout(()=>{ if(!ouvert) el.classList.remove('is-on','is-edit'); },360); }
   function fermer(){ if(!ouvert) return; if(hist&&history.state&&history.state.bv) history.back(); else rendre(); }
   addEventListener('popstate',()=>{ if(ouvert) rendre(); });
   async function boites(s){
@@ -3369,6 +3382,9 @@ const VUES=(()=>{
     if(!ouvert)return;
     guide();edition?.refresh();
   },
+  /* Le manche lit ces deux états : un chantier ouvert garde ses boutons ; une vue qui se referme RENTRE au centre. */
+  edition:()=>!!edition,
+  bouge:()=>!ouvert&&el.classList.contains('is-on'),
   /* 30/11 — le retour d'un atelier sans le cache du navigateur : la vue rouvre le chantier du projet gardé dans l'onglet. */
   reprendre(id){
     const p=ME&&HIGHER_PROJECT.read(id,ME.id);
@@ -3455,11 +3471,29 @@ const GREAT=(()=>{
 
 /* LE MANCHE — les gestes de l'atterrissage de totehm.com : 75 px de trackpad en X, 70 en Y, un verrou de 350 ms
    que l'inertie prolonge ; le doigt au-delà de 60 px en moins de 0,9 s ; le manche tiré dans un sens (15 px de
-   course). Pas sur le Higher : il se tourne. Rien ne passe quand une couche est ouverte. */
+   course). Pas sur le Higher : il se tourne. Rien ne passe à travers une couche (GREATNESS, la méthode, le tableau).
+   30/11 — LA CROIX DE TOTEHM.COM (`VOISINS` de `com/totehm.html` ; Wah : « comme sur totehm.com on doit pouvoir changer
+   de vue de n'importe quelle vue ») : les vues ↑ ← → et Decode GARDENT le manche ; depuis l'une d'elles, la flèche
+   OPPOSÉE ramène au centre, la pochette. LE CENTRE EST UN ARRÊT : on ne traverse jamais le milieu — un geste reçu
+   pendant que la vue rentre est perdu, une touche tenue ne se répète pas. Une liste qui peut encore défiler garde son
+   geste vertical, la carte garde le doigt et la molette, un champ garde le clavier ; le chantier d'un projet (un
+   panneau de DÉTAIL) garde ses boutons. */
 (function manche(){
   const jy=$('bjoy'), bx=$('bj-box'), RAYON=15, SEUIL=6;
-  const libre=()=>!HB.mode&&!VUES.ouvert()&&!GREAT.ouvert()&&!$('decode-fs').classList.contains('show')
-    &&!$('dc-full').classList.contains('show')&&!document.body.classList.contains('eco-modal')&&!HI.occupe();
+  const VOISINS={c:{h:'h',b:'b',g:'g',d:'d'}, h:{b:'c'}, g:{d:'c'}, d:{g:'c'}, b:{h:'c'}};
+  const ici=()=>VUES.ouvert()||(HB.mode==='q'?'b':'c');
+  const voisin=k=>(VOISINS[ici()]||{})[k]||null;
+  const libre=()=>(!HB.mode||HB.mode==='q')&&!VUES.edition()&&!VUES.bouge()&&!GREAT.ouvert()
+    &&!$('decode-fs').classList.contains('show')&&!$('dc-full').classList.contains('show')
+    &&!document.body.classList.contains('eco-modal')&&!HI.occupe();
+  /* La liste sous le geste peut-elle encore défiler dans ce sens ? (`sens` > 0 : vers son bas) */
+  function defile(t,sens){
+    for(let el=t;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      if(el.scrollHeight<=el.clientHeight+2||!/(auto|scroll)/.test(getComputedStyle(el).overflowY)) continue;
+      return sens>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>1;
+    }
+    return false;
+  }
   const vise=v=>['g','d','h','b'].forEach(k=>jy.classList.toggle('vers-'+k,k===v));
   const pose=(a,b)=>{ bx.style.setProperty('--mx',a.toFixed(1)+'px'); bx.style.setProperty('--my',b.toFixed(1)+'px'); };
   const centre=()=>{ pose(0,0); bx.classList.remove('tenu'); vise(null); };
@@ -3468,10 +3502,12 @@ const GREAT=(()=>{
     vise(d); pose(p[0],p[1]); clearTimeout(repos); repos=setTimeout(centre,240); }
   function aller(d){
     if(!libre()) return false;
+    const v=voisin(d); if(!v) return false;
     pousse(d);
-    if(d==='b') decoder();
-    else if(d==='h'){ if(ME) VUES.ouvrir('h'); else GREAT.ouvrir(); }
-    else VUES.ouvrir(d);
+    if(v==='c'){ if(VUES.ouvert()) VUES.fermer(); else hbFermer(); }
+    else if(v==='b') decoder();
+    else if(v==='h'){ if(ME) VUES.ouvrir('h'); else GREAT.ouvrir(); }
+    else VUES.ouvrir(v);
     return true;
   }
   $('bn-up').onclick=()=>aller('h'); $('bn-dn').onclick=()=>aller('b'); $('bn-lf').onclick=()=>aller('g'); $('bn-rt').onclick=()=>aller('d');
@@ -3480,22 +3516,24 @@ const GREAT=(()=>{
   bx.addEventListener('pointerdown',e=>{ if(!libre()) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; dx=dy=0;
     bx.classList.add('tenu'); try{ bx.setPointerCapture(id); }catch(_){} });
   bx.addEventListener('pointermove',e=>{ if(id===null||e.pointerId!==id) return;
-    const ax=e.clientX-x0, ay=e.clientY-y0, n=Math.hypot(ax,ay), k=n>RAYON?RAYON/n:1; dx=ax*k; dy=ay*k; pose(dx,dy); vise(sens()); });
+    const ax=e.clientX-x0, ay=e.clientY-y0, n=Math.hypot(ax,ay), k=n>RAYON?RAYON/n:1; dx=ax*k; dy=ay*k; pose(dx,dy);
+    const s=sens(); vise(s&&voisin(s)?s:null); });
   bx.addEventListener('pointerup',e=>{ if(id===null||e.pointerId!==id) return; const v=sens();
     try{ bx.releasePointerCapture(id); }catch(_){} id=null; centre(); if(v) aller(v); });
   bx.addEventListener('pointercancel',()=>{ id=null; centre(); });
   addEventListener('keydown',e=>{
     if(!libre()||e.metaKey||e.ctrlKey||e.altKey) return;
     const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')) return;
-    const d={ArrowUp:'h',ArrowDown:'b',ArrowLeft:'g',ArrowRight:'d'}[e.key]; if(!d) return;
-    e.preventDefault(); aller(d);
+    const d={ArrowUp:'h',ArrowDown:'b',ArrowLeft:'g',ArrowRight:'d'}[e.key]; if(!d||!voisin(d)) return;
+    e.preventDefault(); if(!e.repeat) aller(d);
   });
   let sensR='', sum=0, last=0, verrou=0;
   addEventListener('wheel',e=>{
-    if(!libre()) return;
+    if(!libre()||e.target?.closest?.('#rdr-map')) return;
     const f=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1, x=e.deltaX*f, y=e.deltaY*f;
     const hor=Math.abs(x)>Math.abs(y)*1.25; if(!hor&&Math.abs(y)<=Math.abs(x)*1.25) return;
     const d=hor?(x>0?'g':'d'):(y>0?'h':'b'), now=Date.now();
+    if(!voisin(d)||(!hor&&defile(e.target,y))){ sum=0; return; }
     e.preventDefault();
     if(now<verrou){ verrou=now+260; return; }
     if(now-last>180||d!==sensR) sum=0;
@@ -3504,16 +3542,16 @@ const GREAT=(()=>{
   },{passive:false});
   let p=null;
   addEventListener('touchstart',e=>{ p=null; if(!libre()||e.touches.length>1) return; const t=e.target;
-    if(t&&t.closest&&t.closest('#hi,input,textarea,select,a,#bjoy')) return;
-    p={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; },{passive:true});
+    if(t&&t.closest&&t.closest('#hi,input,textarea,select,a,#bjoy,#rdr-map')) return;
+    p={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),haut:defile(t,-1),bas:defile(t,1)}; },{passive:true});
   addEventListener('touchend',e=>{ const q=p; p=null; if(!q||!libre()||Date.now()-q.t>900||!e.changedTouches.length) return;
     const dx=e.changedTouches[0].clientX-q.x, dy=e.changedTouches[0].clientY-q.y;
-    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3) aller(dy<0?'h':'b');
+    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3){ if(dy>0?q.haut:q.bas) return; aller(dy<0?'h':'b'); }
     else if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3) aller(dx<0?'g':'d'); },{passive:true});
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-30-passage';
+const BUILD='2026-11-30-croix';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),

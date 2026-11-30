@@ -160,7 +160,8 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   const capuchon = await close.evaluate(b=>({w:b.offsetWidth,stroke:getComputedStyle(b.querySelector('svg')).stroke,base:getComputedStyle(b,'::before').content}));
   ok(capuchon.w===40 && capuchon.stroke==='rgb(176, 176, 186)' && capuchon.base==='""', 'la croix reprend le capuchon et son glyphe gris');
   await close.tap();
-  await pg.waitForFunction(()=>!window.__totehm_boutique().vue && document.activeElement.id==='bn-up');
+  /* 30/11 — LE CENTRE EST UN ARRÊT (la croix de totehm.com) : un geste pendant que la vue rentre est perdu ; on attend qu'elle soit rentrée. */
+  await pg.waitForFunction(()=>!window.__totehm_boutique().vue && document.activeElement.id==='bn-up' && !document.querySelector('#bv.is-on'));
   ok(await select.evaluate(b=>b.parentElement.id==='bq-keys'), 'la même touche SELECT revient sur l’accueil');
   await pg.click('#bn-up');
   ok(await logo.isVisible() && await pg.getByRole('button',{name:'My story',exact:true}).count()===0,
@@ -202,7 +203,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await selectEnVue.click();
   await pg.click('#bv-project [data-bp="back"]');
   await pg.keyboard.press('Escape');
-  await pg.waitForFunction(() => !window.__totehm_boutique().vue);
+  await pg.waitForFunction(() => !window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
   // → — mon spot : par le MANCHE tiré à droite.
   const jb = await pg.evaluate(() => { const r = document.querySelector('#bj-box').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await pg.mouse.move(jb.x, jb.y); await pg.mouse.down();
@@ -236,7 +237,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   ok(await pg.locator('#bv-map').isHidden() && await pg.locator('#bv-list .sh-t.s').isVisible(),
     'Grid · le spot reste disponible après le globe');
   await pg.click('#bv-x');
-  await pg.waitForFunction(() => !window.__totehm_boutique().vue);
+  await pg.waitForFunction(() => !window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
   // ↑ au DOIGT : glisser vers le haut, hors du Higher.
   const cdp = await ctx.newCDPSession(pg);
   const pt = (x, y) => [{ x, y, radiusX:10, radiusY:10, force:1, id:1 }];
@@ -246,7 +247,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.waitForFunction(() => window.__totehm_boutique().vue === 'h');
   ok(true, '28/11 · au doigt, glisser vers le haut ouvre ↑ (ma box), comme sur totehm.com');
   await pg.click('#bv-x');
-  await pg.waitForFunction(() => !window.__totehm_boutique().vue);
+  await pg.waitForFunction(() => !window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
   // UN TAP SUR LE HIGHER : la méthode Stoner, ses onze films, sans un mot.
   await pg.click('#hi');
   await pg.waitForFunction(() => window.__totehm_boutique().methode.actif && window.__totehm_boutique().higher.pret);
