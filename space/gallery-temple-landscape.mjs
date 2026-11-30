@@ -14,7 +14,7 @@ export function createTempleLandscape(scene,renderer,{onChange=()=>{},now=()=>ne
  const priorEnvironment=scene.environment,priorIntensity=scene.environmentIntensity,priorFog=scene.fog;
  const changed=()=>{if(!disposed){dirty=true;onChange();}};
  const horizon=new T.Color(0x101e32),fog=new T.FogExp2(horizon,.00024);scene.fog=fog;
- const sky=createDrownedSky(root,{mobile,onChange:changed});
+ const sky=createDrownedSky(root,{mobile,profile:place,onChange:changed});
  const planet=createDrownedPlanet(root,{mobile,onChange:changed,moonDirection:sky.moonDirection});
  const ocean=createDrownedOcean(root,{mobile,renderer,onChange:changed,moonDirection:sky.moonDirection,horizonColor:horizon,environmentTexture:sky.environmentTexture,photographUniforms:sky.photographUniforms,profile:place==='lisbon'?'lisbon':'open-ocean'});
  const hemisphere=new T.HemisphereLight(0x95b5da,0x242032,.62);root.add(hemisphere);

@@ -11,6 +11,7 @@ async function clientFor(client){
  return sharedClient;
 }
 const result=(state,extra={})=>({state,owned:state==='owned',...extra});
+export {SB_URL,SB_ANON,clientFor};
 async function request(endpoint,body,{client,signal}={}){
  try{
   if(signal?.aborted)return result('error');

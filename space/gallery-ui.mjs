@@ -21,7 +21,7 @@ const ROOMS=[
  {title:'Same but opposite',kind:'Video artwork · Wah',path:'/same_but_opposite',action:'PLAY ↗',note:'Tap to play the artwork in its own full-screen experience.'}
 ];
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('.tour [data-room]')],info=$('work-info');
-let engine=null,room=-1,fallback=false,pending=null,listRaf=0,lastPreview=0,station=null,hoveredSign=null,activeSign=null;
+let engine=null,room=-1,fallback=false,pending=null,listRaf=0,lastPreview=0,station=null,hoveredSign=null,activeSign=null,saucerMenu=false;
 const preview=(place==='lisbon'?createLisbonFirstPage:createOppositesFront)({onChange:()=>engine?.invalidate()});
 const lisbonCard=document.querySelector('#lisbon .artwork');lisbonCard.append(preview.canvas);lisbonCard.classList.add('has-preview');
 if(place==='new-york'){
@@ -56,7 +56,7 @@ function signFocus(work){
  const valid=place==='lisbon'&&work&&signIds.has(work.id);hoveredSign=valid?work.id:null;
  if(signHint){signHint.hidden=!valid;signHint.textContent=valid?'Make it useful · '+work.title:'Make it useful';}
 }
-function clearInfo(){room=-1;station=null;activeSign=null;signFocus(null);delete info.dataset.artwork;info.hidden=true;body.classList.remove('station-focused','street-playing','entry-gated');buttons.forEach(b=>b.setAttribute('aria-current','false'));}
+function clearInfo(){room=-1;station=null;activeSign=null;saucerMenu=false;signFocus(null);delete info.dataset.artwork;info.hidden=true;$('enter-experience').hidden=false;body.classList.remove('station-focused','street-playing','entry-gated');buttons.forEach(b=>b.setAttribute('aria-current','false'));}
 let entryState='idle';
 function showStreetSign(work){
  if(place!=='lisbon'||work?.kind!=='lisbon-entry')return;
@@ -67,6 +67,45 @@ function showStreetSign(work){
  $('enter-experience').textContent=work.state==='checking'?'Checking…':retry?'Try again':'Get Higher to get it';if(!retry&&work.state!=='checking'&&!work.owned)experienceLabel($('enter-experience'),'get');
  $('leave-station').hidden=true;
  const get=streetExperienceLink('get');get.className='street-get-higher';const discover=document.createElement('a');discover.href='/play_lisbon_street?discover=1';discover.textContent='Read Discover';$('work-links').replaceChildren(discover,get);
+}
+function showDestinations(){
+ clearInfo();saucerMenu=true;interact();info.hidden=false;info.dataset.artwork='saucer';
+ $('work-kind').textContent='Saucer';$('work-title').textContent='Choose your destination';$('work-note').textContent='';
+ $('enter-experience').hidden=true;$('leave-station').hidden=true;
+ const links=$('work-links');
+ if(place==='lisbon'){
+  const city=document.createElement('a');city.href='/new-york';city.textContent='New York · Free';
+  city.addEventListener('click',event=>{
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   if(engine?.visitNewYork()){event.preventDefault();clearInfo();}
+  });
+  links.replaceChildren(city);
+ }else links.replaceChildren();
+ const origin=document.createElement('button');origin.type='button';origin.textContent='Origins · TotehmPaper';
+ origin.addEventListener('click',async()=>{
+  if(fallback||!engine||body.classList.contains('list-view')){location.assign(ROOMS[1].path);return;}
+  origin.disabled=true;
+  try{if(await engine.visitOrigins())clearInfo();}
+  finally{origin.disabled=false;}
+ });
+ links.append(origin);links.firstElementChild?.focus({preventScroll:true});
+}
+function showOriginsAccess(state){
+ if(!saucerMenu)return;
+ const messages={
+  checking:'Checking your TotehmPaper…',
+  guest:'Connect with your TOTEHM to visit Origins.',
+  missing:'A TotehmPaper is required to visit Origins.',
+  error:'Could not check your access. Please try again.',
+ };
+ $('work-note').textContent=messages[state]||'';
+ const links=$('work-links');
+ links.querySelector('[data-origin-access]')?.remove();
+ if(state==='guest'||state==='missing'){
+  const link=document.createElement('a');link.dataset.originAccess=state;
+  link.href=state==='guest'?ROOMS[1].path:'/get_higher?paper=1';
+  link.textContent=state==='guest'?'Connect with my TOTEHM':'Get a TotehmPaper';links.append(link);
+ }
 }
 const seatButton=document.createElement('button');
 seatButton.type='button';seatButton.id='sit-lounge';seatButton.textContent='Sit';
@@ -85,7 +124,7 @@ function links(work){
  $('work-links').replaceChildren(...links,independent);
 }
 function controls(){
- if(activeSign)return;
+ if(activeSign||saucerMenu)return;
  const arrived=station?.focused===room&&room>=0;
  body.classList.toggle('station-focused',arrived);info.dataset.station=String(room);
  $('leave-station').hidden=!arrived;
@@ -94,6 +133,7 @@ function controls(){
  if(room>=0)$('work-note').textContent=arrived?ROOMS[room].note:'Walking to the '+['counter','book',place==='lisbon'?'cinema screen':'projection','premium cases','Same but opposite screen'][room]+'…';
 }
 function choose(index,{hash=true}={}){
+ if(index===1){showDestinations();return;}
  if(place==='lisbon'&&index===4)return overview();
  if(index===3)index=0;
  const work=ROOMS[index];if(!work)return;clearInfo();room=index;interact();
@@ -132,7 +172,7 @@ window.__totehm_gallery=()=>({build:'2026-11-19-lisbon-phrase-controller',place,
 function useFallback(){fallback=true;body.classList.remove('is-origin-transit','in-origins-vessel');body.classList.add('no-3d','list-view');engine?.setList(true);clearInfo();syncPreview();}
 try{
  const {createGallery}=await import('./gallery-spatial.mjs');
- engine=await createGallery({place,select:choose,onOverview:clearInfo,onArtwork:showStreetSign,onSignFocus:signFocus,interact,fallback:useFallback,reduced,
+ engine=await createGallery({place,select:choose,onOverview:clearInfo,onArtwork:work=>work?.kind==='origin-entry'?showOriginsAccess(work.state):showStreetSign(work),onSignFocus:signFocus,interact,fallback:useFallback,reduced,
   onStationState:value=>{station=value;journeyState(value.vessel);seatButton.textContent=value.seated?'Stand':'Sit';controls();}
  });
  engine.setList(body.classList.contains('list-view'));
