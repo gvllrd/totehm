@@ -69,7 +69,8 @@ for(const route of ['/totehm','/totehm.html']){
 }
 check(new RegExp('^'+headers.headers[0].source+'$').test('/auth')&&new RegExp('^'+headers.headers[0].source+'$').test('/chatgpt'),'Authentication and consent pages retain their usual frame protection');
 
-// Direct linked boxes use the complete bounded owner graph, rather than a 12-item excerpt.
+// Linked boxes use the complete bounded owner graph, rather than a 12-item excerpt.
+// 30/11 — L'ÉCHELLE : the Habit serves its dated objectives, and each objective leads to its vision.
 const outcome='9223372036854775807',goalRefs=Array.from({length:14},(_,n)=>id(100+n)),visionRefs=[id(200),id(201),id(202)],repRefs=['9007199254740993','9223372036854775807','3','4'];
 const objectiveOrder=[...goalRefs].reverse(),visionOrder=[visionRefs[2],visionRefs[0],visionRefs[1]],repulsionOrder=[repRefs[3],repRefs[1],repRefs[2],repRefs[0]];
 const nativeSnapshot={
@@ -80,7 +81,8 @@ const nativeSnapshot={
   {id:id(391),text:'INDIRECT STORY WHY',target_at:null,status:'active'}],
  repulsions:repRefs.map((ref,n)=>({id:ref,repulsion:'Repulsion '+n,habit_text:habit,active:true})),
  stories:[{id:id(392),text:'A linked story is not a direct why'}],
- objective_habits:[...goalRefs,...visionRefs].map(ref=>({habit_text:habit,objective_id:ref})),
+ objective_habits:goalRefs.map(ref=>({habit_text:habit,objective_id:ref})),
+ objective_visions:visionRefs.map((ref,n)=>({objective_id:goalRefs[n],vision_id:ref})),
  repulsion_habits:[{habit_text:habit,repulsion_id:repRefs[0]}],
  repulsion_stories:[{repulsion_id:repRefs[0],story_id:id(392)}],
  story_objectives:[{story_id:id(392),objective_id:id(391)}],
@@ -89,7 +91,7 @@ const nativeSnapshot={
 nativeSnapshot.objective_habits.push({habit_text:habit,objective_id:goalRefs[0]},{habit_text:'PEER HABIT',objective_id:id(390)});
 const nativeGraph=projectGraph(nativeSnapshot),expectedRefs=[...objectiveOrder,...visionOrder,...repulsionOrder];
 const directBoxes=linkedPracticeBoxes(nativeGraph,habit);
-check(directBoxes.map(x=>x.ref).join('|')===expectedRefs.join('|'),'Every direct objective, vision and repulsion appears once in its own native view order');
+check(directBoxes.map(x=>x.ref).join('|')===expectedRefs.join('|'),'Every served objective, the visions they lead to, and every repulsion appear once in their own native view order');
 check(directBoxes.length===21&&!directBoxes.some(x=>x.kind==='story'||x.ref===id(390)||x.ref===id(391)),'Indirect stories, another Habit and owned unlinked choices cannot become direct tracking buttons');
 check(linkedPracticeBoxes(nativeGraph,'MISSING HABIT').length===0,'A missing Habit has no linked box controls');
 const linkPages=[0,1,2].map(page=>linkedPracticeRows(nativeGraph,habit,outcome,page));
@@ -113,10 +115,10 @@ check(linkedPracticeText(nativeGraph,habit,'w',visionRefs[0]).startsWith('Why ·
 check(linkedPracticeText(nativeGraph,habit,'r',repRefs[0]).includes('\n\nInstead: '+habit),'An explicit Trigger read shows the linked replacement Habit');
 check(linkedPracticeText(nativeGraph,habit,'w',id(390))===null&&linkedPracticeText(nativeGraph,habit,'w',id(391))===null&&linkedPracticeText(nativeGraph,habit,'r',goalRefs[0])===null,'Even valid owned IDs require the exact current direct relation and category');
 const shiftedSnapshot=structuredClone(nativeSnapshot);shiftedSnapshot.objectives.find(x=>x.id===goalRefs[0]).target_at=null;
-check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0]).startsWith('Why · vision\n\n'),'The same UUID callback survives moving a why from objective to vision');
+check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0])===null,'30/11 · the ladder: an undated box is a vision, and a Habit never serves a vision directly — the old callback opens nothing');
 shiftedSnapshot.objectives.find(x=>x.id===goalRefs[0]).target_at='2028-03-01';
-check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0]).startsWith('Why · Deadline: 2028-03-01\n\n'),'The same UUID callback also survives restoring a deadline');
-const maximalTextSnapshot={habits:[{t:habit}],objectives:[{id:id(399),text:'🌍'.repeat(33000),target_at:null}],objective_habits:[{habit_text:habit,objective_id:id(399)}]};
+check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0]).startsWith('Why · Deadline: 2028-03-01\n\n'),'The same UUID callback opens it again once its deadline is restored');
+const maximalTextSnapshot={habits:[{t:habit}],objectives:[{id:id(399),text:'🌍'.repeat(33000),target_at:'2027-09-01'}],objective_habits:[{habit_text:habit,objective_id:id(399)}]};
 const maximalText=linkedPracticeText(projectGraph(maximalTextSnapshot),habit,'w',id(399));
 check(maximalText.includes('🌍'.repeat(32000))&&maximalText.isWellFormed()&&maximalText.includes('This text continues in the original box'),'A physically bounded 64000-character graph excerpt states that the authored box continues');
 
@@ -177,6 +179,7 @@ for(const [reason,mutate,kind,ref] of [
  ['deleted why row',s=>{s.objectives=s.objectives.filter(x=>x.id!==goalRefs[0])},'w',goalRefs[0]],
  ['inactive objective',s=>{s.objectives.find(x=>x.id===goalRefs[0]).status='achieved'},'w',goalRefs[0]],
  ['inactive vision',s=>{s.objectives.find(x=>x.id===visionRefs[0]).status='abandoned'},'w',visionRefs[0]],
+ ['removed objective → vision link',s=>{s.objective_visions=s.objective_visions.filter(x=>x.vision_id!==visionRefs[0])},'w',visionRefs[0]],
  ['inactive repulsion',s=>{s.repulsions.find(x=>x.id===repRefs[0]).active=false},'r',repRefs[0]],
  ['removed direct repulsion link',s=>{s.repulsions.find(x=>x.id===repRefs[0]).habit_text='PEER HABIT';s.repulsion_habits=[]},'r',repRefs[0]]
 ]){
@@ -214,7 +217,7 @@ await invokeLinked(reorderHarness,callbackData);
 check(sentLinked(reorderHarness).map(x=>x.payload.text).join('')===fullLinkedText,'Changing native order cannot retarget an existing exact box callback');
 const movedHarness=makeLinkedHarness(shiftedSnapshot);movedHarness.tables.objectives.find(x=>x.id===goalRefs[0]).target_at=null;
 await invokeLinked(movedHarness,callbackData);
-check(sentLinked(movedHarness).map(x=>x.payload.text).join('').startsWith('Why · vision\n\n'),'A previously issued objective callback opens that same current UUID after it becomes a vision');
+check(movedHarness.reads.length>0&&sentLinked(movedHarness).every(x=>!x.payload.text.includes('Why ·'))&&movedHarness.writes.length===0,'30/11 · a previously issued objective callback no longer opens a box that left the ladder (undated, served directly)');
 
 // A focus beyond a physical category cap is supplemented through the existing owner path.
 const physicalRefs=Array.from({length:405},(_,n)=>id(1000+n)),physicalRef=physicalRefs.at(-1),physicalSnapshot={habits:[{t:habit}],objectives:physicalRefs.map((ref,n)=>({id:ref,text:n===404?'EXACT SOURCE OUTSIDE FIRST 400':'Reason '+n,target_at:'2028-01-01',status:'active'})),objective_habits:[{habit_text:habit,objective_id:physicalRef}]};
@@ -226,10 +229,14 @@ check(linkedPracticeRows(physicalGraph,habit,outcome).flat().some(b=>b.text==='M
 physicalHarness.reset();await invokeLinked(physicalHarness,linkedPracticeCallback(outcome,'w',physicalRef));
 check(sentLinked(physicalHarness).map(x=>x.payload.text).join('').includes('EXACT SOURCE OUTSIDE FIRST 400')&&physicalHarness.writes.length===0,'The callback itself can retrieve an exact linked source outside the first physical page');
 
+// 30/11 — a vision beyond the first 400 current visions, reached through the objective the Habit serves.
 const movedPhysicalSnapshot=structuredClone(physicalSnapshot);for(const row of movedPhysicalSnapshot.objectives)row.target_at=null;
+movedPhysicalSnapshot.objectives.push({id:id(2000),text:'THE OBJECTIVE THAT LEADS THERE',target_at:'2028-01-01',status:'active'});
+movedPhysicalSnapshot.objective_habits=[{habit_text:habit,objective_id:id(2000)}];
+movedPhysicalSnapshot.objective_visions=[{objective_id:id(2000),vision_id:physicalRef}];
 const movedPhysicalHarness=makeLinkedHarness(movedPhysicalSnapshot);
 await invokeLinked(movedPhysicalHarness,linkedPracticeCallback(outcome,'w',physicalRef));
-check(sentLinked(movedPhysicalHarness).map(x=>x.payload.text).join('').startsWith('Why · vision\n\nEXACT SOURCE OUTSIDE FIRST 400'),'An old objective UUID callback still finds that same why after it moves beyond the first 400 current visions');
+check(sentLinked(movedPhysicalHarness).map(x=>x.payload.text).join('').startsWith('Why · vision\n\nEXACT SOURCE OUTSIDE FIRST 400'),'A vision callback still finds that vision through its objective beyond the first 400 current visions');
 check(movedPhysicalHarness.reads.some(q=>q.table==='objectives'&&q.constraints.some(([key,value])=>key==='id'&&Array.isArray(value)&&value.includes(physicalRef)))&&movedPhysicalHarness.reads.every(q=>q.n<=401&&q.constraints.some(([key,value])=>key==='user_id'&&value===uid))&&movedPhysicalHarness.writes.length===0,'Cross-view exact recovery preserves bounded owner-filtered reads and never writes');
 
 const failedHarness=makeLinkedHarness(previewSnapshot);failedHarness.state.error=true;

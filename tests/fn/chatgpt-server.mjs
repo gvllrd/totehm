@@ -91,7 +91,7 @@ try{
  r=await tool(access,'get_context',{query:'draw',purpose:'action',limit:6});const context=r.data.result.structuredContent;check(context.items.some(x=>x.text==='Draw ten minutes'),'Tool returns the authenticated owner’s Habit');check(context.edges.some(x=>x.relation==='serves'),'Tool preserves recorded relationship provenance');check(!JSON.stringify(context).includes('Private other member'),'No other member data returned');
  check(new URL(context.items[0].url).hash.includes('element=habit'),'MCP results link the exact original element');
  check(context.items.some(i=>i.kind==='objective'&&i.ref===O&&i.target_at==='2099-01-01T00:00:00Z'),'A dated native why is returned in the objective view');
- check(!ownerReads.some(t=>['visions','wisdom','objective_visions','repulsion_teachings','teaching_objectives'].includes(t)),'Owner context reads native sources without retired bridge tables');
+ check(!ownerReads.some(t=>['visions','wisdom','story_objectives','repulsion_teachings','teaching_objectives'].includes(t))&&ownerReads.includes('objective_visions'),'Owner context reads native sources (the ladder link objective_visions included) without retired bridge tables');
  check(practiceReads.length===0,'Ordinary context does not read practice history automatically');
  const mediaID='44444444-4444-4444-8444-444444444444',spotID='55555555-5555-4555-8555-555555555555';
  data.element_media=[{user_id:A,id:mediaID,kind:'h',ref:'Draw ten minutes',mime:'image/png',name:'My sketch reference',bytes:123,created_at:'2026-11-01',removed_at:null,path:'NEVER_PRIVATE_STORAGE_PATH'},

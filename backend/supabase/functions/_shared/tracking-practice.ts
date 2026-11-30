@@ -38,7 +38,9 @@ export function linkedPracticeCallback(id:string,category:'w'|'r',ref:string):st
 export function linkedPracticeBoxes(context:ContextGraph,habit:string):ContextItem[]{
  const root=context.items.find(i=>i.kind==='habit'&&i.ref===habit);
  if(!root)return [];
+ // 30/11 — L'ÉCHELLE : la Habit sert ses objectifs datés, et chacun mène à sa vision ; « ↺ Why: » remonte dans cet ordre.
  const targets=new Set(context.edges.filter(e=>e.relation==='serves'&&e.from===root.key).map(e=>e.to));
+ for(const e of context.edges)if(e.relation==='leads_to'&&targets.has(e.from))targets.add(e.to);
  const triggers=new Set(context.edges.filter(e=>e.relation==='instead'&&e.to===root.key).map(e=>e.from));
  const order=(i:ContextItem)=>i.kind==='objective'?0:i.kind==='vision'?1:2;
  return context.items.filter(i=>((i.kind==='objective'||i.kind==='vision')&&targets.has(i.key))||(i.kind==='repulsion'&&triggers.has(i.key)))

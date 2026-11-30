@@ -160,11 +160,13 @@ try{
  check(!logs.join(' ').includes('secret-fixture')&&!logs.join(' ').includes('private-member-text'),'Provider errors log no credential or member content');
 }finally{console.error=oldError;}
 
-// Current direct links accompany an already due check-in; the Habit itself is never a selector.
+// The ladder (30/11) accompanies an already due check-in: the Habit serves its dated objective, which leads to
+// its vision — « ↺ Why: » climbs in that order. The Habit itself is never a selector.
 habit='Write';timingRows=[{habits:[{t:habit,f:'daily'}]}];
 const boxId=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 linkedTables={objectives:[{id:boxId(1),text:'Finish my book',target_at:'2027-06-01'},{id:boxId(2),text:'A life of writing',target_at:null},{id:boxId(3),text:'UNRELATED WHY',target_at:null}],
- objective_habits:[{habit_text:habit,objective_id:boxId(1)},{habit_text:habit,objective_id:boxId(2)}],
+ objective_habits:[{habit_text:habit,objective_id:boxId(1)}],
+ objective_visions:[{objective_id:boxId(1),vision_id:boxId(2)}],
  repulsions:[{id:'9',repulsion:'Scroll at night',active:true,habit_text:habit},{id:'10',repulsion:'UNRELATED TRIGGER',active:true,habit_text:'Other Habit'}]};
 enriched=await timingMessages();
 const linkButtons=enriched[0].reply_markup.inline_keyboard.flat().filter(b=>b.callback_data?.startsWith('t:x:'));

@@ -36,7 +36,8 @@ export function memberGraph(value: unknown) {
       (Array.isArray(ids)?ids:[]).map(objective_id=>({habit_text,objective_id:ref(objective_id)}))),
     repulsion_habits:repulsions.flatMap(x=>(Array.isArray(x.hs)?x.hs:[]).map((habit_text:string)=>({repulsion_id:ref(x.id),habit_text}))),
     repulsion_stories:repulsions.flatMap(x=>(Array.isArray(x.ws)?x.ws:[]).map((story_id:string)=>({repulsion_id:ref(x.id),story_id}))),
-    story_objectives:stories.flatMap(x=>(Array.isArray(x.os)?x.os:[]).map((objective_id:string)=>({story_id:ref(x.id),objective_id}))),
+    // The ladder: a dated objective leads to its vision (an edge to a private vision is dropped by projectGraph).
+    objective_visions:objectives.flatMap(x=>(Array.isArray(x.visions)?x.visions:[]).map((vision_id:string)=>({objective_id:ref(x.id),vision_id:ref(vision_id)}))),
   };
   return projectGraph(snapshot);
 }

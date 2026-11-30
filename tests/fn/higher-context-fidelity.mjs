@@ -11,13 +11,14 @@ const snapshot={habits:[{t:'Écrire mon livre',is:['express']},{t:'Lire',is:['fo
  objectives:[{id:id(1),text:'Publier mon livre',status:'active',target_at:'2027-01-01'},{id:id(2),text:'Apprendre',status:'active',target_at:'2027-01-01'},{id:id(3),text:'Transmettre',status:'active',target_at:null}],
  repulsions:[{id:'1',repulsion:'Défilement',active:true,habit_text:'Écrire mon livre'},{id:'2',repulsion:'Attendre',active:true,habit_text:'Lire'}],
  stories:[{id:id(4),text:'Mon expérience\n\n'+('Le temps de créer compte. '.repeat(30))+'Ne pas me presser.'}],
- objective_habits:[{habit_text:'Écrire mon livre',objective_id:id(1)},{habit_text:'Lire',objective_id:id(2)},{habit_text:'Écrire mon livre',objective_id:id(3)}],
+ objective_habits:[{habit_text:'Écrire mon livre',objective_id:id(1)},{habit_text:'Lire',objective_id:id(2)}],
+ objective_visions:[{objective_id:id(1),vision_id:id(3)}],
 repulsion_stories:[{repulsion_id:'1',story_id:id(4)}]};
 const graph=projectGraph(snapshot),query=options=>projectContext(graph,{query:'Que faire ?',purpose:'action',search_terms:[],...options});
 const broad=query({});
 check(new Set(broad.items.map(i=>i.kind)).size===5,'The primary recommendation keeps its whole recorded five-view graph');
-check(broad.edges.filter(e=>e.relation!=='informs').length===4,'All four explanatory links travel with the main recommendation');
-check(broad.edges.filter(e=>e.relation==='serves'&&e.from===broad.items.find(i=>i.ref==='Écrire mon livre').key).length===2&&!broad.edges.some(e=>e.relation==='towards'),'The Habit directly serves both its recorded dated and undated whys');
+check(broad.edges.length===4,'All four explanatory links travel with the main recommendation');
+check(broad.edges.some(e=>e.relation==='serves'&&e.from===broad.items.find(i=>i.ref==='Écrire mon livre').key&&e.to==='objective:'+id(1))&&broad.edges.some(e=>e.relation==='leads_to'&&e.from==='objective:'+id(1)&&e.to==='vision:'+id(3))&&!broad.edges.some(e=>e.relation==='serves'&&e.to.startsWith('vision:')),'30/11 · the ladder: the Habit serves its dated objective, which leads to its vision');
 check(broad.coverage.omitted_related&&broad.coverage.source_complete,'Selection omissions are distinct from incomplete source rows');
 check(query({search_terms:['ecrire']}).items[0].text==='Écrire mon livre','Missing Latin accents do not hide a match');
 check(query({search_terms:['écriture','écrire']}).selection==='lexical','Model-supplied word forms can refine the search without a server model');
@@ -108,8 +109,8 @@ check(CHATGPT_TOOLS.length===11&&CHATGPT_TOOLS.find(t=>t.name==='get_context').i
 const placeGraph=projectGraph({
  habits:[{t:'Write my book',f:'weekly',rhythm_text:'three mornings at 7am',is:['express']},{t:'Walk slowly',f:'daily',is:['flow']}],
  habit_spots:[{habit_text:'Write my book',place:'my kitchen',latitude:38.71,longitude:-9.14}],
- objectives:[{id:id(701),text:'Perform on an open stage',target_at:null,status:'active'}],
- objective_habits:[{habit_text:'Write my book',objective_id:id(701)}],
+ objectives:[{id:id(701),text:'Perform on an open stage',target_at:null,status:'active'},{id:id(702),text:'Read my first chapter aloud',target_at:'2027-03-01',status:'active'}],
+ objective_habits:[{habit_text:'Write my book',objective_id:id(702)}],objective_visions:[{objective_id:id(702),vision_id:id(701)}],
  repulsions:[{id:'701',repulsion:'Endless scrolling',obstacle:'After dinner',habit_text:'Write my book',active:true}]
 });
 const writing=placeGraph.items.find(i=>i.ref==='Write my book'),walking=placeGraph.items.find(i=>i.ref==='Walk slowly');
@@ -118,7 +119,7 @@ check(writing.usual_place.text==='my kitchen'&&writing.usual_place.source==='hab
 check(!('usual_place' in walking)&&!('where' in walking),'A Habit with no recorded usual place remains without an invented venue');
 check(!JSON.stringify(placeGraph).includes('latitude')&&!JSON.stringify(placeGraph).includes('longitude')&&!('city' in writing),'Habitual place input cannot become coordinates or an inferred current city');
 const stage=placeGraph.items.find(i=>i.ref===id(701));
-check(stage.kind==='vision'&&!('target_at' in stage)&&placeGraph.edges.some(e=>e.from===writing.key&&e.to===stage.key&&e.relation==='serves'),'An undated Vision remains undated in the place-planning context and keeps its direct Habit link');
+check(stage.kind==='vision'&&!('target_at' in stage)&&placeGraph.edges.some(e=>e.from===writing.key&&e.to==='objective:'+id(702)&&e.relation==='serves')&&placeGraph.edges.some(e=>e.from==='objective:'+id(702)&&e.to===stage.key&&e.relation==='leads_to'),'An undated Vision remains undated in the place-planning context, reached through the dated objective its Habit serves');
 check(placeGraph.items.some(i=>i.ref==='701'&&i.obstacle==='After dinner')&&placeGraph.edges.some(e=>e.relation==='instead'&&e.to===writing.key),'A real-world replacement can retain the recorded trigger and INSTEAD Habit');
 const placeCalls=[],placeDB={rpc:async(name,args)=>{
  assert.equal(name,'chatgpt_read_ecosystem');assert.equal(args.p_grant,'consented-grant');placeCalls.push(args);

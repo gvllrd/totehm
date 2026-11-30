@@ -12,7 +12,7 @@ const snapshot={habits:[{t:'Lire',is:['focus'],f:'every_minute',o:id(1)},{t:'Cr�
  objectives:[{id:id(1),text:'Publier mon livre',status:'active',target_at:'2020-01-01'},{id:id(2),text:'Totehm est fonctionnel',status:'active',target_at:'2027-01-01'},{id:id(3),text:'Partager mes idées',importance:8,target_at:null,status:'active'}],
  repulsions:[{id:'1',repulsion:'Défilement sans fin',active:true,habit_text:'Lire'}],
  stories:[{id:id(4),text:'Commencer petit',importance:2}],
- objective_habits:[{habit_text:'Lire',objective_id:id(3)}],repulsion_stories:[{repulsion_id:'1',story_id:id(4)}],
+ objective_habits:[{habit_text:'Lire',objective_id:id(1)}],objective_visions:[{objective_id:id(1),vision_id:id(3)}],repulsion_stories:[{repulsion_id:'1',story_id:id(4)}],
  element_orders:[{kind:'objective',refs:[id(2),id(1)]},{kind:'vision',refs:['private',id(3)]}]};
 const graph=projectGraph(snapshot);
 for(const query of ["Qu'est-ce que je peux faire cet après-midi ?",'What could I do this afternoon?','O que posso fazer esta tarde?','¿Qué hago esta tarde?','ماذا أفعل بعد الظهر؟','今天下午做什么？','今日の午後は何をしよう？','आज दोपहर क्या करूँ?','Что делать днём?','오후에 무엇을 할까요?','บ่ายนี้ทำอะไรดี','Was kann ich heute Nachmittag machen?']){
@@ -27,7 +27,7 @@ check(ranked.items[0].ref===id(2),'Explicit member rank takes precedence over ol
 check(graph.items.find(x=>x.ref===id(1)).target_state==='past_target','Past target is marked as a date, not interpreted as urgency');
 check(graph.items.find(x=>x.ref===id(3)).rank===1,'Private ranking gaps are not exposed');
 check(graph.items.find(x=>x.kind==='story').rank_source==='importance','Existing MY STORY importance preserved');
-check(graph.edges.some(e=>e.relation==='serves'&&e.from==='habit:Lire'&&e.to==='vision:'+id(3))&&!graph.edges.some(e=>e.relation==='towards'),'Habit directly serves its undated why with no intermediate objective');
+check(graph.edges.some(e=>e.relation==='serves'&&e.from==='habit:Lire'&&e.to==='objective:'+id(1))&&graph.edges.some(e=>e.relation==='leads_to'&&e.from==='objective:'+id(1)&&e.to==='vision:'+id(3))&&!graph.edges.some(e=>e.relation==='serves'&&e.to.startsWith('vision:')),'30/11 · the ladder: a Habit serves its dated objective, which leads to its vision; no Habit serves a vision directly');
 check(projectContext(graph,{query:'unknown',purpose:'action',search_terms:['astronomie']}).items.length===0,'Unmatched specific topic never substitutes an unrelated goal');
 check(projectContext(graph,{query:'focus',purpose:'action',intentions:['enrich'],search_terms:[]}).items.length===0,'No intention match stays empty');
 const replacement=projectContext(graph,{query:'scrolling',purpose:'replacement',search_terms:[]});

@@ -18,7 +18,7 @@ const tables={totehms:[{user_id:A,habits:['Draw','Read','Run','Sing'].map(t=>({t
  {user_id:B,spot_id:id(33),habit:'Draw',starts_at:new Date(now+86400000).toISOString(),duration_min:60,status:'published',place:'OTHER-OWNER'},
  {user_id:A,spot_id:id(34),habit:'Draw',starts_at:new Date(now+86400000).toISOString(),duration_min:60,status:'cancelled',place:'CANCELLED'}]};
 for(const row of tables.spot_plans)row.format='spot';
-const db={from(table){assert(!['visions','wisdom','repulsion_teachings','teaching_objectives','objective_visions'].includes(table),'Resource existence checks read native tables');const filters=[];let n=Infinity,sort=null;const q={
+const db={from(table){assert(!['visions','wisdom','repulsion_teachings','teaching_objectives','story_objectives'].includes(table),'Resource existence checks read native tables (30/11 : objective_visions is the native ladder link)');const filters=[];let n=Infinity,sort=null;const q={
  select(){return q},eq(k,v){filters.push(row=>row[k]===v);return q},is(k,v){filters.push(row=>row[k]===v);return q},not(k,op,v){assert.equal(op,'is');filters.push(row=>row[k]!==v);return q},
  or(value){assert(['status.is.null,status.not.in.(achieved,abandoned,converted)','status.is.null,status.eq.active'].includes(value));filters.push(row=>value==='status.is.null,status.eq.active'?row.status==null||row.status==='active':!['achieved','abandoned','converted'].includes(row.status));return q},in(k,v){filters.push(row=>v.includes(row[k]));return q},
  lte(k,v){filters.push(row=>row[k]<=v);return q},gt(k,v){filters.push(row=>row[k]>v);return q},limit(value){n=value;return q},

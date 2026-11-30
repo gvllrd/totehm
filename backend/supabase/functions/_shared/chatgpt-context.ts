@@ -41,7 +41,9 @@ export type ContextItem = ElementRef & {
   rank_source?: "member_order" | "saved_order" | "importance" | "default";
   target_state?: "past_target" | "future_target";
 };
-export type Relation = "serves" | "instead" | "learned_from" | "informs";
+// THE LADDER (Wah, 30/11): Vision <- leads_to <- dated Objective <- serves <- Habit <- instead <- Repulsion
+// <- learned_from <- MY STORY. A Habit never serves a Vision directly.
+export type Relation = "serves" | "leads_to" | "instead" | "learned_from";
 export type ContextEdge = {
   from: string;
   to: string;
@@ -63,7 +65,7 @@ export type ContextResult = ContextGraph & {
   review?: {
     complete: boolean;
     counts: Record<ElementKind, number>;
-    gaps: { element: ElementRef; missing: "habit" | "objective_or_vision"; url: string }[];
+    gaps: { element: ElementRef; missing: "habit" | "objective"; url: string }[];
     more_gaps: boolean;
   };
 };
@@ -77,7 +79,7 @@ export type GraphSnapshot = {
   objective_habits?: Row[];
   repulsion_habits?: Row[];
   repulsion_stories?: Row[];
-  story_objectives?: Row[];
+  objective_visions?: Row[];
   habit_spots?: Row[];
   element_orders?: Row[];
   truncated?: boolean;
@@ -253,22 +255,27 @@ export function projectGraph(snapshot: GraphSnapshot): ContextGraph {
     if (previous) { if (!previous.provenance.includes(provenance)) previous.provenance.push(provenance); }
     else edges.set(id, { from: a, to: b, relation, provenance: [provenance] });
   };
-  const whyRef = (value: unknown): ElementRef => {
-    const ref = string(value);
-    return { kind: byKey.has(elementKey({ kind: "vision", ref })) ? "vision" : "objective", ref };
-  };
-  for (const habit of habits) edge({ kind: "habit", ref: string(habit.t) }, whyRef(habit.o), "serves", "totehms.habits.o");
-  for (const row of take(snapshot.objective_habits)) edge({ kind: "habit", ref: string(row.habit_text) }, whyRef(row.objective_id), "serves", "objective_habits");
+  // A Habit serves a DATED objective and a dated objective leads to its vision. Old direct Habit -> vision
+  // rows stay in the base but are not part of the ladder: like the TOTEHM page, they are not shown.
+  const objectiveRef = (value: unknown): ElementRef => ({ kind: "objective", ref: string(value) });
+  for (const habit of habits) edge({ kind: "habit", ref: string(habit.t) }, objectiveRef(habit.o), "serves", "totehms.habits.o");
+  for (const row of take(snapshot.objective_habits)) edge({ kind: "habit", ref: string(row.habit_text) }, objectiveRef(row.objective_id), "serves", "objective_habits");
+  for (const row of take(snapshot.objective_visions)) edge(objectiveRef(row.objective_id), { kind: "vision", ref: string(row.vision_id) }, "leads_to", "objective_visions");
   const repRef = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) ? String(v) : string(v);
   for (const row of take(snapshot.repulsions)) edge({ kind: "repulsion", ref: repRef(row.id) }, { kind: "habit", ref: string(row.habit_text) }, "instead", "repulsions.habit_text");
   for (const row of take(snapshot.repulsion_habits)) edge({ kind: "repulsion", ref: repRef(row.repulsion_id) }, { kind: "habit", ref: string(row.habit_text) }, "instead", "repulsion_habits");
   for (const row of take(snapshot.repulsion_stories)) edge({ kind: "story", ref: string(row.story_id) }, { kind: "repulsion", ref: repRef(row.repulsion_id) }, "learned_from", "repulsion_stories");
-  for (const row of take(snapshot.story_objectives)) edge({ kind: "story", ref: string(row.story_id) }, whyRef(row.objective_id), "informs", "story_objectives");
   const list = [...edges.values()];
   const habitsFor = (item: ContextItem): ContextItem[] => {
     if (item.kind === "habit") return [item];
-    const direct = item.kind === "objective" || item.kind === "vision" ? list.filter((e) => e.relation === "serves" && e.to === item.key).map((e) => e.from)
+    const direct = item.kind === "objective" ? list.filter((e) => e.relation === "serves" && e.to === item.key).map((e) => e.from)
       : item.kind === "repulsion" ? list.filter((e) => e.relation === "instead" && e.from === item.key).map((e) => e.to) : [];
+    // A vision inherits through its objectives, exactly like the TOTEHM page (habsOfVision).
+    if (item.kind === "vision") {
+      for (const e of list.filter((e) => e.relation === "leads_to" && e.to === item.key)) {
+        for (const h of list.filter((h) => h.relation === "serves" && h.to === e.from)) direct.push(h.from);
+      }
+    }
     // Match UI inheritance, which follows Repulsions, not story_objectives.
     if (item.kind === "story") {
       for (const e of list.filter((e) => e.relation === "learned_from" && e.from === item.key)) {
@@ -358,11 +365,12 @@ export function projectContext(graph: ContextGraph, options: ContextOptions): Co
     const gaps: NonNullable<ContextResult["review"]>["gaps"] = [];
     if (!graph.truncated) for (const kind of ["objective", "repulsion", "vision", "habit"] as ElementKind[]) {
       for (const { item } of eligible.filter(r => r.item.kind === kind)) {
-        const linked = kind === "objective" || kind === "vision" ? graph.edges.some(e => e.relation === "serves" && e.to === item.key)
+        const linked = kind === "objective" ? graph.edges.some(e => e.relation === "serves" && e.to === item.key)
+          : kind === "vision" ? graph.edges.some(e => e.relation === "leads_to" && e.to === item.key)
           : kind === "repulsion" ? graph.edges.some(e => e.relation === "instead" && e.from === item.key)
           : graph.edges.some(e => e.relation === "serves" && e.from === item.key);
         if (!linked) gaps.push({ element: { kind: item.kind, ref: item.ref },
-          missing: kind === "habit" ? "objective_or_vision" : "habit", url: item.url ?? elementURL(item) });
+          missing: kind === "habit" || kind === "vision" ? "objective" : "habit", url: item.url ?? elementURL(item) });
       }
     }
     review = { complete: !graph.truncated, counts, gaps: gaps.slice(0, limit), more_gaps: gaps.length > limit };
@@ -474,7 +482,7 @@ async function loadGraph(client: ReadClient, uid: string, focus?: ElementRef): P
     { slot: "objective_habits", table: "objective_habits", columns: "objective_id,habit_text" },
     { slot: "repulsion_habits", table: "repulsion_habits", columns: "repulsion_id::text,habit_text" },
     { slot: "repulsion_stories", table: "repulsion_stories", columns: "repulsion_id::text,story_id" },
-    { slot: "story_objectives", table: "story_objectives", columns: "story_id,objective_id" },
+    { slot: "objective_visions", table: "objective_visions", columns: "objective_id,vision_id" },
     { slot: "habit_spots", table: "habit_spots", columns: "habit_text,place" },
     { slot: "element_orders", table: "element_orders", columns: "kind,refs" },
   ];

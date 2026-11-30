@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {memberGraph,projectClubSpots,retrieveEcosystem,memberMedia,clubSpots} from '../../backend/supabase/functions/_shared/chatgpt-ecosystem.ts';
 const O='33333333-3333-4333-8333-333333333333',V='44444444-4444-4444-8444-444444444444',W='55555555-5555-4555-8555-555555555555';
 const graph=memberGraph({ok:true,habits:[{t:'Draw',is:['express'],o:'private-objective'}],
- objectives:[{id:O,text:'Book',status:'active',target_at:'2030-01-01',is:['focus']}],objs:{Draw:[O,V,'private-objective']},
+ objectives:[{id:O,text:'Book',status:'active',target_at:'2030-01-01',is:['focus'],visions:[V,'private-vision']}],objs:{Draw:[O,V,'private-objective']},
  repulsions:[{id:'9007199254740993',text:'Delay',hs:['Draw'],ws:[W]}],
  visions:[{id:V,text:'Exhibit'}],stories:[{id:W,text:'Start small',os:[O]}]});
 const memberTiming=memberGraph({habits:[{t:'Draw',f:'weekly',rhythm_text:'three mornings per week'}],habit_spots:[{habit_text:'Draw',place:'NOT AUTHORIZED'}]});
@@ -10,8 +10,11 @@ assert.equal(memberTiming.items[0].rhythm_text,'three mornings per week');assert
 assert.equal(memberTiming.items[0].usual_place,undefined);assert(!JSON.stringify(memberTiming).includes('NOT AUTHORIZED'));
 assert.equal(graph.items.length,5);
 assert.equal(new Set(graph.items.map(x=>x.kind)).size,5);
-assert.equal(graph.edges.length,5);
-assert.deepEqual(new Set(graph.edges.filter(e=>e.relation==='serves').map(e=>e.to)),new Set(['objective:'+O,'vision:'+V]));
+// 30/11 — L'ÉCHELLE : the creator's Habit serves its dated objective, which leads to its vision. An old direct
+// Habit -> vision link, a private box and the old story -> objective link add nothing.
+assert.equal(graph.edges.length,4);
+assert.deepEqual(new Set(graph.edges.filter(e=>e.relation==='serves').map(e=>e.to)),new Set(['objective:'+O]));
+assert(graph.edges.some(e=>e.relation==='leads_to'&&e.from==='objective:'+O&&e.to==='vision:'+V)&&!graph.edges.some(e=>e.relation==='informs'));
 assert.equal(graph.edges.some(e=>e.relation==='towards'),false);
 assert.equal(graph.items.find(x=>x.kind==='story').text,'Start small');
 assert(!JSON.stringify(graph).includes('private-objective'));

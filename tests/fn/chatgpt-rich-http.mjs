@@ -58,7 +58,7 @@ const db={from:table=>new Query(table),rpc:async(name,args)=>{
  const who=args.p_pseudo;
  assert(MEMBERS.includes(who),'Each foreign resource request names a subscribed creator');
  if(!subscribed.has(who))return {data:{ok:false,why:'unavailable'},error:null};
- if(args.p_action==='member')return {data:{ok:true,pseudo:who,habits:[HABIT,HABIT+' slowly',HABIT+' standing'].map(t=>({t,is:['express'],f:'daily'})),objectives:[{id:OBJECTIVE,text:'Learn the piece',status:'active',target_at:'2099-01-01T00:00:00Z'}],repulsions:[],visions:[{id:VISION,text:'Play at a concert',target_at:null}],stories:[],objs:{[HABIT]:[OBJECTIVE,VISION]}},error:null};
+ if(args.p_action==='member')return {data:{ok:true,pseudo:who,habits:[HABIT,HABIT+' slowly',HABIT+' standing'].map(t=>({t,is:['express'],f:'daily'})),objectives:[{id:OBJECTIVE,text:'Learn the piece',status:'active',target_at:'2099-01-01T00:00:00Z',visions:[VISION]}],repulsions:[],visions:[{id:VISION,text:'Play at a concert',target_at:null,os:[OBJECTIVE]}],stories:[],objs:{[HABIT]:[OBJECTIVE]}},error:null};
  if(args.p_action==='media'){
   if(cancelOnMedia===who){subscribed.delete(who);return {data:{ok:false,why:'unavailable'},error:null};}
   return {data:{ok:true,items:[{id:MEDIA,kind:'h',ref:HABIT,mime:'image/png',created_at:'2026-11-01',name:'FORBIDDEN_FOREIGN_FILENAME',path:'FORBIDDEN_MEMBER_PATH',lat:38.7654321}]},error:null};
@@ -96,7 +96,7 @@ for(const flag of ['true',1,null,{}]){
 response=await tool('get_ecosystem_context',{...args,include_resources:true});
 const context=response.data.result.structuredContent;
 check(context.members.length===3,'The fixture searches at least three active subscribed creators');
-check(context.members.every(m=>m.edges.filter(e=>e.relation==='serves').some(e=>e.from==='habit:'+encodeURIComponent(HABIT)&&e.to==='objective:'+OBJECTIVE)&&m.edges.some(e=>e.relation==='serves'&&e.from==='habit:'+encodeURIComponent(HABIT)&&e.to==='vision:'+VISION)&&!m.edges.some(e=>e.relation==='towards')),'Creator Habit links directly to each authorized dated objective or undated vision');
+check(context.members.every(m=>m.edges.filter(e=>e.relation==='serves').some(e=>e.from==='habit:'+encodeURIComponent(HABIT)&&e.to==='objective:'+OBJECTIVE)&&m.edges.some(e=>e.relation==='leads_to'&&e.from==='objective:'+OBJECTIVE&&e.to==='vision:'+VISION)&&!m.edges.some(e=>e.relation==='serves'&&e.to.startsWith('vision:'))),'30/11 · the ladder: the creator Habit serves its authorized dated objective, which leads to its vision');
 check(context.personal.resources.metadata_only&&context.personal.resources.scope==='selected_elements','Personal resources are a selected metadata-only bundle');
 check(context.members.filter(m=>m.resources).length===2&&!context.members[2].resources,'Only two selected creators are enriched in one ecosystem call');
 check(context.resource_coverage.attempted_members===2&&context.resource_coverage.selected_members===3&&!context.resource_coverage.complete&&!context.resource_coverage.all_selected_members_requested,'Resource coverage discloses the unenriched creator instead of claiming completeness');
