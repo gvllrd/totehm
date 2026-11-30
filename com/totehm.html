@@ -1586,9 +1586,6 @@ body.rk-grab #fv-inner{overscroll-behavior:none}
 .void{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;
   text-transform:uppercase;color:rgba(255,255,255,.45);padding:24px 0;text-align:center}
 
-#freq-panel,#habit-peek,#filter-modal{position:fixed;inset:0;z-index:90;
-  background:rgba(0,0,0,.82);display:flex;align-items:flex-start;
-  justify-content:center;padding:max(44px,8dvh) 22px 22px}
 /* Badge du filtre actif : petit indicateur cliquable en haut du T.png */
 /* Badge des filtres : haut à droite, empilé.
    Ligne 1 = Time Frequency (blanc, Quantico) · Ligne 2 = Intention (couleur de l'intention, Quantico gras) */
@@ -1600,74 +1597,6 @@ body.rk-grab #fv-inner{overscroll-behavior:none}
 #filter-badge .fb-line:empty{display:none}
 #filter-badge #fb-clear{background:none;border:none;color:rgba(255,255,255,.4);font-size:14px;line-height:1;cursor:pointer;padding:0 2px;margin-top:1px;transition:color .15s;-webkit-tap-highlight-color:transparent}
 #filter-badge #fb-clear:hover{color:#fff}
-/* ══ UNE SEULE BOÎTE POUR TOUT LE PRODUIT ══
-   #131316 sur le noir profond de la page, liseré #242429. Un gris NOIRCI,
-   pas un presque-noir : à #080808 la boîte se confondait avec le fond et
-   il n'y avait plus de profondeur du tout. Toutes les fenêtres —
-   intention, fréquence, filtre, membre — sont le même objet. */
-/* ══ LA FICHE — UN SEUL FORMAT, CELUI DE book.html ═══════════════════════
-   Carte navy (--navy-d, 18/10 : la composition 60/30/10) sur bord #242429,
-   question en Space Mono, le T à gauche du
-   nom en Quantico gras, la définition en Quantico dessous, alignée sous le
-   nom. Ce bloc est recopié tel quel dans book.html, next_objective.html et
-   map.html : trois origines, trois copies, jamais un partage. */
-.hp-card{background:var(--navy-d);border:none;width:100%;max-width:520px;
-  padding:26px 22px 18px;display:flex;flex-direction:column;gap:10px;max-height:88vh}
-.hp-row{background:none;border:none;padding:13px 8px;cursor:pointer;display:flex;
-  flex-direction:column;align-items:center;gap:0;text-align:center;color:#fff;width:100%;
-  -webkit-tap-highlight-color:transparent;transition:background .12s}
-@media(hover:hover){.hp-row:hover{background:rgba(255,255,255,.05)}}
-.hp-row + .hp-row{}
-.hp-lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;
-  text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px}
-.hp-val{font-family:'Quantico',sans-serif;font-weight:400;font-size:19px;color:#fff;line-height:1.15}
-.hp-val .tglyph{width:16px;height:16px;margin:0 auto 6px;display:block}
-/* Placeholder pour valeur pas encore choisie : un unique tiret « — »
-   qui clignote comme un curseur. Le tiret et la pulsation ensemble = "à toi
-   de remplir". Aucun mot — les valeurs remplies auront un texte, les vides
-   n'ont qu'un signe. Aucune traduction à maintenir. */
-@keyframes hp-blink{0%,45%{opacity:.85}55%,100%{opacity:.15}}
-.hp-placeholder{color:rgba(255,255,255,.55);letter-spacing:0;
-  animation:hp-blink 1.2s ease-in-out infinite;font-weight:400}
-/* Lecture seule : les rangees restent identiques, mais ne s'ouvrent plus.
-   Un Totehm qui n'est pas le mien ne se modifie pas depuis ma fenetre. */
-#habit-peek.ro .hp-row{cursor:default;pointer-events:none}
-.hp-def{font-family:var(--futura);font-weight:300;font-style:normal;font-size:12px;color:rgba(255,255,255,.6);line-height:1.4;max-width:260px;margin-top:6px}
-.fm-def{font-family:'Quantico',sans-serif;font-weight:400;font-size:13px;color:#b4b4b4;line-height:1.45;margin-top:5px;max-width:none}
-.fm-def:empty{display:none}
-.fp-card{background:var(--navy-d);border:none;width:100%;max-width:420px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 66px);overflow:hidden}
-#fp-input{background:rgba(255,255,255,.07);border:none;outline:none;color:#fff;font-family:'Quantico',sans-serif;font-weight:400;font-size:16px;padding:4px 2px;text-align:center;caret-color:#fff}
-#fp-input::placeholder{color:rgba(255,255,255,.3);font-size:12px;font-style:normal}
-#fp-preview{font-family:'Quantico',sans-serif;font-weight:400;font-size:14px;color:rgba(255,255,255,.65);min-height:22px;text-align:center;background:none;border:none;padding:2px 8px;cursor:pointer;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
-#fp-preview:hover,#fp-preview:active{color:#fff;background:var(--navy)}
-#fp-preview:empty,#fp-preview.hide{pointer-events:none}
-/* La liste des 33 fréquences reste TOUJOURS visible sous l'input, même
-   quand le clavier mobile s'ouvre. flex:1 la fait remplir l'espace dispo.
-   Chaque bouton est un vrai tap target (10px vertical), pas juste du texte. */
-#fp-list{display:flex;flex-direction:column;gap:3px;flex:1 1 0;min-height:120px;overflow-y:auto;padding-right:4px;-webkit-overflow-scrolling:touch}
-/* étape 2 : l'intention de l'Habitude (les 7 de la Map)
-   min-height:280px force le conteneur à ne jamais collapser sous l'espace
-   dont il a besoin pour afficher au moins 3 intentions — bug précédent :
-   flex:1 1 0 + parent sans hauteur explicite = collapse à 0. */
-#fp-ints{display:flex;flex-direction:column;gap:0;flex:1 1 auto;min-height:280px;overflow-y:auto;padding-right:4px;-webkit-overflow-scrolling:touch}
-/* Aligné sur .pk-int de book.html : colonne centrée, T au-dessus du nom.
-   Même objet visuel dans tous les sélecteurs d'intention du produit
-   (book.html, totehm.html, map.html) — trois origines, trois copies, jamais
-   un partage. Si l'un dérive, les tests w8.mjs le disent. */
-.fp-int{display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:none;padding:13px 8px;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;width:100%;transition:background .12s}
-.fp-int + .fp-int{}
-@media(hover:hover){.fp-int:hover{background:rgba(255,255,255,.05)}}
-.fp-int.on{background:rgba(255,255,255,.04)}
-.fp-int .tglyph{width:16px;height:16px;flex-shrink:0;margin:0 0 6px;display:block}
-.fp-int .nm{font-family:'Quantico',sans-serif;font-weight:700;font-size:19px;line-height:1.15}
-.fp-int .df{font-family:'Quantico',sans-serif;font-weight:400;font-size:13px;color:#b4b4b4;line-height:1.45;margin-top:5px;max-width:none}
-.fp-int .higher-inline{height:1.25em;vertical-align:-.28em;margin-top:4px}
-.fp-pillar{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#b4b4b4;margin-top:8px;line-height:1}
-.fp-skip{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--g-dark);background:none;border:none;cursor:pointer;padding:4px 0;transition:color .15s}
-.fp-skip:hover{color:#fff}
-.fp-opt{font-family:'Quantico',sans-serif;font-weight:400;font-size:14px;letter-spacing:0;color:#c4c4c4;text-align:left;padding:8px 10px;border-radius:0;transition:background .12s,color .12s}
-.fp-opt:hover{color:#fff;background:rgba(255,255,255,.04)}
-.fp-opt.on{color:#fff;background:rgba(255,255,255,.06);font-weight:700}
 
 /* ══ SETTINGS (noir, prolongement d'index.html : tiroirs + radios boutique) ══ */
 #settings{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:3vh 22px 0;align-items:center}
@@ -2229,7 +2158,7 @@ body.gate.entered #gate-door{opacity:0;visibility:hidden}
 #mw-save{display:flex;flex-direction:column;gap:7px;margin:4px 0 12px}
 #lv-guest{border:0;border-radius:10px;padding:9px 14px;background:#1f1f24;color:#cfcfd6;cursor:pointer;font:700 10.5px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
 /* La question est un LABEL, comme les autres questions du Totehm
-   (`.hp-lbl`, `.wp-q`) — Space Mono, 28/09 : plus de Bebas Neue ici. */
+   (`.wp-q`) — Space Mono, 28/09 : plus de Bebas Neue ici. */
 .door-q{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;
   letter-spacing:.1em;color:rgba(255,255,255,.78);text-transform:uppercase;line-height:1.3}
 #gate-turn{margin-top:20px}
@@ -2476,8 +2405,8 @@ body.gate.entered #bigT{pointer-events:none}
 #gate-search-input::placeholder,#search-input::placeholder{color:rgba(255,255,255,.55)}
 /* ── Desktop : texte gris → blanc au survol ── */
 @media(hover:hover){
-  .set-note,.bot-txt,.acct-note,.hp-lbl,.hp-def,.fp-int .df,.mw-mail,.mw-body{transition:color .15s}
-  .set-note:hover,.bot-txt:hover,.acct-note:hover,.hp-lbl:hover,.hp-def:hover,.fp-int .df:hover,.mw-mail:hover,.mw-body:hover{color:#fff}
+  .set-note,.bot-txt,.acct-note,.mw-mail,.mw-body{transition:color .15s}
+  .set-note:hover,.bot-txt:hover,.acct-note:hover,.mw-mail:hover,.mw-body:hover{color:#fff}
 }
 /* SUPPRIMÉ (29/08) — .sn-tile, les tuiles perforées qui portaient un chevron
    dans les boutons My Wisdom / My next objective du menu membre. */
@@ -2644,9 +2573,6 @@ body.gate.entered #bigT{pointer-events:none}
   #sn-home{display:flex}
   #sn-home img{width:54px;height:auto}
   #sn-home:hover,#sn-home:active{border-image-source:none;color:#b0b0b0}
-  /* Desktop : freq-panel reste ancré en haut aussi. Un utilisateur qui
-     revient de mobile ne doit pas voir la carte sauter selon le device. */
-  .fp-card{max-height:calc(100vh - 88px)}
 }
 
 
@@ -4561,15 +4487,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .rk-a:hover,
 .void:hover,
 #filter-badge #fb-clear:hover,
-.hp-lbl:hover,
-.hp-placeholder:hover,
-.hp-def:hover,
-.fm-def:hover,
-#fp-preview:hover,
-.fp-int .df:hover,
-.fp-pillar:hover,
-.fp-skip:hover,
-.fp-opt:hover,
 .set-note:hover,
 .size-btn:hover,
 .bot-txt:hover,
@@ -4773,7 +4690,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .habit.open .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
 #habits .in.nw:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 #habits .in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
-#fp-input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .name-input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .mw-input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 #srch-q:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
@@ -5497,45 +5413,6 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
 
 
-<div id="freq-panel" class="hide">
-  <div class="fp-card">
-    <input id="fp-input" dir="auto" maxlength="500" aria-label="Time frequency in your words" placeholder="write your rhythm — or pick below" autocomplete="off" spellcheck="false">
-    <button id="fp-preview" type="button"></button>
-    <div id="fp-list"></div>
-    <div id="fp-ints" class="hide"></div>
-    <button class="fp-skip hide" id="fp-skip">no intention yet</button>
-  </div>
-</div>
-<div id="habit-peek" class="hide" role="dialog" aria-label="Habit settings">
-  <div class="hp-card">
-    <button class="hp-row" id="hp-freq" type="button">
-      <span class="hp-lbl">Time Frequency</span>
-      <span class="hp-val" id="hp-freq-val"></span>
-    </button>
-    <button class="hp-row" id="hp-int" type="button">
-      <span class="hp-lbl">Intention</span>
-      <span class="hp-val" id="hp-int-val"></span>
-      <span class="hp-def" id="hp-int-def"></span>
-    </button>
-  </div>
-</div>
-<!-- ⚠️ `#filter-modal` NE S'OUVRE PLUS · 15/09/2026. Le filtre est une
-     boîte en tête de liste (`boiteFiltre()`). Le balisage reste le temps
-     d'un lot pour ne rien casser au câblage voisin, mais rien ne
-     l'affiche : `openFilterModal()` déplie la boîte. -->
-<div id="filter-modal" class="hide" hidden role="dialog" aria-label="Filter habits">
-  <div class="hp-card">
-    <button class="hp-row" id="fm-freq" type="button">
-      <span class="hp-lbl">Time Frequency</span>
-      <span class="hp-val" id="fm-freq-val">any rhythm</span>
-    </button>
-    <button class="hp-row" id="fm-int" type="button">
-      <span class="hp-lbl">Intention</span>
-      <span class="hp-val" id="fm-int-val">any intention</span>
-      <span class="fm-def" id="fm-int-def"></span>
-    </button>
-  </div>
-</div>
 <!-- La fenêtre de poids de My Wisdom : HORS de #stage, seul endroit d'où
      l'on couvre vraiment 100vw/100vh sur desktop. -->
 <div id="wpick" role="dialog" aria-label="Intention of this story">
@@ -5551,7 +5428,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseElementLink, resolveElementLink } from '/totehm-link.mjs';
 import {parsePracticeLink,installTelegramShell} from '/telegram-practice.mjs';
 import {createTrackingControls} from '/tracking.mjs';
-import {FREQS,parseHabitRhythm,rhythmSummary,checkInRhythm,CHECK_IN_CHOICES,totehmBotAsks} from '/habit-rhythm.mjs';
+import {FREQS,checkInRhythm,CHECK_IN_CHOICES,totehmBotAsks} from '/habit-rhythm.mjs';
 installTelegramShell();
 let lienElement=parseElementLink(location.hash), lienEnCours=false;
 let pratique=parsePracticeLink(location.hash), pratiqueEnCours=false;
@@ -5731,8 +5608,6 @@ const norm=s=>String(s||'').normalize('NFKD').toLowerCase()
   .replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
   .replace(/[^\p{L}\p{N}\p{M}\p{S}\u200d ]/gu,' ').replace(/\s+/g,' ').trim();
 
-/* Recognition is local and conservative: no rhythm is invented for unknown text. */
-const deduceFreq=raw=>parseHabitRhythm(raw,{mode:'rhythm'}).frequency;
 const timingWords=v=>typeof v==='string'&&v.trim().length<=500?v.trim():'';
 
 /* ══ STORAGE — LE NUAGE, ET UN CACHE QUI APPARTIENT À UN COMPTE ══
@@ -5823,7 +5698,7 @@ const ECLOTHS={seq:0, par:new Map()};
 const VISIMG=new Map(); let visImgSeq=0;
 
 let state={habits:[],vis:'private'};
-let busy=false, fpTarget=null, fpStage='freq', pendingF=null, pendingI=null, filterF=null, filterI=null;
+let busy=false, filterF=null, filterI=null;
 /* `pendingO` : l'objectif que servira la prochaine habitude ecrite.
    Pose par l'ancien assistant d'objectives.html, nul partout
    ailleurs — une habitude ecrite au fil de l'eau ne sert encore rien.
@@ -10285,100 +10160,6 @@ function paint(){
   applyFloorFx();
 }
 
-/* ══ FREQUENCY PANEL ══
-   ⚠️ MORT (vérifié le 29/11) : rien n'ouvre ce panneau ni ses deux fenêtres (`openHabitPeek`,
-   `openNewHabitPeek`, `openReadPeek`, `#filter-modal`). Le Time Frequency vit DANS la box Habit
-   (`freqPicker`). À retirer au ménage avec son CSS (`#freq-panel`, `.fp-*`, `.hp-*`, `.fm-*`) et les
-   gardes `fpOpen()` de la navigation. */
-const fpOpen=()=>!$('freq-panel').classList.contains('hide')||!$('habit-peek').classList.contains('hide');
-function showFpStage(stage){
-  fpStage=stage;
-  const isInt=stage==='int';
-  $('fp-input').classList.toggle('hide',isInt);
-  $('fp-preview').classList.toggle('hide',isInt);
-  $('fp-list').classList.toggle('hide',isInt);
-  $('fp-ints').classList.toggle('hide',!isInt);
-  $('fp-skip').classList.toggle('hide',!isInt);
-  if(isInt){renderFpInts(currentIntOfTarget());}
-}
-function currentIntOfTarget(){
-  if(fpTarget==='new')return pendingI;
-  return (state.habits[fpTarget]&&state.habits[fpTarget].i)||null;
-}
-function openFreqPanel(target,stage){
-  fpTarget=target;$('fp-input').value=state.habits[target]?.rhythm_text||'';fpDetected=null;
-  const cur=(target==='new')?pendingF
-    :(target==='filter')?filterF
-    :(state.habits[target]?state.habits[target].f:null);
-  /* habitude déjà timée : on montre la fréquence courante (pré-sélection visible) */
-  if(cur){fpDetected=cur;$('fp-preview').textContent=flabel(cur);}
-  else{$('fp-preview').textContent='';}
-  renderFpList(cur);
-  showFpStage(stage||'freq');
-  $('freq-panel').classList.remove('hide');
-  if((stage||'freq')==='freq')setTimeout(()=>{try{$('fp-input').focus();}catch(e){}},40);
-}
-function closeFreqPanel(){$('freq-panel').classList.add('hide');fpTarget=null;fpStage='freq';}
-
-/* ══ FENÊTRE D'APERÇU D'UNE HABITUDE CONFIGURÉE ══
-   Ouverte au tap sur le T.svg coloré d'une habitude déjà remplie.
-   Montre la Time Frequency et l'Intention en un coup d'œil.
-   Chacune est cliquable : rouvre le sélecteur correspondant pré-rempli. */
-function openHabitPeek(i){
-  const s=state.habits[i]; if(!s||!s.f||!s.i)return;
-  const x=INT_BY_ID[s.i]||null;
-  $('hp-freq-val').textContent=flabel(s.f);
-  $('hp-int-val').innerHTML=x
-    ? '<span style="color:'+x.color+'">'+T_SVG+' '+x.name+'</span>'
-    : '';
-  $('hp-int-def').textContent=x?(x.def||''):'';
-  $('hp-freq').onclick=()=>{closeHabitPeek();openFreqPanel(i,'freq');};
-  $('hp-int').onclick =()=>{closeHabitPeek();openFreqPanel(i,'int');};
-  $('habit-peek').classList.remove('hide');
-}
-
-/* ══ FENÊTRE D'APERÇU D'UNE HABITUDE EN COURS DE CRÉATION ══
-   Ouverte au tap sur le T.svg BLINK (ligne d'ajout, `#h-T`).
-   Mêmes deux rangs que openHabitPeek — mais les valeurs vides affichent
-   "Select --" en Quantico, pour signifier « clique-moi ».
-   Cliquer une rangée ferme le peek, ouvre le picker approprié, applique
-   le choix à pendingF/pendingI, et rouvre le peek si l'autre valeur
-   manque encore. Quand les deux sont posées, l'habit est créée
-   automatiquement par le flux existant (applyFreq/applyIntent + renderHabits). */
-function openNewHabitPeek(){
-  const fLabel = pendingF ? flabel(pendingF) : '';
-  const intX   = pendingI ? (INT_BY_ID[pendingI] || null) : null;
-  const dash   = '<span class="hp-placeholder">—</span>';
-  $('hp-freq-val').innerHTML = fLabel ? esc(fLabel) : dash;
-  $('hp-int-val').innerHTML  = intX
-    ? '<span style="color:'+intX.color+'">'+T_SVG+' '+intX.name+'</span>'
-    : dash;
-  $('hp-int-def').textContent = intX ? (intX.def || '') : '';
-  $('hp-freq').onclick = () => { closeHabitPeek(); openFreqPanel('new','freq'); };
-  $('hp-int').onclick  = () => { closeHabitPeek(); openFreqPanel('new','int');  };
-  $('habit-peek').classList.remove('hide','ro');
-}
-/* Meme fenetre que la sienne, memes mesures, mais rien n'y est actionnable :
-   on lit la Time Frequency et l'Intention d'un autre, on ne les change pas. */
-function openReadPeek(h){
-  if(!h||(!h.f&&!h.i))return;
-  const x=h.i?(INT_BY_ID[h.i]||null):null;
-  $('hp-freq-val').textContent=h.f?flabel(h.f):'any rhythm';
-  $('hp-int-val').innerHTML=x
-    ? '<span style="color:'+x.color+'">'+T_SVG+' '+x.name+'</span>'
-    : 'any intention';
-  $('hp-int-def').textContent=x?(x.def||''):'';
-  $('hp-freq').onclick=null;
-  $('hp-int').onclick=null;
-  /* L'ordre était inversé : on ajoutait `ro` puis on le retirait dans le
-     `remove` suivant. La lecture seule n'a donc jamais été appliquée. */
-  $('habit-peek').classList.remove('hide');
-  $('habit-peek').classList.add('ro');
-}
-function closeHabitPeek(){$('habit-peek').classList.add('hide');$('habit-peek').classList.remove('ro');}
-$('habit-peek').addEventListener('click',(e)=>{if(e.target.id==='habit-peek')closeHabitPeek();});
-document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!$('habit-peek').classList.contains('hide'))closeHabitPeek();});
-
 /* La touche Triangle ouvre le filtre en tête des habitudes. */
 function openFilterModal(on=true){
   if(view!=='habits') return;
@@ -10386,46 +10167,9 @@ function openFilterModal(on=true){
   if(on) $('fv-inner').scrollTop=0;
 }
 $('box-filter').onclick=()=>{ if(!navBlocked()) openFilterModal(!filtreOuvert); };
-function openFilterModalMORT(){
-  $('fm-freq-val').textContent=filterF?flabel(filterF):'any rhythm';
-  if(filterI&&INT_BY_ID[filterI]){
-    const x=INT_BY_ID[filterI];
-    $('fm-int-val').innerHTML='<span style="color:'+x.color+'">'+T_SVG+' '+x.name+'</span>';
-    $('fm-int-def').textContent=x.def||'';
-  }else{
-    $('fm-int-val').textContent='any intention';
-    $('fm-int-def').textContent='';
-  }
-  $('filter-modal').classList.remove('hide');
-}
-function closeFilterModal(){$('filter-modal').classList.add('hide');}
 /* TOTEHM.png cliquable : ouvre le Dashboard, comme la petite flèche du bas */
 $('wordmark').style.cursor='pointer';
 $('wordmark').onclick=()=>openDashboard();
-$('filter-modal').addEventListener('click',(e)=>{if(e.target.id==='filter-modal')closeFilterModal();});
-document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!$('filter-modal').classList.contains('hide'))closeFilterModal();});
-
-/* Ligne Time Frequency : réutilise le freq-panel avec fpTarget='filter' */
-$('fm-freq').onclick=()=>{closeFilterModal();openFreqPanel('filter','freq');};
-
-/* Ligne Intention : mini-picker inline avec les 7 intentions colorées + option 'any' */
-$('fm-int').onclick=()=>{
-  const val=$('fm-int-val'); val.innerHTML='';
-  const grid=document.createElement('div');
-  grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px';
-  const mkBtn=(label,color,onClick)=>{
-    const b=document.createElement('button');
-    b.type='button';
-    b.style.cssText='background:none;color:'+color+';font-family:Quantico,sans-serif;font-size:12px;padding:5px 9px;cursor:pointer;transition:opacity .15s;-webkit-tap-highlight-color:transparent';
-    b.textContent=label;
-    b.onclick=(ev)=>{ev.stopPropagation();onClick();};
-    return b;
-  };
-  INTS.forEach(x=>grid.appendChild(mkBtn(x.name,x.color,()=>{filterI=x.id;closeFilterModal();updateFilterBadge();renderHabits();})));
-  grid.appendChild(mkBtn('any','#b0b0b0',()=>{filterI=null;closeFilterModal();updateFilterBadge();renderHabits();}));
-  val.appendChild(grid);
-};
-
 function updateFilterBadge(){
   saveFilter();
   const badge=$('filter-badge');
@@ -10440,95 +10184,10 @@ function updateFilterBadge(){
   badge.classList.remove('hide');
 }
 $('fb-clear').onclick=()=>{filterF=null;filterI=null;updateFilterBadge();renderHabits();};
-function applyFreq(id){
-  if(fpTarget==null||!FREQ_BY_ID[id]){closeFreqPanel();return;}
-  if(fpTarget==='filter'){
-    filterF=id; saveFilter();
-    $('fp-skip').textContent='any intention';
-    showFpStage('int');
-    return;
-  }
-  if(fpTarget==='new'){
-    pendingF=id;
-    closeFreqPanel();
-    /* Nouveau flow peek : au lieu de cascader vers la stage intention
-       dans le même panneau (ancien wizard), on rouvre la fenêtre d'aperçu
-       si l'intention manque encore. Sinon on crée l'habit. */
-    if(!pendingI){renderHabits();openNewHabitPeek();return;}
-    renderHabits();const na=$('h-add');if(na)na.focus();return;
-  }
-  if(!state.habits[fpTarget]){closeFreqPanel();return;}
-  const prevF=state.habits[fpTarget].f;
-  const words=$('fp-input').value,x=state.habits[fpTarget];
-  confirmRhythm(x,id,(prevF===id||words!==(x.rhythm_text||''))?words:'');
-  if(prevF&&prevF!==id)logTotehmEvent('freq_changed',state.habits[fpTarget].t,{from:prevF,to:id});
-  if(!state.habits[fpTarget].i){showFpStage('int');renderHabits();return;}
-  closeFreqPanel();renderHabits();
-}
-/* étape 2 : l'intention colore le T et se pose à côté de la fréquence */
-function applyIntent(id){
-  if(fpTarget==='new'){
-    pendingI=id;
-    closeFreqPanel();
-    /* Si la fréquence manque encore, rouvre le peek pour la définir.
-       Sinon crée l'habit (renderHabits gère la conversion pending → state). */
-    if(!pendingF){renderHabits();openNewHabitPeek();return;}
-    renderHabits();const na=$('h-add');if(na)na.focus();return;
-  }
-  if(fpTarget==='filter'){filterI=id;closeFreqPanel();updateFilterBadge();renderHabits();return;}
-  if(state.habits[fpTarget]){const prevI=state.habits[fpTarget].i;state.habits[fpTarget].i=id;save();if(prevI!==id)logTotehmEvent('intention_changed',state.habits[fpTarget].t,{from:prevI||null,to:id||null});}
-  closeFreqPanel();renderHabits();
-}
-/* Rendu aligné sur book.html (.pk-int) : T EN BLOC au-dessus du nom,
-   définition dessous, pilier dessous. Colonne centrée. Même objet visuel
-   dans tous les sélecteurs d'intention du produit. */
-function renderFpInts(currentId){
-  const box=$('fp-ints');box.innerHTML='';
-  INTS.forEach(x=>{
-    const b=document.createElement('button');
-    b.type='button';
-    b.className='fp-int'+(x.id===currentId?' on':'');
-    b.innerHTML='<span style="color:'+x.color+'">'+T_SVG+'</span>'
-      +'<span class="nm" style="color:'+x.color+'">'+esc(x.name)+'</span>'
-      +'<span class="df">'+esc(x.def)+'</span>'
-      +'<span class="fp-pillar">'+esc(x.pillar)+'</span>';
-    b.onclick=()=>applyIntent(x.id);
-    box.appendChild(b);
-  });
-}
-$('fp-skip').onclick=()=>applyIntent(null);
-function renderFpList(currentId){
-  const box=$('fp-list');box.innerHTML='';
-  FREQS.forEach(f=>{const b=document.createElement('button');b.className='gbtn fp-opt'+(f.id===currentId?' on':'');b.dataset.id=f.id;b.textContent=f.label;b.onclick=()=>applyFreq(f.id);box.appendChild(b);});
-}
-let fpDetected=null;
-function refreshFpInput(e){
-  if(e?.isComposing)return;
-  const raw=$('fp-input').value;
-  fpDetected=raw.trim()?deduceFreq(raw):null;
-  $('fp-preview').textContent=fpDetected?('\u2192 '+rhythmSummary(parseHabitRhythm(raw,{mode:'rhythm'}))+' · notifications follow your settings'):(raw.trim()?'This timing needs a manual choice.':'');
-  const box=$('fp-list');
-  let hit=null;
-  box.querySelectorAll('.fp-opt').forEach(b=>{
-    const on=(fpDetected!=null && b.dataset.id===fpDetected);
-    b.classList.toggle('on',on);
-    if(on)hit=b;
-  });
-  if(hit)hit.scrollIntoView({block:'nearest',behavior:'smooth'});
-}
-$('fp-input').addEventListener('input',refreshFpInput);
-$('fp-input').addEventListener('compositionend',refreshFpInput);
-$('fp-preview').onclick=()=>{fpDetected=deduceFreq($('fp-input').value);if(fpDetected)applyFreq(fpDetected);};
-$('fp-input').addEventListener('keydown',e=>{
-  if(e.isComposing||e.keyCode===229)return;
-  if(e.key==='Enter'){e.preventDefault();if(fpDetected)applyFreq(fpDetected);else{const id=deduceFreq($('fp-input').value);if(id)applyFreq(id);}}
-  else if(e.key==='Escape'){closeFreqPanel();}
-});
-$('freq-panel').addEventListener('click',e=>{if(e.target===$('freq-panel'))closeFreqPanel();});
 
 /* ══ LE DASHBOARD ══ Tous les réglages vivent dans la fenêtre membre. */
 function openDashboard(){
-  if(busy||fpOpen()||false)return;
+  if(busy)return;
   ouvrirCompte();
 }
 /* Préchargement des 2 iframes dès l'ouverture -> les deux côtés sont instantanés */
@@ -10664,7 +10323,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-29-time-frequency-invite';
+const BUILD='2026-11-30-freq-panel-retire';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -13116,7 +12775,6 @@ window.addEventListener('touchstart',(e)=>{x0=e.changedTouches[0].clientX;y0=e.c
   bordAuDepart = {h:bordCalme('h'), b:bordCalme('b')};},{passive:true});
 window.addEventListener('touchmove',(e)=>{if(axis)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>8||Math.abs(dy)>8)axis=Math.abs(dx)>Math.abs(dy)?'h':'v';},{passive:true});
 window.addEventListener('touchend',(e)=>{
-  if(fpOpen())return;
   /* On ne bloque QUE ce qui capture vraiment le geste : les fenêtres
      modales, les champs de saisie, et les vrais contrôles interactifs
      (input/textarea/select). `button` avait été mis là pour blinder,
@@ -13142,7 +12800,7 @@ window.addEventListener('touchend',(e)=>{
      revenait à son point de départ**, exactement ce que Wah décrit — et
      symétriquement à droite, par la vision.
      Un geste né sur un contrôle appartient à ce contrôle. */
-  if(t0el&&t0el.closest&&t0el.closest('#recto-controls,#freq-panel,#habit-peek,#filter-modal,#member-window,input,textarea,select,[contenteditable]'))return;
+  if(t0el&&t0el.closest&&t0el.closest('#recto-controls,#member-window,input,textarea,select,[contenteditable]'))return;
   const _ae=document.activeElement;
   if(_ae&&(_ae.tagName==='TEXTAREA'||_ae.tagName==='INPUT'))return;
   if(document.body.classList.contains('gate'))return;   /* l'atterrissage défile librement */
@@ -13284,11 +12942,9 @@ window.addEventListener('touchend',(e)=>{
    Ils passent sous Book et Next (z-index) : on ouvre par eux, on referme par
    le T de la page ouverte, les flèches du clavier ou Échap. */
 function navBlocked(){
-  return busy||fpOpen()||document.body.classList.contains('is-xo')||document.body.classList.contains('is-vx')||CAP.ouvert()
+  return busy||document.body.classList.contains('is-xo')||document.body.classList.contains('is-vx')||CAP.ouvert()
     ||$('member-window').classList.contains('show')
-    ||document.body.classList.contains('searching')||document.body.classList.contains('is-coin')   /* le verso par-dessus, ou la pièce qui tourne */
-    ||!$('habit-peek').classList.contains('hide')
-    ||!$('filter-modal').classList.contains('hide');
+    ||document.body.classList.contains('searching')||document.body.classList.contains('is-coin');   /* le verso par-dessus, ou la pièce qui tourne */
 }
 /* `navLeft`/`navRight` restent : ce sont le balayage et les flèches du
    clavier, pas les carrés. Un carré ne se lit pas comme « précédent » —
@@ -13429,7 +13085,6 @@ window.addEventListener('keydown',(e)=>{
   /* 17/11 — le verso retourné par-dessus le recto déployé (ou la pièce en train de tourner) : ses touches sont les siennes ;
      le recto caché dessous ne se replie pas, ne change pas de vue. */
   if(document.body.classList.contains('searching')||document.body.classList.contains('is-coin'))return;
-  if(fpOpen()){if(e.key==='Escape')closeFreqPanel();return;}
   /* LE FIX CLAVIER. Une flèche dans un champ déplace le curseur, point.
      Les habitudes sont des <textarea> : ne tester que INPUT laissait la
      flèche gauche changer de page en pleine écriture. */
@@ -13437,9 +13092,6 @@ window.addEventListener('keydown',(e)=>{
   if(document.body.classList.contains('gate'))return;
   if($('member-window').classList.contains('show')){if(e.key==='Escape')closeMember();return;}
   if(e.key==='Escape'){
-    /* Les modales se ferment par leurs propres écouteurs : on ne replie
-       le Totehm que si l'écran est nu. */
-    if(!$('filter-modal').classList.contains('hide')||!$('habit-peek').classList.contains('hide'))return;
     if(hOpen()){showBook(false);showNext(false);return;}
     foldToGate();return;
   }
