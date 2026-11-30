@@ -33,6 +33,12 @@ export const SKY_PLATE_GLSL=`
    float skyLuminance(vec3 signal){
     return dot(signal,vec3(.2126,.7152,.0722));
    }
+   vec3 deepNightExposure(vec3 radiance,float colour){
+    // Darken the photographed haze with a continuous curve. The separate
+    // star geometry keeps its sharp highlights against the deeper sky.
+    float exposure=mix(.19,.28,colour);
+    return radiance*exposure/(1.+.95*skyLuminance(radiance));
+   }
    float neutralGalacticLight(vec3 signal){
     float light=skyLuminance(signal);
     return max(0.,light-.0015)*.92/(1.+.36*light);
@@ -283,7 +289,8 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     #endif
     vec2 opening=openingLight(photographDirection);
     float highlight=smoothstep(.22,.72,max(ink.r,max(ink.g,ink.b)));
-    gl_FragColor=vec4(mix(vec3(neutral),ink*mix(opening.y,1.,highlight),opening.x),1.);
+    vec3 galacticLight=mix(vec3(neutral),ink*mix(opening.y,1.,highlight),opening.x);
+    gl_FragColor=vec4(deepNightExposure(galacticLight,opening.x),1.);
     #include <colorspace_fragment>
    }`
  }));
