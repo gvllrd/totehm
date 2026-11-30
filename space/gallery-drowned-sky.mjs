@@ -36,8 +36,8 @@ export const SKY_PLATE_GLSL=`
    vec3 deepNightExposure(vec3 radiance,float colour){
     // Darken the photographed haze with a continuous curve. The separate
     // star geometry keeps its sharp highlights against the deeper sky.
-    float exposure=mix(.19,.28,colour);
-    return radiance*exposure/(1.+.95*skyLuminance(radiance));
+    float exposure=mix(.065,.18,colour);
+    return radiance*exposure/(1.+1.7*skyLuminance(radiance));
    }
    float neutralGalacticLight(vec3 signal){
     float light=skyLuminance(signal);
@@ -473,7 +473,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    if(disposed)return false;
    if(eye&&!root.position.equals(eye)){root.position.copy(eye);dirty=true;}
    const step=Math.max(0,Math.min(Number(dt)||0,.1));
-   animated=!!motion;if(animated){time+=step;timeUniform.value=time;dirty=true;}
+   animated=!!motion&&!fixedPalette;if(animated){time+=step;timeUniform.value=time;dirty=true;}
    if(origin&&arrival&&animated){
     passage.value=1-smooth(.38,6.2,time);
     // The light settles before the shape of the sky does.
@@ -481,7 +481,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    }
    if(eye)stardust?.anchor(eye);
    if(plateReady&&plateBlend.value<1){
-    const blend=animated&&!fixedPalette?Math.min(1,plateBlend.value+step/PLATE_BLEND_DURATION):1;
+    const blend=animated?Math.min(1,plateBlend.value+step/PLATE_BLEND_DURATION):1;
     if(blend!==plateBlend.value){plateBlend.value=blend;dirty=true;}
    }
    if(!fixedPalette&&step>0&&colourReveal.value<COLOUR_OPENING&&(plateBlend.value===1||plateFailed||!photograph)){
@@ -496,7 +496,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     }
    }
    if(lunarReady&&lunarBlend.value<1){
-    const blend=motion?Math.min(1,lunarBlend.value+step/.75):1;
+    const blend=animated?Math.min(1,lunarBlend.value+step/.75):1;
     if(blend!==lunarBlend.value){lunarBlend.value=blend;dirty=true;}
    }
    const changed=dirty;dirty=false;return changed;
@@ -504,7 +504,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
   diagnostics:()=>({
    night:true,skyLoaded:true,textureReady:true,catalogue:'totehm-celestial-sphere',fullSphere:true,
    textureSize:[width,height],milkyWay:true,galacticClouds:'local contrast in photographed star clouds and dark interstellar dust lanes',
-   skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:true,travellingPigment:!fixedPalette},
+   skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:!fixedPalette,travellingPigment:!fixedPalette},
    dimension:origin?{refraction:true,auroras:false,photographicPigments:true,dustLayers:stardust.depths,parallax:true,deepField:{stars:deepStars.count,concentrations:deepStars.clusters,fullSphere:true},passage:+passage.value.toFixed(3)}:null,
    colourOpening:{phase:colourReveal.value===0?'monochrome':colourReveal.value<COLOUR_OPENING?'colour':'settled',
     time:+colourReveal.value.toFixed(3),monochromeHold:MONOCHROME_HOLD,duration:COLOUR_OPENING},
