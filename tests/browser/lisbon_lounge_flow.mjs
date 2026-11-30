@@ -140,7 +140,8 @@ try{
 
   const counter=world.temple.thpCounter,caseWidth=counter.caseWidthMetres;
   check(counter.attache.open&&counter.attache.leather&&counter.attache.cradles===2,'Both original cases sit in a shared leather attaché');
-  await pg.waitForFunction(()=>{const bag=__totehm_gallery().temple.thpCounter.attache;return bag.higherEmbroidered&&bag.paintedTongue;});
+  await pg.waitForFunction(()=>__totehm_gallery().temple.thpCounter.attache.higherEmbroidered);
+  check(await pg.evaluate(()=>__totehm_gallery().temple.thpCounter.attache.paintedTongue===false),'The leather lid carries the Higher embroidery alone');
   const caseDepth=caseWidth*50/180,front=caseDepth/2+.0007*caseWidth;
   const paperTarget=({position:[x,z],angle})=>{
    const centre=L.counter.position[1]+L.paperAttache.cradleHeight+Math.abs(Math.sin(angle))*caseWidth/2+Math.cos(angle)*caseDepth/2+.002;
