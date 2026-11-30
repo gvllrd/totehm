@@ -11,7 +11,7 @@ export const SKY_ASTROPHOTOGRAPH=Object.freeze({
  adaptation:'Exposure, colour and orientation adapted for the shared night sky; photograph pixels unchanged.'
 });
 
-const COLOUR_HOLD=.36,COLOUR_OPENING=1.04;
+const MONOCHROME_HOLD=.60,PLATE_BLEND_DURATION=.32,COLOUR_OPENING=1.04;
 
 export const SKY_PLATE_GLSL=`
    uniform float uSkyReveal;
@@ -30,6 +30,13 @@ export const SKY_PLATE_GLSL=`
    vec3 skySample(sampler2D image,vec2 uv){
     return textureGrad(image,uv,skyDerivative(dFdx(uv)),skyDerivative(dFdy(uv))).rgb;
    }
+   float skyLuminance(vec3 signal){
+    return dot(signal,vec3(.2126,.7152,.0722));
+   }
+   float neutralGalacticLight(vec3 signal){
+    float light=skyLuminance(signal);
+    return max(0.,light-.0015)*.92/(1.+.36*light);
+   }
    vec2 openingLight(vec3 galactic){
     // Colour arrives first in the galactic core, then runs through the dust.
     float delay=.14*(1.-.5*(galactic.x+1.));
@@ -39,9 +46,8 @@ export const SKY_PLATE_GLSL=`
     return vec2(reveal,1.+.39*pulse);
    }
    vec3 nightPigment(vec3 signal,vec3 lowFrequency,vec3 galactic,float time){
-    vec3 luminance=vec3(.2126,.7152,.0722);
-    float light=dot(signal,luminance);
-    float localLight=dot(lowFrequency,luminance);
+    float light=skyLuminance(signal);
+    float localLight=skyLuminance(lowFrequency);
     // Separate the photographed dust lanes from the broad glow. Suppress the
     // plate's floor while preserving the fine variations inside those lanes.
     float fine=clamp((light-localLight)/(localLight+.022),-.75,.8);
@@ -92,14 +98,14 @@ const LUNAR_SURFACE=Object.freeze({
  credit:'NASA SVS · Ernie Wright · Noah Petro'
 });
 
-// The opening starts with stars against black. Its colour is drawn from
-// the same photographic dust lanes as the sky and its water reflection.
+// The opening keeps the Milky Way visible in grayscale while colour travels
+// through its photographed dust lanes and their reflection in the water.
 export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=false,onChange=()=>{}}={}){
  const origin=profile==='origin';
  const root=new T.Group();root.name='TOTEHM — the common celestial sphere';scene.add(root);
  const geometries=new Set(),materials=new Set(),textures=new Set();
  const geometry=g=>(geometries.add(g),g),material=m=>(materials.add(m),m);
- let time=0,disposed=false,dirty=true,animated=false,plateReady=false,plateFailed=false;
+ let time=0,openingTime=0,disposed=false,dirty=true,animated=false,plateReady=false,plateFailed=false;
  const plateBlend={value:0},colourReveal={value:0};
  const photograph=typeof globalThis.document?.createElementNS==='function'?new T.TextureLoader().load(SKY_ASTROPHOTOGRAPH.src,()=>{
   if(disposed)return;
@@ -253,7 +259,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    #endif
    void main(){
     vec3 d=normalize(vDirection);
-    vec3 fallback=skySample(uMap,sphereUV(d))*vec3(.010,.021,.047);
+    vec3 fallback=skySample(uMap,sphereUV(d));
     // The same galactic coordinates anchor the photograph in all three worlds.
     vec3 galactic=galacticFrame(d);
     #ifdef ORIGIN_SKY
@@ -271,13 +277,14 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     #ifdef ORIGIN_SKY
     pigmentTime*=.34;
     #endif
-    vec3 ink=mix(fallback,nightPigment(signal,lowFrequency,photographDirection,pigmentTime),uPhotographBlend);
+    float neutral=mix(skyLuminance(fallback)*.68,neutralGalacticLight(signal),uPhotographBlend);
+    vec3 ink=mix(fallback*vec3(.010,.021,.047),nightPigment(signal,lowFrequency,photographDirection,pigmentTime),uPhotographBlend);
     #ifdef ORIGIN_SKY
     ink*=1.16+.12*uPassage;
     #endif
     vec2 opening=openingLight(photographDirection);
     float highlight=smoothstep(.22,.72,max(ink.r,max(ink.g,ink.b)));
-    gl_FragColor=vec4(ink*opening.x*mix(opening.y,1.,highlight),1.);
+    gl_FragColor=vec4(mix(vec3(neutral),ink*mix(opening.y,1.,highlight),opening.x),1.);
     #include <colorspace_fragment>
    }`
  }));
@@ -331,7 +338,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
  const starGeometry=geometry(new T.BufferGeometry());starGeometry.setAttribute('position',new T.BufferAttribute(positions,3));starGeometry.setAttribute('aColour',new T.BufferAttribute(colours,3));starGeometry.setAttribute('aSize',new T.BufferAttribute(sizes,1));starGeometry.setAttribute('aPhase',new T.BufferAttribute(phases,1));starGeometry.setAttribute('aIntensity',new T.BufferAttribute(intensities,1));starGeometry.setAttribute('aAnchor',new T.BufferAttribute(anchorsStrength,1));
 
  const starMaterial=material(new T.ShaderMaterial({defines,uniforms:{uTime:timeUniform,uPixelRatio:pixelRatio,uWarpPassage:warpPassage,uSkyReveal:colourReveal},transparent:true,depthWrite:false,depthTest:true,blending:T.AdditiveBlending,toneMapped:false,fog:false,
-  vertexShader:`attribute vec3 aColour;attribute float aSize,aPhase,aIntensity,aAnchor;uniform float uTime,uPixelRatio,uWarpPassage,uSkyReveal;varying vec3 vColour;varying float vIntensity,vGlint,vAnchor,vPhase;
+  vertexShader:`attribute vec3 aColour;attribute float aSize,aPhase,aIntensity,aAnchor;uniform float uTime,uPixelRatio,uWarpPassage;varying vec3 vColour;varying float vIntensity,vGlint,vAnchor,vPhase;
    void main(){vAnchor=aAnchor;vPhase=aPhase;float low=1.-smoothstep(.04,.68,position.y/1220.);
     float shimmer=mix(.019+.046*low*low,.036,aAnchor);
     float twinkle=sin(aPhase+uTime*(.21+.08*sin(aPhase)))*.55+sin(aPhase*2.7+uTime*.49)*.31+sin(aPhase*6.1+uTime*.73)*.14;
@@ -343,10 +350,8 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     #ifdef ORIGIN_SKY
     ${ORIGIN_STAR_MOTION}
     #endif
-    float neutral=dot(vColour,vec3(.2126,.7152,.0722));
-    vColour=mix(vec3(neutral),vColour,smoothstep(.05,.48,uSkyReveal));
     gl_PointSize=max(1.25,aSize*uPixelRatio);gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
-  fragmentShader:`varying vec3 vColour;varying float vIntensity,vGlint,vAnchor,vPhase;
+  fragmentShader:`uniform float uSkyReveal;varying vec3 vColour;varying float vIntensity,vGlint,vAnchor,vPhase;
    void main(){
     vec2 p=gl_PointCoord-.5;
     float rr=dot(p,p);
@@ -360,6 +365,8 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     float arms=(exp(-spike.x*147.-spike.y*8.)+exp(-spike.y*147.-spike.x*8.))*edge*(.016*vGlint+.119*vAnchor);
     float opacity=(core*edge*.95+halo+arms)*vIntensity;
     vec3 light=mix(vColour,vec3(1.,.983,.961),smoothstep(.37,.91,core)*(.48+.31*vAnchor));
+    float neutral=dot(light,vec3(.2126,.7152,.0722));
+    light=mix(vec3(neutral),light,smoothstep(.05,.48,uSkyReveal));
     gl_FragColor=vec4(light,min(1.,opacity));
     #include <colorspace_fragment>
    }`
@@ -467,11 +474,15 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     warpPassage.value=1-smooth(.38,6.2,time*ORIGIN_DEFORMATION_RATE);
    }
    if(eye)stardust?.anchor(eye);
-   if(plateReady&&plateBlend.value===0){plateBlend.value=1;dirty=true;}
-   if(step>0&&colourReveal.value<COLOUR_OPENING&&(plateReady||plateFailed||!photograph)){
+   if(plateReady&&plateBlend.value<1){
+    const blend=animated?Math.min(1,plateBlend.value+step/PLATE_BLEND_DURATION):1;
+    if(blend!==plateBlend.value){plateBlend.value=blend;dirty=true;}
+   }
+   if(step>0&&colourReveal.value<COLOUR_OPENING&&(plateBlend.value===1||plateFailed||!photograph)){
     // A zero-step update during scene construction must not skip the opening.
-    const delta=animated?Math.max(0,Math.min(step,time-COLOUR_HOLD)):COLOUR_OPENING;
-    const next=Math.min(COLOUR_OPENING,colourReveal.value+delta);
+    // Start the monochrome hold after the photograph is visible, even on a slow load.
+    openingTime+=step;
+    const next=animated?clamp(openingTime-MONOCHROME_HOLD,0,COLOUR_OPENING):COLOUR_OPENING;
     if(next!==colourReveal.value){
      colourReveal.value=next;
      haloMaterial.opacity=smooth(.16,.68,next);
@@ -489,8 +500,8 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
    textureSize:[width,height],milkyWay:true,galacticClouds:'local contrast in photographed star clouds and dark interstellar dust lanes',
    skyMotion:{paintedShear:origin,driftingDust:origin,colourScintillation:origin,stellarScintillation:true,travellingPigment:true},
    dimension:origin?{refraction:true,auroras:false,photographicPigments:true,dustLayers:stardust.depths,parallax:true,deepField:{stars:deepStars.count,concentrations:deepStars.clusters,fullSphere:true},passage:+passage.value.toFixed(3)}:null,
-   colourOpening:{phase:colourReveal.value===0?'black':colourReveal.value<COLOUR_OPENING?'colour':'settled',
-    time:+colourReveal.value.toFixed(3),blackHold:COLOUR_HOLD,duration:COLOUR_OPENING},
+   colourOpening:{phase:colourReveal.value===0?'monochrome':colourReveal.value<COLOUR_OPENING?'colour':'settled',
+    time:+colourReveal.value.toFixed(3),monochromeHold:MONOCHROME_HOLD,duration:COLOUR_OPENING},
    skyGrade:'astrophotographic-night',skyPalette:'black-cobalt-violet-turquoise-gold',
    galacticPlate:{ready:plateReady,failed:plateFailed,blend:plateBlend.value,projection:'full-sphere-astrophotography',
     direction:core.toArray(),normal:normal.toArray(),size:[...SKY_ASTROPHOTOGRAPH.dimensions]},

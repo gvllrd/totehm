@@ -24,18 +24,21 @@ try{
      window.__skyOpeningTrace=[];
      function sample(){
       const scene=window.__totehm_origin?.();
-      const phase=scene?.sky?.colourOpening?.phase;
-      if(scene?.frames>0&&phase&&window.__skyOpeningTrace.at(-1)!==phase)window.__skyOpeningTrace.push(phase);
+       const sky=scene?.sky;
+       const phase=sky?.colourOpening?.phase;
+       if(scene?.frames>0&&phase&&window.__skyOpeningTrace.at(-1)?.phase!==phase){
+        window.__skyOpeningTrace.push({phase,photoBlend:sky.galacticPlate.blend});
+       }
       if(phase!=='settled')requestAnimationFrame(sample);
      }
      requestAnimationFrame(sample);
     });
     await pg.emulateMedia({reducedMotion:'no-preference'});
     await pg.goto(origin+path,{waitUntil:'domcontentloaded'});
-    await pg.waitForFunction(()=>window.__skyOpeningTrace?.at(-1)==='settled',null,{timeout:90000});
+     await pg.waitForFunction(()=>window.__skyOpeningTrace?.at(-1)?.phase==='settled',null,{timeout:90000});
     sample.opening=await pg.evaluate(()=>window.__skyOpeningTrace);
-    assert.deepEqual(sample.opening,['black','colour','settled']);
-    check(true,'Origins opens with black sky, then reveals the photograph exactly once');
+     check(sample.opening.map(entry=>entry.phase).join(',')==='monochrome,colour,settled','Origins opens in grayscale, then colours the galaxy once');
+     check(sample.opening[1].photoBlend===1,'The panorama is fully visible before the colour arrives');
    }
    await pg.emulateMedia({reducedMotion:'reduce'});
    await pg.goto(origin+path);
