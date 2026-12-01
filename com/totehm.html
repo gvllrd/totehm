@@ -4405,7 +4405,6 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #lvd .lvh-tg-actions span{padding:4px 1px;border-radius:4px;background:#3a3a40;text-align:center;
   white-space:nowrap;font:400 10px/1.3 'Space Mono',monospace}
-#lvd .lvh-notes{display:grid;justify-items:center;gap:3px}
 /* Higher reste au centre du logo ChatGPT pendant que le logo tourne. */
 #lvd .lvh-gp{align-items:flex-start;transform:translateY(10px) scale(.9);visibility:hidden}
 #lvd[data-scene="chatgpt"] .lvh-gp{opacity:1;transform:none;visibility:visible}
@@ -4426,9 +4425,20 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-b.is-res .lvh-r{opacity:1}
 #lvd .lvh-rd{transform:scale(.72)}
 #lvd[data-scene="club"] .lvh-rd{opacity:1;transform:none}
-#lvd-cta{gap:.5em}
+#lvd .lvh-question{position:absolute;inset:53px 20px auto;margin:0;text-align:center;pointer-events:none;
+  font:400 10px/1.35 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#b8b8bf}
+#lvd .lvh-what{opacity:0;transition:opacity .32s ease}
+#lvd[data-etape="2"] .dc-s.is-on .lvh-what{opacity:1}
+#lvd-cta.lvh-ticket{position:relative;min-height:44px;padding:10px 24px;border-radius:0;
+  background:none;box-shadow:none;transform:none}
+#lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#3a3a40;pointer-events:none;transition:fill .16s ease}
+#lvd .lvh-ticket-label{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;--higher-paper:transparent}
+@media(hover:hover){#lvd-cta:hover .lvh-ticket-face{fill:#494950}}
+#lvd-cta:active .lvh-ticket-face{fill:#303036}
+@media(max-height:620px){#lvd .lvh-question{top:39px}}
+@media(max-height:440px){#lvd .lvh-question{top:36px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){
-  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-r,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
+  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-r,.lvh-what,.lvh-ticket-face,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
   #lvd[data-scene="chatgpt"] .lvh-gp-logo img{animation:none}
 }
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
@@ -5067,25 +5077,26 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 <div class="dc is-overlay is-illustre is-hero is-carre has-cta has-x" id="lvd" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
   <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3 4 5" id="lvd-o"></div></div>
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
+  <p class="lvh-question">How do you achieve greatness?</p>
   <div class="dc-stage">
-    <div class="dc-s" data-scene="totehm" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Build what you can’t stop thinking about.</h2>
-      <div class="lvh-notes"><p class="dc-p">TOTEHM is a cognitive toolkit for your biggest project. Give your vision dated objectives and Habits. Decide in advance when you’ll act and what you’ll do if something gets in the way.</p>
-        <a class="dc-lnk" href="https://doi.org/10.1080/10463283.2024.2334563" target="_blank" rel="noopener noreferrer">The science of if–then plans · 642 tests</a></div>
-    </div>
-    <div class="dc-s" data-scene="telegram" data-cta="telegram"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">When it’s time to act, come back to your why.</h2>
-      <p class="dc-p">TotehmBot brings your Habit and the reason behind it back to you in Telegram, on the rhythm you set.</p></div>
-    <div class="dc-s" data-scene="chatgpt" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think it through, whenever you need it</h2>
-      <p class="dc-p">Bring your TOTEHM into ChatGPT.</p></div>
-    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Take real inspiration and have mentors</h2>
-      <p class="dc-p">Subscribe to a member’s TOTEHM. Each creator sets their yearly price.</p></div>
-    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Make room in your mind for what matters.</h2>
-      <div class="lvh-notes"><p class="dc-p">Use the TotehmPaper as your cue to begin. The Stoner Experience guides you through breath and reflection so you can bring your attention back to the work.</p>
-        <a class="dc-lnk" href="https://doi.org/10.1016/j.xcrm.2022.100895" target="_blank" rel="noopener noreferrer">Research on structured breathing</a></div>
-    </div>
-    <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people, in the right spot, at the right time</h2>
+    <div class="dc-s" data-scene="totehm" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Have a life strategy.</h2>
+      <p class="dc-p lvh-what">TOTEHM brings insights from project management, psychology and neuroscience into one tool for seeing any project through, from vision to action.</p></div>
+    <div class="dc-s" data-scene="telegram" data-cta="telegram"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Have it in mind all the time.</h2>
+      <p class="dc-p lvh-what">TotehmBot draws on research into memory and cues to anchor your Grind in daily life, bringing each Habit and its why back to mind in Telegram.</p></div>
+    <div class="dc-s" data-scene="chatgpt" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think through your next move.</h2>
+      <p class="dc-p lvh-what">Higher ChatGPT uses the TOTEHM you choose to share to help you think through a decision in the context of your own strategy.</p></div>
+    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Learn from people who inspire you.</h2>
+      <p class="dc-p lvh-what">Subscribe to a member’s TOTEHM to explore the strategy they share. Each creator sets their yearly price.</p></div>
+    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Get in the right state to act.</h2>
+      <p class="dc-p lvh-what">The TotehmPaper and its guided Stoner Experience give you a ritual to breathe, gather your attention and begin.</p></div>
+    <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people.</h2>
+      <p class="dc-p lvh-what">Figher.club helps you find people with similar Habits and real spots where you can practice together.</p>
       <div class="dc-row"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
   </div>
-  <div class="dc-cta"><button class="dc-btn" id="lvd-cta" type="button">Create my TOTEHM</button></div>
+  <div class="dc-cta"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
+    <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
+    <span class="lvh-ticket-label">Create my TOTEHM</span>
+  </button></div>
   <button class="dc-x" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>
 </div>
 
@@ -5251,7 +5262,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="higher-word" viewBox="0 0 600 200"><defs><mask id="hw-holes"><rect width="600" height="200" fill="white"/><circle cx='60' cy='0' r='14' fill='black'/><circle cx='60' cy='200' r='14' fill='black'/><circle cx='140' cy='0' r='14' fill='black'/><circle cx='140' cy='200' r='14' fill='black'/><circle cx='220' cy='0' r='14' fill='black'/><circle cx='220' cy='200' r='14' fill='black'/><circle cx='300' cy='0' r='14' fill='black'/><circle cx='300' cy='200' r='14' fill='black'/><circle cx='380' cy='0' r='14' fill='black'/><circle cx='380' cy='200' r='14' fill='black'/><circle cx='460' cy='0' r='14' fill='black'/><circle cx='460' cy='200' r='14' fill='black'/><circle cx='540' cy='0' r='14' fill='black'/><circle cx='540' cy='200' r='14' fill='black'/><circle cx='0' cy='70' r='14' fill='black'/><circle cx='600' cy='70' r='14' fill='black'/><circle cx='0' cy='130' r='14' fill='black'/><circle cx='600' cy='130' r='14' fill='black'/></mask></defs><g mask="url(#hw-holes)"><rect width="600" height="200" fill="#fbd5ca"/><g fill="#333366" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></g></symbol>
-    <symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol>
+    <symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" style="fill:var(--higher-paper,#333366)" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol>
   </defs>
 </svg>
 
@@ -16786,8 +16797,28 @@ window.addEventListener('pageshow',e=>{
     const DISC=(()=>{
       const el=$('lvd'), cta=$('lvd-cta'), diagD={ouvertures:0, portes:0, parScroll:0};
       const ecrans=[...el.querySelectorAll('.dc-s')];
+      const ticket=cta.querySelector('.lvh-ticket-face'), libelle=cta.querySelector('.lvh-ticket-label');
+      const decoupe=ticket.querySelector('path');
       let dc=null, ouvert=false, origine=null, t=0, illus=false;
       const BADGE='<svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg>';
+      function tracerTicket(){
+        const w=cta.clientWidth, h=cta.clientHeight;
+        if(!w||!h) return;
+        // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
+        const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+        const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+        const depart=(w-(colonnes-1)*pas)/2;
+        const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+        const chemins=['M0 0H'+w+'V'+h+'H0Z'];
+        for(let i=0;i<colonnes;i++){
+          const x=depart+i*pas;
+          chemins.push(trou(x,0),trou(x,h));
+        }
+        for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
+        ticket.setAttribute('viewBox','0 0 '+w+' '+h);
+        decoupe.setAttribute('d',chemins.join(' '));
+      }
+      if(typeof ResizeObserver==='function') new ResizeObserver(tracerTicket).observe(cta);
       /* ⚠️ 27/11 (Wah) : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ». L'objet n'imite donc
          plus le logo : il EST le logo. On CLONE `#gate-logo` et on le pose dans le panneau central natif, à la place
          de `.sf-lg`. Les identifiants internes du clone sont préfixés — deux fois le même id casserait les masques du
@@ -17012,9 +17043,10 @@ window.addEventListener('pageshow',e=>{
         caler();
         conter(e.dataset.scene);
         const moi=inscrit()&&!guest()&&!RO;
-        cta.innerHTML=(moi&&por.m)||por.a;
+        libelle.innerHTML=(moi&&por.m)||por.a;
         cta.dataset.va=cle;
         cta.setAttribute('aria-label',(moi&&por.m)||por.aa||por.a);
+        tracerTicket();
       }
       /* 18/11 — ouvert PAR LE SCROLL (`scrollDiscover`) : l'inertie du même geste ne fait pas défiler le Discover. La molette
          s'y tait jusqu'à 200 ms de calme (1,5 s au plus) ; le geste suivant avance d'un écran, comme d'habitude. */

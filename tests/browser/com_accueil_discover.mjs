@@ -41,7 +41,7 @@ try{
   await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
   /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
-  ok(e.n===6&&e.i===0&&e.scene==='totehm'&&e.tw.trim()==='Build what you can’t stop thinking about.',
+  ok(e.n===6&&e.i===0&&e.scene==='totehm'&&e.tw.trim()==='Have a life strategy.',
      'six écrans, le premier ouvre le TOTEHM → '+JSON.stringify(e));
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
@@ -88,7 +88,9 @@ try{
                  ['higher','lvh-pp','Get'],['club','lvh-rd','Integrate figher.club']];
   const vu=[];
   const cadres=[];
+  const perforations=[];
   for(let k=0;k<6;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.scene,x.objets.join('+'),x.cta]);
+    perforations.push(await pg.locator('#lvd-cta .lvh-ticket-face path').evaluate(p=>(p.getAttribute('d').match(/M /g)||[]).length));
     if(x.scene==='telegram'){
       const tg=await pg.evaluate(()=>{
         const sf=document.getElementById('lvd-sf'), carte=document.querySelector('#lvd .lvh-tg-card');
@@ -123,17 +125,22 @@ try{
      '25/11 · les six objets reprennent les MÊMES dimensions, un carré → '+JSON.stringify([...new Set(cadres)]));
   ok(JSON.stringify(vu)===JSON.stringify(attendu),
      'TOTEHM, TotehmBot, Higher ChatGPT, inspiration, Get Higher, Figher Club → '+JSON.stringify(vu));
+  ok(perforations.every(n=>n>=6)&&new Set(perforations).size>1,
+     'le nombre de perforations suit la largeur des libellés → '+perforations.join(', '));
   const piece=await pg.evaluate(()=>document.querySelector('#lvd .lvh-pp .sfcmd').className);
   ok(/is-logo/.test(piece)&&!/is-grind/.test(piece),
      '24/11 · le TOTEHM est REVENU en pièce (le mouvement inverse est passé par GRIND) → '+piece);
-  /* 27/11 (Wah) : « on oublie le Get, en gardant seulement le Higher » — le badge SEUL signe chaque écran ;
-     et plus aucun bouton perforé. */
+  /* Le badge Higher signe le récit. Le HOW précède le WHAT et le CTA a sa découpe propre. */
   {const s=await pg.evaluate(()=>{const g=document.querySelector('#lvd .dc-sig'), b=document.getElementById('lvd-cta');
-     return {badge:!!g&&!!g.querySelector('use[href="#higher-badge"]'), mots:g?g.textContent.trim():null,
-       vu:!!g&&+getComputedStyle(g).opacity>.5, perfo:!!b&&b.classList.contains('is-perfo'),
-       masque:b?getComputedStyle(b).maskImage:null};});
-   ok(s.badge&&s.vu&&!s.mots&&!s.perfo&&(s.masque==='none'||!s.masque),
-      'la signature est le badge SEUL, et la porte n\'est plus perforée → '+JSON.stringify(s));}
+     return {badge:!!g.querySelector('use[href="#higher-badge"]'), question:document.querySelector('#lvd .lvh-question').textContent,
+       caps:b.querySelector('.lvh-ticket-face path').getAttribute('fill-rule'), relief:getComputedStyle(b).boxShadow,
+       mots:[...document.querySelectorAll('#lvd .dc-s')].map(e=>{
+         const h=e.querySelector('.dc-tw'), p=e.querySelector('.lvh-what');
+         return {how:h.dataset.txt||h.textContent, what:p.textContent, dessous:h.nextElementSibling===p};
+       })};});
+   ok(s.badge&&s.question==='How do you achieve greatness?'&&s.caps==='evenodd'&&s.relief==='none'
+      &&s.mots.length===6&&s.mots.every(m=>m.how&&m.what&&m.dessous)&&s.mots[1].how==='Have it in mind all the time.',
+      'la question guide les six écrans HOW / WHAT et les portes reprennent le Higher plat → '+JSON.stringify(s));}
   const nat=await pg.evaluate(()=>{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
       gpt:document.querySelector('#lvd .lvh-gp-logo img').src===document.getElementById('rf-gpt').src
