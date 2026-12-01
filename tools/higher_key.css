@@ -1,0 +1,11 @@
+/* ══ LA TOUCHE HIGHER · copié de tools/higher_key.css ══ */
+.higher-key-art{display:block;overflow:visible}
+.higher-key-base{transform:translateY(4px)}
+.higher-key-face{transition:transform .12s ease,filter .16s ease}
+.higher-key.is-press .higher-key-face,button.higher-key:active .higher-key-face{
+  transform:translateY(3px);filter:brightness(.94);transition-duration:.055s}
+@media(hover:hover){
+  .higher-key:hover:not(.is-press) .higher-key-face{filter:brightness(1.1)}
+}
+@media(prefers-reduced-motion:reduce){.higher-key-face{transition:none}}
+/* ══ fin higher_key ══ */

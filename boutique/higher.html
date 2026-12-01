@@ -7,36 +7,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 @view-transition{navigation:auto}
-/* Lecteur et mise en page de space/stoner.html au commit a29e49e. */
+/* Mise en page de space/stoner.html au commit cc7873a, lecteur sans cadre. */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Space Mono',monospace}
 :root{--coral:#fbd5ca;--plus:#36498c;--minus:#743169}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
-#stage{
-  --paper-size:min(54vw,62dvh,620px);
-  position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);
-  grid-template-rows:minmax(0,1fr);
+#stage{position:fixed;inset:0;background:#000;overflow-y:auto;overflow-x:hidden}
+#stoner-content{display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:5dvh 0 4dvh}
+#vid-wrap{position:relative;flex-shrink:0;width:min(46vw,46dvh,300px);aspect-ratio:1;margin-bottom:3dvh}
+@media(max-width:600px){
+  #vid-wrap{width:min(54vw,54dvh,240px)}
 }
-#stoner-player{position:relative;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
-#stoner-content{display:flex;flex-direction:column;align-items:center;min-height:100%;padding:clamp(16px,4vh,40px) 20px 16px}
-#neuro-panel{
-  min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);
-  border-left:1px solid #24242b;padding:clamp(16px,4vh,40px) clamp(14px,2.5vw,42px) 8px;
-}
-#neuro-panel.is-collapsed{border-left-color:transparent}
-#neuro-toggle{justify-self:start;display:inline-flex;gap:9px;align-items:center;min-height:44px;padding:0;color:#e1e1e6;background:none;border:0;font:400 clamp(13px,1.15vw,16px)/1.45 'Space Mono',monospace;text-align:left;cursor:pointer}
-#neuro-toggle::before{content:'−';color:#999}
-#neuro-toggle[aria-expanded="false"]::before{content:'+'}
-#neuro-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 6px 22px 0;scrollbar-color:#474753 #131317}
-@media(max-width:760px){
-  #stage{--paper-size:min(75vw,47dvh,620px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,7fr) minmax(0,3fr)}
-  #neuro-panel,#neuro-panel.is-collapsed{border-left:0;border-top:1px solid #24242b;padding:0 20px}
-  #neuro-content{padding-top:2px}
-}
-@media(max-height:640px) and (min-width:761px){#stage{--paper-size:min(54vw,55dvh,620px)}#stoner-content{padding-top:14px}}
 
-#vid-wrap{position:relative;flex-shrink:0;width:var(--paper-size);height:var(--paper-size);margin-bottom:clamp(8px,2vh,20px)}
 /* ══ DEUX VOIES, UNE COUTURE INVISIBLE · 29/09/2026 ══════════════════════
    Deux vidéos superposées dans le lecteur : celle qui est visible (.on) et celle
    qui se prépare, déjà décodé, en pause sur sa première image. Passer au
@@ -57,18 +40,34 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 
 #logo-btn{position:absolute;inset:0;background:transparent;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;z-index:11}
 
-.neuro-block{text-align:left}
-.nb-p{font:400 clamp(15px,1.25vw,18px)/1.6 'Space Mono',monospace;color:#f4f4f5;margin:0 0 18px}
-.nb-p+.nb-p{color:#c5c5c9}
-#neuro-content .higher-inline-p{width:3.1em;height:1.034em;margin:0 .06em}
+#neuro-panel{width:100%;display:flex;flex-direction:column;align-items:center}
+#neuro-toggle{font:400 14px/1.4 Quantico,sans-serif;color:#b0b0b0;background:none;border:0;
+  cursor:pointer;min-height:44px;padding:0 9px;margin-top:10px;-webkit-tap-highlight-color:transparent}
+#neuro-toggle:is(:active,[aria-expanded="true"]){color:#fff;background:#2e2e36}
+@media(hover:hover){#neuro-toggle:hover{color:#fff;background:#2e2e36}}
+#neuro-content{width:100%;max-width:440px}
+.neuro-block{text-align:center;padding:16px 10px 6px}
+.nb-p{font:400 14px/1.55 'Space Mono',monospace;color:#e0e0e0;letter-spacing:.02em;margin:0 0 16px}
 .nb-p:last-child{margin-bottom:0}
 .higher-inline-p{display:inline-block;width:42px;height:14px;vertical-align:middle;line-height:0;margin:0 2px}
 .higher-inline-p svg{display:block;width:100%;height:100%}
-.nb-src{font-family:'Space Mono',monospace;font-weight:300;font-size:12.5px;color:#b5b5c2;font-style:italic;line-height:1.45;margin:10px 0 0;letter-spacing:.01em}
 
-
-#btn-slogan{border:none;background:none;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;line-height:0;width:clamp(76px,8vw,112px);min-height:44px;margin-top:6px}
-#btn-slogan svg{display:block;width:100%;height:auto}
+/* ══ LA TOUCHE HIGHER · copié de tools/higher_key.css ══ */
+.higher-key-art{display:block;overflow:visible}
+.higher-key-base{transform:translateY(4px)}
+.higher-key-face{transition:transform .12s ease,filter .16s ease}
+.higher-key.is-press .higher-key-face,button.higher-key:active .higher-key-face{
+  transform:translateY(3px);filter:brightness(.94);transition-duration:.055s}
+@media(hover:hover){
+  .higher-key:hover:not(.is-press) .higher-key-face{filter:brightness(1.1)}
+}
+@media(prefers-reduced-motion:reduce){.higher-key-face{transition:none}}
+/* ══ fin higher_key ══ */
+#btn-slogan{display:grid;place-items:center;min-height:44px;width:min(26vw,100px);
+  margin-top:24px;padding:0;border:0;background:none;cursor:pointer;line-height:0;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+#btn-slogan svg{width:100%;height:auto}
+@media(max-width:600px){#btn-slogan{width:min(32vw,122px)}}
 
 .choice-row{display:flex;align-items:center;justify-content:center;gap:18px}
 .choice-btn{font-family:'Quantico',sans-serif;font-weight:400;font-size:16px;letter-spacing:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;color:var(--coral);padding:1px 5px;min-height:44px;border-block:12px solid transparent;background-clip:padding-box;line-height:1.1;transition:color .15s ease}
@@ -76,8 +75,13 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 #btn-low{background-color:var(--minus)}
 .choice-btn:hover{color:#626286}
 
-#below{display:grid;justify-items:center}
-#below>*{grid-area:1/1}
+#below{width:min(90%,460px);display:flex;flex-direction:column;align-items:center}
+.totehm-link{display:block;line-height:0;width:51px;height:51px;border-radius:2px;transition:opacity .15s ease}
+.totehm-link:hover{opacity:.7}
+.totehm-link img{display:block;width:100%;height:100%}
+#totehm-mid{margin:auto}
+#below:has(>:not([hidden])){padding-bottom:18px}
+#go-totehm{margin:22px 0 4px}
 #btn-slogan[aria-busy="true"]{animation:bz .9s ease-in-out infinite}
 @keyframes bz{0%,100%{opacity:1}50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){
@@ -86,7 +90,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
   #btn-slogan[aria-busy="true"]{animation:none;opacity:.6}
 }
 .tap-zone:focus-visible,#logo-btn:focus-visible,.choice-btn:focus-visible,#wa-btn:focus-visible{outline:2px solid #fff}
-#close-screen{min-height:100%;display:flex}
+#close-screen{min-height:100dvh;display:flex}
 #loading{position:absolute;inset:0;z-index:12;display:grid;place-content:center;color:#aaa;font-size:12px;text-align:center;background:#000b}
 #retry{background:none;color:inherit;border:0;padding:12px;cursor:pointer;font:inherit}
 #close-inner{width:90%;max-width:460px;margin:auto;display:flex;flex-direction:column;align-items:center;padding:6vh 0;gap:10px}
@@ -104,6 +108,13 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <linearGradient id="higher-key-finish" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".04" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".36" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".58" stop-opacity="0"/>
+      <stop offset="1" stop-opacity=".28"/>
+    </linearGradient>
     <!-- HIGHER slogan blanc classique -->
     <symbol id="higher-slogan" viewBox="0 0 600 200">
       <defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
@@ -162,8 +173,8 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
   </defs>
 </svg>
 
-<div id="stage">
-  <main id="stoner-player" aria-label="The Stoner experience">
+<main id="stage" aria-label="The Stoner experience">
+  <div id="stoner-player">
     <div id="stoner-content">
       <div id="vid-wrap">
         <video playsinline muted preload="auto" aria-hidden="true"></video>
@@ -181,10 +192,21 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           <button class="choice-btn" id="btn-low" type="button">Low</button>
           <button class="choice-btn" id="btn-high-blue" type="button">High</button>
         </div>
-        <button id="btn-slogan" type="button" aria-label="Higher" hidden>
-          <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg>
+        <div id="neuro-panel" hidden>
+          <button id="neuro-toggle" type="button" aria-expanded="false" aria-controls="neuro-content">Neurological reasons</button>
+          <div id="neuro-content" role="region" aria-labelledby="neuro-toggle" hidden></div>
+        </div>
+        <button id="btn-slogan" class="higher-key" type="button" aria-label="Higher" hidden>
+          <svg class="higher-key-art" viewBox="0 0 600 200" aria-hidden="true">
+            <rect class="higher-key-base" width="600" height="200" fill="#202040" mask="url(#hmask)"/>
+            <g class="higher-key-face">
+              <use href="#higher-slogan"></use>
+              <rect width="600" height="200" fill="url(#higher-key-finish)" mask="url(#hmask)"/>
+            </g>
+          </svg>
         </button>
       </div>
+      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/totehm" aria-label="Back to your Totehm"><img src="/assets/img/totehm_logo.png" alt=""></a>
     </div>
     <div id="close-screen" hidden>
       <div id="close-inner">
@@ -193,14 +215,11 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           <span class="wa-label">By</span>
           <span class="wa-sig"><svg viewBox="0 0 592 480" xmlns="http://www.w3.org/2000/svg" fill="#ffffff"><path d="M251.16 9.34C193.94 62.03 171.52 84.45 151.99 106.59 131.36 129.98 107.56 160.24 91.6 181.42 80.32 196.41 64.09 210.86 63.96 220.76 63.96 226.54 68.22 232.45 73.58 234.65 81.97 238.09 101.23 229.84 114.57 226.81 127.5 223.79 142.08 218.83 152.81 216.63 160.52 215.12 167.53 211.95 172.62 213.74 177.16 215.26 182.39 219.25 182.93 224.61 184.17 235.61 165.74 256.38 150.47 279.49 122 322.41 37.27 428.46 18.7 458.17 12.93 467.38 11.82 474.12 8.8 477.15 7.42 478.52 6.18 479.21 4.81 479.07 3.3 478.94 0.96 477.29 0.41 475.91-0.14 474.67-0.14 473.57 1.1 471.51 8.11 458.86 81.15 402.32 125.99 365.6 176.75 324.06 226.95 283.2 290.22 235.48 373.44 172.62 559.54 31.9 584.16 24.34 587.33 23.38 588.7 23.65 589.94 24.48 591.18 25.3 591.73 27.36 591.73 28.6 591.73 29.7 591.32 30.8 590.63 31.49 589.67 32.32 587.6 33.14 586.36 33 585.27 33 584.3 32.45 583.61 31.63 582.79 30.66 582.1 28.6 582.24 27.36 582.38 26.27 582.93 25.3 583.75 24.61 584.71 23.93 586.91 23.38 588.15 23.51 589.12 23.79 590.08 24.48 590.77 25.3 591.32 25.99 591.87 27.09 591.87 28.19 591.73 29.43 591.45 30.12 589.8 32.18 574.54 50.06 379.36 180.32 296.27 243.04 233 290.63 182.8 331.48 132.18 372.89 87.61 409.47 19.8 471.23 7.97 477.97 6.32 478.94 5.91 479.21 4.81 479.07 3.57 479.07 1.64 477.97.96 477.01.27 476.05 0 475.09.13 473.57.68 469.58 4.67 462.57 11 452.39 29.98 421.58 114.57 316.63 142.22 274.54 156.66 252.67 177.02 229.01 172.48 222.82 167.94 216.63 133.97 233 116.09 236.3 100.27 239.19 81.29 246.75 70.97 242.49 63.41 239.19 56.53 230.66 56.11 222.41 55.43 210.17 72.21 192.42 84.18 175.37 99.99 152.67 124.2 123.51 144.97 99.99 164.78 77.57 187.34 55.01 205.63 37.41 219.8 23.65 237.95 5.77 244.7 2.19 246.76 1.09 247.86.82 249.1 1.09 250.2 1.23 251.3 2.05 251.85 3.02 252.54 3.84 252.81 5.22 252.67 6.32 252.67 7.28 251.16 9.34 251.16 9.34Z"/></svg></span>
         </a>
+        <a id="go-totehm" class="totehm-link" href="https://www.totehm.com/totehm" aria-label="Back to your Totehm"><img src="/assets/img/totehm_logo.png" alt=""></a>
       </div>
     </div>
-  </main>
-  <aside id="neuro-panel" aria-label="Neurological reasons">
-    <button id="neuro-toggle" type="button" aria-expanded="true" aria-controls="neuro-content">Neurological reasons</button>
-    <div id="neuro-content" role="region" aria-label="Current step explanation" tabindex="0"></div>
-  </aside>
-</div>
+  </div>
+</main>
 
 <script type="module">
 const VIDEO_BASE = 'https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/stoner-method/';
@@ -235,6 +254,7 @@ const videos = [...document.querySelectorAll('#vid-wrap > video')];
 const higher = el('btn-slogan');
 const videoControl = el('logo-btn');
 const choiceControls = [el('step0-ui'), el('zone-plus'), el('zone-minus')];
+const neuroPanel = el('neuro-panel');
 const neuroToggle = el('neuro-toggle');
 const neuroContent = el('neuro-content');
 const loading = el('loading');
@@ -247,16 +267,16 @@ let pending = null;
 let busy = false;
 let retryStep = 0;
 
-neuroToggle.addEventListener('click', () => {
-  neuroContent.hidden = !neuroContent.hidden;
-  el('neuro-panel').classList.toggle('is-collapsed', neuroContent.hidden);
-  neuroToggle.setAttribute('aria-expanded', String(!neuroContent.hidden));
-});
+function toggleNeuro(open) {
+  neuroContent.hidden = !open;
+  neuroToggle.setAttribute('aria-expanded', String(open));
+}
+neuroToggle.addEventListener('click', () => toggleNeuro(neuroContent.hidden));
 
 function showNeuro(markup) {
+  toggleNeuro(false);
   neuroContent.innerHTML = markup.replaceAll('{H}',
     '<span class="higher-inline-p" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>');
-  neuroContent.scrollTop = 0;
 }
 
 // Préparer la première image sur la voie cachée. Un choix High peut remplacer
@@ -347,6 +367,7 @@ async function go(index) {
     syncVideoControl();
 
     higher.hidden = step === 0;
+    neuroPanel.hidden = step === 0;
     for (const control of choiceControls) control.hidden = true;
     higher.querySelector('use').setAttribute('href', '#higher-' + STEPS[step][1]);
     showNeuro(NEURO[step]);
@@ -369,6 +390,7 @@ async function go(index) {
 function revealChoices(video) {
   if (video !== visible || step !== 0) return;
   for (const control of choiceControls) control.hidden = false;
+  neuroPanel.hidden = false;
   videoControl.hidden = true;
 }
 
@@ -386,6 +408,13 @@ for (const video of videos) {
 for (const id of ['btn-low', 'zone-minus']) el(id).addEventListener('click', () => go(1));
 for (const id of ['btn-high-blue', 'zone-plus']) el(id).addEventListener('click', () => go(2));
 retry.addEventListener('click', () => go(retryStep));
+higher.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  higher.classList.add('is-press');
+});
+for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
+  higher.addEventListener(name, () => higher.classList.remove('is-press'));
+}
 higher.addEventListener('click', () => {
   if (busy) return;
   if (step + 1 < STEPS.length) {
@@ -395,9 +424,10 @@ higher.addEventListener('click', () => {
   visible.pause();
   el('stoner-content').hidden = true;
   el('close-screen').hidden = false;
-  el('stoner-player').scrollTop = 0;
-  el('wa-btn').focus({ preventScroll:true });
+  el('wa-btn').before(neuroPanel);
   showNeuro(NEURO_CLOSE);
+  el('stage').scrollTop = 0;
+  neuroToggle.focus({ preventScroll:true });
 });
 videoControl.addEventListener('click', async () => {
   if (busy || !visible) return;

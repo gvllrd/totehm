@@ -546,6 +546,17 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
    doigt tourne l'objet au lieu de faire défiler la page.
    ⚠️ POSÉ, LA FACE VISIBLE N'A AUCUNE TRANSFORMATION (`is-flat`, `is-back`) :
    on n'garde jamais un `rotateY(180deg)` éternel — c'est l'invariant de COM. */
+/* ══ LA TOUCHE HIGHER · copié de tools/higher_key.css ══ */
+.higher-key-art{display:block;overflow:visible}
+.higher-key-base{transform:translateY(4px)}
+.higher-key-face{transition:transform .12s ease,filter .16s ease}
+.higher-key.is-press .higher-key-face,button.higher-key:active .higher-key-face{
+  transform:translateY(3px);filter:brightness(.94);transition-duration:.055s}
+@media(hover:hover){
+  .higher-key:hover:not(.is-press) .higher-key-face{filter:brightness(1.1)}
+}
+@media(prefers-reduced-motion:reduce){.higher-key-face{transition:none}}
+/* ══ fin higher_key ══ */
 .hi{position:relative;width:min(52vw,200px);margin-bottom:9px;perspective:480px;
   cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .hi.tenu{cursor:grabbing}
@@ -1192,6 +1203,13 @@ const PASSAGE=(()=>{
       <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
     </mask>
     <!-- LE DOS : la MÊME pièce, le MÊME masque, sans l'encre. -->
+    <linearGradient id="higher-key-finish" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".04" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".36" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".58" stop-opacity="0"/>
+      <stop offset="1" stop-opacity=".28"/>
+    </linearGradient>
     <symbol id="higher-dos" viewBox="0 0 600 200">
       <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
     </symbol>
@@ -1213,11 +1231,17 @@ const PASSAGE=(()=>{
 <!-- Pas de `role=button` : la pièce PORTE une saisie, et un bouton ne contient
      pas de champ. Comme `#gate-asteroid` sur COM, c'est un objet qu'on prend —
      le clavier l'ouvre par Entrée ou Espace (`aria-label` + `tabindex`). -->
-<div class="hi" id="hi" tabindex="0" aria-label="Higher — open the Stoner Method, turn it over to open my board">
+<div class="hi higher-key" id="hi" tabindex="0" aria-label="Higher — open the Stoner Method, turn it over to open my board">
 <div class="slogan" id="slogan">
   <div class="hi-face hi-front">
-    <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use>
-      <rect class="hi-light" width="600" height="200" mask="url(#hmask)" fill="#000" opacity="0"></rect></svg>
+    <svg class="higher-key-art" viewBox="0 0 600 200" aria-hidden="true">
+      <rect class="higher-key-base" width="600" height="200" fill="#202040" mask="url(#hmask)"/>
+      <g class="higher-key-face">
+        <use href="#higher-slogan"></use>
+        <rect width="600" height="200" fill="url(#higher-key-finish)" mask="url(#hmask)"/>
+        <rect class="hi-light" width="600" height="200" mask="url(#hmask)" fill="#000" opacity="0"/>
+      </g>
+    </svg>
   </div>
   <div class="hi-face" id="sl-back" aria-hidden="true" inert>
     <svg id="sl-dos" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"></use>
@@ -2105,7 +2129,7 @@ const HI=(()=>{
     card.style.transform='';
     lights.forEach(l=>l.setAttribute('opacity','0'));
     card.classList.add('is-flat'); card.classList.toggle('is-back',face===1);
-    sc.classList.remove('tenu');
+    sc.classList.remove('tenu','is-press');
     dos.inert=face===0;
     dos.setAttribute('aria-hidden',String(face===0));
   }
@@ -2155,6 +2179,7 @@ const HI=(()=>{
     if(mode!=='plat') return;
     appui={id:e.pointerId,x0:e.clientX,y0:e.clientY,th0:th,rx:0,on:false,hist:[]};
     aGlisse=false;
+    if(face===0) sc.classList.add('is-press');
     try{ sc.setPointerCapture(e.pointerId); }catch(_){}
   });
   /* L'appui long d'Android appelle un menu : pas sur le papier. */
@@ -2164,6 +2189,7 @@ const HI=(()=>{
     if(!appui.on){
       if(Math.hypot(e.clientX-appui.x0,e.clientY-appui.y0)<7) return;
       appui.on=true; aGlisse=true;
+      sc.classList.remove('is-press');
       if(mode==='plat') quitterRepos();
       appui.th0=th; om=0; mode='tenu'; last=0; sc.classList.add('tenu'); kick();
     }
@@ -2175,6 +2201,7 @@ const HI=(()=>{
   });
   const lacher=e=>{
     if(!appui||e.pointerId!==appui.id) return;
+    sc.classList.remove('is-press');
     if(!appui.on){ appui=null; return; }          /* un tap : le clic s'en charge */
     om=elan(performance.now());
     const d=th-appui.th0, a=Math.abs(d)%360;
@@ -2184,6 +2211,7 @@ const HI=(()=>{
   };
   sc.addEventListener('pointerup',lacher);
   sc.addEventListener('pointercancel',lacher);
+  sc.addEventListener('lostpointercapture',lacher);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) kick(); });
   sc.addEventListener('click',e=>{ if(aGlisse){ aGlisse=false; e.stopPropagation(); e.preventDefault(); } },true);
   api.face=()=>face;

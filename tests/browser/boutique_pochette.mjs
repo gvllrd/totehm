@@ -253,16 +253,25 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   const player = pg.locator('#stoner-player'), reader = pg.locator('#neuro-panel');
   const film = pg.locator('#vid-wrap > video.on');
   await film.waitFor();
-  const [mobilePlayer, mobileReader] = await Promise.all([player.boundingBox(), reader.boundingBox()]);
-  ok(mobilePlayer.width === mobileReader.width && mobileReader.y === mobilePlayer.height,
-    'Higher · sur téléphone, les explications sont sous le lecteur');
+  const mobileVideo = await film.boundingBox();
+  ok(Math.abs(mobileVideo.width - 390 * .54) < 1 && Math.abs(mobileVideo.x + mobileVideo.width / 2 - 195) < 1,
+    'Higher · sur téléphone, le lecteur historique est centré et mesure 54 % de la largeur');
   ok(/step_0_know_yourself\.mp4$/.test(await film.getAttribute('src'))
     && await pg.locator('#vid-wrap > video').count() === 2
     && await film.evaluate(v => getComputedStyle(v).borderWidth) === '0px',
     'Higher · les deux voies du lecteur jouent les films sans cadre');
+  const readerToggle = pg.locator('#neuro-toggle');
+  await readerToggle.waitFor();
+  ok(await pg.locator('#neuro-content').isHidden(), 'Higher · les explications démarrent repliées');
+  const [mobileFilm, mobileReader] = await Promise.all([film.boundingBox(), reader.boundingBox()]);
+  ok(mobileReader.y >= mobileFilm.y + mobileFilm.height, 'Higher · l’accordéon s’ouvre sous le film');
+  await pg.tap('#neuro-toggle');
+  ok((await reader.innerText()).includes('Master yourself'), 'Higher · les raisons du premier film peuvent se lire sous Low et High');
   await pg.tap('#btn-low');
   await pg.waitForFunction(() => document.querySelector('#vid-wrap > video.on')?.dataset.step === '1');
-  ok((await reader.textContent()).includes('Every empire')
+  ok(await pg.locator('#neuro-content').isHidden(), 'Higher · un changement d’étape replie les raisons');
+  await pg.tap('#neuro-toggle');
+  ok((await reader.innerText()).includes('Every empire')
     && !(await player.innerText()).includes('Repulse mentally'),
     'Higher · Low ouvre la première étape, avec ses explications et sans la consigne corail');
   await pg.tap('#neuro-toggle');
@@ -299,20 +308,34 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   });
   await pg.goto(origin);
   await pg.waitForFunction(() => window.__totehm_boutique);
-  await Promise.all([pg.waitForURL(origin + '/higher'), pg.locator('#hi').press('Enter')]);
+  const homeHigher = pg.locator('#hi');
+  const raised = await homeHigher.locator('.higher-key-base').evaluate(base => getComputedStyle(base).transform);
+  ok(raised.endsWith(', 4)'), 'Higher · le recto de la boutique reprend le socle des touches du sélecteur');
+  await Promise.all([pg.waitForURL(origin + '/higher'), homeHigher.press('Enter')]);
   const player = pg.locator('#stoner-player'), reader = pg.locator('#neuro-panel');
-  const [desktopPlayer, desktopReader] = await Promise.all([player.boundingBox(), reader.boundingBox()]);
-  ok(desktopPlayer.width === 952 && desktopReader.width === 408 && desktopReader.y === desktopPlayer.y,
-    'Higher · sur ordinateur, la page reprend les colonnes 70/30 de Space en accès invité');
+  const film = await pg.locator('#vid-wrap').boundingBox();
+  ok(film.width === 300 && (film.x + film.width / 2) === 680,
+    'Higher · sur ordinateur, la vidéo de 300 px reste centrée comme dans l’ancienne page');
+  ok(await pg.locator('#totehm-mid').getAttribute('href') === 'https://www.totehm.com/totehm',
+    'Higher · le lien historique vers My TOTEHM est de retour');
   await pg.locator('#btn-high-blue').click();
   const higher = pg.locator('#btn-slogan');
+  await pg.waitForFunction(() => !document.querySelector('#btn-slogan').hasAttribute('aria-busy'));
+  const key = await higher.boundingBox();
+  await pg.mouse.move(key.x + key.width / 2, key.y + key.height / 2);
+  await pg.mouse.down();
+  await pg.waitForFunction(() => getComputedStyle(document.querySelector('#btn-slogan .higher-key-face')).transform.endsWith(', 3)'));
+  await pg.mouse.move(0, 0);
+  await pg.mouse.up();
+  ok(await higher.evaluate(button => !button.classList.contains('is-press')), 'Higher · la touche des étapes s’enfonce puis se relève');
   for(let step = 2; step <= 10; step++) {
     await pg.waitForFunction(index => document.querySelector('#vid-wrap > video.on')?.dataset.step === String(index)
       && !document.querySelector('#btn-slogan').hasAttribute('aria-busy'), step);
     await higher.click();
   }
   await pg.locator('#close-screen').waitFor();
-  ok((await reader.textContent()).includes('This is the whole game')
+  await pg.locator('#neuro-toggle').click();
+  ok((await reader.innerText()).includes('This is the whole game')
     && !(await player.innerText()).includes('Make it Happen')
     && await pg.locator('#wa-btn').getAttribute('href') === '/',
     'Higher · High part du souffle et permet de parcourir chaque étape jusqu’à la signature finale');
