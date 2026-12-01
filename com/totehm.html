@@ -1104,7 +1104,10 @@ body.v-visions{--paper:#2b3a73}
    elle se décale un peu plus haut et à droite, et le TITRE lui réserve
    sa place (`.habit.open .v-name{padding-right}`) — un élément en absolu
    ne pousse rien, c'est au contenu de lui laisser le passage. */
-.w-x{position:absolute;top:2px;right:3px;z-index:3}
+.w-x{position:absolute;top:2px;right:3px;z-index:3;background:none;border:none;
+  color:rgba(255,255,255,.5);font-size:18px;line-height:1;cursor:pointer;
+  padding:2px 5px;transition:color .15s}
+.w-x:hover{color:#fff}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
    Wah (25/11) : « tous les CLOSE / FERMER / DELETE doivent avoir une forme bouton comme la touche croix de la manette
    PS2, c'est-à-dire une croix rouge-violet sur un fond gris-noir, légèrement 3D : il faut que l'on sente que c'est
@@ -2283,6 +2286,8 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 #verso-controls{z-index:4}
 #recto-controls{z-index:34}
 .face-controls>.k2{position:fixed}
+/* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
+   La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
 .side-close{--k2-d:40px;--joy-vue:#0b0b0b}
 :is(.face-controls>.k2,#rdr-locate,.side-close){isolation:isolate;touch-action:manipulation;
   background:none;box-shadow:none;transform:none;filter:none}
@@ -2299,6 +2304,7 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 :is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before{
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
 @media(hover:hover){:is(.face-controls>.k2,#rdr-locate,.side-close):hover::before{filter:brightness(1.2)}}
+/* ══ fin paper_keys ══ */
 #recto-controls :is(.k2,#joy){pointer-events:auto}
 #verso-controls>.k2{pointer-events:none}
 #srch.is-open #verso-controls>.k2{pointer-events:auto}
@@ -3563,7 +3569,6 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 .tlv-note{margin:6px 0;padding:5px 8px;background:#15151a;color:#dddde6;text-align:center}
 .tlv-l{font:700 8.5px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .tlv-l i{font-style:normal}
-#xo-x.k2{--k2-d:38px}
 .tlv-x{position:absolute;z-index:3;top:calc(max(10px,env(safe-area-inset-top)) + 4px);right:10px}
 /* 25/10 — retirer un média (Wah : « il faut pouvoir supprimer les media dans la vue de gauche et de droite ») : DEUX
    gestes — le premier arme (`is-sur`, « delete? », 3 s), le second retire. Rien ne part sur un tap égaré. */
@@ -4441,7 +4446,7 @@ body.no-tree #lv-ram{display:none}
 #lvd-cta[data-va="higher"] .lvh-ticket-label{gap:9px;--higher-paper:#333366}
 #lvd-cta .lvh-get{font:700 clamp(25px,6.6vw,36px)/1 Quantico,sans-serif;color:var(--coral,#fbd5ca);text-transform:none}
 #lvd-cta[data-va="higher"] .lvh-ticket-label svg{width:clamp(98px,27vw,132px);height:auto;aspect-ratio:3}
-#lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3;--k2-d:44px}
+#lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3}
 @media(max-width:650px) and (min-height:601px) and (max-height:700px){
   #lvd{--dc-ill-h:clamp(180px,calc(60dvh - 190px),224px);--dc-ins-b:150px}
   #lvd .lvh-actions{bottom:84px}
@@ -5138,7 +5143,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
     <span class="lvh-ticket-label">OPEN MY T O T E H M</span>
   </button></div>
-  <button class="k2 k2-x" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>
+  <button class="k2 k2-x side-close" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
 <!-- ══ LE VERSO DÉPLIÉ : MES RÉGLAGES · 15/10/2026 ═══════════════════════
@@ -10968,7 +10973,7 @@ function boiteHTML(o){
        repousse sans jamais le croiser. */
     + (o.ouverte&&o.tue?'<button type="button" class="btn g" data-kill="'+o.kind+':'
         +esc(String(o.id))+'">'+o.tue+'</button>':'')
-    + (o.ouverte?'<button type="button" class="w-x k2 k2-x is-s" data-hover-art data-x="1" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>':'')
+    + (o.ouverte?'<button type="button" class="w-x" data-x="1" aria-label="Close">&times;</button>':'')
     + loupeHTML(o.kind+':'+String(o.id))
     +'</span>';
 }
@@ -11379,7 +11384,7 @@ function boiteFiltre(){
     +'<span class="v-name">filter</span>'
     +'<span class="v-sub">'+unit+'</span>'
     + haut + bas
-    +'<button type="button" class="w-x k2 k2-x is-s" data-hover-art data-fx="1" aria-label="Close the filter"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>'
+    +'<button type="button" class="w-x" data-fx="1" aria-label="Close the filter">&times;</button>'
     +loupeHTML('f:0')
     +'</span></span></div>';
 }
@@ -17737,7 +17742,7 @@ window.addEventListener('pageshow',e=>{
 <!-- 12/10 : SPACE et le Club, servis par totehm.com, posés par-dessus le Totehm (`XO`). -->
 <!-- 29/10 — VX : les visionneuses ← et → viennent ici, au-dessus du TOTEHM déployé ([Visualize it], une mini-box spot). -->
 <div id="vx" role="dialog" aria-modal="true" aria-label="My TOTEHM · view" hidden></div>
-<div id="xo" aria-hidden="true"><button id="xo-x" type="button" data-hover-art class="k2 k2-x" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3 L11 11 M11 3 L3 11"/></svg></button></div>
+<div id="xo" aria-hidden="true"><button id="xo-x" type="button" data-hover-art class="k2 k2-x side-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button></div>
 <script>
 /* ══ DISCOVER — copié de tools/discover.js dans chaque page (jamais importé) ══
    Le moteur du « découvrir » : des écrans `.dc-s` dans `.dc-stage`, UN visible à la fois, qui se succèdent au scroll, au

@@ -275,7 +275,7 @@ html,body{width:100%;height:100%;background:#000;color:var(--mid);
 /* L'espace du commentaire, sous le titre : c'est là que quelqu'un se projette.
    Il est réservé même vide — sinon la carte saute d'une hauteur à l'autre. */
 .c-why{min-height:2.9em}
-#info .c-x,.gm-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0));right:16px;--k2-d:44px}
+#info .c-x,.gm-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0));right:16px}
 
 /* ══ 16 · LA BASCULE MAP / CARD ══
    Les deux rendus ne sont plus imposés par la largeur de l'écran : ils sont
@@ -678,6 +678,25 @@ div:not(:has(> :not(br,wbr))):hover,
 .k2j.is-side .k2j-p{opacity:0}
 @media(prefers-reduced-motion:reduce){.k2,.k2r .k2k,.k2j .k2j-c,.k2j .k2j-p,.k2j .k2j-p i{transition:none}}
 /* ══ fin ps2 ══ */
+/* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
+   La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
+.side-close{--k2-d:40px;--joy-vue:#0b0b0b}
+:is(.face-controls>.k2,#rdr-locate,.side-close){isolation:isolate;touch-action:manipulation;
+  background:none;box-shadow:none;transform:none;filter:none}
+:is(.face-controls>.k2,#rdr-locate,.side-close)[hidden]{display:none}
+:is(.face-controls>.k2,#rdr-locate,.side-close)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+  background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--joy-vue) 72%,#fff),0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+:is(.face-controls>.k2,#rdr-locate,.side-close)>svg{width:20px;height:20px;transition:transform .12s ease}
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
+  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
+:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before{
+  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
+@media(hover:hover){:is(.face-controls>.k2,#rdr-locate,.side-close):hover::before{filter:brightness(1.2)}}
+/* ══ fin paper_keys ══ */
 </style>
 </head>
 <body>
@@ -748,7 +767,7 @@ div:not(:has(> :not(br,wbr))):hover,
 
 <!-- LA PORTE : sans compte, choisir une intention ouvre ceci -->
 <div id="gate-modal" class="sheet" role="dialog" aria-label="CONNECT WITH MY TOTEHM">
-  <button class="gm-x k2 k2-x" id="gm-x" type="button" data-hover-art aria-label="Close">
+  <button class="gm-x k2 k2-x side-close" id="gm-x" type="button" data-hover-art aria-label="Close">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg>
   </button>
   <div class="gm-card">
@@ -763,7 +782,7 @@ div:not(:has(> :not(br,wbr))):hover,
 
 <!-- LA FENÊTRE D'UN LIEU (desktop) : plein écran, fond noirci -->
 <div id="info" class="sheet" role="dialog" aria-label="Place">
-  <button class="c-x k2 k2-x" id="info-x" type="button" data-hover-art aria-label="Close">
+  <button class="c-x k2 k2-x side-close" id="info-x" type="button" data-hover-art aria-label="Close">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg>
   </button>
   <div class="c-inner" id="info-body"></div>
