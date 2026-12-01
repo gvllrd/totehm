@@ -2,7 +2,7 @@
 // Wah : « les 5 sont liés et ça forme un storytelling » · « connecté ou pas on passe dans le discover qui par sa
 // simplicité peut faire office de MENU en redirigeant vers d'autres fonctionnalités » · « Higher GPT est dans le
 // dashboard de toute façon ». Donc : ↑ ouvre le Discover (ce n'est plus une vue), le fil conducteur est TA GREATNESS,
-// et UN SEUL objet traverse les six écrans sans jamais disparaître. Tout est simulé : aucune écriture.
+// et UN SEUL objet traverse les quatre écrans sans jamais disparaître. Tout est simulé : aucune écriture.
 // LANCER : node com_accueil_discover.mjs /tmp
 import {launch,page,ok} from './harness.mjs';
 const OUT=process.argv[2]||'.';
@@ -18,7 +18,7 @@ const ecran=pg=>pg.evaluate(()=>{const h=document.getElementById('lvd'),b=docume
     tw:(on.querySelector('.dc-tw')||{}).textContent,
     cta:b.classList.contains('hide')?null:b.textContent.trim(),
     etape:h.dataset.etape,
-    objets:[...h.querySelectorAll('.dc-hero .lvh')].filter(n=>+getComputedStyle(n).opacity>.5).map(n=>n.className.replace('lvh ',''))};});
+    objets:[...h.querySelectorAll('.dc-hero .lvh')].filter(n=>+getComputedStyle(n).opacity>.5).map(n=>n.classList[n.classList.length-1])};});
 const avance=async(pg,k)=>{for(let j=0;j<k;j++){await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1150);}};
 try{
  /* ── 1 · SANS COMPTE : le récit, et sa porte unique ── */
@@ -41,8 +41,8 @@ try{
   await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
   /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
-  ok(e.n===6&&e.i===0&&e.scene==='totehm'&&e.tw.trim()==='Have a life strategy.',
-     'six écrans, le premier ouvre le TOTEHM → '+JSON.stringify(e));
+  ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw.trim()==='Have a life strategy.',
+     'quatre points, le premier ouvre le TOTEHM → '+JSON.stringify(e));
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
        cloneDe:!!document.getElementById('gate-logo')};});
@@ -82,28 +82,49 @@ try{
       ill:[...new Set([...h.querySelectorAll('.dc-s .dc-ill')].map(n=>n.offsetWidth+'×'+n.offsetHeight))]};});
   ok(cadre.colle&&cadre.ill.length===1,
      'l\'objet est posé sur le cadre de l\'écran actif, et tous les cadres ont la même taille → '+JSON.stringify(cadre));
+  await pg.click('#lvd-tab-telegram');
+  await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-tg')).opacity>.98);
+  const tg=await pg.evaluate(()=>{
+    const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf');
+    const carte=h.querySelector('.lvh-tg .lvh-talk-card');
+    const centre=sf.querySelector('.sfv-g').getBoundingClientRect();
+    return {i:+h.dataset.i, mode:h.dataset.preview, grind:sf.classList.contains('is-grind-only'),
+      pile:getComputedStyle(sf.querySelector('.sfpile')).opacity,
+      cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
+      auDessus:carte.getBoundingClientRect().bottom<=centre.top, texte:carte.textContent};
+  });
+  ok(tg.i===0&&tg.mode==='telegram'&&tg.grind&&tg.pile==='1'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
+    &&/pull-up/.test(tg.texte)&&tg.texte.includes('On ItNo TimeNo Energy'),
+    'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
+  await pg.locator('#lvd-tab-telegram').press('ArrowRight');
+  await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity>.98);
+  const gpt=await pg.evaluate(()=>{
+    const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf'), carte=h.querySelector('.lvh-gp .lvh-talk-card');
+    return {i:+h.dataset.i, mode:h.dataset.preview, cinq:sf.classList.contains('is-grind')&&!sf.classList.contains('is-grind-only')
+      &&[...sf.querySelectorAll('.sfv-s,.sfv-v')].every(e=>+getComputedStyle(e).opacity>.98),
+      auDessus:carte.getBoundingClientRect().bottom<=sf.querySelector('.sfv-g').getBoundingClientRect().top,
+      texte:carte.textContent};
+  });
+  ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.cinq&&gpt.auDessus&&gpt.texte.includes('I tapped No Time')&&gpt.texte.includes('strict pull-up'),
+    'Higher GPT poursuit le même exemple, avec les cinq vues dans le premier point → '+JSON.stringify(gpt));
+  await pg.click('#lvd-tab-totehm');
+  await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity<.02);
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
-  const attendu=[['totehm','lvh-pp','Create my TOTEHM'],['telegram','lvh-pp+lvh-tg','Create my TOTEHM'],
-                 ['chatgpt','lvh-pp+lvh-gp','my ChatGPT'],['inspiration','lvh-pp','Subscribe to a TOTEHM'],
+  const attendu=[['totehm','lvh-pp','Create my TOTEHM'],['inspiration','lvh-pp','Subscribe to a TOTEHM'],
                  ['higher','lvh-pp','Get'],['club','lvh-rd','Integrate figher.club']];
   const vu=[];
   const cadres=[];
   const perforations=[];
-  for(let k=0;k<6;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.scene,x.objets.join('+'),x.cta]);
+  for(let k=0;k<4;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.scene,x.objets.join('+'),x.cta]);
     perforations.push(await pg.locator('#lvd-cta .lvh-ticket-face path').evaluate(p=>(p.getAttribute('d').match(/M /g)||[]).length));
-    if(x.scene==='telegram'){
-      const tg=await pg.evaluate(()=>{
-        const sf=document.getElementById('lvd-sf'), carte=document.querySelector('#lvd .lvh-tg-card');
-        const centre=sf.querySelector('.sfv-g').getBoundingClientRect();
-        return {grind:sf.classList.contains('is-grind-only')&&getComputedStyle(sf.querySelector('.sfpile')).opacity==='1',
-          cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
-          auDessus:carte.getBoundingClientRect().bottom<=centre.top,
-          reponses:[...carte.querySelectorAll('.lvh-tg-actions span')].map(b=>b.textContent),
-          exemple:carte.querySelector('.lvh-tg-from').textContent};
+    if(x.scene==='higher'){
+      const get=await pg.evaluate(()=>{
+        const c=document.getElementById('lvd-cta'), mot=c.querySelector('.lvh-get'), badge=c.querySelector('.lvh-ticket-label svg');
+        return {corail:getComputedStyle(mot).color, police:getComputedStyle(mot).fontFamily, graisse:getComputedStyle(mot).fontWeight,
+          taille:badge.getBoundingClientRect().width, fond:getComputedStyle(c.querySelector('.lvh-ticket-face')).visibility};
       });
-      ok(tg.grind&&tg.cotes.every(x=>x==='0')&&tg.auDessus
-        &&tg.reponses.join('|')==='On It|No Time|No Energy'&&tg.exemple.includes('example'),
-        'le TOTEHM se replie sur le Grind, sous l’exemple Telegram → '+JSON.stringify(tg));
+      ok(get.corail==='rgb(251, 213, 202)'&&get.police.includes('Quantico')&&get.graisse==='700'&&get.taille>=98&&get.fond==='hidden',
+        'Get Higher conserve le slogan en grand et le Get en Quantico gras corail → '+JSON.stringify(get));
     }
     if(x.scene==='inspiration'){
       await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
@@ -122,9 +143,9 @@ try{
       return Math.round(f.width)+'×'+Math.round(f.height);}));
     ok(x.objets.length>=1,'écran '+k+' : le cadre n\'est JAMAIS vide → '+JSON.stringify(x.objets)); }
   ok([...new Set(cadres)].length===1&&/^(\d+)×\1$/.test(cadres[0]),
-     '25/11 · les six objets reprennent les MÊMES dimensions, un carré → '+JSON.stringify([...new Set(cadres)]));
+     'les quatre cadres gardent les mêmes dimensions carrées → '+JSON.stringify([...new Set(cadres)]));
   ok(JSON.stringify(vu)===JSON.stringify(attendu),
-     'TOTEHM, TotehmBot, Higher ChatGPT, inspiration, Get Higher, Figher Club → '+JSON.stringify(vu));
+     'Stratégie, Creator Economy, Get Higher, Figher Club → '+JSON.stringify(vu));
   ok(perforations.every(n=>n>=6)&&new Set(perforations).size>1,
      'le nombre de perforations suit la largeur des libellés → '+perforations.join(', '));
   const piece=await pg.evaluate(()=>document.querySelector('#lvd .lvh-pp .sfcmd').className);
@@ -138,18 +159,17 @@ try{
          const h=e.querySelector('.dc-tw'), p=e.querySelector('.lvh-what');
          return {how:h.dataset.txt||h.textContent, what:p.textContent, dessous:h.nextElementSibling===p};
        })};});
-   ok(s.badge&&s.question==='How do you achieve greatness?'&&s.caps==='evenodd'&&s.relief==='none'
-      &&s.mots.length===6&&s.mots.every(m=>m.how&&m.what&&m.dessous)&&s.mots[1].how==='Have it in mind all the time.',
-      'la question guide les six écrans HOW / WHAT et les portes reprennent le Higher plat → '+JSON.stringify(s));}
+   ok(s.badge&&s.question==='Achieve your greatness'&&s.caps==='evenodd'&&s.relief==='none'
+      &&s.mots.length===4&&s.mots.every(m=>m.how&&m.what&&m.dessous),
+      'Achieve your greatness guide les quatre écrans HOW / WHAT → '+JSON.stringify(s));}
   const nat=await pg.evaluate(()=>{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
-      gpt:document.querySelector('#lvd .lvh-gp-logo img').src===document.getElementById('rf-gpt').src
-        &&!!document.querySelector('#lvd .lvh-gp-logo use[href="#higher-badge"]'),
+      croix:document.getElementById('lvd-x').classList.contains('k2-x'),
       abonnement:document.querySelector('#lvd [data-scene="inspiration"] .dc-p').textContent,
       video:!!document.querySelector('#lvd .lvh-vid video'),
       orphelins:document.querySelectorAll('#lvd .dc-hero [data-open],#lvd .dc-hero [data-go],#lvd .dc-hero button').length};});
-  ok(nat.radar&&nat.spots>=6&&nat.gpt&&nat.video&&nat.orphelins===0,
-     'le radar tourne, le logo ChatGPT porte son badge et le film garde le papier → '+JSON.stringify(nat));
+  ok(nat.radar&&nat.spots>=6&&nat.croix&&nat.video&&nat.orphelins===0,
+     'le radar tourne, la croix est une touche et le film garde le papier → '+JSON.stringify(nat));
   ok(nat.abonnement.includes('Each creator sets their yearly price'),
      'Inspiration indique que chaque créateur fixe son prix annuel');
   /* 26/11 (Wah) : « on affiche d'abord les animations, ensuite la phrase » — et SURTOUT : « tout au long du
@@ -160,7 +180,7 @@ try{
        window.__suivi.push({hero:+getComputedStyle(h.querySelector('.dc-hero')).opacity, max:Math.max(0,...o)});
        if(window.__suivi.length<1400) requestAnimationFrame(tic); };
      requestAnimationFrame(tic); });
-   for(let k=1;k<=5;k++){ await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(2400); }
+   for(let k=1;k<=3;k++){ await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(2400); }
    const s=await pg.evaluate(()=>window.__suivi);
    const creux=Math.min(...s.map(x=>x.max)), noir=s.filter(x=>x.hero<.98).length;
    ok(s.length>300&&noir===0&&creux>=.4,
@@ -177,7 +197,7 @@ try{
       'l\'ordre : l\'objet se transforme (0, toujours visible), PUIS la phrase (1), PUIS la porte (2) → '+JSON.stringify({e0,e1,e2,iw,ic}));}
   await pg.screenshot({path:OUT+'/accueil_discover.png'});
   /* 60 / 30 / 10 : hors de l'objet (ses couleurs sont natives), aucune couleur */
-  const coul=await pg.evaluate(()=>{const vus=new Set();for(const e of document.querySelectorAll('#lvd *')){ if(e.closest('.tw,.dc-hero')) continue; const c=getComputedStyle(e);
+  const coul=await pg.evaluate(()=>{const vus=new Set();for(const e of document.querySelectorAll('#lvd *')){ if(e.closest('.tw,.dc-hero,.k2-x,.lvh-get')) continue; const c=getComputedStyle(e);
       for(const v of [c.color,c.backgroundColor]){ const m=v.match(/\d+(\.\d+)?/g); if(!m||(m[3]!==undefined&&+m[3]===0)) continue; const [r,g,b]=m.map(Number); if(Math.max(r,g,b)-Math.min(r,g,b)>24) vus.add(v); } } return [...vus];});
   ok(coul.length===0,'60 / 30 / 10 : hors de l\'objet, noir, blanc, gris — rien d\'autre → '+JSON.stringify(coul));
   /* sans TOTEHM, toutes les portes mènent à la même : s'inscrire */
@@ -217,8 +237,12 @@ try{
   let a=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue,bouge:window.__totehm_lv().bouge}));
   ok(a.ouvert&&a.vue==='c'&&!a.bouge,'25/11 · [GREATNESS] OUVRE LE RÉCIT : aucune vue ne s\'ouvre, le centre ne bouge pas → '+JSON.stringify(a));
   const portes=[];
-  for(let k=0;k<6;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
-  ok(JSON.stringify(portes)===JSON.stringify(['Open my TOTEHM','Configure TotehmBot','my ChatGPT',
+  await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+  await pg.click('#lvd-tab-telegram'); portes.push((await ecran(pg)).cta);
+  await pg.click('#lvd-tab-chatgpt'); portes.push((await ecran(pg)).cta);
+  await pg.click('#lvd-tab-totehm');
+  for(let k=0;k<4;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
+  ok(JSON.stringify(portes)===JSON.stringify(['Configure TotehmBot','my ChatGPT','Open my TOTEHM',
      'Find an ecosystem','Get','Integrate figher.club']),
      'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};

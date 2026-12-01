@@ -53,7 +53,7 @@ try{
       await ctx.close(); continue;
     }
     /* 24/11 (Wah : « Higher GPT est dans le dashboard de toute façon ») — ↑ N'EST PLUS UNE VUE : il ouvre le RÉCIT,
-       qui sert de menu. Higher my ChatGPT se rejoint au troisième écran et par le verso
+       qui sert de menu. Higher my ChatGPT se rejoint dans les aperçus du premier écran et par le verso
        (Go Higher). Le panneau `#lv-b` dort en attendant le ménage : plus aucun geste n'y mène, donc on ne le teste plus. */
     /* 25/11 (Wah) : connecté, ↑ ouvre la PRISE RAPIDE ; le récit s'ouvre par la touche [GREATNESS]. */
     await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1200);
@@ -62,10 +62,13 @@ try{
     await pg.click('#lv-great');await pg.waitForTimeout(1300);
     const recit=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
     ok(prise&&recit.ouvert&&recit.vue==='c',sample.name+' · ↑ opens the quick capture, [GREATNESS] opens the story, no view travel → '+JSON.stringify(recit));
-    for(let k=0;k<2;k++){await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1150);}
+    await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+    await pg.click('#lvd-tab-chatgpt');
     const porte=await pg.evaluate(()=>{const b=document.getElementById('lvd-cta');
-      return {i:+document.getElementById('lvd').dataset.i,aria:b.getAttribute('aria-label'),badge:!!b.querySelector('use[href="#higher-badge"]')};});
-    ok(porte.i===2&&porte.aria==='Higher my ChatGPT'&&porte.badge,sample.name+' · the third screen carries [Higher my ChatGPT] → '+JSON.stringify(porte));
+      const recit=document.getElementById('lvd');
+      return {i:+recit.dataset.i,preview:recit.dataset.preview,aria:b.getAttribute('aria-label'),badge:!!b.querySelector('use[href="#higher-badge"]')};});
+    ok(porte.i===0&&porte.preview==='chatgpt'&&porte.aria==='Higher my ChatGPT'&&porte.badge,
+      sample.name+' · the Higher GPT preview carries [Higher my ChatGPT] inside the first screen → '+JSON.stringify(porte));
     await pg.screenshot({path:OUT+'/'+sample.name+'.png'});
     await pg.click('#lvd-cta');
     if(sample.guest){

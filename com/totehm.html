@@ -1104,10 +1104,7 @@ body.v-visions{--paper:#2b3a73}
    elle se décale un peu plus haut et à droite, et le TITRE lui réserve
    sa place (`.habit.open .v-name{padding-right}`) — un élément en absolu
    ne pousse rien, c'est au contenu de lui laisser le passage. */
-.w-x{position:absolute;top:2px;right:3px;z-index:3;background:none;border:none;
-  color:rgba(255,255,255,.5);font-size:18px;line-height:1;cursor:pointer;
-  padding:2px 5px;transition:color .15s}
-.w-x:hover{color:#fff}
+.w-x{position:absolute;top:2px;right:3px;z-index:3}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
    Wah (25/11) : « tous les CLOSE / FERMER / DELETE doivent avoir une forme bouton comme la touche croix de la manette
    PS2, c'est-à-dire une croix rouge-violet sur un fond gris-noir, légèrement 3D : il faut que l'on sente que c'est
@@ -3566,10 +3563,7 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 .tlv-note{margin:6px 0;padding:5px 8px;background:#15151a;color:#dddde6;text-align:center}
 .tlv-l{font:700 8.5px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .tlv-l i{font-style:normal}
-.view-close{width:38px;height:38px;padding:0;border:0;border-radius:9px;
-  background:rgba(18,18,22,.82);color:#d8d8e0;cursor:pointer}
-.view-close svg{display:block;margin:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
-.view-close:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#xo-x.k2{--k2-d:38px}
 .tlv-x{position:absolute;z-index:3;top:calc(max(10px,env(safe-area-inset-top)) + 4px);right:10px}
 /* 25/10 — retirer un média (Wah : « il faut pouvoir supprimer les media dans la vue de gauche et de droite ») : DEUX
    gestes — le premier arme (`is-sur`, « delete? », 3 s), le second retire. Rien ne part sur un tap égaré. */
@@ -4380,9 +4374,9 @@ body.no-tree #lv-ram{display:none}
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
 #lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
-#lvd[data-scene="telegram"] .lvh-pp{transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 - 4px))}
+#lvd[data-preview="telegram"] .lvh-pp,#lvd[data-preview="chatgpt"] .lvh-pp{
+  transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 - 4px))}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
-#lvd[data-scene="chatgpt"] .lvh-pp{transform:translateY(22%) scale(.56)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
 #lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
@@ -4394,10 +4388,10 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
 #lvd[data-scene="higher"] .lvh-vid.is-pret{opacity:1}
-/* Aperçu du rappel, posé au-dessus des trois touches restées ouvertes. */
-#lvd .lvh-tg{align-items:flex-start;z-index:2;transform:translateY(12px);pointer-events:none}
-#lvd[data-scene="telegram"] .lvh-tg{opacity:1;transform:none}
-#lvd .lvh-tg-card{display:grid;gap:4px;width:min(100%,264px);padding:8px 10px;text-align:left;
+/* Les deux conversations gardent le même cadre, au-dessus du Grind ou des cinq vues. */
+#lvd .lvh-talk{align-items:flex-start;z-index:2;transform:translateY(12px);pointer-events:none}
+#lvd[data-preview="telegram"] .lvh-tg,#lvd[data-preview="chatgpt"] .lvh-gp{opacity:1;transform:none}
+#lvd .lvh-talk-card{display:grid;gap:4px;width:min(100%,264px);padding:8px 10px;text-align:left;
   background:#242428;border-radius:8px;color:#f6f6f7}
 #lvd .lvh-tg-from{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.04em;color:#b8b8bf}
 #lvd .lvh-tg-habit{font:400 15px/1.15 Quantico,sans-serif}
@@ -4405,13 +4399,9 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #lvd .lvh-tg-actions span{padding:4px 1px;border-radius:4px;background:#3a3a40;text-align:center;
   white-space:nowrap;font:400 10px/1.3 'Space Mono',monospace}
-/* Higher reste au centre du logo ChatGPT pendant que le logo tourne. */
-#lvd .lvh-gp{align-items:flex-start;transform:translateY(10px) scale(.9);visibility:hidden}
-#lvd[data-scene="chatgpt"] .lvh-gp{opacity:1;transform:none;visibility:visible}
-#lvd .lvh-gp-logo{position:relative;display:grid;place-items:center;width:clamp(72px,44%,120px);aspect-ratio:1}
-#lvd .lvh-gp-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#lvd[data-scene="chatgpt"] .lvh-gp-logo img{animation:cg-orbit 30s linear infinite}
-#lvd .lvh-gp-logo svg{position:relative;width:46%;height:auto;aspect-ratio:3}
+#lvd .lvh-gp-turn{padding:3px 6px;font:400 10px/1.25 'Space Mono',monospace;color:#e3e3e7}
+#lvd .lvh-gp-turn b{font-weight:700;color:#fff}
+#lvd .lvh-gp-turn.is-user{background:#36363c;border-radius:4px}
 /* Le verso du dashboard dans le carré perforé du TOTEHM. */
 #lvd .lvh-pap{position:relative;width:var(--lvh-s);height:var(--lvh-s);flex:none;background:var(--perfo) 0 0/100% 100% no-repeat}
 #lvd .lvh-vs{position:absolute;left:50%;top:50%;width:230px;display:flex;flex-direction:column;align-items:center;gap:10px;
@@ -4429,17 +4419,31 @@ body.no-tree #lv-ram{display:none}
   font:400 10px/1.35 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#b8b8bf}
 #lvd .lvh-what{opacity:0;transition:opacity .32s ease}
 #lvd[data-etape="2"] .dc-s.is-on .lvh-what{opacity:1}
+#lvd .lvh-first{display:grid;justify-items:center;gap:6px;visibility:hidden}
+#lvd[data-etape="2"] .dc-s.is-on .lvh-first{visibility:visible}
+#lvd .lvh-first-copy{display:grid;justify-items:center}
+#lvd .lvh-first-copy [role="tabpanel"]{grid-area:1/1}
+#lvd .lvh-first-copy [aria-hidden="true"]{visibility:hidden}
+#lvd .lvh-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+#lvd .lvh-tabs button{min-height:34px;padding:3px 4px;border:0;border-bottom:1px solid transparent;
+  background:none;color:#b8b8bf;cursor:pointer;font:400 11px/1.2 'Space Mono',monospace}
+#lvd .lvh-tabs [aria-selected="true"]{color:#fff;border-bottom-color:#b8b8bf}
+#lvd .lvh-tabs button:focus-visible{outline:1px solid #fff;outline-offset:2px}
 #lvd-cta.lvh-ticket{position:relative;min-height:44px;padding:10px 24px;border-radius:0;
   background:none;box-shadow:none;transform:none}
-#lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#3a3a40;pointer-events:none;transition:fill .16s ease}
+#lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#242429;pointer-events:none;transition:fill .16s ease}
 #lvd .lvh-ticket-label{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;--higher-paper:transparent}
-@media(hover:hover){#lvd-cta:hover .lvh-ticket-face{fill:#494950}}
-#lvd-cta:active .lvh-ticket-face{fill:#303036}
+@media(hover:hover){#lvd-cta:hover .lvh-ticket-face{fill:#303037}}
+#lvd-cta:active .lvh-ticket-face{fill:#1b1b20}
+#lvd-cta[data-va="higher"] .lvh-ticket-face{visibility:hidden}
+#lvd-cta[data-va="higher"] .lvh-ticket-label{gap:9px;--higher-paper:#333366}
+#lvd-cta .lvh-get{font:700 clamp(25px,6.6vw,36px)/1 Quantico,sans-serif;color:var(--coral,#fbd5ca);text-transform:none}
+#lvd-cta[data-va="higher"] .lvh-ticket-label svg{width:clamp(98px,27vw,132px);height:auto;aspect-ratio:3}
+#lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3;--k2-d:44px}
 @media(max-height:620px){#lvd .lvh-question{top:39px}}
 @media(max-height:440px){#lvd .lvh-question{top:36px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){
   #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-r,.lvh-what,.lvh-ticket-face,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
-  #lvd[data-scene="chatgpt"] .lvh-gp-logo img{animation:none}
 }
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
@@ -5075,16 +5079,24 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
 <!-- Le Discover de Greatness. Le TOTEHM ouvre le récit, accompagne les usages et rejoint le radar du Club. -->
 <div class="dc is-overlay is-illustre is-hero is-carre has-cta has-x" id="lvd" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
-  <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3 4 5" id="lvd-o"></div></div>
+  <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
-  <p class="lvh-question">How do you achieve greatness?</p>
+  <p class="lvh-question">Achieve your greatness</p>
   <div class="dc-stage">
-    <div class="dc-s" data-scene="totehm" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Have a life strategy.</h2>
-      <p class="dc-p lvh-what">TOTEHM brings insights from project management, psychology and neuroscience into one tool for seeing any project through, from vision to action.</p></div>
-    <div class="dc-s" data-scene="telegram" data-cta="telegram"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Have it in mind all the time.</h2>
-      <p class="dc-p lvh-what">TotehmBot draws on research into memory and cues to anchor your Grind in daily life, bringing each Habit and its why back to mind in Telegram.</p></div>
-    <div class="dc-s" data-scene="chatgpt" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think through your next move.</h2>
-      <p class="dc-p lvh-what">Higher ChatGPT uses the TOTEHM you choose to share to help you think through a decision in the context of your own strategy.</p></div>
+    <div class="dc-s" data-scene="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Have a life strategy.</h2>
+      <div class="lvh-what lvh-first">
+        <div class="lvh-first-copy">
+          <p class="dc-p" id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm">Build your strategy with TOTEHM, drawing on project management, psychology and neuroscience.</p>
+          <p class="dc-p" id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" aria-hidden="true">TotehmBot helps anchor your Grind by bringing each Habit and its why back to mind in Telegram.</p>
+          <p class="dc-p" id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" aria-hidden="true">Think through your next move with Higher GPT, using the five views of the TOTEHM you choose to share.</p>
+        </div>
+        <div class="lvh-tabs" role="tablist" aria-label="Your life strategy">
+          <button type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" aria-controls="lvd-copy-totehm" aria-selected="true">TOTEHM</button>
+          <button type="button" id="lvd-tab-telegram" role="tab" data-preview="telegram" data-porte="telegram" aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">TotehmBot</button>
+          <button type="button" id="lvd-tab-chatgpt" role="tab" data-preview="chatgpt" data-porte="gpt" aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">Higher GPT</button>
+        </div>
+      </div>
+    </div>
     <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Learn from people who inspire you.</h2>
       <p class="dc-p lvh-what">Subscribe to a member’s TOTEHM to explore the strategy they share. Each creator sets their yearly price.</p></div>
     <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Get in the right state to act.</h2>
@@ -5097,7 +5109,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
     <span class="lvh-ticket-label">Create my TOTEHM</span>
   </button></div>
-  <button class="dc-x" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>
+  <button class="k2 k2-x" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>
 </div>
 
 <!-- ══ LE VERSO DÉPLIÉ : MES RÉGLAGES · 15/10/2026 ═══════════════════════
@@ -10927,7 +10939,7 @@ function boiteHTML(o){
        repousse sans jamais le croiser. */
     + (o.ouverte&&o.tue?'<button type="button" class="btn g" data-kill="'+o.kind+':'
         +esc(String(o.id))+'">'+o.tue+'</button>':'')
-    + (o.ouverte?'<button type="button" class="w-x" data-x="1" aria-label="Close">&times;</button>':'')
+    + (o.ouverte?'<button type="button" class="w-x k2 k2-x is-s" data-hover-art data-x="1" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>':'')
     + loupeHTML(o.kind+':'+String(o.id))
     +'</span>';
 }
@@ -11338,7 +11350,7 @@ function boiteFiltre(){
     +'<span class="v-name">filter</span>'
     +'<span class="v-sub">'+unit+'</span>'
     + haut + bas
-    +'<button type="button" class="w-x" data-fx="1" aria-label="Close the filter">&times;</button>'
+    +'<button type="button" class="w-x k2 k2-x is-s" data-hover-art data-fx="1" aria-label="Close the filter"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>'
     +loupeHTML('f:0')
     +'</span></span></div>';
 }
@@ -16797,9 +16809,10 @@ window.addEventListener('pageshow',e=>{
     const DISC=(()=>{
       const el=$('lvd'), cta=$('lvd-cta'), diagD={ouvertures:0, portes:0, parScroll:0};
       const ecrans=[...el.querySelectorAll('.dc-s')];
+      const listeApercus=el.querySelector('.lvh-tabs'), apercus=[...listeApercus.querySelectorAll('[role="tab"]')];
       const ticket=cta.querySelector('.lvh-ticket-face'), libelle=cta.querySelector('.lvh-ticket-label');
       const decoupe=ticket.querySelector('path');
-      let dc=null, ouvert=false, origine=null, t=0, illus=false;
+      let dc=null, ouvert=false, origine=null, t=0, illus=false, apercuActif=apercus[0];
       const BADGE='<svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg>';
       function tracerTicket(){
         const w=cta.clientWidth, h=cta.clientHeight;
@@ -16857,17 +16870,18 @@ window.addEventListener('pageshow',e=>{
             +'<span class="lvh-r"><span class="vs-month"><b>60 €</b><i>per year · stop anytime</i></span></span>'
           +'</span></span></div>'
         +'</div>'
-        +'<div class="lvh lvh-tg"><div class="lvh-tg-card">'
+        +'<div class="lvh lvh-talk lvh-tg"><div class="lvh-talk-card">'
           +'<span class="lvh-tg-from">TotehmBot · Telegram example</span>'
-          +'<span class="lvh-tg-habit">Write one page of my film</span>'
+          +'<span class="lvh-tg-habit">Practice my pull-ups</span>'
           +'<span class="lvh-tg-prompt">Are you on it?</span>'
-          +'<span class="lvh-tg-why">↺ Why: Finish my short film</span>'
+          +'<span class="lvh-tg-why">↺ Why: My first strict pull-up</span>'
           +'<div class="lvh-tg-actions"><span>On It</span><span>No Time</span><span>No Energy</span></div>'
         +'</div></div>'
-        +'<div class="lvh lvh-gp"><span class="lvh-gp-logo">'
-          +'<img src="'+esc($('rf-gpt').src)+'" alt="" width="1024" height="1024">'
-          +'<svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></span>'
-        +'</div>'
+        +'<div class="lvh lvh-talk lvh-gp"><div class="lvh-talk-card">'
+          +'<span class="lvh-tg-from">Higher GPT · Conversation example</span>'
+          +'<span class="lvh-gp-turn is-user"><b>You</b> · I tapped No Time. What now?</span>'
+          +'<span class="lvh-gp-turn"><b>Higher GPT</b> · Do the short version of your pull-up Habit. Same goal: one strict pull-up.</span>'
+        +'</div></div>'
         +'<div class="lvh lvh-rd"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
       /* ⚠️ LA VIDÉO DE LA MÉTHODE — une COPIE PUBLIQUE, dans le seau `com`. Le seau `stoner-method` est privé DEPUIS
          LE 01/08 parce que ses onze films SONT le produit payant (URL signée après `stoner-gate`) : on ne l'ouvre
@@ -16879,7 +16893,7 @@ window.addEventListener('pageshow',e=>{
         telegram:{a:'Create my TOTEHM', m:'Configure TotehmBot'},
         gpt:{a:BADGE+' my ChatGPT', aa:'Higher my ChatGPT'},
         eco:{a:'Subscribe to a TOTEHM', m:'Find an ecosystem'},
-        higher:{a:'Get '+BADGE, aa:'Get Higher'},
+        higher:{a:'<span class="lvh-get" data-hover-art>Get</span> '+BADGE, aa:'Get Higher'},
         club:{a:'Integrate figher.club', url:'https://www.figher.club/'}
       };
       /* ⚠️ 24/11 (Wah : « le radar est à reprendre avec le vrai sur figher club ainsi que les spots ») — LE RADAR DU
@@ -16943,8 +16957,6 @@ window.addEventListener('pageshow',e=>{
       function illustrer(){
         if(illus) return; illus=true;
         try{ $('lvd-o').innerHTML=HERO(); }catch(e){ console.error('[discover récit]',e&&e.message||e); }
-        const logo=el.querySelector('.lvh-gp-logo img');
-        logo?.addEventListener('error',()=>{ logo.hidden=true; },{once:true});
         /* le cadre, l'enveloppe et la réduction : le moteur de la nomenclature (`tools/discover.js`) */
         if(dc) dc.rafraichir(true); }
       let ouvertureTimer=0, versoTimer=0, sceneActive='';
@@ -16998,22 +17010,23 @@ window.addEventListener('pageshow',e=>{
         }
         versoTimer=setTimeout(()=>frapper(1),760);
       }
-      function conter(scene){
-        if(scene===sceneActive) return;
+      function conter(scene, apercu){
+        if(scene===sceneActive&&apercu===el.dataset.preview) return;
         const scenePrecedente=sceneActive;
         sceneActive=scene;
         el.dataset.scene=scene;
+        el.dataset.preview=apercu;
         clearTimeout(ouvertureTimer);
         const sf=$('lvd-sf');
         const poser=(...etats)=>{ sf.className=['sfcmd','sf-touch',...etats].join(' '); };
         const ouvrirGrind=(...etats)=>poser('is-melt','is-split','is-grind-ready','is-grind',...etats);
-        if(scene==='telegram'){
+        if(apercu==='telegram'){
           el.classList.remove('is-arriving');
           ouvrirGrind('is-grind-only');
         }else if(scene!=='totehm'){
           el.classList.remove('is-arriving');
           poser('is-logo');
-        }else if(mouvementReduit()||scenePrecedente==='telegram'){
+        }else if(apercu==='chatgpt'||mouvementReduit()||scenePrecedente==='totehm'){
           el.classList.remove('is-arriving');
           ouvrirGrind();
         }else{
@@ -17038,10 +17051,35 @@ window.addEventListener('pageshow',e=>{
         const radar=scene==='club' && el.querySelector('.dc-radar');
         if(radar) RADAR.on(radar); else RADAR.off();
       }
+      function selectionnerApercu(bouton){
+        apercuActif=bouton;
+        for(const b of apercus){
+          const actif=b===bouton;
+          b.setAttribute('aria-selected',String(actif));
+          b.tabIndex=actif?0:-1;
+          $(b.getAttribute('aria-controls')).setAttribute('aria-hidden',String(!actif));
+        }
+      }
+      listeApercus.addEventListener('click',e=>{
+        const bouton=e.target.closest('[role="tab"]');
+        if(!bouton||bouton===apercuActif||!ouvert||dc?.index()!==0) return;
+        selectionnerApercu(bouton);
+        peindre(0);
+      });
+      listeApercus.addEventListener('keydown',e=>{
+        const i=apercus.indexOf(e.target), n=apercus.length;
+        if(i<0) return;
+        const prochain={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+        if(prochain===undefined) return;
+        e.preventDefault(); e.stopPropagation();
+        apercus[prochain].focus();
+        apercus[prochain].click();
+      });
       function peindre(i=dc?.index() ?? 0){
-        const e=ecrans[i], cle=e.dataset.cta, por=PORTES[cle];
+        const e=ecrans[i], strategie=e.dataset.scene==='totehm';
+        const cle=strategie?apercuActif.dataset.porte:e.dataset.cta, por=PORTES[cle];
         caler();
-        conter(e.dataset.scene);
+        conter(e.dataset.scene,strategie?apercuActif.dataset.preview:'');
         const moi=inscrit()&&!guest()&&!RO;
         libelle.innerHTML=(moi&&por.m)||por.a;
         cta.dataset.va=cle;
@@ -17057,6 +17095,7 @@ window.addEventListener('pageshow',e=>{
         if(parScroll===true){ diagD.parScroll++; const n=Date.now(); sourdine=n+250; sourdineFin=n+1500; }
         el.hidden=false; illustrer();
         sceneActive='';
+        selectionnerApercu(apercus[0]);
         const papier=el.querySelector('.lvh-pp');
         papier.style.transition='none';
         el.classList.add('is-arriving');
@@ -17669,7 +17708,7 @@ window.addEventListener('pageshow',e=>{
 <!-- 12/10 : SPACE et le Club, servis par totehm.com, posés par-dessus le Totehm (`XO`). -->
 <!-- 29/10 — VX : les visionneuses ← et → viennent ici, au-dessus du TOTEHM déployé ([Visualize it], une mini-box spot). -->
 <div id="vx" role="dialog" aria-modal="true" aria-label="My TOTEHM · view" hidden></div>
-<div id="xo" aria-hidden="true"><button id="xo-x" type="button" data-hover-art class="view-close" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3 L11 11 M11 3 L3 11"/></svg></button></div>
+<div id="xo" aria-hidden="true"><button id="xo-x" type="button" data-hover-art class="k2 k2-x" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3 L11 11 M11 3 L3 11"/></svg></button></div>
 <script>
 /* ══ DISCOVER — copié de tools/discover.js dans chaque page (jamais importé) ══
    Le moteur du « découvrir » : des écrans `.dc-s` dans `.dc-stage`, UN visible à la fois, qui se succèdent au scroll, au
