@@ -9,6 +9,8 @@ export const ORIGIN_RETURN=freeze({
 export const reverseIslandFlight=journey=>journey.outbound.slice().reverse().map(p=>p.slice());
 export const NEW_YORK_FLIGHT=freeze({
  href:'/new-york?arrival=city',
+ departureSeconds:4,
+ arrivalSeconds:3,
  departure:[[12,55,-22],[46,83,-43],[108,103,-63]],
 });
 export function newYorkDeparture(journey){

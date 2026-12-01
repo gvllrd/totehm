@@ -197,17 +197,17 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
   return access.owned;
  }
  function activateStreetSign(){return requestStreetEntry();}
- function startJourney(mode,points,done){
+ function startJourney(mode,points,done,duration=mode==='outbound'?17:12){
   stopInput();cancelTravel();leaveStation();interact();vesselMode=mode;
-  const path=[eye.clone(),...points.map(p=>new T.Vector3(...p))];const curve=new T.CurvePath();for(let i=1;i<path.length;i++)curve.add(new T.LineCurve3(path[i-1],path[i]));rail={curve,elapsed:0,duration:mode==='outbound'?17:12,done};
+  const path=[eye.clone(),...points.map(p=>new T.Vector3(...p))];const curve=new T.CurvePath();for(let i=1;i<path.length;i++)curve.add(new T.LineCurve3(path[i-1],path[i]));rail={curve,elapsed:0,duration,done};
   if(motionReduced){eye.copy(path.at(-1));rail=null;done();}dirty=true;stationState();return true;
  }
- function fly(href,points){
+ function fly(href,points,duration){
   stand();
   const pickup=new T.Vector3(...points[0]),floorPath=walkway.route(eye,pickup);
   const departure=floorPath?floorPath.slice(1).map(p=>[p.x,1.65,p.z]).concat(points.slice(1)):points;
   flightHref=href;
-  return startJourney('outbound',departure,()=>{vesselMode='portal';document.body.classList.add('is-origin-transit');dirty=true;stationState();portalAt=performance.now();});
+  return startJourney('outbound',departure,()=>{vesselMode='portal';document.body.classList.add('is-origin-transit');dirty=true;stationState();portalAt=performance.now();},duration);
  }
  const canDepart=()=>!!vessel&&vesselMode==='island'&&!list&&!hidden&&!paused&&experienceFrozenAt===null;
  async function visitOrigins(){
@@ -221,7 +221,7 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
   return state==='owned'&&fly('/origin?arrival=1&from='+place,vessel.journey.outbound);
  }
  function visitNewYork(){
-  return !newYork&&canDepart()&&fly(NEW_YORK_FLIGHT.href,newYorkDeparture(vessel.journey));
+  return !newYork&&canDepart()&&fly(NEW_YORK_FLIGHT.href,newYorkDeparture(vessel.journey),NEW_YORK_FLIGHT.departureSeconds);
  }
  function returnIsland(done=()=>{}){
   if(!vessel||vesselMode==='island')return false;
@@ -391,9 +391,10 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
  }
  landscape.update(0,eye,false);architecture.update(0,eye,false);book.update(0,eye,!motionReduced);play.update(0,eye,!motionReduced);if(liberty)liberty.update(0,eye,!motionReduced);if(lisbonMonuments)lisbonMonuments.update(0,eye,!motionReduced);
  const arrivalKind=new URLSearchParams(location.search).get('arrival');
- if(arrivalKind==='origin'||newYork&&arrivalKind==='city'){
-  const points=reverseIslandFlight(arrivalKind==='city'?{outbound:newYorkDeparture(vessel.journey)}:vessel.journey);eye.fromArray(points.shift());gaze.fromArray(points[0]);angles();vessel.setReturnFlight(eye);returnReveal=true;document.body.classList.add('is-origin-transit');
-  startJourney('returning',points.concat([ENTRY]),()=>{vesselMode='island';vessel.resetFlight();physics.reset({x:ENTRY[0],z:ENTRY[2]});eye.fromArray(ENTRY);gaze.fromArray(LOOK);angles();dirty=true;stationState();history.replaceState(history.state,'',location.pathname+location.hash);});
+ const cityArrival=newYork&&arrivalKind==='city';
+ if(arrivalKind==='origin'||cityArrival){
+  const points=reverseIslandFlight(cityArrival?{outbound:newYorkDeparture(vessel.journey)}:vessel.journey);eye.fromArray(points.shift());gaze.fromArray(points[0]);angles();vessel.setReturnFlight(eye);returnReveal=true;document.body.classList.add('is-origin-transit');
+  startJourney('returning',points.concat([ENTRY]),()=>{vesselMode='island';vessel.resetFlight();physics.reset({x:ENTRY[0],z:ENTRY[2]});eye.fromArray(ENTRY);gaze.fromArray(LOOK);angles();dirty=true;stationState();history.replaceState(history.state,'',location.pathname+location.hash);},cityArrival?NEW_YORK_FLIGHT.arrivalSeconds:undefined);
  }
  camera.position.copy(eye);camera.lookAt(renderedTarget.copy(gaze));camera.updateMatrixWorld();initialized=true;stationState();renderer.setAnimationLoop(animate);
  addEventListener('pagehide',()=>{pause();if(liberty)liberty.dispose();if(lisbonMonuments)lisbonMonuments.dispose();renderer.setAnimationLoop(null);});

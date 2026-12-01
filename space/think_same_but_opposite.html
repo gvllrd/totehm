@@ -6,7 +6,7 @@
 <script src="/desktop-access.js"></script>
 <meta name="theme-color" content="#000000">
 <title>Think same but opposite — TOTEHM.SPACE</title>
-<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;color:#f4f4f5;font-family:'Space Mono',monospace}
@@ -15,9 +15,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 [hidden]{display:none!important}
 header{position:fixed;inset:0 0 auto;z-index:3;padding:18px max(22px,env(safe-area-inset-left));pointer-events:none}
 header a{display:inline-flex;align-items:center;min-height:44px;padding:8px;font-size:11px;letter-spacing:.12em}
-header a,.hero-discover{pointer-events:auto}
-header a:hover,header a:focus-visible,.hero-discover:hover,.hero-discover:focus-visible{color:#fff}
-header a,.hero-discover,.front-hint{color:#bbb}
+header a{pointer-events:auto}
+header a:hover,header a:focus-visible{color:#fff}
+header a,.front-hint{color:#bbb}
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
    ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
    Totehm par le logo totehm. À la place, sélectionne seulement les textes TOTEHM les plus stratégiques et
@@ -57,51 +57,18 @@ header a,.hero-discover,.front-hint{color:#bbb}
 @media(prefers-reduced-motion:reduce){.tw-p{transform:rotateY(180deg)}.tw.is-plat .tw-p{transform:none}}
 /* ══ fin LE MOT TOTEHM ══ */
 
-/* Each work keeps its original image above its full-screen Discover. */
-#experience-front,#artwork-hero,#discover-stage{position:fixed;inset:0;display:grid;place-items:center;background:#000}
-#experience-front,#artwork-hero{z-index:1;touch-action:none}
+#experience-front,#artwork-hero{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:1}
 #experience-front-stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9}
 #experience-front-canvas{display:block;width:100%;height:100%}
 .front-hit{position:absolute;border:0;background:none;color:transparent;min-width:44px;min-height:44px;transform:translate(-50%,-50%)}
 .front-hit:focus-visible{outline:1px solid #888;outline-offset:2px}
-.front-hint,.hero-discover,.hint{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;text-align:center;font-size:10px;letter-spacing:.1em}
-.front-hint,.hint{pointer-events:none}
-/* Both HTML views use the same frame proportions as the suspended works. */
-.artwork-frame{margin:0;display:grid;place-items:center;width:calc(var(--artwork-height) * var(--artwork-ratio));height:var(--artwork-height);background:var(--artwork-frame-color)}
-.artwork-frame img{display:block;width:var(--artwork-image-width);height:auto}
-#artwork-hero-frame{--artwork-height:min(74dvh,calc(86vw / var(--artwork-ratio)));transform-origin:top left}
-#discover-artwork-frame{--artwork-height:min(19dvh,164px)}
-.is-artwork-transition #artwork-hero{background:transparent;pointer-events:none}
-.is-artwork-transition #artwork-discover,.is-artwork-transition #discover-artwork-frame{visibility:hidden}
-
-.hero-discover{min-height:44px;background:none;border:0;padding:6px 14px;display:grid;justify-items:center;gap:3px;white-space:nowrap}
-.hero-discover svg,.hint svg{width:24px;height:24px;animation:hint-bob 1.6s ease-in-out infinite}
-@keyframes hint-bob{0%,100%{transform:none;opacity:.4}50%{transform:translateY(5px);opacity:1}}
-#discover-stage{padding:64px 24px 150px;outline:none;touch-action:none}
-.story{width:min(100%,680px);display:grid;justify-items:center;gap:clamp(12px,2.6dvh,26px);text-align:center}
-#slide{display:flex;flex-direction:column;gap:18px;opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
-#slide.show{opacity:1;transform:none}
-#slide p{margin:0;white-space:pre-line;font:400 clamp(16px,2vw,23px)/1.6 'Space Mono',monospace;color:#fff}
-#slide p:nth-child(2){color:#bbb}
-#slide.is-first p{font:400 clamp(26px,4vw,51px)/1.16 Quantico,sans-serif}
-.rail,.actions{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:5px}
-.rail span{width:27px;height:2px;background:#444}
-.rail span.on{background:#aaa}
-.actions{bottom:98px;width:calc(100% - 32px);gap:12px;flex-wrap:wrap}
-.actions a{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border:1px solid #555;color:#ccc;font-size:11px}
-.actions a:hover,.actions a:focus-visible{color:#fff;border-color:#aaa}
-.hint{color:#a0a0a0;bottom:18px}
-body.is-last .hint{display:none}
-.higher-inline{display:inline-block;width:3.05em;vertical-align:-.23em;margin:0 .05em;line-height:0;white-space:nowrap}
-.higher-inline img{display:block;width:100%;height:auto}
-.higher-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:650px){
- header{padding:12px 14px}
- #slide p{font-size:clamp(15px,4vw,17px);line-height:1.5}
- #slide.is-first p{font-size:clamp(26px,8vw,35px)}
-}
-@media(max-height:690px){#discover-stage{padding:51px 20px 119px}#discover-artwork-frame{height:min(15dvh,110px)}.actions{bottom:70px}.rail{bottom:46px}}
-@media(prefers-reduced-motion:reduce){#slide{transition:none}.hero-discover svg,.hint svg{animation:none}}
+.front-hint{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;text-align:center;font-size:10px;letter-spacing:.1em;pointer-events:none}
+#artwork-hero{align-content:center;gap:12px;padding:48px 14px max(14px,env(safe-area-inset-bottom))}
+#artwork-hero-frame{--artwork-height:min(74dvh,calc(100dvh - 118px),calc(86vw / var(--artwork-ratio)));margin:0;display:grid;place-items:center;width:calc(var(--artwork-height) * var(--artwork-ratio));height:var(--artwork-height);background:var(--artwork-frame-color)}
+#artwork-hero-frame img{display:block;width:var(--artwork-image-width);height:auto}
+#action{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;color:#ccc;font-size:12px;text-align:center;text-decoration:underline;text-underline-offset:.28em}
+#action:hover,#action:focus-visible{color:#fff}
+@media(max-width:650px){header{padding:12px 14px}}
 </style>
 </head>
 <body>
@@ -109,17 +76,8 @@ body.is-last .hint{display:none}
 <section id="experience-front" aria-label="Think same but opposite — six original artworks" hidden><div id="experience-front-stage"></div><p class="front-hint">Choose an artwork</p></section>
 <section id="artwork-hero" aria-label="Original artwork" hidden>
  <figure id="artwork-hero-frame" class="artwork-frame"><img id="artwork-hero-image" width="200" height="356" alt=""></figure>
- <button class="hero-discover" id="artwork-discover" type="button">Discover<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+ <a id="action"></a>
 </section>
-<main id="discover-stage" tabindex="-1" hidden>
- <section class="story" aria-label="Discover the artwork">
-  <figure id="discover-artwork-frame" class="artwork-frame" aria-hidden="true"><img id="discover-artwork-image" width="200" height="356" alt=""></figure>
-  <div id="slide" role="status" aria-live="polite"></div>
-  <div class="rail" id="rail" aria-hidden="true"></div>
-  <div class="actions"><a id="action" hidden></a><a id="next-work" hidden>Next artwork →</a></div>
-  <p class="hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></p>
- </section>
-</main>
 <script type="module">
 import {OPPOSITES,oppositeById,OPPOSITE_FRAME} from './gallery-opposites.mjs';
 import {createOppositesFront} from './opposites-front.mjs';
@@ -129,34 +87,23 @@ const params=new URLSearchParams(location.search);
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const embedded=window.parent!==window&&params.get('embedded')==='1';
 const frontStage=$('experience-front'),hero=$('artwork-hero'),heroImage=$('artwork-hero-image');
-const discover=$('discover-stage'),back=$('close'),slide=$('slide');
-const heroFrame=$('artwork-hero-frame'),discoverFrame=$('discover-artwork-frame');
+const back=$('close'),action=$('action');
 const {height,ratio,border,color}=OPPOSITE_FRAME,imageWidth=height*ratio,frameWidth=imageWidth+2*border;
 const style=document.documentElement.style;
 style.setProperty('--artwork-ratio',String(frameWidth/(height+2*border)));
 style.setProperty('--artwork-image-width',100*imageWidth/frameWidth+'%');
 style.setProperty('--artwork-frame-color','#'+color.toString(16).padStart(6,'0'));
-const selected=oppositeById(params.get('work')),dots=[];
+const selected=oppositeById(params.get('work'));
 let work=selected||OPPOSITES[0],phase='',front=null,frontFrozen=embedded,raf=0,last=0;
-let step=0,slideTimer=0,locked=false,touchY=null,fromFront=false,entrance=null;
+let fromFront=false;
 
-function brandedText(element,value){
- const parts=String(value).split(/(\bHIGHER\b)/gi);
- element.replaceChildren(...parts.map(part=>{
-  if(!/^higher$/i.test(part))return document.createTextNode(part);
-  const mark=document.createElement('span'),image=document.createElement('img'),spoken=document.createElement('span');
-  mark.className='higher-inline';mark.setAttribute('role','img');mark.setAttribute('aria-label',part);
-  image.src='/assets/gallery/higher.svg';image.alt='';spoken.className='higher-sr';spoken.textContent=part;mark.append(image,spoken);
-  return mark;
- }));
-}
 function makeFront(){
  if(front)return;
  front=createOppositesFront();front.canvas.id='experience-front-canvas';front.setTime(Number(params.get('sceneTime'))||0);
  const stage=$('experience-front-stage');stage.append(front.canvas);
  for(const [i,item] of OPPOSITES.entries()){
   const button=document.createElement('button');button.type='button';button.className='front-hit';
-  button.setAttribute('aria-label','Discover '+item.title);
+  button.setAttribute('aria-label',item.title);
   button.style.cssText='left:'+(23+i%3*27)+'%;top:'+(32+Math.floor(i/3)*44.5)+'%;width:25%;height:43%';
   button.addEventListener('click',()=>showArtwork(item,true));
   button.addEventListener('focus',()=>{if(!frontFrozen)front.setHighlight(item.id);});
@@ -168,92 +115,28 @@ function makeFront(){
 function setPhase(value){
  phase=value;
  frontStage.hidden=phase!=='front';
- const moving=phase==='entering'||phase==='returning';
- hero.hidden=phase!=='artwork'&&!moving;hero.inert=moving;
- discover.hidden=phase!=='discover'&&!moving;discover.inert=moving;
- document.body.classList.toggle('is-artwork-transition',moving);
- back.toggleAttribute('data-experience-close',phase==='front'||(phase==='artwork'&&!fromFront));
- back.setAttribute('aria-label',phase==='discover'||moving?'Back to artwork':phase==='artwork'&&fromFront?'Back to all six artworks':'Back to New York');
+ hero.hidden=phase!=='artwork';
+ const backToCatalogue=phase==='artwork'&&fromFront;
+ back.href=backToCatalogue?location.pathname:'/new-york';
+ back.toggleAttribute('data-experience-close',!backToCatalogue);
+ back.setAttribute('aria-label',backToCatalogue?'Back to all six artworks':'Back to New York');
+ if(phase==='front')document.title='Think same but opposite — TOTEHM.SPACE';
  resume();
-}
-function configure(item){
- clearTimeout(slideTimer);locked=false;step=0;work=item;
- document.title=work.title+' — Think same but opposite · TOTEHM.SPACE';
- heroImage.src=work.image;heroImage.alt=work.title;
- $('discover-artwork-image').src=work.image;
- $('action').href=work.href;brandedText($('action'),work.action+' ↗');
- const following=OPPOSITES[(OPPOSITES.indexOf(work)+1)%OPPOSITES.length];
- $('next-work').href='/think_same_but_opposite?work='+following.id;
- $('next-work').setAttribute('aria-label','Next artwork: '+following.title);
- $('rail').replaceChildren();dots.length=0;
- for(const _ of work.slides){const dot=document.createElement('span');$('rail').append(dot);dots.push(dot);}
- show(0,true);
-}
-function show(index,instant=false){
- if(index<0||index>=work.slides.length||locked)return false;
- locked=true;slide.classList.remove('show');
- const apply=()=>{
-  step=index;
-  slide.replaceChildren(...work.slides[step].map(text=>{const p=document.createElement('p');brandedText(p,text);return p;}));
-  slide.classList.toggle('is-first',step===0);
-  dots.forEach((dot,i)=>dot.classList.toggle('on',i===step));
-  const last=step===work.slides.length-1;
-  $('action').hidden=!last;$('next-work').hidden=!last;
-  document.body.classList.toggle('is-last',last);
-  requestAnimationFrame(()=>slide.classList.add('show'));
-  if(instant||reduced.matches)locked=false;else slideTimer=setTimeout(()=>locked=false,460);
- };
- if(instant||reduced.matches)apply();else slideTimer=setTimeout(apply,160);
- return true;
 }
 function showArtwork(item,chosenFromFront=false){
  fromFront=chosenFromFront;
- configure(item);
+ work=item;
+ document.title=work.title+' — Think same but opposite · TOTEHM.SPACE';
+ heroImage.src=work.image;
+ heroImage.alt=work.title;
+ action.href=work.href;
+ action.textContent=work.action;
  setPhase('artwork');
- if(chosenFromFront)$('artwork-discover').focus({preventScroll:true});
+ if(chosenFromFront)action.focus({preventScroll:true});
 }
 function showFront(){
  makeFront();front.setHighlight('');setPhase('front');
  frontStage.querySelectorAll('.front-hit')[OPPOSITES.indexOf(work)]?.focus({preventScroll:true});
-}
-function finishArtworkMove(){
- const toDiscover=phase==='entering';
- entrance?.frame.cancel();entrance?.text.cancel();entrance=null;
- if(toDiscover){setPhase('discover');discover.focus({preventScroll:true});}
- else{show(0,true);setPhase('artwork');$('artwork-discover').focus({preventScroll:true});}
-}
-function moveArtwork(toDiscover){
- if(phase==='returning')return false;
- const reverse=phase==='entering'&&entrance;
- setPhase(toDiscover?'entering':'returning');
- if(reduced.matches){finishArtworkMove();return true;}
- if(reverse){entrance.frame.reverse();entrance.text.reverse();return true;}
- const large=heroFrame.getBoundingClientRect(),small=discoverFrame.getBoundingClientRect();
- const shifted={transform:`translate(${small.left-large.left}px,${small.top-large.top}px) scale(${small.width/large.width})`};
- const options={duration:540,easing:'ease-in-out',fill:'both',direction:toDiscover?'normal':'reverse'};
- const frame=heroFrame.animate([{transform:'none'},shifted],options);
- const text=slide.animate([{opacity:0,offset:0},{opacity:0,offset:.3},{opacity:1,offset:1}],options);
- entrance={frame,text};
- frame.onfinish=finishArtworkMove;
- return true;
-}
-function enterDiscover(){
- return phase==='artwork'&&moveArtwork(true);
-}
-function returnToArtwork(){
- if(phase!=='entering'&&phase!=='discover')return false;
- clearTimeout(slideTimer);locked=false;
- return moveArtwork(false);
-}
-function previous(){
- if(phase==='entering'||phase==='discover'&&step===0)return returnToArtwork();
- if(phase==='discover')return show(step-1);
- if(phase==='artwork'&&fromFront){showFront();return true;}
- return false;
-}
-function next(){
- if(phase==='front'){showArtwork(work,true);return true;}
- return phase==='artwork'?enterDiscover():phase==='discover'&&show(step+1);
 }
 function frame(now){
  raf=0;if(document.hidden||phase!=='front'||frontFrozen||reduced.matches)return;
@@ -266,51 +149,25 @@ function resume(){
  if(!document.hidden&&phase==='front'&&!frontFrozen&&!reduced.matches)raf=requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',resume);
-reduced.addEventListener('change',()=>{if(reduced.matches&&entrance)finishArtworkMove();resume();});
-addEventListener('resize',()=>{if(entrance)finishArtworkMove();});
+reduced.addEventListener('change',resume);
 addEventListener('pageshow',resume);
 addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);raf=0;});
 addEventListener('totehm:experience-enter',()=>{
  frontFrozen=false;resume();
- if(phase==='artwork')$('artwork-discover').focus({preventScroll:true});
+ if(phase==='artwork')action.focus({preventScroll:true});
 });
-$('artwork-discover').addEventListener('click',enterDiscover);
 back.addEventListener('click',event=>{
- if(phase==='entering'||phase==='discover'||phase==='returning'){
-  event.preventDefault();returnToArtwork();
- }else if(phase==='artwork'&&fromFront){event.preventDefault();showFront();}
-});
-$('next-work').addEventListener('click',event=>{
- event.preventDefault();
- const item=OPPOSITES[(OPPOSITES.indexOf(work)+1)%OPPOSITES.length];
- history.replaceState(history.state,'',location.pathname+'?work='+item.id+(embedded?'&embedded=1':''));
- showArtwork(item,fromFront);
+ if(phase==='artwork'&&fromFront){event.preventDefault();showFront();}
 });
 document.addEventListener('keydown',event=>{
- if(event.target.closest('input,textarea,select,[contenteditable=true]')||event.repeat)return;
- if(['ArrowRight','ArrowDown','PageDown'].includes(event.key)||event.key===' '&&!event.target.closest('a,button')){
-  event.preventDefault();next();
- }else if(event.key==='Escape'){event.preventDefault();back.click();}
- else if(['ArrowLeft','ArrowUp','PageUp'].includes(event.key)){event.preventDefault();previous();}
+ if(event.key==='Escape'){event.preventDefault();back.click();}
 });
-let wheelLock=-Infinity;
-addEventListener('wheel',event=>{
- const now=performance.now();
- if(Math.abs(event.deltaY)<10||Math.abs(event.deltaX)>Math.abs(event.deltaY)||now-wheelLock<650)return;
- if((event.deltaY>0?next:previous)())wheelLock=now;
-},{passive:true});
-addEventListener('touchstart',event=>{touchY=event.changedTouches[0].clientY;},{passive:true});
-addEventListener('touchend',event=>{
- if(touchY===null)return;
- const delta=touchY-event.changedTouches[0].clientY;touchY=null;
- if(Math.abs(delta)>42)(delta>0?next:previous)();
-},{passive:true});
 
 window.__totehm_experience_front=()=>{
  const drawing=front?.diagnostics();
  return{...drawing,phase,ready:phase==='front'?drawing?.ready:heroImage.complete&&heroImage.naturalWidth>0,embedded,frozen:frontFrozen,canvas:front?'#experience-front-canvas':null};
 };
-window.__totehm_opposites=()=>({build:'2026-11-24-opposites-solo-artwork',phase,work:work.id,step,count:work.slides.length,image:heroImage.complete&&heroImage.naturalWidth>0,action:$('action').href,front:front?.diagnostics()});
+window.__totehm_opposites=()=>({build:'2026-12-01-opposites-direct-links',phase,work:work.id,image:heroImage.complete&&heroImage.naturalWidth>0,action:action.href,front:front?.diagnostics()});
 if(selected)showArtwork(selected);else{makeFront();setPhase('front');}
 </script>
 <script>

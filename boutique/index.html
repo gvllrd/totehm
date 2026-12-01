@@ -3586,9 +3586,15 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   higher:{ouvert:!!HB.mode, mode:HB.mode, face:HI.face(), tourne:HI.occupe(),
           onglet:document.getElementById('hb').dataset.tab||null, pret:document.getElementById('hb').classList.contains('is-pret')},
   decode:DECODED?{found:!!DECODED.found,level:DECODED.level||null,art:!!DECODED.art,stage:DECODED.stage||null,shots:DECODED.shots||0}:null });
-/* 08/10 — `/?decode=0.nom` ouvre directement la page du Cloth (lien de la fin de commande, partage). */
-{ const q=(new URLSearchParams(location.search).get('decode')||'').trim();
-  if(q){ hbDos('q'); $('decode-q').value=q; decode(q); } }
+/* `/?decode` ouvre la recherche, `/?decode=0.nom` ouvre directement le Cloth. */
+{
+  const q=new URLSearchParams(location.search).get('decode');
+  if(q!==null){
+    hbDos('q');
+    const name=q.trim();
+    if(name){ $('decode-q').value=name; decode(name); }
+  }
+}
 
 /* ══ LE COIN MEMBRE — UNE SEULE PORTE : TOTEHM.COM ══════════════════════
    23/10 : l'email OTP local est retiré. Il ouvrait une session qui n'était

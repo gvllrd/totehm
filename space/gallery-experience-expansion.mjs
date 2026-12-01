@@ -115,7 +115,7 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
   try{
    const win=frame.contentWindow,story=win.__totehm_opposites?.();
    source=artworkSource(story?.work);
-   element=win.document.querySelector(story?.phase==='discover'?'#discover-artwork-frame':config.selector);
+   element=win.document.querySelector(config.selector);
    const rect=element.getBoundingClientRect();
    if(source&&rect.width>0&&rect.height>0){
     origin=corners(rect);
@@ -288,7 +288,7 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
    win.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     if(type==='paper'&&win.document.getElementById('discover')?.classList.contains('in'))return;
-    if(['entering','discover','returning'].includes(win.__totehm_opposites?.().phase))return;
+    if(win.__totehm_opposites?.().phase==='artwork'&&!win.document.querySelector('[data-experience-close]'))return;
     const lisbon=win.__totehm_lisbon?.();
     if(lisbon?.sequence==='phrase'||lisbon?.sequence==='art'||(type==='discover'&&lisbon?.board))return;
     event.preventDefault();event.stopImmediatePropagation();requestClose();

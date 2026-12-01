@@ -517,4 +517,12 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
     JSON.stringify({ inchange:calme, plus_grand:recharge }));
   await pg.context().close();
 }
+{
+  const {pg:search,log:searchLog}=await page(browser,{dir:'boutique',origin:'https://www.higher.boutique',session:false,network:geo});
+  await search.goto('https://www.higher.boutique/?decode');
+  await search.waitForFunction(()=>document.activeElement?.id==='decode-q');
+  ok(await search.inputValue('#decode-q')==='0.'&&!searchLog.rpc.some(call=>call.name==='cloth_page'),
+    'The direct Decode link focuses the cloth search without submitting it');
+  await search.context().close();
+}
 await browser.close();

@@ -22,23 +22,14 @@ try{
    await pg.screenshot({path:out+'/front-'+viewport.width+'.png'});
 
    for(const work of OPPOSITES){
-    await pg.getByRole('button',{name:'Discover '+work.title,exact:true}).click();
+    await pg.getByRole('button',{name:work.title,exact:true}).click();
     await pg.waitForFunction(()=>__totehm_opposites().phase==='artwork'&&__totehm_experience_front().ready);
     check(await pg.locator('#artwork-hero-image').getAttribute('src')===work.image,'The selected work opens on its own original: '+work.id);
-    await pg.keyboard.press('ArrowDown');
-    await pg.waitForFunction(()=>__totehm_opposites().phase==='discover');
-    check((await pg.locator('#slide').innerText()).includes(work.slides[0][0]),'The selected original opens its own Discover: '+work.id);
-    for(let i=1;i<work.slides.length;i++){
-     await pg.keyboard.press('ArrowDown');
-     await pg.waitForFunction(i=>__totehm_opposites().step===i,i);
-    }
-    check(await pg.locator('#action').getAttribute('href')===work.href&&await pg.locator('#action').isVisible(),'The original Discover keeps its authored final offer: '+work.id);
-    await pg.locator('#close').click();
-    await pg.waitForFunction(()=>__totehm_opposites().phase==='artwork');
-    await pg.locator('#close').click();
+    check(await pg.getByRole('link',{name:work.action,exact:true}).getAttribute('href')===work.href,'The original artwork opens its direct offer: '+work.id);
+    await pg.keyboard.press('Escape');
     await pg.waitForFunction(()=>__totehm_opposites().phase==='front');
    }
-   check(!f.log.errors.some(e=>e.startsWith('pageerror:')),'The canonical front and all six Discover journeys run without script errors at '+viewport.width);
+   check(!f.log.errors.some(e=>e.startsWith('pageerror:')),'The canonical front and all six artworks run without script errors at '+viewport.width);
    results.push({viewport,front});
   }finally{await f.ctx.close();}
  }
@@ -62,13 +53,9 @@ try{
   check(sourcePNG===embeddedPNG,'The embedded first page is pixel-identical to its source projection at the supplied scene time');
   check(await reader.evaluate(()=>__totehm_experience_front().time===17.25&&__totehm_experience_front().frozen),'The six-work front holds its scene time until handoff');
   await reader.evaluate(()=>dispatchEvent(new Event('totehm:experience-enter')));
-  await reader.getByRole('button',{name:'Discover GET HIGHER vs Just Do It',exact:true}).click();
+  await reader.getByRole('button',{name:'GET HIGHER vs Just Do It',exact:true}).click();
   await reader.waitForFunction(()=>__totehm_opposites().phase==='artwork'&&__totehm_experience_front().ready);
-  await reader.locator('#artwork-discover').click();
-  await reader.waitForFunction(()=>__totehm_opposites().phase==='entering');
-  await f.pg.screenshot({path:out+'/entering.png'});
-  await reader.waitForFunction(()=>__totehm_opposites().phase==='discover');
-  check(await reader.evaluate(()=>__totehm_opposites().work==='get-higher'&&__totehm_opposites().step===0),'The original art dissolves into its Discover in the same document');
+  check(await reader.getByRole('link',{name:'Get Higher',exact:true}).getAttribute('href')==='/get_higher','The embedded artwork links directly to Get Higher');
   check(!f.log.errors.some(e=>e.startsWith('pageerror:')),'The embedded handoff has no script exception');
  }finally{await f.ctx.close();}
 }finally{await b.close();}
