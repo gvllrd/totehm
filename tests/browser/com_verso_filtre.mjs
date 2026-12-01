@@ -100,7 +100,7 @@ try{
    ok(plie.logo&&plie.calques===3&&plie.dock&&ne.split&&ne.dock<0.05,nom+' · 26/10 · le logo naît du Totehm docké (le rail, le T et le mot), puis se décompose seul ; le docké s\'est effacé');
    await pg.click('.lsh-sf [data-sf="grind"]');await pg.waitForTimeout(600);
    const g=await pg.evaluate(()=>{const r={};document.querySelectorAll('.lsh-sf [data-sf="vue"]').forEach(b=>{const papier=b.closest('.sfv-sq'), cote=b.parentElement===papier;
-       const x=b.getBoundingClientRect(),c=cote?getComputedStyle(papier,'::after'):getComputedStyle(b);
+       const x=b.getBoundingClientRect(),c=cote?getComputedStyle(papier,'::after'):getComputedStyle(b,'::before');
        r[b.dataset.v]={l:x.left,t:x.top,r:x.right,b:x.bottom,w:x.width,h:x.height,m:(c.maskImage||c.webkitMaskImage||'').includes('svg'),bg:c.backgroundColor};});
      const gr=document.querySelector('.lsh-sf .sfv-g').getBoundingClientRect(), cg=getComputedStyle(document.querySelector('.lsh-sf .sfv-g'),'::after');
      r.grind={l:gr.left,t:gr.top,r:gr.right,b:gr.bottom,w:gr.width,h:gr.height,m:(cg.maskImage||cg.webkitMaskImage||'').includes('svg'),bg:cg.backgroundColor};
@@ -113,6 +113,27 @@ try{
    ok(o.b<=h.t+px&&h.b<=p.t+px&&Math.abs(o.l-h.l)<px&&Math.abs(h.l-p.l)<px&&!o.m,nom+' · OBJECTIVES en haut, HABITS au milieu, REPULSIONS en bas, empilés');
    ok(o.l>=gr.l-px&&p.r<=gr.r+px&&o.t>gr.t&&p.b<gr.b&&gr.l-w.r>=9&&v.l-gr.r>=9,
      nom+' · la pile est DANS le navy, plus courte que lui ('+Math.round(p.r-o.l)+' px pour '+Math.round(gr.w)+' px)');
+   ok([o.bg,h.bg,p.bg].join('|')==='rgb(54, 73, 140)|rgb(58, 58, 112)|rgb(116, 49, 105)',
+     nom+' · les trois faces du Grind gardent leurs couleurs');
+   const appuis=await pg.evaluate(async pointerType=>{
+     const pause=()=>new Promise(r=>setTimeout(r,160));
+     const y=(e,p)=>new DOMMatrixReadOnly(getComputedStyle(e,p).transform).m42;
+     const mesures=[];
+     for(const [vue,course] of [['stories',3],['habits',2]]){
+       const bouton=document.querySelector('#lv-sh-sf .sf-key[data-v="'+vue+'"]');
+       const face=vue==='stories'?bouton.parentElement:bouton, pseudo=vue==='stories'?'::after':'::before';
+       const haut=bouton.getBoundingClientRect().top;
+       bouton.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType}));
+       await pause();
+       const appui=bouton.classList.contains('is-press')&&y(face,pseudo)===course
+         &&y(bouton.firstElementChild)===course&&bouton.getBoundingClientRect().top===haut;
+       bouton.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType}));
+       await pause();
+       mesures.push(appui&&!bouton.classList.contains('is-press')&&y(face,pseudo)===0);
+     }
+     return mesures;
+   },nom==='téléphone'?'touch':'mouse');
+   ok(appuis.every(Boolean),nom+' · la face et son texte s’enfoncent ensemble, et la zone de clic reste fixe');
    await pg.click('.lsh-sf [data-sf="vue"][data-v="stories"]');await pg.waitForTimeout(300);
    const on=await pg.evaluate(()=>[...document.querySelectorAll('.lsh-sf [data-sf="vue"].is-on')].map(b=>b.dataset.v));
    ok(on.join()==='stories',nom+' · un tap sur MY STORY la choisit → '+on.join());

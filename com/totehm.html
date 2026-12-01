@@ -3679,17 +3679,22 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sfpile i.is-on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 @media(hover:hover){.lsh-sf .sfpile i:hover{filter:brightness(1.25)}}
 @media(prefers-reduced-motion:reduce){.lsh-sf .sfcmd .sfv,.lsh-sf .sf-lg,.lsh-sf .sfpile,.lsh-sf .sf-lab{transition:none}}
-/* Refine reprend les touches perforées et espacées de higher.boutique.
-   Le Discover garde son illustration animée ; ici les touches sont des boutons natifs. */
+/* Même sélecteur dans Refine et le Discover. Le relief de la face et du socle
+   donne le toucher de la manette sans modifier les carrés ni leurs perforations. */
 .lsh-sf .sfcmd.sf-touch{--gap:clamp(10px,3.5vw,16px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  --sf-finish:linear-gradient(180deg,rgba(255,255,255,.11),transparent 34%,transparent 58%,rgba(0,0,0,.23));
   width:min(100%,460px);height:auto;gap:var(--gap);isolation:isolate;margin-bottom:4px}
 .lsh-sf .sf-touch .sfv-sq{position:relative;width:100%;height:auto;aspect-ratio:1;padding:0;
-  background:none;-webkit-mask:none;mask:none;isolation:isolate;filter:none}
+  --sf-press-y:0px;background:none;-webkit-mask:none;mask:none;isolation:isolate;filter:none}
 .lsh-sf .sf-touch .sfv-sq::before,.lsh-sf .sf-touch .sfv-sq::after{content:"";position:absolute;inset:0;
   z-index:-1;pointer-events:none;-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
 .lsh-sf .sf-touch .sfv-sq::before{background:color-mix(in srgb,var(--skin,var(--navy)) 62%,#000);transform:translateY(4px)}
-.lsh-sf .sf-touch .sfv-sq::after{background:var(--skin,var(--navy));box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
-  transition:transform .12s ease,filter .18s ease}
+.lsh-sf .sf-touch .sfv-sq::after{background-color:var(--skin,var(--navy));transform:translateY(var(--sf-press-y));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
+  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
+.lsh-sf .sf-touch.is-split .sfv-sq::after{background-image:var(--sf-finish);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.36)}
+.lsh-sf .sf-touch.is-split.is-grind .sfv-g::after{box-shadow:inset 0 1px 4px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.09)}
 .lsh-sf .sf-touch .sfv-g{z-index:2;cursor:default}
 .lsh-sf .sf-touch.is-split .sfv-sq.is-on:not(.sfv-g){transform:scale(1.035)}
 .lsh-sf .sf-touch.is-split .sfv-g.is-on{transform:none;z-index:2}
@@ -3700,26 +3705,37 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
   letter-spacing:.065em;text-transform:uppercase;color:#fff}
 .lsh-sf .sf-touch .sfv-g>.sf-key{position:absolute;inset:0}
 .lsh-sf .sf-touch.is-split.is-grind .sfv-g>.sf-key{visibility:hidden}
-.lsh-sf .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press))::after{transform:translateY(3px);transition-duration:.05s}
-.lsh-sf .sf-touch .sf-key>span:not(.sf-lg){transition:transform .12s ease,opacity .26s ease;pointer-events:none}
-.lsh-sf .sf-touch .sf-key:is(:active,.is-press)>span:not(.sf-lg){transform:translateY(2px);transition-duration:.05s}
+.lsh-sf .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press)){--sf-press-y:3px}
+.lsh-sf .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press))::after{filter:brightness(.94);transition-duration:.055s}
+.lsh-sf .sf-touch .sf-key>span:not(.sf-lg){transform:translateY(var(--sf-press-y));
+  transition:transform .12s ease,opacity .26s ease;pointer-events:none}
+.lsh-sf .sf-touch .sf-key:is(:active,.is-press)>span:not(.sf-lg){transition-duration:.055s}
 .lsh-sf .sf-touch .sfpile{inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
   transform:scale(.9);visibility:hidden}
 .lsh-sf .sf-touch.is-split.is-grind .sfpile{opacity:1;transform:none;visibility:visible;pointer-events:auto}
-.lsh-sf .sf-touch .sfpile .sf-key{min-width:0;min-height:0;padding:0 1px;background:var(--skin);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 color-mix(in srgb,var(--skin) 52%,#000);
-  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap;transition:box-shadow .12s,background-color .12s}
+.lsh-sf .sf-touch .sfpile .sf-key{position:relative;isolation:isolate;min-width:0;min-height:0;padding:0 1px;--sf-press-y:0px;
+  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap}
+.lsh-sf .sf-touch .sfpile .sf-key::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-color:var(--skin);background-image:var(--sf-finish);transform:translateY(var(--sf-press-y));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -1px 0 rgba(0,0,0,.35),
+    0 2px 0 color-mix(in srgb,var(--skin) 55%,#000),0 3px 4px rgba(0,0,0,.27);
+  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
 .lsh-sf .sf-touch .sfpile [data-v=objectives]{--skin:#36498c}
 .lsh-sf .sf-touch .sfpile [data-v=habits]{--skin:#3a3a70}
 .lsh-sf .sf-touch .sfpile [data-v=repulsions]{--skin:#743169}
-.lsh-sf .sf-touch .sfpile .sf-key[aria-pressed="true"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.46)}
-.lsh-sf .sf-touch .sfpile .sf-key:is(:active,.is-press){box-shadow:inset 0 2px 4px rgba(0,0,0,.6);background:color-mix(in srgb,var(--skin) 80%,#000)}
+.lsh-sf .sf-touch .sfpile .sf-key[aria-pressed="true"]{--sf-press-y:1px}
+.lsh-sf .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{box-shadow:inset 0 2px 4px rgba(0,0,0,.48)}
+.lsh-sf .sf-touch .sfpile .sf-key:is(:active,.is-press){--sf-press-y:2px}
+.lsh-sf .sf-touch .sfpile .sf-key:is(:active,.is-press)::before{box-shadow:inset 0 2px 5px rgba(0,0,0,.57);
+  filter:brightness(.94);transition-duration:.055s}
 .lsh-sf .sf-touch .sf-key:focus-visible{outline:none}
 .lsh-sf .sf-touch .sfv-sq:has(>.sf-key:focus-visible)::after,.lsh-sf .sf-touch .sfpile .sf-key:focus-visible{filter:brightness(1.3)}
 @media(hover:hover){.lsh-sf .sf-touch .sfv-sq:hover{filter:none}
-  .lsh-sf .sf-touch .sfv-sq:has(>.sf-key:hover)::after{filter:brightness(1.13)}
-  .lsh-sf .sf-touch .sfpile .sf-key:hover:not(:active,.is-press){background:color-mix(in srgb,var(--skin) 86%,#fff)}}
-@media(prefers-reduced-motion:reduce){.lsh-sf .sf-touch .sfv-sq::after,.lsh-sf .sf-touch .sf-key,.lsh-sf .sf-touch .sf-key>span{transition:none}}
+  .lsh-sf .sf-touch .sfv-sq:has(>.sf-key:hover:not(:active,.is-press))::after{filter:brightness(1.1)}
+  .lsh-sf .sf-touch .sfpile .sf-key:hover:not(:active,.is-press)::before{filter:brightness(1.1)}}
+@media(prefers-reduced-motion:reduce){
+  .lsh-sf .sf-touch .sfv-sq::after,.lsh-sf .sf-touch .sf-key::before,.lsh-sf .sf-touch .sf-key>span{transition:none}
+}
 .lsh-sf .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 .lsh-sf .sfb,.lsh-pick .pk-b{cursor:pointer;width:min(92vw,420px)}
 .lsh-sf .sfb.is-on{outline:1px solid #fff;outline-offset:1px}
@@ -4383,7 +4399,10 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-gp-logo svg{position:relative;width:46%;height:auto;aspect-ratio:3}
 #lvd .lvh-pap{display:grid;place-items:center;width:var(--lvh-size);aspect-ratio:1;
   background:var(--perfo) 0 0/100% 100% no-repeat}
-#lvd .lvh-q{font:400 clamp(18px,4.5vw,36px)/1.2 Quantico,sans-serif;letter-spacing:.04em;color:#fbd5ca}
+#lvd .lvh-offer{display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1vw,8px);max-width:86%;text-align:center}
+#lvd .lvh-q{font:400 clamp(15px,3vw,26px)/1 Quantico,sans-serif;letter-spacing:.04em;color:#fbd5ca}
+#lvd .lvh-price{font:400 clamp(18px,4vw,36px)/1 Quantico,sans-serif;color:#fff;white-space:nowrap}
+#lvd .lvh-period{font:400 clamp(8px,1.8vw,11px)/1.15 'Space Mono',monospace;color:#d4d4de}
 #lvd .lvh-rd{transform:scale(.72)}
 #lvd[data-scene="club"] .lvh-rd{opacity:1;transform:none}
 #lvd-cta{gap:.5em}
@@ -5033,7 +5052,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <p class="dc-p">TotehmBot checks in on your Habits in Telegram.</p></div>
     <div class="dc-s" data-scene="chatgpt" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think it through, whenever you need it</h2>
       <p class="dc-p">Bring your TOTEHM into ChatGPT.</p></div>
-    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Take real inspiration and have mentors</h2></div>
+    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Take real inspiration and have mentors</h2>
+      <p class="dc-p">Subscribe to a member’s TOTEHM. Each creator sets their yearly price.</p></div>
     <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Make it happen in the best possible way</h2></div>
     <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people, in the right spot, at the right time</h2>
       <div class="dc-row"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
@@ -16774,7 +16794,10 @@ window.addEventListener('pageshow',e=>{
             +'</span>'
             +'<span class="sfv sfv-sq sfv-v blk-v"><span class="k2 sf-key">My Vision</span></span>'
           +'</div></div></div></div>'
-          +'<div class="lvh-b"><span class="lvh-pap"><span class="lvh-q">kai</span></span></div>'
+          +'<div class="lvh-b"><span class="lvh-pap"><span class="lvh-offer">'
+            +'<span class="lvh-q">kai</span><span class="lvh-price">60 €</span>'
+            +'<span class="lvh-period">per year · example</span>'
+          +'</span></span></div>'
         +'</div>'
         +'<div class="lvh lvh-gp"><span class="lvh-gp-logo">'
           +'<img src="'+esc($('rf-gpt').src)+'" alt="" width="1024" height="1024">'

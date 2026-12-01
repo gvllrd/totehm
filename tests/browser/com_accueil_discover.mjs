@@ -111,11 +111,14 @@ try{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
       gpt:document.querySelector('#lvd .lvh-gp-logo img').src===document.getElementById('rf-gpt').src
         &&!!document.querySelector('#lvd .lvh-gp-logo use[href="#higher-badge"]'),
-      verso:document.querySelector('#lvd .lvh-pap').textContent.trim(),
+      offre:['.lvh-q','.lvh-price','.lvh-period'].map(s=>document.querySelector('#lvd '+s).textContent),
+      abonnement:document.querySelector('#lvd [data-scene="inspiration"] .dc-p').textContent,
       video:!!document.querySelector('#lvd .lvh-vid video'),
       orphelins:document.querySelectorAll('#lvd .dc-hero [data-open],#lvd .dc-hero [data-go],#lvd .dc-hero button').length};});
-  ok(nat.radar&&nat.spots>=6&&nat.gpt&&nat.verso==='kai'&&nat.video&&nat.orphelins===0,
-     'le radar tourne, le logo ChatGPT porte son badge, le verso montre le nom et le film garde le papier → '+JSON.stringify(nat));
+  ok(nat.radar&&nat.spots>=6&&nat.gpt&&nat.video&&nat.orphelins===0,
+     'le radar tourne, le logo ChatGPT porte son badge et le film garde le papier → '+JSON.stringify(nat));
+  ok(nat.offre.join('|')==='kai|60 €|per year · example'&&nat.abonnement.includes('Each creator sets their yearly price'),
+     'Inspiration présente un abonnement annuel à un membre, à titre d’exemple → '+nat.offre.join(' · '));
   /* 26/11 (Wah) : « on affiche d'abord les animations, ensuite la phrase » — et SURTOUT : « tout au long du
      discover le totehm mute, se transforme mais ne disparaît jamais ». On le mesure image par image. */
   {await pg.keyboard.press('Escape');await pg.waitForTimeout(700);await pg.click('#lv-great');await pg.waitForTimeout(2600);
