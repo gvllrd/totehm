@@ -4351,7 +4351,7 @@ body.no-tree #lv-ram{display:none}
 /* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
 @supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
 #lvd{--dc-ill-h:clamp(224px,32dvh,286px);--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;--lvh-n:110;
-  --lvh-size:min(var(--lvh-s),var(--dc-ill-h),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
+  --lvh-size:min(var(--lvh-s),calc(var(--dc-ill-h) - var(--lvh-talk-space,0px)),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
 #lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
   width:max-content;margin:0}
@@ -4419,7 +4419,8 @@ body.no-tree #lv-ram{display:none}
   font:400 10px/1.35 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#b8b8bf}
 #lvd .lvh-what{opacity:0;transition:opacity .32s ease}
 #lvd[data-etape="2"] .dc-s.is-on .lvh-what{opacity:1}
-#lvd .lvh-first{display:grid;justify-items:center;gap:6px;visibility:hidden}
+#lvd .lvh-first,#lvd .lvh-copy{display:grid;justify-items:center;gap:6px}
+#lvd .lvh-first{visibility:hidden}
 #lvd[data-etape="2"] .dc-s.is-on .lvh-first{visibility:visible}
 #lvd .lvh-first-copy{display:grid;justify-items:center}
 #lvd .lvh-first-copy [role="tabpanel"]{grid-area:1/1}
@@ -4440,6 +4441,15 @@ body.no-tree #lv-ram{display:none}
 #lvd-cta .lvh-get{font:700 clamp(25px,6.6vw,36px)/1 Quantico,sans-serif;color:var(--coral,#fbd5ca);text-transform:none}
 #lvd-cta[data-va="higher"] .lvh-ticket-label svg{width:clamp(98px,27vw,132px);height:auto;aspect-ratio:3}
 #lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3;--k2-d:44px}
+@media(max-width:650px) and (min-height:601px) and (max-height:700px){
+  #lvd{--dc-ill-h:clamp(180px,calc(60dvh - 190px),224px);--dc-ins-b:150px}
+  #lvd .lvh-actions{bottom:84px}
+  #lvd .lvh-question{top:48px}
+  #lvd .lvh-talk-card{flex:none;width:min(264px,calc(100vw - 2 * var(--dc-ins-x)))}
+  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:110px}
+  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]) .lvh-pp{
+    transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 + 3px))}
+}
 @media(max-height:620px){#lvd .lvh-question{top:39px}}
 @media(max-height:440px){#lvd .lvh-question{top:36px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){
@@ -5083,31 +5093,51 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <p class="lvh-question">Achieve your greatness</p>
   <div class="dc-stage">
-    <div class="dc-s" data-scene="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Have a life strategy.</h2>
+    <div class="dc-s" data-scene="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Built for greatness.</h2>
       <div class="lvh-what lvh-first">
-        <div class="lvh-first-copy">
-          <p class="dc-p" id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm">Build your strategy with TOTEHM, drawing on project management, psychology and neuroscience.</p>
-          <p class="dc-p" id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" aria-hidden="true">TotehmBot helps anchor your Grind by bringing each Habit and its why back to mind in Telegram.</p>
-          <p class="dc-p" id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" aria-hidden="true">Think through your next move with Higher GPT, using the five views of the TOTEHM you choose to share.</p>
-        </div>
-        <div class="lvh-tabs" role="tablist" aria-label="Your life strategy">
-          <button type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" aria-controls="lvd-copy-totehm" aria-selected="true">TOTEHM</button>
+        <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
+          <button type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" aria-controls="lvd-copy-totehm" aria-selected="true">T O T E H M</button>
           <button type="button" id="lvd-tab-telegram" role="tab" data-preview="telegram" data-porte="telegram" aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">TotehmBot</button>
           <button type="button" id="lvd-tab-chatgpt" role="tab" data-preview="chatgpt" data-porte="gpt" aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">Higher GPT</button>
         </div>
+        <div class="lvh-first-copy">
+          <div class="lvh-copy" id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm">
+            <p class="dc-p">Shape your mind with intention and turn your deepest drives into daily momentum.</p>
+            <p class="dc-fine">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
+          </div>
+          <div class="lvh-copy" id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" aria-hidden="true">
+            <p class="dc-p">Keep your brightest priorities alive with timely cues that spark effortless momentum.</p>
+            <p class="dc-fine">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
+          </div>
+          <div class="lvh-copy" id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" aria-hidden="true">
+            <p class="dc-p">Turn every moment into a sharp, decisive move aligned with your own T O T E H M.</p>
+            <p class="dc-fine">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Learn from people who inspire you.</h2>
-      <p class="dc-p lvh-what">Subscribe to a member’s TOTEHM to explore the strategy they share. Each creator sets their yearly price.</p></div>
-    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Get in the right state to act.</h2>
-      <p class="dc-p lvh-what">The TotehmPaper and its guided Stoner Experience give you a ritual to breathe, gather your attention and begin.</p></div>
-    <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people.</h2>
-      <p class="dc-p lvh-what">Figher.club helps you find people with similar Habits and real spots where you can practice together.</p>
+    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Flip every negative into power.</h2>
+      <div class="lvh-what lvh-copy">
+        <p class="dc-p">The TotehmPaper opens the Stoner Experience: turning bad thoughts, heavy emotions, and dark impulses into sharp drive like top performers.</p>
+        <p class="dc-fine">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p>
+      </div>
+    </div>
+    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Rise alongside proven minds.</h2>
+      <div class="lvh-what lvh-copy">
+        <p class="dc-p">Step inside a creator's T O T E H M and experience high-level habits and frameworks in action.</p>
+        <p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p>
+      </div>
+    </div>
+    <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Bring your greatness to life.</h2>
+      <div class="lvh-what lvh-copy">
+        <p class="dc-p">Connect with driven people, live spots, and shared habits in the real world right now.</p>
+        <p class="dc-fine">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</p>
+      </div>
       <div class="dc-row"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
   </div>
-  <div class="dc-cta"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
+  <div class="dc-cta lvh-actions"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
-    <span class="lvh-ticket-label">Create my TOTEHM</span>
+    <span class="lvh-ticket-label">OPEN MY T O T E H M</span>
   </button></div>
   <button class="k2 k2-x" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>
 </div>
@@ -16889,12 +16919,12 @@ window.addEventListener('pageshow',e=>{
          casse — `is-pret` n'est jamais posée, aucune image cassée. */
       const VIDEO='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/com/step_0_know_yourself.mp4';
       const PORTES={
-        totehm:{a:'Create my TOTEHM', m:'Open my TOTEHM'},
-        telegram:{a:'Create my TOTEHM', m:'Configure TotehmBot'},
-        gpt:{a:BADGE+' my ChatGPT', aa:'Higher my ChatGPT'},
-        eco:{a:'Subscribe to a TOTEHM', m:'Find an ecosystem'},
-        higher:{a:'<span class="lvh-get" data-hover-art>Get</span> '+BADGE, aa:'Get Higher'},
-        club:{a:'Integrate figher.club', url:'https://www.figher.club/'}
+        totehm:{label:'OPEN MY T O T E H M'},
+        telegram:{label:'CONFIGURE TOTEHMBOT'},
+        gpt:{label:'MY CHATGPT'},
+        eco:{label:'FIND AN ECOSYSTEM'},
+        higher:{label:'Get Higher', html:'<span class="lvh-get" data-hover-art>Get</span> '+BADGE},
+        club:{label:'ENTER HIGHER CLUB', url:'https://www.figher.club/'}
       };
       /* ⚠️ 24/11 (Wah : « le radar est à reprendre avec le vrai sur figher club ainsi que les spots ») — LE RADAR DU
          CLUB, règle pour règle (`draw()` de `club/index.html`) : le disque en dégradé, quatre anneaux, les portées
@@ -17080,10 +17110,10 @@ window.addEventListener('pageshow',e=>{
         const cle=strategie?apercuActif.dataset.porte:e.dataset.cta, por=PORTES[cle];
         caler();
         conter(e.dataset.scene,strategie?apercuActif.dataset.preview:'');
-        const moi=inscrit()&&!guest()&&!RO;
-        libelle.innerHTML=(moi&&por.m)||por.a;
+        if(por.html) libelle.innerHTML=por.html;
+        else libelle.textContent=por.label;
         cta.dataset.va=cle;
-        cta.setAttribute('aria-label',(moi&&por.m)||por.aa||por.a);
+        cta.setAttribute('aria-label',por.label);
         tracerTicket();
       }
       /* 18/11 — ouvert PAR LE SCROLL (`scrollDiscover`) : l'inertie du même geste ne fait pas défiler le Discover. La molette
