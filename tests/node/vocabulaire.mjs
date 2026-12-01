@@ -28,7 +28,7 @@ const CODE = /\.(html|mjs|js|ts|css)$/;
 const PLAFONDS = {
   'com/console.html': { habit: 1 },
   'com/totehm-link.mjs': { story: 2 },                       // pont : les liens `wisdom` déjà envoyés
-  'com/totehm.html': { story: 15 },                           // objective, repulsion, habit : 0 depuis le 19/11
+  'com/totehm.html': { story: 14 },                           // objective, repulsion, habit : 0 depuis le 19/11
   'boutique/index.html': { story: 2 },                        // ponts : la base dit encore `wisdom`
   'boutique/luxury.html': { story: 5 },                        // ponts : luxury-quote, _box_matter, projets déposés
   'boutique/streetwear.html': { story: 7 },                    // ponts : create-checkout, _box_matter, liens d'avant

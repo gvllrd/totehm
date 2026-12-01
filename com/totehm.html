@@ -1231,6 +1231,14 @@ body.v-visions{--paper:#2b3a73}
 .v-sub .copie.is-done{background:none;color:rgba(255,255,255,.72);cursor:default}
 .v-sub .copie[disabled]:not(.is-done){opacity:.6}
 @media(hover:hover){.v-sub .copie:not(.is-done):hover{background:rgba(16,16,20,.85)}}
+/* 01/12 — OUVERTE, la copie dit ce qui part (« + COPY WITH ITS 3 REPULSIONS ») : la ligne peut passer à la suivante. */
+.v-sub .copie.is-mots{white-space:normal;text-align:right;line-height:1.45;max-width:78%}
+/* les deadlines d'une copie : une ligne par objectif, le champ au format d'un objectif neuf (`lienObjectif`) */
+.cp-d{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.cp-d .in.date{min-width:0}
+.cp-say{flex-basis:100%}
+/* « from @créateur » : son nom comme l'auteur d'un spot (`.ssp-by`), à la taille des mini-boxes */
+.minis .cp-from{font-size:11px;padding:3px 2px}
 .v-col.is-zoom .loupe{zoom:.8}
 @media(hover:hover){.loupe:hover{color:#fff}}
 
@@ -1666,7 +1674,7 @@ body.rk-grab #fv-inner{overscroll-behavior:none}
 body.ro .h-x,
 body.ro #bottom-doors,
 body.ro #ordbtn,
-body.ro .dash,
+body.ro .dash:not(.cp-go),   /* 01/12 : seul [Copy] reste — il écrit chez MOI, jamais chez le membre lu */
 body.ro .mini-x,
 body.ro .rk,body.ro [data-pk],body.ro [data-lien],body.ro [data-unlink],
 body.ro [data-nodate],body.ro [data-edit],body.ro [data-add],
@@ -5701,7 +5709,7 @@ let ANON_OK=false;
 /* 07/10 : l'atterrissage lit UN appel (`my_landing`) — ma vignette, la visibilité
    et l'offre de mon Totehm, mon THP, Telegram. Peint par
    la croix (`lvRefresh`), vidé au changement de compte (`lvQuitter`). */
-let LAND=null, lvRefresh=null, lvPeindre=null, lvQuitter=null, lvReglages=null, lvMembreBoot=null, lvVersMembre=null, lvAller=null, lvPeindreMode=null, lvRecherche=null, lvDire=null, lvPorte=null;
+let LAND=null, lvRefresh=null, lvPeindre=null, lvQuitter=null, lvReglages=null, lvMembreBoot=null, lvVersMembre=null, lvVersMine=null, lvAller=null, lvPeindreMode=null, lvRecherche=null, lvDire=null, lvPorte=null;
 /* 18/11 — `?members[=<nom>]` : la recherche de [Members] sur le verso — un ancien lien `/search`, ou le retour de Stripe
    (`?members=<nom>&subscribed=1`). Lu une fois, puis retiré de l'adresse (`lvRecherche`). */
 let MEMBERS0=(()=>{ try{ const u=new URLSearchParams(location.search); if(!u.has('members')) return null;
@@ -5932,7 +5940,7 @@ async function cloudLoad(){
    page de vente (`/@nom`), comme le 30/09. Une réponse tardive (compte
    changé entre-temps) est jetée (`roSeq`). */
 async function loadRO(){
-  ZOOM.clear(); COPIES.clear();
+  ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
   const seq=++roSeq,uid=me?.id;
   const {data,error}=await sb.rpc('totehm_read',{p_pseudo:RO});
   if(seq!==roSeq||uid!==me?.id)return false;
@@ -6017,7 +6025,7 @@ async function sortirLecture(){
   document.title='TOTEHM';
   roSeq++; HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map();
   MBM.seq++; MBM.nom=null; MBM.items=[];
-  ZOOM.clear(); COPIES.clear();
+  ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
   state={habits:[],vis:'private'}; OBJECTIVES=[]; REPULSIONS=[]; STORIES=[]; VIS=[]; OBJ={}; SPOT=Object.create(null);spotSeq++;totehmLoaded=false;
   try{ history.replaceState(null,'',location.pathname); }catch(_){}
   await sessionChange();
@@ -7999,7 +8007,8 @@ const ICONES_SPOT={
   share:'<path d="M8 10V2m-3 3 3-3 3 3M3 7v6h10V7"/>',
   del:'<path d="M3 4.5h10m-7-2h4m-6 2 1 9h6l1-9M7 7v4m2-4v4"/>',
   pass:'<path d="M2 4h12v2a2 2 0 0 0 0 4v2H2v-2a2 2 0 0 0 0-4zM9 5.5v.5m0 1.5V8m0 1.5v.5"/>',
-  ics:'<path d="M3 4h10v9H3zM5.5 2.5v3m5-3v3M3 7h10m-7 3h1m2 0h1"/>'
+  ics:'<path d="M3 4h10v9H3zM5.5 2.5v3m5-3v3M3 7h10m-7 3h1m2 0h1"/>',
+  take:'<path d="M8 14.5S3.5 10 3.5 6.6a4.5 4.5 0 0 1 9 0C12.5 10 8 14.5 8 14.5zM8 4.4v4.4M5.8 6.6h4.4"/>'
 };
 function toucheSpot(action,id,nom){
   const icone=ICONES_SPOT[action==='passes'?'pass':action];
@@ -8240,6 +8249,8 @@ function creerFeed(conf){
       +(z.location==='on'&&z.mode?tag(z.mode==='silent'?'silent · nobody disturb me':'social · we can talk'):'')+'</div>'
       +(z.comment?'<p class="sd-say" tabindex="0">'+esc(String(z.comment))+'</p>':'')+'</div>';
     const acts=(ex?toucheSpot('go',z.id,'go'):'')
+      /* 01/12 — TAKE THIS PLACE : le lieu d'un spot d'un autre devient MA prise, la Habit copiée si son auteur me l'ouvre. */
+      +(ex&&!z.mine&&me?toucheSpot('take',z.id,'take'):'')
       +(z.state==='will'?toucheSpot('ics',z.id,'calendar'):'')
       +toucheSpot('share',z.id,'share')
       +(!z.mine&&z.creator&&me?toucheSpot('pass',z.id,'pass'):'')
@@ -9034,6 +9045,8 @@ function creerFeed(conf){
         if(z){ if(pa.dataset.pass) PASS.mien(z); else PASS.liste(z); } return; }
       const sh=e.target.closest('[data-share]');
       if(sh){ const z=(L.find(x=>x.sp&&String(x.sp.id)===String(sh.dataset.share))||{}).sp; if(z) partagerSpot(sh,z); return; }
+      const tk=e.target.closest('[data-take]');
+      if(tk){ const z=(L.find(x=>x.sp&&String(x.sp.id)===String(tk.dataset.take))||{}).sp; if(z) prendreLieu(tk,z,()=>{ if(conf.src==='spots') SPOTS.fermerVoir(); }); return; }
       const g=e.target.closest('[data-go],[data-ics],[data-who]');
       if(g){ const z=(L.find(x=>x.sp&&String(x.sp.id)===String(g.dataset.go||g.dataset.ics))||{}).sp;
         /* 20/10 sexies — l'auteur : son ÉCOSYSTÈME (sur place) ; sa page de vente si sa lecture demande un abonnement. */
@@ -9495,7 +9508,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     city:'no city near me', audience:'who sees it', when:'a future date and time', place:'where',
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
-  const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0};
+  const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
   const ETAPES=[['media','Media'],['habit','Habit'],['when','When'],['where','Where'],
     ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']];
   let N, retour=null;
@@ -9881,13 +9894,20 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     fermer();
     apresPublier(plan?'future':'now',pasMedia,{id,boutique:draft.boutique});
   }
-  function ouvrir(x,dejaPris=false,boutique=null){
+  /* `lieu` (01/12, « take this place ») : le point exact d'un spot vu ailleurs. Un lieu choisi est un lieu À VENIR —
+     WHEN part donc sur « later » et WHERE sur ce point ; « now » le remplace par ma position, comme toujours. */
+  function ouvrir(x,dejaPris=false,boutique=null,lieu=null){
     const p=pan(); if(!p||N.occupe) return false;
     if(!autorise()){ connexion?.(); return false; }
     if(p.hidden&&!carte.moteur.pique()) retour=document.activeElement;
     if(CAP.dans(p)) CAP.fermer();
     if(carte.moteur.pique()) carte.moteur.piquer(null);
     neuf(); N.boutique=boutique; lireRegles(); VID.dispo();
+    if(lieu&&Number.isFinite(+lieu.lat)&&Number.isFinite(+lieu.lng)){
+      const nom=String(lieu.nom||'').trim().slice(0,120);
+      N.quand='later'; N.ou='ailleurs'; N.place=nom; diag.lieux++;
+      poser({lat:+lieu.lat,lng:+lieu.lng},'spot',nom);
+    }
     const draft=N;
     const choisir=()=>habits.trouver?.(String(x))||(habits.liste()||[])
       .find(h=>String(habits.ref(h)).trim()===String(x).trim())||null;
@@ -10051,7 +10071,9 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
 const NSPOT=creerPriseSpot({
   sb,VID,CAP,villeDe,position:localisationPrise,vignette:(path,blob)=>VIGNETTE.ecrire('moments',path,blob),
   carte:{moteur:SPMAP,ouvrir:()=>{ if(SPOTMODE.get()!=='map') SPOTMODE.set('map'); }},
-  habits:{liste:()=>state.habits||[],id:h=>h.id,ref:h=>srv(h),trouver:x=>habByT(x),
+  habits:{liste:()=>state.habits||[],id:h=>h.id,ref:h=>srv(h),trouver:x=>habByT(x)||habByNorm(x),
+    /* 01/12 — une prise ouverte en rentrant de chez un membre attend MON TOTEHM avant de choisir sa Habit */
+    charger:()=>attendreMoi(),
     box:h=>boxTotehm('h',h,{}),privee:h=>AUDB.niveau('h',h.id)==='private',
     ouvrir:h=>AUDB.poser('h',h.id,'subscribers'),sauver:()=>cloudSave()},
   session:()=>me?.id,autorise:()=>!!me&&!RO,
@@ -10065,6 +10087,41 @@ const NSPOT=creerPriseSpot({
 });
 window.__totehm_nspot=()=>NSPOT.etat();
 window.__totehm_rdr=()=>Object.assign(SPOTS.etat(),{club:CLUBSP.etat()});
+/* ══ TAKE THIS PLACE · 01/12/2026 ════════════════════════════════════
+   Wah : « copier les spots ». On copie le LIEU, pas le spot : ma propre prise s'ouvre avec ce point, à venir, et la
+   Habit du spot — copiée avec ses répulsions quand son auteur m'ouvre sa box (`totehm_copy_box`), sinon je choisis la
+   mienne. Je décide quand, avec qui, pour qui ; ses heures, sa vidéo et les gens restent à lui. Chez un membre, on
+   rentre d'abord chez soi, par le centre (`lvVersMine`) ; chez moi, mon TOTEHM se relit AVANT toute sauvegarde
+   (`cloudSave` réécrit `habits` en entier : sans relecture, la Habit copiée repartirait). */
+const normH=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const habByNorm=t=>{ const n=normH(t); return n?(state.habits||[]).find(x=>normH(srv(x))===n||normH(x.t)===n)||null:null; };
+/* Tout ce qui dort part maintenant, et l'on attend sa confirmation (trois tours au plus). */
+async function ecrireEtAttendre(){ ecrireTout(); for(let i=0;i<3&&EN_VOL.size;i++) await Promise.allSettled([...EN_VOL]); }
+/* Mon TOTEHM (et non celui d'un membre) est chargé : la prise peut choisir sa Habit. */
+function attendreMoi(ms=8000){ return new Promise(ok=>{ const t0=Date.now();
+  const tour=()=>{ if(me&&!RO&&totehmLoaded) return ok(true); if(Date.now()-t0>ms) return ok(false); setTimeout(tour,120); }; tour(); }); }
+async function prendreLieu(b,z,fermerVoir){
+  const ex=!!(z&&z.location==='on'&&z.exact&&typeof z.exact.lat==='number');
+  if(!me||!ex||!b||b.disabled) return;
+  const auteur=String(z.creator||RO||'').trim(), habit=String(z.habit||(z.habit_box||{}).name||'').trim(), chez=!RO;
+  const lieu={lat:+z.exact.lat, lng:+z.exact.lng, nom:String(z.exact.place||z.city||'').trim()};
+  b.disabled=true; nomToucheSpot(b,'taking…'); diagCopie.lieux++;
+  let h='';
+  try{
+    if(chez) await ecrireEtAttendre();
+    if(auteur&&habit){
+      const {data,error}=await sb.rpc('totehm_copy_box',{p_pseudo:auteur,p_kind:'h',p_key:habit,p_deadlines:{}});
+      if(error) console.error('[totehm_copy_box]',error.message);
+      else if(data&&data.ok){ h=habit;
+        if(chez&&data.created){ await cloudLoad(); habIds(); renderZone(); loadTotehm(true); chargerSources(); } }
+    }
+  }catch(e){ console.error('[take place]',e?.message||e); }
+  if(b.isConnected){ b.disabled=false; nomToucheSpot(b,'take'); }
+  if(fermerVoir) fermerVoir();
+  const prise=()=>{ if(lvAller) lvAller('d',()=>NSPOT.ouvrir(h||null,false,null,lieu)); };
+  const suite=()=>{ if(RO&&lvVersMine) lvVersMine(prise); else prise(); };
+  if(document.body.classList.contains('gate')) suite(); else foldToGate(suite);
+}
 /* Où sont les carrés de la carte (pour viser au test) : des nombres, jamais un nom. */
 window.__totehm_carte=()=>SPMAP.ou();
 
@@ -10396,7 +10453,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-11-30-l-echelle';
+const BUILD='2026-12-01-la-branche';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -10985,7 +11042,9 @@ function boiteHTML(o){
     : '<span class="v-name" dir="auto">'+esc(o.titre||'untitled')+'</span>';
   return '<span class="v-col'+(ZOOM.has(o.kind+':'+String(o.id))?' is-zoom':'')+'"'+(o.ouverte?'':' data-open="'+o.kind+':'+esc(String(o.id))+'" role="button" tabindex="0"')+'>'
     + nom
-    + ((o.unit||RO) ?'<span class="v-sub">'+(o.unit||'')+(RO?copieHTML(o.kind+':'+String(o.id)):'')+'</span>':'')
+    + ((o.unit||RO) ?'<span class="v-sub">'+(o.unit||'')+(RO?copieHTML(o.kind+':'+String(o.id),o.ouverte):'')+'</span>':'')
+    /* 01/12 — la copie demande la deadline de chaque objectif qu'elle emporte, DANS la box, sous sa ligne. */
+    + (RO&&o.ouverte?copieDatesHTML(o.kind+':'+String(o.id)):'')
     /* LE CHOIX SE POSE AU-DESSUS DE CE QU'IL CONCERNE. Régler l'intention
        ou le rythme, c'est régler L'HABITUDE : le choix s'ouvre sous sa
        ligne, avant ses objectifs et ses répulsions. Un lookup, lui,
@@ -10993,7 +11052,8 @@ function boiteHTML(o){
     + (o.haut||'')
     /* 12/11 — `o.cloths` vient APRÈS les fichiers : dans les cinq vues, « + totehmize » est le DERNIER
        groupe de la box, parce que c'est la SORTIE vers higher.boutique. Un même ordre partout. */
-    + ((o.minis||o.cloths||(o.ouverte&&!RO))?'<span class="minis">'+(o.minis||'')+(o.ouverte&&!RO&&o.medias!==false?fichiersHTML(o.kind,o.id):'')+(o.cloths||'')+'</span>':'')
+    + ((o.minis||o.cloths||(o.ouverte&&!RO))?'<span class="minis">'+(o.minis||'')+(o.ouverte&&!RO&&o.medias!==false?fichiersHTML(o.kind,o.id):'')
+      +(o.ouverte&&!RO?provenanceHTML(o.kind,o.id):'')+(o.cloths||'')+'</span>':'')
     + (o.bas||'')
     + AUDB.html(o)
     /* [Delete] EST LE DERNIER ENFANT DE LA COLONNE. Posé à côté de la
@@ -11007,28 +11067,121 @@ function boiteHTML(o){
     + loupeHTML(o.kind+':'+String(o.id))
     +'</span>';
 }
-/* ══ COPIER UNE BOX DANS MON TOTEHM · 06/10/2026 ══════════════════════
-   Wah : « parcourir le Totehm de l'autre, avec dans chaque box une seule
-   fonction : la copier dans mon Totehm ». En LECTURE seulement. Le serveur
-   (`totehm_import_boxes`) revérifie la lecture, ne reçoit que des
-   RÉFÉRENCES (jamais un texte du navigateur) et réutilise une box identique
-   déjà à moi. Une habitude se désigne par son texte, les autres par leur id. */
-const COPIES=new Map();
-const copieHTML=k=>{ const fait=COPIES.get(k);
-  return '<button type="button" class="copie'+(fait?' is-done':'')+'" data-copy="'+esc(k)+'"'+(fait?' disabled':'')+' aria-label="Copy to my TOTEHM" title="Copy to my TOTEHM">'+(fait?'&check;':'+')+'</button>'; };
+/* ══ COPIER UNE BOX ET SA BRANCHE · 06/10 → 01/12/2026 ════════════════
+   Wah (06/10) : « parcourir le Totehm de l'autre, avec dans chaque box une seule fonction : la copier dans mon
+   Totehm » ; (01/12) : « copier toutes les liaisons qui s'y trouvent, les mini-box » · « uniformise le tout ».
+   Le COMMENT se transmet, le POURQUOI reste à chacun : la copie emporte la branche du DESSOUS dans l'échelle —
+   une vision ses objectifs, leurs Habits, leurs répulsions ; un objectif ses Habits et leurs répulsions ; une Habit
+   ses répulsions ; une répulsion, une MY STORY elles seules. Le bouton DIT ce qui part (« with its 3 repulsions »),
+   en un geste. Le serveur (`totehm_copy_box`) recalcule la branche, ne reçoit que des RÉFÉRENCES, refuse tout ce qui
+   n'est pas lisible et réutilise une box identique déjà à moi. Un objectif qui naît demande la deadline de l'abonné,
+   jamais celle du créateur (`why:'deadline'` → les dates se posent DANS la box, `COPIE_DL`). */
+const COPIES=new Map(), COPIE_DL=new Map();
+const DATE_OK=/^(19|2\d)\d\d-\d\d-\d\d$/;
+/* La branche du dessous, lue dans le TOTEHM affiché (les mêmes règles que le serveur) : ses boxes, par genre. */
+function brancheDe(kind,id){
+  const T=kind==='v'?objectivesOfVision(visOf(id)):kind==='t'?[objectiveOf(id)].filter(Boolean):[];
+  const H=kind==='h'?[habOf(id)].filter(Boolean):uniqBox(T.reduce((a,t)=>a.concat(habsOfObjective(t)),[]));
+  const R=(kind==='r'||kind==='w')?[]:uniqBox(H.reduce((a,x)=>a.concat(repsOfHab(x.id)),[]));
+  return {t:kind==='v'?T:[], h:kind==='h'?[]:H, r:R};
+}
+const pluriel=(n,un,plus)=>n+' '+(n>1?plus:un);
+function copieAvec(kind,id){
+  const b=brancheDe(kind,id), l=[];
+  if(b.t.length) l.push(pluriel(b.t.length,'objective','objectives'));
+  if(b.h.length) l.push(pluriel(b.h.length,'Habit','Habits'));
+  if(b.r.length) l.push(pluriel(b.r.length,'repulsion','repulsions'));
+  return l.length?'with its '+(l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]):'';
+}
+/* Fermée, la box porte « + » ; ouverte, le bouton dit ce qui part. Copiée, elle le reste (✓). */
+const copieHTML=(k,ouverte)=>{ const fait=COPIES.get(k), i=k.indexOf(':'), avec=fait?'':copieAvec(k.slice(0,i),k.slice(i+1));
+  const mots='Copy to my TOTEHM'+(avec?' '+avec:'');
+  return '<button type="button" class="copie'+(fait?' is-done':'')+(ouverte?' is-mots':'')+'" data-copy="'+esc(k)+'"'+(fait?' disabled':'')
+    +' aria-label="'+esc(fait||mots)+'" title="'+esc(fait||mots)+'">'
+    +(fait?(ouverte?esc(fait):'&check;'):(ouverte?'+ Copy'+(avec?' '+esc(avec):''):'+'))+'</button>'; };
+/* Les deadlines demandées : une ligne par objectif qui va NAÎTRE chez moi, puis [Copy]. */
+function copieDatesHTML(k){
+  const d=COPIE_DL.get(k); if(!d||!d.need.length) return '';
+  const auj=new Date().toISOString().slice(0,10);
+  return groupe('your deadline',d.need.map(n=>'<span class="pkw k-o cp-d"><span class="pk-say" dir="auto">'+esc(n.text||'')+'</span>'
+      +'<input class="in date vit" type="date" min="'+auj+'" data-cpdate="'+esc(k)+'|'+esc(n.key)+'" value="'+esc(d.dates[n.key]||'')+'" aria-label="its deadline"></span>').join('')
+    +'<span class="pk-say cp-say" role="status">'+esc(d.note||'An objective needs its deadline.')+'</span>'
+    +'<button type="button" class="dash cp-go" data-copy="'+esc(k)+'">Copy</button>');
+}
+/* Les boxes d'une branche copiée sont à moi aussi : leurs « + » le disent. */
+function copieMarquer(kind,id,fait){
+  const b=brancheDe(kind,id);
+  b.t.forEach(t=>COPIES.set('t:'+t.id,fait)); b.h.forEach(x=>COPIES.set('h:'+x.id,fait)); b.r.forEach(r=>COPIES.set('r:'+r.id,fait));
+}
 async function copierBox(btn,k){
   if(!RO||btn.disabled) return;
   const i=k.indexOf(':'), kind=k.slice(0,i), id=k.slice(i+1);
   const key=kind==='h' ? srv(habOf(id)) : id;
   if(!key){ btn.textContent='Not available'; return; }
+  const dl=COPIE_DL.get(k), dates=dl?Object.assign({},dl.dates):{};
+  if(dl&&dl.need.some(n=>!DATE_OK.test(dates[n.key]||''))){
+    dl.note='An objective needs its deadline.'; renderZone(); copieDateVide(k); return; }
   btn.disabled=true; btn.textContent='Copying…'; const seq=roSeq, uid=me?.id;
-  const {data,error}=await sb.rpc('totehm_import_boxes',{p_pseudo:RO,p_selection:[{kind,key}]});
+  const {data,error}=await sb.rpc('totehm_copy_box',{p_pseudo:RO,p_kind:kind,p_key:key,p_deadlines:dates});
   if(seq!==roSeq||uid!==me?.id) return;                       /* réponse tardive : jetée */
-  if(error){ console.error('[totehm_import_boxes]',error.message); btn.disabled=false; btn.textContent='Not copied · retry'; return; }
+  diagCopie.appels++;
+  if(error){ console.error('[totehm_copy_box]',error.message); btn.disabled=false; btn.textContent='Not copied · retry'; return; }
+  if(data?.why==='deadline'&&Array.isArray(data.need)){
+    diagCopie.dates++;
+    COPIE_DL.set(k,{need:data.need.map(n=>({key:String(n.key),text:String(n.text||'')})), dates:dl?dl.dates:{}, note:''});
+    if(!(open&&open.kind===kind&&String(open.id)===String(id))) ouvrir(kind,id,false,false); else renderZone();
+    copieDateVide(k); return; }
   if(!data?.ok){ btn.disabled=false;
-    btn.textContent=({access:'Subscribe to copy',changed:'It changed · retry',signin:'Connect to copy'})[data?.why]||'Not copied · retry'; return; }
-  const fait=data.created?'Copied to my TOTEHM':'Already in my TOTEHM';
+    btn.textContent=({access:'Subscribe to copy',changed:'It changed · retry',signin:'Connect to copy',too_big:'Too big to copy at once'})[data?.why]||'Not copied · retry'; return; }
+  diagCopie.copiees++;
+  const n=+data.total||1, fait=data.created?'Copied to my TOTEHM'+(n>1?' · '+n+' boxes':''):'Already in my TOTEHM';
+  copieMarquer(kind,id,'In my TOTEHM');
   COPIES.set(k,fait); btn.textContent=fait; btn.classList.add('is-done');
+  if(COPIE_DL.delete(k)) renderZone();
+}
+/* La première date encore vide prend le curseur (et son calendrier, là où il existe). */
+function copieDateVide(k){ requestAnimationFrame(()=>{
+  const l=[...document.querySelectorAll('#habits input[data-cpdate]')].filter(x=>x.dataset.cpdate.startsWith(k+'|'));
+  const i=l.find(x=>!x.value)||l[0]; if(!i) return;
+  i.focus({preventScroll:true}); try{ i.showPicker&&i.showPicker(); }catch(_){} }); }
+const diagCopie={appels:0, dates:0, copiees:0, sources:0, medias:0, lieux:0};
+/* Des compteurs, jamais une donnée de membre. */
+window.__totehm_copie=()=>({...diagCopie, dates_en_attente:COPIE_DL.size, marquees:COPIES.size, provenances:SOURCES.par.size});
+/* ══ « FROM @CRÉATEUR » · 01/12/2026 ══════════════════════════════════
+   Une box copiée chez un créateur le DIT, dans MA box ouverte (`my_box_sources`) ; tant que son abonnement court et
+   que sa box m'est ouverte, les médias du créateur s'y voient — lus à SON droit (`_element_media_readable`), jamais
+   copiés : un Cut off ou la fin de l'abonnement les retire, la box reste à moi. Le nom ouvre son écosystème. */
+const SOURCES={seq:0, par:new Map()};
+async function chargerSources(){
+  if(!me||RO) return;
+  const seq=++SOURCES.seq, uid=me.id;
+  const {data,error}=await sb.rpc('my_box_sources');
+  if(seq!==SOURCES.seq||uid!==me?.id||RO) return;
+  if(error){ console.error('[my_box_sources]',error.message); return; }
+  const m=new Map();
+  (Array.isArray(data)?data:[]).forEach(x=>{ if(x&&x.kind&&x.key&&x.pseudo) m.set(x.kind+':'+String(x.key).trim(),x); });
+  SOURCES.par=m; diagCopie.sources=m.size; renderZone();
+}
+function sourceDe(kind,id){
+  const k=kind==='h'?String(srv(habOf(id))||'').trim():String(id);
+  return k?SOURCES.par.get(kind+':'+k)||null:null;
+}
+function provenanceHTML(kind,id){
+  const s=sourceDe(kind,id); if(!s) return '';
+  const mots=MOTS_MEDIA[(kind==='v'||kind==='t')?'viz':kind==='h'?'h':kind==='r'?'r':'w'];
+  const cle=kind+':'+(kind==='h'?String(srv(habOf(id))||'').trim():String(id));
+  const puces=(Array.isArray(s.medias)?s.medias:[]).map((m,i)=>'<span class="mini m-f" data-emk="'+(emImg(m)?'image':emVid(m)?'video':'file')+'">'
+    +'<button type="button" class="mini-t" data-emc="'+esc(cle)+'|'+i+'">'+ICO_VIDEO+mots.voir+'</button></span>').join('');
+  return groupe('from','<button type="button" class="ssp-by cp-from" data-from="'+esc(String(s.pseudo))+'">@'+esc(String(s.pseudo))+'</button>'+puces);
+}
+/* Le média du créateur s'ouvre comme les miens : la fenêtre part DANS le geste, l'URL signée la suit. */
+async function emcOuvrir(v){
+  const j=v.lastIndexOf('|'), s=SOURCES.par.get(v.slice(0,j)), m=s&&Array.isArray(s.medias)?s.medias[+v.slice(j+1)]:null;
+  if(!m||!m.path) return;
+  diagCopie.medias++;
+  const w=window.open('about:blank','_blank'); if(w) try{ w.opener=null; }catch(_){}
+  const u=await urlEM(String(m.path));
+  if(w){ if(u) w.location.href=u; else w.close(); }
 }
 /* ══ LA VISIBILITÉ D'UNE BOX · 26/10 ══ Wah : « il faut que chaque box ait un niveau de visibilité : private / my
    subscribers (binaire) ». Une pastille dans la box OUVERTE (la mienne, jamais en lecture) : un tap bascule ; le serveur
@@ -12221,7 +12374,7 @@ function cable(box){
        qui les traite existait et n'était jamais atteint. */
     const el=e.target.closest('[data-fint],[data-ffq],[data-fclear],[data-fx],'
       +'[data-open],[data-x],[data-pk],[data-int],[data-mv],[data-go],'
-      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj]');
+      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-emc],[data-from],[data-cpdate]');
     if(!el)return;
     const d=el.dataset;
     if(d.vobj){ e.stopPropagation(); if(RO) return; VOBJ.add(d.vobj); renderZone();
@@ -12230,6 +12383,12 @@ function cable(box){
       return; }
     if(d.baud){ e.stopPropagation(); AUDB.basculer(el); return; }
     if(d.copy){ e.stopPropagation(); copierBox(el,d.copy); return; }
+    /* la date d'une copie se choisit dans son champ : le tap n'ouvre ni ne ferme la box */
+    if(d.cpdate!==undefined){ e.stopPropagation(); return; }
+    /* 01/12 — « from @créateur » : son média (à SON droit), ou son écosystème (sa page s'il faut s'abonner). */
+    if(d.emc){ e.stopPropagation(); emcOuvrir(d.emc); return; }
+    if(d.from){ e.stopPropagation(); const p=d.from;
+      foldToGate(()=>{ if(lvVersMembre) lvVersMembre(p).then(ok=>{ if(!ok) XO.univers(p); }); else XO.univers(p); }); return; }
     /* 27/10 (Wah) : « la prise de média se fait dans la vue de gauche ; depuis la box d'un Totehm, on est redirigé vers
        elle, la box pré-sélectionnée ». Le Totehm se replie, la vue de gauche s'ouvre sur le « + » de CETTE box. */
     if(d.cap){ e.stopPropagation(); const i=d.cap.indexOf(':'), x={k:d.cap.slice(0,i), ref:d.cap.slice(i+1)};
@@ -12385,6 +12544,13 @@ function cable(box){
     }
   });
   box.addEventListener('change',e=>{
+    /* 01/12 — la deadline d'un objectif qu'une copie emporte : gardée jusqu'à [Copy] (même garde sur l'année). */
+    if(e.target.dataset.cpdate){ const v=e.target.value, c=e.target.dataset.cpdate, j=c.lastIndexOf('|');
+      const dl=COPIE_DL.get(c.slice(0,j)); if(!dl) return;
+      if(v&&!DATE_OK.test(v)) return;
+      dl.dates[c.slice(j+1)]=v; dl.note=''; const n=e.target.closest('.mg')?.querySelector('.cp-say');
+      if(n) n.textContent=dl.need.every(x=>DATE_OK.test(dl.dates[x.key]||''))?'Ready to copy.':'An objective needs its deadline.';
+      return; }
     /* 30/11 — le second geste d'un objectif neuf : sa deadline (même garde sur l'année que plus bas). */
     if(e.target.dataset.nwdate){ const v=e.target.value;
       if(!v||!/^(19|2\d)\d\d-/.test(v)||!pk||pk.neuf==null) return;
@@ -14209,9 +14375,10 @@ let sesSeq=0;
 function quitter(){
   SPOT=Object.create(null);spotSeq++;
   trackingControls.reset();
-  roSeq++; HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map(); visImgSeq++; VISIMG.clear(); ZOOM.clear(); COPIES.clear();
+  roSeq++; HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map(); visImgSeq++; VISIMG.clear(); ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
   state={habits:[],vis:'private'}; myProfile=null; cloudMode=false; LAND=null; if(lvQuitter) lvQuitter();
   RANG.vider(); EMEDIA.seq++; EMEDIA.items=[]; EMEDIA.par=new Map(); EMEDIA.retraits.clear(); EMEDIA.charge=false; EMEDIA.erreur=false; SIGNE_EM.clear(); SH.vider(); SHS.vider(); BADGE.vider(); CAP.fermer(); PRISE.fermer();
+  SOURCES.seq++; SOURCES.par=new Map();
   OBJECTIVES=[]; REPULSIONS=[]; STORIES=[]; VIS=[]; OBJ={}; totehmLoaded=false; AUDB.vider();
   cacheOublier();
   closeMember();
@@ -14260,7 +14427,7 @@ async function sessionLoad(){
   }
   if(n!==sesSeq) return;
   memberPaint(); paint(); if(lvPeindre) lvPeindre();   /* la carte suit l'état TOUT DE SUITE, pas après `my_landing` */
-  if(inscrit()&&!RO){loadTotehm(true);loadHabitSpaces();loadElementCloths();loadVisionImages();loadElementMedia();BADGE.charger();}
+  if(inscrit()&&!RO){loadTotehm(true);loadHabitSpaces();loadElementCloths();loadVisionImages();loadElementMedia();chargerSources();BADGE.charger();}
   garde();
   if(n===sesSeq&&lvRefresh) lvRefresh();
   if(n===sesSeq&&MEMBERS0&&lvRecherche){ const m=MEMBERS0; MEMBERS0=null; setTimeout(()=>lvRecherche(m),600); }   /* 18/11 */
@@ -16061,10 +16228,13 @@ window.addEventListener('pageshow',e=>{
       MB.verrou=null; body.classList.remove('lv-verrou'); RAM.palette(null); OFFRE.verrou(null);
     }
     /* Entrer dans l'écosystème d'un membre : SON Totehm en mémoire (lecture seule), SES médias, SES spots, SON offre. */
-    function activer(data,direct){
+    function activer(data,direct,ecrit){
+      /* 01/12 — ce que j'ai écrit part AVANT d'entrer chez lui : une copie faite chez lui arrive dans MON TOTEHM, et une
+         saisie restée en attente l'emporterait au retour (`cloudLoad` garde la saisie non confirmée). */
+      if(!ecrit&&!RO&&(cloudSaveTimer||EN_VOL.size||wSlots.size)){ ecrireEtAttendre().then(()=>activer(data,direct,true)); return; }
       deverrouiller();
       const nom=String(data.pseudo||'');
-      RO=nom; roEnPlace=true; roSeq++; ZOOM.clear(); COPIES.clear();
+      RO=nom; roEnPlace=true; roSeq++; ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
       HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map();
       poserLecture(data);
       try{ history.replaceState(null,'','/totehm?ro='+encodeURIComponent(nom)); }catch(_){}
@@ -16088,6 +16258,7 @@ window.addEventListener('pageshow',e=>{
       return true;
     }
     lvVersMembre=versMembre;
+    lvVersMine=t=>versMine(t);   /* 01/12 : « take this place » chez un membre rentre d'abord chez moi, par le centre */
     lvAller=aller;          /* 27/10 : une box du Totehm emmène vers SA vue (un média à gauche, un spot à droite) */
     function entrerChez(nom){
       MB.nom=nom; mode='members';

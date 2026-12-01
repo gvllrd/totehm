@@ -4,7 +4,8 @@ const ICONES_SPOT={
   share:'<path d="M8 10V2m-3 3 3-3 3 3M3 7v6h10V7"/>',
   del:'<path d="M3 4.5h10m-7-2h4m-6 2 1 9h6l1-9M7 7v4m2-4v4"/>',
   pass:'<path d="M2 4h12v2a2 2 0 0 0 0 4v2H2v-2a2 2 0 0 0 0-4zM9 5.5v.5m0 1.5V8m0 1.5v.5"/>',
-  ics:'<path d="M3 4h10v9H3zM5.5 2.5v3m5-3v3M3 7h10m-7 3h1m2 0h1"/>'
+  ics:'<path d="M3 4h10v9H3zM5.5 2.5v3m5-3v3M3 7h10m-7 3h1m2 0h1"/>',
+  take:'<path d="M8 14.5S3.5 10 3.5 6.6a4.5 4.5 0 0 1 9 0C12.5 10 8 14.5 8 14.5zM8 4.4v4.4M5.8 6.6h4.4"/>'
 };
 function toucheSpot(action,id,nom){
   const icone=ICONES_SPOT[action==='passes'?'pass':action];

@@ -13,7 +13,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     city:'no city near me', audience:'who sees it', when:'a future date and time', place:'where',
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
-  const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0};
+  const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
   const ETAPES=[['media','Media'],['habit','Habit'],['when','When'],['where','Where'],
     ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']];
   let N, retour=null;
@@ -399,13 +399,20 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     fermer();
     apresPublier(plan?'future':'now',pasMedia,{id,boutique:draft.boutique});
   }
-  function ouvrir(x,dejaPris=false,boutique=null){
+  /* `lieu` (01/12, « take this place ») : le point exact d'un spot vu ailleurs. Un lieu choisi est un lieu À VENIR —
+     WHEN part donc sur « later » et WHERE sur ce point ; « now » le remplace par ma position, comme toujours. */
+  function ouvrir(x,dejaPris=false,boutique=null,lieu=null){
     const p=pan(); if(!p||N.occupe) return false;
     if(!autorise()){ connexion?.(); return false; }
     if(p.hidden&&!carte.moteur.pique()) retour=document.activeElement;
     if(CAP.dans(p)) CAP.fermer();
     if(carte.moteur.pique()) carte.moteur.piquer(null);
     neuf(); N.boutique=boutique; lireRegles(); VID.dispo();
+    if(lieu&&Number.isFinite(+lieu.lat)&&Number.isFinite(+lieu.lng)){
+      const nom=String(lieu.nom||'').trim().slice(0,120);
+      N.quand='later'; N.ou='ailleurs'; N.place=nom; diag.lieux++;
+      poser({lat:+lieu.lat,lng:+lieu.lng},'spot',nom);
+    }
     const draft=N;
     const choisir=()=>habits.trouver?.(String(x))||(habits.liste()||[])
       .find(h=>String(habits.ref(h)).trim()===String(x).trim())||null;

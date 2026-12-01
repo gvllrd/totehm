@@ -10,7 +10,10 @@ const hs={ok:true,mine:false,habits:[{habit:'Deep practice',total:1,total_spaces
 const rpc={figher_access:{signed_in:true,member:true},   /* 18/11 : la recherche est au Figher Club */
   my_console:{signed_in:true,offer:{enabled:false}},my_landing:{signed_in:true,pseudo:'wah',visibility:'private',offer:{enabled:false},higher:{active:false,price_cents:700,currency:'eur'},thp:false,subscriptions:1,subscribers:0},totehm_read:source,habit_spaces:b=>b.p_pseudo?hs:{ok:true,mine:true,habits:[]},
   totehm_search:b=>b.p_q?[{pseudo:'studio',offer:true,price_cents:2400,currency:'eur',subscribed:true},{pseudo:'atelier',offer:true,price_cents:3600,currency:'eur',subscribed:false}]:[{pseudo:'studio',offer:true,price_cents:2400,currency:'eur',subscribed:true}],
-  totehm_import_boxes:b=>({ok:true,created:b.p_selection[0].kind==='h'?1:0,reused:b.p_selection[0].kind==='h'?0:1,total:1})};
+  /* 01/12 — copier = la box et sa branche du DESSOUS (`totehm_copy_box`) ; un objectif qui naît demande la deadline de l'abonné. */
+  totehm_copy_box:b=>b.p_kind==='h'?{ok:true,created:2,reused:0,total:2,kinds:{h:1,r:1}}
+    :b.p_kind==='t'&&!(b.p_deadlines&&b.p_deadlines.o1)?{ok:false,why:'deadline',need:[{key:'o1',text:'Build a practice'}]}
+    :{ok:true,created:0,reused:3,total:3,kinds:{t:1,h:1,r:1}}};
 try{
  /* ── 1 · 14/11 : L'ÉCOSYSTÈME D'UN MEMBRE S'HABITE PAR SON ATTERRISSAGE ──
     Wah : « ce que l'on recherche ce n'est pas le TOTEHM mais l'ÉCOSYSTÈME, et l'écosystème est visible via
@@ -44,9 +47,13 @@ try{
   const joy=await pg.$eval('#joy',e=>e.getBoundingClientRect().top),H=await pg.evaluate(()=>innerHeight);
   ok(joy>H*.7,'en lecture, le joystick est EN BAS ('+Math.round(joy)+' / '+H+' px)');
   ok(await pg.locator('#habits .copie').count()===2&&await pg.locator('#habits .loupe').count()===2,'chaque Box : COPY et la loupe');
+  const dit=await pg.locator('#habits .copie').first().getAttribute('aria-label');
+  ok(dit==='Copy to my TOTEHM with its 1 repulsion','01/12 · le « + » DIT ce qui part avec la box (sa branche du dessous) → '+dit);
   await pg.locator('#habits .copie').first().click();await pg.waitForFunction(()=>/Copied/.test(document.querySelector('#habits .copie').textContent));
-  const c=log.rpc.find(x=>x.name==='totehm_import_boxes');
-  ok(c&&c.body.p_pseudo==='studio'&&JSON.stringify(c.body.p_selection)==='[{"kind":"h","key":"Deep practice"}]','COPY : une RÉFÉRENCE au serveur (le texte de l\'habitude), jamais un contenu');
+  const c=log.rpc.find(x=>x.name==='totehm_copy_box');
+  ok(c&&c.body.p_pseudo==='studio'&&c.body.p_kind==='h'&&c.body.p_key==='Deep practice'&&JSON.stringify(c.body.p_deadlines)==='{}',
+     'COPY : une RÉFÉRENCE au serveur (le texte de l\'habitude), jamais un contenu → '+JSON.stringify(c&&c.body));
+  ok(/· 2 boxes/.test(await pg.locator('#habits .copie').first().textContent()),'la Habit et sa répulsion sont copiées ensemble');
   ok(!(await pg.evaluate(()=>window.__totehm_zone?.boite_ouverte)),'copier n\'ouvre pas la Box');
   await pg.locator('#habits [data-open]').first().evaluate(e=>e.click());await pg.waitForTimeout(400);
   const open=await pg.evaluate(()=>({k:window.__totehm_zone?.boite_ouverte,spaces:document.querySelectorAll('#habits [data-space]').length,edit:document.querySelectorAll('#habits [contenteditable],#habits [data-kill],#habits [data-add],#habits [data-pk]').length,copied:document.querySelector('#habits .copie').classList.contains('is-done')}));
@@ -61,9 +68,23 @@ try{
       morts:[...document.querySelectorAll('#joy .cur.mort')].every(e=>getComputedStyle(e).opacity==='0')};});
   const mh=await manette();
   await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(400);
-  await pg.locator('#habits .copie').first().click();await pg.waitForFunction(()=>/Already/.test(document.querySelector('#habits .copie')?.textContent||''));
-  const c2=log.rpc.filter(x=>x.name==='totehm_import_boxes')[1];
-  ok(c2&&JSON.stringify(c2.body.p_selection)==='[{"kind":"t","key":"o1"}]','un objectif se copie par son id ; déjà à moi → « Already in my TOTEHM »');
+  /* 01/12 — un objectif qui naît chez moi demande MA deadline : la box s'ouvre sur sa date, puis [Copy]. */
+  await pg.locator('#habits .copie').first().click();
+  await pg.waitForSelector('#habits input[data-cpdate]',{timeout:6000}).catch(()=>{});
+  const dl=await pg.evaluate(()=>({n:document.querySelectorAll('#habits input[data-cpdate]').length,
+    mot:document.querySelector('#habits .copie')?.textContent||'', say:document.querySelector('#habits .cp-say')?.textContent||''}));
+  ok(dl.n===1&&/with its 1 Habit and 1 repulsion/.test(dl.mot)&&dl.say==='An objective needs its deadline.',
+     '01/12 · copier un objectif : sa date DANS la box ouverte, le bouton dit sa branche → '+JSON.stringify(dl));
+  const jour=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  await pg.fill('#habits input[data-cpdate]',jour);
+  await pg.locator('#habits input[data-cpdate]').evaluate(e=>e.dispatchEvent(new Event('change',{bubbles:true})));
+  await pg.locator('#habits button.dash[data-copy]').click();
+  await pg.waitForFunction(()=>/Already/.test(document.querySelector('#habits .copie')?.textContent||''),null,{timeout:6000}).catch(()=>{});
+  const cs=log.rpc.filter(x=>x.name==='totehm_copy_box');
+  ok(cs[1]&&cs[1].body.p_kind==='t'&&cs[1].body.p_key==='o1'&&JSON.stringify(cs[1].body.p_deadlines)==='{}'
+     &&cs[2]&&cs[2].body.p_deadlines&&cs[2].body.p_deadlines.o1===jour&&!await pg.locator('#habits input[data-cpdate]').count(),
+     'un objectif se copie par son id, puis avec la deadline de l\'abonné ; déjà à moi → « Already in my TOTEHM »');
+  await pg.locator('#habits .w-x').first().evaluate(e=>e.click());await pg.waitForTimeout(300);
   await pg.waitForTimeout(500);const mo=await manette();
   ok(mh.w===64&&mh.rond&&mh.n===3&&mh.morts,
      '26/11 · le manche du Totehm déployé = le DÔME de l\'atterrissage (64 px), trois points verticaux dedans '+JSON.stringify(mh));
@@ -145,5 +166,56 @@ try{
   await p2.pg.goto(origin+'/search');await p2.pg.waitForTimeout(800);
   ok(await p2.pg.locator('#menu,.cm-menu').count()===0,'/search : aucun menu');
   await p2.pg.context().close();
+ }
+ /* ── 5 · 01/12 : « from @créateur » — MA box copiée le dit, et montre ses médias tant que sa box m'est ouverte ── */
+ {const UID='11111111-1111-4111-8111-111111111111';
+  const {pg,log}=await page(browser,{dir:'com',origin,
+    tables:{profiles:[{pseudo:'wah'}],totehms:[{user_id:UID,habits:[{t:'Deep practice',t0:'Deep practice',is:['focus'],f:null}],vis:'private'}]},
+    rpc:Object.assign({},rpc,{my_totehm:{signed_in:true,objectives:[],objs:{},repulsions:[],stories:[],visions:[]},
+      my_box_audiences:{ok:true,h:{},t:{},r:{},w:{},v:{}},element_media_list:{ok:true,items:[]},
+      my_box_sources:[{kind:'h',key:'Deep practice',pseudo:'studio',open:true,medias:[{id:'m1',path:'22222222-2222-4222-8222-222222222222/m-33333333-3333-4333-8333-333333333333.jpg',mime:'image/jpeg'}]}]})});
+  await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(700);
+  await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:6000}).catch(()=>{});
+  await pg.waitForTimeout(1200);
+  await pg.locator('#habits [data-open^="h:"]').first().evaluate(e=>e.click());await pg.waitForTimeout(500);
+  const f=await pg.evaluate(()=>{const g=[...document.querySelectorAll('#habits .habit.open .mg')].find(x=>x.querySelector('.mg-l')?.textContent==='from');
+    return {nom:g?.querySelector('[data-from]')?.textContent||'', medias:g?g.querySelectorAll('[data-emc]').length:0, mot:g?.querySelector('[data-emc]')?.textContent||''};});
+  ok(log.rpc.some(x=>x.name==='my_box_sources')&&f.nom==='@studio'&&f.medias===1&&f.mot==='View it',
+     '01/12 · ma Habit copiée dit « from @studio » et montre SON média (lu à son droit, jamais copié) → '+JSON.stringify(f));
+  await pg.evaluate(()=>{window.open=()=>({location:{},close(){}});});
+  await pg.locator('#habits [data-emc]').first().click();await pg.waitForTimeout(400);
+  ok((await pg.evaluate(()=>window.__totehm_copie())).medias===1,'son média s\'ouvre comme les miens (une fenêtre, l\'URL signée suit)');
+  ok(!erreurs(log).length,'from @créateur : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();
+ }
+ /* ── 6 · 01/12 : TAKE THIS PLACE — chez un créateur, son spot devient MA prise : sa Habit (copiée), ce point, à venir ── */
+ {const UID='11111111-1111-4111-8111-111111111111', DEMAIN=new Date(Date.now()+864e5).toISOString();
+  const spot={id:'sx1',habit:'Deep practice',intentions:['focus'],state:'will',starts_at:DEMAIN,duration_min:60,city:'Lisbon',location:'on',
+    mode:'social',audience:'subscribers',exact:{lat:38.7286,lng:-9.1525,place:'Parque Eduardo VII'},mine:false,creator:'studio',
+    habit_box:{name:'Deep practice',ints:['focus'],objectives:[],repulsions:[]}};
+  const {pg,log}=await page(browser,{dir:'com',origin,
+    tables:{profiles:[{pseudo:'wah'}],totehms:[{user_id:UID,habits:[{t:'Deep practice',t0:'Deep practice',is:['focus'],f:null}],vis:'private'}]},
+    rpc:Object.assign({},rpc,{member_media:{ok:true,items:[]},my_box_audiences:{ok:true,h:{},t:{},r:{},w:{},v:{}},
+      my_totehm:{signed_in:true,objectives:[],objs:{},repulsions:[],stories:[],visions:[]},my_box_sources:[],element_media_list:{ok:true,items:[]},
+      club_spots_of:b=>b.p_pseudo==='studio'&&b.p_period==='future'?{ok:true,items:[spot],total:1}:{ok:true,items:[],total:0}})});
+  await pg.goto(origin+'/totehm?ro=studio');await pg.waitForSelector('body.member');
+  await pg.waitForFunction(()=>document.body.classList.contains('lv-membre'),null,{timeout:9000}).catch(()=>{});await pg.waitForTimeout(1200);
+  await pg.click('#lvn-rt');await pg.waitForFunction(()=>window.__totehm_lv&&window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge,null,{timeout:8000}).catch(()=>{});
+  await pg.waitForTimeout(1200);
+  await pg.click('#rdr-m-sel');await pg.waitForTimeout(1200);
+  await pg.locator('#rdr-g .tl[data-cle="sp:sx1"]').click();await pg.waitForTimeout(900);
+  const k=await pg.evaluate(()=>{const c=document.querySelector('#rdr-sh .ssp-s.is-ici')||document.querySelector('#rdr-sh .ssp-s');
+    return {take:!!(c&&c.querySelector('.ssp-acts [data-take]')), mot:c?.querySelector('.ssp-acts [data-take] .spot-key-label')?.textContent||''};});
+  ok(k.take&&k.mot==='take','01/12 · le spot d\'un créateur, point exact montré : la touche TAKE → '+JSON.stringify(k));
+  await pg.locator('#rdr-sh .ssp-acts [data-take]').first().click();
+  await pg.waitForFunction(()=>window.__totehm_nspot&&window.__totehm_nspot().ouvert,null,{timeout:12000}).catch(()=>{});
+  await pg.waitForTimeout(1500);
+  const t=await pg.evaluate(()=>({n:window.__totehm_nspot(), lv:window.__totehm_lv(), ro:document.body.classList.contains('ro'), q:location.search}));
+  const cp=log.rpc.find(x=>x.name==='totehm_copy_box');
+  ok(cp&&cp.body.p_pseudo==='studio'&&cp.body.p_kind==='h'&&cp.body.p_key==='Deep practice',
+     'TAKE : la Habit du spot se copie chez moi (avec ses répulsions) → '+JSON.stringify(cp&&cp.body));
+  ok(t.n.ouvert&&t.n.lieux===1&&t.n.quand==='later'&&t.n.pt&&t.n.ptSrc==='spot'&&t.n.habit&&t.lv.mode==='mine'&&!t.ro&&!/ro=/.test(t.q)&&t.lv.vue==='d',
+     'TAKE : rentré chez moi par le centre, MA prise s\'ouvre sur ce point, à venir, sa Habit choisie → '+JSON.stringify({n:t.n,mode:t.lv.mode,vue:t.lv.vue,ro:t.ro}));
+  await pg.screenshot({path:OUT+'/take_this_place.png'});
+  ok(!erreurs(log).length,'take this place : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();
  }
 }finally{await browser.close();}
