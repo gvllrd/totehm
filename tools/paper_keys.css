@@ -1,19 +1,24 @@
 /* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
    La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
-.side-close{--k2-d:40px;--joy-vue:#0b0b0b}
-:is(.face-controls>.k2,#rdr-locate,.side-close){isolation:isolate;touch-action:manipulation;
+.side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
   background:none;box-shadow:none;transform:none;filter:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close)[hidden]{display:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--joy-vue) 72%,#fff),0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close)>svg{width:20px;height:20px;transition:transform .12s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
+.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before{
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg,
+.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
+:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before,
+.k2r[aria-selected="true"]>.paper-key::before{
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
-@media(hover:hover){:is(.face-controls>.k2,#rdr-locate,.side-close):hover::before{filter:brightness(1.2)}}
+@media(hover:hover){
+  :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+}
 /* ══ fin paper_keys ══ */

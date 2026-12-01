@@ -2288,22 +2288,27 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 .face-controls>.k2{position:fixed}
 /* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
    La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
-.side-close{--k2-d:40px;--joy-vue:#0b0b0b}
-:is(.face-controls>.k2,#rdr-locate,.side-close){isolation:isolate;touch-action:manipulation;
+.side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
   background:none;box-shadow:none;transform:none;filter:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close)[hidden]{display:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--joy-vue) 72%,#fff),0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close)>svg{width:20px;height:20px;transition:transform .12s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
+.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before{
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg,
+.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
+:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before,
+.k2r[aria-selected="true"]>.paper-key::before{
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
-@media(hover:hover){:is(.face-controls>.k2,#rdr-locate,.side-close):hover::before{filter:brightness(1.2)}}
+@media(hover:hover){
+  :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+}
 /* ══ fin paper_keys ══ */
 #recto-controls :is(.k2,#joy){pointer-events:auto}
 #verso-controls>.k2{pointer-events:none}
@@ -4433,13 +4438,12 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-first-copy [role="tabpanel"]{grid-area:1/1}
 #lvd .lvh-first-copy [aria-hidden="true"]{visibility:hidden}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
-  width:min(100%,276px);--k2r-w:36px;--k2r-h:36px}
+  width:min(100%,276px);--k2r-w:40px;--k2r-h:40px}
 #lvd .lvh-tabs .k2r{min-height:44px;touch-action:manipulation}
 #lvd .lvh-tabs .k2k{display:grid;place-items:center;border-radius:50%;color:#b8b8bf}
-#lvd .lvh-tabs .k2k>svg{width:18px;height:18px;fill:currentColor;stroke:none}
+#lvd .lvh-tabs .k2k>svg{fill:currentColor;stroke:none}
 #lvd .lvh-tabs .k2l{font-size:10px;letter-spacing:.04em;text-transform:none;color:#b8b8bf}
-#lvd .lvh-tabs [aria-selected="true"] .k2l{color:#fff}
-#lvd .lvh-tabs [aria-selected="true"]:not(:active,.is-press) .k2k{color:#fff;filter:brightness(1.35)}
+#lvd .lvh-tabs [aria-selected="true"] :is(.k2k,.k2l){color:#fff}
 #lvd-cta.lvh-ticket{position:relative;min-height:44px;padding:10px 24px;border-radius:0;
   background:none;box-shadow:none;transform:none}
 #lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#242429;pointer-events:none;transition:fill .16s ease}
@@ -4458,7 +4462,7 @@ body.no-tree #lv-ram{display:none}
   #lvd .lvh-talk-card{gap:3px;padding-block:6px}
   #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:116px}
 }
-@media(max-height:700px){#lvd .lvh-tabs{--k2r-w:30px;--k2r-h:30px}}
+@media(max-height:700px){#lvd .lvh-tabs{--k2r-w:34px;--k2r-h:34px}}
 @media(max-height:620px){#lvd .lvh-question{top:39px}}
 @media(max-height:440px){#lvd .lvh-question{top:36px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){
@@ -5121,15 +5125,17 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
           <!-- Glyphes Telegram et ChatGPT de Simple Icons. -->
           <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="TOTEHM">
-            <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 3h18v4h-7v14h-4V7H3z"/></svg></span>
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">
+              <image href="/assets/img/T.svg" x="-12" y="-1.5" width="48" height="27"/>
+            </svg></span>
             <span class="k2l">ΤΟΤΕHΜ</span>
           </button>
           <button class="k2r" type="button" id="lvd-tab-telegram" role="tab" data-preview="telegram" data-porte="telegram" aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
-            <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
             <span class="k2l">TotehmBot</span>
           </button>
           <button class="k2r" type="button" id="lvd-tab-chatgpt" role="tab" data-preview="chatgpt" data-porte="gpt" aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
-            <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
             <span class="k2l">Higher GPT</span>
           </button>
         </div>
@@ -16924,9 +16930,9 @@ window.addEventListener('pageshow',e=>{
           +'<span class="lvh-tg-habit">Calisthenics</span>'
           +'<span class="lvh-tg-prompt">Are you on it?</span>'
           +'<span class="lvh-tg-why">↺ Why: Peak body energy &amp; sharp focus all day</span>'
-          +'<div class="lvh-tg-actions"><span class="k2r"><span class="k2k">On It</span></span>'
-            +'<span class="k2r"><span class="k2k">No Time</span></span>'
-            +'<span class="k2r"><span class="k2k">No Energy</span></span></div>'
+          +'<div class="lvh-tg-actions"><span class="k2r"><span class="k2k paper-key">On It</span></span>'
+            +'<span class="k2r"><span class="k2k paper-key">No Time</span></span>'
+            +'<span class="k2r"><span class="k2k paper-key">No Energy</span></span></div>'
         +'</div></div>'
         +'<div class="lvh lvh-talk lvh-gp"><div class="lvh-talk-card">'
           +'<span class="lvh-tg-from">Higher GPT · Spot match</span>'
@@ -18176,7 +18182,7 @@ window.TOTEHM_MOT = (() => {
 </script>
 <script>
 document.addEventListener('click',e=>{
-  const touche=e.target.closest?.('.k2r.is-select,#rdr-locate,.side-close'); if(!touche||touche.disabled) return;
+  const touche=e.target.closest?.('.k2r.is-select,.lvh-tabs .k2r,#rdr-locate,.side-close'); if(!touche||touche.disabled) return;
   touche.classList.add('is-tap');
   clearTimeout(touche._tap);
   touche._tap=setTimeout(()=>touche.classList.remove('is-tap'),100);

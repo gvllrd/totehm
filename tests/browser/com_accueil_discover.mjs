@@ -51,15 +51,19 @@ try{
      'quatre écrans, le premier présente T O T E H M → '+JSON.stringify(e));
   const touches=await pg.locator('#lvd .lvh-tabs').evaluate(liste=>{
     const copie=liste.previousElementSibling.getBoundingClientRect();
+    const ombre=getComputedStyle(document.getElementById('lvd-x'),'::before').boxShadow;
     return [...liste.querySelectorAll('button.k2r')].map(t=>{
-      const icone=t.querySelector('.k2k svg'), libelle=t.querySelector('.k2l');
+      const face=t.querySelector('.paper-key'), icone=face.querySelector('svg'), libelle=t.querySelector('.k2l');
       return {mot:libelle.textContent, icone:icone.getBoundingClientRect().width>0,
+        source:icone.querySelector('image')?.getAttribute('href'),
+        socle:getComputedStyle(face,'::before').boxShadow===ombre&&ombre!=='none',
         dessous:copie.bottom<icone.getBoundingClientRect().top
           &&icone.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
     });
   });
-  ok(touches.map(t=>t.mot).join('|')==='ΤΟΤΕHΜ|TotehmBot|Higher GPT'&&touches.every(t=>t.icone&&t.dessous),
-    'les trois touches sont sous le texte et portent leur libellé sous l’icône');
+  ok(touches.map(t=>t.mot).join('|')==='ΤΟΤΕHΜ|TotehmBot|Higher GPT'
+    &&touches[0].source==='/assets/img/T.svg'&&touches.every(t=>t.icone&&t.dessous&&t.socle),
+    'les trois touches ont le socle du TOTEHM, avec leur libellé sous l’icône');
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
        cloneDe:!!document.getElementById('gate-logo')};});
@@ -103,8 +107,9 @@ try{
   await pg.mouse.move(cap.x+cap.width/2,cap.y+cap.height/2);
   await pg.mouse.down();
   await pg.waitForTimeout(140);
-  const enfoncee=await pg.locator('#lvd-tab-telegram .k2k').boundingBox();
-  ok(enfoncee.y>cap.y+2,
+  const enfoncee=await pg.locator('#lvd-tab-telegram .paper-key').evaluate(t=>
+    new DOMMatrixReadOnly(getComputedStyle(t,'::before').transform).m42);
+  ok(enfoncee===4,
     'la touche TotehmBot s’enfonce à l’appui');
   await pg.mouse.up();
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-tg')).opacity>.98);
