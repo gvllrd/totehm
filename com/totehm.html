@@ -4356,7 +4356,7 @@ body.no-tree #lv-ram{display:none}
 #lvd .lsh-sf.dc-sf{position:relative;inset:auto;z-index:auto;width:100%;padding:0;background:none;overflow:visible}
 /* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
 @supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
-#lvd{--dc-ill-h:clamp(170px,32dvh,286px);--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:156px;--lvh-n:156;
+#lvd{--dc-ill-h:clamp(224px,32dvh,286px);--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;--lvh-n:110;
   --lvh-size:min(var(--lvh-s),var(--dc-ill-h),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
 #lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
@@ -4366,6 +4366,9 @@ body.no-tree #lv-ram{display:none}
 #lvd .dc-sf .sf-touch .sfv{transition-duration:.42s,.3s,.15s}
 /* Les papiers latéraux rentrent sous le centre avant de devenir invisibles. */
 #lvd .dc-sf .sf-touch.is-logo :is(.sfv-s,.sfv-v){visibility:visible}
+#lvd .dc-sf .sf-touch.is-grind-only :is(.sfv-s,.sfv-v){opacity:0}
+#lvd .dc-sf .sf-touch.is-grind-only .sfv-s{transform:translateX(calc(100% + var(--gap)))}
+#lvd .dc-sf .sf-touch.is-grind-only .sfv-v{transform:translateX(calc(-100% - var(--gap)))}
 #lvd .dc-sf .sf-touch .sfv-g>.sf-key{z-index:1;visibility:visible;opacity:1;transition:opacity .13s ease}
 #lvd .dc-sf .sf-touch.is-grind-ready .sfv-g>.sf-key{opacity:0}
 #lvd .dc-sf .sf-touch .sfpile{z-index:1;transition:opacity .2s ease,transform .2s ease}
@@ -4377,6 +4380,7 @@ body.no-tree #lv-ram{display:none}
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
 #lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
+#lvd[data-scene="telegram"] .lvh-pp{transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 - 4px))}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
 #lvd[data-scene="chatgpt"] .lvh-pp{transform:translateY(22%) scale(.56)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
@@ -4390,6 +4394,18 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
 #lvd[data-scene="higher"] .lvh-vid.is-pret{opacity:1}
+/* Aperçu du rappel, posé au-dessus des trois touches restées ouvertes. */
+#lvd .lvh-tg{align-items:flex-start;z-index:2;transform:translateY(12px);pointer-events:none}
+#lvd[data-scene="telegram"] .lvh-tg{opacity:1;transform:none}
+#lvd .lvh-tg-card{display:grid;gap:4px;width:min(100%,264px);padding:8px 10px;text-align:left;
+  background:#242428;border-radius:8px;color:#f6f6f7}
+#lvd .lvh-tg-from{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.04em;color:#b8b8bf}
+#lvd .lvh-tg-habit{font:400 15px/1.15 Quantico,sans-serif}
+#lvd .lvh-tg-prompt,#lvd .lvh-tg-why{font:400 10px/1.25 'Space Mono',monospace;color:#d4d4d9}
+#lvd .lvh-tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#lvd .lvh-tg-actions span{padding:4px 1px;border-radius:4px;background:#3a3a40;text-align:center;
+  white-space:nowrap;font:400 10px/1.3 'Space Mono',monospace}
+#lvd .lvh-notes{display:grid;justify-items:center;gap:3px}
 /* Higher reste au centre du logo ChatGPT pendant que le logo tourne. */
 #lvd .lvh-gp{align-items:flex-start;transform:translateY(10px) scale(.9);visibility:hidden}
 #lvd[data-scene="chatgpt"] .lvh-gp{opacity:1;transform:none;visibility:visible}
@@ -5052,14 +5068,20 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3 4 5" id="lvd-o"></div></div>
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <div class="dc-stage">
-    <div class="dc-s" data-scene="totehm" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Create the best strategy and have it in mind all the time</h2></div>
-    <div class="dc-s" data-scene="telegram" data-cta="telegram"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">It comes back to you. Every single day.</h2>
-      <p class="dc-p">TotehmBot checks in on your Habits in Telegram.</p></div>
+    <div class="dc-s" data-scene="totehm" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Build what you can’t stop thinking about.</h2>
+      <div class="lvh-notes"><p class="dc-p">TOTEHM is a cognitive toolkit for your biggest project. Give your vision dated objectives and Habits. Decide in advance when you’ll act and what you’ll do if something gets in the way.</p>
+        <a class="dc-lnk" href="https://doi.org/10.1080/10463283.2024.2334563" target="_blank" rel="noopener noreferrer">The science of if–then plans · 642 tests</a></div>
+    </div>
+    <div class="dc-s" data-scene="telegram" data-cta="telegram"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">When it’s time to act, come back to your why.</h2>
+      <p class="dc-p">TotehmBot brings your Habit and the reason behind it back to you in Telegram, on the rhythm you set.</p></div>
     <div class="dc-s" data-scene="chatgpt" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think it through, whenever you need it</h2>
       <p class="dc-p">Bring your TOTEHM into ChatGPT.</p></div>
     <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Take real inspiration and have mentors</h2>
       <p class="dc-p">Subscribe to a member’s TOTEHM. Each creator sets their yearly price.</p></div>
-    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Make it happen in the best possible way</h2></div>
+    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Make room in your mind for what matters.</h2>
+      <div class="lvh-notes"><p class="dc-p">Use the TotehmPaper as your cue to begin. The Stoner Experience guides you through breath and reflection so you can bring your attention back to the work.</p>
+        <a class="dc-lnk" href="https://doi.org/10.1016/j.xcrm.2022.100895" target="_blank" rel="noopener noreferrer">Research on structured breathing</a></div>
+    </div>
     <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people, in the right spot, at the right time</h2>
       <div class="dc-row"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
   </div>
@@ -16804,6 +16826,13 @@ window.addEventListener('pageshow',e=>{
             +'<span class="lvh-r"><span class="vs-month"><b>60 €</b><i>per year · stop anytime</i></span></span>'
           +'</span></span></div>'
         +'</div>'
+        +'<div class="lvh lvh-tg"><div class="lvh-tg-card">'
+          +'<span class="lvh-tg-from">TotehmBot · Telegram example</span>'
+          +'<span class="lvh-tg-habit">Write one page of my film</span>'
+          +'<span class="lvh-tg-prompt">Are you on it?</span>'
+          +'<span class="lvh-tg-why">↺ Why: Finish my short film</span>'
+          +'<div class="lvh-tg-actions"><span>On It</span><span>No Time</span><span>No Energy</span></div>'
+        +'</div></div>'
         +'<div class="lvh lvh-gp"><span class="lvh-gp-logo">'
           +'<img src="'+esc($('rf-gpt').src)+'" alt="" width="1024" height="1024">'
           +'<svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></span>'
@@ -16940,16 +16969,20 @@ window.addEventListener('pageshow',e=>{
       }
       function conter(scene){
         if(scene===sceneActive) return;
+        const scenePrecedente=sceneActive;
         sceneActive=scene;
         el.dataset.scene=scene;
         clearTimeout(ouvertureTimer);
         const sf=$('lvd-sf');
         const poser=(...etats)=>{ sf.className=['sfcmd','sf-touch',...etats].join(' '); };
-        const ouvrirGrind=()=>poser('is-melt','is-split','is-grind-ready','is-grind');
-        if(scene!=='totehm'){
+        const ouvrirGrind=(...etats)=>poser('is-melt','is-split','is-grind-ready','is-grind',...etats);
+        if(scene==='telegram'){
+          el.classList.remove('is-arriving');
+          ouvrirGrind('is-grind-only');
+        }else if(scene!=='totehm'){
           el.classList.remove('is-arriving');
           poser('is-logo');
-        }else if(mouvementReduit()){
+        }else if(mouvementReduit()||scenePrecedente==='telegram'){
           el.classList.remove('is-arriving');
           ouvrirGrind();
         }else{

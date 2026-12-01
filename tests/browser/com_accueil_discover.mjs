@@ -41,7 +41,7 @@ try{
   await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
   /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
-  ok(e.n===6&&e.i===0&&e.scene==='totehm'&&/^Create the best strategy/.test(e.tw.trim()),
+  ok(e.n===6&&e.i===0&&e.scene==='totehm'&&e.tw.trim()==='Build what you can’t stop thinking about.',
      'six écrans, le premier ouvre le TOTEHM → '+JSON.stringify(e));
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
@@ -83,12 +83,26 @@ try{
   ok(cadre.colle&&cadre.ill.length===1,
      'l\'objet est posé sur le cadre de l\'écran actif, et tous les cadres ont la même taille → '+JSON.stringify(cadre));
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
-  const attendu=[['totehm','lvh-pp','Create my TOTEHM'],['telegram','lvh-pp','Create my TOTEHM'],
+  const attendu=[['totehm','lvh-pp','Create my TOTEHM'],['telegram','lvh-pp+lvh-tg','Create my TOTEHM'],
                  ['chatgpt','lvh-pp+lvh-gp','my ChatGPT'],['inspiration','lvh-pp','Subscribe to a TOTEHM'],
                  ['higher','lvh-pp','Get'],['club','lvh-rd','Integrate figher.club']];
   const vu=[];
   const cadres=[];
   for(let k=0;k<6;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.scene,x.objets.join('+'),x.cta]);
+    if(x.scene==='telegram'){
+      const tg=await pg.evaluate(()=>{
+        const sf=document.getElementById('lvd-sf'), carte=document.querySelector('#lvd .lvh-tg-card');
+        const centre=sf.querySelector('.sfv-g').getBoundingClientRect();
+        return {grind:sf.classList.contains('is-grind-only')&&getComputedStyle(sf.querySelector('.sfpile')).opacity==='1',
+          cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
+          auDessus:carte.getBoundingClientRect().bottom<=centre.top,
+          reponses:[...carte.querySelectorAll('.lvh-tg-actions span')].map(b=>b.textContent),
+          exemple:carte.querySelector('.lvh-tg-from').textContent};
+      });
+      ok(tg.grind&&tg.cotes.every(x=>x==='0')&&tg.auDessus
+        &&tg.reponses.join('|')==='On It|No Time|No Energy'&&tg.exemple.includes('example'),
+        'le TOTEHM se replie sur le Grind, sous l’exemple Telegram → '+JSON.stringify(tg));
+    }
     if(x.scene==='inspiration'){
       await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
       const offre=await pg.evaluate(()=>{
