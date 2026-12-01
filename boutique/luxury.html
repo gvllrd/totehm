@@ -969,7 +969,12 @@ const PASSAGE=(()=>{
   addEventListener('pagereveal',e=>{
     const m=lire(CLE);ecrire(CLE,null);
     const vt=e.viewTransition;if(!vt)return;
-    if(!m||!/^(monte|descend)$/.test(m.sens)||!(Date.now()-m.t<FRAIS)){diag.annules++;vt.skipTransition();return;}
+    if(!m||!/^(monte|descend)$/.test(m.sens)||!(Date.now()-m.t<FRAIS)){
+      diag.annules++;
+      vt.ready.catch(()=>{});
+      vt.skipTransition();
+      return;
+    }
     diag.tours++;diag.sens=m.sens;
     racine.classList.add('tp-'+m.sens);
     if(!pret){attend=true;debut=performance.now();racine.classList.add('tp-attend');garde=setTimeout(()=>relacher('delai'),ATTENTE_MAX);}

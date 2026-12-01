@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher — Stoner Method</title>
+<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@view-transition{navigation:auto}
+/* Lecteur et mise en page de space/stoner.html au commit a29e49e. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Space Mono',monospace}
+:root{--coral:#fbd5ca;--plus:#36498c;--minus:#743169}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#stage{
+  --paper-size:min(54vw,62dvh,620px);
+  position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+  grid-template-rows:minmax(0,1fr);
+}
+#stoner-player{position:relative;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+#stoner-content{display:flex;flex-direction:column;align-items:center;min-height:100%;padding:clamp(16px,4vh,40px) 20px 16px}
+#neuro-panel{
+  min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+  border-left:1px solid #24242b;padding:clamp(16px,4vh,40px) clamp(14px,2.5vw,42px) 8px;
+}
+#neuro-panel.is-collapsed{border-left-color:transparent}
+#neuro-toggle{justify-self:start;display:inline-flex;gap:9px;align-items:center;min-height:44px;padding:0;color:#e1e1e6;background:none;border:0;font:400 clamp(13px,1.15vw,16px)/1.45 'Space Mono',monospace;text-align:left;cursor:pointer}
+#neuro-toggle::before{content:'−';color:#999}
+#neuro-toggle[aria-expanded="false"]::before{content:'+'}
+#neuro-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 6px 22px 0;scrollbar-color:#474753 #131317}
+@media(max-width:760px){
+  #stage{--paper-size:min(75vw,47dvh,620px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,7fr) minmax(0,3fr)}
+  #neuro-panel,#neuro-panel.is-collapsed{border-left:0;border-top:1px solid #24242b;padding:0 20px}
+  #neuro-content{padding-top:2px}
+}
+@media(max-height:640px) and (min-width:761px){#stage{--paper-size:min(54vw,55dvh,620px)}#stoner-content{padding-top:14px}}
+
+#vid-wrap{position:relative;flex-shrink:0;width:var(--paper-size);height:var(--paper-size);margin-bottom:clamp(8px,2vh,20px)}
+/* ══ DEUX VOIES, UNE COUTURE INVISIBLE · 29/09/2026 ══════════════════════
+   Deux vidéos superposées dans le lecteur : celle qui est visible (.on) et celle
+   qui se prépare, déjà décodé, en pause sur sa première image. Passer au
+   step suivant n'est plus « changer la source » (écran vide le temps du
+   réseau) : c'est inverser deux calques, en un fondu de 160 ms.
+   ⚠️ `opacity`, jamais `display:none` : un <video> masqué par `display`
+   n'est plus décodé, et la première image ne serait pas prête au tap. */
+#vid-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000;opacity:0;transition:opacity .16s linear}
+#vid-wrap video.on{opacity:1;z-index:2}
+/* La voie sortante reste OPAQUE sous la nouvelle pendant le fondu : deux
+   calques qui s'éteignent et s'allument ensemble passent par 50 % + 50 %,
+   soit un creux sombre. Un raccord ne doit jamais clignoter. */
+#vid-wrap video.under{opacity:1;z-index:1;transition:none}
+
+.tap-zone{position:absolute;left:0;right:0;background:transparent;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;z-index:10}
+#zone-plus{top:14%;height:28%}
+#zone-minus{top:42%;height:16%}
+
+#logo-btn{position:absolute;inset:0;background:transparent;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;z-index:11}
+
+.neuro-block{text-align:left}
+.nb-p{font:400 clamp(15px,1.25vw,18px)/1.6 'Space Mono',monospace;color:#f4f4f5;margin:0 0 18px}
+.nb-p+.nb-p{color:#c5c5c9}
+#neuro-content .higher-inline-p{width:3.1em;height:1.034em;margin:0 .06em}
+.nb-p:last-child{margin-bottom:0}
+.higher-inline-p{display:inline-block;width:42px;height:14px;vertical-align:middle;line-height:0;margin:0 2px}
+.higher-inline-p svg{display:block;width:100%;height:100%}
+.nb-src{font-family:'Space Mono',monospace;font-weight:300;font-size:12.5px;color:#b5b5c2;font-style:italic;line-height:1.45;margin:10px 0 0;letter-spacing:.01em}
+
+
+#btn-slogan{border:none;background:none;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;line-height:0;width:clamp(76px,8vw,112px);min-height:44px;margin-top:6px}
+#btn-slogan svg{display:block;width:100%;height:auto}
+
+.choice-row{display:flex;align-items:center;justify-content:center;gap:18px}
+.choice-btn{font-family:'Quantico',sans-serif;font-weight:400;font-size:16px;letter-spacing:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;color:var(--coral);padding:1px 5px;min-height:44px;border-block:12px solid transparent;background-clip:padding-box;line-height:1.1;transition:color .15s ease}
+#btn-high-blue{background-color:var(--plus)}
+#btn-low{background-color:var(--minus)}
+.choice-btn:hover{color:#626286}
+
+#below{display:grid;justify-items:center}
+#below>*{grid-area:1/1}
+#btn-slogan[aria-busy="true"]{animation:bz .9s ease-in-out infinite}
+@keyframes bz{0%,100%{opacity:1}50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){
+  #vid-wrap video{transition:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  #btn-slogan[aria-busy="true"]{animation:none;opacity:.6}
+}
+.tap-zone:focus-visible,#logo-btn:focus-visible,.choice-btn:focus-visible,#wa-btn:focus-visible{outline:2px solid #fff}
+#close-screen{min-height:100%;display:flex}
+#loading{position:absolute;inset:0;z-index:12;display:grid;place-content:center;color:#aaa;font-size:12px;text-align:center;background:#000b}
+#retry{background:none;color:inherit;border:0;padding:12px;cursor:pointer;font:inherit}
+#close-inner{width:90%;max-width:460px;margin:auto;display:flex;flex-direction:column;align-items:center;padding:6vh 0;gap:10px}
+.higher-top{width:min(40vw,200px);margin-bottom:24px}
+.higher-top svg{display:block;width:100%;height:auto}
+#wa-btn{margin-top:22px;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;display:inline-flex;align-items:center;gap:7px;transition:opacity .2s ease}
+.wa-label{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;color:#909090;letter-spacing:.08em;text-transform:uppercase;transition:color .2s ease}
+.wa-sig{display:inline-flex;width:34px;line-height:0}
+.wa-sig svg{display:block;width:100%;height:auto;opacity:.78;transition:opacity .2s ease}
+#wa-btn:hover .wa-label{color:#c0c0c0}
+#wa-btn:hover .wa-sig svg{opacity:1}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- HIGHER slogan blanc classique -->
+    <symbol id="higher-slogan" viewBox="0 0 600 200">
+      <defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
+        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+      </mask></defs>
+      <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
+      <!-- Higher : le slogan VECTORISÉ (27/09 — aucune webfont) --><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
+    </symbol>
+
+    <!-- HIGHER GRIND : bandes surlignage bleu+violet, lettres blanches -->
+    <symbol id="higher-grind" viewBox="0 0 600 200">
+      <defs><mask id="gmask"><rect width="600" height="200" fill="white"/>
+        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+      </mask></defs>
+      <g mask="url(#gmask)">
+        <rect width="600" height="200" fill="#333366"/>
+        <rect x="34.6" y="108" width="364.4" height="48" fill="#2d4186"/>
+        <rect x="399" y="108" width="166.4" height="48" fill="#722f66"/>
+        <g fill="#ffffff" transform="translate(34.32, 144.42)">
+          <path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/>
+          <path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/>
+          <path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/>
+          <path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/>
+          <path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/>
+          <path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- HIGHER LOVE : comme grind mais dot du i en vert #639922 -->
+    <symbol id="higher-love" viewBox="0 0 600 200">
+      <defs><mask id="lvmask"><rect width="600" height="200" fill="white"/>
+        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+      </mask></defs>
+      <g mask="url(#lvmask)">
+        <rect width="600" height="200" fill="#333366"/>
+        <rect x="34.6" y="108" width="364.4" height="48" fill="#2d4186"/>
+        <rect x="399" y="108" width="166.4" height="48" fill="#722f66"/>
+        <g fill="#ffffff" transform="translate(34.32, 144.42)">
+          <path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/>
+          <path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0Z"/>
+          <path transform="translate(115.776,0) scale(0.144,-0.144)" fill="#639922" d="M241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/>
+          <path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/>
+          <path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/>
+          <path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/>
+          <path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <main id="stoner-player" aria-label="The Stoner experience">
+    <div id="stoner-content">
+      <div id="vid-wrap">
+        <video playsinline muted preload="auto" aria-hidden="true"></video>
+        <video playsinline muted preload="auto" aria-hidden="true"></video>
+        <button class="tap-zone" id="zone-plus" type="button" aria-label="High" tabindex="-1" hidden></button>
+        <button class="tap-zone" id="zone-minus" type="button" aria-label="Low" tabindex="-1" hidden></button>
+        <button id="logo-btn" type="button" aria-label="Pause video" hidden></button>
+        <div id="loading">
+          <span id="loading-status" role="status">LOADING…</span>
+          <button id="retry" type="button" hidden>Retry video</button>
+        </div>
+      </div>
+      <div id="below">
+        <div class="choice-row" id="step0-ui" hidden>
+          <button class="choice-btn" id="btn-low" type="button">Low</button>
+          <button class="choice-btn" id="btn-high-blue" type="button">High</button>
+        </div>
+        <button id="btn-slogan" type="button" aria-label="Higher" hidden>
+          <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div id="close-screen" hidden>
+      <div id="close-inner">
+        <span class="higher-top"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>
+        <a id="wa-btn" href="/" aria-label="By Wa">
+          <span class="wa-label">By</span>
+          <span class="wa-sig"><svg viewBox="0 0 592 480" xmlns="http://www.w3.org/2000/svg" fill="#ffffff"><path d="M251.16 9.34C193.94 62.03 171.52 84.45 151.99 106.59 131.36 129.98 107.56 160.24 91.6 181.42 80.32 196.41 64.09 210.86 63.96 220.76 63.96 226.54 68.22 232.45 73.58 234.65 81.97 238.09 101.23 229.84 114.57 226.81 127.5 223.79 142.08 218.83 152.81 216.63 160.52 215.12 167.53 211.95 172.62 213.74 177.16 215.26 182.39 219.25 182.93 224.61 184.17 235.61 165.74 256.38 150.47 279.49 122 322.41 37.27 428.46 18.7 458.17 12.93 467.38 11.82 474.12 8.8 477.15 7.42 478.52 6.18 479.21 4.81 479.07 3.3 478.94 0.96 477.29 0.41 475.91-0.14 474.67-0.14 473.57 1.1 471.51 8.11 458.86 81.15 402.32 125.99 365.6 176.75 324.06 226.95 283.2 290.22 235.48 373.44 172.62 559.54 31.9 584.16 24.34 587.33 23.38 588.7 23.65 589.94 24.48 591.18 25.3 591.73 27.36 591.73 28.6 591.73 29.7 591.32 30.8 590.63 31.49 589.67 32.32 587.6 33.14 586.36 33 585.27 33 584.3 32.45 583.61 31.63 582.79 30.66 582.1 28.6 582.24 27.36 582.38 26.27 582.93 25.3 583.75 24.61 584.71 23.93 586.91 23.38 588.15 23.51 589.12 23.79 590.08 24.48 590.77 25.3 591.32 25.99 591.87 27.09 591.87 28.19 591.73 29.43 591.45 30.12 589.8 32.18 574.54 50.06 379.36 180.32 296.27 243.04 233 290.63 182.8 331.48 132.18 372.89 87.61 409.47 19.8 471.23 7.97 477.97 6.32 478.94 5.91 479.21 4.81 479.07 3.57 479.07 1.64 477.97.96 477.01.27 476.05 0 475.09.13 473.57.68 469.58 4.67 462.57 11 452.39 29.98 421.58 114.57 316.63 142.22 274.54 156.66 252.67 177.02 229.01 172.48 222.82 167.94 216.63 133.97 233 116.09 236.3 100.27 239.19 81.29 246.75 70.97 242.49 63.41 239.19 56.53 230.66 56.11 222.41 55.43 210.17 72.21 192.42 84.18 175.37 99.99 152.67 124.2 123.51 144.97 99.99 164.78 77.57 187.34 55.01 205.63 37.41 219.8 23.65 237.95 5.77 244.7 2.19 246.76 1.09 247.86.82 249.1 1.09 250.2 1.23 251.3 2.05 251.85 3.02 252.54 3.84 252.81 5.22 252.67 6.32 252.67 7.28 251.16 9.34 251.16 9.34Z"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </main>
+  <aside id="neuro-panel" aria-label="Neurological reasons">
+    <button id="neuro-toggle" type="button" aria-expanded="true" aria-controls="neuro-content">Neurological reasons</button>
+    <div id="neuro-content" role="region" aria-label="Current step explanation" tabindex="0"></div>
+  </aside>
+</div>
+
+<script type="module">
+const VIDEO_BASE = 'https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/stoner-method/';
+const STEPS = [
+  ['step_0_know_yourself.mp4', 'slogan'],
+  ['step_1_repulsion.mp4', 'grind'],
+  ['step_2_breath.mp4', 'love'],
+  ['step_3_amplify_breath.mp4', 'grind'],
+  ['step_4_fully_aware.mp4', 'grind'],
+  ['step_5_determination.mp4', 'grind'],
+  ['step_6_make_it_Happen.mp4', 'slogan'],
+  ['step_7_step_by_step.mp4', 'slogan'],
+  ['step_8_love_the_process.mp4', 'love'],
+  ['step_9_express.mp4', 'slogan'],
+  ['step_10_Time.mp4', 'slogan']
+];
+const NEURO = {0:"<div class=\"neuro-block\"><p class=\"nb-p\">Master yourself and you master everything. The people who control their own mind live longer, love deeper, and bend reality to their will. It starts with one brutal question: where am I right now?</p><p class=\"nb-p\">Naming your thought, emotion or urge fires your prefrontal cortex and instantly drops cortisol. Your amygdala — the fear center — goes quiet. You move from reaction to command.</p><p class=\"nb-p\">On the EEG this is the shift out of scattered beta. The simple act of looking inward already begins to organize your brainwaves. Awareness is the first key.</p><p class=\"nb-src\">Lieberman, UCLA — Affect Labeling (2007) · Fleming, Nature Neuroscience — Metacognition (2024)</p></div>",
+1:"<div class=\"neuro-block\"><p class=\"nb-p\">Every empire you'll ever build starts here: the power to say no. Kill the urge that drags you down and you forge unbreakable discipline — the rarest superpower on earth.</p><p class=\"nb-p\">The moment you reject the bad move, your prefrontal cortex cuts the dopamine your brain craved. It stings — that sting is a brand new neural connection being born. Old circuit weakens, new one fires.</p><p class=\"nb-p\">This is high beta — raw stress energy. You don't fight it, you convert it. The spike becomes fuel.</p><p class=\"nb-src\">Schultz, Nature Reviews Neuroscience (2016) · Huberman Lab, Stanford — Dopamine & Habits (2023)</p></div>",
+2:"<div class=\"neuro-block\"><p class=\"nb-p\">Calm is power. The longest-living, sharpest, most magnetic humans share one weapon: a nervous system they control. And it all runs through a single switch you carry everywhere — your breath.</p><p class=\"nb-p\">Slow breathing fires your vagus nerve, floods you with endorphins and GABA, and crushes cortisol. It stabilizes and locks in the new connection you just created.</p><p class=\"nb-p\">Your brain glides from beta chaos into alpha calm in under a minute. Then your heart slows — living proof your system obeys you.</p><p class=\"nb-src\">Zaccaro, Frontiers (2018) · Balban & Huberman, Cell Reports Medicine — Breathwork (2023)</p></div>",
+3:"<div class=\"neuro-block\"><p class=\"nb-p\">This is where you stop surviving and start performing. Amplify your breath and you build the calm, focused, unshakable state that elite humans train years to reach — the foundation of longevity.</p><p class=\"nb-p\">Endorphins and serotonin rise, cortisol collapses. Your heart and brain lock into coherence, the cleanest signal your body can run on.</p><p class=\"nb-p\">Deeper alpha. The amplified rhythm tunes your whole system like an instrument — ready to perform.</p><p class=\"nb-src\">Lehrer, Applied Psychophysiology (2014) · Shaffer, Frontiers — Heart Coherence (2020)</p></div>",
+4:"<div class=\"neuro-block\"><p class=\"nb-p\">Presence is the doorway to genius. The happiest, most creative, most alive people aren't lost in their heads — they're fully here. This is the state monks and champions chase for a lifetime.</p><p class=\"nb-p\">Serotonin and anandamide rise as your default-mode network goes quiet. The endless inner chatter stops. You perceive everything around you — and everything inside you.</p><p class=\"nb-p\">You drop into theta — deep presence. Here. Now. Around. Inside.</p><p class=\"nb-src\">Lutz & Davidson, PNAS (2004) · Goleman & Davidson, Altered Traits (2017)</p></div>",
+5:"<div class=\"neuro-block\"><p class=\"nb-p\">Winners win twice: first in their mind, then in the world. See your goals with total clarity and your brain starts building the path before your body moves. Vision is power made visible.</p><p class=\"nb-p\">Picturing what you want releases the good dopamine — pure motivation fuel — through your reward circuit. The exact opposite of the dopamine you killed when you repulsed the negative.</p><p class=\"nb-p\">Seeing fires alpha, planning fires beta, and the instant you decide your next move — a gamma burst locks it in.</p><p class=\"nb-src\">Schultz, Nature Reviews Neuroscience (2016) · Huberman Lab, Stanford — Goal Pursuit (2022)</p></div>",
+6:"<div class=\"neuro-block\"><p class=\"nb-p\">This is the state every great human lives for: total flow. Effortless power, unstoppable focus, your best self fully online. Flow isn't luck — you engineered it, every step.</p><p class=\"nb-p\">Dopamine, endorphins and noradrenaline fire together — the exact chemical cocktail behind every peak performance ever recorded.</p><p class=\"nb-p\">Full gamma. Your brain regions sync into one. Execution becomes effortless.</p><p class=\"nb-src\">Csikszentmihalyi, Flow (1990) · Huberman & Knudsen, Nature — Focus & Flow (2023)</p></div>",
+7:"<div class=\"neuro-block\"><p class=\"nb-p\">The difference between dreamers and legends is simple: legends finish. Stack one small win on another and you become unstoppable — not by force, but by rhythm.</p><p class=\"nb-p\">Each completed move releases a fresh hit of reward dopamine and noradrenaline — fuel for the next. Break it down and you never run dry.</p><p class=\"nb-p\">Sustained gamma. Entering flow is easy — staying there is the art. One move at a time.</p><p class=\"nb-src\">Berridge, Neuron — Reward (1995) · Lieberman, The Molecule of More (2018)</p></div>",
+8:"<div class=\"neuro-block\"><p class=\"nb-p\">Love is the ultimate cement. What you love, you repeat — and what you repeat, you become. This is how you rewire yourself permanently into the person you want to be.</p><p class=\"nb-p\">Oxytocin floods in and locks the new behavior into your brain, tying it to reward. The habit gets carved in for good.</p><p class=\"nb-p\">You glide from gamma performance into a warm, satisfied alpha. This is where transformation sticks.</p><p class=\"nb-src\">Walum & Young, Nature Reviews Neuroscience (2018) · Marlin, Nature — Oxytocin (2021)</p></div>",
+9:"<div class=\"neuro-block\"><p class=\"nb-p\">Bottled emotion is a slow poison. The freest, healthiest, longest-living people let it move through them. Release it — tears, shouts, joy, grief — and create from it.</p><p class=\"nb-p\">Expression releases endorphins and serotonin, the same relief as a good cry or a raw scream. What stays locked in sabotages you later.</p><p class=\"nb-p\">Theta again — but this time to release. You open the door to what's stored deep and let it out through art.</p><p class=\"nb-src\">Pennebaker, Opening Up by Writing It Down (2016) · Frontiers — Expressive Arts (2022)</p></div>",
+10:"<div class=\"neuro-block\"><p class=\"nb-p\">This is how you build a superbrain that grows stronger for decades instead of burning out. Get {H} often enough and you forge new habits, a new mind, a longer life.</p><p class=\"nb-p\">Your system rebalances — cortisol cleared, dopamine and serotonin restocked — close to the delta and theta states where the brain repairs itself.</p><p class=\"nb-p\">Back to neutral alpha. Every full cycle leaves your baseline a little {H} than before. Time out isn't the end. It's the loop that compounds.</p><p class=\"nb-src\">McEwen, Nature Neuroscience — Allostasis (2012) · Walker, Why We Sleep (2017)</p></div>"};
+const NEURO_CLOSE = "<div class=\"neuro-block\"><p class=\"nb-p\">This is the whole game. Every goal you chase — wealth, love, mastery, freedom — is won or lost inside your own head first. The moment you think, feel or act negatively, you get a choice: sink, or get {H}.</p><p class=\"nb-p\">Each time you choose {H}, you fire dopamine through your reward circuit, calm your amygdala, and carve the neural path of a winner. Repeat it enough and your brain physically rebuilds itself around success and happiness.</p><p class=\"nb-p\">Success and happiness are a permanent inner battle — fought in alpha, beta, theta and gamma. Win it within, and the outer world bends to follow. Microcosm equals macrocosm. It all depends on you. All of it.</p><p class=\"nb-src\">Hamilton, Self-Esteem and Goal Attainment (2014) · Csikszentmihalyi, Flow (1990) · Dispenza, Breaking the Habit of Being Yourself (2012)</p></div>";
+
+const el = id => document.getElementById(id);
+const videos = [...document.querySelectorAll('#vid-wrap > video')];
+const higher = el('btn-slogan');
+const videoControl = el('logo-btn');
+const choiceControls = [el('step0-ui'), el('zone-plus'), el('zone-minus')];
+const neuroToggle = el('neuro-toggle');
+const neuroContent = el('neuro-content');
+const loading = el('loading');
+const loadingStatus = el('loading-status');
+const retry = el('retry');
+const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
+let visible = null;
+let step = 0;
+let pending = null;
+let busy = false;
+let retryStep = 0;
+
+neuroToggle.addEventListener('click', () => {
+  neuroContent.hidden = !neuroContent.hidden;
+  el('neuro-panel').classList.toggle('is-collapsed', neuroContent.hidden);
+  neuroToggle.setAttribute('aria-expanded', String(!neuroContent.hidden));
+});
+
+function showNeuro(markup) {
+  neuroContent.innerHTML = markup.replaceAll('{H}',
+    '<span class="higher-inline-p" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>');
+  neuroContent.scrollTop = 0;
+}
+
+// Préparer la première image sur la voie cachée. Un choix High peut remplacer
+// le préchargement Low pendant que son film arrive.
+function stage(index) {
+  if (pending?.index === index) return pending.ready;
+  pending?.controller.abort();
+
+  const video = videos.find(slot => slot !== visible);
+  const controller = new AbortController();
+  const ready = new Promise(resolve => {
+    const timeout = setTimeout(() => finish(null), 12000);
+    function finish(result) {
+      clearTimeout(timeout);
+      video.removeEventListener('loadeddata', onLoad);
+      video.removeEventListener('error', onError);
+      controller.signal.removeEventListener('abort', onError);
+      resolve(result);
+    }
+    function onLoad() {
+      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finish(video);
+    }
+    function onError() { finish(null); }
+
+    video.addEventListener('loadeddata', onLoad);
+    video.addEventListener('error', onError);
+    controller.signal.addEventListener('abort', onError);
+    video.src = VIDEO_BASE + STEPS[index][0];
+    video.dataset.step = String(index);
+    video.load();
+  });
+
+  const request = { index, controller, ready };
+  pending = request;
+  ready.then(video => {
+    if (!video && pending === request) pending = null;
+  });
+  return ready;
+}
+
+function firstFrame(video) {
+  return new Promise(resolve => {
+    let frame;
+    const timeout = setTimeout(() => {
+      if (frame !== undefined) video.cancelVideoFrameCallback(frame);
+      resolve();
+    }, 220);
+    frame = video.requestVideoFrameCallback?.(() => {
+      clearTimeout(timeout);
+      resolve();
+    });
+  });
+}
+
+function syncVideoControl() {
+  videoControl.setAttribute('aria-label', visible?.paused ? 'Play video' : 'Pause video');
+}
+
+async function go(index) {
+  if (busy) return;
+  busy = true;
+  loading.hidden = visible !== null;
+  loadingStatus.textContent = 'LOADING…';
+  retry.hidden = true;
+  higher.setAttribute('aria-busy', 'true');
+  try {
+    const video = await stage(index);
+    if (!video) {
+      retryStep = index;
+      loadingStatus.textContent = 'COULD NOT LOAD THE VIDEO';
+      loading.hidden = false;
+      retry.hidden = false;
+      return;
+    }
+
+    const previous = visible;
+    const focusChoice = choiceControls.some(control => control.contains(document.activeElement));
+    const playing = await video.play().then(() => true, () => false);
+    if (playing) await firstFrame(video);
+    previous?.pause();
+    previous?.classList.replace('on', 'under');
+    video.classList.add('on');
+    visible = video;
+    step = index;
+    pending = null;
+    loading.hidden = true;
+    videoControl.hidden = step === 0 && playing;
+    syncVideoControl();
+
+    higher.hidden = step === 0;
+    for (const control of choiceControls) control.hidden = true;
+    higher.querySelector('use').setAttribute('href', '#higher-' + STEPS[step][1]);
+    showNeuro(NEURO[step]);
+    if (focusChoice) higher.focus({ preventScroll:true });
+
+    if (previous) {
+      if (!reducedMotion.matches) await new Promise(resolve => setTimeout(resolve, 180));
+      previous.classList.remove('under');
+      previous.removeAttribute('src');
+      previous.load();
+    }
+
+    if (step + 1 < STEPS.length) stage(step + 1);
+  } finally {
+    higher.removeAttribute('aria-busy');
+    busy = false;
+  }
+}
+
+function revealChoices(video) {
+  if (video !== visible || step !== 0) return;
+  for (const control of choiceControls) control.hidden = false;
+  videoControl.hidden = true;
+}
+
+for (const video of videos) {
+  video.addEventListener('timeupdate', () => {
+    if (video.currentTime >= 3.7) revealChoices(video);
+  });
+  video.addEventListener('ended', () => {
+    if (video !== visible) return;
+    revealChoices(video);
+    syncVideoControl();
+  });
+}
+
+for (const id of ['btn-low', 'zone-minus']) el(id).addEventListener('click', () => go(1));
+for (const id of ['btn-high-blue', 'zone-plus']) el(id).addEventListener('click', () => go(2));
+retry.addEventListener('click', () => go(retryStep));
+higher.addEventListener('click', () => {
+  if (busy) return;
+  if (step + 1 < STEPS.length) {
+    go(step + 1);
+    return;
+  }
+  visible.pause();
+  el('stoner-content').hidden = true;
+  el('close-screen').hidden = false;
+  el('stoner-player').scrollTop = 0;
+  el('wa-btn').focus({ preventScroll:true });
+  showNeuro(NEURO_CLOSE);
+});
+videoControl.addEventListener('click', async () => {
+  if (busy || !visible) return;
+  if (visible.paused) {
+    if (visible.ended) visible.currentTime = 0;
+    await visible.play().catch(() => {});
+  } else visible.pause();
+  syncVideoControl();
+});
+
+go(0);
+</script>
+</body>
+</html>

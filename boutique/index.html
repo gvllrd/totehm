@@ -227,26 +227,6 @@ body:not(.is-bv):has(#hi.is-ecrit) #bn-up{opacity:1;pointer-events:auto}
 #bxd-x{--key-color:#33333a}
 @media(prefers-reduced-motion:reduce){#bxd,#bxd.is-open{transition:none}}
 
-/* ══ UN TAP SUR LE HIGHER · LA MÉTHODE STONER, EN IMAGES ══ Wah : « lancer la méthode stoner de totehm.space mais
-   juste avec le Higher et les vidéos » · « toute la méthode MAIS sans les phrases ». Le Higher GRANDIT (le même
-   `#hb-bg` que le tableau) et devient le lecteur : les onze films, à la suite, sans un mot ; le sens est sur
-   totehm.space, avec le Totehmpaper. */
-#hm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  padding:max(56px,8dvh) 16px max(30px,env(safe-area-inset-bottom));pointer-events:none}
-#hb[data-mode="method"] #hm{display:flex}
-#hb[data-mode="method"] #hb-ui{display:none}
-#hb.is-pret[data-mode="method"] #hm{pointer-events:auto}
-#hm-vid{display:block;width:min(92vw,62dvh,560px);aspect-ratio:1;object-fit:contain;background:#000}
-#hm-rail{display:flex;gap:5px}
-#hm-rail span{width:14px;height:2px;background:rgba(255,255,255,.18);transition:background .3s ease}
-#hm-rail span.vu{background:rgba(255,255,255,.45)}
-#hm-rail span.on{background:#fff}
-#hm-fin{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;visibility:hidden;
-  transition:opacity .4s ease,visibility 0s linear .4s}
-#hm-fin.is-on{opacity:1;visibility:visible;transition:opacity .4s ease}
-#hm-fin .btn-sig{padding:9px 16px}
-.hm-fine{font:400 8px/1.3 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-
 /* ══ MY ACCOUNT · dope news et contact (Wah : « mettre l'email news et la prise de contact dans le dashboard ») ══ */
 .hb-row .line-input,.hb-row textarea{width:100%;min-width:0;margin-top:2px}
 .hb-row textarea{font:400 13px/1.5 'Quantico',sans-serif;color:#fff;background:#1f1f24;border:0;border-radius:10px;
@@ -992,7 +972,6 @@ div:not(:has(> :not(br,wbr))):hover,
 #bv-map-note:hover,
 #rdr-loc-note:hover,
 #rdr-map-credit:hover,
-.hm-fine:hover,
 .btn-sig:hover,
 .btn-coral:hover,
 .btn-back:hover,
@@ -1134,7 +1113,12 @@ const PASSAGE=(()=>{
   addEventListener('pagereveal',e=>{
     const m=lire(CLE);ecrire(CLE,null);
     const vt=e.viewTransition;if(!vt)return;
-    if(!m||!/^(monte|descend)$/.test(m.sens)||!(Date.now()-m.t<FRAIS)){diag.annules++;vt.skipTransition();return;}
+    if(!m||!/^(monte|descend)$/.test(m.sens)||!(Date.now()-m.t<FRAIS)){
+      diag.annules++;
+      vt.ready.catch(()=>{});
+      vt.skipTransition();
+      return;
+    }
     diag.tours++;diag.sens=m.sens;
     racine.classList.add('tp-'+m.sens);
     if(!pret){attend=true;debut=performance.now();racine.classList.add('tp-attend');garde=setTimeout(()=>relacher('delai'),ATTENTE_MAX);}
@@ -1229,7 +1213,7 @@ const PASSAGE=(()=>{
 <!-- Pas de `role=button` : la pièce PORTE une saisie, et un bouton ne contient
      pas de champ. Comme `#gate-asteroid` sur COM, c'est un objet qu'on prend —
      le clavier l'ouvre par Entrée ou Espace (`aria-label` + `tabindex`). -->
-<div class="hi" id="hi" tabindex="0" aria-label="My Higher — tap it to play the method, turn it over to open my board">
+<div class="hi" id="hi" tabindex="0" aria-label="Higher — open the Stoner Method, turn it over to open my board">
 <div class="slogan" id="slogan">
   <div class="hi-face hi-front">
     <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use>
@@ -1339,12 +1323,6 @@ const PASSAGE=(()=>{
     <section id="hb-cloths" class="hb-panel hb-after" role="tabpanel" aria-label="My Totehm Streetwear Cloths"></section>
     <section id="hb-luxury" class="hb-panel hb-after" role="tabpanel" aria-label="My Totehmizations"></section>
     <section id="hb-account" class="hb-panel hb-after" role="tabpanel" aria-label="My account"></section>
-  </div>
-  <!-- UN TAP SUR LE HIGHER : la méthode Stoner, ses onze films, sans un mot (28/11, Wah). -->
-  <div id="hm" class="hb-after" aria-label="The Stoner method">
-    <video id="hm-vid" playsinline preload="auto"></video>
-    <div id="hm-rail" aria-hidden="true"></div>
-    <div id="hm-fin"><a class="btn-sig" id="hm-go" href="https://www.totehm.space/stoner" data-space="/stoner">Get the whole method</a><span class="hm-fine">on totehm.space · the Totehmpaper</span></div>
   </div>
   <button id="hb-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key hb-after" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
@@ -2252,7 +2230,6 @@ async function hbOuvrir(mode){
   HB_PANNEAU.inert=false;
   HB_PANNEAU.classList.add('is-pret');
   HB_CROIX.focus({preventScroll:true});
-  if(mode==='method') METHODE.jouer();
 }
 function hbDos(mode){
   if(HB.mode) return;
@@ -2284,7 +2261,6 @@ async function hbFermer(){
     HB_PANNEAU.classList.remove('is-pret');
     const fondu=HB_CROIX.getAnimations().find(animation=>animation.transitionProperty==='opacity');
     if(fondu) await fondu.finished.catch(()=>{});
-    if(mode==='method') METHODE.arreter();
     await hbZoom(false);
   }
   $('decode-q').blur();
@@ -2302,9 +2278,12 @@ HI.surVerso=()=>hbDos('board');
 /* ↓ — DECODE (28/11) : le Higher se retourne SUR PLACE et l'on écrit le nom à son dos — comme ↓ sur totehm.com
    retourne le TOTEHM pour chercher un écosystème. La flèche du bas, le manche, la molette, le doigt y mènent. */
 function decoder(){ if(HI.occupe()||HB.ferme)return; if(HB.mode==='q'){ hbFermer(); return; } if(!HB.mode) hbDos('q'); }
-/* 28/11 (Wah : « quand t'appuies sur le Higher, ce serait drôle de lancer la méthode stoner de totehm.space, mais
-   juste avec le Higher et les vidéos ») : un TAP joue la méthode ; le RETOURNER (à la main, ou ⟲) ouvre mon tableau. */
-$('hi').onclick=()=>{ if(HI.occupe()||HB.ferme)return; HB.mode?hbFermer():hbDos('method'); };
+/* Le recto ouvre la méthode. Le geste de retournement ouvre le tableau. */
+$('hi').onclick=()=>{
+  if(HI.occupe()||HB.ferme) return;
+  if(HB.mode){ hbFermer(); return; }
+  location.assign('/higher');
+};
 /* ⟲ — « une touche retourner comme sur le totehm version déployé… certaines personnes ne sauront pas qu'il faille
    retourner le Higher pour accéder à leur dashboard » (Wah, 28/11). */
 $('bq-flip').onclick=()=>{ if(HI.occupe()||HB.ferme)return; HB.mode?hbFermer():hbDos('board'); };
@@ -2549,32 +2528,6 @@ $('bq-select').onclick=()=>{
   MODE.basculer();
   VUES.modeChange();
 };
-
-/* LA MÉTHODE STONER — les onze films du seau public `stoner-method`, à la suite, sans un mot. Le son part avec le
-   doigt qui a tapé ; refusé, le film part muet plutôt que de figer. Un film qui manque est sauté. */
-const METHODE=(()=>{
-  const BASE='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/stoner-method/';
-  const FILMS=['step_0_know_yourself','step_1_repulsion','step_2_breath','step_3_amplify_breath','step_4_fully_aware',
-    'step_5_determination','step_6_make_it_Happen','step_7_step_by_step','step_8_love_the_process','step_9_express','step_10_Time'];
-  const v=$('hm-vid'), rail=$('hm-rail'), fin=$('hm-fin'); let i=0, seq=0, actif=false;
-  rail.innerHTML=FILMS.map(()=>'<span></span>').join('');
-  const peindre=()=>rail.querySelectorAll('span').forEach((s,k)=>{ s.classList.toggle('on',k===i); s.classList.toggle('vu',k<i); });
-  const finir=()=>{ i=FILMS.length; peindre(); fin.classList.add('is-on'); };
-  async function lancer(k){
-    const mien=++seq; i=k; peindre(); fin.classList.remove('is-on');
-    v.src=BASE+FILMS[k]+'.mp4'; v.muted=false;
-    try{ await v.play(); }
-    catch(_){ if(mien!==seq||!actif) return; v.muted=true; try{ await v.play(); }catch(e){ console.error('[method]',e&&e.message||e); } }
-  }
-  v.addEventListener('ended',()=>{ if(!actif) return; if(i+1<FILMS.length) lancer(i+1); else finir(); });
-  v.addEventListener('error',()=>{ if(!actif||!v.getAttribute('src')) return; console.error('[method] film',FILMS[i]);
-    const k=i; setTimeout(()=>{ if(actif&&i===k){ if(k+1<FILMS.length) lancer(k+1); else finir(); } },600); });
-  /* Un tap sur le film le met en pause ; un autre le relance. */
-  v.addEventListener('click',()=>{ if(!actif) return; v.paused?v.play().catch(()=>{}):v.pause(); });
-  return { jouer(){ actif=true; lancer(0); },
-           arreter(){ actif=false; seq++; v.pause(); v.removeAttribute('src'); try{ v.load(); }catch(_){} fin.classList.remove('is-on'); },
-           etat:()=>({actif, film:i, n:FILMS.length, fin:fin.classList.contains('is-on'), muet:v.muted, src:!!v.getAttribute('src')}) };
-})();
 
 /* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
 function creerLocalisation(){
@@ -3579,7 +3532,7 @@ const GREAT=(()=>{
 const BUILD='2026-12-01-boutons';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
-  sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),
+  sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),
   club_links:document.querySelectorAll('[data-club]').length, logos:document.querySelectorAll('.brand-logo,img[src*="champion"]').length,
   collab:/Champion 2026/.test(document.getElementById('collab')?.textContent||''),
   member_window:!!document.getElementById('member-window'), connect:document.getElementById('conn-bar')?.dataset.in||'0',
