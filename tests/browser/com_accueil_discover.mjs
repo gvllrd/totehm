@@ -47,8 +47,19 @@ try{
   ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw==='Built for greatness.'
      &&e.sousTitre==='Shape your mind with intention and turn your deepest drives into daily momentum.'
      &&e.science==='GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL & HABIT FORMATION'
-     &&e.cta==='OPEN MY T O T E H M'&&await pg.locator('#lvd-tab-totehm').textContent()==='T O T E H M',
+     &&e.cta==='OPEN MY T O T E H M',
      'quatre écrans, le premier présente T O T E H M → '+JSON.stringify(e));
+  const touches=await pg.locator('#lvd .lvh-tabs').evaluate(liste=>{
+    const copie=liste.previousElementSibling.getBoundingClientRect();
+    return [...liste.querySelectorAll('button.k2r')].map(t=>{
+      const icone=t.querySelector('.k2k svg'), libelle=t.querySelector('.k2l');
+      return {mot:libelle.textContent, icone:icone.getBoundingClientRect().width>0,
+        dessous:copie.bottom<icone.getBoundingClientRect().top
+          &&icone.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
+    });
+  });
+  ok(touches.map(t=>t.mot).join('|')==='ΤΟΤΕHΜ|TotehmBot|Higher GPT'&&touches.every(t=>t.icone&&t.dessous),
+    'les trois touches sont sous le texte et portent leur libellé sous l’icône');
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
        cloneDe:!!document.getElementById('gate-logo')};});
@@ -88,7 +99,14 @@ try{
       ill:[...new Set([...h.querySelectorAll('.dc-s .dc-ill')].map(n=>n.offsetWidth+'×'+n.offsetHeight))]};});
   ok(cadre.colle&&cadre.ill.length===1,
      'l\'objet est posé sur le cadre de l\'écran actif, et tous les cadres ont la même taille → '+JSON.stringify(cadre));
-  await pg.click('#lvd-tab-telegram');
+  const cap=await pg.locator('#lvd-tab-telegram .k2k').boundingBox();
+  await pg.mouse.move(cap.x+cap.width/2,cap.y+cap.height/2);
+  await pg.mouse.down();
+  await pg.waitForTimeout(140);
+  const enfoncee=await pg.locator('#lvd-tab-telegram .k2k').boundingBox();
+  ok(enfoncee.y>cap.y+2,
+    'la touche TotehmBot s’enfonce à l’appui');
+  await pg.mouse.up();
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-tg')).opacity>.98);
   const tg=await pg.evaluate(()=>{
     const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf');
@@ -99,7 +117,7 @@ try{
       cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
       auDessus:carte.getBoundingClientRect().bottom<=centre.top,
       texte:[...carte.children].slice(0,-1).map(n=>n.textContent),
-      actions:[...carte.querySelectorAll('.lvh-tg-actions span')].map(n=>n.textContent)};
+      actions:[...carte.querySelectorAll('.lvh-tg-actions .k2r .k2k')].map(n=>n.textContent)};
   });
   ok(tg.i===0&&tg.mode==='telegram'&&tg.grind&&tg.pile==='1'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
     &&tg.texte.join('|')==='TotehmBot · Telegram example|Calisthenics|Are you on it?|↺ Why: Peak body energy & sharp focus all day'
@@ -253,8 +271,12 @@ try{
     if(i) await avance(pg,1);
     const tient=await pg.evaluate(()=>{
       const bord=sel=>document.querySelector(sel).getBoundingClientRect();
+      const s=document.querySelector('#lvd .dc-s.is-on');
+      const texte=bord('#lvd .dc-s.is-on .dc-fine:not([aria-hidden="true"] *)');
+      const touches=s.querySelector('.lvh-tabs')?.getBoundingClientRect();
+      const bas=touches?Math.max(texte.bottom,touches.bottom):texte.bottom;
       return bord('#lvd .lvh-question').bottom<bord('#lvd .dc-s.is-on .dc-ill').top
-        &&bord('#lvd .dc-s.is-on .dc-fine:not([aria-hidden="true"] *)').bottom<bord('#lvd-cta').top;
+        &&bas<bord('#lvd-cta').top;
     });
     ok(tient,'petit écran : le texte tient dans l’écran '+(i+1));
   }
