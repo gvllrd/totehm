@@ -63,7 +63,12 @@ const HIGHER_PROJECT=(()=>{
     if(error)throw error;
     return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
   }
-  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
+  /* 01/12 — le RÔLE d'un bouton dit son dessin (les boutons du panneau de totehm.com, `tools/boutique_project.css`) :
+     ce qui avance = `.take-primary`, les deux prises = `.cap-b` avec leurs icônes, le reste recule (du texte). */
+  const ROLE={continue:'is-main',photos:'is-main',camera:'is-cap',library:'is-cap'};
+  const ICONE={camera:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>',
+    library:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>'};
+  const key=(action,label,extra='')=>'<button class="bp-key'+(ROLE[action]?' '+ROLE[action]:'')+'" type="button" data-bp="'+action+'" '+extra+'>'+(ICONE[action]||'')+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
   /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
   function editor(host,sb,p,{review=false,startUpload=false,start='',back,change,proceed,label,viewName=k=>k}={}){

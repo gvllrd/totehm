@@ -82,13 +82,13 @@ try{
   // → — le manche tiré à gauche ramène au centre ; sur la carte, le doigt fait tourner le globe et la vue reste.
   await pg.keyboard.press('ArrowRight'); await vueOuverte(pg, 'd');
   const c3 = await croix(pg);
-  await pg.click('#bv-guide [data-bv-layout="world"]');
+  await pg.click('#bv-layout');   /* World ⇄ Grid : une touche SELECT */
   await pg.waitForFunction(() => document.querySelector('#bv-map-note').textContent.includes('Choose a point'));
   const globe = await pg.locator('#rdr-map').boundingBox();
   await doigt(globe.x + globe.width * .8, globe.y + globe.height / 2, globe.x + globe.width * .2, globe.y + globe.height / 2);
   await pg.waitForTimeout(500);
   ok(c3.fleches === '←' && (await croix(pg)).vue === 'd', '→ mon spot : seule ← vit ; sur le globe, le doigt le fait tourner et la vue reste ' + JSON.stringify(c3));
-  await pg.click('#bv-guide [data-bv-layout="grid"]');
+  await pg.click('#bv-layout');
   const jb = await pg.evaluate(() => { const r = document.querySelector('#bj-box').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await pg.mouse.move(jb.x, jb.y); await pg.mouse.down();
   for(let i = 1; i <= 6; i++) await pg.mouse.move(jb.x - i * 6, jb.y);

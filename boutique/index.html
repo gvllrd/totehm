@@ -184,10 +184,11 @@ body:not(.is-bv):has(#hi.is-ecrit) #bn-up{opacity:1;pointer-events:auto}
 #bv-guide{width:min(100%,460px);flex:none;display:grid;justify-items:center;gap:9px;margin-bottom:14px;text-align:center}
 #bv-guide[hidden],#bv-map[hidden],#bv-spot-layout[hidden],#bv-list[hidden]{display:none}
 .bv-choose{display:flex;gap:5px;justify-content:center}
-#bv-guide .bv-choice{border:0;border-radius:4px;background:#16161c;color:#aaaab5;min-height:34px;padding:5px 12px;
-  font:700 10px/1.3 'Space Mono',monospace;cursor:pointer;box-shadow:0 2px 0 #292936}
-#bv-guide .bv-choice[aria-pressed="true"]{background:#333366;color:#fff}
-#bv-guide .bv-choice:is(:active,.is-press){transform:translateY(2px);box-shadow:none}
+/* 01/12 — WORLD ⇄ GRID est UNE touche SELECT, comme Map ⇄ Grid dans les spots de totehm.com (`#rdr-m-sel`) : le rectangle
+   à angles droits, les deux mots DESSOUS, le mode actif éclairé (`aria-pressed` = Grid). */
+#bv-layout .k2l{display:flex;gap:8px}
+#bv-layout .k2l span{color:#8a8a92;transition:color .2s ease}
+#bv-layout[aria-pressed="false"] .bv-world,#bv-layout[aria-pressed="true"] .bv-grid,#bv-layout.is-press .k2l span{color:#fff}
 #bv-copy,#bv-map-note{font:400 12px/1.6 'Space Mono',monospace;color:#bbb;margin:0}
 #bv-copy{font-size:clamp(13px,1.6vw,15px);max-width:42ch}
 #bv[data-v="g"] #bv-list,#bv[data-v="d"] #bv-list{gap:10px}
@@ -789,16 +790,35 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .bp-content{display:grid;justify-items:center;gap:12px;padding:4px 3px 7px}
 .bp-content.is-entering{animation:bp-enter .22s ease-out both}
 @keyframes bp-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.bp-content h2{font:700 13px/1.45 'Space Mono',monospace;color:#ddd;letter-spacing:.05em;margin:0}
-.bp-actions,.bp-input-choices{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}
-.bp-key{min-height:38px;max-width:100%;padding:5px 11px;border:0;border-radius:5px;background:linear-gradient(#272730,#16161b);
-  color:#bcbcc5;font:700 11px/1.3 'Space Mono',monospace;white-space:normal!important;cursor:pointer;
-  box-shadow:inset 0 1px 0 #454550,0 3px 0 #0b0b10;transition:transform .12s,box-shadow .12s,background .2s}
-.bp-key.is-main{background:linear-gradient(#3c3c6a,#222240);box-shadow:inset 0 1px 0 #65658d,0 3px 0 #171729}
-.bp-key[aria-pressed="true"]{background:#333366;box-shadow:inset 0 2px 4px #17172a}
-.bp-key:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #101017}
-.bp-key:disabled{opacity:.45;cursor:default}
-.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #e5e5ea;outline-offset:2px}
+/* 01/12 — LES BOUTONS DU PANNEAU DE TOTEHM.COM (Wah : « les boutons ça ne va pas dans la boutique… je veux que ce soit
+   dans le style de totehm.com ») : ceux de sa prise rapide, recopiés de `com/totehm.html` — le titre (`.take-stage h2`),
+   l'action qui AVANCE (`.take-primary`), celle qui RECULE (`.take-secondary`, du texte seul), les deux PRISES (`.cap-b`,
+   une icône et le mot) et un CHOIX allumé (`.sfc.is-on` du panneau). Angles droits, le trait du rail `#626286` dessous,
+   Space Mono en capitales. Les touches de manette restent au FRONT des vues (`tools/ps2.css`). */
+.bp-content h2{font:700 14px/1.4 'Space Mono',monospace;color:#f6f6fa;letter-spacing:.16em;text-transform:uppercase;margin:0}
+.bp-actions,.bp-input-choices{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%}
+.bp-input-choices{flex-wrap:nowrap;width:min(100%,420px)}
+.bp-key{min-height:40px;max-width:100%;padding:7px 10px;border:0;border-radius:0;background:none;color:#c6c6d0;cursor:pointer;
+  font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:normal!important;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .14s,color .14s}
+.bp-key.is-main{min-height:44px;width:min(100%,280px);padding:10px 13px;border-bottom:2px solid #626286;background:#22222e;
+  color:#fff;letter-spacing:.14em}
+.bp-key.is-cap{flex:1 1 0;min-width:0;min-height:66px;padding:12px 6px;border-bottom:2px solid #626286;background:#15151b;
+  color:#e4e4ed;letter-spacing:.12em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.bp-key.is-cap svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.bp-key[aria-pressed]{min-height:42px;padding:8px 11px;background:#1f1f24;color:#b0b0b0;font-weight:400;letter-spacing:.06em}
+.bp-key[aria-pressed="true"]{background:#28283d;color:#fff;box-shadow:inset 0 -2px #626286}
+.bp-actions .bp-key.is-main{order:-1}   /* comme COM : ce qui avance d'abord, ce qui recule après (ou dessous) */
+.bp-key:active{transform:translateY(2px)}
+.bp-key.is-cap:active{transform:translateY(3px);background:#262634}
+.bp-key:disabled{opacity:.4;cursor:default;transform:none}
+.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #fff;outline-offset:3px}
+/* `tools/ecosystem_ui` ajuste tout bouton de texte à son mot (`.eco-text-btn` — totehm.com ne le porte pas) : le panneau
+   garde ici la mesure de totehm.com. */
+button.bp-key.eco-text-btn{inline-size:auto!important;min-inline-size:0!important;flex:0 1 auto!important;padding:7px 10px!important}
+button.bp-key.is-main.eco-text-btn{inline-size:min(100%,280px)!important;padding:10px 13px!important}
+button.bp-key.is-cap.eco-text-btn{flex:1 1 0!important;padding:12px 6px!important}
+button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 .bp-status{margin:0;font-size:11px;color:#bbb}
 .bp-status:empty{display:none}
 .bp-box{position:relative;width:100%;padding:12px 12px 12px 16px;background:var(--skin,#333366);text-align:left;color:#fff}
@@ -814,7 +834,8 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .bp-mini.objectives,.bp-mini.visions{background:#36498c}
 .bp-mini.stories,.bp-mini.repulsions{background:#743169}
 .bp-hero{width:min(100%,230px);margin:0;display:grid;gap:5px}
-.bp-hero figcaption,.bp-place-label{color:#bcbcc5;font-size:11px}
+.bp-hero figcaption{color:#bcbcc5;font-size:11px}
+.bp-place-label{color:#a6a6b3;font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase}   /* `.sfl` du panneau de COM */
 .bp-hero .bp-image,.bp-pic .bp-image{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#111117}
 .bp-image img{display:block;width:100%;height:100%;object-fit:cover}
 .bp-image.is-spot{border-radius:50%}
@@ -826,10 +847,11 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .bp-pic .bp-image{opacity:.45;transition:opacity .16s}
 .bp-pic[aria-pressed="true"]{border-color:#8a8aa0}
 .bp-pic[aria-pressed="true"] .bp-image{opacity:1}
-.bp-place{width:min(100%,270px);padding:8px 10px;border:0;border-radius:5px;background:#1b1b21;color:#e4e4eb;
-  font:400 16px/1.3 'Quantico',sans-serif;text-align:center}
+.bp-place{width:min(100%,280px);min-height:40px;padding:8px 10px;border:0;border-bottom:2px solid #626286;border-radius:0;
+  background:#15151b;color:#e4e4eb;font:400 16px/1.3 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;text-align:center}
+.bp-place:focus{outline:0;border-bottom-color:#fff}   /* comme les champs du panneau de COM : le trait dit le focus */
 .bp-place-label{display:grid;gap:5px}
-@media(hover:hover){.bp-key:hover{color:#fff}.bp-pic:hover .bp-image{opacity:1}}
+@media(hover:hover){.bp-key:hover{color:#fff}.bp-key.is-main:hover{background:#2a2a38}.bp-pic:hover .bp-image{opacity:1}}
 @media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
 /* ══ fin TOTEHMISATION CSS ══ */
 </style>
@@ -965,7 +987,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #tz-papers .k2:hover,
 .bv-g:hover,
 .bv-vide:hover,
-#bv-guide .bv-choice:hover,
+#bv-layout .k2l span:hover,
 #bv-copy:hover,
 #bv-map-note:hover,
 #rdr-loc-note:hover,
@@ -1258,8 +1280,7 @@ const PASSAGE=(()=>{
     <p id="bv-copy" aria-live="polite"></p>
     <button class="bp-key" id="bv-add" type="button">+ Photo</button>
     <div class="bv-choose" id="bv-spot-layout" role="group" aria-label="Spot display" hidden>
-      <button type="button" class="k2r bv-choice" data-bv-layout="world" aria-pressed="false">World</button>
-      <button type="button" class="k2r bv-choice" data-bv-layout="grid" aria-pressed="true">Grid</button>
+      <button type="button" id="bv-layout" class="k2r is-select" aria-label="Grid view" aria-pressed="true" aria-controls="bv-map bv-list"><i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="bv-world">World</span><span class="bv-grid">Grid</span></span></button>
     </div>
   </div>
   <div id="tz-papers" role="group" aria-label="My TOTEHM views" hidden>
@@ -1567,7 +1588,12 @@ const HIGHER_PROJECT=(()=>{
     if(error)throw error;
     return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
   }
-  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
+  /* 01/12 — le RÔLE d'un bouton dit son dessin (les boutons du panneau de totehm.com, `tools/boutique_project.css`) :
+     ce qui avance = `.take-primary`, les deux prises = `.cap-b` avec leurs icônes, le reste recule (du texte). */
+  const ROLE={continue:'is-main',photos:'is-main',camera:'is-cap',library:'is-cap'};
+  const ICONE={camera:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>',
+    library:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>'};
+  const key=(action,label,extra='')=>'<button class="bp-key'+(ROLE[action]?' '+ROLE[action]:'')+'" type="button" data-bp="'+action+'" '+extra+'>'+(ICONE[action]||'')+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
   /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
   function editor(host,sb,p,{review=false,startUpload=false,start='',back,change,proceed,label,viewName=k=>k}={}){
@@ -3186,10 +3212,8 @@ const VUES=(()=>{
     if(!ouvert||ouvert==='h')return;
     preparer(HIGHER_PROJECT.draft(ME.id,ouvert==='d'?'spot':'media'),e.currentTarget,true);
   };
-  $('bv-guide').addEventListener('click',e=>{
-    const b=e.target.closest('button');
-    if(b?.dataset.bvLayout) choisirDisposition(b.dataset.bvLayout);
-  });
+  /* World ⇄ Grid : UNE touche SELECT, comme Map ⇄ Grid sur totehm.com. */
+  $('bv-layout').addEventListener('click',()=>choisirDisposition(miseEnPage==='grid'?'world':'grid'));
   async function situerSpots(s){
     if(chargeLieux||!prises.length) return;
     chargeLieux=true;
@@ -3216,7 +3240,8 @@ const VUES=(()=>{
     const monde=v==='world';
     $('bv-list').hidden=monde;
     $('bv-map').hidden=!monde;
-    el.querySelectorAll('[data-bv-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bvLayout===v)));
+    $('bv-layout').setAttribute('aria-pressed',String(!monde));
+    $('bv-layout').setAttribute('aria-label',monde?'World view':'Grid view');
     if(!monde){ carte.fermer(); return; }
     carte.ouvrir();
     $('bv-map-note').textContent=lieux.length?'Choose a point to see its spot and box.':prises.length?'Locating your spots…':'';
@@ -3551,7 +3576,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-11-30-croix';
+const BUILD='2026-12-01-boutons';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(), methode:METHODE.etat(),

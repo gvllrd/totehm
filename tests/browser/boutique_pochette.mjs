@@ -219,7 +219,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   ok(vise && sp.coins==='50%' && Math.abs(sp.photo[0]-sp.photo[1])<1 && sp.lieu==='Lisbon'
     && sp.box==='Run the hill',
     '→ le spot reste rond et indique la Habit liée ' + JSON.stringify(sp));
-  await pg.click('#bv-guide [data-bv-layout="world"]');
+  await pg.click('#bv-layout');   /* World ⇄ Grid : une touche SELECT */
   await pg.waitForFunction(()=>document.querySelector('#bv-map-note').textContent.includes('Choose a point'));
   const centre=await pg.locator('#rdr-map').boundingBox();
   await pg.mouse.click(centre.x+centre.width/2,centre.y+centre.height/2);
@@ -233,7 +233,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     'World · le repère choisi ouvre le projet dans le mode actif');
   await selectEnVue.click();
   await pg.click('#bv-project [data-bp="back"]');
-  await pg.click('#bv-guide [data-bv-layout="grid"]');
+  await pg.click('#bv-layout');
   ok(await pg.locator('#bv-map').isHidden() && await pg.locator('#bv-list .sh-t.s').isVisible(),
     'Grid · le spot reste disponible après le globe');
   await pg.click('#bv-x');
