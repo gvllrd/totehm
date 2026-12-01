@@ -12,12 +12,11 @@ const tables={profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:[{t:'R
 const LAND={signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled:false,open:false},higher:{active:false},thp:false};
 const erreurs=log=>log.errors.filter(e=>e.startsWith('pageerror'));
 const D=pg=>pg.evaluate(()=>window.__totehm_discover());
-const ecran=pg=>pg.evaluate(()=>{const h=document.getElementById('lvd'),b=document.getElementById('lvd-cta'),l=document.getElementById('lvd-lnk');
+const ecran=pg=>pg.evaluate(()=>{const h=document.getElementById('lvd'),b=document.getElementById('lvd-cta');
   const on=h.querySelector('.dc-s.is-on');
-  return {i:+h.dataset.i, n:+h.dataset.n,
+  return {i:+h.dataset.i, n:+h.dataset.n, scene:h.dataset.scene,
     tw:(on.querySelector('.dc-tw')||{}).textContent,
     cta:b.classList.contains('hide')?null:b.textContent.trim(),
-    lien:l.classList.contains('hide')?null:l.textContent.trim(),
     etape:h.dataset.etape,
     objets:[...h.querySelectorAll('.dc-hero .lvh')].filter(n=>+getComputedStyle(n).opacity>.5).map(n=>n.className.replace('lvh ',''))};});
 const avance=async(pg,k)=>{for(let j=0;j<k;j++){await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1150);}};
@@ -38,16 +37,39 @@ try{
    const s=await D(pg);
    ok(s.ouvert&&s.i===0&&s.parScroll===1,'sans compte, un glissé vers le haut ouvre le Discover sur son premier écran → '+JSON.stringify(s));
    await pg.keyboard.press('Escape');await pg.waitForTimeout(700);}
-  await pg.click('#lv-great');await pg.waitForTimeout(1500);
-  /* ── 27/11 · L'OBJET EST LE TOTEHM DE L'ATTERRISSAGE, assemblé de ses QUATRE SVG, et il s'ouvre en cinq vues ── */
+  await pg.click('#lv-great');
+  await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+  /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
-  ok(e.n===7&&e.i===0&&/^Create the best strategy/.test(e.tw.trim()),
-     '27/11 · sept écrans, et le premier OUVRE le TOTEHM (la slide « Make it Happen » est retirée) → '+JSON.stringify(e));
+  ok(e.n===6&&e.i===0&&e.scene==='totehm'&&/^Create the best strategy/.test(e.tw.trim()),
+     'six écrans, le premier ouvre le TOTEHM → '+JSON.stringify(e));
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
        cloneDe:!!document.getElementById('gate-logo')};});
    ok(c.present&&c.cloneDe&&c.calques==='glayer g-bg|glayer g-rail|glayer g-t|glayer g-wm',
       'l\'objet est un CLONE des quatre calques de `#gate-logo`, pas une imitation → '+JSON.stringify(c));}
+  const grind=await pg.evaluate(()=>{
+    const root=document.getElementById('lvd-sf'), centre=root.querySelector('.sfv-g');
+    const touches=[...root.querySelectorAll('.sfpile .sf-key')];
+    const rect=centre.getBoundingClientRect();
+    return {
+      visible:getComputedStyle(root.querySelector('.sfpile')).opacity==='1',
+      titre:getComputedStyle(centre.querySelector(':scope > .sf-key')).opacity,
+      dessus:+getComputedStyle(root.querySelector('.sfpile')).zIndex>+getComputedStyle(root.querySelector('.lvh-logo')).zIndex,
+      vues:touches.map(t=>t.dataset.v),
+      tient:touches.every((t,i)=>{
+        const b=t.getBoundingClientRect(), avant=touches[i-1]?.getBoundingClientRect();
+        return b.left>=rect.left&&b.right<=rect.right&&b.top>=rect.top&&b.bottom<=rect.bottom
+          &&t.scrollWidth<=t.clientWidth&&(!avant||avant.bottom<b.top);
+      }),
+      papiers:[...root.querySelectorAll('.sfv-sq')].map(t=>t.getBoundingClientRect().toJSON())
+    };
+  });
+  ok(grind.visible&&grind.titre==='0'&&grind.dessus&&grind.tient
+     &&grind.vues.join(',')==='objectives,habits,repulsions'
+     &&grind.papiers[0].right<grind.papiers[1].left&&grind.papiers[1].right<grind.papiers[2].left
+     &&grind.papiers[0].left>=0&&grind.papiers[2].right<=390,
+     'les trois touches sont au-dessus du papier, dans le Grind et sans chevauchement → '+JSON.stringify(grind));
   /* ── LE CADRE NE BOUGE PAS : l'objet est exactement à la place du cadre d'illustration de chaque écran ── */
   /* la place est une affaire de MISE EN PAGE (`offsetTop`), pas de l'animation d'entrée des écrans (une translation) */
   const cadre=await pg.evaluate(()=>{const h=document.getElementById('lvd'),on=h.querySelector('.dc-s.is-on');
@@ -61,19 +83,19 @@ try{
   ok(cadre.colle&&cadre.ill.length===1,
      'l\'objet est posé sur le cadre de l\'écran actif, et tous les cadres ont la même taille → '+JSON.stringify(cadre));
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
-  const attendu=[['lvh-pp','Create my TOTEHM'],['lvh-pp+lvh-tg','Create my TOTEHM'],['lvh-pp+lvh-gp','Get'],
-                 ['lvh-pp','Get'],['lvh-pp is-verso','Subscribe to a TOTEHM'],
-                 ['lvh-cl','Create my TOTEHM Cloth'],['lvh-rd','Integrate figher.club']];
+  const attendu=[['totehm','lvh-pp','Create my TOTEHM'],['telegram','lvh-pp','Create my TOTEHM'],
+                 ['chatgpt','lvh-pp+lvh-gp','my ChatGPT'],['inspiration','lvh-pp','Subscribe to a TOTEHM'],
+                 ['higher','lvh-pp','Get'],['club','lvh-rd','Integrate figher.club']];
   const vu=[];
   const cadres=[];
-  for(let k=0;k<7;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.objets.join('+'),x.cta]);
+  for(let k=0;k<6;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.scene,x.objets.join('+'),x.cta]);
     cadres.push(await pg.evaluate(()=>{const f=document.querySelector('#lvd .dc-s.is-on .dc-ill').getBoundingClientRect();
       return Math.round(f.width)+'×'+Math.round(f.height);}));
     ok(x.objets.length>=1,'écran '+k+' : le cadre n\'est JAMAIS vide → '+JSON.stringify(x.objets)); }
   ok([...new Set(cadres)].length===1&&/^(\d+)×\1$/.test(cadres[0]),
      '25/11 · les six objets reprennent les MÊMES dimensions, un carré → '+JSON.stringify([...new Set(cadres)]));
   ok(JSON.stringify(vu)===JSON.stringify(attendu),
-     '27/11 · le TOTEHM s\'ouvre → la bulle du bot → le badge estampé → la vidéo → le verso → le vêtement → le radar → '+JSON.stringify(vu));
+     'TOTEHM, TotehmBot, Higher ChatGPT, inspiration, Get Higher, Figher Club → '+JSON.stringify(vu));
   const piece=await pg.evaluate(()=>document.querySelector('#lvd .lvh-pp .sfcmd').className);
   ok(/is-logo/.test(piece)&&!/is-grind/.test(piece),
      '24/11 · le TOTEHM est REVENU en pièce (le mouvement inverse est passé par GRIND) → '+piece);
@@ -85,29 +107,15 @@ try{
        masque:b?getComputedStyle(b).maskImage:null};});
    ok(s.badge&&s.vu&&!s.mots&&!s.perfo&&(s.masque==='none'||!s.masque),
       'la signature est le badge SEUL, et la porte n\'est plus perforée → '+JSON.stringify(s));}
-  /* le radar ne tourne que sur SON écran ; la grille et le vêtement portent bien les éléments natifs */
-  const nat=await pg.evaluate(async()=>{
-    const im=[...document.querySelectorAll('#lvd .lvh-cl img')];
-    await Promise.all(im.map(i=>i.decode().catch(()=>null)));
+  const nat=await pg.evaluate(()=>{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
-      photos:im.filter(i=>/cloth-(front|back)\.webp$/.test(i.src)&&i.naturalWidth>0).length,
-      perfo:getComputedStyle(document.querySelector('#lvd .lvh-prt')).maskImage!=='none',
+      gpt:document.querySelector('#lvd .lvh-gp-logo img').src===document.getElementById('rf-gpt').src
+        &&!!document.querySelector('#lvd .lvh-gp-logo use[href="#higher-badge"]'),
+      verso:document.querySelector('#lvd .lvh-pap').textContent.trim(),
       video:!!document.querySelector('#lvd .lvh-vid video'),
       orphelins:document.querySelectorAll('#lvd .dc-hero [data-open],#lvd .dc-hero [data-go],#lvd .dc-hero button').length};});
-  /* 25/11 (Wah : « ça ne reprend pas le format verso du dashboard » · « sans le Discover ! ») — le verso du récit
-     est le VRAI : papier CARRÉ, nom corail au format `#mb-q`, bande noire native (prix · per year · stop anytime),
-     la ligne « Respect their rules… », et AUCUN bouton [Discover] (on y est déjà). */
-  {const v=await pg.evaluate(()=>{const p=document.querySelector('#lvd .lvh-pap').getBoundingClientRect();
-    const q=document.querySelector('#lvd .lvh-q'), n=document.querySelector('#lvd .lvh-r .mbr-nom');
-    return {carre:Math.abs(p.width-p.height)<2, corail:getComputedStyle(q).color, nomCorail:n?getComputedStyle(n).color:null,
-      prix:(document.querySelector('#lvd .vs-month b')||{}).textContent,
-      an:(document.querySelector('#lvd .vs-month i')||{}).textContent,
-      cut:!!document.querySelector('#lvd .vs-s.vs-cut'), disc:document.querySelectorAll('#lvd .vs-act').length};});
-   ok(v.carre&&v.corail==='rgb(251, 213, 202)'&&v.prix==='60 €'
-      &&/per year · stop anytime/.test(v.an)&&!v.cut&&v.disc===0,
-      '25/11 · le verso : plein navy, le prix SEUL et centré, sans [Discover] ni ligne de règles → '+JSON.stringify(v));}
-  ok(nat.radar&&nat.spots>=6&&nat.photos===2&&nat.perfo&&nat.video&&nat.orphelins===0,
-     '24/11 · les VRAIES photos du vêtement (notre stockage), l\'illustration perforée au dos, la place de la vidéo, le radar du Club et ses spots → '+JSON.stringify(nat));
+  ok(nat.radar&&nat.spots>=6&&nat.gpt&&nat.verso==='kai'&&nat.video&&nat.orphelins===0,
+     'le radar tourne, le logo ChatGPT porte son badge, le verso montre le nom et le film garde le papier → '+JSON.stringify(nat));
   /* 26/11 (Wah) : « on affiche d'abord les animations, ensuite la phrase » — et SURTOUT : « tout au long du
      discover le totehm mute, se transforme mais ne disparaît jamais ». On le mesure image par image. */
   {await pg.keyboard.press('Escape');await pg.waitForTimeout(700);await pg.click('#lv-great');await pg.waitForTimeout(2600);
@@ -173,10 +181,10 @@ try{
   let a=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue,bouge:window.__totehm_lv().bouge}));
   ok(a.ouvert&&a.vue==='c'&&!a.bouge,'25/11 · [GREATNESS] OUVRE LE RÉCIT : aucune vue ne s\'ouvre, le centre ne bouge pas → '+JSON.stringify(a));
   const portes=[];
-  for(let k=0;k<7;k++){ if(k) await avance(pg,1); const x=await ecran(pg); portes.push([x.cta,x.lien]); }
-  ok(JSON.stringify(portes)===JSON.stringify([['Open my TOTEHM',null],['Open my TOTEHM',null],['Get',null],['Get',null],
-     ['Find an ecosystem','Monetize my TOTEHM'],['Create my TOTEHM Cloth',null],['Integrate figher.club',null]]),
-     'le MENU d\'un membre : son TOTEHM, le bot, Higher GPT, la méthode, chercher un écosystème (· Monetize), la boutique, le club → '+JSON.stringify(portes));
+  for(let k=0;k<6;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
+  ok(JSON.stringify(portes)===JSON.stringify(['Open my TOTEHM','Configure TotehmBot','my ChatGPT',
+     'Find an ecosystem','Get','Integrate figher.club']),
+     'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};
     return {a:r(document.getElementById('gate-asteroid')),d:r(document.querySelector('#lvd .lvh-pp .sfv-g'))};});
   await pg.screenshot({path:OUT+'/accueil_discover_membre.png'});
@@ -189,7 +197,8 @@ try{
   await pg.keyboard.press('Escape');await pg.waitForTimeout(500);
   await pg.click('#lv-great');await pg.waitForTimeout(1400);
   ok((await D(pg)).ouvert,'[GREATNESS] rouvre le récit');
-  await avance(pg,1);await pg.click('#lvd-cta');await pg.waitForTimeout(1400);
+  await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+  await pg.click('#lvd-cta');await pg.waitForTimeout(1400);
   ok(await pg.evaluate(()=>!window.__totehm_discover().ouvert&&(document.body.classList.contains('open')||!!document.querySelector('#stage.open')||window.__totehm_lv().papier!=null)),
      'membre : [Open my TOTEHM] referme le récit et ouvre son TOTEHM');
   /* ⚠️ 24/11 (Wah : « pas dans le totehm déployé ! ») — LE RÉCIT N'APPARTIENT QU'À L'ATTERRISSAGE.

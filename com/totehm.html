@@ -3269,7 +3269,6 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
   border-radius:6px;max-width:48%;white-space:normal;transition:background .15s,transform .12s,box-shadow .12s;touch-action:manipulation}
 .mb-action:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #09090c}
 .mb-abo:focus-visible,.mb-action:focus-visible,.mb-query-key:focus-visible{outline:1px solid #fff;outline-offset:2px}
-#lvd .lvh-r .mbr-nom{font:400 13px/1.2 'Quantico',sans-serif;color:#fbd5ca}
 @media(max-width:360px){.mb-result-row,.mb-result-note{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:no-preference){
   #srch.is-pret .mb-result,.mb-abos{animation:mb-result-in .22s var(--gate-ease) both}
@@ -3710,6 +3709,9 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sf-touch .sfpile .sf-key{min-width:0;min-height:0;padding:0 1px;background:var(--skin);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 color-mix(in srgb,var(--skin) 52%,#000);
   font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap;transition:box-shadow .12s,background-color .12s}
+.lsh-sf .sf-touch .sfpile [data-v=objectives]{--skin:#36498c}
+.lsh-sf .sf-touch .sfpile [data-v=habits]{--skin:#3a3a70}
+.lsh-sf .sf-touch .sfpile [data-v=repulsions]{--skin:#743169}
 .lsh-sf .sf-touch .sfpile .sf-key[aria-pressed="true"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.46)}
 .lsh-sf .sf-touch .sfpile .sf-key:is(:active,.is-press){box-shadow:inset 0 2px 4px rgba(0,0,0,.6);background:color-mix(in srgb,var(--skin) 80%,#000)}
 .lsh-sf .sf-touch .sf-key:focus-visible{outline:none}
@@ -4334,101 +4336,61 @@ body.no-tree #lv-ram{display:none}
    Ici, seulement ce que CES illustrations contiennent. */
 #lvd .dc-ill .tb{width:100%}
 #lvd .dc-radar{display:block;width:var(--dc-ill-h);height:auto;aspect-ratio:1}
-/* « One paper » : le bloc de commande du filtre de la vue de gauche (`.sfcmd`, `creerFeed`) tel quel, MY GRIND ouvert sur
-   ses trois listes — le panneau `.lsh-sf` qui le porte est neutralisé, ses règles de papier restent les siennes. */
+/* Le Discover anime les mêmes touches que Refine dans une illustration non interactive. */
 #lvd .lsh-sf.dc-sf{position:relative;inset:auto;z-index:auto;width:100%;padding:0;background:none;overflow:visible}
-#lvd .dc-sf .sfg{width:100%}
-#lvd .dc-sf *{pointer-events:none!important;cursor:default}
-/* ══ LE RÉCIT : CE QUE L'OBJET DEVIENT · 27/11/2026 ══════════════════════
-   Wah : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ; à partir de cela on passe aux 5 vues
-   directement » — la première slide saute. L'objet du récit n'IMITE donc plus le logo : il EST le logo, un CLONE des
-   quatre calques de `#gate-logo` (`.lvh-logo`, posé DANS le panneau central natif à la place de `.sf-lg`). D'où une
-   continuité exacte avec l'atterrissage : mêmes SVG, mêmes règles de calques, même taille (`--lvh-s`, mesurée).
-   Sept écrans, un seul objet qui mute et ne s'éteint jamais :
-     0  il S'OUVRE en cinq vues (classes natives du `.sfcmd` ; les glyphes du clone se diluent comme `.sf-lg`)
-     1  il se referme, la bulle TotehmBot monte de lui          (le rappel quotidien)
-     2  la bulle devient le GPT qui tourne sous le badge        (Higher GPT)
-     3  le papier revient et la vidéo de la méthode joue dessus (Get Higher)
-     4  il se retourne sur son verso : un nom, un prix          (la creator economy)
-     5  son illustration s'imprime au dos du vrai vêtement      (higher.boutique)
-     6  le vêtement devient un point du radar du Club           (figher.club)
-   Les couleurs sont celles des éléments natifs ; le reste est noir, blanc, gris. */
-/* LE CARRÉ DU RÉCIT : assez grand pour le radar (le monde) ; le TOTEHM, lui, garde sa taille mesurée `--lvh-s`. */
-#lvd{--dc-ill-h:clamp(170px,32dvh,286px)}
+/* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
+@supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
+#lvd{--dc-ill-h:clamp(170px,32dvh,286px);--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:156px;
+  --lvh-size:min(var(--lvh-s),var(--dc-ill-h),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
+#lvd .dc-sf .sfg{width:100%;align-items:center}
+#lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
+  width:max-content;margin:0}
+#lvd .dc-sf .sfv-sq{z-index:0}
+#lvd .dc-sf .sfv-g{z-index:2}
+#lvd .dc-sf .sf-touch .sfv{transition-duration:.42s,.3s,.15s}
+/* Les papiers latéraux rentrent sous le centre avant de devenir invisibles. */
+#lvd .dc-sf .sf-touch.is-logo :is(.sfv-s,.sfv-v){visibility:visible}
+#lvd .dc-sf .sf-touch .sfv-g>.sf-key{z-index:1;visibility:visible;opacity:1;transition:opacity .13s ease}
+#lvd .dc-sf .sf-touch.is-grind-ready .sfv-g>.sf-key{opacity:0}
+#lvd .dc-sf .sf-touch .sfpile{z-index:1;transition:opacity .2s ease,transform .2s ease}
+#lvd .dc-sf .sf-touch .sf-key{pointer-events:none}
 #lvd .lvh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;
-  transition:opacity .55s ease,transform .75s cubic-bezier(.22,.61,.36,1)}
-/* LE PAPIER — recto (le logo cloné, puis les cinq vues, puis la vidéo) et verso (la recherche), sur le MÊME nœud */
-#lvd .lvh-pp{transform-style:preserve-3d}
+  transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
+#lvd .lvh-pp{opacity:1;transform-style:preserve-3d}
 #lvd .lvh-f,#lvd .lvh-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
-#lvd[data-i="0"] .lvh-pp,#lvd[data-i="1"] .lvh-pp,#lvd[data-i="3"] .lvh-pp,#lvd[data-i="4"] .lvh-pp{opacity:1}
-#lvd[data-i="2"] .lvh-pp{opacity:1}
-/* ⚠️ LE PREMIER ÉCRAN COMMENCE SUR L'ATTERRISSAGE : tant que le TOTEHM est FERMÉ (`is-logo`), il est posé à la place
-   exacte de celui de la page (`--lvh-dx/dy`, mesurés). Dès qu'il s'ouvre, la règle cesse de s'appliquer et il GLISSE
-   au centre pendant que les deux papiers sortent — c'est ce glissement qui fait la continuité, pas un fondu. */
-#lvd[data-i="0"] .lvh-pp:has(.sfcmd.is-logo){transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px))}
-#lvd .lvh-pp.is-verso{transform:rotateY(180deg)}
-/* LE CLONE DE L'ATTERRISSAGE : il occupe le panneau central, à la place de `.sf-lg`. Ses glyphes se diluent avec
-   `is-melt`, exactement comme ceux du sélecteur ; son papier, lui, EST le panneau. */
-#lvd .lvh-logo{position:absolute;inset:0;z-index:2;pointer-events:none}
-#lvd .lvh-logo .glayer{transition:opacity .45s ease,filter .5s ease,transform .5s ease}
+#lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
+#lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
+#lvd[data-scene="chatgpt"] .lvh-pp{transform:translateY(22%) scale(.56)}
+#lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
+/* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
+#lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
+#lvd .lvh-logo .glayer{transition:opacity .26s ease,filter .3s ease,transform .3s ease}
 #lvd .sfcmd.is-melt .lvh-logo .g-rail,#lvd .sfcmd.is-melt .lvh-logo .g-t,#lvd .sfcmd.is-melt .lvh-logo .g-wm{
   opacity:0;filter:blur(7px);transform:scale(1.14)}
-/* 24/11 : de l'air entre les vues ; 25/11 : chaque vue garde le format du TOTEHM de l'atterrissage */
-#lvd .dc-sf .sfcmd{--sfg:10px;--q:min(var(--lvh-s),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--sfg)) / 3));
-  gap:var(--sfg);width:auto}
-/* LA VIDÉO DE LA MÉTHODE, calquée sur le papier. Elle PORTE déjà le papier perforé : on ne la masque pas une
-   seconde fois — on la met à l'échelle pour que SON papier tombe sur le carré (mesuré : 52,5 % de la vidéo,
-   centré en 49,6 % × 40,8 %). */
-#lvd .lvh-vid{position:absolute;inset:0;z-index:3;opacity:0;transition:opacity .6s ease;pointer-events:none}
+/* Le film se cale sur le même carré que le logo. */
+#lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .5s ease;pointer-events:none}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
-#lvd[data-i="3"] .lvh-vid.is-pret{opacity:1}
-/* TOTEHMBOT — la bulle Telegram, telle qu'elle est écrite ailleurs : le nom, la Habit due, les trois réponses */
-#lvd .lvh-tg{flex-direction:column;gap:6px;width:min(100%,270px);padding:11px 13px;background:#17171b;
-  border-radius:14px 14px 14px 4px;text-align:left;align-items:stretch;justify-content:center}
-#lvd .lvh-tg-who{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#888}
-#lvd .lvh-tg-t{font:400 15px/1.35 'Quantico',sans-serif;color:#fff}
-#lvd .lvh-tg-b{display:flex;gap:6px;margin-top:2px}
-#lvd .lvh-tg-b span{flex:1;padding:7px 0;border-radius:8px;background:#2a2a31;text-align:center;
-  font:400 11px/1.2 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#e8e8e8}
-#lvd[data-i="0"] .lvh-tg{opacity:0;transform:translateY(14px) scale(.92)}
-#lvd[data-i="1"] .lvh-tg{opacity:1}
-#lvd[data-i="2"] .lvh-tg{opacity:0;transform:translateY(-16px) scale(.92)}
-/* HIGHER GPT — le badge ESTAMPÉ sur le TOTEHM : les deux éléments brandés, et rien d'extérieur. C'est exactement ce
-   que Higher GPT est — ton TOTEHM, lu ailleurs — et ça ne dépend d'aucune image hébergée. */
-#lvd .lvh-gp{pointer-events:none}
-#lvd .lvh-gp svg{display:block;width:calc(var(--lvh-s) * .78);height:auto;aspect-ratio:3;
-  filter:drop-shadow(0 2px 10px rgba(0,0,0,.65))}
-#lvd[data-i="1"] .lvh-gp{opacity:0;transform:scale(.7) translateY(10px)}
-#lvd[data-i="2"] .lvh-gp{opacity:1}
-#lvd[data-i="3"] .lvh-gp{opacity:0;transform:scale(1.35)}
-/* LE VERSO : le prix SEUL, centré, à même le navy — le papier garde son carré */
-#lvd .lvh-pap{position:relative;width:var(--lvh-s);height:var(--lvh-s);flex:none;background:var(--perfo) 0 0/100% 100% no-repeat}
-#lvd .lvh-vs{position:absolute;left:50%;top:50%;width:230px;display:flex;flex-direction:column;align-items:center;gap:10px;
-  transform:translate(-50%,-50%) scale(calc(var(--lvh-n) / 250))}
-#lvd .lvh-q{width:100%;text-align:center;font:400 30px/1.2 Quantico,sans-serif;letter-spacing:.04em;color:#fbd5ca;min-height:1.2em}
-#lvd .lvh-q i{font-style:normal}
-#lvd .lvh-q::after{content:'';display:inline-block;width:.06em;height:.9em;background:#fbd5ca;vertical-align:-.08em;margin-left:.07em;opacity:0}
-#lvd .lvh-b.is-frappe .lvh-q::after{animation:dc-car 1s step-end infinite}
-#lvd .lvh-r{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:100%;opacity:0;transition:opacity .4s ease}
-#lvd .lvh-r .vs-month{align-items:center;gap:4px}
-#lvd .lvh-b.is-res .lvh-r{opacity:1}
-/* LE VÊTEMENT : nos VRAIES photos, à la taille du TOTEHM ; le radar, lui, est le MONDE et garde le cadre */
-#lvd .lvh-cl{gap:6px}
-#lvd .lvh-g{position:relative;width:var(--lvh-s);flex:none;aspect-ratio:1;border-radius:8px;background:#141418}
-#lvd .lvh-g img.lvh-ph{display:block;width:100%;height:100%;object-fit:contain}
-#lvd .lvh-prt{position:absolute;left:50%;top:40%;width:30%;aspect-ratio:1;transform:translateX(-50%);overflow:hidden;
-  -webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
-#lvd .lvh-prt img{display:block;width:100%;height:100%;object-fit:cover}
-#lvd .lvh-nm{position:absolute;left:0;right:0;top:63%;text-align:center;font:400 9px/1 Quantico,sans-serif;color:#fff}
-#lvd[data-i="4"] .lvh-cl{opacity:0;transform:scale(1.18)}
-#lvd[data-i="5"] .lvh-cl{opacity:1}
-#lvd[data-i="6"] .lvh-cl{opacity:0;transform:scale(.07) translate(150%,95%)}
-#lvd[data-i="5"] .lvh-rd{opacity:0;transform:scale(1.5)}
-#lvd[data-i="6"] .lvh-rd{opacity:1}
-@media(prefers-reduced-motion:reduce){#lvd .lvh{transition:opacity .2s ease}}
+#lvd[data-scene="higher"] .lvh-vid.is-pret{opacity:1}
+/* Higher reste au centre du logo ChatGPT pendant que le logo tourne. */
+#lvd .lvh-gp{align-items:flex-start;transform:translateY(10px) scale(.9);visibility:hidden}
+#lvd[data-scene="chatgpt"] .lvh-gp{opacity:1;transform:none;visibility:visible}
+#lvd .lvh-gp-logo{position:relative;display:grid;place-items:center;width:clamp(72px,44%,120px);aspect-ratio:1}
+#lvd .lvh-gp-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#lvd[data-scene="chatgpt"] .lvh-gp-logo img{animation:cg-orbit 30s linear infinite}
+#lvd .lvh-gp-logo svg{position:relative;width:46%;height:auto;aspect-ratio:3}
+#lvd .lvh-pap{display:grid;place-items:center;width:var(--lvh-size);aspect-ratio:1;
+  background:var(--perfo) 0 0/100% 100% no-repeat}
+#lvd .lvh-q{font:400 clamp(18px,4.5vw,36px)/1.2 Quantico,sans-serif;letter-spacing:.04em;color:#fbd5ca}
+#lvd .lvh-rd{transform:scale(.72)}
+#lvd[data-scene="club"] .lvh-rd{opacity:1;transform:none}
+#lvd-cta{gap:.5em}
+@media(prefers-reduced-motion:reduce){
+  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
+  #lvd[data-scene="chatgpt"] .lvh-gp-logo img{animation:none}
+}
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -4581,7 +4543,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .mb-query-key:hover,
 .mb-result-detail:hover,
 .mb-result-note:hover,
-#lvd .lvh-r .mbr-nom:hover,
 #self-mail .mw-mail:hover,
 #lv-card #name-btn:hover,
 #lv-card #name-btn.claimed:hover,
@@ -4683,8 +4644,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-next:hover,
 .dc-lead:hover,
 .lvp-cta.is-quiet:hover,
-#lvd .lvh-tg-who:hover,
-#lvd .lvh-tg-b span:hover,
 #lvd .lvh-q:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .h-text:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .habit.open .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
@@ -5064,42 +5023,22 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   </div>
 </div>
 
-<!-- ══ LE DISCOVER DE L'ACCUEIL — LE RÉCIT, ET LE MENU ═════════════════════
-     Wah (24/11) : « les 5 sont liés et ça forme un storytelling » · « connecté ou pas on passe dans le discover qui par
-     sa simplicité peut faire office de MENU en redirigeant vers d'autres fonctionnalités ». C'est donc la vue du HAUT
-     (↑, à la place de Higher my ChatGPT, qui vit au verso) ET ce que le scroll ouvre sans compte.
-     LE FIL CONDUCTEUR, c'est TA GREATNESS : l'écran 0 la nomme, les cinq suivants y répondent, chacun par UNE porte —
-       0 · Your greatness            la pièce, fermée : elle est là, illisible
-       1 · la stratégie              le papier s'ouvre en cinq vues        → CREATE / OPEN MY TOTEHM
-       2 · les mentors               le papier se retourne en recherche    → SUBSCRIBE TO A TOTEHM (· MONETIZE)
-       3 · la pratique               il devient la grille de mes médias    → GET [Higher]
-       4 · la porter                 une tuile s'imprime sur le vêtement   → CREATE MY TOTEHM CLOTH
-       5 · la vivre ensemble         le vêtement devient un point du radar → INTEGRATE FIGHER.CLUB
-     UN SEUL OBJET traverse les six écrans et se TRANSFORME (`.dc-hero`, la continuité de CLAUDE.md) : il ne disparaît
-     jamais pour réapparaître. Il est fait des éléments NATIFS du site (`HERO` : le sélecteur des cinq vues, la grille
-     perforée, le badge, le radar du Club) ; sa phrase se frappe à la machine (`.dc-tw`, nomenclature).
-     60 / 30 / 10 : noir, texte, et les seules couleurs natives de l'objet.
-     ⚠️ Rien ici n'est une promesse de résultat ni un chiffre inventé : chaque phrase dit ce que le produit FAIT.
-     ⚠️ Aucune étude n'est citée tant qu'elle n'est pas en main : « built on behavioral science », rien de plus. -->
+<!-- Le Discover de Greatness. Le TOTEHM ouvre le récit, accompagne les usages et rejoint le radar du Club. -->
 <div class="dc is-overlay is-illustre is-hero is-carre has-cta has-x" id="lvd" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
-  <!-- L'OBJET QUI VOYAGE : une seule couche, six états. Le papier s'ouvre, se retourne en recherche, devient la grille
-       de mes médias, s'imprime au dos d'un vêtement, puis n'est plus qu'un point exact sur le radar du Club.
-       Dessiné une fois à la première ouverture (`HERO`), par les MÊMES fonctions que les cinq vues. -->
-  <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3 4 5 6" id="lvd-o"></div></div>
-  <!-- 27/11 (Wah) : « on oublie le Get, en gardant seulement le Higher qui veut tout dire » — le badge seul signe
-       chaque écran ; le TOTEHM, lui, est l'objet au milieu. -->
+  <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3 4 5" id="lvd-o"></div></div>
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <div class="dc-stage">
-    <div class="dc-s" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Create the best strategy and have it in mind all the time</h2></div>
-    <div class="dc-s" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">It comes back to you. Every single day.</h2></div>
-    <div class="dc-s" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think it through, whenever you need it</h2></div>
-    <div class="dc-s" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Make it happen in the best possible way</h2></div>
-    <div class="dc-s" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Take real inspiration and have mentors</h2></div>
-    <div class="dc-s" data-cta="cloth"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Wear your greatness, not someone else’s</h2></div>
-    <div class="dc-s" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people, in the right spot, at the right time</h2>
+    <div class="dc-s" data-scene="totehm" data-cta="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Create the best strategy and have it in mind all the time</h2></div>
+    <div class="dc-s" data-scene="telegram" data-cta="telegram"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">It comes back to you. Every single day.</h2>
+      <p class="dc-p">TotehmBot checks in on your Habits in Telegram.</p></div>
+    <div class="dc-s" data-scene="chatgpt" data-cta="gpt"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Think it through, whenever you need it</h2>
+      <p class="dc-p">Bring your TOTEHM into ChatGPT.</p></div>
+    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Take real inspiration and have mentors</h2></div>
+    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Make it happen in the best possible way</h2></div>
+    <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Grind with the right people, in the right spot, at the right time</h2>
       <div class="dc-row"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
   </div>
-  <div class="dc-cta"><button class="dc-btn" id="lvd-cta" type="button">Create my TOTEHM</button><button class="dc-lnk hide" id="lvd-lnk" type="button">Monetize my TOTEHM</button></div>
+  <div class="dc-cta"><button class="dc-btn" id="lvd-cta" type="button">Create my TOTEHM</button></div>
   <button class="dc-x" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12"/></svg></button>
 </div>
 
@@ -8302,10 +8241,10 @@ function creerFeed(conf){
       const cur=m?m.vue:SF.vue;
       /* 23/11 (Wah) : « [Grind] doit pouvoir être tel quel : GRIND, sans obliger à choisir l'un des trois » — `grind` est une vue */
       const gOn=cur==='grind'||GRIND.includes(cur);
-      const touche=(v,style='')=>'<button type="button" class="k2 sf-key'+(cur===v?' is-on':'')+'"'
-        +' data-sf="vue" data-v="'+v+'" aria-pressed="'+(cur===v)+'"'+style+'><span>'+esc(MOT[v])+'</span></button>';
+      const touche=v=>'<button type="button" class="k2 sf-key'+(cur===v?' is-on':'')+'"'
+        +' data-sf="vue" data-v="'+v+'" aria-pressed="'+(cur===v)+'"><span>'+esc(MOT[v])+'</span></button>';
       const vb=(v,cl)=>'<div class="sfv sfv-sq '+cl+' '+PEAU[VUE_K[v]]+(cur===v?' is-on':'')+'">'+touche(v)+'</div>';
-      const pile=GRIND.map((v,i)=>touche(v,' style="--skin:'+['#36498c','#3a3a70','#743169'][i]+'"')).join('');
+      const pile=GRIND.map(touche).join('');
       let h='<div class="sfg"><div class="sfcmd sf-touch'+(SF.plie?' is-logo':' is-melt is-split')+(gOn?' is-grind':'')
         +'" role="group" aria-label="My TOTEHM">'+vb('stories','sfv-s')
         +'<div class="sfv sfv-sq sfv-g'+(gOn?' is-on':'')+'"><button type="button" class="k2 sf-key" data-sf="grind"'
@@ -16796,23 +16735,12 @@ window.addEventListener('pageshow',e=>{
       };
     })();
 
-    /* ══ LE DISCOVER DE L'ACCUEIL · 16/11/2026 ══ L'accueil ne dit qu'un titre ; [Discover] ouvre l'explication plein
-       écran, une idée par écran (`#lvd`, moteur `tools/discover.js` copié). Sous CHAQUE écran, une porte : sans compte
-       → la porte d'inscription ; avec un compte → ouvrir mon TOTEHM, et sur l'écran « Get paid » → Monetize (le verso).
-       Ouvert, l'accueil dessous ne bouge pas : `body.is-dc` éteint ses gestes (`libre`), ÉCHAP et « précédent » referment. */
+    /* Greatness ouvre le récit au-dessus de l'accueil. Les scènes correspondent aux usages dans le menu. */
     const DISC=(()=>{
-      const el=$('lvd'), cta=$('lvd-cta'), lnk=$('lvd-lnk'), diagD={ouvertures:0, portes:0, parScroll:0};
+      const el=$('lvd'), cta=$('lvd-cta'), diagD={ouvertures:0, portes:0, parScroll:0};
+      const ecrans=[...el.querySelectorAll('.dc-s')];
       let dc=null, ouvert=false, origine=null, t=0, illus=false;
-      const ecran=()=>el.querySelectorAll('.dc-s')[dc?dc.index():0];
-      /* ⚠️ 24/11 — UN SEUL OBJET POUR LES SIX ÉCRANS (Wah : « les 5 sont liés et ça forme un storytelling »).
-         Règle n° 1 : il est fait des éléments NATIFS du site, jamais d'une imitation — le sélecteur des cinq vues
-         (`.sfcmd`, celui de la vue de gauche) avec ses états d'origine, la grille perforée de mes médias (`.tlg`, ses
-         box dessinées par `boiteHTML` puis rendues inertes), le badge [Higher], le radar du Club. Le vêtement est la
-         seule forme dessinée ici : une silhouette nue, qui ne porte que des éléments natifs (le badge brodé, une tuile
-         perforée, un nom de cloth). Dessiné une fois, à la première ouverture. */
-      const NOM='kai';
       const BADGE='<svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg>';
-      const SILH='<svg class="lvh-sh" viewBox="0 0 120 150" aria-hidden="true"><path d="M48 16h24l26 13 10 33-17 7-5-15v80H34V54l-5 15-17-7 10-33z" fill="#17171b" stroke="#3a3a42" stroke-width="1.4" stroke-linejoin="round"/></svg>';
       /* ⚠️ 27/11 (Wah) : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ». L'objet n'imite donc
          plus le logo : il EST le logo. On CLONE `#gate-logo` et on le pose dans le panneau central natif, à la place
          de `.sf-lg`. Les identifiants internes du clone sont préfixés — deux fois le même id casserait les masques du
@@ -16833,33 +16761,24 @@ window.addEventListener('pageshow',e=>{
       }
       const HERO=()=>
         '<div class="lvh lvh-pp">'
-          +'<div class="lvh-f"><div class="lsh-sf dc-sf"><div class="sfg"><div class="sfcmd is-logo" id="lvd-sf">'
-            +'<span class="sfv sfv-sq sfv-s blk-w is-on"><span>my wisdom</span></span>'
-            +'<span class="sfv sfv-sq sfv-g is-on" style="--skin:#333366">'
+          +'<div class="lvh-f"><div class="lsh-sf dc-sf"><div class="sfg"><div class="sfcmd sf-touch is-logo" id="lvd-sf">'
+            +'<span class="sfv sfv-sq sfv-s blk-w"><span class="k2 sf-key">My Story</span></span>'
+            +'<span class="sfv sfv-sq sfv-g">'
               + clonerLogo()
-              +'<span class="sf-lab">my grind</span><span class="sfpile">'
-                +'<i data-v="objectives">my objectives</i><i data-v="habits">my habits</i><i data-v="repulsions">my repulsions</i>'
+              +'<span class="k2 sf-key"><span class="sf-lab">My Grind</span></span><span class="sfpile">'
+                +'<span class="k2 sf-key" data-v="objectives">My Objectives</span>'
+                +'<span class="k2 sf-key" data-v="habits">My Habits</span>'
+                +'<span class="k2 sf-key" data-v="repulsions">My Repulsions</span>'
               +'</span>'
               +'<span class="lvh-vid" id="lvd-vid"><video playsinline muted preload="none" aria-hidden="true"></video></span>'
             +'</span>'
-            +'<span class="sfv sfv-sq sfv-v blk-v is-on"><span>my vision</span></span>'
+            +'<span class="sfv sfv-sq sfv-v blk-v"><span class="k2 sf-key">My Vision</span></span>'
           +'</div></div></div></div>'
-          +'<div class="lvh-b"><span class="lvh-pap"><span class="lvh-vs">'
-            +'<span class="lvh-q"><i></i></span>'
-            +'<span class="lvh-r"><span class="vs-month"><b>60 €</b><i>per year · stop anytime</i></span></span>'
-          +'</span></span></div>'
+          +'<div class="lvh-b"><span class="lvh-pap"><span class="lvh-q">kai</span></span></div>'
         +'</div>'
-        /* TOTEHMBOT : la bulle, telle qu'elle est écrite ailleurs */
-        +'<div class="lvh lvh-tg"><span class="lvh-tg-who">TotehmBot</span>'
-          +'<span class="lvh-tg-t">Run 20 minutes · it\'s time.</span>'
-          +'<span class="lvh-tg-b"><span>On It</span><span>No Time</span><span>No Energy</span></span></div>'
-        /* HIGHER GPT : le badge estampé sur le TOTEHM, qui reste visible dessous */
-        +'<div class="lvh lvh-gp"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg></div>'
-        +'<div class="lvh lvh-cl">'
-          +'<span class="lvh-g"><img class="lvh-ph" alt="" width="520" height="520" src="/assets/discover/cloth-front.webp"></span>'
-          +'<span class="lvh-g"><img class="lvh-ph" alt="" width="520" height="520" src="/assets/discover/cloth-back.webp">'
-            +'<span class="lvh-prt"><img alt="" src="/assets/discover/lisbon-3.webp"></span>'
-            +'<span class="lvh-nm">'+esc(NOM)+'</span></span>'
+        +'<div class="lvh lvh-gp"><span class="lvh-gp-logo">'
+          +'<img src="'+esc($('rf-gpt').src)+'" alt="" width="1024" height="1024">'
+          +'<svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></span>'
         +'</div>'
         +'<div class="lvh lvh-rd"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
       /* ⚠️ LA VIDÉO DE LA MÉTHODE — une COPIE PUBLIQUE, dans le seau `com`. Le seau `stoner-method` est privé DEPUIS
@@ -16867,14 +16786,12 @@ window.addEventListener('pageshow',e=>{
          pas pour une page de vente. Tant que la copie n'est pas déposée, l'écran garde le TOTEHM recto et rien ne
          casse — `is-pret` n'est jamais posée, aucune image cassée. */
       const VIDEO='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/com/step_0_know_yourself.mp4';
-      /* LES PORTES (Wah, 24/11 : « le discover peut faire office de MENU en redirigeant vers d'autres fonctionnalités »).
-         Un écran, UNE porte. Sans TOTEHM, toutes mènent à la même : s'inscrire. Avec un TOTEHM, chacune mène à sa
-         fonctionnalité. `a` = sans compte, `m` = avec, `aa`/`ma` = le nom lu à voix haute, `url` = un autre domaine. */
       const PORTES={
         totehm:{a:'Create my TOTEHM', m:'Open my TOTEHM'},
-        eco:{a:'Subscribe to a TOTEHM', m:'Find an ecosystem', lien:1},
-        gpt:{a:'Get '+BADGE, aa:'Get Higher'},
-        cloth:{a:'Create my TOTEHM Cloth', url:'https://www.higher.boutique/'},
+        telegram:{a:'Create my TOTEHM', m:'Configure TotehmBot'},
+        gpt:{a:BADGE+' my ChatGPT', aa:'Higher my ChatGPT'},
+        eco:{a:'Subscribe to a TOTEHM', m:'Find an ecosystem'},
+        higher:{a:'Get '+BADGE, aa:'Get Higher'},
         club:{a:'Integrate figher.club', url:'https://www.figher.club/'}
       };
       /* ⚠️ 24/11 (Wah : « le radar est à reprendre avec le vrai sur figher club ainsi que les spots ») — LE RADAR DU
@@ -16938,109 +16855,81 @@ window.addEventListener('pageshow',e=>{
       function illustrer(){
         if(illus) return; illus=true;
         try{ $('lvd-o').innerHTML=HERO(); }catch(e){ console.error('[discover récit]',e&&e.message||e); }
+        const logo=el.querySelector('.lvh-gp-logo img');
+        logo?.addEventListener('error',()=>{ logo.hidden=true; },{once:true});
         /* le cadre, l'enveloppe et la réduction : le moteur de la nomenclature (`tools/discover.js`) */
         if(dc) dc.rafraichir(true); }
-      /* CE QUE L'OBJET DEVIENT, écran par écran. Les transformations sont en CSS (`#lvd[data-i]`) ; ici seulement ce
-         qu'elle ne sait pas faire : les états NATIFS du papier dans l'ordre du récit, le nom qui se frappe au verso,
-         la vidéo qui se calque sur le recto, et le calage sur l'atterrissage. */
-      let recit=0, recitQ=0, conte=-1;
-      const RMD=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      /* ⚠️ 24/11 (Wah) : « la slide 0 EST la page d'atterrissage qui se simplifie ». La pièce du récit se pose donc
-         EXACTEMENT sur celle de l'atterrissage — mesurée, jamais devinée — et la question prend la place de la
-         légende. Rien ne saute quand le Discover s'ouvre : la page se dépouille, l'objet reste où il est. */
+      let ouvertureTimer=0, sceneActive='';
+      const mouvementReduit=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       function caler(){
-        const a=$('gate-asteroid'), sf=$('lvd-sf'), g=sf&&sf.querySelector('.sfv-g');
-        if(!a||!g) return;
-        const ar=a.getBoundingClientRect(), L=el.style.getPropertyValue('--dc-hero-l'),
-              T=el.style.getPropertyValue('--dc-hero-t'), W=el.style.getPropertyValue('--dc-hero-w'),
-              H=el.style.getPropertyValue('--dc-hero-h');
-        if(!ar.width||!W) return;
-        /* Fermée, la pièce REMPLIT le cadre : l'écart et le facteur se calculent donc sur le cadre lui-même, jamais
-           sur une taille transformée — et la pièce du récit tombe sur celle de l'atterrissage au pixel. */
-        const cx=parseFloat(L)+parseFloat(W)/2, cy=parseFloat(T)+parseFloat(H)/2;
-        /* LA RÉFÉRENCE : la largeur du TOTEHM de l'atterrissage. Toute la pièce du récit s'y mesure, écran après
-           écran — plus aucun facteur d'échelle entre les slides (25/11). */
-        el.style.setProperty('--lvh-s',ar.width.toFixed(1)+'px');
-        el.style.setProperty('--lvh-n',ar.width.toFixed(1));   /* la même mesure SANS unité : une échelle est un nombre */
-        el.style.setProperty('--lvh-dx',((ar.x+ar.width/2)-cx).toFixed(1)+'px');
-        el.style.setProperty('--lvh-dy',((ar.y+ar.height/2)-cy).toFixed(1)+'px');
+        const source=$('gate-logo'), centre=$('lvd-sf')?.querySelector('.sfv-g');
+        const largeur=parseFloat(el.style.getPropertyValue('--dc-hero-w'));
+        if(!source || !centre || !largeur || !source.offsetWidth) return;
+        el.style.setProperty('--lvh-s',source.offsetWidth+'px');
+        if(!el.classList.contains('is-arriving') || !centre.offsetWidth) return;
+        const rect=source.getBoundingClientRect();
+        const cx=parseFloat(el.style.getPropertyValue('--dc-hero-l'))+largeur/2;
+        const cy=parseFloat(el.style.getPropertyValue('--dc-hero-t'))+parseFloat(el.style.getPropertyValue('--dc-hero-h'))/2;
+        el.style.setProperty('--lvh-dx',(rect.left+rect.width/2-cx)+'px');
+        el.style.setProperty('--lvh-dy',(rect.top+rect.height/2-cy)+'px');
+        el.style.setProperty('--lvh-k',rect.width/centre.offsetWidth);
       }
-      const ECRAN_VERSO=4;   /* l'écran où le TOTEHM est retourné : la frappe du nom n'a de sens que là */
-      function frapperNom(bk){
-        const q=bk.querySelector('.lvh-q i'); if(!q) return;
-        bk.classList.add('is-frappe');
-        (function pas(k){
-          if(!q.isConnected||conte!==ECRAN_VERSO){ bk.classList.remove('is-frappe'); return; }
-          q.textContent=NOM.slice(0,k);
-          if(k<NOM.length){ recitQ=setTimeout(()=>pas(k+1),120); return; }
-          bk.classList.remove('is-frappe');
-          recitQ=setTimeout(()=>{ if(conte===ECRAN_VERSO) bk.classList.add('is-res'); },280); })(1); }
-      /* la vidéo ne charge qu'à son écran, et ne joue que là */
-      /* 27/11 (Wah) : « la vidéo de la méthode doit se jouer UNE SEULE FOIS et s'arrêter à la dernière image ».
-         Pas de `loop` : arrivée au bout elle reste sur son image de fin, et on ne la rembobine qu'en revenant. */
       function video(on){
-        const w=$('lvd-vid'), v=w&&w.querySelector('video'); if(!v) return;
-        if(!on){ try{ v.pause(); }catch(_){} v.dataset.vue=''; return; }
-        if(v.dataset.vue==='1'){ return; }   /* déjà jouée sur cet écran : elle garde sa dernière image */
-        v.dataset.vue='1';
-        if(!v.src){ v.addEventListener('loadeddata',()=>w.classList.add('is-pret'),{once:true});
-          v.addEventListener('error',()=>{ w.classList.remove('is-pret');
-            console.warn('[discover] la vidéo de la méthode n\'est pas lisible publiquement'); },{once:true});
-          v.src=VIDEO; }
-        try{ v.currentTime=0; const q=v.play(); if(q&&q.catch) q.catch(()=>{}); }catch(_){}
+        const w=$('lvd-vid'), v=w?.querySelector('video');
+        if(!v) return;
+        if(!on){ v.pause(); return; }
+        if(!v.hasAttribute('src')){
+          v.addEventListener('loadeddata',()=>w.classList.add('is-pret'),{once:true});
+          v.addEventListener('error',()=>w.classList.remove('is-pret'),{once:true});
+          v.src=VIDEO;
+        }
+        v.currentTime=0;
+        v.play().catch(()=>{});
       }
-      function conter(i){
-        const sf=$('lvd-sf'), pp=el.querySelector('.lvh-pp'), bk=el.querySelector('.lvh-b');
-        clearTimeout(recit); clearTimeout(recitQ);
-        const pose=(...c)=>{ if(sf) sf.className='sfcmd'+(c.length?' '+c.join(' '):''); };
-        const verso=v=>{ if(pp) pp.classList.toggle('is-verso',!!v); };
-        if(sf){
-          if(i===0){
-            verso(false);
-            /* ⚠️ on se fie à l'ÉTAT de la pièce, pas à un compteur : `peindre` est appelé deux fois à l'ouverture
-               (le moteur, puis la page), et un compteur ratait la séquence une fois sur deux. */
-            if(sf.classList.contains('is-logo')&&!RMD()){
-              /* LE PREMIER ÉCRAN : le TOTEHM de l'atterrissage S'OUVRE en cinq vues — son logo se dilue, les deux
-                 papiers glissent, GRIND devient ses trois listes. Rien d'autre à faire : ce sont ses classes natives. */
-              pose('is-logo');
-              recit=setTimeout(()=>{ sf.classList.add('is-melt');
-                recit=setTimeout(()=>{ sf.classList.remove('is-logo'); sf.classList.add('is-split');
-                  recit=setTimeout(()=>sf.classList.add('is-grind'),780); },340); },420);
-            } else pose('is-melt','is-split','is-grind');
+      function conter(scene){
+        if(scene===sceneActive) return;
+        sceneActive=scene;
+        el.dataset.scene=scene;
+        clearTimeout(ouvertureTimer);
+        const sf=$('lvd-sf');
+        const poser=(...etats)=>{ sf.className=['sfcmd','sf-touch',...etats].join(' '); };
+        const ouvrirGrind=()=>poser('is-melt','is-split','is-grind-ready','is-grind');
+        if(scene!=='totehm'){
+          el.classList.remove('is-arriving');
+          poser('is-logo');
+        }else if(mouvementReduit()){
+          el.classList.remove('is-arriving');
+          ouvrirGrind();
+        }else{
+          poser('is-logo');
+          // Le titre du Grind s'efface avant que ses trois touches prennent sa place.
+          const etapes=[
+            [80,()=>{ el.classList.remove('is-arriving'); sf.classList.add('is-melt'); }],
+            [140,()=>poser('is-melt','is-split')],
+            [170,()=>sf.classList.add('is-grind-ready')],
+            [145,ouvrirGrind]
+          ];
+          function avancer(){
+            const prochaine=etapes.shift();
+            if(!prochaine) return;
+            const [delai, action]=prochaine;
+            ouvertureTimer=setTimeout(()=>{ action(); avancer(); },delai);
           }
-          else if(i===1){
-            verso(false);
-            if(conte===0&&!RMD()){
-              /* il se REFERME en repassant par le mot GRIND, et la bulle du bot monte de lui */
-              sf.classList.remove('is-grind');
-              recit=setTimeout(()=>{ sf.classList.add('is-logo'); sf.classList.remove('is-split');
-                recit=setTimeout(()=>sf.classList.remove('is-melt'),340); },360);
-            } else pose('is-logo');
-          }
-          else if(i===4){ pose('is-logo'); verso(true); }
-          else { pose('is-logo'); verso(false); }
+          avancer();
         }
-        video(i===3);
-        if(bk){
-          bk.classList.remove('is-res','is-frappe');
-          const q=bk.querySelector('.lvh-q i');
-          if(i!==4){ if(q) q.textContent=NOM; }
-          else if(RMD()){ if(q) q.textContent=NOM; bk.classList.add('is-res'); }
-          else { if(q) q.textContent=''; recitQ=setTimeout(()=>frapperNom(bk),760); }
-        }
-        conte=i; }
-      function peindre(k){
-        const i=(typeof k==='number')?k:(dc?dc.index():0);
-        const rd=ouvert&&i===6?el.querySelector('.dc-radar'):null; if(rd) RADAR.on(rd); else RADAR.off();
-        caler();   /* la référence (le TOTEHM de l'atterrissage) se remesure à chaque écran et à chaque rendu */
-        conter(i);
-        const e=el.querySelectorAll('.dc-s')[i], cle=(e&&e.dataset.cta)||'', por=PORTES[cle],
-              moi=inscrit()&&!guest()&&!RO;
-        cta.classList.toggle('hide',!por);
-        lnk.classList.toggle('hide',!(por&&por.lien&&moi));
-        if(!por){ cta.dataset.va=''; return; }
-        cta.innerHTML=(moi&&por.m)||por.a; cta.dataset.va=cle;
-        cta.setAttribute('aria-label',(moi&&(por.ma||por.m))||por.aa||por.a); }
+        video(scene==='higher');
+        const radar=scene==='club' && el.querySelector('.dc-radar');
+        if(radar) RADAR.on(radar); else RADAR.off();
+      }
+      function peindre(i=dc?.index() ?? 0){
+        const e=ecrans[i], cle=e.dataset.cta, por=PORTES[cle];
+        caler();
+        conter(e.dataset.scene);
+        const moi=inscrit()&&!guest()&&!RO;
+        cta.innerHTML=(moi&&por.m)||por.a;
+        cta.dataset.va=cle;
+        cta.setAttribute('aria-label',(moi&&por.m)||por.aa||por.a);
+      }
       /* 18/11 — ouvert PAR LE SCROLL (`scrollDiscover`) : l'inertie du même geste ne fait pas défiler le Discover. La molette
          s'y tait jusqu'à 200 ms de calme (1,5 s au plus) ; le geste suivant avance d'un écran, comme d'habitude. */
       let sourdine=0, sourdineFin=0;
@@ -17049,19 +16938,20 @@ window.addEventListener('pageshow',e=>{
         if(ouvert||!window.TOTEHM_DISCOVER) return; ouvert=true; diagD.ouvertures++; origine=document.activeElement; clearTimeout(t);
         if(parScroll===true){ diagD.parScroll++; const n=Date.now(); sourdine=n+250; sourdineFin=n+1500; }
         el.hidden=false; illustrer();
-        /* rouvrir, c'est revoir le TOTEHM de l'atterrissage s'ouvrir : on le repose FERMÉ */
-        conte=-1; { const s=$('lvd-sf'); if(s) s.className='sfcmd is-logo'; }
-        /* ⚠️ La pièce doit ÊTRE sur celle de l'atterrissage dès la première image, pas y glisser : on coupe sa
-           transition le temps que le décalage mesuré soit posé, et on la rend à l'image suivante. */
-        { const pp=el.querySelector('.lvh-pp'); if(pp) pp.style.transition='none'; }
+        sceneActive='';
+        const papier=el.querySelector('.lvh-pp');
+        papier.style.transition='none';
+        el.classList.add('is-arriving');
         if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre});
-        dc.activer(true); dc.aller(0,true); peindre();
+        else dc.aller(0,true);
+        dc.activer(true);
         void el.offsetWidth; body.classList.add('is-dc'); el.classList.add('is-open');
-        requestAnimationFrame(()=>{ const pp=el.querySelector('.lvh-pp'); if(pp) pp.style.transition=''; });
-        setTimeout(()=>{ try{ $('lvd-x').focus({preventScroll:true}); }catch(_){} },60); }
+        requestAnimationFrame(()=>papier.style.removeProperty('transition'));
+        $('lvd-x').focus({preventScroll:true}); }
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
-        ouvert=false; if(dc) dc.activer(false); RADAR.off();
+        ouvert=false; dc.activer(false); RADAR.off(); video(false);
+        clearTimeout(ouvertureTimer);
         el.classList.remove('is-open'); body.classList.remove('is-dc');
         t=setTimeout(()=>{ if(!ouvert) el.hidden=true; },380);
         try{ if(origine&&origine.focus) origine.focus({preventScroll:true}); }catch(_){} origine=null;
@@ -17070,19 +16960,18 @@ window.addEventListener('pageshow',e=>{
       $('lvd-x').addEventListener('click',()=>fermer());
       cta.addEventListener('click',()=>{ const va=cta.dataset.va, por=PORTES[va]; if(!por) return; diagD.portes++;
         if(por.url) return void location.assign(por.url);     /* un autre domaine de l'écosystème : on y va */
+        if(va==='higher') return void ssoVersDomaine(sb,'boutique',GET_HIGHER);
         const moi=inscrit()&&!guest()&&!RO;
         fermer(()=>{
-          if(!moi) return void ouvrirPorte(null);             /* sans TOTEHM, toutes les portes mènent à la même */
+          if(!moi) return void ouvrirPorte(null);
           if(va==='eco') return void ecosystemes();           /* chercher un écosystème (la règle du Club s'applique) */
           if(va==='gpt') return void location.assign('/chatgpt');
+          if(va==='telegram') return void ouvrirVerso();
           ouvrirDepuisAccueil(); }); });
-      lnk.addEventListener('click',()=>{ diagD.portes++;
-        fermer(()=>{ ouvrirVerso();
-          setTimeout(()=>{ const b=document.querySelector('#vs-tabs [data-vs-tab="money"]'); if(b) b.click(); },900); }); });
       window.addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); } },{capture:true});
       return {ouvrir, fermer, ouvert:()=>ouvert,
         etat:()=>({...diagD, ouvert, radar:RADAR.tourne(), spots:RADAR.spots(), i:dc?dc.index():0,
-                   n:el.querySelectorAll('.dc-s').length, porte:cta.dataset.va||''})};
+                   n:ecrans.length, porte:cta.dataset.va||''})};
     })();
     window.__totehm_discover=()=>DISC.etat();
     const toucheTree=$('lv-tree-k');

@@ -53,7 +53,7 @@ try{
       await ctx.close(); continue;
     }
     /* 24/11 (Wah : « Higher GPT est dans le dashboard de toute façon ») — ↑ N'EST PLUS UNE VUE : il ouvre le RÉCIT,
-       qui sert de menu. Higher my ChatGPT se rejoint par SA porte, [Get Higher], au troisième écran — et par le verso
+       qui sert de menu. Higher my ChatGPT se rejoint au troisième écran et par le verso
        (Go Higher). Le panneau `#lv-b` dort en attendant le ménage : plus aucun geste n'y mène, donc on ne le teste plus. */
     /* 25/11 (Wah) : connecté, ↑ ouvre la PRISE RAPIDE ; le récit s'ouvre par la touche [GREATNESS]. */
     await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1200);
@@ -62,20 +62,20 @@ try{
     await pg.click('#lv-great');await pg.waitForTimeout(1300);
     const recit=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
     ok(prise&&recit.ouvert&&recit.vue==='c',sample.name+' · ↑ opens the quick capture, [GREATNESS] opens the story, no view travel → '+JSON.stringify(recit));
-    for(let k=0;k<3;k++){await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1150);}
+    for(let k=0;k<2;k++){await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1150);}
     const porte=await pg.evaluate(()=>{const b=document.getElementById('lvd-cta');
       return {i:+document.getElementById('lvd').dataset.i,aria:b.getAttribute('aria-label'),badge:!!b.querySelector('use[href="#higher-badge"]')};});
-    ok(porte.i===3&&porte.aria==='Get Higher'&&porte.badge,sample.name+' · the third screen carries [Get Higher], the badge, never the word → '+JSON.stringify(porte));
+    ok(porte.i===2&&porte.aria==='Higher my ChatGPT'&&porte.badge,sample.name+' · the third screen carries [Higher my ChatGPT] → '+JSON.stringify(porte));
     await pg.screenshot({path:OUT+'/'+sample.name+'.png'});
     await pg.click('#lvd-cta');
     if(sample.guest){
       /* un INVITÉ n'a pas de TOTEHM : comme toutes les portes du récit, celle-ci mène d'abord à l'inscription */
       await pg.waitForTimeout(1600);
       const g=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,porte:document.body.classList.contains('is-door'),url:location.pathname}));
-      ok(!g.ouvert&&g.url!=='/chatgpt',sample.name+' · without a TOTEHM, [Get Higher] never reaches the connector → '+JSON.stringify(g));
+      ok(!g.ouvert&&g.url!=='/chatgpt',sample.name+' · without a TOTEHM, [Higher my ChatGPT] yields to sign-in → '+JSON.stringify(g));
     }else{
       await pg.waitForURL(origin+'/chatgpt',{timeout:9000});
-      ok(await pg.locator('#panel').count()===1,sample.name+' · [Get Higher] opens the connection page');
+      ok(await pg.locator('#panel').count()===1,sample.name+' · [Higher my ChatGPT] opens the connection page');
     }
     await ctx.close();
   }
