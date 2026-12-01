@@ -89,6 +89,19 @@ try{
   const vu=[];
   const cadres=[];
   for(let k=0;k<6;k++){ if(k) await avance(pg,1); const x=await ecran(pg); vu.push([x.scene,x.objets.join('+'),x.cta]);
+    if(x.scene==='inspiration'){
+      await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
+      const offre=await pg.evaluate(()=>{
+        const papier=document.querySelector('#lvd .lvh-pap'), nom=papier.querySelector('.lvh-q');
+        const {width,height}=papier.getBoundingClientRect();
+        return {carre:Math.abs(width-height)<1, nom:nom.textContent,
+          corail:getComputedStyle(nom).color, montant:papier.querySelector('.vs-month b').textContent,
+          periode:papier.querySelector('.vs-month i').textContent};
+      });
+      ok(offre.carre&&offre.nom==='kai'&&offre.corail==='rgb(251, 213, 202)'
+        &&offre.montant==='60 €'&&offre.periode==='per year · stop anytime',
+        'Inspiration reprend le verso du dashboard après la frappe du nom → '+JSON.stringify(offre));
+    }
     cadres.push(await pg.evaluate(()=>{const f=document.querySelector('#lvd .dc-s.is-on .dc-ill').getBoundingClientRect();
       return Math.round(f.width)+'×'+Math.round(f.height);}));
     ok(x.objets.length>=1,'écran '+k+' : le cadre n\'est JAMAIS vide → '+JSON.stringify(x.objets)); }
@@ -111,14 +124,13 @@ try{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
       gpt:document.querySelector('#lvd .lvh-gp-logo img').src===document.getElementById('rf-gpt').src
         &&!!document.querySelector('#lvd .lvh-gp-logo use[href="#higher-badge"]'),
-      offre:['.lvh-q','.lvh-price','.lvh-period'].map(s=>document.querySelector('#lvd '+s).textContent),
       abonnement:document.querySelector('#lvd [data-scene="inspiration"] .dc-p').textContent,
       video:!!document.querySelector('#lvd .lvh-vid video'),
       orphelins:document.querySelectorAll('#lvd .dc-hero [data-open],#lvd .dc-hero [data-go],#lvd .dc-hero button').length};});
   ok(nat.radar&&nat.spots>=6&&nat.gpt&&nat.video&&nat.orphelins===0,
      'le radar tourne, le logo ChatGPT porte son badge et le film garde le papier → '+JSON.stringify(nat));
-  ok(nat.offre.join('|')==='kai|60 €|per year · example'&&nat.abonnement.includes('Each creator sets their yearly price'),
-     'Inspiration présente un abonnement annuel à un membre, à titre d’exemple → '+nat.offre.join(' · '));
+  ok(nat.abonnement.includes('Each creator sets their yearly price'),
+     'Inspiration indique que chaque créateur fixe son prix annuel');
   /* 26/11 (Wah) : « on affiche d'abord les animations, ensuite la phrase » — et SURTOUT : « tout au long du
      discover le totehm mute, se transforme mais ne disparaît jamais ». On le mesure image par image. */
   {await pg.keyboard.press('Escape');await pg.waitForTimeout(700);await pg.click('#lv-great');await pg.waitForTimeout(2600);
