@@ -3331,7 +3331,7 @@ function creerCapture(autorisee){
     }
     retour=document.activeElement; diagC.ouvertures++;
     root.classList.add('is-on'); root.setAttribute('aria-hidden','false');
-    setTimeout(()=>{ if(opt===o) root.querySelector('.cap-b')?.focus({preventScroll:true}); },60);
+    setTimeout(()=>{ if(opt===o) choix.querySelector('[data-capk]')?.focus({preventScroll:true}); },60);
   }
   function fermer(){
     if(hote){ arreterCam(); rendre(); opt=null; return; }
@@ -3377,7 +3377,7 @@ function creerCapture(autorisee){
     const actif=fichiers.get(f), x=f.files?.[0]; fichiers.delete(f);
     if(x&&(!actif||actif===opt)) envoyer(x,x.name);
   }));
-  revenir.onclick=()=>{ if(!occupe){ arreterCam(); dire(''); choix.querySelector('.cap-b')?.focus({preventScroll:true}); } };
+  revenir.onclick=()=>{ if(!occupe){ arreterCam(); dire(''); choix.querySelector('[data-capk]')?.focus({preventScroll:true}); } };
   shot.addEventListener('click',()=>{
     if(!flux||occupe) return;
     if(mode==='photo'){

@@ -4119,6 +4119,15 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 @keyframes take-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.take-stage.is-entering{animation:none}.cap-b{transition:none}}
 /* ══ fin LES ÉTAPES DE PRISE ══ */
+#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){
+  margin-top:max(56px,calc(env(safe-area-inset-top) + 48px),22dvh);background:none
+}
+#cap-row{justify-content:center;gap:clamp(8px,3vw,16px)}
+#cap-row .k2r{width:clamp(64px,18vw,84px);min-height:60px;justify-content:center;
+  --k2r-w:40px;--k2r-h:40px;touch-action:manipulation}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed}
+#cap-row .paper-key>svg{stroke:currentColor}
+#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
 #prise{position:fixed;inset:0;z-index:245;background:rgba(0,0,0,.92);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:14px;padding:60px 14px 24px;overflow-y:auto}
 #prise[hidden]{display:none}
@@ -6536,7 +6545,7 @@ function creerCapture(autorisee){
     }
     retour=document.activeElement; diagC.ouvertures++;
     root.classList.add('is-on'); root.setAttribute('aria-hidden','false');
-    setTimeout(()=>{ if(opt===o) root.querySelector('.cap-b')?.focus({preventScroll:true}); },60);
+    setTimeout(()=>{ if(opt===o) choix.querySelector('[data-capk]')?.focus({preventScroll:true}); },60);
   }
   function fermer(){
     if(hote){ arreterCam(); rendre(); opt=null; return; }
@@ -6582,7 +6591,7 @@ function creerCapture(autorisee){
     const actif=fichiers.get(f), x=f.files?.[0]; fichiers.delete(f);
     if(x&&(!actif||actif===opt)) envoyer(x,x.name);
   }));
-  revenir.onclick=()=>{ if(!occupe){ arreterCam(); dire(''); choix.querySelector('.cap-b')?.focus({preventScroll:true}); } };
+  revenir.onclick=()=>{ if(!occupe){ arreterCam(); dire(''); choix.querySelector('[data-capk]')?.focus({preventScroll:true}); } };
   shot.addEventListener('click',()=>{
     if(!flux||occupe) return;
     if(mode==='photo'){
@@ -17736,9 +17745,18 @@ window.addEventListener('pageshow',e=>{
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
-      <button type="button" class="cap-b" data-capk="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>PHOTO</button>
-      <button type="button" class="cap-b" data-capk="video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#e0453f"/></svg>VIDEO</button>
-      <button type="button" class="cap-b" data-capk="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>IMPORT</button>
+      <button type="button" class="k2r" data-capk="photo">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></span>
+        <span class="k2l">PHOTO</span>
+      </button>
+      <button type="button" class="k2r" data-capk="video">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#e0453f" stroke="none"/></svg></span>
+        <span class="k2l">VIDEO</span>
+      </button>
+      <button type="button" class="k2r" data-capk="file">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
+        <span class="k2l">IMPORT</span>
+      </button>
     </div>
     <button id="cap-back" type="button" class="take-secondary" hidden>Change mode</button>
     <div class="lv-note" id="cap-note" role="status" aria-live="polite"></div>
@@ -18182,7 +18200,7 @@ window.TOTEHM_MOT = (() => {
 </script>
 <script>
 document.addEventListener('click',e=>{
-  const touche=e.target.closest?.('.k2r.is-select,.lvh-tabs .k2r,#rdr-locate,.side-close'); if(!touche||touche.disabled) return;
+  const touche=e.target.closest?.('.k2r.is-select,.k2r:has(>.paper-key),#rdr-locate,.side-close'); if(!touche||touche.disabled) return;
   touche.classList.add('is-tap');
   clearTimeout(touche._tap);
   touche._tap=setTimeout(()=>touche.classList.remove('is-tap'),100);

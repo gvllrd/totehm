@@ -49,13 +49,13 @@ try{
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1200);
   await pg.click('#lvn-lf');await vers(pg,'g');
   await pg.getByRole('button',{name:'Add a media',exact:true}).click();
-  await pg.waitForSelector('#lv-sh-sf .sf-cap .cap-b');
+  await pg.waitForSelector('#lv-sh-sf .sf-cap [data-capk]');
   ok((await lv(pg)).vue==='g',nom+' · la touche Illustration ouvre la capture dans la vue de gauche');
   await pg.click('#lv-sh-sf [data-sf="close"]');
   await pg.click('#lvn-rt');await vers(pg,'c');
   await pg.click('#lvn-rt');await vers(pg,'d');
   await pg.getByRole('button',{name:'Add a spot',exact:true}).click();
-  await pg.waitForSelector('#rdr-new .ns-cap .cap-b');
+  await pg.waitForSelector('#rdr-new .ns-cap [data-capk]');
   ok((await lv(pg)).vue==='d',nom+' · la touche Spot ouvre la prise dans la vue de droite');
   await pg.locator('#rdr-new [data-ns="skip"]').focus();
   await pg.keyboard.press('Tab');
@@ -72,7 +72,7 @@ try{
   ok(tuileMap&&Math.abs(tuileMap.width-tuileMap.height)<1&&await plus.evaluate(e=>getComputedStyle(e).borderRadius)==='50%',
     nom+' · la carte porte une tuile Add a spot ronde');
   await plus.click();
-  const cap=pg.locator('#rdr-new .ns-cap .cap-b');
+  const cap=pg.locator('#rdr-new .ns-cap [data-capk]');
   const suite=pg.locator('#rdr-new [data-ns="continue"]');
   const rail=k=>pg.locator('#rdr-new [data-ns="stage"][data-v="'+k+'"]');
   const envois=()=>log.upload.filter(u=>u.method==='POST').length;

@@ -80,6 +80,16 @@ try{
   /* 25/11 (Wah) : ↑ n'est plus un voyage — CONNECTÉ, le geste du scroll ouvre la PRISE RAPIDE, et le centre ne bouge pas. */
   const r1=await pg.evaluate(()=>({ouvert:window.__totehm_prise().ouvertures>0,cap:document.getElementById('cap').classList.contains('is-on'),vue:window.__totehm_lv().vue}));
   ok(a1==='c'&&r1.ouvert&&r1.cap&&r1.vue==='c','25/11 · un glissé VERS LE HAUT qui part sur le papier ouvre la PRISE RAPIDE, sans quitter le centre → '+JSON.stringify(r1));
+  const capture=await pg.locator('#cap-row').evaluate(rang=>{
+    const touches=[...rang.querySelectorAll('.paper-key')];
+    const premier=touches[0].getBoundingClientRect(), dernier=touches.at(-1).getBoundingClientRect();
+    const ombre=getComputedStyle(document.getElementById('cap-x'),'::before').boxShadow;
+    return {centre:Math.abs((premier.left+dernier.right)/2-innerWidth/2),
+      hauteur:((premier.top+premier.bottom)/2)/innerHeight,
+      socles:touches.filter(t=>getComputedStyle(t,'::before').boxShadow===ombre&&ombre!=='none').length};
+  });
+  ok(capture.centre<=1&&capture.hauteur>.22&&capture.hauteur<.38&&capture.socles===3,
+    'prise rapide · trois touches en relief, centrées dans la partie haute');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(700);
   ok(!(await pg.evaluate(()=>document.getElementById('cap').classList.contains('is-on'))),'ÉCHAP referme la prise');
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
