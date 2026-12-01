@@ -4374,8 +4374,9 @@ body.no-tree #lv-ram{display:none}
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
 #lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
-#lvd[data-preview="telegram"] .lvh-pp,#lvd[data-preview="chatgpt"] .lvh-pp{
-  transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 - 4px))}
+#lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:124px}
+#lvd:is([data-preview="telegram"],[data-preview="chatgpt"]) .lvh-pp{
+  transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 + 3px))}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
@@ -4391,7 +4392,7 @@ body.no-tree #lv-ram{display:none}
 /* Les deux conversations gardent le même cadre, au-dessus du Grind ou des cinq vues. */
 #lvd .lvh-talk{align-items:flex-start;z-index:2;transform:translateY(12px);pointer-events:none}
 #lvd[data-preview="telegram"] .lvh-tg,#lvd[data-preview="chatgpt"] .lvh-gp{opacity:1;transform:none}
-#lvd .lvh-talk-card{display:grid;gap:4px;width:min(100%,264px);padding:8px 10px;text-align:left;
+#lvd .lvh-talk-card{display:grid;flex:none;gap:4px;width:min(280px,calc(100vw - 2 * var(--dc-ins-x)));padding:8px 10px;text-align:left;
   background:#242428;border-radius:8px;color:#f6f6f7}
 #lvd .lvh-tg-from{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.04em;color:#b8b8bf}
 #lvd .lvh-tg-habit{font:400 15px/1.15 Quantico,sans-serif}
@@ -4445,10 +4446,8 @@ body.no-tree #lv-ram{display:none}
   #lvd{--dc-ill-h:clamp(180px,calc(60dvh - 190px),224px);--dc-ins-b:150px}
   #lvd .lvh-actions{bottom:84px}
   #lvd .lvh-question{top:48px}
-  #lvd .lvh-talk-card{flex:none;width:min(264px,calc(100vw - 2 * var(--dc-ins-x)))}
-  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:110px}
-  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]) .lvh-pp{
-    transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 + 3px))}
+  #lvd .lvh-talk-card{gap:3px;padding-block:6px}
+  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:116px}
 }
 @media(max-height:620px){#lvd .lvh-question{top:39px}}
 @media(max-height:440px){#lvd .lvh-question{top:36px;font-size:9px}}
@@ -16902,15 +16901,15 @@ window.addEventListener('pageshow',e=>{
         +'</div>'
         +'<div class="lvh lvh-talk lvh-tg"><div class="lvh-talk-card">'
           +'<span class="lvh-tg-from">TotehmBot · Telegram example</span>'
-          +'<span class="lvh-tg-habit">Practice my pull-ups</span>'
+          +'<span class="lvh-tg-habit">Calisthenics</span>'
           +'<span class="lvh-tg-prompt">Are you on it?</span>'
-          +'<span class="lvh-tg-why">↺ Why: My first strict pull-up</span>'
+          +'<span class="lvh-tg-why">↺ Why: Peak body energy &amp; sharp focus all day</span>'
           +'<div class="lvh-tg-actions"><span>On It</span><span>No Time</span><span>No Energy</span></div>'
         +'</div></div>'
         +'<div class="lvh lvh-talk lvh-gp"><div class="lvh-talk-card">'
-          +'<span class="lvh-tg-from">Higher GPT · Conversation example</span>'
-          +'<span class="lvh-gp-turn is-user"><b>You</b> · I tapped No Time. What now?</span>'
-          +'<span class="lvh-gp-turn"><b>Higher GPT</b> · Do the short version of your pull-up Habit. Same goal: one strict pull-up.</span>'
+          +'<span class="lvh-tg-from">Higher GPT · Spot match</span>'
+          +'<span class="lvh-gp-turn is-user"><b>You</b> · Calisthenics session right now. Where?</span>'
+          +'<span class="lvh-gp-turn"><b>Higher GPT</b> · Head to Parque Eduardo VII pull-up bars. 20 min explosive circuit, wired to your Habits &amp; Vision.</span>'
         +'</div></div>'
         +'<div class="lvh lvh-rd"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
       /* ⚠️ LA VIDÉO DE LA MÉTHODE — une COPIE PUBLIQUE, dans le seau `com`. Le seau `stoner-method` est privé DEPUIS

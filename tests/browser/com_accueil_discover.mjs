@@ -97,10 +97,13 @@ try{
     return {i:+h.dataset.i, mode:h.dataset.preview, grind:sf.classList.contains('is-grind-only'),
       pile:getComputedStyle(sf.querySelector('.sfpile')).opacity,
       cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
-      auDessus:carte.getBoundingClientRect().bottom<=centre.top, texte:carte.textContent};
+      auDessus:carte.getBoundingClientRect().bottom<=centre.top,
+      texte:[...carte.children].slice(0,-1).map(n=>n.textContent),
+      actions:[...carte.querySelectorAll('.lvh-tg-actions span')].map(n=>n.textContent)};
   });
   ok(tg.i===0&&tg.mode==='telegram'&&tg.grind&&tg.pile==='1'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
-    &&/pull-up/.test(tg.texte)&&tg.texte.includes('On ItNo TimeNo Energy'),
+    &&tg.texte.join('|')==='TotehmBot · Telegram example|Calisthenics|Are you on it?|↺ Why: Peak body energy & sharp focus all day'
+    &&tg.actions.join('|')==='On It|No Time|No Energy',
     'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
   const telegram=await ecran(pg);
   ok(telegram.sousTitre==='Keep your brightest priorities alive with timely cues that spark effortless momentum.'
@@ -113,10 +116,11 @@ try{
     return {i:+h.dataset.i, mode:h.dataset.preview, cinq:sf.classList.contains('is-grind')&&!sf.classList.contains('is-grind-only')
       &&[...sf.querySelectorAll('.sfv-s,.sfv-v')].every(e=>+getComputedStyle(e).opacity>.98),
       auDessus:carte.getBoundingClientRect().bottom<=sf.querySelector('.sfv-g').getBoundingClientRect().top,
-      texte:carte.textContent};
+      texte:[...carte.children].map(n=>n.textContent)};
   });
-  ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.cinq&&gpt.auDessus&&gpt.texte.includes('I tapped No Time')&&gpt.texte.includes('strict pull-up'),
-    'Higher GPT poursuit le même exemple, avec les cinq vues dans le premier point → '+JSON.stringify(gpt));
+  ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.cinq&&gpt.auDessus
+    &&gpt.texte.join('|')==='Higher GPT · Spot match|You · Calisthenics session right now. Where?|Higher GPT · Head to Parque Eduardo VII pull-up bars. 20 min explosive circuit, wired to your Habits & Vision.',
+    'Higher GPT propose un spot de callisthénie au-dessus des cinq vues → '+JSON.stringify(gpt));
   const chatgpt=await ecran(pg);
   ok(chatgpt.sousTitre==='Turn every moment into a sharp, decisive move aligned with your own T O T E H M.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'
@@ -237,12 +241,14 @@ try{
   await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.goto(origin+'/totehm');
   await pg.click('#lv-great');
-  await pg.click('#lvd-tab-telegram');
-  const cartes=await pg.evaluate(()=>{
-    const bord=sel=>document.querySelector(sel).getBoundingClientRect();
-    return bord('#lvd .lvh-tg .lvh-talk-card').bottom<=bord('#lvd .lvh-pp .sfv-g').top;
-  });
-  ok(cartes,'petit écran : le rappel de TotehmBot tient au-dessus du Grind');
+  for(const [onglet,carte] of [['telegram','tg'],['chatgpt','gp']]){
+    await pg.click('#lvd-tab-'+onglet);
+    const tient=await pg.evaluate(carte=>{
+      const bord=sel=>document.querySelector(sel).getBoundingClientRect();
+      return bord('#lvd .lvh-'+carte+' .lvh-talk-card').bottom<=bord('#lvd .lvh-pp .sfv-g').top;
+    },carte);
+    ok(tient,'petit écran : la carte '+onglet+' tient au-dessus du papier');
+  }
   for(let i=0;i<4;i++){
     if(i) await avance(pg,1);
     const tient=await pg.evaluate(()=>{
