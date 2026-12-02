@@ -43,13 +43,28 @@ try{
        lire(resolve,reject,options);
      };
    });
-   await pg.goto(origin+'/');
+   let reprendre;
+   const moduleBloque=new Promise(resolve=>{ reprendre=resolve; });
+   await pg.route('https://esm.sh/**',async route=>{
+     await moduleBloque;
+     await route.fallback();
+   });
+   await pg.goto(origin+'/',{waitUntil:'commit'});
+   try {
+     await pg.waitForFunction(()=>window.gps===1);
+     ok(await pg.evaluate(()=>!window.__totehm_club),
+       'la position est demandée avant le chargement du module du Club');
+   } finally { reprendre(); }
    await pg.waitForFunction(()=>window.__totehm_club?.().radar.geo==='failed'&&window.__totehm_club().radar.points===2);
-   ok(await pg.evaluate(()=>window.gps===1&&!window.__totehm_club().located),
+   const repere=pg.getByRole('img',{name:'My location'});
+   ok(await pg.evaluate(()=>window.gps===1&&!window.__totehm_club().located)&&!await repere.isVisible(),
      'un refus du navigateur garde le Radar accessible avec la vitrine');
    await pg.locator('#rdr-here').click();
    await pg.waitForFunction(()=>window.__totehm_club().located);
    ok(await pg.evaluate(()=>window.gps===2),'la touche de position permet de réessayer');
+   await repere.waitFor();
+   ok(await repere.getAttribute('src')===await pg.locator('link[rel="icon"]').getAttribute('href'),
+     'le repère de position utilise le même SVG que le favicon');
    await ctx.close();
  }
 }finally{await browser.close();}

@@ -12,6 +12,52 @@
 <title>Figher Club</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Spots around you, made visible by members for members: a Habit of a TOTEHM, in one exact place, at one exact moment.">
+<script>
+/* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
+function creerLocalisation(){
+  let dernier=null, vol=null, erreur=0;
+  function lecture(options){
+    return new Promise(resolve=>{
+      const service=navigator.geolocation;
+      if(!service){ resolve({code:2}); return; }
+      const timer=setTimeout(()=>resolve({code:3}),options.timeout+750);
+      const fin=r=>{ clearTimeout(timer); resolve(r); };
+      try{
+        service.getCurrentPosition(({coords})=>{
+          const {latitude:lat,longitude:lng,accuracy}=coords;
+          fin(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180
+            ?{point:{lat,lng,accuracy}}:{code:2});
+        },e=>fin({code:e.code}),options);
+      }catch(_){ fin({code:2}); }
+    });
+  }
+  function demander({frais=false,precis=false}={}){
+    const age=dernier?Date.now()-dernier.at:Infinity;
+    if(vol) return vol;
+    if(!frais&&age<120000&&(!precis||dernier.point.accuracy<=250)) return Promise.resolve(dernier.point);
+    vol=(async()=>{
+      const a=await lecture({enableHighAccuracy:precis,timeout:precis?8000:5000,maximumAge:frais?0:120000});
+      if(a.code===1){ dernier=null; erreur=1; return null; }
+      let point=a.point;
+      if(!point||(!precis&&point.accuracy>5000)){
+        const b=await lecture({enableHighAccuracy:!precis,timeout:6500,maximumAge:frais?0:120000});
+        if(b.code===1){ dernier=null; erreur=1; return null; }
+        if(b.point&&(!point||b.point.accuracy<point.accuracy)) point=b.point;
+      }
+      if(point){ dernier={point,at:Date.now()}; erreur=0; return point; }
+      erreur=a.code||2;
+      return !precis&&dernier&&Date.now()-dernier.at<300000?dernier.point:null;
+    })().finally(()=>{ vol=null; });
+    return vol;
+  }
+  /* Pourquoi le dernier relevé a échoué : 1 = refusé par le navigateur, 2 = introuvable, 3 = trop long. */
+  demander.erreur=()=>erreur;
+  return demander;
+}
+/* ══ fin LA POSITION DES SPOTS ══ */
+const localisationClub=creerLocalisation(), localisationPrise=creerLocalisation();
+const positionDepartClub = localisationClub();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://abujjbkbbiumxrokozph.supabase.co" crossorigin>
@@ -79,6 +125,8 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .rd-top{position:relative;height:100dvh;min-height:340px}
 #canvas,.rd-map{position:absolute;inset:0;width:100%;height:100%}
 #canvas{display:block;pointer-events:none}
+#rdr-position{position:absolute;translate:-50% -50%;pointer-events:none}
+#rdr-position:not([hidden]) ~ #radar-empty{margin-top:22px}
 #radar-zone{position:absolute;clip-path:circle(50%);touch-action:none}
 #rdr-choix-carte{position:fixed;inset:0;z-index:99;background:#000}
 #rdr-pique{position:absolute;top:calc(18px + var(--top));left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px}
@@ -131,8 +179,7 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .tl-meta{position:absolute;top:13%;left:50%;translate:-50% 0;display:flex;flex-direction:column;
   justify-items:center;text-align:center;gap:3px;max-width:75%;background:rgba(5,5,8,.88);padding:4px 8px;border-bottom:1px solid #626286}
 .tl-time.is-now{color:#fff}
-.tl-traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;fill:none;stroke-width:2}
-.tl-traits path{vector-effect:non-scaling-stroke}
+.tl[data-cle]::after{content:'';position:absolute;inset:0;z-index:3;border:2px solid var(--spot-ring);border-radius:inherit;pointer-events:none}
 .tl:not(.tl-add) .tl-v{top:21%;right:16%}
 .tl:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .tl-add{display:flex;align-items:center;justify-content:center;background:none;outline:1px dashed rgba(255,255,255,.3);outline-offset:-8px;
@@ -995,6 +1042,7 @@ you are a member.</p>
   <div class="rd-top">
     <canvas id="canvas" aria-hidden="true"></canvas>
     <div id="radar-zone" aria-hidden="true"></div>
+    <img id="rdr-position" src="/favicon.svg" width="32" height="32" alt="My location" hidden>
     <div class="empty hide" id="radar-empty" role="status"></div>
     <div id="radar-tools" role="group" aria-label="Radar controls">
       <button id="cmp" class="chip" type="button" aria-label="Compass">000° N<br>turn the ring</button>
@@ -1190,7 +1238,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-02-figher-club';
+const BUILD = '2026-12-02-club-location';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
@@ -1570,9 +1618,9 @@ const CLUBSP = (() => {
                 filtres:filtres(), charge:st.charge, rayon:st.srv.rayon })
   };
 })();
-async function position(frais=false){
+async function position(frais=false, depart){
   if(!frais&&POS&&Date.now()-positionRadarAt<60000) return true;
-  POS=await localisationClub({frais:frais||!!POS});
+  POS=await (depart ?? localisationClub({frais:frais||!!POS}));
   positionRadarAt=Date.now();
   if(POS&&geoRadar==='failed'){ geoRadar='ready'; dire(''); }
   return !!POS;
@@ -1817,6 +1865,7 @@ function radarAuto(){
    de loin ne fait plus sauter l'échelle qu'il a choisie. Bornes : 50 m à 20 000 km. */
 const radarRange = () => Math.max(50, Math.min(2e7, radarAuto() * RAD.z));
 let porteeT = 0;
+const logoPosition = $('rdr-position');
 function porteeSet(z){
   z = Math.max(.05, Math.min(40, z));
   if(Math.abs(z - RAD.z) < 1e-4) return;
@@ -1886,6 +1935,7 @@ function draw(t){
   if(CMP.on){ const delta = norm180(CMP.target - RAD.head); RAD.head = norm360(RAD.head + delta * .15); }
   else if(RAD.headTo !== null){ const delta = norm180(RAD.headTo - RAD.head); RAD.head = norm360(RAD.head + delta * .16); if(Math.abs(delta) < .1) RAD.headTo = null; }
   const tools=$('radar-tools'), zone=$('radar-zone');
+  logoPosition.toggleAttribute('hidden', !POS);
   const ecart=Math.max(90,RAD.rpx*.83);
   const cxOutils=RAD.compact?RAD.W*.26:RAD.cx;
   const yOutils=RAD.compact?RAD.cy+12:RAD.cy+RAD.rpx+32;
@@ -1901,6 +1951,7 @@ function draw(t){
     placer('rdr-here',cxOutils+ecartOutils,yOutils);
     placer('rdr-down',cxOutils,yListe);
     placer('rdr-zoom',cxOutils,yZoom);
+    placer('rdr-position',RAD.cx,RAD.cy);
     Object.assign(zone.style,{left:(RAD.cx-rHit)+'px',top:(RAD.cy-rHit)+'px',width:2*rHit+'px',height:2*rHit+'px'});
   }
   { const b = $('rdr-span'); if(b){ const t = fmtDist(RAD.range); if(b.textContent !== t) b.textContent = t; } }
@@ -1921,23 +1972,18 @@ function draw(t){
   const c = centre(); RAD.pts = [];
   if(c) for(const { z, p } of RAD.lieux){
     const d = hav(c, p), b = (bearing(c, p) - RAD.head) * DEG, dehors = d > RAD.range;
-    const r = Math.min(1, d / RAD.range) * rpx, px = cx + Math.sin(b) * r, py = cy - Math.cos(b) * r, ici = spotState(z) === 'am';
-    /* 12/11 (Wah) : le point PREND TOUTES ses intentions, mélangées comme des pigments (`melange`). */
-    /* 23/11 (Wah) : « des POINTS LUMINEUX reprenant les couleurs des intentions, comme avant » — un rond qui rayonne
-       de sa couleur mélangée ; PLEIN = point exact, ANNEAU = la ville. */
-    const col = melange(z.intentions || []), s = ici ? 4.2 : 3.6;
-    x.globalAlpha = dehors ? .4 : ici ? 1 : .8;
-    x.shadowColor = col; x.shadowBlur = dehors ? 6 : ici ? 16 : 11;
-    x.beginPath(); x.arc(px, py, s, 0, Math.PI * 2);
-    if(p.plein){ x.fillStyle = col; x.fill(); x.fill(); }
-    else { x.strokeStyle = col; x.lineWidth = 1.6; x.stroke(); }
+    const r = Math.min(1, d / RAD.range) * rpx, px = cx + Math.sin(b) * r, py = cy - Math.cos(b) * r;
+    const col = melange(z.habit_box?.ints || z.intentions || []);
+    x.globalAlpha = dehors ? .4 : 1;
+    x.shadowColor = col; x.shadowBlur = 10;
+    x.strokeStyle = col; x.lineWidth = 2;
+    x.beginPath(); x.arc(px, py, 8, 0, Math.PI * 2); x.stroke();
     x.shadowBlur = 0;
-    if(ici){ x.strokeStyle = col; x.globalAlpha = .35; x.lineWidth = 1; x.beginPath();
-      x.arc(px, py, 10 + 3 * Math.sin((t || 0) / 500), 0, Math.PI * 2); x.stroke(); }
+    if(p.plein){
+      x.fillStyle = col; x.beginPath(); x.arc(px, py, 3, 0, Math.PI * 2); x.fill();
+    }
     x.globalAlpha = 1; RAD.pts.push({ z, px, py });
   }
-  if(POS){ x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 8; x.beginPath(); x.arc(cx, cy, 4, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0; }
-  x.globalAlpha = 1;
   for(let deg = 0; deg < 360; deg += 5){
     const an = (deg - RAD.head) * DEG, outer = rpx + 12, inner = outer - (deg % 45 === 0 ? 10 : deg % 15 === 0 ? 6 : 3);
     x.strokeStyle = deg % 45 === 0 ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.25)';
@@ -1968,13 +2014,13 @@ $('cmp').onclick = async () => {
   addEventListener(CMP.src, onOrient);
   CMP.timer = setTimeout(() => { if(!CMP.last){ compassOff(); CMP.available = false; paintCmp(); } }, 3000);
 };
-async function releverPosition(frais=false){
+async function releverPosition(frais=false, depart){
   if(geoRadar==='loading') return;
   const cle=$('rdr-here');
   geoRadar='loading'; cle.setAttribute('aria-busy','true');
   syncPositionRadar();
   if(frais) dire('');
-  const ok=await position(frais);
+  const ok=await position(frais, depart);
   geoRadar=ok?'ready':'failed'; cle.removeAttribute('aria-busy');
   if(ok&&frais){ compassOff(); RAD.headTo=0; }
   if(!ok) dire('Location unavailable · tap the position key to retry');
@@ -2077,52 +2123,8 @@ $('v-radar').addEventListener('scroll', () => {
 }, { passive:true });
 $('rdr-down').onclick = () => $('rdr-list').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start' });
 
-/* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
-function creerLocalisation(){
-  let dernier=null, vol=null, erreur=0;
-  function lecture(options){
-    return new Promise(resolve=>{
-      const service=navigator.geolocation;
-      if(!service){ resolve({code:2}); return; }
-      const timer=setTimeout(()=>resolve({code:3}),options.timeout+750);
-      const fin=r=>{ clearTimeout(timer); resolve(r); };
-      try{
-        service.getCurrentPosition(({coords})=>{
-          const {latitude:lat,longitude:lng,accuracy}=coords;
-          fin(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180
-            ?{point:{lat,lng,accuracy}}:{code:2});
-        },e=>fin({code:e.code}),options);
-      }catch(_){ fin({code:2}); }
-    });
-  }
-  function demander({frais=false,precis=false}={}){
-    const age=dernier?Date.now()-dernier.at:Infinity;
-    if(vol) return vol;
-    if(!frais&&age<120000&&(!precis||dernier.point.accuracy<=250)) return Promise.resolve(dernier.point);
-    vol=(async()=>{
-      const a=await lecture({enableHighAccuracy:precis,timeout:precis?8000:5000,maximumAge:frais?0:120000});
-      if(a.code===1){ dernier=null; erreur=1; return null; }
-      let point=a.point;
-      if(!point||(!precis&&point.accuracy>5000)){
-        const b=await lecture({enableHighAccuracy:!precis,timeout:6500,maximumAge:frais?0:120000});
-        if(b.code===1){ dernier=null; erreur=1; return null; }
-        if(b.point&&(!point||b.point.accuracy<point.accuracy)) point=b.point;
-      }
-      if(point){ dernier={point,at:Date.now()}; erreur=0; return point; }
-      erreur=a.code||2;
-      return !precis&&dernier&&Date.now()-dernier.at<300000?dernier.point:null;
-    })().finally(()=>{ vol=null; });
-    return vol;
-  }
-  /* Pourquoi le dernier relevé a échoué : 1 = refusé par le navigateur, 2 = introuvable, 3 = trop long. */
-  demander.erreur=()=>erreur;
-  return demander;
-}
-/* ══ fin LA POSITION DES SPOTS ══ */
-const localisationClub=creerLocalisation(), localisationPrise=creerLocalisation();
-
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -2400,7 +2402,9 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     if(ici){
       const [x,y,devant]=projeter(ici,g);
       if((g.mix===1||devant>=0)&&x>=0&&x<=w&&y>=0&&y<=h){
-        pointLumineux(ctx,x,y,'#fff',4,11); etat.position=true;
+        if(marquePosition) marquePosition(ctx,x,y);
+        else pointLumineux(ctx,x,y,'#fff',4,11);
+        etat.position=true;
       }
     }
     let anime=false, repartis=0;
@@ -2646,17 +2650,12 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
 /* Le globe est la carte de sélection d'un lieu à venir. */
 const CARTE=creerCarteSpots({
   spots:()=>[],lieuDe,couleur:melange,positionAuto:()=>false,position:localisationClub,
+  marquePosition(ctx,x,y){
+    if(logoPosition.naturalWidth) ctx.drawImage(logoPosition,x-16,y-16,32,32);
+  },
   geometrie(w,h){ return {cx:w/2,cy:h/2,R0:Math.max(40,Math.min(w*.43,h*.42))}; },
   voir(){}
 });
-
-function arcSpot(z){
-  const cols=(z.habit_box?.ints||z.intentions||[]).map(icol);
-  const couleurs=cols.length?cols:['rgba(255,255,255,.18)'], part=1/couleurs.length;
-  return '<svg class="tl-traits" viewBox="0 0 100 100" aria-hidden="true">'
-    +couleurs.map((c,i)=>'<path d="M95.4 69A49.2 49.2 0 0 1 4.6 69" pathLength="1" stroke="'+c+'"'
-      +(couleurs.length>1?' stroke-dasharray="'+part+' 1" stroke-dashoffset="'+(-i*part)+'"':'')+'/>').join('')+'</svg>';
-}
 const GRID = (() => {
   const etat = { tuiles:0 };
   let io = null, L = [];
@@ -2665,12 +2664,13 @@ const GRID = (() => {
     const media = clip ? '<img alt="" data-bunny="' + esc(clip) + '" data-spot="' + esc(String(z.id)) + '">'
       : z.photo ? '<img alt="" data-moment="' + esc(String(z.photo)) + '">'
       : z.video ? '<video muted playsinline preload="none" data-moment-v="' + esc(String(z.video)) + '"></video>' : '';
-    return '<article class="tl" data-cle="' + esc(String(z.id)) + '" data-i="' + i + '" tabindex="0" role="button" aria-label="'
+    const bord = melange(z.habit_box?.ints || z.intentions || []);
+    return '<article class="tl" style="--spot-ring:' + bord + '" data-cle="' + esc(String(z.id)) + '" data-i="' + i + '" tabindex="0" role="button" aria-label="'
       + esc(z.habit || 'spot') + '"><div class="tl-ph">' + media + ((clip || z.video) ? '<span class="tl-v" aria-hidden="true"></span>' : '') + '</div>'
       + '<div class="tl-meta"><span class="tl-time'+(spotState(z)==='am'?' is-now':'')+'">'
       + ({am:'Now',will:'Later',was:'Past'}[spotState(z)]||'Spot')+'</span>'
       + (kinMot(z) ? '<span class="tl-kin">' + esc(kinMot(z)) + '</span>' : '') + '</div>'
-      + '<div class="tl-bx">' + boxSpot(z, true) + '</div>' + arcSpot(z) + '</article>';
+      + '<div class="tl-bx">' + boxSpot(z, true) + '</div></article>';
   }
   async function charger(el){
     const b = el.querySelector('img[data-bunny]');
@@ -4185,7 +4185,7 @@ window.__totehm_club = () => ({ build:BUILD, mode:MODE.get(), signed_in:!!me, lo
    une seconde lecture (mesuré : une lecture du Club entier partait pour rien avant celle « près de moi »). */
 let DEMARRE = false;
 async function boot(){
-  releverPosition();
+  releverPosition(false, positionDepartClub);
   const { data:{ session } } = await sb.auth.getSession();
   me = session?.user || null;
   if(me){

@@ -1,5 +1,5 @@
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -277,7 +277,9 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     if(ici){
       const [x,y,devant]=projeter(ici,g);
       if((g.mix===1||devant>=0)&&x>=0&&x<=w&&y>=0&&y<=h){
-        pointLumineux(ctx,x,y,'#fff',4,11); etat.position=true;
+        if(marquePosition) marquePosition(ctx,x,y);
+        else pointLumineux(ctx,x,y,'#fff',4,11);
+        etat.position=true;
       }
     }
     let anime=false, repartis=0;
