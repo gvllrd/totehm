@@ -15,9 +15,9 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 #stage{position:fixed;inset:0;background:#000;overflow-y:auto;overflow-x:hidden}
 #stoner-content{display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:5dvh 0 4dvh}
-#vid-wrap{position:relative;flex-shrink:0;width:min(46vw,46dvh,300px);aspect-ratio:1;margin-bottom:3dvh}
+#vid-wrap{position:relative;flex-shrink:0;width:min(56vw,42dvh,340px);aspect-ratio:1;margin-bottom:0}
 @media(max-width:600px){
-  #vid-wrap{width:min(54vw,54dvh,240px)}
+  #vid-wrap{width:min(66vw,40dvh,280px)}
 }
 
 /* ══ DEUX VOIES, UNE COUTURE INVISIBLE · 29/09/2026 ══════════════════════
@@ -54,18 +54,18 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 }
 @media(prefers-reduced-motion:reduce){.higher-key-face{transition:none}}
 /* ══ fin higher_key ══ */
-#btn-slogan{display:grid;place-items:center;min-height:44px;width:min(26vw,100px);
+#btn-slogan{display:grid;place-items:center;min-height:44px;width:min(40vw,170px);
   margin-top:24px;padding:0;border:0;background:none;cursor:pointer;line-height:0;touch-action:manipulation;
   -webkit-tap-highlight-color:transparent}
 #btn-slogan svg{width:100%;height:auto}
-@media(max-width:600px){#btn-slogan{width:min(32vw,122px)}}
+@media(max-width:600px){#btn-slogan{width:min(44vw,170px)}}
 
 .choice-row{display:flex;align-items:center;justify-content:center;gap:18px}
-.choice-btn{font-family:'Quantico',sans-serif;font-weight:400;font-size:22px;letter-spacing:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;color:var(--coral);display:grid;place-items:center;width:min(26vw,100px);min-height:48px;padding:0;line-height:1.1;transition:color .15s ease}
+.choice-btn{font-family:'Quantico',sans-serif;font-weight:400;font-size:22px;letter-spacing:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;color:var(--coral);display:grid;place-items:center;width:min(40vw,170px);min-height:52px;padding:0;line-height:1.1;transition:color .15s ease}
 #btn-high-blue{background-color:var(--plus)}
 #btn-low{background-color:var(--minus)}
 .choice-btn:hover{color:#626286}
-@media(max-width:600px){.choice-btn{width:min(32vw,122px)}}
+@media(max-width:600px){.choice-btn{width:min(44vw,170px)}}
 
 #below{width:min(90%,460px);display:flex;flex-direction:column;align-items:center}
 .totehm-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:10px 24px;border:0;border-radius:0;background:none;color:#e8e8e8;text-decoration:none;text-align:center;cursor:pointer;font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
@@ -75,7 +75,8 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .totehm-link:active .tl-face{fill:#1b1b20}
 @media(prefers-reduced-motion:reduce){.tl-face{transition:none}}
 .totehm-link .lvh-totehm{letter-spacing:0;white-space:nowrap}
-#totehm-mid{margin:auto}
+#totehm-mid{margin:14px 0 3dvh}
+#go-higher-mid{margin:14px 0 0}
 #below:has(>:not([hidden])){padding-bottom:18px}
 #btn-slogan[aria-busy="true"]{animation:bz .9s ease-in-out infinite}
 @keyframes bz{0%,100%{opacity:1}50%{opacity:.45}}
@@ -186,6 +187,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           <button id="retry" type="button" hidden>Retry video</button>
         </div>
       </div>
+      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/">Write my <span class="lvh-totehm">Totehm</span></a>
       <div id="below">
         <div class="choice-row" id="step0-ui" hidden>
           <button class="choice-btn" id="btn-low" type="button">Low</button>
@@ -201,7 +203,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           </svg>
         </button>
       </div>
-      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/">Write my <span class="lvh-totehm">Totehm</span></a>
+      <a id="go-higher-mid" class="totehm-link" href="https://www.totehm.space/new-york">Get Higher to get it</a>
     </div>
     <div id="close-screen" hidden>
       <div id="close-inner">

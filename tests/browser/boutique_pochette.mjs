@@ -308,7 +308,8 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   ok(film.width === 300 && (film.x + film.width / 2) === 680,
     'Higher · sur ordinateur, la vidéo de 300 px reste centrée comme dans l’ancienne page');
   ok(await pg.locator('#totehm-mid').getAttribute('href') === 'https://www.totehm.com/'
-    && (await pg.locator('#totehm-mid').textContent()).trim() === 'Write my Totehm',
+    && (await pg.locator('#totehm-mid').textContent()).trim() === 'Write my Totehm'
+    && await pg.locator('#go-higher-mid').getAttribute('href') === 'https://www.totehm.space/new-york',
     'Higher · le bouton Write my Totehm mène à totehm.com');
   await pg.locator('#btn-high-blue').click();
   const higher = pg.locator('#btn-slogan');
