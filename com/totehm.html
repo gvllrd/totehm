@@ -4455,21 +4455,34 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
 #lvd[data-scene="higher"] .lvh-vid.is-pret{opacity:1}
-/* Les deux conversations gardent le même cadre, au-dessus du Grind ou des cinq vues. */
-#lvd .lvh-talk{align-items:flex-start;z-index:2;transform:translateY(12px);pointer-events:none}
+/* Les deux conversations restent au-dessus du Grind ou des cinq vues, mais sortent du petit carré de l'illustration :
+   ce sont des captures à LIRE, pas des légendes. Leur largeur suit donc l'écran, avec une limite confortable. */
+#lvd .lvh-talk{align-items:flex-start;z-index:2;transform:none;pointer-events:none}
 #lvd[data-preview="telegram"] .lvh-tg,#lvd[data-preview="chatgpt"] .lvh-gp{opacity:1;transform:none}
-#lvd .lvh-talk-card{display:grid;flex:none;gap:4px;width:min(280px,calc(100vw - 2 * var(--dc-ins-x)));padding:8px 10px;text-align:left;
-  background:#242428;border-radius:8px;color:#f6f6f7}
-#lvd .lvh-tg-from{font:400 9px/1.3 'Space Mono',monospace;letter-spacing:.04em;color:#b8b8bf}
-#lvd .lvh-tg-habit{font:400 15px/1.15 Quantico,sans-serif}
-#lvd .lvh-tg-prompt,#lvd .lvh-tg-why{font:400 10px/1.25 'Space Mono',monospace;color:#d4d4d9}
-#lvd .lvh-tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#lvd .lvh-tg-actions .k2r{--k2r-w:100%;--k2r-h:21px;cursor:default}
-#lvd .lvh-tg-actions .k2k{display:grid;place-items:center;border-radius:4px;color:#e3e3e7;
-  white-space:nowrap;font:400 10px/1.3 'Space Mono',monospace}
-#lvd .lvh-gp-turn{padding:3px 6px;font:400 10px/1.25 'Space Mono',monospace;color:#e3e3e7}
+#lvd .lvh-talk-card{display:grid;flex:none;gap:6px;width:min(350px,calc(100vw - 2 * var(--dc-ins-x)));padding:10px 14px;text-align:left;
+  background:#242428;border-radius:10px;color:#f6f6f7;box-shadow:0 10px 28px rgba(0,0,0,.32)}
+#lvd .lvh-tg-from{font:400 11px/1.3 'Space Mono',monospace;letter-spacing:.02em;color:#b8b8bf}
+#lvd .lvh-tg-habit{font:400 18px/1.15 Quantico,sans-serif}
+#lvd .lvh-tg-prompt,#lvd .lvh-tg-why{font:400 12px/1.3 'Space Mono',monospace;color:#d4d4d9}
+#lvd .lvh-tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#lvd .lvh-tg-actions .k2r{--k2r-w:100%;--k2r-h:27px;cursor:default}
+#lvd .lvh-tg-actions .k2k{display:grid;place-items:center;border-radius:5px;color:#e3e3e7;
+  white-space:nowrap;font:400 11px/1.3 'Space Mono',monospace}
+#lvd .lvh-gp-turn{padding:5px 8px;font:400 12px/1.35 'Space Mono',monospace;color:#e3e3e7}
 #lvd .lvh-gp-turn b{font-weight:700;color:#fff}
-#lvd .lvh-gp-turn.is-user{background:#36363c;border-radius:4px}
+/* Un écran bas n'a pas la place d'une grande carte au-dessus du papier (mesuré : 119 px à 375×667 et 320×621, pour
+   133 à 149 px de carte) : elle y reprend la taille compacte, qui tient. */
+@media(max-height:830px){
+  #lvd .lvh-talk-card{gap:4px;padding:8px 10px;border-radius:8px;box-shadow:none}
+  #lvd .lvh-tg-from{font-size:9px;letter-spacing:.04em}
+  #lvd .lvh-tg-habit{font-size:15px}
+  #lvd .lvh-tg-prompt,#lvd .lvh-tg-why{font-size:10px;line-height:1.25}
+  #lvd .lvh-tg-actions{gap:4px}
+  #lvd .lvh-tg-actions .k2r{--k2r-h:21px}
+  #lvd .lvh-tg-actions .k2k{border-radius:4px;font-size:10px}
+  #lvd .lvh-gp-turn{padding:3px 6px;font-size:10px;line-height:1.25}
+}
+#lvd .lvh-gp-turn.is-user{background:#36363c;border-radius:6px}
 /* Le verso du dashboard dans le carré perforé du TOTEHM. */
 #lvd .lvh-pap{position:relative;width:var(--lvh-s);height:var(--lvh-s);flex:none;background:var(--perfo) 0 0/100% 100% no-repeat}
 #lvd .lvh-vs{position:absolute;left:50%;top:50%;width:230px;display:flex;flex-direction:column;align-items:center;gap:10px;
@@ -4500,6 +4513,11 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-tabs .k2k>svg{fill:currentColor;stroke:none}
 #lvd .lvh-tabs .k2l{font-size:10px;letter-spacing:.04em;text-transform:none;color:#b8b8bf}
 #lvd .lvh-tabs [aria-selected="true"] :is(.k2k,.k2l){color:#fff}
+/* La marque reste un mot compact, même dans un texte ou une touche dont le tracking est plus large. */
+#lvd .lvh-totehm{letter-spacing:0px!important;white-space:nowrap}
+/* Le titre Stoner dit la polarité : negative en rouge-violet, power en bleu clair (les couleurs de la marque). */
+#lvd .lvh-negative{color:var(--rep)}
+#lvd .lvh-power{color:var(--sky)}
 #lvd-cta.lvh-ticket{position:relative;min-height:44px;padding:10px 24px;border-radius:0;
   background:none;box-shadow:none;transform:none}
 #lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#242429;pointer-events:none;transition:fill .16s ease}
@@ -5180,7 +5198,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <p class="lvh-question">Achieve your greatness</p>
   <div class="dc-stage">
-    <div class="dc-s" data-scene="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Built for greatness.</h2>
+    <div class="dc-s" data-scene="totehm"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Architect your greatness.</h2>
       <div class="lvh-what lvh-first">
         <div class="lvh-first-copy">
           <div class="lvh-copy" id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm">
@@ -5192,30 +5210,30 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
             <p class="dc-fine">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
           </div>
           <div class="lvh-copy" id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" aria-hidden="true">
-            <p class="dc-p">Turn every moment into a sharp, decisive move aligned with your own T O T E H M.</p>
+            <p class="dc-p">Turn every moment into a sharp, decisive move aligned with your own <span class="lvh-totehm">TOTEHM</span>.</p>
             <p class="dc-fine">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
           </div>
         </div>
         <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
           <!-- Glyphes Telegram et ChatGPT de Simple Icons. -->
-          <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="TOTEHM">
+          <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="TOTEHM">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">
               <image href="/assets/img/T.svg" x="-12" y="-1.5" width="48" height="27"/>
             </svg></span>
-            <span class="k2l">ΤΟΤΕHΜ</span>
+            <span class="k2l"><span class="lvh-totehm">ΤΟΤΕHΜ</span></span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-telegram" role="tab" data-preview="telegram" data-porte="telegram" aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
             <span class="k2l">TotehmBot</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-chatgpt" role="tab" data-preview="chatgpt" data-porte="gpt" aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-chatgpt" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
             <span class="k2l">Higher GPT</span>
           </button>
         </div>
       </div>
     </div>
-    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Flip every negative into power.</h2>
+    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Turn <span class="lvh-negative">negative</span> into <span class="lvh-power">power</span>.</h2>
       <div class="lvh-what lvh-copy">
         <p class="dc-p">The TotehmPaper opens the Stoner Experience: turning bad thoughts, heavy emotions, and dark impulses into sharp drive like top performers.</p>
         <p class="dc-fine">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p>
@@ -5223,7 +5241,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     </div>
     <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><h2 class="dc-tw">Rise alongside proven minds.</h2>
       <div class="lvh-what lvh-copy">
-        <p class="dc-p">Step inside a creator's T O T E H M and experience high-level habits and frameworks in action.</p>
+        <p class="dc-p">Step inside a creator's <span class="lvh-totehm">TOTEHM</span> and experience high-level habits and frameworks in action.</p>
         <p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p>
       </div>
     </div>
@@ -5236,7 +5254,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   </div>
   <div class="dc-cta lvh-actions"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
-    <span class="lvh-ticket-label">OPEN MY T O T E H M</span>
+    <span class="lvh-ticket-label">OPEN MY <span class="lvh-totehm">TOTEHM</span></span>
   </button></div>
   <button class="k2 k2-x side-close" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
@@ -10523,7 +10541,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-le-disque';
+const BUILD='2026-12-02-le-discover';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17195,8 +17213,9 @@ window.addEventListener('pageshow',e=>{
          pas pour une page de vente. Tant que la copie n'est pas déposée, l'écran garde le TOTEHM recto et rien ne
          casse — `is-pret` n'est jamais posée, aucune image cassée. */
       const VIDEO='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/com/step_0_know_yourself.mp4';
+      const MOT_TOTEHM='<span class="lvh-totehm">TOTEHM</span>';
       const PORTES={
-        totehm:{label:'OPEN MY T O T E H M'},
+        totehm:{label:'OPEN MY TOTEHM', html:'OPEN MY '+MOT_TOTEHM},
         telegram:{label:'CONFIGURE TOTEHMBOT'},
         gpt:{label:'MY CHATGPT'},
         eco:{label:'FIND AN ECOSYSTEM'},
@@ -17360,6 +17379,16 @@ window.addEventListener('pageshow',e=>{
       }
       function selectionnerApercu(bouton){
         apercuActif=bouton;
+        const titre=ecrans[0].querySelector('.dc-tw'), texte=bouton.dataset.title||'';
+        if(titre&&texte){
+          const html=esc(texte).replace(/\bTOTEHM\b/g,'<span class="lvh-totehm">TOTEHM</span>');
+          titre.innerHTML=html;
+          /* Le moteur de frappe garde sa propre copie HTML : la mettre à jour empêche qu'un ancien titre revienne
+             à la réouverture. Sur un changement d'onglet, le nouveau titre est déjà lisible, sans seconde attente. */
+          titre._dcHTML=html;
+          titre.dataset.txt=texte;
+          if(dc) titre.dataset.frappe='1'; else delete titre.dataset.frappe;
+        }
         for(const b of apercus){
           const actif=b===bouton;
           b.setAttribute('aria-selected',String(actif));
@@ -18073,16 +18102,19 @@ window.TOTEHM_DISCOVER = (() => {
       const e = ecrans[i], n = e && e.querySelector('.dc-tw');
       if(!n){ if(fin) fin(); return; }
       if(n.dataset.frappe){ if(fin) fin(); return; }
+      /* Une phrase peut porter quelques mots de marque colorés. La frappe travaille sur son texte brut, puis remet
+         son balisage exact à la dernière lettre : l'effet machine reste intact et la sémantique visuelle survit. */
+      const html = n._dcHTML || (n._dcHTML = n.innerHTML);
       const txt = n.dataset.txt || (n.dataset.txt = n.textContent.trim());
       n.dataset.frappe = '1';
-      if(RM.matches){ n.textContent = txt; if(fin) fin(); return; }
+      if(RM.matches){ n.innerHTML = html; if(fin) fin(); return; }
       const mien = ++frappeSeq;
       n.textContent = ''; n.classList.add('is-frappe');
       (function pas(k){
         if(!n.isConnected || mien !== frappeSeq) return;
         n.textContent = txt.slice(0, k);
         if(k < txt.length){ setTimeout(() => pas(k + 1), 21 + Math.random() * 17); return; }
-        n.classList.remove('is-frappe'); if(fin) fin(); })(1);
+        n.classList.remove('is-frappe'); n.innerHTML = html; if(fin) fin(); })(1);
     }
     /* L'ORDRE (Wah, 26/11) : l'objet se transforme d'abord (0), PUIS la phrase se frappe (1), PUIS la porte (2).
        L'objet, lui, n'attend rien et ne s'éteint jamais : il est déjà là, il change de forme. */
@@ -18095,7 +18127,7 @@ window.TOTEHM_DISCOVER = (() => {
         frapper(() => { if(hote.isConnected) pose(2); }); }, 760);
     }
     function remettre(){ hote.querySelectorAll('.dc-tw').forEach(n => { delete n.dataset.frappe;
-      if(n.dataset.txt) n.textContent = n.dataset.txt; }); }
+      if(n._dcHTML) n.innerHTML = n._dcHTML; else if(n.dataset.txt) n.textContent = n.dataset.txt; }); }
     function peindre(instant){
       ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on));
         if(instant) e.style.transition = 'none'; else e.style.removeProperty('transition'); });

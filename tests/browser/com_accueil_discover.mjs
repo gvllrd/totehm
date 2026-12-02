@@ -44,11 +44,17 @@ try{
   await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
   /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
-  ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw==='Built for greatness.'
+  ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw==='Architect your greatness.'
      &&e.sousTitre==='Shape your mind with intention and turn your deepest drives into daily momentum.'
      &&e.science==='GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL & HABIT FORMATION'
-     &&e.cta==='OPEN MY T O T E H M',
-     'quatre écrans, le premier présente T O T E H M → '+JSON.stringify(e));
+     &&e.cta==='OPEN MY TOTEHM',
+     'quatre écrans, le premier présente TOTEHM → '+JSON.stringify(e));
+  {const marque=await pg.evaluate(()=>{const mots=[...document.querySelectorAll('#lvd .lvh-totehm')];
+     return {n:mots.length,compacts:mots.every(n=>['0px','normal'].includes(getComputedStyle(n).letterSpacing)),
+       boutons:mots.filter(n=>n.closest('button')).length,textes:mots.filter(n=>n.closest('p')).length,
+       espace:/T O T E H M/.test(document.getElementById('lvd').textContent)};});
+   ok(marque.n>=4&&marque.compacts&&marque.boutons>=2&&marque.textes>=2&&!marque.espace,
+      'TOTEHM reste compact dans les boutons comme dans les textes → '+JSON.stringify(marque));}
   const touches=await pg.locator('#lvd .lvh-tabs').evaluate(liste=>{
     const copie=liste.previousElementSibling.getBoundingClientRect();
     const ombre=getComputedStyle(document.getElementById('lvd-x'),'::before').boxShadow;
@@ -116,15 +122,17 @@ try{
   const tg=await pg.evaluate(()=>{
     const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf');
     const carte=h.querySelector('.lvh-tg .lvh-talk-card');
-    const centre=sf.querySelector('.sfv-g').getBoundingClientRect();
-    return {i:+h.dataset.i, mode:h.dataset.preview, grind:sf.classList.contains('is-grind-only'),
+    const centre=sf.querySelector('.sfv-g').getBoundingClientRect(), r=carte.getBoundingClientRect();
+    return {i:+h.dataset.i, mode:h.dataset.preview, titre:h.querySelector('.dc-s.is-on .dc-tw').textContent,
+      largeur:r.width, textePx:parseFloat(getComputedStyle(carte.querySelector('.lvh-tg-prompt')).fontSize),
+      grind:sf.classList.contains('is-grind-only'),
       pile:getComputedStyle(sf.querySelector('.sfpile')).opacity,
       cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
       auDessus:carte.getBoundingClientRect().bottom<=centre.top,
       texte:[...carte.children].slice(0,-1).map(n=>n.textContent),
       actions:[...carte.querySelectorAll('.lvh-tg-actions .k2r .k2k')].map(n=>n.textContent)};
   });
-  ok(tg.i===0&&tg.mode==='telegram'&&tg.grind&&tg.pile==='1'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
+  ok(tg.i===0&&tg.mode==='telegram'&&tg.titre==='Remember your path to greatness.'&&tg.largeur>=340&&tg.textePx>=12&&tg.grind&&tg.pile==='1'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
     &&tg.texte.join('|')==='TotehmBot · Telegram example|Calisthenics|Are you on it?|↺ Why: Peak body energy & sharp focus all day'
     &&tg.actions.join('|')==='On It|No Time|No Energy',
     'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
@@ -136,28 +144,33 @@ try{
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity>.98);
   const gpt=await pg.evaluate(()=>{
     const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf'), carte=h.querySelector('.lvh-gp .lvh-talk-card');
-    return {i:+h.dataset.i, mode:h.dataset.preview, cinq:sf.classList.contains('is-grind')&&!sf.classList.contains('is-grind-only')
+    const r=carte.getBoundingClientRect(), titre=h.querySelector('.dc-s.is-on .dc-tw');
+    return {i:+h.dataset.i, mode:h.dataset.preview, titre:titre.textContent,
+      totehmCompact:!!titre.querySelector('.lvh-totehm')&&['0px','normal'].includes(getComputedStyle(titre.querySelector('.lvh-totehm')).letterSpacing),
+      largeur:r.width, textePx:parseFloat(getComputedStyle(carte.querySelector('.lvh-gp-turn')).fontSize),
+      cinq:sf.classList.contains('is-grind')&&!sf.classList.contains('is-grind-only')
       &&[...sf.querySelectorAll('.sfv-s,.sfv-v')].every(e=>+getComputedStyle(e).opacity>.98),
       auDessus:carte.getBoundingClientRect().bottom<=sf.querySelector('.sfv-g').getBoundingClientRect().top,
       texte:[...carte.children].map(n=>n.textContent)};
   });
-  ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.cinq&&gpt.auDessus
+  ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.titre==='Reflect on your TOTEHM. Choose your next move.'&&gpt.totehmCompact
+    &&gpt.largeur>=340&&gpt.textePx>=12&&gpt.cinq&&gpt.auDessus
     &&gpt.texte.join('|')==='Higher GPT · Spot match|You · Calisthenics session right now. Where?|Higher GPT · Head to Parque Eduardo VII pull-up bars. 20 min explosive circuit, wired to your Habits & Vision.',
     'Higher GPT propose un spot de callisthénie au-dessus des cinq vues → '+JSON.stringify(gpt));
   const chatgpt=await ecran(pg);
-  ok(chatgpt.sousTitre==='Turn every moment into a sharp, decisive move aligned with your own T O T E H M.'
+  ok(chatgpt.sousTitre==='Turn every moment into a sharp, decisive move aligned with your own TOTEHM.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'
     &&chatgpt.cta==='MY CHATGPT','Higher GPT affiche son texte et son bouton');
   await pg.click('#lvd-tab-totehm');
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity<.02);
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
   const attendu=[
-    ['totehm','lvh-pp','Built for greatness.','OPEN MY T O T E H M',e.sousTitre,e.science],
-    ['higher','lvh-pp','Flip every negative into power.','Get Higher',
+    ['totehm','lvh-pp','Architect your greatness.','OPEN MY TOTEHM',e.sousTitre,e.science],
+    ['higher','lvh-pp','Turn negative into power.','Get Higher',
       'The TotehmPaper opens the Stoner Experience: turning bad thoughts, heavy emotions, and dark impulses into sharp drive like top performers.',
       'BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION & EEG FOCUS RESEARCH'],
     ['inspiration','lvh-pp','Rise alongside proven minds.','FIND AN ECOSYSTEM',
-      "Step inside a creator's T O T E H M and experience high-level habits and frameworks in action.",
+      "Step inside a creator's TOTEHM and experience high-level habits and frameworks in action.",
       'ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING & DELIBERATE PRACTICE'],
     ['club','lvh-rd','Bring your greatness to life.','ENTER HIGHER CLUB',
       'Connect with driven people, live spots, and shared habits in the real world right now.',
@@ -170,13 +183,17 @@ try{
     vu.push([x.scene,x.objets.join('+'),x.tw,x.cta,x.sousTitre,x.science]);
     perforations.push(await pg.locator('#lvd-cta .lvh-ticket-face path').evaluate(p=>(p.getAttribute('d').match(/M /g)||[]).length));
     if(x.scene==='higher'){
+      await pg.waitForFunction(()=>document.querySelector('#lvd .dc-s.is-on .lvh-negative')&&document.querySelector('#lvd .dc-s.is-on .lvh-power'));
       const get=await pg.evaluate(()=>{
         const c=document.getElementById('lvd-cta'), mot=c.querySelector('.lvh-get'), badge=c.querySelector('.lvh-ticket-label svg');
+        const neg=document.querySelector('#lvd .dc-s.is-on .lvh-negative'), power=document.querySelector('#lvd .dc-s.is-on .lvh-power');
         return {corail:getComputedStyle(mot).color, police:getComputedStyle(mot).fontFamily, graisse:getComputedStyle(mot).fontWeight,
-          taille:badge.getBoundingClientRect().width, fond:getComputedStyle(c.querySelector('.lvh-ticket-face')).visibility};
+          taille:badge.getBoundingClientRect().width, fond:getComputedStyle(c.querySelector('.lvh-ticket-face')).visibility,
+          phrase:neg.parentElement.textContent, negative:getComputedStyle(neg).color, power:getComputedStyle(power).color};
       });
-      ok(get.corail==='rgb(251, 213, 202)'&&get.police.includes('Quantico')&&get.graisse==='700'&&get.taille>=98&&get.fond==='hidden',
-        'Get Higher conserve le slogan en grand et le Get en Quantico gras corail → '+JSON.stringify(get));
+      ok(get.corail==='rgb(251, 213, 202)'&&get.police.includes('Quantico')&&get.graisse==='700'&&get.taille>=98&&get.fond==='hidden'
+        &&get.phrase==='Turn negative into power.'&&get.negative==='rgb(116, 49, 105)'&&get.power==='rgb(127, 163, 232)',
+        'Stoner transforme negative (rouge-violet) en power (bleu clair), puis garde Get Higher → '+JSON.stringify(get));
     }
     if(x.scene==='inspiration'){
       await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
@@ -197,7 +214,7 @@ try{
   ok([...new Set(cadres)].length===1&&/^(\d+)×\1$/.test(cadres[0]),
      'les quatre cadres gardent les mêmes dimensions carrées → '+JSON.stringify([...new Set(cadres)]));
   ok(JSON.stringify(vu)===JSON.stringify(attendu),
-     'T O T E H M, Get Higher, écosystèmes, Club → '+JSON.stringify(vu));
+     'TOTEHM, Get Higher, écosystèmes, Club → '+JSON.stringify(vu));
   ok(perforations.every(n=>n>=6)&&new Set(perforations).size>1,
      'le nombre de perforations suit la largeur des libellés → '+perforations.join(', '));
   const piece=await pg.evaluate(()=>document.querySelector('#lvd .lvh-pp .sfcmd').className);
@@ -245,8 +262,8 @@ try{
    ok(e0===0&&e1>e0&&e2>e1&&vus.every(v=>v.o)&&iw>=e1&&ic>=e2&&iw<ic,
       'l\'ordre : l\'objet se transforme (0, toujours visible), PUIS la phrase (1), PUIS la porte (2) → '+JSON.stringify({e0,e1,e2,iw,ic}));}
   await pg.screenshot({path:OUT+'/accueil_discover.png'});
-  /* 60 / 30 / 10 : hors de l'objet (ses couleurs sont natives), aucune couleur */
-  const coul=await pg.evaluate(()=>{const vus=new Set();for(const e of document.querySelectorAll('#lvd *')){ if(e.closest('.tw,.dc-hero,.k2-x,.lvh-get')) continue; const c=getComputedStyle(e);
+  /* 60 / 30 / 10 : hors de l'objet (ses couleurs sont natives) et des deux mots qui disent sa polarité, aucune couleur */
+  const coul=await pg.evaluate(()=>{const vus=new Set();for(const e of document.querySelectorAll('#lvd *')){ if(e.closest('.tw,.dc-hero,.k2-x,.lvh-get,.lvh-negative,.lvh-power')) continue; const c=getComputedStyle(e);
       for(const v of [c.color,c.backgroundColor]){ const m=v.match(/\d+(\.\d+)?/g); if(!m||(m[3]!==undefined&&+m[3]===0)) continue; const [r,g,b]=m.map(Number); if(Math.max(r,g,b)-Math.min(r,g,b)>24) vus.add(v); } } return [...vus];});
   ok(coul.length===0,'60 / 30 / 10 : hors de l\'objet, noir, blanc, gris — rien d\'autre → '+JSON.stringify(coul));
   /* sans TOTEHM, toutes les portes mènent à la même : s'inscrire */
@@ -319,7 +336,7 @@ try{
   await pg.click('#lvd-tab-chatgpt'); portes.push((await ecran(pg)).cta);
   await pg.click('#lvd-tab-totehm');
   for(let k=0;k<4;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
-  ok(JSON.stringify(portes)===JSON.stringify(['CONFIGURE TOTEHMBOT','MY CHATGPT','OPEN MY T O T E H M',
+  ok(JSON.stringify(portes)===JSON.stringify(['CONFIGURE TOTEHMBOT','MY CHATGPT','OPEN MY TOTEHM',
      'Get Higher','FIND AN ECOSYSTEM','ENTER HIGHER CLUB']),
      'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};

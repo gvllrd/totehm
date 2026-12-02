@@ -2916,7 +2916,9 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     interrompre(); repartition=null; note.textContent='';
     const s=++geoSeq; geoAttente=true;
     loc.setAttribute('aria-busy','true');
-    position({frais:clic}).then(p=>{
+    /* La position se demande EXACTEMENT comme la prise d'un spot (`precis`) : haute précision, 8 s. Un ordinateur la
+       trouve par le Wi-Fi en plusieurs secondes ; à 5 s la carte abandonnait et repartait de zéro (12 s, ou rien). */
+    position({frais:clic,precis:true}).then(p=>{
       if(s!==geoSeq) return;
       annulerPosition();
       if(!p){
@@ -3032,7 +3034,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(p.enfants.length>1&&groupesOuverts()) ouvrirGroupe(p);
       else{
         const cle=p.lieu.cle, avec=repartition?.ids.has(cle)?[cle,...[...repartition.ids].filter(o=>o!==cle)]:null;
-        voir(cle,avec);
+        avalerClic(); voir(cle,avec);
       }
       return;
     }
@@ -3041,6 +3043,15 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       dernierTap=null; repartition=null; viserZoom(k*2.5,x,y);
     }else dernierTap={t:maintenant,x,y};
   };
+  /* 02/12 — le spot s'ouvre au RELÂCHEMENT ; le navigateur envoie ensuite le clic à ce qui est sous le doigt, c'est-à-dire
+     à la touche du spot qui vient d'apparaître (mesuré : PASSES s'ouvrait toute seule). Ce clic-là est avalé, une fois,
+     500 ms au plus. */
+  function avalerClic(){
+    const t=performance.now();
+    const f=ev=>{ window.removeEventListener('click',f,true); if(performance.now()-t<500){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
+    window.addEventListener('click',f,true);
+    setTimeout(()=>window.removeEventListener('click',f,true),500);
+  }
   c.addEventListener('pointerup',relacher);
   c.addEventListener('pointercancel',relacher);
   c.addEventListener('lostpointercapture',relacher);
@@ -3557,7 +3568,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-01-boutons';
+const BUILD='2026-12-02-le-discover';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),
