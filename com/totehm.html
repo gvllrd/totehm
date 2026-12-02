@@ -4405,6 +4405,8 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .lv-tree[aria-pressed="false"]{opacity:.55;text-decoration:line-through;text-decoration-thickness:1px}
 @media(hover:hover){.lv-tree:hover{color:#fff;opacity:1}}
 body.no-tree #lv-ram{display:none}
+/* Wah · 02/12/2026 : le contrôle Tree reste disponible sur desktop, masqué sur mobile. */
+@media(max-width:650px){#lv-tree-k{display:none!important}}
 /* Le Discover prend tout l'écran PAR-DESSUS l'accueil, qui ne bouge pas dessous (`body.is-dc` : ses gestes sont rendus). */
 /* 17/11 — L'ILLUSTRATION D'UN ÉCRAN (`DISC`, `ILL`) : au-dessus du titre, faite des éléments du site — box natives (leurs
    couleurs natives), la pièce TOTEHM, le badge [Higher], le GPT qui tourne. Le reste reste noir, blanc, gris. */
