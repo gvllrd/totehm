@@ -4556,6 +4556,19 @@ body.no-tree #lv-ram{display:none}
 @media(prefers-reduced-motion:reduce){
   #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-r,.lvh-what,.lvh-ticket-face,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
 }
+/* La face des boutons du Discover remplace les filets et le relief colorés. */
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
+  background:none;border:0;border-radius:0;box-shadow:none;--ticket-gris:#242429}
+:is(.paper-ticket,#lv .spot-key>.paper-ticket)::before{content:'';position:absolute;inset:0;z-index:-1;
+  border-radius:0;background:var(--ticket-gris);clip-path:var(--ticket-decoupe,none);
+  box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
+:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
+.spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
+@media(hover:hover){
+  :is(.paper-ticket:not(:disabled):hover,.spot-key:not(:disabled):hover>.paper-ticket){--ticket-gris:#303037}
+}
+:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
+@media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -10581,7 +10594,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-la-touche';
+const BUILD='2026-12-02-boutons-perfo';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17168,6 +17181,56 @@ window.addEventListener('pageshow',e=>{
       };
     })();
 
+    function cheminBouton(w,h){
+      // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
+      const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+      const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+      const depart=(w-(colonnes-1)*pas)/2;
+      const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+      const chemins=['M0 0H'+w+'V'+h+'H0Z'];
+      for(let i=0;i<colonnes;i++){
+        const x=depart+i*pas;
+        chemins.push(trou(x,0),trou(x,h));
+      }
+      for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
+      return chemins.join(' ');
+    }
+
+    // Les boutons sont recréés à chaque étape des panneaux et à l'ouverture des spots.
+    {
+      const selecteur='.grid-order button, .sf-nav button, .take-primary, .take-stage .sfc, '
+        +'.cap-b:not(.k2r), .spot-key.k2r>.paper-key, .card-more summary, .tlv-file a, '
+        +'.ssp-info .ssp-acts button:not(.spot-key), .tlv-b .ssp-acts button:not(.spot-key)';
+      const tracer=el=>{
+        const w=el.clientWidth, h=el.clientHeight;
+        if(w&&h) el.style.setProperty('--ticket-decoupe','path(evenodd, "'+cheminBouton(w,h)+'")');
+      };
+      const tailles=typeof ResizeObserver==='function'
+        ? new ResizeObserver(l=>l.forEach(({target})=>tracer(target)))
+        : null;
+      const ajouter=el=>{
+        el.classList.add('paper-ticket');
+        if(tailles) tailles.observe(el);
+        else tracer(el);
+      };
+      const parcourir=(el,sel,f)=>{
+        if(el.nodeType!==1) return;
+        if(el.matches(sel)) f(el);
+        el.querySelectorAll(sel).forEach(f);
+      };
+      parcourir(document.body,selecteur,ajouter);
+      new MutationObserver(l=>{
+        for(const m of l){
+          for(const el of m.removedNodes){
+            if(!el.isConnected&&tailles) parcourir(el,'.paper-ticket',b=>tailles.unobserve(b));
+          }
+          for(const el of m.addedNodes){
+            if(el.isConnected) parcourir(el,selecteur,ajouter);
+          }
+        }
+      }).observe(document.body,{childList:true,subtree:true});
+    }
+
     /* Greatness ouvre le récit au-dessus de l'accueil. Les scènes correspondent aux usages dans le menu. */
     const DISC=(()=>{
       const el=$('lvd'), cta=$('lvd-cta'), diagD={ouvertures:0, portes:0, parScroll:0};
@@ -17180,19 +17243,8 @@ window.addEventListener('pageshow',e=>{
       function tracerTicket(){
         const w=cta.clientWidth, h=cta.clientHeight;
         if(!w||!h) return;
-        // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
-        const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
-        const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
-        const depart=(w-(colonnes-1)*pas)/2;
-        const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
-        const chemins=['M0 0H'+w+'V'+h+'H0Z'];
-        for(let i=0;i<colonnes;i++){
-          const x=depart+i*pas;
-          chemins.push(trou(x,0),trou(x,h));
-        }
-        for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
         ticket.setAttribute('viewBox','0 0 '+w+' '+h);
-        decoupe.setAttribute('d',chemins.join(' '));
+        decoupe.setAttribute('d',cheminBouton(w,h));
       }
       if(typeof ResizeObserver==='function') new ResizeObserver(tracerTicket).observe(cta);
       /* ⚠️ 27/11 (Wah) : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ». L'objet n'imite donc

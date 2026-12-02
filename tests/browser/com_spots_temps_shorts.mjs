@@ -232,8 +232,8 @@ try{
   ok(note.mot===COMMENTAIRE&&note.lignes==='pre-wrap'&&note.scroll&&note.dedans,nom+' · le commentaire publié garde ses lignes et défile dans la box noire');
   /* 02/12 (Wah) : les touches au format du TOTEHM déployé et de [FERMER], « disposées comme les touches d'une
      PlayStation » au-dessus du bloc noir : △ SHARE vert · ○ DELETE rouge-violet · ✕ GO blanc · □ PASSES jaune ; un VRAI
-     losange (autant d'écart en hauteur qu'en largeur), calé à droite, posé sur un disque noir translucide, le relief
-     des touches à la couleur de la vue (une Habit : navy) ; le bloc noir DÉCOLLÉ un peu de la box Habit (4 px). */
+     losange (autant d'écart en hauteur qu'en largeur), calé à droite, posé sur un disque noir translucide.
+     Les quatre touches ont la face grise perforée du Discover. */
   await pg.evaluate(()=>{ window.__part=null; navigator.share=d=>{ window.__part=d; return Promise.resolve(); }; });
   const band=await pg.evaluate(()=>{
     const info=document.querySelector('#rdr-sh .lsh.is-ici .ssp-info')||document.querySelector('#rdr-sh .ssp-info'); if(!info) return null;
@@ -251,13 +251,17 @@ try{
         &&Math.abs((dr.x-g.x)-(bas.y-h.y))<1,
       droite:R.right-dr.r<24,
       disque:disque.content==='""'&&disque.borderRadius==='50%'&&disque.backgroundColor==='rgba(0, 0, 0, 0.5)'&&/blur\(8px\)/.test(disque.backdropFilter),
-      relief:keys.filter(k=>!k.matches('.is-sur')).every(k=>/rgb\(51, 51, 102\) 0px 4px 0px/.test(getComputedStyle(k.querySelector('.paper-key'),'::before').boxShadow)),
+      perforations:keys.every(k=>{
+        const face=getComputedStyle(k.querySelector('.paper-key'),'::before');
+        return ['rgb(36, 36, 41)','rgb(48, 48, 55)'].includes(face.backgroundColor)
+          &&face.boxShadow==='none'&&face.clipPath.startsWith('path(evenodd,');
+      }),
       couleurs:{go:trait('data-go'),share:trait('data-share'),passes:trait('data-passes'),del:trait('data-del')}}; });
   ok(band&&band.b.join('|')==='go|share|passes|delete'&&band.format&&band.ordre==='ssp-row>sdata>ssp-box'&&band.dessus
-    &&band.ecart===4&&band.rayon==='16px'&&band.losange&&band.droite&&band.disque&&band.relief
+    &&band.ecart===4&&band.rayon==='16px'&&band.losange&&band.droite&&band.disque&&band.perforations
     &&band.couleurs.go==='rgb(255, 255, 255)'&&band.couleurs.share==='rgb(99, 153, 34)'
     &&band.couleurs.passes==='rgb(252, 190, 33)'&&band.couleurs.del==='rgb(116, 49, 105)',
-    nom+' · les touches en vrai losange de manette sur un disque translucide, relief navy, au-dessus du bloc noir décollé de 4 px de la Habit → '+JSON.stringify(band));
+    nom+' · les touches perforées en losange sur le disque translucide, au-dessus du bloc noir décollé de 4 px de la Habit → '+JSON.stringify(band));
   await pg.evaluate(()=>{ const b=(document.querySelector('#rdr-sh .lsh.is-ici [data-share]')||document.querySelector('#rdr-sh [data-share]')); b.click(); });
   await pg.waitForTimeout(400);
   const part=await pg.evaluate(()=>window.__part);

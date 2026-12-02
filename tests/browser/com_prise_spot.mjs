@@ -94,6 +94,14 @@ try{
   await ch.setFiles({name:'here.png',mimeType:'image/png',buffer:PNG});
   await pg.locator('#rdr-new .take-preview img').waitFor();
   ok(await etape(pg)==='media'&&envois()===0,nom+' · aperçu local avant de continuer');
+  await pg.waitForFunction(()=>{
+    const bouton=document.querySelector('#rdr-new [data-ns="media-next"]');
+    return bouton&&getComputedStyle(bouton,'::before').clipPath.startsWith('path(evenodd,');
+  });
+  ok(await pg.locator('#rdr-new [data-ns="media-next"]').evaluate(b=>{
+    const face=getComputedStyle(b,'::before');
+    return getComputedStyle(b).borderBottomWidth==='0px'&&face.backgroundColor==='rgb(36, 36, 41)';
+  }),nom+' · le bouton de la nouvelle étape reprend la face perforée du Discover');
   await pg.click('#rdr-new [data-ns="media-next"]');
 
   const habits=await pg.locator('#rdr-new .sfb .tb .v-name').allTextContents();
