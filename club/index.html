@@ -9,8 +9,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>FIGHER.CLUB — meet in reality</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
+<title>Figher Club</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Spots around you, made visible by members for members: a Habit of a TOTEHM, in one exact place, at one exact moment.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,7 @@
   --tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%23333366'/%3E%3Ccircle cx='12' cy='0' r='3' fill='%23000'/%3E%3Ccircle cx='12' cy='24' r='3' fill='%23000'/%3E%3Ccircle cx='0' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='24' cy='12' r='3' fill='%23000'/%3E%3C/svg%3E");
   --q:'Quantico',sans-serif;--mono:'Space Mono',monospace;
   --top:calc(env(safe-area-inset-top,0px));--bot:calc(env(safe-area-inset-bottom,0px));
+  --club-title-offset:0px;
   --ease:cubic-bezier(.2,.9,.25,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -40,15 +41,22 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
   font-family:var(--q);font-weight:400;font-size:12px;color:#fbd5ca;padding:6px 4px}
 #member-txt{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 12/11 (Wah) — PLUS DE TOTEHM AU CENTRE EN HAUT : « tu peux enlever le totehm central en haut qui ne
-   sert à rien ». Le coin membre porte déjà LE TOTEHM qui tourne, et un tap y ramène à totehm.com : deux
-   fois le même objet sur le même écran, dont un sans fonction propre. Le haut du Club est au Club. */
-/* À 390 px le coin membre et la bascule tiennent sur UNE ligne : CONNECT passe sur deux lignes avant elle. */
 #who .mc:not(.is-in){max-width:calc(62vw - 40px)!important}
+
+/* Le papier perforé et le lettrage de Figher Club dans Think same but opposite. */
+.club-title{position:fixed;top:calc(6px + var(--top) + var(--club-title-offset));left:50%;translate:-50% 0;z-index:92;
+  isolation:isolate;display:flex;align-items:center;justify-content:center;gap:6px;width:156px;aspect-ratio:3;
+  color:#fff;font:400 22px/1 var(--q);white-space:nowrap;pointer-events:none}
+.club-title svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:var(--navy)}
+.club-title img{width:17px;height:17px;border-radius:50%;outline:1px solid #9393ad}
+@supports (-webkit-text-stroke:1px currentColor){
+  .club-title span{-webkit-text-fill-color:transparent;-webkit-text-stroke:1px currentColor}
+}
+@media(max-width:540px){:root{--club-title-offset:50px}}
 
 /* Les commandes de Radar et Grid partagent les touches SELECT de Totehm. */
 #rdr-mode{position:fixed;left:50%;bottom:calc(48px + var(--bot));translate:-50% 0;z-index:95}
-#rdr-flt{position:fixed;top:calc(63px + var(--top));left:0;right:0;z-index:92;display:flex;justify-content:center;pointer-events:none}
+#rdr-flt{position:fixed;top:calc(63px + var(--top) + var(--club-title-offset));left:0;right:0;z-index:92;display:flex;justify-content:center;pointer-events:none}
 #rdr-flt button{pointer-events:auto}
 :is(#rdr-mode,#rdr-flt) .k2r{--k2r-w:31px;--k2r-h:24px;min-width:46px}
 :is(#rdr-mode,#rdr-flt) .k2l{opacity:1;color:#b5b5c3}
@@ -56,7 +64,7 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 #rdr-mode .k2l span{color:#8a8a92}
 #rdr-select[aria-pressed="false"] .radar-label,#rdr-select[aria-pressed="true"] .grid-label{color:#fff}
 #rdr-mode .k2r[aria-pressed="true"] .k2k,#rdr-flt .k2r.is-on .k2k{background:linear-gradient(#414165,#23233c)}
-#rdr-say{position:fixed;top:calc(106px + var(--top));left:10px;right:10px;z-index:91;text-align:center;margin:0;
+#rdr-say{position:fixed;top:calc(106px + var(--top) + var(--club-title-offset));left:10px;right:10px;z-index:91;text-align:center;margin:0;
   font:400 9px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim);pointer-events:none}
 
 /* ══ LES VUES — chacun DÉFILE librement sous l'en-tête ══ */
@@ -65,7 +73,7 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 .view.is-on{visibility:visible;opacity:1;transition:opacity .28s ease,visibility 0s}
 #v-grid{z-index:12}
 /* ce qui défile passe SOUS l'en-tête : un fondu noir le garde lisible (la grille et la liste sous le radar) */
-body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(112px + var(--top));z-index:90;pointer-events:none;
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(112px + var(--top) + var(--club-title-offset));z-index:90;pointer-events:none;
   background:linear-gradient(#000 52%,rgba(0,0,0,0));opacity:0;transition:opacity .25s ease}
 body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .rd-top{position:relative;height:100dvh;min-height:340px}
@@ -97,7 +105,7 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 #rdr-zoom button{min-width:36px;min-height:36px;font-size:14px;line-height:1;text-align:center}
 #rdr-span{min-width:62px;padding:5px 8px;text-align:center;white-space:nowrap;font:400 9px/1.4 var(--mono);letter-spacing:.07em;color:var(--lo)}
 /* 23/11 : la grille descend sous la ligne de `#rdr-say` (« nothing near me yet… ») — le « + » ne la frôle plus */
-#rdr-g-f{padding:calc(124px + var(--top)) 5px calc(104px + var(--bot))}
+#rdr-g-f{padding:calc(124px + var(--top) + var(--club-title-offset)) 5px calc(104px + var(--bot))}
 .empty{position:absolute;left:0;right:0;top:46%;padding:0 28px;text-align:center;font-size:10px;line-height:1.7;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 /* SOUS LE RADAR : les spots autour de moi, du plus proche au plus loin */
 #rdr-list{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px calc(90px + var(--bot))}
@@ -132,7 +140,7 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 @media(hover:hover){.tl-add:hover{color:#fff}}
 
 /* L'ajout garde la forme de sa première tuile dans la grille. */
-#rdr-plus{position:absolute;left:max(15px,env(safe-area-inset-left));top:calc(10px + var(--top) + 100px);z-index:6}
+#rdr-plus{position:absolute;left:max(15px,env(safe-area-inset-left));top:calc(110px + var(--top) + var(--club-title-offset));z-index:6}
 #rdr-plus .tl-add{width:64px;display:flex;flex-direction:column;gap:1px;background:#0e0e13;outline-offset:-5px;
   font:700 8px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase}
 #rdr-plus .tl-add b{font:400 22px/1 var(--mono)}
@@ -376,6 +384,7 @@ body.is-detail #rdr-plus{opacity:0;pointer-events:none;transition:opacity .2s ea
 /* un panneau ouvert : tout ce qui n'est pas lui s'efface */
 body.is-nspot #rdr-flt,body.is-nspot #rdr-mode,body.is-nspot #who,body.is-nspot #rdr-say,
 body.is-sf #rdr-flt,body.is-sf #rdr-mode,body.is-sf #who,body.is-sf #rdr-say{opacity:0;pointer-events:none}
+body:is(.is-detail,.is-nspot,.is-sf,.is-dc) .club-title{visibility:hidden}
 /* « Simple terms of use » tout en bas ; une vue qui DÉFILE (la grille ou la liste sous la carte) l'efface. */
 body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 @media(hover:hover){#member:hover,#terms:hover,.sd-tag:hover,.note:hover,.v-sub:hover,.mg-l:hover,.by:hover,
@@ -944,6 +953,11 @@ body:has(.mc.is-in) #club-disc:hover,
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol></svg>
 <div id="who"><button id="member" class="mc" type="button" aria-label="Connect with my TOTEHM"><i></i><span id="member-txt">CONNECT WITH MY TOTEHM</span></button><a id="terms" class="mc-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a></div>
 
+<h1 class="club-title">
+  <svg viewBox="0 0 600 200" aria-hidden="true"><rect width="600" height="200" mask="url(#hbmask)"/></svg>
+  <span>Figher</span> <img src="/favicon.svg" width="17" height="17" alt=""> <span>Club</span>
+</h1>
+
 <div id="rdr-mode">
   <button id="rdr-select" type="button" class="k2r is-select" data-hover-art aria-label="Grid view" aria-pressed="false" aria-controls="v-radar v-grid">
     <i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="radar-label">Radar</span><span class="grid-label">Grid</span></span>
@@ -1176,7 +1190,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-02-ma-ville';
+const BUILD = '2026-12-02-figher-club';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
