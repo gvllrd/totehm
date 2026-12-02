@@ -318,7 +318,9 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     interrompre(); repartition=null; note.textContent='';
     const s=++geoSeq; geoAttente=true;
     loc.setAttribute('aria-busy','true');
-    position({frais:clic}).then(p=>{
+    /* La position se demande EXACTEMENT comme la prise d'un spot (`precis`) : haute précision, 8 s. Un ordinateur la
+       trouve par le Wi-Fi en plusieurs secondes ; à 5 s la carte abandonnait et repartait de zéro (12 s, ou rien). */
+    position({frais:clic,precis:true}).then(p=>{
       if(s!==geoSeq) return;
       annulerPosition();
       if(!p){
