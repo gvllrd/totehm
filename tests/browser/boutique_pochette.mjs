@@ -78,9 +78,9 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     autres: document.querySelectorAll('#bxd iframe, #bxd .dc-s').length,
     manche: getComputedStyle(document.querySelector('#bjoy')).visibility
   }));
-  ok(g.source.endsWith('/same_but_opposite.mp4') && g.texte === 'Experience our dope branding'
-     && g.lien === 'https://www.totehm.space/' && g.videos === 1 && g.autres === 0 && g.manche === 'hidden',
-    'GREATNESS joue le film et affiche le lien vers totehm.space ' + JSON.stringify(g));
+  ok(g.source.endsWith('/same_but_opposite.mp4') && g.texte === 'Enter the New York space'
+     && g.lien === 'https://www.totehm.space/new-york' && g.videos === 1 && g.autres === 0 && g.manche === 'hidden',
+    'GREATNESS joue le film et affiche le lien vers l'espace New York ' + JSON.stringify(g));
   await pg.keyboard.press('ArrowDown');
   ok((await B(pg)).great && await pg.locator('#gt-go').isVisible(), 'la flèche du bas reste dans le lecteur');
   await pg.waitForFunction(() => getComputedStyle(document.querySelector('#bxd')).opacity === '1');
@@ -360,8 +360,8 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.goto('https://www.higher.boutique/greatness');
   await pg.waitForFunction(() => window.__totehm_boutique?.().great && !document.querySelector('#gt-vid').paused);
   await pg.click('#gt-go');
-  await pg.waitForURL('https://www.totehm.space/');
-  ok(await pg.title() === 'Totehm Space', 'le bouton Experience our dope branding mène à totehm.space');
+  await pg.waitForURL('https://www.totehm.space/new-york');
+  ok(await pg.title() === 'Totehm Space', 'le bouton Enter the New York space mène à totehm.space/new-york');
   ok(!log.errors.filter(e => !/404|Failed to load/.test(e)).length, '/greatness : aucune erreur ' + log.errors.join(' | '));
 }
 await browser.close();
