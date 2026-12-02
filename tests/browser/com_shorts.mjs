@@ -312,8 +312,8 @@ try{
      'un tap sur le point : SON spot en grand, par-dessus la carte (un spot par écran, aimanté), ✕ pour revenir');
   ok(sh2.pol===0&&sh2.fond==='rgb(0, 0, 0)'&&sh2.src&&sh2.fit==='contain'&&sh2.rond==='0px',
      '21/10 · PLUS DE POLAROID : l\'image TELLE QU\'ELLE (contain, ni cadre ni recadrage) sur le NOIR → '+JSON.stringify({pol:sh2.pol,fond:sh2.fond,fit:sh2.fit}));
-  ok(sh2.dessus&&sh2.nom==='Call mum'&&sh2.sdR==='16px 16px 0px 0px'&&/I will be there/i.test(sh2.st)&&/Space Mono/.test(sh2.tagF),
-     '22/10 · comme à gauche : la Habit Box en bas du bloc, et JUSTE AU-DESSUS les infos au format de figher.club (`.sdata` : rayon 16 en haut, COLLÉ sur la box depuis le 02/12, étiquettes Space Mono, l\'état en premier) ; 29/10 : le bloc remonte sous l\'image quand il y tient → '+sh2.sdR);
+  ok(sh2.dessus&&sh2.nom==='Call mum'&&sh2.sdR==='16px'&&/I will be there/i.test(sh2.st)&&/Space Mono/.test(sh2.tagF),
+     '22/10 · comme à gauche : la Habit Box en bas du bloc, et JUSTE AU-DESSUS les infos au format de figher.club (`.sdata` : rayon 16, décollé de 4 px de la box depuis le 02/12, étiquettes Space Mono, l\'état en premier) ; 29/10 : le bloc remonte sous l\'image quand il y tient → '+sh2.sdR);
   await pg.click('#rdr-sh .ssp-s .ssp-box .loupe[data-vz]');await pg.waitForTimeout(300);
   const rz=await pg.evaluate(()=>({zoom:!!document.querySelector('#rdr-sh .ssp-s .ssp-box .v-col.is-zoom'),voir:document.body.classList.contains('rdr-voir'),gate:document.body.classList.contains('gate')}));
   ok(sh2.loupe&&/rgba\(0, 0, 0/.test(sh2.ombre)&&rz.zoom&&rz.voir&&rz.gate,'22/10 · la box surélevée porte sa LOUPE : elle s\'agrandit en place, le spot reste ouvert, le Totehm fermé → '+JSON.stringify(rz));

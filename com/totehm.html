@@ -3766,9 +3766,12 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
    « disposées comme les touches d'une PlayStation » : le LOSANGE, calé à droite. △ en haut SHARE (vert, Love
    `#639922`) · ○ à droite DELETE (rouge-violet `#743169`) — TAKE sur le spot d'un autre · ✕ en bas GO (blanc) ·
    □ à gauche PASS(ES) (jaune, Enrich `#fcbe21`). CALENDAR (un spot à venir) se tient à gauche du losange. Une place
-   sans touche reste vide, comme sur la manette. Armée (« delete? »), la touche prend le rouge-violet. */
+   sans touche reste vide, comme sur la manette. Armée (« delete? »), la touche prend le rouge-violet.
+   LA COULEUR DE LA VUE (« à la manière des touches du TOTEHM en fonction des vues ») : le relief des touches lit
+   `--spot-vue`, comme le manche du TOTEHM lit `--joy-vue` (habitudes navy · objectifs bleu · répulsions rouge-violet) ;
+   un spot montre une box Habit, donc navy. Une autre vue n'a qu'à poser `--spot-vue` sur `.spot-actions`. */
 .spot-key.k2r{--k2r-w:40px;--k2r-h:40px;flex:none;min-width:52px;gap:6px;touch-action:manipulation}
-.spot-key.k2r>.paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed}
+.spot-key.k2r>.paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--spot-vue,#0b0b0b)}
 .spot-key>.paper-key>svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .spot-key.k2r .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .spot-key[data-go]>.paper-key{color:#fff}
@@ -3781,17 +3784,25 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .spot-key:focus-visible>.paper-key{outline:1px solid #fff;outline-offset:3px}
 .spot-key:disabled{opacity:.45;cursor:default}
 .spot-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
-/* LE LOSANGE : 3 colonnes de 60 px, 4 rangées de 34 px ; une touche (40 px + son mot) tient dans deux rangées, donc △
-   et ✕ chevauchent □ et ○ d'une demi-touche, comme sur la manette, avec 10 px d'air sous chaque mot. */
-.spot-actions:has(>.spot-key){display:grid;justify-content:end;align-items:start;gap:0;
-  grid-template-columns:auto repeat(3,60px);grid-template-rows:repeat(4,34px);
-  grid-template-areas:". . h ." "ics g h d" "ics g b d" ". . b ."}
+/* LE LOSANGE (Wah, 02/12 : « remonte SHARE et descends GO pour faire plus losange ») : 3 colonnes et 3 rangées de
+   56 px. Une touche (40 px, 6 d'air, son mot de 10) mesure 56 px, donc △ et ✕ sont à 56 px de □ et ○ en hauteur
+   comme en largeur : un vrai losange, et jamais un mot sous une autre touche. */
+.spot-actions:has(>.spot-key){display:grid;justify-content:end;align-items:start;gap:0;padding:12px;isolation:isolate;
+  --spot-vue:var(--navy,#333366);
+  grid-template-columns:auto repeat(3,56px);grid-template-rows:56px 56px auto;
+  grid-template-areas:". . h ." "ics g . d" ". . b ."}
+/* SA BOX (Wah : « à la manière de la box, une box noire transparente aux formes fluides et rondes ») : un disque noir
+   translucide et flouté sous les quatre touches — le média passe dessous et les couleurs restent lisibles. Il tient
+   dans les 12 px d'air de la rangée (192 px : les touches et leurs mots y laissent 12 px au bord). CALENDAR reste dehors. */
+.spot-actions:has(>.spot-key)::before{content:"";grid-area:1/2/4/5;align-self:stretch;justify-self:stretch;margin:-12px;
+  z-index:-1;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  pointer-events:none}
 .spot-actions>.spot-key{justify-self:center}
 .spot-actions>.spot-key[data-share]{grid-area:h}
 .spot-actions>.spot-key:is([data-pass],[data-passes]){grid-area:g}
 .spot-actions>.spot-key:is([data-del],[data-take]){grid-area:d}
 .spot-actions>.spot-key[data-go]{grid-area:b}
-.spot-actions>.spot-key[data-ics]{grid-area:ics;align-self:center;margin-right:8px}
+.spot-actions>.spot-key[data-ics]{grid-area:ics;margin-right:20px}
 .spot-data{position:relative;padding-right:35px}
 .spot-loupe{position:absolute;top:3px;right:3px;width:30px;height:30px;display:grid;place-items:center;
   padding:0;border:0;background:transparent;color:#a7a7be;cursor:pointer;touch-action:manipulation}
@@ -3836,15 +3847,15 @@ button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
 .ssp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:30px;width:fit-content;max-width:100%;margin:0 auto;
   background:rgba(0,0,0,.86);border-radius:16px;padding:3px}
 .ssp-row:has(.ssp-par){padding-left:11px}   /* posé sur l'image : lisible comme `.sdata` */
-/* 02/12 (Wah) : un SPOT n'a plus de bande — ses touches forment le LOSANGE d'une PlayStation au-dessus du bloc noir,
-   calé à droite (tools/spot_card.css), et le bloc noir se COLLE sur la box Habit. La visionneuse de médias (`.tlv-b`)
-   garde sa bande. */
+/* 02/12 (Wah) : un SPOT n'a plus de bande — ses touches forment le LOSANGE d'une PlayStation, posé sur sa box ronde
+   translucide, au-dessus du bloc noir et calé à droite (tools/spot_card.css). Le bloc noir, d'abord collé sur la box
+   Habit, s'en DÉCOLLE un peu (« décolle un peu le bloc spatio-temporel de la box Habit ») : 4 px au lieu des 7 de la
+   colonne. La visionneuse de médias (`.tlv-b`) garde sa bande. */
 .ssp-info>.ssp-row{width:100%;margin:0;padding:0;background:none;border-radius:0;justify-content:space-between;row-gap:6px}
 .ssp-info>.ssp-row:has(.ssp-par){padding-left:0}
 .ssp-info>.ssp-row>.ssp-acts{flex:1 1 auto;min-width:0}
 .ssp-info>.ssp-row .ssp-par{align-self:center;background:rgba(0,0,0,.86);border-radius:16px;padding:7px 11px}
-.ssp-info>.sdata:has(+.ssp-box){border-radius:16px 16px 0 0}
-.ssp-info>.sdata+.ssp-box{margin-top:-7px}
+.ssp-info>.sdata+.ssp-box{margin-top:-3px}
 .ssp-par{display:flex;align-items:center;gap:7px;font:400 9px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#9a9aa0}
 .ssp-by{border:0;background:none;padding:0;cursor:pointer;font:400 13px/1.2 'Quantico',sans-serif;letter-spacing:0;text-transform:none;color:#fbd5ca}
 .ssp-acts{display:flex;gap:6px}
@@ -10512,7 +10523,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-les-touches';
+const BUILD='2026-12-02-le-disque';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────

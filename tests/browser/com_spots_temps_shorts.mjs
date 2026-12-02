@@ -226,8 +226,9 @@ try{
   });
   ok(note.mot===COMMENTAIRE&&note.lignes==='pre-wrap'&&note.scroll&&note.dedans,nom+' · le commentaire publié garde ses lignes et défile dans la box noire');
   /* 02/12 (Wah) : les touches au format du TOTEHM déployé et de [FERMER], « disposées comme les touches d'une
-     PlayStation » au-dessus du bloc noir, le bloc noir COLLÉ sur la box Habit : △ SHARE vert · ○ DELETE rouge-violet ·
-     ✕ GO blanc · □ PASSES jaune ; le losange calé à droite. */
+     PlayStation » au-dessus du bloc noir : △ SHARE vert · ○ DELETE rouge-violet · ✕ GO blanc · □ PASSES jaune ; un VRAI
+     losange (autant d'écart en hauteur qu'en largeur), calé à droite, posé sur un disque noir translucide, le relief
+     des touches à la couleur de la vue (une Habit : navy) ; le bloc noir DÉCOLLÉ un peu de la box Habit (4 px). */
   await pg.evaluate(()=>{ window.__part=null; navigator.share=d=>{ window.__part=d; return Promise.resolve(); }; });
   const band=await pg.evaluate(()=>{
     const info=document.querySelector('#rdr-sh .lsh.is-ici .ssp-info')||document.querySelector('#rdr-sh .ssp-info'); if(!info) return null;
@@ -237,15 +238,21 @@ try{
     const c=k=>{ const b=r.querySelector('['+k+'] .paper-key').getBoundingClientRect(); return {x:b.left+b.width/2,y:b.top+b.height/2,r:b.right}; };
     const h=c('data-share'), g=c('data-passes'), dr=c('data-del'), bas=c('data-go');
     const trait=k=>getComputedStyle(r.querySelector('['+k+'] .paper-key svg')).stroke;
+    const disque=getComputedStyle(r.querySelector('.ssp-acts'),'::before');
     return {b:keys.map(k=>k.textContent),format:keys.every(k=>k.matches('.k2r')&&k.querySelector(':scope>.paper-key')&&k.querySelector(':scope>.k2l')),
-      ordre:[...info.children].map(e=>e.className.split(' ')[0]).join('>'),dessus:R.bottom<=D.top+1,colle:Math.abs(D.bottom-X.top)<1,
-      losange:Math.abs(h.x-bas.x)<1&&Math.abs(g.y-dr.y)<1&&g.x<h.x&&h.x<dr.x&&h.y<g.y&&g.y<bas.y&&Math.abs((h.y+bas.y)/2-g.y)<1,
-      droite:R.right-dr.r<12,
+      ordre:[...info.children].map(e=>e.className.split(' ')[0]).join('>'),dessus:R.bottom<=D.top+1,ecart:Math.round(X.top-D.bottom),
+      rayon:getComputedStyle(d).borderRadius,
+      losange:Math.abs(h.x-bas.x)<1&&Math.abs(g.y-dr.y)<1&&g.x<h.x&&h.x<dr.x&&h.y<g.y&&g.y<bas.y&&Math.abs((h.y+bas.y)/2-g.y)<1
+        &&Math.abs((dr.x-g.x)-(bas.y-h.y))<1,
+      droite:R.right-dr.r<24,
+      disque:disque.content==='""'&&disque.borderRadius==='50%'&&disque.backgroundColor==='rgba(0, 0, 0, 0.5)'&&/blur\(8px\)/.test(disque.backdropFilter),
+      relief:keys.filter(k=>!k.matches('.is-sur')).every(k=>/rgb\(51, 51, 102\) 0px 4px 0px/.test(getComputedStyle(k.querySelector('.paper-key'),'::before').boxShadow)),
       couleurs:{go:trait('data-go'),share:trait('data-share'),passes:trait('data-passes'),del:trait('data-del')}}; });
   ok(band&&band.b.join('|')==='go|share|passes|delete'&&band.format&&band.ordre==='ssp-row>sdata>ssp-box'&&band.dessus
-    &&band.colle&&band.losange&&band.droite&&band.couleurs.go==='rgb(255, 255, 255)'&&band.couleurs.share==='rgb(99, 153, 34)'
+    &&band.ecart===4&&band.rayon==='16px'&&band.losange&&band.droite&&band.disque&&band.relief
+    &&band.couleurs.go==='rgb(255, 255, 255)'&&band.couleurs.share==='rgb(99, 153, 34)'
     &&band.couleurs.passes==='rgb(252, 190, 33)'&&band.couleurs.del==='rgb(116, 49, 105)',
-    nom+' · les touches en losange de manette au-dessus du bloc noir, collé sur la Habit → '+JSON.stringify(band));
+    nom+' · les touches en vrai losange de manette sur un disque translucide, relief navy, au-dessus du bloc noir décollé de 4 px de la Habit → '+JSON.stringify(band));
   await pg.evaluate(()=>{ const b=(document.querySelector('#rdr-sh .lsh.is-ici [data-share]')||document.querySelector('#rdr-sh [data-share]')); b.click(); });
   await pg.waitForTimeout(400);
   const part=await pg.evaluate(()=>window.__part);
