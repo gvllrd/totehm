@@ -61,10 +61,11 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 @media(max-width:600px){#btn-slogan{width:min(32vw,122px)}}
 
 .choice-row{display:flex;align-items:center;justify-content:center;gap:18px}
-.choice-btn{font-family:'Quantico',sans-serif;font-weight:400;font-size:16px;letter-spacing:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;color:var(--coral);padding:1px 5px;min-height:44px;border-block:12px solid transparent;background-clip:padding-box;line-height:1.1;transition:color .15s ease}
+.choice-btn{font-family:'Quantico',sans-serif;font-weight:400;font-size:22px;letter-spacing:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;color:var(--coral);display:grid;place-items:center;width:min(26vw,100px);min-height:48px;padding:0;line-height:1.1;transition:color .15s ease}
 #btn-high-blue{background-color:var(--plus)}
 #btn-low{background-color:var(--minus)}
 .choice-btn:hover{color:#626286}
+@media(max-width:600px){.choice-btn{width:min(32vw,122px)}}
 
 #below{width:min(90%,460px);display:flex;flex-direction:column;align-items:center}
 .totehm-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:10px 24px;border:0;border-radius:0;background:none;color:#e8e8e8;text-decoration:none;text-align:center;cursor:pointer;font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
