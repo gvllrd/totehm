@@ -189,11 +189,12 @@ try{
         const neg=document.querySelector('#lvd .dc-s.is-on .lvh-negative'), power=document.querySelector('#lvd .dc-s.is-on .lvh-power');
         return {corail:getComputedStyle(mot).color, police:getComputedStyle(mot).fontFamily, graisse:getComputedStyle(mot).fontWeight,
           taille:badge.getBoundingClientRect().width, fond:getComputedStyle(c.querySelector('.lvh-ticket-face')).visibility,
-          phrase:neg.parentElement.textContent, negative:getComputedStyle(neg).color, power:getComputedStyle(power).color};
+          phrase:neg.parentElement.textContent, negative:getComputedStyle(neg).color, power:getComputedStyle(power).color,
+          negFond:getComputedStyle(neg).backgroundColor, powFond:getComputedStyle(power).backgroundColor};
       });
       ok(get.corail==='rgb(251, 213, 202)'&&get.police.includes('Quantico')&&get.graisse==='700'&&get.taille>=98&&get.fond==='hidden'
-        &&get.phrase==='Turn negative into power.'&&get.negative==='rgb(116, 49, 105)'&&get.power==='rgb(127, 163, 232)',
-        'Stoner transforme negative (rouge-violet) en power (bleu clair), puis garde Get Higher → '+JSON.stringify(get));
+        &&get.phrase==='Turn negative into power.'&&get.negative==='rgb(86, 84, 119)'&&get.negFond==='rgb(100, 41, 89)'&&get.power==='rgb(69, 86, 145)'&&get.powFond==='rgb(37, 57, 115)',
+        'Stoner : negative et power ont la couleur du − et du + de la dernière image du film, surlignés de leur bloc, puis Get Higher → '+JSON.stringify(get));
     }
     if(x.scene==='inspiration'){
       await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
