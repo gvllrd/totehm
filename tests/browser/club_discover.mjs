@@ -65,6 +65,9 @@ try{
    await repere.waitFor();
    ok(await repere.getAttribute('src')===await pg.locator('link[rel="icon"]').getAttribute('href'),
      'le repère de position utilise le même SVG que le favicon');
+   const taille=await repere.boundingBox();
+   ok(taille?.width===20&&taille.height===20&&!await pg.getByRole('heading',{name:'Figher Club',exact:true}).isVisible(),
+     'le Radar affiche le repère personnel de 20 px et libère la place du titre');
    await ctx.close();
  }
 }finally{await browser.close();}

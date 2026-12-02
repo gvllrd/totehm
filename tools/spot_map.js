@@ -1,15 +1,5 @@
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function dessinerAnneauSpot(ctx,x,y,couleur,plein){
-  ctx.shadowColor=couleur; ctx.shadowBlur=10;
-  ctx.strokeStyle=couleur; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(x,y,8,0,2*Math.PI); ctx.stroke();
-  ctx.shadowBlur=0;
-  if(plein){
-    ctx.fillStyle=couleur; ctx.beginPath(); ctx.arc(x,y,3,0,2*Math.PI); ctx.fill();
-  }
-}
-
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition,marqueSpot}){
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -303,12 +293,8 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(autres.length) pts.push({...autres[0],enfants:autres});
     }
     for(const {lieu,x,y,enfants} of pts){
-      const z=lieu.z, col=couleur(z.intentions||z.habit_box?.ints||[],z), n=enfants.length;
-      if(n===1){
-        if(marqueSpot) marqueSpot(ctx,x,y,col,lieu.p.plein);
-        else pointLumineux(ctx,x,y,col,z.state==='am'?5.5:4,z.state==='am'?16:11,lieu.p.plein);
-        continue;
-      }
+      const z=lieu.z, col=couleur(z.intentions||((z.habit_box||{}).ints)||[]), n=enfants.length;
+      if(n===1){ pointLumineux(ctx,x,y,col,z.state==='am'?5.5:4,z.state==='am'?16:11,lieu.p.plein); continue; }
       ctx.fillStyle='#101010'; ctx.beginPath(); ctx.arc(x,y,Math.max(11,5+String(n).length*3),0,2*Math.PI); ctx.fill();
       ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.shadowColor=col; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
       ctx.fillStyle='#fff'; ctx.font='700 10px "Space Mono", monospace';
