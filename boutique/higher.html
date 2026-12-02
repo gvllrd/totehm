@@ -67,11 +67,12 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .choice-btn:hover{color:#626286}
 
 #below{width:min(90%,460px);display:flex;flex-direction:column;align-items:center}
-.totehm-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1px solid #626286;border-radius:0;background:none;color:#fff;text-decoration:none;font:400 14px/1.4 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;transition:opacity .15s ease}
-.totehm-link:hover{opacity:.7}
+.totehm-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:10px 24px;border:0;border-radius:0;background:#242429;color:#e8e8e8;text-decoration:none;text-align:center;cursor:pointer;font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;transition:background .16s ease;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.totehm-link:hover{background:#303037}}
+.totehm-link:active{background:#1b1b20}
+.totehm-link .lvh-totehm{letter-spacing:0;white-space:nowrap}
 #totehm-mid{margin:auto}
 #below:has(>:not([hidden])){padding-bottom:18px}
-#go-totehm{margin:22px 0 4px}
 #btn-slogan[aria-busy="true"]{animation:bz .9s ease-in-out infinite}
 @keyframes bz{0%,100%{opacity:1}50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){
@@ -83,9 +84,13 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 #close-screen{min-height:100dvh;display:flex}
 #loading{position:absolute;inset:0;z-index:12;display:grid;place-content:center;color:#aaa;font-size:12px;text-align:center;background:#000b}
 #retry{background:none;color:inherit;border:0;padding:12px;cursor:pointer;font:inherit}
-#close-inner{width:90%;max-width:460px;margin:auto;display:flex;flex-direction:column;align-items:center;padding:6vh 0;gap:10px}
-.higher-top{width:min(40vw,200px);margin-bottom:24px}
-.higher-top svg{display:block;width:100%;height:auto}
+#close-inner{width:90%;max-width:460px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vh 0}
+.box-totehm{display:block;width:min(56vw,250px);line-height:0}
+.box-totehm img{display:block;width:100%;height:auto}
+.box-higher{display:block;width:min(80vw,400px);margin-top:34px;line-height:0}
+.box-higher svg{display:block;width:100%;height:auto}
+#go-totehm{margin-top:14px}
+#go-higher{margin-top:14px}
 #wa-btn{margin-top:22px;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;display:inline-flex;align-items:center;gap:7px;transition:opacity .2s ease}
 .wa-label{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;color:#909090;letter-spacing:.08em;text-transform:uppercase;transition:color .2s ease}
 .wa-sig{display:inline-flex;width:34px;line-height:0}
@@ -192,16 +197,18 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           </svg>
         </button>
       </div>
-      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/">Write my Totehm</a>
+      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/">Write my <span class="lvh-totehm">Totehm</span></a>
     </div>
     <div id="close-screen" hidden>
       <div id="close-inner">
-        <span class="higher-top"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>
+        <span class="box-totehm"><img src="/assets/img/totehm_logo.png" alt="TOTEHM"></span>
+        <a id="go-totehm" class="totehm-link" href="https://www.totehm.com/">Write my <span class="lvh-totehm">Totehm</span></a>
+        <span class="box-higher"><svg viewBox="0 0 600 200" role="img" aria-label="Higher"><rect width="600" height="200" fill="#202040" mask="url(#hmask)"/><use href="#higher-slogan"></use><rect width="600" height="200" fill="url(#higher-key-finish)" mask="url(#hmask)"/></svg></span>
+        <a id="go-higher" class="totehm-link" href="https://www.totehm.space/new-york">Get Higher to get it</a>
         <a id="wa-btn" href="/" aria-label="By Wa">
           <span class="wa-label">By</span>
           <span class="wa-sig"><svg viewBox="0 0 592 480" xmlns="http://www.w3.org/2000/svg" fill="#ffffff"><path d="M251.16 9.34C193.94 62.03 171.52 84.45 151.99 106.59 131.36 129.98 107.56 160.24 91.6 181.42 80.32 196.41 64.09 210.86 63.96 220.76 63.96 226.54 68.22 232.45 73.58 234.65 81.97 238.09 101.23 229.84 114.57 226.81 127.5 223.79 142.08 218.83 152.81 216.63 160.52 215.12 167.53 211.95 172.62 213.74 177.16 215.26 182.39 219.25 182.93 224.61 184.17 235.61 165.74 256.38 150.47 279.49 122 322.41 37.27 428.46 18.7 458.17 12.93 467.38 11.82 474.12 8.8 477.15 7.42 478.52 6.18 479.21 4.81 479.07 3.3 478.94 0.96 477.29 0.41 475.91-0.14 474.67-0.14 473.57 1.1 471.51 8.11 458.86 81.15 402.32 125.99 365.6 176.75 324.06 226.95 283.2 290.22 235.48 373.44 172.62 559.54 31.9 584.16 24.34 587.33 23.38 588.7 23.65 589.94 24.48 591.18 25.3 591.73 27.36 591.73 28.6 591.73 29.7 591.32 30.8 590.63 31.49 589.67 32.32 587.6 33.14 586.36 33 585.27 33 584.3 32.45 583.61 31.63 582.79 30.66 582.1 28.6 582.24 27.36 582.38 26.27 582.93 25.3 583.75 24.61 584.71 23.93 586.91 23.38 588.15 23.51 589.12 23.79 590.08 24.48 590.77 25.3 591.32 25.99 591.87 27.09 591.87 28.19 591.73 29.43 591.45 30.12 589.8 32.18 574.54 50.06 379.36 180.32 296.27 243.04 233 290.63 182.8 331.48 132.18 372.89 87.61 409.47 19.8 471.23 7.97 477.97 6.32 478.94 5.91 479.21 4.81 479.07 3.57 479.07 1.64 477.97.96 477.01.27 476.05 0 475.09.13 473.57.68 469.58 4.67 462.57 11 452.39 29.98 421.58 114.57 316.63 142.22 274.54 156.66 252.67 177.02 229.01 172.48 222.82 167.94 216.63 133.97 233 116.09 236.3 100.27 239.19 81.29 246.75 70.97 242.49 63.41 239.19 56.53 230.66 56.11 222.41 55.43 210.17 72.21 192.42 84.18 175.37 99.99 152.67 124.2 123.51 144.97 99.99 164.78 77.57 187.34 55.01 205.63 37.41 219.8 23.65 237.95 5.77 244.7 2.19 246.76 1.09 247.86.82 249.1 1.09 250.2 1.23 251.3 2.05 251.85 3.02 252.54 3.84 252.81 5.22 252.67 6.32 252.67 7.28 251.16 9.34 251.16 9.34Z"/></svg></span>
         </a>
-        <a id="go-totehm" class="totehm-link" href="https://www.totehm.com/">Write my Totehm</a>
       </div>
     </div>
   </div>

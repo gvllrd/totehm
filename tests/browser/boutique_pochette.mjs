@@ -308,7 +308,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   ok(film.width === 300 && (film.x + film.width / 2) === 680,
     'Higher · sur ordinateur, la vidéo de 300 px reste centrée comme dans l’ancienne page');
   ok(await pg.locator('#totehm-mid').getAttribute('href') === 'https://www.totehm.com/'
-    && (await pg.locator('#totehm-mid').innerText()).trim() === 'Write my Totehm',
+    && (await pg.locator('#totehm-mid').textContent()).trim() === 'Write my Totehm',
     'Higher · le bouton Write my Totehm mène à totehm.com');
   await pg.locator('#btn-high-blue').click();
   const higher = pg.locator('#btn-slogan');
@@ -327,7 +327,9 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   }
   await pg.locator('#close-screen').waitFor();
   ok(await pg.locator('#go-totehm').getAttribute('href') === 'https://www.totehm.com/'
-    && (await pg.locator('#go-totehm').innerText()).trim() === 'Write my Totehm'
+    && (await pg.locator('#go-totehm').textContent()).trim() === 'Write my Totehm'
+    && await pg.locator('#go-higher').getAttribute('href') === 'https://www.totehm.space/new-york'
+    && (await pg.locator('#go-higher').textContent()).trim() === 'Get Higher to get it'
     && !(await player.innerText()).includes('Make it Happen')
     && await pg.locator('#wa-btn').getAttribute('href') === '/',
     'Higher · High part du souffle et permet de parcourir chaque étape jusqu’à la signature finale');
