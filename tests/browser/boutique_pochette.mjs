@@ -80,7 +80,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   }));
   ok(g.source.endsWith('/same_but_opposite.mp4') && g.texte === 'Enter the New York space'
      && g.lien === 'https://www.totehm.space/new-york' && g.videos === 1 && g.autres === 0 && g.manche === 'hidden',
-    'GREATNESS joue le film et affiche le lien vers l'espace New York ' + JSON.stringify(g));
+    'GREATNESS joue le film et affiche le lien vers l’espace New York ' + JSON.stringify(g));
   await pg.keyboard.press('ArrowDown');
   ok((await B(pg)).great && await pg.locator('#gt-go').isVisible(), 'la flèche du bas reste dans le lecteur');
   await pg.waitForFunction(() => getComputedStyle(document.querySelector('#bxd')).opacity === '1');
@@ -250,7 +250,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   await pg.waitForFunction(() => !window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
   // Le Higher ouvre la page de Space adaptée à la boutique, au doigt.
   await Promise.all([pg.waitForURL('**/higher'), pg.tap('#hi')]);
-  const player = pg.locator('#stoner-player'), reader = pg.locator('#neuro-panel');
+  const player = pg.locator('#stoner-player');
   const film = pg.locator('#vid-wrap > video.on');
   await film.waitFor();
   const mobileVideo = await film.boundingBox();
@@ -260,22 +260,13 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     && await pg.locator('#vid-wrap > video').count() === 2
     && await film.evaluate(v => getComputedStyle(v).borderWidth) === '0px',
     'Higher · les deux voies du lecteur jouent les films sans cadre');
-  const readerToggle = pg.locator('#neuro-toggle');
-  await readerToggle.waitFor();
-  ok(await pg.locator('#neuro-content').isHidden(), 'Higher · les explications démarrent repliées');
-  const [mobileFilm, mobileReader] = await Promise.all([film.boundingBox(), reader.boundingBox()]);
-  ok(mobileReader.y >= mobileFilm.y + mobileFilm.height, 'Higher · l’accordéon s’ouvre sous le film');
-  await pg.tap('#neuro-toggle');
-  ok((await reader.innerText()).includes('Master yourself'), 'Higher · les raisons du premier film peuvent se lire sous Low et High');
+  ok(await pg.locator('#neuro-panel, #neuro-toggle, #neuro-content').count() === 0
+    && !(await player.innerText()).includes('Neurological'),
+    'Higher · plus aucune raison neurologique sur la page');
   await pg.tap('#btn-low');
   await pg.waitForFunction(() => document.querySelector('#vid-wrap > video.on')?.dataset.step === '1');
-  ok(await pg.locator('#neuro-content').isHidden(), 'Higher · un changement d’étape replie les raisons');
-  await pg.tap('#neuro-toggle');
-  ok((await reader.innerText()).includes('Every empire')
-    && !(await player.innerText()).includes('Repulse mentally'),
-    'Higher · Low ouvre la première étape, avec ses explications et sans la consigne corail');
-  await pg.tap('#neuro-toggle');
-  ok(await pg.locator('#neuro-content').isHidden(), 'Higher · le panneau neurologique peut se replier');
+  ok(!(await player.innerText()).includes('Repulse mentally'),
+    'Higher · Low ouvre la première étape, sans la consigne corail');
   await pg.screenshot({ path: OUT + '/bp_methode.png' });
   await pg.goBack();
   await pg.waitForFunction(() => window.__totehm_boutique && !window.__totehm_boutique().higher.ouvert);
@@ -312,12 +303,13 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
   const raised = await homeHigher.locator('.higher-key-base').evaluate(base => getComputedStyle(base).transform);
   ok(raised.endsWith(', 4)'), 'Higher · le recto de la boutique reprend le socle des touches du sélecteur');
   await Promise.all([pg.waitForURL(origin + '/higher'), homeHigher.press('Enter')]);
-  const player = pg.locator('#stoner-player'), reader = pg.locator('#neuro-panel');
+  const player = pg.locator('#stoner-player');
   const film = await pg.locator('#vid-wrap').boundingBox();
   ok(film.width === 300 && (film.x + film.width / 2) === 680,
     'Higher · sur ordinateur, la vidéo de 300 px reste centrée comme dans l’ancienne page');
-  ok(await pg.locator('#totehm-mid').getAttribute('href') === 'https://www.totehm.com/totehm',
-    'Higher · le lien historique vers My TOTEHM est de retour');
+  ok(await pg.locator('#totehm-mid').getAttribute('href') === 'https://www.totehm.com/'
+    && (await pg.locator('#totehm-mid').innerText()).trim() === 'Write my Totehm',
+    'Higher · le bouton Write my Totehm mène à totehm.com');
   await pg.locator('#btn-high-blue').click();
   const higher = pg.locator('#btn-slogan');
   await pg.waitForFunction(() => !document.querySelector('#btn-slogan').hasAttribute('aria-busy'));
@@ -334,8 +326,8 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
     await higher.click();
   }
   await pg.locator('#close-screen').waitFor();
-  await pg.locator('#neuro-toggle').click();
-  ok((await reader.innerText()).includes('This is the whole game')
+  ok(await pg.locator('#go-totehm').getAttribute('href') === 'https://www.totehm.com/'
+    && (await pg.locator('#go-totehm').innerText()).trim() === 'Write my Totehm'
     && !(await player.innerText()).includes('Make it Happen')
     && await pg.locator('#wa-btn').getAttribute('href') === '/',
     'Higher · High part du souffle et permet de parcourir chaque étape jusqu’à la signature finale');

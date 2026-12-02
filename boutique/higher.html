@@ -40,15 +40,6 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 
 #logo-btn{position:absolute;inset:0;background:transparent;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;z-index:11}
 
-#neuro-panel{width:100%;display:flex;flex-direction:column;align-items:center}
-#neuro-toggle{font:400 14px/1.4 Quantico,sans-serif;color:#b0b0b0;background:none;border:0;
-  cursor:pointer;min-height:44px;padding:0 9px;margin-top:10px;-webkit-tap-highlight-color:transparent}
-#neuro-toggle:is(:active,[aria-expanded="true"]){color:#fff;background:#2e2e36}
-@media(hover:hover){#neuro-toggle:hover{color:#fff;background:#2e2e36}}
-#neuro-content{width:100%;max-width:440px}
-.neuro-block{text-align:center;padding:16px 10px 6px}
-.nb-p{font:400 14px/1.55 'Space Mono',monospace;color:#e0e0e0;letter-spacing:.02em;margin:0 0 16px}
-.nb-p:last-child{margin-bottom:0}
 .higher-inline-p{display:inline-block;width:42px;height:14px;vertical-align:middle;line-height:0;margin:0 2px}
 .higher-inline-p svg{display:block;width:100%;height:100%}
 
@@ -76,9 +67,8 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .choice-btn:hover{color:#626286}
 
 #below{width:min(90%,460px);display:flex;flex-direction:column;align-items:center}
-.totehm-link{display:block;line-height:0;width:51px;height:51px;border-radius:2px;transition:opacity .15s ease}
+.totehm-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1px solid #626286;border-radius:0;background:none;color:#fff;text-decoration:none;font:400 14px/1.4 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;transition:opacity .15s ease}
 .totehm-link:hover{opacity:.7}
-.totehm-link img{display:block;width:100%;height:100%}
 #totehm-mid{margin:auto}
 #below:has(>:not([hidden])){padding-bottom:18px}
 #go-totehm{margin:22px 0 4px}
@@ -192,10 +182,6 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           <button class="choice-btn" id="btn-low" type="button">Low</button>
           <button class="choice-btn" id="btn-high-blue" type="button">High</button>
         </div>
-        <div id="neuro-panel" hidden>
-          <button id="neuro-toggle" type="button" aria-expanded="false" aria-controls="neuro-content">Neurological reasons</button>
-          <div id="neuro-content" role="region" aria-labelledby="neuro-toggle" hidden></div>
-        </div>
         <button id="btn-slogan" class="higher-key" type="button" aria-label="Higher" hidden>
           <svg class="higher-key-art" viewBox="0 0 600 200" aria-hidden="true">
             <rect class="higher-key-base" width="600" height="200" fill="#202040" mask="url(#hmask)"/>
@@ -206,7 +192,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           </svg>
         </button>
       </div>
-      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/totehm" aria-label="Back to your Totehm"><img src="/assets/img/totehm_logo.png" alt=""></a>
+      <a id="totehm-mid" class="totehm-link" href="https://www.totehm.com/">Write my Totehm</a>
     </div>
     <div id="close-screen" hidden>
       <div id="close-inner">
@@ -215,7 +201,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           <span class="wa-label">By</span>
           <span class="wa-sig"><svg viewBox="0 0 592 480" xmlns="http://www.w3.org/2000/svg" fill="#ffffff"><path d="M251.16 9.34C193.94 62.03 171.52 84.45 151.99 106.59 131.36 129.98 107.56 160.24 91.6 181.42 80.32 196.41 64.09 210.86 63.96 220.76 63.96 226.54 68.22 232.45 73.58 234.65 81.97 238.09 101.23 229.84 114.57 226.81 127.5 223.79 142.08 218.83 152.81 216.63 160.52 215.12 167.53 211.95 172.62 213.74 177.16 215.26 182.39 219.25 182.93 224.61 184.17 235.61 165.74 256.38 150.47 279.49 122 322.41 37.27 428.46 18.7 458.17 12.93 467.38 11.82 474.12 8.8 477.15 7.42 478.52 6.18 479.21 4.81 479.07 3.3 478.94 0.96 477.29 0.41 475.91-0.14 474.67-0.14 473.57 1.1 471.51 8.11 458.86 81.15 402.32 125.99 365.6 176.75 324.06 226.95 283.2 290.22 235.48 373.44 172.62 559.54 31.9 584.16 24.34 587.33 23.38 588.7 23.65 589.94 24.48 591.18 25.3 591.73 27.36 591.73 28.6 591.73 29.7 591.32 30.8 590.63 31.49 589.67 32.32 587.6 33.14 586.36 33 585.27 33 584.3 32.45 583.61 31.63 582.79 30.66 582.1 28.6 582.24 27.36 582.38 26.27 582.93 25.3 583.75 24.61 584.71 23.93 586.91 23.38 588.15 23.51 589.12 23.79 590.08 24.48 590.77 25.3 591.32 25.99 591.87 27.09 591.87 28.19 591.73 29.43 591.45 30.12 589.8 32.18 574.54 50.06 379.36 180.32 296.27 243.04 233 290.63 182.8 331.48 132.18 372.89 87.61 409.47 19.8 471.23 7.97 477.97 6.32 478.94 5.91 479.21 4.81 479.07 3.57 479.07 1.64 477.97.96 477.01.27 476.05 0 475.09.13 473.57.68 469.58 4.67 462.57 11 452.39 29.98 421.58 114.57 316.63 142.22 274.54 156.66 252.67 177.02 229.01 172.48 222.82 167.94 216.63 133.97 233 116.09 236.3 100.27 239.19 81.29 246.75 70.97 242.49 63.41 239.19 56.53 230.66 56.11 222.41 55.43 210.17 72.21 192.42 84.18 175.37 99.99 152.67 124.2 123.51 144.97 99.99 164.78 77.57 187.34 55.01 205.63 37.41 219.8 23.65 237.95 5.77 244.7 2.19 246.76 1.09 247.86.82 249.1 1.09 250.2 1.23 251.3 2.05 251.85 3.02 252.54 3.84 252.81 5.22 252.67 6.32 252.67 7.28 251.16 9.34 251.16 9.34Z"/></svg></span>
         </a>
-        <a id="go-totehm" class="totehm-link" href="https://www.totehm.com/totehm" aria-label="Back to your Totehm"><img src="/assets/img/totehm_logo.png" alt=""></a>
+        <a id="go-totehm" class="totehm-link" href="https://www.totehm.com/">Write my Totehm</a>
       </div>
     </div>
   </div>
@@ -236,27 +222,12 @@ const STEPS = [
   ['step_9_express.mp4', 'slogan'],
   ['step_10_Time.mp4', 'slogan']
 ];
-const NEURO = {0:"<div class=\"neuro-block\"><p class=\"nb-p\">Master yourself and you master everything. The people who control their own mind live longer, love deeper, and bend reality to their will. It starts with one brutal question: where am I right now?</p><p class=\"nb-p\">Naming your thought, emotion or urge fires your prefrontal cortex and instantly drops cortisol. Your amygdala — the fear center — goes quiet. You move from reaction to command.</p><p class=\"nb-p\">On the EEG this is the shift out of scattered beta. The simple act of looking inward already begins to organize your brainwaves. Awareness is the first key.</p><p class=\"nb-src\">Lieberman, UCLA — Affect Labeling (2007) · Fleming, Nature Neuroscience — Metacognition (2024)</p></div>",
-1:"<div class=\"neuro-block\"><p class=\"nb-p\">Every empire you'll ever build starts here: the power to say no. Kill the urge that drags you down and you forge unbreakable discipline — the rarest superpower on earth.</p><p class=\"nb-p\">The moment you reject the bad move, your prefrontal cortex cuts the dopamine your brain craved. It stings — that sting is a brand new neural connection being born. Old circuit weakens, new one fires.</p><p class=\"nb-p\">This is high beta — raw stress energy. You don't fight it, you convert it. The spike becomes fuel.</p><p class=\"nb-src\">Schultz, Nature Reviews Neuroscience (2016) · Huberman Lab, Stanford — Dopamine & Habits (2023)</p></div>",
-2:"<div class=\"neuro-block\"><p class=\"nb-p\">Calm is power. The longest-living, sharpest, most magnetic humans share one weapon: a nervous system they control. And it all runs through a single switch you carry everywhere — your breath.</p><p class=\"nb-p\">Slow breathing fires your vagus nerve, floods you with endorphins and GABA, and crushes cortisol. It stabilizes and locks in the new connection you just created.</p><p class=\"nb-p\">Your brain glides from beta chaos into alpha calm in under a minute. Then your heart slows — living proof your system obeys you.</p><p class=\"nb-src\">Zaccaro, Frontiers (2018) · Balban & Huberman, Cell Reports Medicine — Breathwork (2023)</p></div>",
-3:"<div class=\"neuro-block\"><p class=\"nb-p\">This is where you stop surviving and start performing. Amplify your breath and you build the calm, focused, unshakable state that elite humans train years to reach — the foundation of longevity.</p><p class=\"nb-p\">Endorphins and serotonin rise, cortisol collapses. Your heart and brain lock into coherence, the cleanest signal your body can run on.</p><p class=\"nb-p\">Deeper alpha. The amplified rhythm tunes your whole system like an instrument — ready to perform.</p><p class=\"nb-src\">Lehrer, Applied Psychophysiology (2014) · Shaffer, Frontiers — Heart Coherence (2020)</p></div>",
-4:"<div class=\"neuro-block\"><p class=\"nb-p\">Presence is the doorway to genius. The happiest, most creative, most alive people aren't lost in their heads — they're fully here. This is the state monks and champions chase for a lifetime.</p><p class=\"nb-p\">Serotonin and anandamide rise as your default-mode network goes quiet. The endless inner chatter stops. You perceive everything around you — and everything inside you.</p><p class=\"nb-p\">You drop into theta — deep presence. Here. Now. Around. Inside.</p><p class=\"nb-src\">Lutz & Davidson, PNAS (2004) · Goleman & Davidson, Altered Traits (2017)</p></div>",
-5:"<div class=\"neuro-block\"><p class=\"nb-p\">Winners win twice: first in their mind, then in the world. See your goals with total clarity and your brain starts building the path before your body moves. Vision is power made visible.</p><p class=\"nb-p\">Picturing what you want releases the good dopamine — pure motivation fuel — through your reward circuit. The exact opposite of the dopamine you killed when you repulsed the negative.</p><p class=\"nb-p\">Seeing fires alpha, planning fires beta, and the instant you decide your next move — a gamma burst locks it in.</p><p class=\"nb-src\">Schultz, Nature Reviews Neuroscience (2016) · Huberman Lab, Stanford — Goal Pursuit (2022)</p></div>",
-6:"<div class=\"neuro-block\"><p class=\"nb-p\">This is the state every great human lives for: total flow. Effortless power, unstoppable focus, your best self fully online. Flow isn't luck — you engineered it, every step.</p><p class=\"nb-p\">Dopamine, endorphins and noradrenaline fire together — the exact chemical cocktail behind every peak performance ever recorded.</p><p class=\"nb-p\">Full gamma. Your brain regions sync into one. Execution becomes effortless.</p><p class=\"nb-src\">Csikszentmihalyi, Flow (1990) · Huberman & Knudsen, Nature — Focus & Flow (2023)</p></div>",
-7:"<div class=\"neuro-block\"><p class=\"nb-p\">The difference between dreamers and legends is simple: legends finish. Stack one small win on another and you become unstoppable — not by force, but by rhythm.</p><p class=\"nb-p\">Each completed move releases a fresh hit of reward dopamine and noradrenaline — fuel for the next. Break it down and you never run dry.</p><p class=\"nb-p\">Sustained gamma. Entering flow is easy — staying there is the art. One move at a time.</p><p class=\"nb-src\">Berridge, Neuron — Reward (1995) · Lieberman, The Molecule of More (2018)</p></div>",
-8:"<div class=\"neuro-block\"><p class=\"nb-p\">Love is the ultimate cement. What you love, you repeat — and what you repeat, you become. This is how you rewire yourself permanently into the person you want to be.</p><p class=\"nb-p\">Oxytocin floods in and locks the new behavior into your brain, tying it to reward. The habit gets carved in for good.</p><p class=\"nb-p\">You glide from gamma performance into a warm, satisfied alpha. This is where transformation sticks.</p><p class=\"nb-src\">Walum & Young, Nature Reviews Neuroscience (2018) · Marlin, Nature — Oxytocin (2021)</p></div>",
-9:"<div class=\"neuro-block\"><p class=\"nb-p\">Bottled emotion is a slow poison. The freest, healthiest, longest-living people let it move through them. Release it — tears, shouts, joy, grief — and create from it.</p><p class=\"nb-p\">Expression releases endorphins and serotonin, the same relief as a good cry or a raw scream. What stays locked in sabotages you later.</p><p class=\"nb-p\">Theta again — but this time to release. You open the door to what's stored deep and let it out through art.</p><p class=\"nb-src\">Pennebaker, Opening Up by Writing It Down (2016) · Frontiers — Expressive Arts (2022)</p></div>",
-10:"<div class=\"neuro-block\"><p class=\"nb-p\">This is how you build a superbrain that grows stronger for decades instead of burning out. Get {H} often enough and you forge new habits, a new mind, a longer life.</p><p class=\"nb-p\">Your system rebalances — cortisol cleared, dopamine and serotonin restocked — close to the delta and theta states where the brain repairs itself.</p><p class=\"nb-p\">Back to neutral alpha. Every full cycle leaves your baseline a little {H} than before. Time out isn't the end. It's the loop that compounds.</p><p class=\"nb-src\">McEwen, Nature Neuroscience — Allostasis (2012) · Walker, Why We Sleep (2017)</p></div>"};
-const NEURO_CLOSE = "<div class=\"neuro-block\"><p class=\"nb-p\">This is the whole game. Every goal you chase — wealth, love, mastery, freedom — is won or lost inside your own head first. The moment you think, feel or act negatively, you get a choice: sink, or get {H}.</p><p class=\"nb-p\">Each time you choose {H}, you fire dopamine through your reward circuit, calm your amygdala, and carve the neural path of a winner. Repeat it enough and your brain physically rebuilds itself around success and happiness.</p><p class=\"nb-p\">Success and happiness are a permanent inner battle — fought in alpha, beta, theta and gamma. Win it within, and the outer world bends to follow. Microcosm equals macrocosm. It all depends on you. All of it.</p><p class=\"nb-src\">Hamilton, Self-Esteem and Goal Attainment (2014) · Csikszentmihalyi, Flow (1990) · Dispenza, Breaking the Habit of Being Yourself (2012)</p></div>";
 
 const el = id => document.getElementById(id);
 const videos = [...document.querySelectorAll('#vid-wrap > video')];
 const higher = el('btn-slogan');
 const videoControl = el('logo-btn');
 const choiceControls = [el('step0-ui'), el('zone-plus'), el('zone-minus')];
-const neuroPanel = el('neuro-panel');
-const neuroToggle = el('neuro-toggle');
-const neuroContent = el('neuro-content');
 const loading = el('loading');
 const loadingStatus = el('loading-status');
 const retry = el('retry');
@@ -266,18 +237,6 @@ let step = 0;
 let pending = null;
 let busy = false;
 let retryStep = 0;
-
-function toggleNeuro(open) {
-  neuroContent.hidden = !open;
-  neuroToggle.setAttribute('aria-expanded', String(open));
-}
-neuroToggle.addEventListener('click', () => toggleNeuro(neuroContent.hidden));
-
-function showNeuro(markup) {
-  toggleNeuro(false);
-  neuroContent.innerHTML = markup.replaceAll('{H}',
-    '<span class="higher-inline-p" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>');
-}
 
 // Préparer la première image sur la voie cachée. Un choix High peut remplacer
 // le préchargement Low pendant que son film arrive.
@@ -367,10 +326,8 @@ async function go(index) {
     syncVideoControl();
 
     higher.hidden = step === 0;
-    neuroPanel.hidden = step === 0;
     for (const control of choiceControls) control.hidden = true;
     higher.querySelector('use').setAttribute('href', '#higher-' + STEPS[step][1]);
-    showNeuro(NEURO[step]);
     if (focusChoice) higher.focus({ preventScroll:true });
 
     if (previous) {
@@ -390,7 +347,6 @@ async function go(index) {
 function revealChoices(video) {
   if (video !== visible || step !== 0) return;
   for (const control of choiceControls) control.hidden = false;
-  neuroPanel.hidden = false;
   videoControl.hidden = true;
 }
 
@@ -424,10 +380,7 @@ higher.addEventListener('click', () => {
   visible.pause();
   el('stoner-content').hidden = true;
   el('close-screen').hidden = false;
-  el('wa-btn').before(neuroPanel);
-  showNeuro(NEURO_CLOSE);
   el('stage').scrollTop = 0;
-  neuroToggle.focus({ preventScroll:true });
 });
 videoControl.addEventListener('click', async () => {
   if (busy || !visible) return;
