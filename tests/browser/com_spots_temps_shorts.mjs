@@ -45,7 +45,12 @@ try{
     tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]}});
   await pg.goto('https://www.totehm.com/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(900);
   await pg.click('#lvn-rt');
-  await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom===455.07&&window.__totehm_rdr().club.items===6);
+  /* l'arrivée par le joystick ne touche pas à la carte ; c'est la touche LOCALISATION qui localise et zoome (02/12) */
+  await pg.waitForFunction(()=>window.__totehm_rdr().club.items===6);
+  await pg.waitForTimeout(600);
+  ok(await pg.evaluate(()=>window.__totehm_rdr().carte.zoom===1),'l’arrivée dans la vue laisse la carte au repos (aucun zoom)');
+  await pg.locator('#rdr-locate').click();
+  await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom===455.07);
   if(!tel){
     await pg.waitForTimeout(200);
     ok(tuilesEnEchec.size>0&&!await pg.locator('#rdr-map-credit').isVisible(),

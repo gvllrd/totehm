@@ -7645,7 +7645,9 @@ async function villeApprochee(){
 }
 const SPMAP=creerCarteSpots({
   spots:()=>CLUBSP.items(), lieuDe:SPOTLIEU.de, couleur:melange, voir:(cle,cles)=>SPOTS.voir(cle,cles),
-  positionAuto:()=>!document.body.classList.contains('is-nspot'), position:localisationCarte, positionApprochee:villeApprochee,
+  /* SEULE la touche LOCALISATION demande la position et zoome (Wah, 02/12 : « le mouvement joystick ne doit pas avoir
+     d'action sur la map ») : arriver dans la vue ne demande rien, comme figher.club et higher.boutique. */
+  positionAuto:()=>false, position:localisationCarte, positionApprochee:villeApprochee,
   geometrie(w,h){
     const jb=$('lvjoy'), haut=118;
     const bas=Math.max(120,(jb?h-jb.getBoundingClientRect().top:96)+70);
@@ -10564,7 +10566,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-ma-ville';
+const BUILD='2026-12-02-la-touche';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────

@@ -29,24 +29,18 @@ const gps=`(()=>{
 })()`;
 const browser=await launch();
 try{
-  const {pg}=await page(browser,{dir:'com',origin:'https://www.totehm.com',viewport:{width:1366,height:768},rpc:RPC,
+ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
+  console.log('── '+viewport.width+'×'+viewport.height);
+  const {pg,ctx}=await page(browser,{dir:'com',origin:'https://www.totehm.com',viewport,rpc:RPC,
     tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]}});
   await pg.goto('https://www.totehm.com/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(900);
   await pg.evaluate(gps);
   await pg.click('#lvn-rt');
-  /* ── à l'ouverture : la demande de la prise (haute précision, 8 s, une position de moins de 2 min acceptée) ── */
-  await pg.waitForFunction(()=>window.__geo.calls.length>0);
-  const ouverture=await pg.evaluate(()=>window.__geo.calls[0]);
-  ok(ouverture.hi===true&&ouverture.timeout===8000&&ouverture.maxAge===120000,
-    'à l’ouverture, la carte demande sa position comme la prise d’un spot → '+JSON.stringify(ouverture));
-  const t0=Date.now();
-  await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom>400,null,{timeout:16000});
-  const ouvre=(Date.now()-t0)/1000;
-  ok(ouvre<RELEVE/1000+1.5,'à l’ouverture, la carte se centre dès que l’ordinateur a sa position → '+ouvre.toFixed(1)+' s');
-  /* ── au clic : un relevé NEUF, avec la même patience que la prise ── */
-  await pg.keyboard.press('Escape');
-  await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom===1);
-  await pg.evaluate(()=>{ window.__geo.calls=[]; window.__geo.cache=null; });
+  /* ── l'arrivée dans la vue (le joystick) ne touche PAS à la carte (Wah, 02/12) : aucune position, aucun zoom ── */
+  await pg.waitForTimeout(RELEVE+1500);
+  const ouverture=await pg.evaluate(()=>({appels:window.__geo.calls.length,zoom:window.__totehm_rdr().carte.zoom}));
+  ok(ouverture.appels===0&&ouverture.zoom===1,'à l’arrivée par le joystick, la carte ne demande pas la position et ne zoome pas → '+JSON.stringify(ouverture));
+  /* ── la touche LOCALISATION : un relevé NEUF (comme la prise : haute précision, 8 s), puis le zoom ── */
   await pg.locator('#rdr-locate').click();
   const t1=Date.now();
   await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom>5||document.getElementById('rdr-loc-note').textContent,null,{timeout:20000});
@@ -75,4 +69,6 @@ try{
   await pg.waitForFunction(()=>document.getElementById('rdr-loc-note').textContent,null,{timeout:20000});
   const seul=await pg.evaluate(()=>document.getElementById('rdr-loc-note').textContent);
   ok(seul==='location blocked for this site · allow it in the browser','site bloqué et aucune ville : la ligne dit quoi faire → '+seul);
+  await ctx.close();
+ }
 }finally{ await browser.close(); }
