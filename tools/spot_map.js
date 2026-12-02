@@ -436,7 +436,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(p.enfants.length>1&&groupesOuverts()) ouvrirGroupe(p);
       else{
         const cle=p.lieu.cle, avec=repartition?.ids.has(cle)?[cle,...[...repartition.ids].filter(o=>o!==cle)]:null;
-        voir(cle,avec);
+        avalerClic(); voir(cle,avec);
       }
       return;
     }
@@ -445,6 +445,15 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       dernierTap=null; repartition=null; viserZoom(k*2.5,x,y);
     }else dernierTap={t:maintenant,x,y};
   };
+  /* 02/12 — le spot s'ouvre au RELÂCHEMENT ; le navigateur envoie ensuite le clic à ce qui est sous le doigt, c'est-à-dire
+     à la touche du spot qui vient d'apparaître (mesuré : PASSES s'ouvrait toute seule). Ce clic-là est avalé, une fois,
+     500 ms au plus. */
+  function avalerClic(){
+    const t=performance.now();
+    const f=ev=>{ window.removeEventListener('click',f,true); if(performance.now()-t<500){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
+    window.addEventListener('click',f,true);
+    setTimeout(()=>window.removeEventListener('click',f,true),500);
+  }
   c.addEventListener('pointerup',relacher);
   c.addEventListener('pointercancel',relacher);
   c.addEventListener('lostpointercapture',relacher);

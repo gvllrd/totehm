@@ -7,14 +7,15 @@ const ICONES_SPOT={
   ics:'<path d="M3 4h10v9H3zM5.5 2.5v3m5-3v3M3 7h10m-7 3h1m2 0h1"/>',
   take:'<path d="M8 14.5S3.5 10 3.5 6.6a4.5 4.5 0 0 1 9 0C12.5 10 8 14.5 8 14.5zM8 4.4v4.4M5.8 6.6h4.4"/>'
 };
+/* Le format des touches du TOTEHM déployé et de [FERMER] : `.k2r` + `.paper-key` (tools/paper_keys.css), le mot dessous. */
 function toucheSpot(action,id,nom){
   const icone=ICONES_SPOT[action==='passes'?'pass':action];
-  return '<button type="button" class="spot-key" data-'+action+'="'+esc(String(id))+'">'
-    +'<span class="k2 spot-keycap" aria-hidden="true"><svg viewBox="0 0 16 16">'+icone+'</svg></span>'
-    +'<span class="spot-key-label">'+esc(nom)+'</span></button>';
+  return '<button type="button" class="k2r spot-key" data-'+action+'="'+esc(String(id))+'">'
+    +'<span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false">'+icone+'</svg></span>'
+    +'<span class="k2l">'+esc(nom)+'</span></button>';
 }
 function nomToucheSpot(b,nom){
-  const l=b.querySelector('.spot-key-label')||b;
+  const l=b.querySelector('.k2l')||b;
   l.textContent=nom;
 }
 function loupeSpot(){

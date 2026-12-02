@@ -3761,18 +3761,37 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sfi i{position:absolute;inset:6px auto 6px 0;width:2px;background:var(--c)}
 .lsh-sf .sfi.is-on i{box-shadow:0 0 8px var(--c)}
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
-.spot-key{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:none;gap:4px;
-  min-width:44px;padding:2px 3px;border:0;background:none;cursor:pointer;touch-action:manipulation;
-  color:#d2d2df;-webkit-tap-highlight-color:transparent}
-.spot-keycap.k2{--k2-d:36px;background:linear-gradient(#28282d,#17171b 54%,#0b0b0e);color:#9292ac;pointer-events:none}
-.spot-keycap.k2 svg{stroke-width:1.45}
-.spot-key-label{font:700 8.5px/1.25 'Space Mono',monospace;letter-spacing:.075em;text-transform:uppercase;white-space:nowrap}
-.spot-key:active .spot-keycap{transform:translateY(3px) scale(.96);
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06)}
-.spot-key:focus-visible,.spot-loupe:focus-visible{outline:1px solid #fff;outline-offset:2px}
+/* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
+   `.paper-key`, tools/paper_keys.css), AU-DESSUS du bloc noir (le lieu et le moment), qui se colle sur la box Habit,
+   « disposées comme les touches d'une PlayStation » : le LOSANGE, calé à droite. △ en haut SHARE (vert, Love
+   `#639922`) · ○ à droite DELETE (rouge-violet `#743169`) — TAKE sur le spot d'un autre · ✕ en bas GO (blanc) ·
+   □ à gauche PASS(ES) (jaune, Enrich `#fcbe21`). CALENDAR (un spot à venir) se tient à gauche du losange. Une place
+   sans touche reste vide, comme sur la manette. Armée (« delete? »), la touche prend le rouge-violet. */
+.spot-key.k2r{--k2r-w:40px;--k2r-h:40px;flex:none;min-width:52px;gap:6px;touch-action:manipulation}
+.spot-key.k2r>.paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed}
+.spot-key>.paper-key>svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.spot-key.k2r .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.spot-key[data-go]>.paper-key{color:#fff}
+.spot-key[data-share]>.paper-key{color:#639922}
+.spot-key:is([data-pass],[data-passes])>.paper-key{color:#fcbe21}
+.spot-key[data-del]>.paper-key{color:#743169}
+.spot-key.is-sur>.paper-key{--joy-vue:#743169;color:#d698bb}
+.spot-key.k2r.is-sur .k2l{color:#d698bb}
+.spot-key:focus-visible{outline:none}
+.spot-key:focus-visible>.paper-key{outline:1px solid #fff;outline-offset:3px}
 .spot-key:disabled{opacity:.45;cursor:default}
-.spot-key.is-sur .spot-keycap{box-shadow:inset 0 0 0 1px #b96995,0 2px 0 #22101d;color:#d698bb}
 .spot-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
+/* LE LOSANGE : 3 colonnes de 60 px, 4 rangées de 34 px ; une touche (40 px + son mot) tient dans deux rangées, donc △
+   et ✕ chevauchent □ et ○ d'une demi-touche, comme sur la manette, avec 10 px d'air sous chaque mot. */
+.spot-actions:has(>.spot-key){display:grid;justify-content:end;align-items:start;gap:0;
+  grid-template-columns:auto repeat(3,60px);grid-template-rows:repeat(4,34px);
+  grid-template-areas:". . h ." "ics g h d" "ics g b d" ". . b ."}
+.spot-actions>.spot-key{justify-self:center}
+.spot-actions>.spot-key[data-share]{grid-area:h}
+.spot-actions>.spot-key:is([data-pass],[data-passes]){grid-area:g}
+.spot-actions>.spot-key:is([data-del],[data-take]){grid-area:d}
+.spot-actions>.spot-key[data-go]{grid-area:b}
+.spot-actions>.spot-key[data-ics]{grid-area:ics;align-self:center;margin-right:8px}
 .spot-data{position:relative;padding-right:35px}
 .spot-loupe{position:absolute;top:3px;right:3px;width:30px;height:30px;display:grid;place-items:center;
   padding:0;border:0;background:transparent;color:#a7a7be;cursor:pointer;touch-action:manipulation}
@@ -3780,7 +3799,7 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .spot-loupe[aria-pressed="true"]{color:#fff}
 .spot-data.is-zoom .sd-tag{font-size:11px;letter-spacing:.08em}
 .spot-data.is-zoom .sd-say{font-size:16px}
-@media(hover:hover){.spot-key:hover .spot-keycap{filter:brightness(1.25)}.spot-loupe:hover{color:#fff}}
+@media(hover:hover){.spot-loupe:hover{color:#fff}}
 /* ══ fin LES TOUCHES D'UN SPOT ══ */
 /* ══ 21/10 — LA VUE AGRANDIE D'UN SPOT : plus de polaroid ═════════════════════════════════════════════════
    Wah : « plus d'effet polaroid … l'image telle qu'elle, avec le background noir, comme dans la vue de gauche » ;
@@ -3817,6 +3836,15 @@ button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
 .ssp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:30px;width:fit-content;max-width:100%;margin:0 auto;
   background:rgba(0,0,0,.86);border-radius:16px;padding:3px}
 .ssp-row:has(.ssp-par){padding-left:11px}   /* posé sur l'image : lisible comme `.sdata` */
+/* 02/12 (Wah) : un SPOT n'a plus de bande — ses touches forment le LOSANGE d'une PlayStation au-dessus du bloc noir,
+   calé à droite (tools/spot_card.css), et le bloc noir se COLLE sur la box Habit. La visionneuse de médias (`.tlv-b`)
+   garde sa bande. */
+.ssp-info>.ssp-row{width:100%;margin:0;padding:0;background:none;border-radius:0;justify-content:space-between;row-gap:6px}
+.ssp-info>.ssp-row:has(.ssp-par){padding-left:0}
+.ssp-info>.ssp-row>.ssp-acts{flex:1 1 auto;min-width:0}
+.ssp-info>.ssp-row .ssp-par{align-self:center;background:rgba(0,0,0,.86);border-radius:16px;padding:7px 11px}
+.ssp-info>.sdata:has(+.ssp-box){border-radius:16px 16px 0 0}
+.ssp-info>.sdata+.ssp-box{margin-top:-7px}
 .ssp-par{display:flex;align-items:center;gap:7px;font:400 9px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#9a9aa0}
 .ssp-by{border:0;background:none;padding:0;cursor:pointer;font:400 13px/1.2 'Quantico',sans-serif;letter-spacing:0;text-transform:none;color:#fbd5ca}
 .ssp-acts{display:flex;gap:6px}
@@ -4635,6 +4663,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #self-name:hover,
 #mb-q:hover,
 .mb-query-key:hover,
+#srch.is-cherche #mb-club:hover,
 .mb-result-detail:hover,
 .mb-result-note:hover,
 #self-mail .mw-mail:hover,
@@ -4647,12 +4676,14 @@ div:not(:has(> :not(br,wbr))):hover,
 .vs-row i:hover,
 .vs-tog em:hover,
 .vs-row a:hover,
+.vs-price-label:hover,
 .mwc-say:hover,
 .vs-val:hover,
 .vs-act:hover,
 .vs-btn:hover,
 .vs-seg button:hover,
 #vs-tabs button:hover,
+#vs-loupe:hover,
 #vs-vide:hover,
 .tracking-matrix .h:hover,
 .tracking-cell:hover,
@@ -4684,15 +4715,18 @@ div:not(:has(> :not(br,wbr))):hover,
 .tlv-file:hover,
 .tlv-note:hover,
 .tlv-l:hover,
-.view-close:hover,
 #spass .sp-k:hover,
 #spass .sp-n:hover,
 #spass .sp-p:hover,
 #spass .sp-r i:hover,
 .lsh-sf .sf-aj:hover,
-.spot-key:hover,
-.spot-keycap.k2:hover,
-.spot-key.is-sur .spot-keycap:hover,
+.spot-key.k2r>.paper-key:hover,
+.spot-key.k2r .k2l:hover,
+.spot-key[data-share]>.paper-key:hover,
+.spot-key:is([data-pass],[data-passes])>.paper-key:hover,
+.spot-key[data-del]>.paper-key:hover,
+.spot-key.is-sur>.paper-key:hover,
+.spot-key.k2r.is-sur .k2l:hover,
 .spot-loupe:hover,
 .sd-tag:hover,
 .ssp-par:hover,
@@ -4723,6 +4757,8 @@ div:not(:has(> :not(br,wbr))):hover,
 .take-secondary:hover,
 .take-preview figcaption:hover,
 .take-summary .ns-tag:hover,
+#cap-row .paper-key:hover,
+#cap-row .k2l:hover,
 .tw .tn-l:hover,
 .dc:hover,
 .dc-p:hover,
@@ -4738,7 +4774,17 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-next:hover,
 .dc-lead:hover,
 .lvp-cta.is-quiet:hover,
-#lvd .lvh-q:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+#lvd .lvh-talk-card:hover,
+#lvd .lvh-tg-from:hover,
+#lvd .lvh-tg-prompt:hover,
+#lvd .lvh-tg-why:hover,
+#lvd .lvh-tg-actions .k2k:hover,
+#lvd .lvh-gp-turn:hover,
+#lvd .lvh-q:hover,
+#lvd .lvh-question:hover,
+#lvd .lvh-tabs .k2k:hover,
+#lvd .lvh-tabs .k2l:hover,
+#lvd-cta .lvh-get:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .h-text:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .habit.open .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
 #habits .in.nw:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
@@ -7474,7 +7520,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(p.enfants.length>1&&groupesOuverts()) ouvrirGroupe(p);
       else{
         const cle=p.lieu.cle, avec=repartition?.ids.has(cle)?[cle,...[...repartition.ids].filter(o=>o!==cle)]:null;
-        voir(cle,avec);
+        avalerClic(); voir(cle,avec);
       }
       return;
     }
@@ -7483,6 +7529,15 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       dernierTap=null; repartition=null; viserZoom(k*2.5,x,y);
     }else dernierTap={t:maintenant,x,y};
   };
+  /* 02/12 — le spot s'ouvre au RELÂCHEMENT ; le navigateur envoie ensuite le clic à ce qui est sous le doigt, c'est-à-dire
+     à la touche du spot qui vient d'apparaître (mesuré : PASSES s'ouvrait toute seule). Ce clic-là est avalé, une fois,
+     500 ms au plus. */
+  function avalerClic(){
+    const t=performance.now();
+    const f=ev=>{ window.removeEventListener('click',f,true); if(performance.now()-t<500){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
+    window.addEventListener('click',f,true);
+    setTimeout(()=>window.removeEventListener('click',f,true),500);
+  }
   c.addEventListener('pointerup',relacher);
   c.addEventListener('pointercancel',relacher);
   c.addEventListener('lostpointercapture',relacher);
@@ -8012,14 +8067,15 @@ const ICONES_SPOT={
   ics:'<path d="M3 4h10v9H3zM5.5 2.5v3m5-3v3M3 7h10m-7 3h1m2 0h1"/>',
   take:'<path d="M8 14.5S3.5 10 3.5 6.6a4.5 4.5 0 0 1 9 0C12.5 10 8 14.5 8 14.5zM8 4.4v4.4M5.8 6.6h4.4"/>'
 };
+/* Le format des touches du TOTEHM déployé et de [FERMER] : `.k2r` + `.paper-key` (tools/paper_keys.css), le mot dessous. */
 function toucheSpot(action,id,nom){
   const icone=ICONES_SPOT[action==='passes'?'pass':action];
-  return '<button type="button" class="spot-key" data-'+action+'="'+esc(String(id))+'">'
-    +'<span class="k2 spot-keycap" aria-hidden="true"><svg viewBox="0 0 16 16">'+icone+'</svg></span>'
-    +'<span class="spot-key-label">'+esc(nom)+'</span></button>';
+  return '<button type="button" class="k2r spot-key" data-'+action+'="'+esc(String(id))+'">'
+    +'<span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false">'+icone+'</svg></span>'
+    +'<span class="k2l">'+esc(nom)+'</span></button>';
 }
 function nomToucheSpot(b,nom){
-  const l=b.querySelector('.spot-key-label')||b;
+  const l=b.querySelector('.k2l')||b;
   l.textContent=nom;
 }
 function loupeSpot(){
@@ -8261,10 +8317,11 @@ function creerFeed(conf){
     const box=x.id?'<div class="ssp-box" role="button" tabindex="0" data-lsh="habits|'+esc(x.id)+'">'+loupeVue(boxSpot(z))+'</div>'
                   :'<div class="ssp-box">'+loupeVue(boxSpot(z))+'</div>';
     return '<section class="lsh ssp-s'+(media?'':' is-nu')+(ici===x.cle?' is-ici':'')+'" data-lsh-k="'+esc(x.cle)+'">'
-      +'<div class="ssp-c">'+(media?'<div class="ssp-m">'+media+'</div>':'')+'<div class="ssp-info">'+data
+      /* 02/12 (Wah) : les touches AU-DESSUS du bloc noir, le bloc noir COLLÉ sur la box Habit. */
+      +'<div class="ssp-c">'+(media?'<div class="ssp-m">'+media+'</div>':'')+'<div class="ssp-info">'
       +((par||acts)?'<div class="ssp-row">'+par+(acts?'<span class="ssp-acts spot-actions">'+acts+'</span>':'')+'</div>':'')
-      /* le niveau du SPOT est au-dessus (`[data-spaud]`, trois niveaux) ; celui de sa BOX se règle dans la box (16/11) */
-      +box+'</div></div></section>';
+      /* le niveau du SPOT est dans le bloc noir (`[data-spaud]`, trois niveaux) ; celui de sa BOX se règle dans la box (16/11) */
+      +data+box+'</div></div></section>';
   }
   async function charger(el,prochain){
     if(!el) return;
@@ -10455,7 +10512,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-la-position';
+const BUILD='2026-12-02-les-touches';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────

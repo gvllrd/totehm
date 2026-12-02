@@ -103,6 +103,9 @@ try{
   const fermerSpot=pg.locator('#rdr-x');
   ok(await fermerSpot.evaluate(e=>getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#0b0b0b'&&!!e.querySelector('svg')),
     nom+' · le spot s’ouvre avec une touche croix noire');
+  /* 02/12 — le doigt qui ouvre le spot n'appuie pas sur la touche apparue sous lui (le losange : PASSES y était) */
+  ok(await pg.evaluate(()=>{ const s=document.getElementById('spass'); return (!s||s.hidden)&&!document.activeElement?.closest?.('#spass'); }),
+    nom+' · le tap qui ouvre un spot n’appuie sur aucune de ses touches');
   await pg.keyboard.press('Escape');
   await pg.waitForFunction(()=>!window.__totehm_rdr().voit&&window.__totehm_rdr().carte.zoom===1);
   ok(await pg.evaluate(()=>window.__totehm_lv().vue==='d'),nom+' · Échap referme le spot et rétablit le globe');
@@ -222,11 +225,27 @@ try{
       dedans:texte.bottom<cadre.bottom&&texte.width<cadre.width&&e.scrollWidth<=e.clientWidth};
   });
   ok(note.mot===COMMENTAIRE&&note.lignes==='pre-wrap'&&note.scroll&&note.dedans,nom+' · le commentaire publié garde ses lignes et défile dans la box noire');
-  /* 23/11 (Wah) : [Share] dans la bande noire (avec go et delete), et la bande pas plus large que ses boutons */
+  /* 02/12 (Wah) : les touches au format du TOTEHM déployé et de [FERMER], « disposées comme les touches d'une
+     PlayStation » au-dessus du bloc noir, le bloc noir COLLÉ sur la box Habit : △ SHARE vert · ○ DELETE rouge-violet ·
+     ✕ GO blanc · □ PASSES jaune ; le losange calé à droite. */
   await pg.evaluate(()=>{ window.__part=null; navigator.share=d=>{ window.__part=d; return Promise.resolve(); }; });
-  const band=await pg.evaluate(()=>{ const r=document.querySelector('#rdr-sh .lsh.is-ici .ssp-row')||document.querySelector('#rdr-sh .ssp-row');
-    return r?{w:Math.round(r.getBoundingClientRect().width),W:innerWidth,b:[...r.querySelectorAll('.ssp-acts button')].map(x=>x.textContent)}:null; });
-  ok(band&&band.b.join('|')==='go|share|passes|delete'&&band.w<band.W*0.8,nom+' · les touches de la bande noire → '+JSON.stringify(band));
+  const band=await pg.evaluate(()=>{
+    const info=document.querySelector('#rdr-sh .lsh.is-ici .ssp-info')||document.querySelector('#rdr-sh .ssp-info'); if(!info) return null;
+    const r=info.querySelector(':scope>.ssp-row'), d=info.querySelector(':scope>.sdata'), x=info.querySelector(':scope>.ssp-box');
+    const R=r.getBoundingClientRect(), D=d.getBoundingClientRect(), X=x.getBoundingClientRect();
+    const keys=[...r.querySelectorAll('.ssp-acts button')];
+    const c=k=>{ const b=r.querySelector('['+k+'] .paper-key').getBoundingClientRect(); return {x:b.left+b.width/2,y:b.top+b.height/2,r:b.right}; };
+    const h=c('data-share'), g=c('data-passes'), dr=c('data-del'), bas=c('data-go');
+    const trait=k=>getComputedStyle(r.querySelector('['+k+'] .paper-key svg')).stroke;
+    return {b:keys.map(k=>k.textContent),format:keys.every(k=>k.matches('.k2r')&&k.querySelector(':scope>.paper-key')&&k.querySelector(':scope>.k2l')),
+      ordre:[...info.children].map(e=>e.className.split(' ')[0]).join('>'),dessus:R.bottom<=D.top+1,colle:Math.abs(D.bottom-X.top)<1,
+      losange:Math.abs(h.x-bas.x)<1&&Math.abs(g.y-dr.y)<1&&g.x<h.x&&h.x<dr.x&&h.y<g.y&&g.y<bas.y&&Math.abs((h.y+bas.y)/2-g.y)<1,
+      droite:R.right-dr.r<12,
+      couleurs:{go:trait('data-go'),share:trait('data-share'),passes:trait('data-passes'),del:trait('data-del')}}; });
+  ok(band&&band.b.join('|')==='go|share|passes|delete'&&band.format&&band.ordre==='ssp-row>sdata>ssp-box'&&band.dessus
+    &&band.colle&&band.losange&&band.droite&&band.couleurs.go==='rgb(255, 255, 255)'&&band.couleurs.share==='rgb(99, 153, 34)'
+    &&band.couleurs.passes==='rgb(252, 190, 33)'&&band.couleurs.del==='rgb(116, 49, 105)',
+    nom+' · les touches en losange de manette au-dessus du bloc noir, collé sur la Habit → '+JSON.stringify(band));
   await pg.evaluate(()=>{ const b=(document.querySelector('#rdr-sh .lsh.is-ici [data-share]')||document.querySelector('#rdr-sh [data-share]')); b.click(); });
   await pg.waitForTimeout(400);
   const part=await pg.evaluate(()=>window.__part);
