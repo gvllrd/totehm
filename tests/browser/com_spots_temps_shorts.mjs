@@ -101,6 +101,17 @@ try{
       p.slice(0,i).every(([a,b])=>Math.hypot(x-a,y-b)>16));
   },tel?5:6,{timeout:5000});
   ok(true,nom+' · le nombre cadre la zone et sépare les spots sur la carte');
+  const marques=await pg.evaluate(()=>{
+    const canvas=document.getElementById('rdr-map'), ctx=canvas.getContext('2d');
+    const sx=canvas.width/canvas.clientWidth, sy=canvas.height/canvas.clientHeight;
+    const rouge=(x,y)=>{
+      const [r,g,b,a]=ctx.getImageData(Math.round(x*sx),Math.round(y*sy),1,1).data;
+      return r>210&&g<85&&b<85&&a>190;
+    };
+    return window.__totehm_carte().map(([x,y])=>({anneau:rouge(x+8,y)||rouge(x-8,y),centre:rouge(x,y)}));
+  });
+  ok(marques.every(p=>p.anneau)&&marques.some(p=>p.centre)&&marques.some(p=>!p.centre),
+    nom+' · même anneau Fight pour tous les spots, centre rempli seulement pour les lieux exacts');
   await tap((await pg.evaluate(()=>window.__totehm_carte()))[0]);
   await pg.waitForSelector('body.rdr-voir');
   const repere=await pg.locator('#rdr-sh .lsh').evaluateAll(es=>es.map(e=>e.dataset.lshK));

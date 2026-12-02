@@ -7082,7 +7082,7 @@ const SPOTMODE=(()=>{
 })();
 
 /* Où un spot se pose : son POINT s'il m'est montré, sinon le centre de SA VILLE (`cities.json`). La ville est ce
-   que le spot dit déjà de lui (OFF) : on ne calcule jamais un faux point — le carré est alors CREUX. */
+   que le spot dit déjà de lui (OFF) : l'anneau reste creux. */
 const SPOTLIEU=(()=>{
   const par=new Map();
   async function de(z){
@@ -7141,7 +7141,17 @@ function creerLocalisation(){
 const localisationCarte=creerLocalisation(), localisationPrise=creerLocalisation();
 
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition}){
+function dessinerAnneauSpot(ctx,x,y,couleur,plein){
+  ctx.shadowColor=couleur; ctx.shadowBlur=10;
+  ctx.strokeStyle=couleur; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(x,y,8,0,2*Math.PI); ctx.stroke();
+  ctx.shadowBlur=0;
+  if(plein){
+    ctx.fillStyle=couleur; ctx.beginPath(); ctx.arc(x,y,3,0,2*Math.PI); ctx.fill();
+  }
+}
+
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition,marqueSpot}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -7435,8 +7445,12 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(autres.length) pts.push({...autres[0],enfants:autres});
     }
     for(const {lieu,x,y,enfants} of pts){
-      const z=lieu.z, col=couleur(z.intentions||((z.habit_box||{}).ints)||[]), n=enfants.length;
-      if(n===1){ pointLumineux(ctx,x,y,col,z.state==='am'?5.5:4,z.state==='am'?16:11,lieu.p.plein); continue; }
+      const z=lieu.z, col=couleur(z.intentions||z.habit_box?.ints||[],z), n=enfants.length;
+      if(n===1){
+        if(marqueSpot) marqueSpot(ctx,x,y,col,lieu.p.plein);
+        else pointLumineux(ctx,x,y,col,z.state==='am'?5.5:4,z.state==='am'?16:11,lieu.p.plein);
+        continue;
+      }
       ctx.fillStyle='#101010'; ctx.beginPath(); ctx.arc(x,y,Math.max(11,5+String(n).length*3),0,2*Math.PI); ctx.fill();
       ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.shadowColor=col; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
       ctx.fillStyle='#fff'; ctx.font='700 10px "Space Mono", monospace';
@@ -7672,7 +7686,8 @@ async function villeApprochee(){
   return Number.isFinite(j.lat)&&Number.isFinite(j.lng)?{lat:j.lat,lng:j.lng,city:String(j.city||'')}:null;
 }
 const SPMAP=creerCarteSpots({
-  spots:()=>CLUBSP.items(), lieuDe:SPOTLIEU.de, couleur:melange, voir:(cle,cles)=>SPOTS.voir(cle,cles),
+  spots:()=>CLUBSP.items(), lieuDe:SPOTLIEU.de, couleur:(ints,z)=>melange(z.habit_box?.ints||ints),
+  voir:(cle,cles)=>SPOTS.voir(cle,cles), marqueSpot:dessinerAnneauSpot,
   /* SEULE la touche LOCALISATION demande la position et zoome (Wah, 02/12 : « le mouvement joystick ne doit pas avoir
      d'action sur la map ») : arriver dans la vue ne demande rien, comme figher.club et higher.boutique. */
   positionAuto:()=>false, position:localisationCarte, positionApprochee:villeApprochee,
@@ -10263,7 +10278,7 @@ async function prendreLieu(b,z,fermerVoir){
   const suite=()=>{ if(RO&&lvVersMine) lvVersMine(prise); else prise(); };
   if(document.body.classList.contains('gate')) suite(); else foldToGate(suite);
 }
-/* Où sont les carrés de la carte (pour viser au test) : des nombres, jamais un nom. */
+/* Où sont les repères de la carte (pour viser au test) : des nombres, jamais un nom. */
 window.__totehm_carte=()=>SPMAP.ou();
 
 /* ══ LES 7 INTENTIONS (source : totehm_map.html) ══ */
@@ -10594,7 +10609,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-boutons-perfo';
+const BUILD='2026-12-02-anneaux-spots';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17317,20 +17332,19 @@ window.addEventListener('pageshow',e=>{
       /* ⚠️ 24/11 (Wah : « le radar est à reprendre avec le vrai sur figher club ainsi que les spots ») — LE RADAR DU
          CLUB, règle pour règle (`draw()` de `club/index.html`) : le disque en dégradé, quatre anneaux, les portées
          écrites, le balayage (un tour en 14 s), l'anneau gradué N · E · S · W, moi au centre (le point blanc), et
-         LES SPOTS en POINTS LUMINEUX qui rayonnent de leurs intentions mélangées (`melange`) — PLEIN = un point
-         exact, ANNEAU = la ville ; celui qui est LIVE pulse (I AM HERE). Il ne tourne que sur son écran, à 30 i/s ;
-         mouvement réduit = une image fixe. */
+         les anneaux des spots sont dessinés par le même moteur que sur le radar du Club. Il ne tourne que sur son
+         écran, à 30 i/s ; mouvement réduit = une image fixe. */
       const RADAR=(()=>{
         let raf=0, cv=null, last=0;
         const RM=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        /* des spots comme ceux du Club : un relèvement, une part de la portée, ses intentions, exact ou ville, live */
+        /* Pour chaque spot : relèvement, part de la portée, intentions et précision du lieu. */
         const SPOTS=[
-          {b:128, d:.60, is:['fight'],            plein:true,  ici:true },
-          {b:42,  d:.34, is:['focus','fight'],    plein:true,  ici:false},
-          {b:300, d:.78, is:['flow'],             plein:false, ici:false},
-          {b:205, d:.46, is:['celebrate','love'], plein:true,  ici:false},
-          {b:85,  d:.92, is:['express'],          plein:false, ici:false},
-          {b:245, d:.22, is:['enrich'],           plein:true,  ici:false}
+          {b:128, d:.60, is:['fight'],            plein:true},
+          {b:42,  d:.34, is:['focus','fight'],    plein:true},
+          {b:300, d:.78, is:['flow'],             plein:false},
+          {b:205, d:.46, is:['celebrate','love'], plein:true},
+          {b:85,  d:.92, is:['express'],          plein:false},
+          {b:245, d:.22, is:['enrich'],           plein:true}
         ];
         function dessiner(tps){
           raf=0; if(!cv||!cv.isConnected) return;
@@ -17350,14 +17364,8 @@ window.addEventListener('pageshow',e=>{
             sw.addColorStop(0,'rgba(255,255,255,0)'); sw.addColorStop(.0875,'rgba(255,255,255,.07)'); sw.addColorStop(.0876,'rgba(255,255,255,0)');
             x.fillStyle=sw; x.beginPath(); x.arc(cx,cy,rpx,0,Math.PI*2); x.fill(); }
           for(const s of SPOTS){
-            const b=s.b*DEG, r=s.d*rpx, px=cx+Math.sin(b)*r, py=cy-Math.cos(b)*r, col=melange(s.is), t=s.ici?4.2:3.6;
-            x.globalAlpha=s.ici?1:.8; x.shadowColor=col; x.shadowBlur=s.ici?16:11;
-            x.beginPath(); x.arc(px,py,t,0,Math.PI*2);
-            if(s.plein){ x.fillStyle=col; x.fill(); x.fill(); } else { x.strokeStyle=col; x.lineWidth=1.6; x.stroke(); }
-            x.shadowBlur=0;
-            if(s.ici){ x.strokeStyle=col; x.globalAlpha=.35; x.lineWidth=1; x.beginPath();
-              x.arc(px,py,10+3*Math.sin((RM()?0:tps)/500),0,Math.PI*2); x.stroke(); }
-            x.globalAlpha=1;
+            const b=s.b*DEG, r=s.d*rpx, px=cx+Math.sin(b)*r, py=cy-Math.cos(b)*r;
+            dessinerAnneauSpot(x,px,py,melange(s.is),s.plein);
           }
           x.fillStyle='#fff'; x.shadowColor='#fff'; x.shadowBlur=8; x.beginPath(); x.arc(cx,cy,4,0,Math.PI*2); x.fill(); x.shadowBlur=0;
           for(let deg=0;deg<360;deg+=5){
