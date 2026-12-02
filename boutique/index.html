@@ -27,8 +27,8 @@ html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family
 html,body{background:var(--bg);height:100%;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
 body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 .hide{display:none!important}
-.hero{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
-  padding:0 22px calc(var(--bj-h) + 10px)}
+.hero{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;position:relative;
+  padding:env(safe-area-inset-top) max(22px,env(safe-area-inset-right)) calc(var(--bj-h) + 10px) max(22px,env(safe-area-inset-left))}
 
 /* La taille vit sur `#hi` (le porte-perspective) : voir « ON LE TOURNE À LA MAIN ». */
 .slogan svg{display:block;width:100%;height:auto}
@@ -44,7 +44,7 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
    Wah : « la touche play » ouvre le Discover ; « quand on appuie sur la touche SELECT type PS2 (le mode streetwear ou
    luxury) il faudrait afficher les deux modes sur la page d'atterrissage » — l'actif s'allume, comme Map · Grid dans
    les spots de totehm.com ; « une touche retourner comme sur le totehm version déployé », l'icône seule. */
-#bq-keys{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,7vw,34px);margin-top:26px}
+#bq-keys{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,7vw,34px);margin-top:26px;max-width:100%}
 #bq-keys .k2r{min-width:44px}
 #bq-select .k2l{display:flex;gap:8px}
 #bq-select .k2l span{color:#8a8a92;transition:color .2s ease}
@@ -80,9 +80,10 @@ body[data-mode="luxury"] .bq-l-lx,body[data-mode="streetwear"] .bq-l-sw{opacity:
 /* ══ LE MANCHE · comme l'atterrissage de totehm.com (`#lvjoy`) ══ quatre chevrons autour du dôme (`.k2j`, le MÊME
    dôme que com), en bas au centre. ↑ ma box · ← mon média · → mon spot · ↓ Decode. Sans compte, le mot DECODE sous
    la flèche du bas : c'est la seule chose que vient faire quelqu'un qui a vu un nom dans la rue. */
-:root{--bj-b:max(12px,env(safe-area-inset-bottom));--bj-h:calc(150px + var(--bj-b))}
+:root{--bj-b:max(12px,env(safe-area-inset-bottom));--bj-d:64px;--bj-gap:14px;
+  --bj-h:calc(26px + var(--bj-d) + 34px + 2 * var(--bj-gap) + var(--bj-b))}
 #bjoy{position:fixed;left:50%;bottom:var(--bj-b);z-index:34;transform:translateX(-50%);
-  display:grid;grid-template-columns:26px 64px 26px;grid-template-rows:26px 64px 34px;gap:14px;
+  display:grid;grid-template-columns:26px var(--bj-d) 26px;grid-template-rows:26px var(--bj-d) 34px;gap:var(--bj-gap);
   align-items:center;justify-content:center;justify-items:center;pointer-events:none}
 .bn{position:relative;width:48px;height:26px;border:0;border-radius:10px;padding:0;pointer-events:auto;background:none;
   color:#8a8a92;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
@@ -91,7 +92,7 @@ body[data-mode="luxury"] .bq-l-lx,body[data-mode="streetwear"] .bq-l-sw{opacity:
 #bn-up{grid-area:1/2/2/3}#bn-lf{grid-area:2/1/3/2}#bj-box{grid-area:2/2/3/3}#bn-rt{grid-area:2/3/3/4}#bn-dn{grid-area:3/2/4/3;height:34px}
 .bn-x{width:26px;height:48px}
 .bn:focus-visible{outline:1px solid #fff;outline-offset:3px}
-#bj-box{--k2j-d:64px;pointer-events:auto}
+#bj-box{--k2j-d:var(--bj-d);pointer-events:auto}
 #bjoy.vers-g #bn-lf,#bjoy.vers-d #bn-rt,#bjoy.vers-h #bn-up,#bjoy.vers-b #bn-dn{filter:brightness(1.45)}
 #bn-dn-w{font:400 8px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92}
 body.is-in #bn-dn-w{display:none}
@@ -635,7 +636,24 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .hb-row .hb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .hb-vide{background:#000;padding:16px;font:400 10px/1.5 'Space Mono',monospace;color:#d2d2da;text-align:left}
 @media(prefers-reduced-motion:reduce){.hb-after,#hb.is-pret .hb-after{transition:none}}
-#bq-top{position:fixed;top:14px;left:16px;z-index:85}
+#bq-top{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));z-index:85}
+@media(max-width:520px){
+  #bq-keys{align-items:center;gap:clamp(10px,4vw,16px)}
+  #bq-keys .k2r.eco-text-btn{min-height:44px;padding:.45em 5px!important}
+  #bq-start .k2l{white-space:normal;text-align:center;text-wrap:balance}
+  #bq-keys #bq-select{flex-shrink:0!important}
+  #bq-select .k2l{gap:5px;letter-spacing:.08em}
+}
+@media(max-height:460px){
+  :root{--bj-b:max(8px,env(safe-area-inset-bottom));--bj-d:48px;--bj-gap:6px}
+  .hero #hi{width:min(52vw,168px)}
+  #dc-note:empty{min-height:0;margin-bottom:0}
+  #bq-keys{margin-top:12px}
+  #bq-line{margin-top:8px}
+}
+@media(max-width:520px) and (max-height:460px){
+  #bq-top .mc:not(.is-in){max-width:min(110px,calc(24vw - 8px))!important}
+}
 #conn-bar{position:relative;display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-family:'Space Mono',monospace;font-weight:400;font-size:12px;letter-spacing:0;color:#b0b0b0;padding:4px;-webkit-tap-highlight-color:transparent;transition:color .2s}
 #conn-bar:hover{color:#fff}
 #conn-bar .dot{width:8px;height:8px;border-radius:50%;background:#888}
@@ -3586,7 +3604,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-02-ma-ville';
+const BUILD='2026-12-02-boutique-mobile';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),

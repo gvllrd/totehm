@@ -35,6 +35,29 @@ const network = (url, req) => {
 };
 const B = pg => pg.evaluate(() => window.__totehm_boutique());
 
+for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { width:568, height:320 }]) {
+  const { pg, ctx } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', tables, session:false, hasTouch:true, viewport });
+  await pg.goto('https://www.higher.boutique/');
+  await pg.waitForFunction(() => window.__totehm_boutique && document.querySelector('#bq-start').classList.contains('eco-text-btn'));
+  const cut = await pg.evaluate(() => {
+    const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+    const inside = (inner, outer) => inner.left >= outer.left && inner.right <= outer.right
+      && inner.top >= outer.top && inner.bottom <= outer.bottom;
+    const screen = { left:0, top:0, right:innerWidth, bottom:innerHeight };
+    const controls = ['#conn-bar', '#hi', '#bq-start', '#bq-select', '#bq-flip', '#bjoy', '#bq-sticker', '.mc-terms'];
+    const cut = controls.filter(selector => !inside(bounds(selector), screen));
+    for (const selector of ['#bq-start', '#bq-select']) {
+      if (!inside(bounds(selector + ' .k2l'), bounds(selector))) cut.push(selector + ' .k2l');
+    }
+    if (bounds('#bq-line').bottom > bounds('#bjoy').top) cut.push('#bq-line');
+    return cut;
+  });
+  ok(!cut.length, `${viewport.width} × ${viewport.height} · l'accueil tient à l'écran (${cut.join(', ') || 'toutes les commandes visibles'})`);
+  await pg.tap('#bq-select');
+  ok((await B(pg)).mode === 'streetwear', `${viewport.width} × ${viewport.height} · SELECT reste utilisable au doigt`);
+  await ctx.close();
+}
+
 // ══ 1 · SANS COMPTE — la pochette, SELECT, GREATNESS, la porte ═══════════════════════════════════════════
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, network, session:false });
