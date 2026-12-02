@@ -26,6 +26,11 @@ try{
   const v=await pg.evaluate(()=>{const h=document.getElementById('cd'),r=h.getBoundingClientRect();return {plein:r.width===innerWidth&&r.height===innerHeight,fond:getComputedStyle(h).backgroundColor,titre:h.querySelector('.dc-s.is-on .dc-h').textContent.trim()};});
   ok(d.ouvert&&d.n===7&&v.plein&&v.fond==='rgb(0, 0, 0)'&&v.titre==='Meet in reality.',nom+' · 7 écrans noirs plein écran, le premier : « Meet in reality. »');
   ok(d.porte===(session?'Post a spot':'Connect with my TOTEHM'),nom+' · la porte sous chaque écran : « '+d.porte+' »');
+  await pg.waitForFunction(()=>getComputedStyle(document.getElementById('cd-cta'),'::before').clipPath.startsWith('path(evenodd,'));
+  ok(await pg.locator('#cd-cta').evaluate(b=>{
+    const face=getComputedStyle(b,'::before');
+    return face.backgroundColor==='rgb(36, 36, 41)'&&face.boxShadow==='none';
+  }),nom+' · le bouton Discover reprend le gris perforé de TOTEHM');
   await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(800);
   ok((await E(pg)).i===1&&await pg.evaluate(()=>document.querySelectorAll('#cd .dc-s.is-on .tw').length===1),nom+' · ↓ : « A spot is your TOTEHM Habit in action. », le mot TOTEHM est la pièce');
   await pg.keyboard.press('Escape');await pg.waitForTimeout(600);

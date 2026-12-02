@@ -97,7 +97,8 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 #rdr-mode .k2l{display:flex;gap:8px;padding:3px 5px;background:#000}
 #rdr-mode .k2l span{color:#8a8a92}
 #rdr-select[aria-pressed="false"] .radar-label,#rdr-select[aria-pressed="true"] .grid-label{color:#fff}
-#rdr-mode .k2r[aria-pressed="true"] .k2k,#rdr-flt .k2r.is-on .k2k{background:linear-gradient(#414165,#23233c)}
+#rdr-flt .k2r.is-on .k2l{color:#fff}
+#rdr-flt .k2r.is-on:not(:active,.is-press,.is-tap) .k2k{filter:brightness(1.25)}
 #rdr-say{position:fixed;top:calc(106px + var(--top));left:10px;right:10px;z-index:91;text-align:center;margin:0;
   font:400 9px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim);pointer-events:none}
 
@@ -295,16 +296,16 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 .k2.sf-close{align-self:flex-end;--k2-d:42px;color:#8585a0}
 .sf-nav{width:min(100%,470px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 @media(max-width:500px){.sf-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sf-nav button,.sf-page .sfc,#detail .btn{border:0;border-bottom:2px solid #303041;border-radius:0;
-  color:#c5c5d1;background:#15151e;min-height:40px;padding:6px 7px;cursor:pointer;touch-action:manipulation}
-.sf-nav button{font:700 10px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase}
-.sf-nav button[aria-pressed="true"],.sf-page .sfc.is-on{background:#292943;border-color:#8585a4;color:#fff;box-shadow:none}
+.sf-nav button,.sf-page .sfc,#detail .btn{border:0;border-radius:0;
+  color:#c5c5d1;min-height:40px;padding:6px 7px;cursor:pointer;touch-action:manipulation}
+.sf-nav button{min-height:44px;font:700 10px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.sf-nav button[aria-pressed="true"],.sf-page .sfc.is-on{color:#fff}
 .sf-nav button:active,.sf-page .sfc:active,#detail .btn:active{transform:translateY(2px)}
 .sf-page{display:flex;flex-direction:column;align-items:center;gap:9px;width:min(100%,470px)}
 .sf-page .sfr{justify-content:center}
 .sf-page .sfl{color:#a7a7b6}
 .sf-page .sfc{padding-inline:10px}
-.sf-page .sfi>i{border-radius:0;width:8px;height:2px}
+.sf-page .sfi>i{position:absolute;inset:6px auto 6px 0;border-radius:0;width:2px;height:auto;margin:0}
 .sf-reset{margin-top:8px;background:none;color:#b4b4c0;border:0;padding:8px;cursor:pointer;font:400 10px/1 var(--mono);text-transform:uppercase}
 /* ══ L'INVITATION AU SPOT — tools/spot_pass.css ══ */
 /* ══ LE PASS D'UN SPOT · 23/11 ══ une feuille noire posée au centre : le pass de l'abonné, ou les passes du créateur */
@@ -679,11 +680,13 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 /* ══ fin DISCOVER ══ */
 /* ── 16/11 · LE DISCOVER DU CLUB : la même grammaire que totehm.com (copié), en couche par-dessus le radar ── */
 #club-disc{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30}
+#cd-cta.paper-ticket{min-height:44px;padding:10px 24px;transform:none}
 body.rdr-grid #club-disc,body.is-scrolled #club-disc,body.is-detail #club-disc,body.is-nspot #club-disc,body.is-sf #club-disc{opacity:0;visibility:hidden;pointer-events:none}
 #club-disc{transition:opacity .25s,visibility 0s}
 /* membre : le « + spot » tient le bas du centre — le Discover se range en bas à droite, discret (le style des conditions) */
 body:has(.mc.is-in) #club-disc{left:auto;right:12px;transform:none;background:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
   font:400 8px/1.3 'Space Mono',monospace;letter-spacing:.08em;color:#707077}
+body:has(.mc.is-in) #club-disc::before{display:none}
 @media(hover:hover){body:has(.mc.is-in) #club-disc:hover{color:#fff}}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
    Wah (25/11) : « tous les CLOSE / FERMER / DELETE doivent avoir une forme bouton comme la touche croix de la manette
@@ -884,6 +887,15 @@ body:has(.mc.is-in) #club-disc{left:auto;right:12px;transform:none;background:no
 @keyframes take-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.take-stage.is-entering{animation:none}.cap-b{transition:none}}
 /* ══ fin LES ÉTAPES DE PRISE ══ */
+#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){
+  margin-top:max(56px,calc(env(safe-area-inset-top) + 48px),22dvh);background:none
+}
+#cap-row{justify-content:center;gap:clamp(8px,3vw,16px)}
+#cap-row .k2r{width:clamp(64px,18vw,84px);min-height:60px;justify-content:center;
+  --k2r-w:40px;--k2r-h:40px;touch-action:manipulation}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed}
+#cap-row .paper-key>svg{stroke:currentColor}
+#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
 #rdr-new{--rail-color:#626286;--gate-ease:var(--ease);background:#000;padding-top:calc(14px + var(--top))}
 #rdr-new .take-rail{grid-template-columns:repeat(8,minmax(0,1fr))}
 @media(max-width:580px){#rdr-new .take-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -891,6 +903,21 @@ body:has(.mc.is-in) #club-disc{left:auto;right:12px;transform:none;background:no
 #rdr-new .side-close{position:sticky;top:0;align-self:flex-end;flex:none;z-index:2;margin-bottom:12px}
 #rdr-new .side-close:disabled{opacity:.4}
 #rdr-new .lv-note,#cap-note{color:#adadb8;text-align:center;font:400 11px/1.5 var(--mono)}
+/* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
+/* La face des boutons du Discover remplace les filets et le relief colorés. */
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
+  background:none;border:0;border-radius:0;box-shadow:none}
+:is(.paper-ticket,:is(#lv,#detail) .spot-key>.paper-ticket)::before{content:'';position:absolute;inset:0;z-index:-1;
+  border-radius:0;background:var(--ticket-gris,#242429);clip-path:var(--ticket-decoupe,none);
+  box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
+:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
+.spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
+@media(hover:hover){
+  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-gris:#303037}
+}
+:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
+@media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
+/* ══ fin paper_ticket.css ══ */
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -993,7 +1020,11 @@ body:has(.mc.is-in) #club-disc:hover,
     <i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="radar-label">Radar</span><span class="grid-label">Grid</span></span>
   </button>
 </div>
-<div id="rdr-flt" role="group" aria-label="Spots: filters"></div>
+<div id="rdr-flt" role="group" aria-label="Spots: filters">
+  <button type="button" class="k2r is-select" data-hover-art data-f="sf" aria-haspopup="dialog" aria-controls="rdr-sf" aria-expanded="false">
+    <i class="k2k" aria-hidden="true"></i><span class="k2l">Refine</span>
+  </button>
+</div>
 <p id="rdr-say" role="status" aria-live="polite"></p>
 <!-- 16/11 — MINIMAL, ET VENDEUR QUAND ON LE DEMANDE (Wah) : un bouton, et le Club s'explique écran par écran. -->
 <button id="club-disc" class="chip" type="button">Discover the Club</button>
@@ -1066,9 +1097,18 @@ you are a member.</p>
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
-      <button type="button" class="cap-b" data-capk="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>PHOTO</button>
-      <button type="button" class="cap-b" data-capk="video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#e0453f"/></svg>VIDEO</button>
-      <button type="button" class="cap-b" data-capk="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>IMPORT</button>
+      <button type="button" class="k2r" data-capk="photo">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></span>
+        <span class="k2l">PHOTO</span>
+      </button>
+      <button type="button" class="k2r" data-capk="video">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#e0453f" stroke="none"/></svg></span>
+        <span class="k2l">VIDEO</span>
+      </button>
+      <button type="button" class="k2r" data-capk="file">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
+        <span class="k2l">IMPORT</span>
+      </button>
     </div>
     <button id="cap-back" type="button" class="take-secondary" hidden>Change mode</button>
     <div class="lv-note" id="cap-note" role="status" aria-live="polite"></div>
@@ -1221,7 +1261,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-02-radar-minimal';
+const BUILD = '2026-12-02-club-boutons-perfo';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
@@ -2780,13 +2820,13 @@ const sfOpts = () => ({ intentions:[...SF.ints], type:SF.type || 'all', scope:SF
                         akin:SF.akin, exact:SF.exact, rayon:SF.rayon });
 const sfOuvert = () => !$('rdr-sf').hidden;
 function peindreBarre(){
-  const r = $('rdr-flt'); if(!r) return;
+  const r = $('rdr-flt');
   const n = sfCount();
-  const h='<button type="button" class="k2r is-select'+(n?' is-on':'')+'" data-hover-art data-f="sf"'
-    +' aria-haspopup="dialog" aria-controls="rdr-sf" aria-expanded="'+sfOuvert()+'"><i class="k2k" aria-hidden="true"></i>'
-    +'<span class="k2l">Refine'+(n?' · '+n:'')+'</span></button>';
-  if(r.dataset.h === h) return;
-  r.dataset.h = h; r.innerHTML = h;
+  const bouton = r.firstElementChild;
+  const libelle = bouton.querySelector('.k2l'), texte = n?'Refine · '+n:'Refine';
+  bouton.setAttribute('aria-expanded',String(sfOuvert()));
+  bouton.classList.toggle('is-on',n>0);
+  if(libelle.textContent!==texte) libelle.textContent=texte;
 }
 /* une Habit au format du TOTEHM : son nom, ses intentions, son rythme, ses objectifs et répulsions */
 const boxHabit = x => '<div class="habit">' + tickHTML(x.ints) + '<span class="h-body"><span class="v-col">' + habitInner(x, false) + '</span></span></div>';
@@ -4165,6 +4205,57 @@ CLUBSP.sur(()=>{
   situer(); GRID.maj(); voisinsShorts(); peindreBarre();
   if(sfOuvert()) sfPaint();
 });
+
+/* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
+function cheminBouton(w,h){
+  // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
+  const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+  const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+  const depart=(w-(colonnes-1)*pas)/2;
+  const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+  const chemins=['M0 0H'+w+'V'+h+'H0Z'];
+  for(let i=0;i<colonnes;i++){
+    const x=depart+i*pas;
+    chemins.push(trou(x,0),trou(x,h));
+  }
+  for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
+  return chemins.join(' ');
+}
+
+function installerBoutonsPerfo(selecteur){
+  const tracer=el=>{
+    const w=el.clientWidth, h=el.clientHeight;
+    if(w&&h) el.style.setProperty('--ticket-decoupe','path(evenodd, "'+cheminBouton(w,h)+'")');
+  };
+  const tailles=typeof ResizeObserver==='function'
+    ? new ResizeObserver(l=>l.forEach(({target})=>tracer(target)))
+    : null;
+  const ajouter=el=>{
+    el.classList.add('paper-ticket');
+    if(tailles) tailles.observe(el);
+    else tracer(el);
+  };
+  const parcourir=(el,sel,f)=>{
+    if(el.nodeType!==1) return;
+    if(el.matches(sel)) f(el);
+    el.querySelectorAll(sel).forEach(f);
+  };
+  parcourir(document.body,selecteur,ajouter);
+  new MutationObserver(l=>{
+    for(const m of l){
+      for(const el of m.removedNodes){
+        if(!el.isConnected&&tailles) parcourir(el,'.paper-ticket',b=>tailles.unobserve(b));
+      }
+      for(const el of m.addedNodes){
+        if(el.isConnected) parcourir(el,selecteur,ajouter);
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+/* ══ fin paper_ticket.js ══ */
+
+installerBoutonsPerfo('#club-disc, #cd-cta, .sf-nav button, .sf-page .sfc, .take-stage .sfc, '
+  +'.take-primary, .spot-key.k2r>.paper-key, #detail .btn');
 
 /* ══ LE DÉMARRAGE ══ */
 window.__totehm_club = () => ({ build:BUILD, mode:MODE.get(), signed_in:!!me, located:!!POS, detail:!!DETAIL,

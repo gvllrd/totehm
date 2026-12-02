@@ -67,7 +67,7 @@ try{
     logo:!!document.getElementById('club-logo'), coin:!!document.querySelector('#member.mc')}));
   ok(!nu.joy&&!nu.about&&!nu.quoi&&!nu.titre&&!nu.logo&&nu.coin,
      nom+' · plus de joystick, plus de « What is a spot? », plus de TOTEHM central en haut : le coin membre suffit');
-  const barre=await pg.evaluate(()=>[...document.querySelectorAll('#rdr-flt button')].map(e=>e.textContent));
+  const barre=await pg.evaluate(()=>[...document.querySelectorAll('#rdr-flt button')].map(e=>e.textContent.trim()));
   ok(barre.join('|')==='Refine',nom+' · une seule touche Refine');
   await pg.screenshot({path:OUT+'/club_map_'+(tel?'tel':'ordi')+'.png'});
 
@@ -100,6 +100,11 @@ try{
   await pg.keyboard.press('Escape');
   ok(await toucheRefine.evaluate(b=>b===document.activeElement),nom+' · Échap rend le focus à Refine');
   await toucheRefine.click(); await pg.waitForTimeout(500);
+  ok(await pg.locator('#rdr-sf .sf-nav [aria-pressed="true"]').evaluate(b=>{
+    const face=getComputedStyle(b,'::before');
+    return getComputedStyle(b).borderBottomWidth==='0px'&&face.backgroundColor==='rgb(58, 58, 66)'
+      &&face.clipPath.startsWith('path(evenodd,');
+  }),nom+' · Refine distingue l’étape active par un gris plus clair sur la même face perforée');
   const f0=await pg.evaluate(()=>({l:[...document.querySelectorAll('#rdr-sf .sf-nav button')].map(e=>e.textContent),
     h:[...document.querySelectorAll('#rdr-sf [data-sf="habit"] .v-name')].map(e=>e.textContent)}));
   /* le FILTRE, lui, garde toutes mes Habits : il cherche les spots des AUTRES par parenté — le niveau de MA
@@ -134,7 +139,7 @@ try{
   await clic(pg,'#rdr-sf [data-sf="per"][data-v="past"]'); await pg.waitForTimeout(500);
   await clic(pg,'#rdr-sf [data-sf="close"]'); await pg.waitForTimeout(500);
   const kin=await pg.evaluate(()=>({k:[...document.querySelectorAll('.tl-kin')].map(e=>e.textContent),
-    n:(document.querySelector('#rdr-flt button:last-child')||{}).textContent}));
+    n:document.querySelector('#rdr-flt button:last-child')?.textContent.trim()}));
   ok(kin.k.join('|')==='same habit|same intentions'&&kin.n==='Refine · 1',
      nom+' · chaque spot DIT pourquoi il répond : '+kin.k.join(' · ')+' ; la barre compte le filtre ('+kin.n+')');
   appels=[];
@@ -159,7 +164,8 @@ try{
   const stage=k=>ns.locator('[data-ns="stage"][data-v="'+k+'"]');
   await pg.locator('#rdr-g-f .tl-add').click();
   ok(await etape(pg)==='media'&&await stage('habit').isDisabled()&&!await ns.locator('.ns-what').count()
-     &&(await ns.locator('.cap-b').allTextContents()).join('|')==='PHOTO|VIDEO|IMPORT',
+     &&(await ns.locator('#cap-row [data-capk] .k2l').allTextContents()).join('|')==='PHOTO|VIDEO|IMPORT'
+     &&(await ns.locator('#cap-row .paper-key').evaluateAll(faces=>faces.filter(e=>getComputedStyle(e).borderRadius==='50%').length))===3,
     nom+' · les choix média arrivent directement, les autres étapes attendent');
   await ns.locator('[data-ns="skip"]').click();
   const pr=ns.locator('.sfb.is-off');
