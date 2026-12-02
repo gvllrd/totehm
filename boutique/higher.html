@@ -67,9 +67,12 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .choice-btn:hover{color:#626286}
 
 #below{width:min(90%,460px);display:flex;flex-direction:column;align-items:center}
-.totehm-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:10px 24px;border:0;border-radius:0;background:#242429;color:#e8e8e8;text-decoration:none;text-align:center;cursor:pointer;font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;transition:background .16s ease;-webkit-tap-highlight-color:transparent}
-@media(hover:hover){.totehm-link:hover{background:#303037}}
-.totehm-link:active{background:#1b1b20}
+.totehm-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:10px 24px;border:0;border-radius:0;background:none;color:#e8e8e8;text-decoration:none;text-align:center;cursor:pointer;font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+.tl-face{position:absolute;inset:0;width:100%;height:100%;fill:#242429;pointer-events:none;transition:fill .16s ease}
+.tl-label{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+@media(hover:hover){.totehm-link:hover .tl-face{fill:#303037}}
+.totehm-link:active .tl-face{fill:#1b1b20}
+@media(prefers-reduced-motion:reduce){.tl-face{transition:none}}
 .totehm-link .lvh-totehm{letter-spacing:0;white-space:nowrap}
 #totehm-mid{margin:auto}
 #below:has(>:not([hidden])){padding-bottom:18px}
@@ -399,6 +402,35 @@ videoControl.addEventListener('click', async () => {
 });
 
 go(0);
+</script>
+<script>
+/* Perforations des boutons : le tracé de `tracerTicket` du Discover de totehm.com — proportions du Higher (600 × 200),
+   rayon 14, pas 80, deux trous à gauche et à droite ; seul le nombre de trous du haut et du bas varie avec la largeur. */
+(()=>{
+  const NS='http://www.w3.org/2000/svg';
+  for(const bouton of document.querySelectorAll('.totehm-link')){
+    const label=document.createElement('span'); label.className='tl-label';
+    while(bouton.firstChild) label.appendChild(bouton.firstChild);
+    const face=document.createElementNS(NS,'svg'); face.setAttribute('class','tl-face');
+    face.setAttribute('preserveAspectRatio','none'); face.setAttribute('aria-hidden','true'); face.setAttribute('focusable','false');
+    const chemin=document.createElementNS(NS,'path'); chemin.setAttribute('fill-rule','evenodd'); face.appendChild(chemin);
+    bouton.append(face,label);
+    const tracer=()=>{
+      const w=bouton.clientWidth, h=bouton.clientHeight;
+      if(!w||!h) return;
+      const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+      const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+      const depart=(w-(colonnes-1)*pas)/2;
+      const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+      const d=['M0 0H'+w+'V'+h+'H0Z'];
+      for(let i=0;i<colonnes;i++){ const x=depart+i*pas; d.push(trou(x,0),trou(x,h)); }
+      for(const y of [70*unite,130*unite]) d.push(trou(0,y),trou(w,y));
+      face.setAttribute('viewBox','0 0 '+w+' '+h);
+      chemin.setAttribute('d',d.join(' '));
+    };
+    if(typeof ResizeObserver==='function') new ResizeObserver(tracer).observe(bouton); else tracer();
+  }
+})();
 </script>
 </body>
 </html>
