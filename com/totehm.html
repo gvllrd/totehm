@@ -4512,6 +4512,10 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-fines>.dc-fine{grid-area:1/1}
 #lvd .lvh-fines>[aria-hidden="true"]{visibility:hidden}
 #lvd .dc-s .dc-fine,#lvd .lvh-fines{text-align:center}
+/* Le cadre de l'illustration est un carré (`--dc-hero-h`) dont l'image visible n'occupe qu'~40 % : ~29 % de noir dessous.
+   La ligne remonte de ce vide, par un DÉCALAGE VISUEL (le titre ne bouge pas d'un écran à l'autre). Le radar remplit son cadre. */
+#lvd .dc-s:is([data-scene="totehm"],[data-scene="higher"],[data-scene="inspiration"])>:is(.dc-fine,.lvh-fines){
+  position:relative;top:calc(var(--dc-hero-h,0px) * -.29)}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
   width:min(100%,276px);--k2r-w:40px;--k2r-h:40px}
 #lvd .lvh-tabs .k2r{min-height:44px;touch-action:manipulation}
