@@ -53,4 +53,26 @@ try{
   const clic=(Date.now()-t1)/1000, appels=await pg.evaluate(()=>window.__geo.calls);
   ok(await pg.evaluate(()=>window.__totehm_rdr().carte.zoom>5)&&clic<RELEVE/1000+1.5&&appels.length===1&&appels[0].hi===true&&appels[0].timeout===8000,
     'au clic, la touche de position centre la carte dès le premier relevé → '+clic.toFixed(1)+' s · '+JSON.stringify(appels));
+  /* ── le navigateur ne donne RIEN (Wah, 02/12 : « LOCATION UNAVAILABLE - TRY AGAIN ») : site bloqué (1) ou
+     ordinateur sans position (2). Au clic, la carte va sur la VILLE de la connexion et dit pourquoi. ── */
+  await pg.route('**/api/ici',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({lat:38.7223,lng:-9.1393,city:'Lisbon'})}));
+  for(const [code,dit] of [[2,'no exact location on this device · around Lisbon'],[1,'location blocked for this site · around Lisbon']]){
+    await pg.keyboard.press('Escape');
+    await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom===1);
+    await pg.evaluate(c=>{ navigator.geolocation.getCurrentPosition=(ok,ko)=>setTimeout(()=>ko({code:c,message:'x'}),20); },code);
+    await pg.locator('#rdr-locate').click();
+    await pg.waitForFunction(()=>document.getElementById('rdr-loc-note').textContent,null,{timeout:20000});
+    await pg.waitForTimeout(1300);
+    const r=await pg.evaluate(()=>({zoom:Math.round(window.__totehm_rdr().carte.zoom),note:document.getElementById('rdr-loc-note').textContent}));
+    ok(r.zoom>5&&r.note===dit,'navigateur sans position (code '+code+') : la carte va sur la ville de la connexion et dit pourquoi → '+JSON.stringify(r));
+  }
+  /* ── sans ville non plus : la ligne dit quoi faire, la carte reste sur les spots ── */
+  await pg.unroute('**/api/ici');
+  await pg.route('**/api/ici',r=>r.fulfill({status:204,body:''}));
+  await pg.keyboard.press('Escape');
+  await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom===1);
+  await pg.locator('#rdr-locate').click();
+  await pg.waitForFunction(()=>document.getElementById('rdr-loc-note').textContent,null,{timeout:20000});
+  const seul=await pg.evaluate(()=>document.getElementById('rdr-loc-note').textContent);
+  ok(seul==='location blocked for this site · allow it in the browser','site bloqué et aucune ville : la ligne dit quoi faire → '+seul);
 }finally{ await browser.close(); }

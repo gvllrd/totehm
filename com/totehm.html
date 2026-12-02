@@ -7072,7 +7072,7 @@ const SPOTLIEU=(()=>{
 /* La projection passe progressivement du globe au plan. Le fond et les repères partagent la même caméra. */
 /* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
 function creerLocalisation(){
-  let dernier=null, vol=null;
+  let dernier=null, vol=null, erreur=0;
   function lecture(options){
     return new Promise(resolve=>{
       const service=navigator.geolocation;
@@ -7094,25 +7094,28 @@ function creerLocalisation(){
     if(!frais&&age<120000&&(!precis||dernier.point.accuracy<=250)) return Promise.resolve(dernier.point);
     vol=(async()=>{
       const a=await lecture({enableHighAccuracy:precis,timeout:precis?8000:5000,maximumAge:frais?0:120000});
-      if(a.code===1){ dernier=null; return null; }
+      if(a.code===1){ dernier=null; erreur=1; return null; }
       let point=a.point;
       if(!point||(!precis&&point.accuracy>5000)){
         const b=await lecture({enableHighAccuracy:!precis,timeout:6500,maximumAge:frais?0:120000});
-        if(b.code===1){ dernier=null; return null; }
+        if(b.code===1){ dernier=null; erreur=1; return null; }
         if(b.point&&(!point||b.point.accuracy<point.accuracy)) point=b.point;
       }
-      if(point){ dernier={point,at:Date.now()}; return point; }
+      if(point){ dernier={point,at:Date.now()}; erreur=0; return point; }
+      erreur=a.code||2;
       return !precis&&dernier&&Date.now()-dernier.at<300000?dernier.point:null;
     })().finally(()=>{ vol=null; });
     return vol;
   }
+  /* Pourquoi le dernier relevé a échoué : 1 = refusé par le navigateur, 2 = introuvable, 3 = trop long. */
+  demander.erreur=()=>erreur;
   return demander;
 }
 /* ══ fin LA POSITION DES SPOTS ══ */
 const localisationCarte=creerLocalisation(), localisationPrise=creerLocalisation();
 
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,groupesOuverts=()=>true}){
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -7433,14 +7436,26 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     loc.setAttribute('aria-busy','true');
     /* La position se demande EXACTEMENT comme la prise d'un spot (`precis`) : haute précision, 8 s. Un ordinateur la
        trouve par le Wi-Fi en plusieurs secondes ; à 5 s la carte abandonnait et repartait de zéro (12 s, ou rien). */
-    position({frais:clic,precis:true}).then(p=>{
+    position({frais:clic,precis:true}).then(async p=>{
+      if(s!==geoSeq) return;
+      /* Le navigateur n'a rien donné (site bloqué, ordinateur sans Wi-Fi utilisable) : au geste, la carte va quand
+         même sur la VILLE de la connexion (`positionApprochee`, fournie par la page), sans point « ici » — elle
+         n'est qu'approchée —, et la ligne dit pourquoi le point exact manque. */
+      const refus=!p&&position.erreur?.()===1;
+      const ville=!p&&clic&&positionApprochee?await positionApprochee().catch(()=>null):null;
       if(s!==geoSeq) return;
       annulerPosition();
-      if(!p){
-        if(clic) note.textContent='location unavailable · try again';
+      if(!p&&!ville){
+        if(clic) note.textContent=refus?'location blocked for this site · allow it in the browser':'location unavailable · try again';
         cadrerSpots(); kick(); return;
       }
-      etat.centre=true; ici=coord(p.lng,p.lat);
+      etat.centre=true;
+      if(!p){
+        ici=null;
+        note.textContent=(refus?'location blocked for this site':'no exact location on this device')+' · around '+(ville.city||'you');
+        const c=coord(ville.lng,ville.lat); voler(c.lat,c.lng,ZOOM_VILLE,750); return;
+      }
+      ici=coord(p.lng,p.lat);
       voler(ici.lat,ici.lng,ZOOM_VILLE,clic?750:1050);
     });
   }
@@ -7620,9 +7635,17 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
   };
 }
 /* ══ fin LA CARTE DES SPOTS ══ */
+/* Le plan B de la carte : la VILLE de la connexion (`api/ici.js`, lue par Vercel sur la requête), quand le
+   navigateur ne donne aucune position. Rien n'est gardé, aucun service tiers ; 4 s au plus. */
+async function villeApprochee(){
+  const r=await fetch('/api/ici',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});
+  if(r.status!==200) return null;
+  const j=await r.json();
+  return Number.isFinite(j.lat)&&Number.isFinite(j.lng)?{lat:j.lat,lng:j.lng,city:String(j.city||'')}:null;
+}
 const SPMAP=creerCarteSpots({
   spots:()=>CLUBSP.items(), lieuDe:SPOTLIEU.de, couleur:melange, voir:(cle,cles)=>SPOTS.voir(cle,cles),
-  positionAuto:()=>!document.body.classList.contains('is-nspot'), position:localisationCarte,
+  positionAuto:()=>!document.body.classList.contains('is-nspot'), position:localisationCarte, positionApprochee:villeApprochee,
   geometrie(w,h){
     const jb=$('lvjoy'), haut=118;
     const bas=Math.max(120,(jb?h-jb.getBoundingClientRect().top:96)+70);
@@ -10541,7 +10564,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-le-discover';
+const BUILD='2026-12-02-ma-ville';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────

@@ -1,5 +1,5 @@
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,groupesOuverts=()=>true}){
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -320,14 +320,26 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     loc.setAttribute('aria-busy','true');
     /* La position se demande EXACTEMENT comme la prise d'un spot (`precis`) : haute précision, 8 s. Un ordinateur la
        trouve par le Wi-Fi en plusieurs secondes ; à 5 s la carte abandonnait et repartait de zéro (12 s, ou rien). */
-    position({frais:clic,precis:true}).then(p=>{
+    position({frais:clic,precis:true}).then(async p=>{
+      if(s!==geoSeq) return;
+      /* Le navigateur n'a rien donné (site bloqué, ordinateur sans Wi-Fi utilisable) : au geste, la carte va quand
+         même sur la VILLE de la connexion (`positionApprochee`, fournie par la page), sans point « ici » — elle
+         n'est qu'approchée —, et la ligne dit pourquoi le point exact manque. */
+      const refus=!p&&position.erreur?.()===1;
+      const ville=!p&&clic&&positionApprochee?await positionApprochee().catch(()=>null):null;
       if(s!==geoSeq) return;
       annulerPosition();
-      if(!p){
-        if(clic) note.textContent='location unavailable · try again';
+      if(!p&&!ville){
+        if(clic) note.textContent=refus?'location blocked for this site · allow it in the browser':'location unavailable · try again';
         cadrerSpots(); kick(); return;
       }
-      etat.centre=true; ici=coord(p.lng,p.lat);
+      etat.centre=true;
+      if(!p){
+        ici=null;
+        note.textContent=(refus?'location blocked for this site':'no exact location on this device')+' · around '+(ville.city||'you');
+        const c=coord(ville.lng,ville.lat); voler(c.lat,c.lng,ZOOM_VILLE,750); return;
+      }
+      ici=coord(p.lng,p.lat);
       voler(ici.lat,ici.lng,ZOOM_VILLE,clic?750:1050);
     });
   }

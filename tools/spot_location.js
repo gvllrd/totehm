@@ -1,6 +1,6 @@
 /* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
 function creerLocalisation(){
-  let dernier=null, vol=null;
+  let dernier=null, vol=null, erreur=0;
   function lecture(options){
     return new Promise(resolve=>{
       const service=navigator.geolocation;
@@ -22,18 +22,21 @@ function creerLocalisation(){
     if(!frais&&age<120000&&(!precis||dernier.point.accuracy<=250)) return Promise.resolve(dernier.point);
     vol=(async()=>{
       const a=await lecture({enableHighAccuracy:precis,timeout:precis?8000:5000,maximumAge:frais?0:120000});
-      if(a.code===1){ dernier=null; return null; }
+      if(a.code===1){ dernier=null; erreur=1; return null; }
       let point=a.point;
       if(!point||(!precis&&point.accuracy>5000)){
         const b=await lecture({enableHighAccuracy:!precis,timeout:6500,maximumAge:frais?0:120000});
-        if(b.code===1){ dernier=null; return null; }
+        if(b.code===1){ dernier=null; erreur=1; return null; }
         if(b.point&&(!point||b.point.accuracy<point.accuracy)) point=b.point;
       }
-      if(point){ dernier={point,at:Date.now()}; return point; }
+      if(point){ dernier={point,at:Date.now()}; erreur=0; return point; }
+      erreur=a.code||2;
       return !precis&&dernier&&Date.now()-dernier.at<300000?dernier.point:null;
     })().finally(()=>{ vol=null; });
     return vol;
   }
+  /* Pourquoi le dernier relevé a échoué : 1 = refusé par le navigateur, 2 = introuvable, 3 = trop long. */
+  demander.erreur=()=>erreur;
   return demander;
 }
 /* ══ fin LA POSITION DES SPOTS ══ */
