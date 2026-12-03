@@ -33,13 +33,22 @@ const browser = await launch();
 try{
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, hasTouch:true, deviceScaleFactor:2 });
   // ↑ — le chantier d'une box : le titre, ce qui recule, ce qui avance.
+  /* 03/12 — une seule page : le chemin d'une BOX vit dans le losange (`#tz-totem` → les 5 vues →
+     `#tz-boxes` → le chantier `#tz-chantier`). Les photos et les spots gardent `#bv`. */
   await pg.goto('https://www.higher.boutique/?view=box&mode=streetwear');
-  await pg.getByRole('button', { name:'Unfold my TOTEHM' }).click();
+  await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
+  await pg.click('#tz-totem');
+  await pg.waitForFunction(() => !document.getElementById('tz-papers').hidden);
+  await pg.click('#bv-grind');
+  await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
   await pg.getByRole('button', { name:'My story', exact:true }).click();
-  await pg.locator('#bv-list .bv-bx').click();
-  await pg.waitForSelector('#bv-project .bp-box');
-  const titre = await pg.locator('#bv-project h2').evaluate(h => { const s = getComputedStyle(h); return { casse:s.textTransform, taille:s.fontSize, graisse:s.fontWeight, espace:s.letterSpacing }; });
-  const recule = await dessin(pg, '#bv-project [data-bp="back"]'), avance = await dessin(pg, '#bv-project [data-bp="photos"]');
+  await pg.waitForSelector('#tz-boxes .bv-bx');
+  /* Le sélecteur se déplie en animant ses papiers : on attend la fin, sinon la liste bouge sous le doigt. */
+  await pg.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'));
+  await pg.locator('#tz-boxes .bv-bx').click();
+  await pg.waitForSelector('#tz-chantier .bp-box');
+  const titre = await pg.locator('#tz-chantier h2').evaluate(h => { const s = getComputedStyle(h); return { casse:s.textTransform, taille:s.fontSize, graisse:s.fontWeight, espace:s.letterSpacing }; });
+  const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessin(pg, '#tz-chantier [data-bp="photos"]');
   await capture(pg, '1_box');
   ok(titre.casse === 'uppercase' && titre.taille === '14px' && titre.graisse === '700', 'le titre du chantier : Space Mono 14 px en capitales, comme le panneau de COM ' + JSON.stringify(titre));
   ok(avance.coins === '0px' && avance.trait === RAIL && avance.fond === 'rgb(34, 34, 46)' && avance.casse === 'uppercase'
@@ -47,14 +56,14 @@ try{
     '[Next · Photos] AVANCE : la `.take-primary` de COM — angles droits, le trait du rail, 280 px ' + JSON.stringify(avance));
   ok(recule.coins === '0px' && recule.fond === 'rgba(0, 0, 0, 0)' && recule.casse === 'uppercase' && recule.ombre === 'none',
     '[Back] RECULE : la `.take-secondary` de COM — du texte seul, en capitales ' + JSON.stringify(recule));
-  await pg.click('#bv-project [data-bp="photos"]');
-  await pg.waitForSelector('#bv-project .bp-pic');
-  const suite = await dessin(pg, '#bv-project [data-bp="continue"]'), retour = await dessin(pg, '#bv-project [data-bp="box"]'), ajout = await dessin(pg, '#bv-project [data-bp="pick-file"]');
+  await pg.click('#tz-chantier [data-bp="photos"]');
+  await pg.waitForSelector('#tz-chantier .bp-pic');
+  const suite = await dessin(pg, '#tz-chantier [data-bp="continue"]'), retour = await dessin(pg, '#tz-chantier [data-bp="box"]'), ajout = await dessin(pg, '#tz-chantier [data-bp="pick-file"]');
   await capture(pg, '2_photos');
   ok(suite.trait === RAIL && suite.coins === '0px' && suite.l >= 270 && retour.fond === 'rgba(0, 0, 0, 0)' && ajout.fond === 'rgba(0, 0, 0, 0)',
     'les photos : [Continue to Streetwear] avance, [Back to box] et [+ Photo] reculent');
-  await pg.click('#bv-project [data-bp="pick-file"]');
-  const prise = await dessin(pg, '#bv-project [data-bp="camera"]'), choix = await dessin(pg, '#bv-project [data-bp="library"]');
+  await pg.click('#tz-chantier [data-bp="pick-file"]');
+  const prise = await dessin(pg, '#tz-chantier [data-bp="camera"]'), choix = await dessin(pg, '#tz-chantier [data-bp="library"]');
   await capture(pg, '3_prise');
   ok(prise.icone && choix.icone && prise.trait === RAIL && prise.h >= 66 && prise.fond === 'rgb(21, 21, 27)' && Math.abs(prise.l - choix.l) <= 1,
     'les deux PRISES : les tuiles `.cap-b` de COM, une icône et le mot, côte à côte ' + JSON.stringify(prise));

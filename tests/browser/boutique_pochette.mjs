@@ -10,7 +10,7 @@ const OUT = process.argv[2] || '.';
 const browser = await launch();
 
 /* Un VRAI film (VP8/WebM, 2 s), repris du banc du luxe : la méthode doit enchaîner ses films. */
-const WEBM = Buffer.from(/const WEBM = Buffer\.from\('([^']+)'/.exec(fs.readFileSync(new URL('./luxury.mjs', import.meta.url), 'utf8'))[1], 'base64');
+import { WEBM } from './video_test.mjs';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
 const TOT = { stories:[{ id:'w1', text:'Slow is smooth', is:['focus'] }], visions:[{ id:'v1', text:'A studio by the sea', is:['express'] }],
   objectives:[{ id:'o1', text:'Marathon in May', is:['flow'] }], repulsions:[{ id:'r1', text:'Scrolling at night', is:['focus'] }],
