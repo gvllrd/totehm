@@ -29,9 +29,8 @@ const PLAFONDS = {
   'com/console.html': { habit: 1 },
   'com/totehm-link.mjs': { story: 2 },                       // pont : les liens `wisdom` déjà envoyés
   'com/totehm.html': { story: 14 },                           // objective, repulsion, habit : 0 depuis le 19/11
-  'boutique/index.html': { story: 2 },                        // ponts : la base dit encore `wisdom`
-  'boutique/luxury.html': { story: 5 },                        // ponts : luxury-quote, _box_matter, projets déposés
-  'boutique/streetwear.html': { story: 7 },                    // ponts : create-checkout, _box_matter, liens d'avant
+  // 03/12 — une seule page : les ponts de streetwear.html et luxury.html (12 au total) ont fondu en 4.
+  'boutique/index.html': { story: 4, habit: 1 },              // ponts : la base dit encore `wisdom` · « your next steps » est le texte d'un film
   'backend/supabase/functions/_shared/chatgpt-server.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/bot-reply/index.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/_shared/boutique-project.ts': { story: 1 }, // pont commun des deux paiements
