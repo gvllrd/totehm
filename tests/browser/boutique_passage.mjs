@@ -1,9 +1,14 @@
+// higher.boutique — LA CONTINUITÉ, MESURÉE IMAGE PAR IMAGE (03/12/2026). Zéro réseau.
+// Wah : « critère de réussite n° 1 : la FLUIDITÉ ». Depuis le 03/12 il n'y a plus de tour de page entre
+// les écrans — il n'y a plus qu'UNE page. Ce banc mesure donc ce qui remplace le tour :
+//   · le plan des vues GLISSE (une seule `transform`), il ne saute jamais ;
+//   · le slogan Higher, l'ancre, ne bouge pas d'un pixel pendant le mouvement ;
+//   · aucune image NOIRE, ni au passage d'une vue à l'autre, ni quand le chantier rend la main ;
+//   · `tools/boutique_passage.*` ne tourne plus la page pour un écran de la boutique (il ne sert
+//     plus qu'aux allers-retours avec totehm.com).
+// LANCER : node boutique_passage.mjs [dossier des captures]
 import { launch, page, ok, USER } from './harness.mjs';
 
-/* 30/11 — LE PASSAGE ENTRE UNE VUE DE L'ACCUEIL ET UN ATELIER EST UN TOUR DE PAGE (Wah : « ça manque de fluidité »),
-   filmé image par image. L'atelier répond LENTEMENT (une 4G : 700 ms sur les vêtements) : l'accueil doit rester à
-   l'écran — aucune image noire — jusqu'à ce que l'étape soit prête, puis monter ; le retour redescend et rouvre la
-   vue, sélection intacte. */
 const origin='https://www.higher.boutique';
 const out=process.argv[2];
 const image={name:'photo.png',mimeType:'image/png',buffer:Buffer.from(
@@ -14,7 +19,7 @@ const rpc={
   my_totehm:{stories:[story]},my_media_shots:[photo],my_spot_shots:[],
   my_box_matter:{text:story.text,view:'stories',is:story.is,matter:{stories:[{text:'Start before dawn'}]}},
   my_box_shots:[{kind:'media',id:photo.id,bucket:'element-media',path:photo.path,txt:photo.txt}],
-  totehm_complete:{any:false},my_streetwear_test_mode:true,name_available:true,
+  totehm_complete:{any:true},my_streetwear_test_mode:true,name_available:true,
   luxury_access:{signed_in:true,thp:true,open:true,price_cents:77000,currency:'eur',quotes:[],admin:false,test_mode:true},
 };
 const tables={
@@ -31,9 +36,6 @@ const network=async(u,req)=>{
   return null;
 };
 const passage=pg=>pg.evaluate(()=>window.__totehm_passage?.()||null);
-/* Le tour est fini : plus d'attente, plus de classe de sens sur la racine. */
-const tourFini=(pg,n)=>pg.waitForFunction(n=>{const d=window.__totehm_passage?.();
-  return d&&d.tours>=n&&!d.attend&&!document.documentElement.matches('.tp-monte,.tp-descend');},n,{timeout:15000});
 async function filmer(ctx,pg){
   const cdp=await ctx.newCDPSession(pg),images=[];
   cdp.on('Page.screencastFrame',async f=>{images.push({t:f.metadata.timestamp*1000,data:f.data});
@@ -41,8 +43,7 @@ async function filmer(ctx,pg){
   await cdp.send('Page.startScreencast',{format:'jpeg',quality:70,everyNthFrame:1});
   return {images,async stop(){await cdp.send('Page.stopScreencast').catch(()=>{});await cdp.detach().catch(()=>{});}};
 }
-/* Une image est NOIRE si aucun de ses pixels ne dépasse 64 sur 255 (le texte blanc de l'accueil, comme celui d'une
-   étape, monte à 255). */
+/* Une image est NOIRE si aucun de ses pixels ne dépasse 64 sur 255. */
 async function noires(browser,images){
   if(!images.length)return [];
   const p=await browser.newPage();
@@ -69,61 +70,74 @@ async function planche(browser,nom,images,t0){
   await p.screenshot({path:out+'/passage_'+nom+'.png',fullPage:true});
   await p.close();
 }
-const boutons=pg=>pg.evaluate(()=>[...document.querySelectorAll('#bv-project button')].filter(b=>b.offsetParent)
-  .map(b=>({t:b.getAttribute('aria-label')||b.textContent.trim(),p:b.getAttribute('aria-pressed')})));
+/* Le plan et l'ancre, relevés à CHAQUE image pendant 700 ms. */
+const echantillonner=pg=>pg.evaluate(()=>{ window.__ech=[];
+  const r=document.getElementById('tz-roll'), hi=document.getElementById('hi'), t0=performance.now();
+  (function f(){ const m=new DOMMatrix(getComputedStyle(r).transform), q=hi.getBoundingClientRect();
+    window.__ech.push([Math.round(m.m41),Math.round(m.m42),Math.round(q.x),Math.round(q.y)]);
+    if(performance.now()-t0<700) requestAnimationFrame(f); })(); });
+const releve=pg=>pg.evaluate(()=>window.__ech||[]);
 
 const browser=await launch();
 try{
-  /* ↑ UNE BOX → STREETWEAR, sur un réseau lent, puis le « précédent » du navigateur. */
+  // ══ 1 · LE PLAN GLISSE, LE SLOGAN NE BOUGE PAS ══════════════════════════════════════════════════
   {
     const {pg,ctx,log}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true});
-    await pg.goto(origin+'/?view=box&mode=streetwear');
-    await pg.getByRole('button',{name:'Unfold my TOTEHM'}).tap();
-    await pg.getByRole('button',{name:'My story',exact:true}).tap();
-    await pg.locator('#bv-list .bv-bx').tap();
-    const picker=pg.locator('#bv-project');
-    await picker.getByRole('button',{name:'Start before dawn'}).tap();
-    await picker.getByRole('button',{name:'Next · Photos'}).tap();
-    await picker.getByRole('button',{name:'Morning light'}).tap();
-    await pg.waitForTimeout(500);
-    lent=700;
+    await pg.goto(origin+'/?mode=totehmize');
+    await pg.waitForFunction(()=>window.__totehm_boutique().tz.on);
+    await pg.waitForTimeout(400);
     const film=await filmer(ctx,pg), t0=Date.now();
-    await picker.getByRole('button',{name:'Continue to Streetwear'}).tap();
-    await pg.waitForURL(/streetwear\?project=/);
-    await tourFini(pg,1);
-    await pg.waitForTimeout(300);
+    await echantillonner(pg);
+    await pg.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true})));
+    await pg.waitForTimeout(820);
     await film.stop();
-    lent=0;
-    const d=await passage(pg), noir=await noires(browser,film.images);
-    const avant=film.images.map((im,i)=>({...im,noire:noir[i]})).filter(im=>im.t<d.relache_t);
-    if(process.env.PASSAGE_DEBUG)console.log(JSON.stringify(d),'images',film.images.length,'avant le tour',avant.length,'noires',noir.filter(Boolean).length);
-    await planche(browser,'streetwear',film.images,t0);
-    ok(d.sens==='monte'&&d.animations.includes('tp-sort-haut')&&d.animations.includes('tp-entre-bas'),
-      '↑ → Streetwear : un tour de page — la vue sort par le haut, la première étape entre par le bas');
-    ok(d.relache==='pret'&&d.attente_ms>=600,
-      'Streetwear lent (700 ms) : la vue RESTE à l’écran jusqu’à l’étape prête ('+d.attente_ms+' ms, puis le tour part)');
-    ok(avant.length>0&&avant.every(im=>!im.noire),'aucune image noire entre le tap et le tour de page ('+avant.length+' images)');
-    ok(!noir.at(-1)&&await pg.evaluate(()=>window.__totehm_cloth().stage==='home'&&document.querySelector('.stage[data-s="home"]').classList.contains('is-in')),
-      'le tour fini, le TOTEHM est à l’écran');
-    /* Le « précédent » : la page redescend et la vue revient, sélection intacte, l'adresse propre. */
-    await pg.goBack();
-    await pg.waitForFunction(()=>location.pathname==='/'&&document.querySelector('#bv.is-open #bv-project button'),null,{timeout:15000});
-    await tourFini(pg,1);
-    const r=await passage(pg), b=await boutons(pg);
-    if(process.env.PASSAGE_DEBUG)console.log('retour',JSON.stringify(r),JSON.stringify(b),await pg.evaluate(()=>location.href),
-      JSON.stringify(await pg.evaluate(()=>performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.reasons||null)));
-    ok(r.sens==='descend'&&r.animations.includes('tp-sort-bas')&&r.animations.includes('tp-entre-haut'),
-      '« précédent » depuis Streetwear : le geste inverse — la page redescend');
-    ok(b.some(x=>x.t==='Continue to Streetwear')&&b.some(x=>x.t==='Morning light'&&x.p==='true')
-      &&await pg.evaluate(()=>location.search===''),
-      'la vue ↑ rouvre son chantier sur ses photos, sélection intacte, à une adresse propre');
-    await pg.evaluate(()=>history.back());
-    await pg.waitForFunction(()=>!document.querySelector('#bv.is-open'),null,{timeout:10000});
-    ok(await pg.evaluate(()=>location.pathname==='/'),'un seul « précédent » de plus referme la vue (rien d’empilé en double)');
+    const e=await releve(pg), noir=await noires(browser,film.images);
+    await planche(browser,'glisse',film.images,t0);
+    const xs=e.map(p=>p[0]), pas=xs.slice(1).map((x,i)=>Math.abs(x-xs[i]));
+    const etapes=new Set(xs).size, saut=Math.max(0,...pas);
+    ok(e.length>20&&etapes>=8,'§6 · le plan GLISSE : '+etapes+' positions différentes en '+e.length+' images, jamais un saut sec');
+    ok(saut<=130,'§6 · aucun saut : le plus grand pas d’une image à l’autre vaut '+saut+' px');
+    ok(new Set(e.map(p=>p[2]+'/'+p[3])).size===1,'§0 · le slogan, l’ancre, ne bouge pas d’un pixel pendant le mouvement');
+    ok(!noir.some(Boolean),'aucune image noire d’une vue à l’autre ('+film.images.length+' images)');
     ok(!log.errors.length,'aucune erreur de page ('+log.errors.slice(0,2).join(' | ')+')');
     await ctx.close();
   }
-  /* → UN SPOT → LUXURY, puis son [Back]. */
+
+  // ══ 2 · LE CHANTIER REND LA MAIN SANS RECHARGER, SUR UN RÉSEAU LENT ═════════════════════════════
+  {
+    const {pg,ctx,log}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true});
+    await pg.goto(origin+'/?view=box&mode=streetwear');
+    await pg.waitForFunction(()=>window.__totehm_boutique&&window.__totehm_boutique().tz.on);
+    await pg.click('#tz-totem');
+    await pg.waitForFunction(()=>!document.getElementById('tz-papers').hidden);
+    await pg.click('#bv-grind');
+    await pg.waitForFunction(()=>document.getElementById('tz-papers').classList.contains('is-split'));
+    await pg.getByRole('button',{name:'My story',exact:true}).click();
+    await pg.waitForSelector('#tz-boxes .bv-bx');
+    await pg.locator('#tz-boxes .bv-bx').click();
+    const chantier=pg.locator('#tz-chantier');
+    await chantier.locator('.bp-box').waitFor();
+    await chantier.getByRole('button',{name:'Next · Photos'}).click();
+    await chantier.getByRole('button',{name:'Morning light'}).click();
+    await pg.waitForTimeout(400);
+    lent=700;
+    const avant=pg.url(), film=await filmer(ctx,pg), t0=Date.now();
+    await chantier.getByRole('button',{name:'Continue to Streetwear'}).click();
+    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
+    await pg.waitForTimeout(500);
+    await film.stop(); lent=0;
+    const noir=await noires(browser,film.images), d=await passage(pg);
+    await planche(browser,'chantier',film.images,t0);
+    ok(pg.url()===avant&&d&&d.tours===0,
+      '§0 · le chantier rend la main AU LOSANGE : aucun rechargement, aucun tour de page '+JSON.stringify({url:pg.url().replace(origin,''),tours:d&&d.tours}));
+    ok(!noir.some(Boolean),'réseau lent (700 ms sur les vêtements) : aucune image noire ('+film.images.length+' images)');
+    ok(await pg.evaluate(()=>{const r=document.getElementById('hi').getBoundingClientRect();
+        return r.width>0&&r.top<innerHeight&&r.bottom>0;}),'§0 · le slogan est encore là, la main rendue');
+    ok(!log.errors.length,'aucune erreur de page ('+log.errors.slice(0,2).join(' | ')+')');
+    await ctx.close();
+  }
+
+  // ══ 3 · UN SPOT REND LA MAIN DE LA MÊME FAÇON, EN HAND PAINTING ═════════════════════════════════
   {
     const {pg,ctx,log}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true});
     await pg.goto(origin+'/?view=spot&mode=luxury');
@@ -133,31 +147,22 @@ try{
     await spot.locator('[data-bp-place]').waitFor();
     await pg.waitForFunction(()=>document.querySelector('#bv-project .bp-hero img')?.naturalWidth>0);
     await spot.locator('[data-bp-place]').fill('Lisbon');
+    await pg.waitForTimeout(400);
+    const avant=pg.url(), film=await filmer(ctx,pg), t0=Date.now();
+    await spot.getByRole('button',{name:'Continue to Hand Painting'}).click();
+    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
     await pg.waitForTimeout(500);
-    const film=await filmer(ctx,pg), t0=Date.now();
-    await spot.getByRole('button',{name:'Continue to Luxury'}).click();
-    await pg.waitForURL(/luxury\?project=/);
-    await tourFini(pg,1);
-    await pg.waitForTimeout(300);
     await film.stop();
-    const d=await passage(pg), noir=await noires(browser,film.images);
-    const avant=film.images.map((im,i)=>({...im,noire:noir[i]})).filter(im=>im.t<d.relache_t);
-    if(process.env.PASSAGE_DEBUG)console.log(JSON.stringify(d),'images',film.images.length,'avant le tour',avant.length);
-    await planche(browser,'luxury',film.images,t0);
-    ok(d.sens==='monte'&&d.relache==='pret'&&d.animations.includes('tp-entre-bas'),'→ → Luxury : le même tour de page, parti quand l’intro est prête');
-    ok(avant.every(im=>!im.noire)&&!noir.at(-1),'aucune image noire avant le tour, l’intro à l’écran après');
-    await pg.click('#home');
-    await pg.waitForFunction(()=>location.pathname==='/'&&document.querySelector('#bv.is-open [data-bp-place]'),null,{timeout:15000});
-    await tourFini(pg,1);
-    const r=await passage(pg);
-    if(process.env.PASSAGE_DEBUG)console.log('retour',JSON.stringify(r),await pg.evaluate(()=>location.href));
-    ok(r.sens==='descend'&&await pg.locator('#bv-project [data-bp-place]').inputValue()==='Lisbon'
-      &&await pg.evaluate(()=>document.querySelector('#bv').dataset.v==='d'&&location.search===''),
-      '[Back] de Luxury redescend dans la vue → : la photo du spot et son lieu sont là');
+    const noir=await noires(browser,film.images), d=await passage(pg);
+    await planche(browser,'spot',film.images,t0);
+    ok(pg.url()===avant&&d.tours===0&&await pg.evaluate(()=>window.__totehm_boutique().tz.kind==='hand'),
+      '→ le spot entre en Hand Painting sans quitter la page ni tourner la page');
+    ok(!noir.some(Boolean),'aucune image noire pendant la reprise du spot ('+film.images.length+' images)');
     ok(!log.errors.length,'aucune erreur de page ('+log.errors.slice(0,2).join(' | ')+')');
     await ctx.close();
   }
-  /* Une navigation qui n'est PAS un passage ne tourne pas la page : l'accueil vers lui-même. */
+
+  // ══ 4 · LE TOUR DE PAGE NE SERT PLUS QU'AUX ALLERS-RETOURS AVEC TOTEHM.COM ══════════════════════
   {
     const {pg,ctx}=await page(browser,{dir:'boutique',origin,rpc,tables,network});
     await pg.goto(origin+'/');
