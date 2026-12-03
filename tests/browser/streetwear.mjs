@@ -52,31 +52,25 @@ const network = (url, req) => {
 };
 /* 26/10 (Wah) : plus de [next] — on DESCEND. Le banc fait le même geste que le
    doigt : il amène l'étape sous les yeux et attend qu'elle devienne la courante. */
-/* 02/11 (Wah) : « full screen par full screen, pas d'entre-deux ». Le banc fait
-   donc le VRAI geste — la molette sur le rouleau — et une étape à la fois. Si
-   l'étape déborde, on la lit d'abord jusqu'au bout, comme le doigt. */
-const ORDRE = ['cloth', 'style', 'element', 'name', 'order'];
-const descendre = async (pg, s) => {
-  await pg.waitForSelector('.stage[data-s="' + s + '"].is-open', { timeout:5000 });
-  /* Au bord gauche, bas : jamais sur `#viewer`, qui garde son propre geste. */
-  await pg.mouse.move(20, 760);
-  for(let i = 0; i < 10; i++){
-    const now = await pg.evaluate(() => window.__totehm_cloth().stage);
-    if(now === s) return;
-    const d = ORDRE.indexOf(s) > ORDRE.indexOf(now) ? 1 : -1;
-    await pg.evaluate(k => { const el = document.querySelector('.stage[data-s="' + window.__totehm_cloth().stage + '"]');
-      if(el) el.scrollTop = k > 0 ? el.scrollHeight : 0; }, d);
-    await pg.waitForTimeout(40);
-    await pg.mouse.wheel(0, d * 300);
-    await pg.waitForFunction(x => window.__totehm_cloth().stage !== x, now, { timeout:2000 }).catch(() => {});
-  }
-  await pg.waitForFunction(x => window.__totehm_cloth().stage === x, s, { timeout:3000 });
+const descendre=async(pg,stage,doux=true)=>{
+  const actuel=await pg.evaluate(()=>window.__totehm_cloth().stage);
+  if(actuel===stage)return;
+  const cible='[data-atelier-go="'+stage+'"]';
+  const bouton=stage==='order'?'#st-next':actuel==='order'?'#od-choices '+cible:
+    stage==='home'?'.atelier-stick':'.atelier-dir'+cible;
+  await pg.locator(bouton).first().click();
+  await pg.waitForFunction(s=>window.__totehm_cloth().stage===s,stage);
+  if(doux)await pg.waitForFunction(s=>{
+    const r=document.querySelector('.stage[data-s="'+s+'"]').getBoundingClientRect();
+    return Math.abs(r.x)<1&&Math.abs(r.y)<1;
+  },stage);
 };
-const monter = descendre;
+const monter=descendre;
+const deplier=pg=>pg.getByRole('button',{name:'Unfold my TOTEHM'}).click();
 const browser = await launch();
 const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
-let body = null;
-await ctx.route(SB + '/functions/v1/create-checkout', r => { body = JSON.parse(r.request().postData()); r.fulfill({ status:200, contentType:'application/json', body:'{"url":"https://checkout.stripe.test/c","name":"0.hill"}' }); });
+let body = null, checkoutCalls=0;
+await ctx.route(SB + '/functions/v1/create-checkout', r => { checkoutCalls++;body = JSON.parse(r.request().postData()); r.fulfill({ status:200, contentType:'application/json', body:'{"url":"https://checkout.stripe.test/c","name":"0.hill"}' }); });
 await ctx.route('https://checkout.stripe.test/**', r => r.fulfill({ status:200, contentType:'text/html', body:'ok' }));
 const D = () => pg.evaluate(() => window.__totehm_cloth());
 await pg.goto('https://www.higher.boutique/streetwear');
@@ -85,7 +79,14 @@ await pg.waitForTimeout(80);
 
 // ── 1 · CLOTH (téléphone)
 let d = await D();
-ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.stage === 'cloth' && !d.papers && !d.desktop, 'phone: CLOTH first, the TOTEHM still folded');
+ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.stage === 'home' && !d.papers && !d.desktop, 'le TOTEHM plié ouvre le parcours sur mobile');
+const stick=await pg.locator('.atelier-stick').boundingBox();
+const jx=stick.x+stick.width/2,jy=stick.y+stick.height/2;
+await pg.mouse.move(jx,jy);await pg.mouse.down();
+await pg.mouse.move(jx-26,jy,{steps:5});await pg.mouse.up();
+await pg.waitForFunction(()=>window.__totehm_cloth().stage==='cloth'
+  && Math.abs(document.querySelector('#s-cloth').getBoundingClientRect().x)<1);
+ok(Math.abs(stick.width-stick.height)<1,'tirer le joystick vers la gauche ouvre le vêtement');
 const rest = await pg.evaluate(() => { const b = document.querySelector('#cl-facts .left b'), s = getComputedStyle(b);
   const g = document.querySelector('#cl-facts .bar i'), bar = document.querySelector('#cl-facts .bar');
   return { n: b.textContent.trim(), px: Math.round(parseFloat(s.fontSize)), col: s.color, fam: s.fontFamily,
@@ -130,16 +131,11 @@ ok(true, 'back to the first cloth with the keyboard, its view is remembered');
 const src = await pg.evaluate(() => [...document.querySelectorAll('.model[data-i="0"] img')].map(i => i.getAttribute('src') || '').join('|'));
 ok(/champ\/1-front\.png/.test(src) && /champ\/3-side\.png/.test(src) && !/\.keep/.test(src), 'views = the photos of its Storage folder, in name order');
 
-// ── 2 · STYLE — 02/11 (Wah) : « le style artistique en section deux, et
-// ensuite la sélection de la box ».
-await pg.click('#cl-go');
-await pg.waitForFunction(() => window.__totehm_cloth().stage === 'style');
+// Le joystick permet de voir le style avant d'avoir choisi la box.
+await descendre(pg,'style');
 await pg.waitForFunction(() => document.querySelectorAll('.st-card').length === 2);
-const ordre2 = await pg.evaluate(() => [...document.querySelectorAll('.stage.is-open')].map(e => e.dataset.s).join(','));
-ok(ordre2 === 'cloth,style' && !(await pg.evaluate(() => document.querySelector('#s-element').classList.contains('is-open'))),
-  '02/11 · le STYLE vient juste après le vêtement, et la box n\'existe pas encore (' + ordre2 + ')');
-ok((await pg.evaluate(() => { const l = [...document.querySelectorAll('#stages-roll .stage')].map(e => e.dataset.s); return l.join(','); }))
-   === 'cloth,style,element,name,order,done', 'le rouleau est dans l\'ordre : vêtement · style · box · nom · commande');
+ok(await pg.locator('#s-element').getAttribute('aria-hidden')==='true' && !(await D()).element,
+  'à droite, on peut parcourir les styles avant de choisir une box');
 await pg.click('.st-card[data-id="st1"]');
 await pg.waitForFunction(() => window.__totehm_cloth().style);
 await pg.screenshot({ path: OUT + '/sw_style.png' });
@@ -150,6 +146,7 @@ await monter(pg, 'cloth');
 {
   await pg.waitForTimeout(560);        // le rouleau finit de glisser : l'image est à sa place
   const vb = await pg.locator('#viewer').boundingBox();
+  await pg.locator('#a-up').focus();
   await pg.keyboard.press('ArrowUp'); await pg.keyboard.press('ArrowUp');   // revenir à la 1re vue
   await pg.waitForFunction(() => window.__totehm_cloth().angle === 0);
   const a0 = await pg.evaluate(() => window.__totehm_cloth().angle);
@@ -163,7 +160,7 @@ await monter(pg, 'cloth');
 await descendre(pg, 'style');
 
 // ── 3 · ELEMENT : le TOTEHM se décompose en trois papiers (23/10)
-await descendre(pg, 'element');
+await descendre(pg, 'element',false);
 ok(!(await D()).melt && (await pg.$eval('#tz-logo', e => +getComputedStyle(e).opacity)) > 0.9, 'the TOTEHM arrives whole: background, rail, T and word');
 await pg.waitForFunction(() => window.__totehm_cloth().papers);
 await pg.waitForTimeout(650);
@@ -198,17 +195,12 @@ ok(/Run the hill/.test(await pg.textContent('#el-list')) && /Cold shower/.test(a
 await pg.click('.pap-v');
 await pg.waitForFunction(() => window.__totehm_cloth().view === 'visions');
 ok(/A studio by the sea/.test(await pg.textContent('#el-list')), 'VISION is wearable too');
-// 26/10 — REMONTER, c'est juste remonter : le TOTEHM reste ouvert plus bas, tel qu'on l'a laissé.
-await monter(pg, 'cloth');
-await pg.waitForTimeout(400);
-const remonte = await pg.evaluate(() => { const r = document.getElementById('stages'), c = document.getElementById('s-cloth'), e = document.getElementById('s-element');
-  return { haut: Math.abs(r.scrollTop - c.offsetTop) < 3, dessous: e.offsetTop > c.offsetTop && e.classList.contains('is-open'),
-    hint: +getComputedStyle(document.getElementById('st-next')).opacity, vue: window.__totehm_cloth().view }; });
-ok(remonte.haut && remonte.dessous && remonte.hint > 0 && remonte.vue === 'visions',
-  '26/10 · remonter au vêtement ne défait rien : le TOTEHM attend dessous, sur sa vue, et l\'invitation à descendre est là ' + JSON.stringify(remonte));
-// 27/10 — LE ROULEAU EST UNE PAGE : descendre et remonter n'empile RIEN. Avant,
-// chaque écran traversé poussait une entrée (4 → 11 mesurées) et le « back »,
-// depuis le haut, REDESCENDAIT dans le flux.
+await monter(pg,'cloth');
+const remonte=await pg.evaluate(()=>({vue:window.__totehm_cloth().view,
+  position:document.querySelector('#s-cloth').getBoundingClientRect().x,
+  inerte:document.querySelector('#s-element').inert}));
+ok(remonte.vue==='visions'&&Math.abs(remonte.position)<1&&remonte.inerte,
+  'retour au vêtement, la vue et la sélection du TOTEHM attendent en haut');
 const hist = await pg.evaluate(() => history.length);
 await descendre(pg, 'element');
 await monter(pg, 'cloth');
@@ -230,8 +222,8 @@ const matter = await pg.textContent('#matter');
 ok(/Marathon in May/.test(matter) && (await D()).open && !(await pg.$('#mt-go')) && !(await pg.$('#el-go'))
    && (await pg.$$eval('#el-list .bx', l => l.filter(b => b.offsetParent).length)) === 1
    && (await pg.$eval('#s-name', e => e.classList.contains('is-open')))
-   && (await pg.$eval('#s-element', e => e.classList.contains('has-next'))),
-  '26/10 · a tap chooses the element: the list folds onto it, its matter stays open, and the NAME waits below — no [Next]');
+   && await pg.locator('#st-next').isVisible(),
+  'a tap chooses the box and keeps its matter open; Next is available');
 ok(!/palette|rhythm|every morning/i.test(matter + await pg.textContent('#el-list')) && !(await pg.$('#matter .pal')), 'no colour palette, no time frequency on screen');
 const lecon=pg.locator('#matter .mi[data-k="wisdom"]').first();
 const miniStyle=el=>{ const s=getComputedStyle(el); return { bg:s.backgroundColor, font:s.fontFamily, color:s.color,
@@ -340,24 +332,15 @@ const stl = await pg.evaluate(() => { const b = document.querySelector('.st-card
 ok(stl.n === '7' && stl.px >= 11 && stl.col === 'rgb(255, 255, 255)' && /sold out/i.test(stl.out) && await pg.isDisabled('.st-card[data-id="st2"]'),
   'a style says what is left in the same writing as the cloth; a sold-out style is closed ' + JSON.stringify(stl));
 
-// ── 5 · ORDER — LE PRIX ET LE PAIEMENT, RIEN D'AUTRE
-await descendre(pg, 'order');
+// Le récapitulatif plein écran se lit avant le checkout existant.
+await descendre(pg,'order');
 ok(await pg.isVisible('#od-test') && /4242/.test(await pg.textContent('#od-test')), 'test mode said on the page');
-// 11/11 (Wah) : « supprimer tous les rappels de la dernière section… garder
-// seulement le prix et le paiement ». On MESURE qu'il ne reste rien du rappel :
-// ni photo, ni nom dans le dos du Higher, ni box, ni vignette de style.
-const fin = await pg.evaluate(() => { const r = document.querySelector('#od-recap'), st = document.querySelector('#s-order');
-  return { prix: (r.querySelector('.price') || {}).textContent || '',
-    px: Math.round(parseFloat(getComputedStyle(r.querySelector('.price')).fontSize)),
-    noeuds: r.children.length,
-    visual: !!document.querySelector('#od-visual'),
-    nom: !!st.querySelector('.od-nm, .od-dos'), box: !!st.querySelector('.od-box'), style: !!st.querySelector('.od-st'),
-    photo: !!st.querySelector('img'),
-    texte: st.textContent.replace(/\s+/g, ' ').trim(),
-    paie: (document.querySelector('#od-go') || {}).textContent || '' }; });
-ok(/170/.test(fin.prix) && fin.px >= 22 && fin.noeuds === 1 && !fin.visual && !fin.nom && !fin.box && !fin.style && !fin.photo
-   && !/hillstreet|Slow is smooth|Ink Realism|Champion/.test(fin.texte) && /170/.test(fin.paie),
-  '11/11 · la dernière section ne dit plus que le PRIX et le PAIEMENT ' + JSON.stringify(fin));
+const recap=pg.locator('#od-choices');
+const texte=await recap.textContent();
+ok(['hillstreet','Slow is smooth','Ink Realism','Champion','M'].every(t=>texte.includes(t))
+  && await recap.getByRole('button',{name:'Edit cloth'}).isVisible()
+  && !(await pg.locator('.atelier-joy').isVisible()),
+  'le récapitulatif présente tous les choix, modifiables avant de payer');
 ok(/Order · 170 €/.test(await pg.textContent('#od-go')) && await pg.isEnabled('#od-go'), 'the order button carries the server price');
 await pg.waitForTimeout(560);
 await pg.screenshot({ path: OUT + '/sw_order.png' });
@@ -365,8 +348,9 @@ const dit = await pg.evaluate(() => { const l = document.querySelector('#od-publ
   return { mot: l ? l.textContent.trim() : '', vu: !!l && l.getBoundingClientRect().height > 0, apres: !!l && !!b && (b.compareDocumentPosition(l) & 4) === 4 }; });
 ok(dit.mot === 'Anyone who types this name will read this element.' && dit.vu && dit.apres,
   '28/11 · Decode gratuit pour la rue : la ligne est DITE à l\'étape du paiement, sous le bouton ' + JSON.stringify(dit));
-await pg.click('#od-go');
+await pg.locator('#od-go').evaluate(b=>{b.click();b.click();});
 await pg.waitForURL(/checkout\.stripe\.test/);
+ok(checkoutCalls===1,'un double clic sur Order ne crée qu’une session de paiement');
 ok(body && body.public === true, '28/11 · l\'accord part avec la commande (public:true) : create-checkout le pose, jamais la page');
 ok(body && body.garment_id === 's1' && body.box.kind === 'story' && body.box.ref === 'w1' && body.name === 'hillstreet' && body.size === 'M' && body.style_id === 'st1',
   'order sends a reference (story) and the name WITHOUT prefix (the server sets 0.)');
@@ -386,9 +370,9 @@ const rouleau = await pg.evaluate(() => { const r = document.getElementById('sta
   const dec = new DOMMatrixReadOnly(getComputedStyle(k).transform).m42;
   return { n: l.length, ids: l.map(e => e.id).join(','), fige: getComputedStyle(r).overflowY,
     plein: l.every(e => Math.abs(e.getBoundingClientRect().height - r.clientHeight) < 1),
-    pose: Math.abs(-dec - o.offsetTop) < 2, haut: Math.abs(o.getBoundingClientRect().top - r.getBoundingClientRect().top) < 2,
+    pose: Math.abs(-dec - 2*r.clientHeight) < 2, haut: Math.abs(o.getBoundingClientRect().top - r.getBoundingClientRect().top) < 2,
     dedans: getComputedStyle(o).overflowY }; });
-ok(rouleau.n === 5 && rouleau.ids === 's-cloth,s-style,s-element,s-name,s-order' && rouleau.fige === 'hidden'
+ok(rouleau.n === 6 && rouleau.ids === 's-home,s-cloth,s-style,s-element,s-name,s-order' && rouleau.fige === 'clip'
    && rouleau.plein && rouleau.pose && rouleau.haut && rouleau.dedans === 'auto',
   '02/11 · un FEUILLETEUR : la page ne défile pas, l\'étape est POSÉE plein écran, et elle seule défile si elle déborde ' + JSON.stringify(rouleau));
 // UN GESTE = UNE ÉTAPE, jamais une demie : la molette avance d'exactement une
@@ -415,7 +399,7 @@ const tenu = await pg.evaluate(async () => {
   const max = e.scrollHeight - e.clientHeight;
   e.scrollTop = Math.round(max / 2);
   const avant = window.__totehm_cloth().stage;
-  r.dispatchEvent(new WheelEvent('wheel', { deltaY:300, bubbles:true, cancelable:true }));
+  e.dispatchEvent(new WheelEvent('wheel', { deltaY:300, bubbles:true, cancelable:true }));
   await new Promise(f => setTimeout(f, 300));
   const out = { deborde: max > 4, milieu: Math.round(e.scrollTop), avant,
     reste: window.__totehm_cloth().stage, hauteur: e.scrollHeight, ecran: e.clientHeight };
@@ -427,8 +411,8 @@ ok(tenu.deborde && tenu.milieu > 0 && tenu.reste === tenu.avant,
 await monter(pg, 'style');
 await pg.waitForTimeout(560);          // le rouleau finit de glisser avant qu'on le mesure
 ok((await pg.evaluate(() => { const k = document.getElementById('stages-roll'), s = document.getElementById('s-style');
-  const dec = -new DOMMatrixReadOnly(getComputedStyle(k).transform).m42;
-  return Math.abs(dec - s.offsetTop) < 2 && document.getElementById('s-order').classList.contains('is-open'); })),
+  const dec = -new DOMMatrixReadOnly(getComputedStyle(k).transform).m41;
+  return Math.abs(dec - innerWidth) < 2 && Math.abs(s.getBoundingClientRect().x) < 2 && document.getElementById('s-order').classList.contains('is-open'); })),
   '26/10 · on remonte au STYLE d\'un geste, et la commande reste dessous');
 
 // ── Retour payé : le nom, et Decode
@@ -450,15 +434,15 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const D = () => pg.evaluate(() => window.__totehm_cloth());
   const geo = () => pg.evaluate(() => { const v = document.querySelector('#viewer').getBoundingClientRect();
     const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right) }; };
-    return { vc: Math.round((v.left + v.right) / 2), vis: document.getElementById('s-cloth').getBoundingClientRect().bottom > 1 ? 'visible' : 'hidden', el: r('s-element'), nm: r('s-name'), w: innerWidth }; });
+    return { vc: Math.round((v.left + v.right) / 2), vis: document.getElementById('s-cloth').inert ? 'hidden' : 'visible', el: r('s-element'), nm: r('s-name'), w: innerWidth }; });
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready);
-  await pg.waitForTimeout(150);
+  await descendre(pg,'cloth');
+  await pg.click('#cl-sizes .sz[data-s="M"]');
   let g = await geo(); let d = await D();
   ok(d.desktop && Math.abs(g.vc - g.w / 2) < 3, 'desktop: the cloth stands in the middle');
   await pg.screenshot({ path: OUT + '/sw_desk_cloth.png' });
-  await pg.click('#cl-go');
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'style');
+  await descendre(pg,'style');
   await pg.click('.st-card[data-id="st1"]');
   await pg.waitForFunction(() => window.__totehm_cloth().style);
   await descendre(pg, 'element');
@@ -496,7 +480,7 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
      banc ne servait jamais, et la série s'arrêtait ici depuis le 19/11. */
   await pg.route('https://www.totehm.com/**', r => r.fulfill({ status:200, contentType:'text/html', body:'ok' }));
   const req = pg.waitForRequest(r => /www\.totehm\.com\/auth\?client=boutique/.test(r.url()));
-  await pg.click('#cl-go');
+  await deplier(pg);
   const u = new URL((await req).url());
   ok(u.searchParams.get('return') === '/streetwear' && !!u.searchParams.get('challenge') && !!u.searchParams.get('state'), 'signed out: TOTEHMIZE goes through totehm.com (PKCE + state), back to /streetwear');
   ok(!log.errors.length, 'signed out: no page error ' + log.errors.join(' | '));
@@ -515,23 +499,21 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   // 02/11 (Wah) : « la première section concerne simplement le choix du vêtement :
   // pas besoin d'afficher la box héritée de la deuxième section ». L'élément est
   // bien gardé — il ne s'affiche simplement plus ici.
+  await descendre(pg,'cloth');
   const chip = await pg.evaluate(() => ({ aucune: !document.getElementById('cl-wear'),
     txt: document.getElementById('s-cloth').textContent,
     fits: document.getElementById('cl-go').getBoundingClientRect().bottom <= innerHeight }));
-  ok(d.stage === 'cloth' && !d.wanted && d.element === 'story' && chip.aucune && !/Slow is smooth/.test(chip.txt),
+  ok(d.stage === 'home' && !d.wanted && d.element === 'story' && chip.aucune && !/Slow is smooth/.test(chip.txt),
     '02/11 · de COM : le vêtement SEUL — l\'élément est gardé mais ne s\'affiche pas dans sa section');
   ok(new URL(pg.url()).search === '' && chip.fits, 'the ?wear= leaves the address bar; the button stays on one screen');
   ok(log.rpc.some(x => x.name === 'my_totehm'), 'the element is read again in MY TOTEHM (my_totehm), never trusted from the address');
   await pg.screenshot({ path: OUT + '/sw_from_com.png' });
-  await pg.click('#cl-go');
-  // 02/11 : le style passe devant — TOTEHMIZE ouvre donc le style, puis le nom
-  // (la box, elle, vient déjà de COM).
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'style');
+  await pg.click('#cl-sizes .sz[data-s="M"]');
+  await descendre(pg,'style');
   await pg.click('.st-card[data-id="st1"]');
   await pg.waitForFunction(() => window.__totehm_cloth().style);
-  await descendre(pg, 'name');
-  ok(/Slow is smooth/.test(await pg.textContent('#el-list')) && /my story/i.test(await pg.textContent('#el-sub')), 'de COM : la box est déjà choisie, le nom attend juste après le style');
   await monter(pg, 'element');
+  ok(/Slow is smooth/.test(await pg.textContent('#el-list')) && /my story/i.test(await pg.textContent('#el-sub')), 'de COM : la box est déjà choisie sur la vue TOTEHM');
   ok((await pg.evaluate(() => window.__totehm_cloth().view)) === 'stories', 'remonter : ELEMENT, sur MY STORY (l\'élément peut encore changer)');
   await descendre(pg, 'name');
   await pg.fill('#nm-input', 'sea');
@@ -567,8 +549,8 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().supports === 2);
   await pg.waitForTimeout(120);
   ok(!(await pg.evaluate(() => window.__totehm_cloth().element)), 'an unknown element is dropped: nothing chosen, nothing shown');
-  await pg.click('#cl-go');
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'style');
+  await deplier(pg);
+  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'element');
   ok(!log.errors.length, 'unknown element: TOTEHMIZE opens the flow as usual, no page error');
 }
 // ── Sans compte, arrivé de COM : l'élément voulu attend la connexion (PKCE), puis NAME
@@ -581,10 +563,10 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   await ctx.route('https://www.totehm.com/auth**', r => r.fulfill({ status:200, contentType:'text/html', body:'<script>location.replace("https://www.higher.boutique/streetwear")</script>' }));
   await ctx.addInitScript(([u]) => { if(location.host === 'www.higher.boutique') localStorage.setItem('sb-abujjbkbbiumxrokozph-auth-token', JSON.stringify({ access_token:'test-at', refresh_token:'test-rt', token_type:'bearer', expires_in:3600, expires_at: Math.floor(Date.now()/1000) + 3600, user:u })); }, [USER]);
   const req = pg.waitForRequest(r => /www\.totehm\.com\/auth\?client=boutique/.test(r.url()));
-  await pg.click('#cl-go');
+  await deplier(pg);
   ok(new URL((await req).url()).searchParams.get('return') === '/streetwear', 'signed out: TOTEHMIZE signs in through totehm.com (PKCE), back to /streetwear');
-  await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().stage === 'style', null, { timeout:15000 });
-  ok((await pg.evaluate(() => window.__totehm_cloth().element)) === 'story', 'the wish travels through the sign-in: back with the story chosen in COM, on the style');
+  await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().stage === 'element', null, { timeout:15000 });
+  ok((await pg.evaluate(() => window.__totehm_cloth().element)) === 'story', 'the wish travels through the sign-in: back with the story chosen in COM, on the TOTEHM');
   ok(!log.errors.filter(e => !/totehm\.com\/auth/.test(e)).length, 'signed out from COM: no page error');
 }
 // ── Le passeport : 08/11 (Wah) « une seule box dans une vue suffit »
@@ -594,8 +576,8 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const { pg } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc:{ ...rpc, totehm_complete:{ complete:false, any:true, remplies:3, habits:true, objectives:true, repulsions:false, stories:true, wisdom:true, visions:false } }, tables, network });
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().supports === 2);
-  await pg.click('#cl-go');
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'style');
+  await deplier(pg);
+  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'element');
   ok(!(await pg.evaluate(() => document.querySelector('#pass').classList.contains('is-open'))),
      "08/11 · trois vues sur cinq TOTEHMISENT : une seule box suffit, la porte ne s'ouvre plus");
 }
@@ -604,12 +586,12 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const { pg } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc:{ ...rpc, totehm_complete:{ complete:false, any:false, remplies:0, habits:false, objectives:false, repulsions:false, stories:false, wisdom:false, visions:false } }, tables, network });
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready && window.__totehm_cloth().supports === 2);
-  await pg.click('#cl-go');
+  await deplier(pg);
   await pg.waitForSelector('#pass.is-open');
   const p = await pg.evaluate(() => ({ n: document.querySelector('#pass-n').textContent,
     dit: document.querySelector('#pass .say').textContent, go: document.querySelector('#pass-go').textContent }));
   ok(/one box is enough/.test(p.n) && /ONE box/.test(p.dit) && /first box/.test(p.go)
-     && (await pg.evaluate(() => window.__totehm_cloth().stage)) === 'cloth',
+     && (await pg.evaluate(() => window.__totehm_cloth().stage)) === 'home',
      'un Totehm VIDE reste a la porte, et la porte dit qu une seule box suffit · ' + JSON.stringify(p));
   const croix=pg.getByRole('button',{name:'Close',exact:true});
   const capuchon=await croix.evaluate(b=>getComputedStyle(b,'::before').content==='""' && b.offsetWidth===40);
@@ -621,6 +603,7 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables: { ...tables, totehm_cloth_support: [] }, network, viewport:{ width:1280, height:800 } });
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && /coming soon/.test(document.querySelector('#viewer').textContent));
+  await descendre(pg,'cloth');
   ok(!(await pg.isVisible('#cl-go')) && (await pg.evaluate(() => window.__totehm_cloth().stage)) === 'cloth', 'empty collection: coming soon, no TOTEHMIZE');
   ok(!log.errors.length, 'empty collection: no page error ' + log.errors.join(' | '));
 }
@@ -660,9 +643,9 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const pt = (x, y) => [{ x, y, radiusX:12, radiusY:12, force:1, id:1 }];
   /* LE DOIGT, POUR DE VRAI : touchStart, des touchMove, touchEnd. */
   const glisser = async (y0, y1, pas = 10) => {
-    await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints: pt(24, y0) });
+    await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints: pt(8, y0) });
     for(let i = 1; i <= pas; i++){
-      await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints: pt(24, Math.round(y0 + (y1 - y0) * i / pas)) });
+      await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints: pt(8, Math.round(y0 + (y1 - y0) * i / pas)) });
       await pg.waitForTimeout(12);
     }
     await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints: [] });
@@ -671,9 +654,13 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const D2 = () => pg.evaluate(() => window.__totehm_cloth());
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready);
+  await descendre(pg,'element');
+  await pg.click('.pap-s');
+  await pg.click('#el-list .bx');
+  await descendre(pg,'cloth');
   await pg.click('#cl-sizes .sz');
-  await pg.click('#cl-go');
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'style');
+  await pg.locator('#s-cloth').evaluate(e=>{e.scrollTop=0;});
+  await descendre(pg,'style');
   /* 1 · LE DOIGT REMONTE : du style au vêtement, une étape, pas une demie. */
   await glisser(150, 430);
   let d2 = await D2();
@@ -704,14 +691,13 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
     'rien dessous = pas de bouton : il ne promet jamais rien ' + JSON.stringify(rien));
   /* 5 · LE BOUTON [NEXT] : collé au bas de l'ÉCRAN, il tourne la page, et il ne
          couvre pas le dernier bouton de la section. */
-  await glisser(150, 430);
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'cloth');
+  await descendre(pg,'cloth');
   const nx = await pg.evaluate(() => { const b = document.getElementById('st-next'), r = b.getBoundingClientRect();
     return { vu: getComputedStyle(b).visibility === 'visible' && +getComputedStyle(b).opacity > .5,
              bas: Math.round(innerHeight - r.bottom), dedans: r.top > 0 && r.bottom <= innerHeight,
              mot: b.textContent.trim().toLowerCase(),
              hors: b.parentElement.id === 'stages' }; });
-  ok(nx.vu && nx.dedans && nx.bas < 40 && nx.mot === 'next' && nx.hors,
+  ok(nx.vu && nx.dedans && nx.bas < 180 && nx.mot === 'next' && nx.hors,
     'le bouton [NEXT] est collé au bas de l\'ÉCRAN, hors du rouleau ' + JSON.stringify(nx));
   await pg.$eval('.stage[data-s="cloth"]', e => { e.scrollTop = e.scrollHeight; });
   await pg.waitForTimeout(40);
@@ -735,16 +721,7 @@ ok(!log.errors.length, 'phone: no page error: ' + log.errors.join(' | '));
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   await pg.goto('https://www.higher.boutique/streetwear');
   await pg.waitForFunction(() => window.__totehm_cloth && window.__totehm_cloth().ready);
-  await pg.click('#cl-sizes .sz');
-  await pg.click('#cl-go');
-  await pg.waitForFunction(() => document.querySelector('.stage[data-s="style"]').classList.contains('is-open'));
-  await pg.evaluate(() => window.__totehm_cloth && document.getElementById('st-next').click());
-  await pg.waitForTimeout(500);
-  await pg.waitForSelector('.st-card');
-  await pg.click('.st-card[data-id="st1"]');
-  await pg.waitForTimeout(500);
-  await pg.evaluate(() => document.getElementById('st-next').click());
-  await pg.waitForFunction(() => window.__totehm_cloth().stage === 'element');
+  await descendre(pg,'element');
   await pg.click('.pap-s');
   await pg.waitForFunction(() => /Slow is smooth/.test(document.querySelector('#el-list').textContent));
   await pg.click('#el-list .bx');

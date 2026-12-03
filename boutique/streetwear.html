@@ -179,10 +179,6 @@ a{color:inherit;text-decoration:none}
 #cl-facts .bar i{position:absolute;left:0;top:0;bottom:0;width:var(--p,100%);background:#fff;transition:width .4s ease}
 #cl-facts .out{font-family:var(--q);font-weight:700;font-size:13px;letter-spacing:.1em;color:var(--rep)}
 /* 08/10 (ter) — l'élément déjà choisi (arrivé de COM, ou repris) : dit sous le vêtement, à sa couleur. */
-#cl-detail{font-size:11px;line-height:1.65;color:var(--lo);max-width:380px;text-align:center;overflow:hidden;max-height:0;opacity:0;transition:max-height .38s ease,opacity .3s ease}
-#cl-detail.is-on{max-height:260px;opacity:1}
-.cl-links{display:flex;gap:14px;justify-content:center}
-
 /* 2 · ELEMENT — le Totehm déplié, sur son papier ; la manette n'existe qu'ici */
 #s-element{background:#000}
 #s-element.is-project :is(#el-head,#el-list,#shots){display:none}
@@ -516,6 +512,79 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 @media(hover:hover){.bp-key:hover{color:#fff}.bp-key.is-main:hover{background:#2a2a38}.bp-pic:hover .bp-image{opacity:1}}
 @media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
 /* ══ fin TOTEHMISATION CSS ══ */
+/* ══ L’ATELIER À CINQ VUES — tools/boutique_atelier.css ══ */
+#stages{--atelier-safe:max(8px,env(safe-area-inset-bottom));overflow:clip}
+#stages-roll{transform:translate3d(var(--atelier-x,0%),var(--atelier-y,0%),0)}
+#stages-roll .stage{position:absolute;inset:0 0 auto;outline:none;
+  transform:translate3d(var(--vue-x,0%),var(--vue-y,0%),0)}
+.stage[data-position="up"]{--vue-y:-100%}
+.stage[data-position="left"]{--vue-x:-100%}
+.stage[data-position="right"]{--vue-x:100%}
+.stage[data-position="down"]{--vue-y:100%}
+.stage[data-position="review"]{--vue-y:200%}
+.stage[data-position="done"]{--vue-y:300%}
+.stage[data-position]:not([data-position="review"],[data-position="done"]){padding-bottom:calc(145px + var(--atelier-safe))}
+#stages.has-next .stage[data-position]:not([data-position="review"],[data-position="done"]){padding-bottom:calc(177px + var(--atelier-safe))}
+
+.atelier-logo{width:clamp(112px,31vw,148px);aspect-ratio:1;position:relative;
+  isolation:isolate;border:0;background:none;color:#fff;cursor:pointer;touch-action:manipulation}
+.atelier-logo::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--logo-navy);
+  mask:var(--perfo) center/100% 100%}
+.atelier-logo:active{scale:.98}
+.atelier-mode,.atelier-title{font:400 11px/1.35 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:#e4e4ef;margin:0;text-align:center}
+.atelier-mode{font-size:10px;color:#a9a9bc}
+.atelier-start-label{font:400 10px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#b8b8cb}
+.atelier-drawer{width:min(100%,360px);border-top:1px solid #2c2c37;text-align:left;
+  color:#b0b0bd;font:400 11px/1.65 var(--mono)}
+.atelier-drawer summary,.atelier-sources>a{padding:9px 0;color:#d9d9e2;cursor:pointer}
+.atelier-drawer p{margin:0 0 8px}
+@media(hover:hover){.atelier-drawer :is(summary,p):hover{color:#fff}}
+.atelier-sources>a{display:block;width:fit-content;padding:6px 0}
+.atelier-sources>a:focus-visible,.atelier-drawer summary:focus-visible,
+.atelier-logo:focus-visible,.atelier-joy button:focus-visible,.atelier-review button:focus-visible{
+  outline:1px solid #fff;outline-offset:3px}
+.atelier-back{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
+.atelier-review{width:100%;margin:0;display:grid;gap:0;text-align:left}
+.atelier-review>div{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:10px;
+  min-height:46px;padding:8px 0;border-bottom:1px solid #25252e}
+.atelier-review dt,.atelier-review button{font:400 9px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a5a5b7}
+.atelier-review dd{display:flex;align-items:center;gap:10px;min-width:0;margin:0;color:#f1f1f5;
+  font:400 13px/1.3 var(--q,inherit);overflow-wrap:anywhere;white-space:pre-line}
+.atelier-review dd img{width:34px;height:42px;border-radius:4px;object-fit:cover;flex:none}
+.atelier-review button,.atelier-edit{padding:7px 4px;min-height:32px;background:none;border:0;color:#c3c3d4;cursor:pointer}
+.stage :is(.sz,.chip,.field,.st-card){border-radius:10px}
+.stage :is(.sz,.chip,.st-card).is-on,.stage .field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.stage :is(.sz,.chip,.st-card):focus-visible{outline:1px solid #fff;outline-offset:2px}
+
+.atelier-joy{position:absolute;bottom:var(--atelier-safe);left:50%;translate:-50% 0;z-index:8;
+  display:grid;grid-template-columns:minmax(74px,1fr) 48px minmax(74px,1fr);grid-template-rows:38px 48px 38px;
+  gap:0 9px;justify-items:center;align-items:center;text-align:center;pointer-events:none}
+.atelier-joy[hidden],#st-next[hidden]{display:none}
+.atelier-joy>button{padding:0 3px;border:0;background:none;color:#a6a6b8;cursor:pointer;pointer-events:auto;
+  min-width:44px;min-height:38px;font:400 8px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.atelier-joy .atelier-dir{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:8px}
+.atelier-dir svg{width:12px;height:12px;flex:none;fill:none;stroke:#8888b2;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round}
+.atelier-joy [data-direction="up"]{grid-area:1/2;flex-direction:column;gap:2px}
+.atelier-joy [data-direction="down"]{grid-area:3/2;flex-direction:column-reverse;gap:2px}
+.atelier-joy [data-direction="left"]{grid-area:2/1;justify-self:end}
+.atelier-joy [data-direction="right"]{grid-area:2/3;justify-self:start;flex-direction:row-reverse}
+.atelier-joy :is(.atelier-dir:hover,.atelier-dir[aria-current="true"],.atelier-dir.is-aimed){color:#fff}
+.atelier-joy :is([aria-current="true"],.is-aimed) svg{stroke:#fff}
+.atelier-joy [data-complete] svg{filter:drop-shadow(0 0 3px #a5a5ff);stroke:#d9d9ff}
+.atelier-joy .atelier-stick{--k2j-d:48px;grid-area:2/2;position:relative;width:48px;height:48px;
+  border-radius:50%;touch-action:none;cursor:grab}
+.atelier-stick .k2j-c{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#3d3d44 0 8%,#2e2e36 54%,#212127 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1)}
+.atelier-stick.tenu .k2j-c{transition:none}
+#st-next{bottom:calc(131px + var(--atelier-safe))}
+.atelier-sticky-note:empty{display:none}
+@media(prefers-reduced-motion:reduce){#stages-roll,.atelier-logo,.stage,.atelier-stick .k2j-c{transition:none}}
+/* ══ fin boutique_atelier.css ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -766,7 +835,7 @@ const PASSAGE=(()=>{
 /* ══ fin boutique_passage.js ══ */
 </script>
 </head>
-<body data-eco-auth="central" data-stage="cloth" class="is-boot">
+<body data-eco-auth="central" data-stage="home">
 <!-- LE LOGO DE TOTEHM.COM, COPIÉ TEL QUEL (com/totehm.html, #gate-logo) :
      le rail, le T et le mot. Le quatrième calque — le fond perforé — EST
      le papier lui-même (son masque). Un bloc commun se COPIE, jamais ne s'importe. -->
@@ -790,18 +859,22 @@ const PASSAGE=(()=>{
 <symbol id="lg-wm" viewBox="74.997 121.602 77.584 46.683" preserveAspectRatio="none"><defs><g/><clipPath id="tgw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#tgw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></symbol>
 </defs></svg>
 
-<!-- 23/10 : ni Back, ni coin membre, ni « how it works ». L'expérience parle
-     seule ; la connexion part toute seule au moment de totehmiser, et l'espace
-     membre vit sur totehm.com. La barre des étapes suffit pour revenir. -->
-
-<main id="stages">
-<!-- LE ROULEAU : un seul bloc qu'on DÉPLACE d'une étape (02/11). La page ne
-     défile pas ; chaque étape défile chez elle si elle déborde. -->
+<main id="stages" data-center="home" data-review="order">
 <div id="stages-roll">
-  <!-- 1 · CLOTH -->
-  <section class="stage" id="s-cloth" data-s="cloth" aria-label="Choose the cloth">
-    <a class="lnk" id="cl-project-note" href="/?mode=streetwear" hidden>Open Higher to choose your source again</a>
+  <section class="stage is-open is-in" id="s-home" data-s="home" data-position="center" tabindex="-1" aria-label="Totehm Streetwear">
     <div class="inner">
+      <a class="lnk atelier-back" href="/?mode=streetwear" id="sw-home">Back to Higher</a>
+      <h1 class="atelier-mode">Streetwear</h1>
+      <button class="atelier-logo" type="button" aria-label="Unfold my TOTEHM" data-atelier-go="element">
+        <span class="lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span>
+      </button>
+      <span class="atelier-start-label" aria-hidden="true">Unfold my TOTEHM</span>
+      <a class="lnk" id="cl-project-note" href="/?view=box&amp;mode=streetwear" hidden>Choose your source again</a>
+    </div>
+  </section>
+  <section class="stage" id="s-cloth" data-s="cloth" data-position="left" tabindex="-1" aria-label="Choose the cloth">
+    <div class="inner">
+      <h2 class="atelier-title">Your cloth</h2>
       <!-- Les curseurs du manche de totehm.com, posés TOUT AUTOUR de l'image :
            ← → un autre vêtement, ↑ ↓ une autre vue du même vêtement. -->
       <div id="vw-wrap">
@@ -822,27 +895,23 @@ const PASSAGE=(()=>{
            taille, mets-la directement avec le choix du modèle de vêtement ». -->
       <div class="kicker">Your size</div>
       <div class="sizes pieces" id="cl-sizes" role="radiogroup" aria-label="Size"></div>
-      <div class="cl-links"><button class="lnk" id="cl-more" type="button">details</button></div>
-      <div id="cl-detail"></div>
-      <!-- Le SEUL bouton qui reste avant la commande : il ne fait pas « suivant »,
-           il OUVRE (il connecte, il vérifie le passeport). Le reste se descend. -->
-      <button class="btn cta" id="cl-go" type="button">Totehmize it</button>
+      <details class="atelier-drawer" id="cl-more"><summary>Cloth details</summary><p id="cl-detail"></p></details>
+      <p class="note atelier-sticky-note" id="cl-note" role="status"></p>
+      <button class="btn cta" id="cl-go" type="button">Use this cloth</button>
     </div>
   </section>
 
-  <!-- 2 · STYLE — le style artistique vient AVANT la box (02/11, Wah) -->
-  <section class="stage" id="s-style" data-s="style" aria-label="Choose the style">
+  <section class="stage" id="s-style" data-s="style" data-position="right" tabindex="-1" aria-label="Choose the style">
     <div class="inner">
-      <div class="kicker">The style of the moment</div>
+      <h2 class="atelier-title">Artistic style</h2>
       <div id="st-rail" class="pieces" role="listbox" aria-label="Curated styles"></div>
-      <div class="say">Curated. The artwork is born after payment and stays a surprise until it lands.</div>
+      <details class="atelier-drawer"><summary>When do I see the artwork?</summary>
+        <p>We create it after payment. You’ll see the original artwork when your cloth arrives.</p>
+      </details>
     </div>
   </section>
 
-  <!-- 3 · ELEMENT — LE TOTEHM SE DÉCOMPOSE : trois papiers, puis le GRIND
-       s'ouvre en trois. Un tap sur le logo recompose tout. N'IMPORTE QUELLE
-       box du TOTEHM se porte : my story, vision, objective, habit, repulsion. -->
-  <section class="stage" id="s-element" data-s="element" aria-label="Choose an element of my TOTEHM">
+  <section class="stage" id="s-element" data-s="element" data-position="up" tabindex="-1" aria-label="Choose an element of my TOTEHM">
     <div id="el-head" class="is-logo">
       <div id="tz-papers" role="group" aria-label="My TOTEHM, unfolded">
         <button class="pap pap-s" type="button" data-v="stories"><span class="pap-lab">my story</span></button>
@@ -869,27 +938,32 @@ const PASSAGE=(()=>{
          arrondis (vue de droite). L'image seule, rien d'écrit dessus. -->
     <div id="shots"></div>
     <div id="project-review" class="bp-project" hidden></div>
-    <!-- Plus de bouton. La box tapée est choisie ; ses mini-boxes et ses photos
-         s'allument tranquillement, et le nom attend plus bas. -->
+    <details class="atelier-drawer atelier-sources"><summary>Start from a photo instead</summary>
+      <a href="/?view=media&amp;mode=streetwear">Choose from my media</a>
+      <a href="/?view=spot&amp;mode=streetwear">Choose from my spots</a>
+    </details>
   </section>
 
   <!-- 4 · NAME -->
-  <section class="stage" id="s-name" data-s="name" aria-label="Name the cloth">
+  <section class="stage" id="s-name" data-s="name" data-position="down" tabindex="-1" aria-label="Name the cloth">
     <div class="inner">
+      <h2 class="atelier-title">Name your cloth</h2>
       <!-- LE DOS DU HIGHER : la pièce perforée, et le nom écrit dessus (30/10) -->
       <label class="cloth-paper" id="nm-field">
         <svg id="nm-dos" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg>
         <span class="nm-compose"><span id="nm-prefix" aria-hidden="true">0.</span><span class="nm-edit"><span id="nm-measure" aria-hidden="true"></span><input id="nm-input" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="The name of the cloth"></span></span>
       </label>
       <div class="note dim" id="nm-note"></div>
-      <!-- 02/11 (Wah) : dire ce que le nom et le « 0. » veulent dire. -->
-      <div class="say">The name finds your cloth again — and the element of your TOTEHM inside it. <b>0</b> is year zero of the brand: 2026.</div>
+      <details class="atelier-drawer"><summary>What is the name for?</summary>
+        <p>It finds your cloth in Decode. The prefix marks the year of the collection.</p>
+      </details>
     </div>
   </section>
 
-  <!-- 5 · ORDER -->
-  <section class="stage" id="s-order" data-s="order" aria-label="Size and order">
+  <section class="stage" id="s-order" data-s="order" data-position="review" tabindex="-1" aria-label="Review and order">
     <div class="inner">
+      <h2 class="atelier-title">Review your cloth</h2>
+      <dl class="atelier-review" id="od-choices"></dl>
       <div class="recap" id="od-recap"></div>
       <div id="od-test" class="hide">test · card 4242 4242 4242 4242</div>
       <button class="btn cta" id="od-go" type="button" disabled>Order</button>
@@ -897,12 +971,15 @@ const PASSAGE=(()=>{
       <!-- 28/11 (Wah : « rendre le decode gratuit pour la street ») : le nom fait retrouver l'élément à
            quiconque a vu la pièce. On le DIT avant de payer ; `create-checkout` pose l'accord (`public:true`). -->
       <div class="blind" id="od-public">Anyone who types this name will read this element.</div>
-      <div class="blind">Shipping address and payment on the secure page. Made to order: no returns, no refunds. <a href="/terms_of_sale" target="_blank" rel="noopener">Simple terms of sale</a></div>
+      <details class="atelier-drawer"><summary>Shipping and terms</summary>
+        <p>Shipping address and payment on the secure page. Made to order: no returns, no refunds. <a href="/terms_of_sale" target="_blank" rel="noopener">Simple terms of sale</a></p>
+      </details>
+      <button class="atelier-edit" type="button" data-atelier-go="home">Back to TOTEHM</button>
     </div>
   </section>
 
   <!-- DONE — le retour de Stripe -->
-  <section class="stage" id="s-done" data-s="done" aria-label="In the making">
+  <section class="stage" id="s-done" data-s="done" data-position="done" tabindex="-1" aria-label="In the making">
     <div class="inner">
       <div class="kicker">Totehm Cloth · in the making</div>
       <div class="cloth-paper hide" id="dn-name"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg><span id="dn-nom"></span></div>
@@ -912,15 +989,15 @@ const PASSAGE=(()=>{
     </div>
   </section>
 </div>
-<!-- 11/11 (Wah) — LE BOUTON [NEXT], UN SEUL, HORS DU ROULEAU : il tourne la
-     page quoi qu'il arrive au geste. Il n'existe que s'il y a VRAIMENT une
-     étape dessous (`#stages.has-next`) : il ne promet jamais rien. -->
-<button id="st-next" type="button" aria-label="Next step">next<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2 L8 8 L14 2"/></svg></button>
+<button id="st-next" type="button" hidden><span>Next</span><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2 L8 8 L14 2"/></svg></button>
+<nav class="atelier-joy" aria-label="Atelier joystick" hidden>
+  <button class="atelier-dir" type="button" data-direction="up" data-atelier-go="element" aria-controls="s-element"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg><span>TOTEHM</span></button>
+  <button class="atelier-dir" type="button" data-direction="left" data-atelier-go="cloth" aria-controls="s-cloth"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg><span>Cloth</span></button>
+  <button class="atelier-dir" type="button" data-direction="right" data-atelier-go="style" aria-controls="s-style"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg><span>Style</span></button>
+  <button class="atelier-dir" type="button" data-direction="down" data-atelier-go="name" aria-controls="s-name"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6 L8 11 L13 6"/></svg><span>Name</span></button>
+  <button class="atelier-stick k2j" type="button" aria-label="Back to TOTEHM"><span class="k2j-c" aria-hidden="true"></span></button>
+</nav>
 </main>
-
-<!-- 23/10 : la manette s'en va. Le TOTEHM lui-même est la commande — il se
-     décompose, on choisit une vue, on tape une box. Ses curseurs restent, mais
-     autour du vêtement, là où ils servent (modèles ↔, vues ↕). -->
 
 <!-- 23/10 : plus de fenêtre membre ici. Sans nom de TOTEHM, on part le choisir
      sur totehm.com — c'est là que le TOTEHM vit. -->
@@ -1327,13 +1404,10 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVe
 
 
 /* ══ L'ÉTAT — une pièce en cours, cinq scènes ═════════════════════════ */
-const BUILD='2026-12-01-boutons';
-/* 02/11 (Wah) : « le style artistique en section deux, et ensuite la sélection
-   de la box ». La taille, elle, a rejoint le vêtement. */
-const STAGES=['cloth','style','element','name','order','done'];
+const BUILD='2026-12-03-atelier-cinq-vues';
 const SIZES=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 const FLOW_KEY='totehm_cloth_flow';
-let supports=[],ci=0,ai=0,stage='cloth';
+let supports=[],ci=0,ai=0,stage='home';
 const IMG={},ANG={};
 let me=null,myProfile=null,TOT=null,vue=null,styles=[],stylesLoaded=false,TEST=false;
 const F={support:null,el:null,pick:{matter:[],shots:[]},want:null,nameRaw:'',nameOk:false,style:null,size:''};
@@ -1350,9 +1424,7 @@ function projectState(p){
   if(p)$('s-element').setAttribute('aria-label','Review your totehmization');
 }
 const PRINT={};   /* les photos de la zone d'impression, par vêtement */
-/* L'historique est une pile LINÉAIRE des scènes (cloth → … → order) : le bouton
-   Back, la barre des étapes et le geste « retour » du téléphone disent la même chose. */
-let READY=false,SWAPPING=false;
+let READY=false;
 const desktop=()=>matchMedia('(min-width:900px)').matches;
 /* La place libre (ordinateur) : la fenêtre-côté ouverte, et le vêtement qui se décale. */
 
@@ -1376,207 +1448,232 @@ window.__totehm_cloth=()=>({build:BUILD,ready:READY,stage,side:document.body.dat
   left:avail(cur()),style_left:F.style?styleLeft(F.style):null});
 
 /* ── La pièce en cours survit à l'aller-retour (connexion, Stripe annulé) ── */
-function save(s){try{sessionStorage.setItem(FLOW_KEY,JSON.stringify({s:s||stage,sid:F.support?.id??null,ai,el:F.el,pk:F.pick,wt:F.want,nm:F.nameRaw,st:F.style?.id??null,sz:F.size||'',project:PROJECT?.id||null}));}catch(_){}}
+function save(s){try{sessionStorage.setItem(FLOW_KEY,JSON.stringify({s:s||stage,sid:F.support?.id??null,
+  ai:F.support===cur()?ai:ANG[supports.indexOf(F.support)]||0,
+  el:F.el,pk:F.pick,wt:F.want,nm:F.nameRaw,st:F.style?.id??null,sz:F.size||'',project:PROJECT?.id||null}));}catch(_){}}
 function readFlow(){try{return JSON.parse(sessionStorage.getItem(FLOW_KEY)||'null');}catch(_){return null;}}
 function clearFlow(){try{sessionStorage.removeItem(FLOW_KEY);}catch(_){}}
 
-/* ══ LES SCÈNES ═══════════════════════════════════════════════════════ */
-function canShow(s){
-  if(s==='cloth'||s==='done')return true;
-  if(!F.support)return false;
-  if(s==='style')return !!(PROJECT||TOT);
-  if(s==='element')return !!(PROJECT||TOT)&&!!F.style;
-  if(s==='name')return !!F.style&&hasSource();
-  if(s==='order')return !!F.style&&hasSource()&&F.nameOk;
-  return false;
-}
-/* 26/10 (Wah) : « à la place des boutons [next], un système de scrolling
-   fullscreen par fullscreen ». UN SEUL ROULEAU : `ouvrir()` rend visible tout
-   ce qui est MÉRITÉ (`canShow`), l'une sous l'autre ; on DESCEND pour avancer.
-   L'étape courante est celle qu'on A SOUS LES YEUX (`poser`) : le diagnostic,
-   la sauvegarde et le « back » du navigateur lisent la même chose que l'œil. */
-const sc=()=>$('stages');
-const RMQ=matchMedia('(prefers-reduced-motion:reduce)');
-let VUS=new Set();
-function ouvrir(){
-  const fini=stage==='done';
-  STAGES.forEach(x=>{
-    const el=document.querySelector('.stage[data-s="'+x+'"]'); if(!el)return;
-    const ok=fini?(x==='done'):(x!=='done'&&canShow(x));
-    el.classList.toggle('is-open',ok);
-    el.inert=!ok; el.setAttribute('aria-hidden',String(!ok));
-    if(ok){ if(!el.classList.contains('is-in'))requestAnimationFrame(()=>el.classList.add('is-in'));
-            if(!VUS.has(x)){VUS.add(x);entrer(x);} }
-    else { el.classList.remove('is-in','has-next'); VUS.delete(x); }
-  });
-  /* L'invitation à descendre ne paraît que s'il y a VRAIMENT quelque chose dessous. */
-  const o=STAGES.map(x=>document.querySelector('.stage[data-s="'+x+'"]')).filter(el=>el&&el.classList.contains('is-open'));
-  o.forEach((el,i)=>el.classList.toggle('has-next',i<o.length-1));
-  /* 11/11 — LE BOUTON [NEXT] : il n'existe que s'il y a une étape sous CELLE
-     QU'ON REGARDE. Sa place est réservée dans l'étape par la même classe. */
-  sc().classList.toggle('has-next',!!voisine(1));
-}
-/* Une étape qui s'ouvre pour la PREMIÈRE fois : on la garnit. Jamais au
-   défilement — `renderEl` repartirait de zéro et effacerait le choix en cours. */
-function entrer(x){
-  if(x==='name')enterName();
-  if(x==='style')enterStyle();
-  if(x==='order')enterOrder();
-}
-/* ⚠️ LA DÉCOMPOSITION JOUE QUAND ON ARRIVE, PAS QUAND L'ÉTAPE S'OUVRE (02/11) :
-   depuis que le STYLE passe devant, l'étape du TOTEHM est MÉRITÉE bien avant
-   qu'on la voie — le logo se décomposait dans le vide et on arrivait sur trois
-   papiers déjà ouverts. Elle se garnit donc à la première ARRIVÉE. */
-let EL_VU=false;
-function arriver(x){
-  if(x!=='element'||EL_VU)return;
-  EL_VU=true;if(PROJECT)showProject();else{openTz();renderEl();}
-}
-/* Ce qui arrive sous les yeux DEVIENT l'étape courante.
-   ⚠️ LE ROULEAU NE TOUCHE PAS À L'HISTORIQUE (27/10, mesuré : il s'empilait à
-   CHAQUE écran traversé, dans les deux sens — descendre puis remonter faisait
-   passer l'historique de 4 à 11 entrées, et le « back » du navigateur, depuis
-   le haut, REDESCENDAIT dans le flux). Le rouleau est UNE page : une seule
-   entrée, remplacée, pour qu'un rechargement retombe sur la bonne étape. Ce qui
-   remonte le rouleau, c'est le doigt ou Échap (`back()`) ; le « back » du
-   navigateur quitte /streetwear, comme sur n'importe quelle page. */
-/* LE ROULEAU SE POSE — il ne défile pas. `doux` : il glisse d'une étape ;
-   sinon il y est déjà (démarrage, reprise, retour de Stripe). */
-function aller(x,doux){
-  const el=document.querySelector('.stage[data-s="'+x+'"]');
-  if(!el||!el.classList.contains('is-open'))return;
-  const r=sc(),k=$('stages-roll');
-  const sec=!doux||RMQ.matches;
-  if(sec)r.classList.add('is-sec');
-  k.style.setProperty('--roll',(-el.offsetTop)+'px');
-  el.scrollTop=0;
-  if(sec)requestAnimationFrame(()=>r.classList.remove('is-sec'));
-}
-/* ══ UN GESTE = UNE ÉTAPE · 02/11/2026 ════════════════════════════════════
-   Wah : « je veux du full screen par full screen, pas d'entre-deux… un
-   scrolling qui vire direct d'une section à une autre ». Le doigt, la molette,
-   le trackpad et le clavier font tous la MÊME chose : ils tournent la page.
-   Une étape plus haute que l'écran se lit chez elle d'abord ; le geste de page
-   ne part qu'une fois son bord atteint — sinon on ne pourrait plus lire une
-   vue de huit box. */
-const etapesOuvertes=()=>STAGES.map(x=>document.querySelector('.stage[data-s="'+x+'"]'))
-  .filter(e=>e&&e.classList.contains('is-open')).map(e=>e.dataset.s);
-function voisine(d){
-  const l=etapesOuvertes(),i=l.indexOf(stage);
-  if(i<0)return null;
-  const n=i+d; return n>=0&&n<l.length?l[n]:null;
-}
-const etapeCourante=()=>document.querySelector('.stage[data-s="'+stage+'"]');
-/* Reste-t-il à lire DANS l'étape, dans ce sens ? */
-function resteDedans(d){
-  const el=etapeCourante(); if(!el)return false;
-  const max=el.scrollHeight-el.clientHeight;
-  if(max<=2)return false;
-  return d>0 ? el.scrollTop<max-1 : el.scrollTop>1;
-}
-let TOURNE=0;
-function feuilleter(d){
-  if(TOURNE||GOING||ORDERING)return false;
-  const s=voisine(d); if(!s)return false;
-  TOURNE=1; clearTimeout(feuilleter.t); feuilleter.t=setTimeout(()=>{TOURNE=0;},RMQ.matches?80:440);
-  show(s); return true;
-}
-/* LA MOLETTE ET LE TRACKPAD — une inertie de trackpad ne doit pas tourner trois
-   pages : le verrou de `feuilleter` avale la suite du geste. */
-/* ⚠️ CE QUI A DÉJÀ SON GESTE LE GARDE : sur le vêtement, un geste vertical
-   change la VUE de l'image (`#viewer`). Sans cette garde il changeait la vue ET
-   tournait la page du même doigt. */
-const aSonGeste=t=>!!(t&&t.closest&&t.closest('#viewer'));
-sc().addEventListener('wheel',e=>{
-  if(aSonGeste(e.target))return;
-  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
-  const d=e.deltaY>0?1:-1;
-  if(resteDedans(d))return;                 /* l'étape se lit encore : on la laisse */
-  e.preventDefault();
-  if(Math.abs(e.deltaY)>=4)feuilleter(d);
-},{passive:false});
-/* ⚠️ LE DOIGT — 11/11/2026, LE BUG DE STRUCTURE (Wah : « le scroll ne fonctionne
-   pas pour passer d'une partie du questionnaire à une autre, en particulier sur
-   mobile »). MESURÉ : la page écoutait `pointerdown`/`pointerup`. Dès qu'une
-   étape débordait d'un seul pixel, le navigateur PRENAIT le geste pour défiler
-   dedans et tirait un `pointercancel` — `pointerup` n'arrivait jamais, et la
-   page ne tournait PLUS JAMAIS au doigt sur cette étape. Seules les étapes qui
-   tenaient pile dans la fenêtre tournaient : c'est pourquoi ça marchait
-   « parfois ».
-   LA RÈGLE MAINTENANT : ce sont les ÉVÉNEMENTS TACTILES qui décident, et au
-   PREMIER mouvement. Si l'étape ne peut plus défiler dans ce sens, la page
-   PREND le geste (`preventDefault` sur un `touchmove` encore annulable) : le
-   navigateur ne défile pas, n'annule rien, et `touchend` arrive à coup sûr.
-   Sinon elle le LAISSE au navigateur, qui défile nativement dans l'étape. Un
-   geste horizontal n'est jamais une page. */
-let TCH=null;
-sc().addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||aSonGeste(e.target)){TCH=null;return;}
-  const t=e.touches[0];
-  TCH={y0:t.clientY,x0:t.clientX,t:performance.now(),dy:0,pris:false,mort:false};
-},{passive:true});
-sc().addEventListener('touchmove',e=>{
-  const g=TCH; if(!g||g.mort)return;
-  const t=e.touches[0]; if(!t)return;
-  const dy=t.clientY-g.y0, dx=t.clientX-g.x0;
-  g.dy=dy;
-  if(!g.pris){
-    if(Math.abs(dy)<8&&Math.abs(dx)<8)return;        /* trop tôt : on ne sait pas encore */
-    if(Math.abs(dx)>Math.abs(dy)){g.mort=true;return;}
-    const d=dy<0?1:-1;                                /* le doigt monte → la page suivante */
-    if(resteDedans(d)||!voisine(d)){g.mort=true;return;} /* à lire dessous, ou rien : au navigateur */
-    g.pris=true;
+/* ══ LE TOTEHM ET LES QUATRE VUES ══ */
+/* ══ LE JOYSTICK DE L’ATELIER — tools/boutique_atelier.js ══ */
+function creerAtelier({canShow, ready, request, next, previous, busy}){
+  const root=document.getElementById('stages'), track=document.getElementById('stages-roll');
+  const joy=root.querySelector('.atelier-joy'), stick=joy.querySelector('.atelier-stick');
+  const forward=document.getElementById('st-next');
+  const panels=[...track.querySelectorAll('.stage')];
+  const directions=[...joy.querySelectorAll('[data-direction]')];
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const coordinates={center:[0,0],up:[0,100],left:[100,0],right:[-100,0],down:[0,-100],review:[0,-200],done:[0,-300]};
+  let current=root.dataset.center, turn=0;
+  const panel=()=>panels.find(e=>e.dataset.s===current);
+  const covered=()=>busy()||document.body.matches('.eco-modal,.is-dc');
+  function paint(){
+    const finished=current==='done';
+    const full=finished||current===root.dataset.review;
+    for(const el of panels){
+      const active=el.dataset.s===current;
+      const visible=active||(!finished&&el.dataset.s!=='done'&&canShow(el.dataset.s));
+      el.classList.toggle('is-open',visible);
+      el.classList.toggle('is-in',visible);
+      el.inert=!active;
+      el.setAttribute('aria-hidden',String(!active));
+    }
+    joy.hidden=full;
+    for(const button of directions){
+      button.toggleAttribute('data-complete',!!ready(button.dataset.atelierGo));
+      if(button.dataset.atelierGo===current)button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
+    }
+    const to=full?null:next(current);
+    forward.hidden=!to;
+    forward.firstElementChild.textContent=to===root.dataset.review?'Review':'Next';
+    root.classList.toggle('has-next',!!to);
   }
-  if(e.cancelable)e.preventDefault();
-},{passive:false});
-sc().addEventListener('touchend',()=>{
-  const g=TCH; TCH=null;
-  if(!g||!g.pris)return;
-  const dt=Math.max(1,performance.now()-g.t), v=Math.abs(g.dy)/dt*1000;
-  if(Math.abs(g.dy)<28&&v<420)return;                 /* un tap, ou un frôlement */
-  feuilleter(g.dy<0?1:-1);
-},{passive:true});
-sc().addEventListener('touchcancel',()=>{TCH=null;},{passive:true});
-/* LE BOUTON — le même geste, en un tap : il tourne la page même si le doigt,
-   la molette ou le navigateur n'en font rien. */
-$('st-next').addEventListener('click',()=>{feuilleter(1);});
-/* La fenêtre change de taille (rotation, clavier, barre d'adresse) : l'étape
-   courante doit rester EXACTEMENT à l'écran — sinon on se retrouve entre deux. */
-let rzT=null;
-addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>aller(stage,false),120); });
-/* `doux` = on y glisse ; sinon on y est déjà (démarrage, reprise). */
+  function place(stage, animate=true){
+    const from=panel(), focus=document.activeElement;
+    current=stage;
+    const to=panel(), [x,y]=coordinates[to.dataset.position];
+    const fixed=!animate||reduced.matches;
+    if(fixed)root.classList.add('is-sec');
+    paint();
+    track.style.setProperty('--atelier-x',x+'%');
+    track.style.setProperty('--atelier-y',y+'%');
+    if(fixed){void track.offsetWidth;root.classList.remove('is-sec');}
+    if(from!==to&&(from?.contains(focus)||focus===forward||(joy.hidden&&joy.contains(focus))))to.focus({preventScroll:true});
+  }
+  function go(stage){
+    if(!stage||stage===current||covered())return false;
+    request(stage);
+    return true;
+  }
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('[data-atelier-go]');
+    if(button)go(button.dataset.atelierGo);
+  });
+  forward.onclick=()=>go(next(current));
+  const scrolls=(t,dir)=>{
+    const start=root.contains(t)&&t!==root?t:panel();
+    for(let el=start;el instanceof Element&&el!==root;el=el.parentElement){
+      if(el.scrollHeight<=el.clientHeight+2||!/(auto|scroll)/.test(getComputedStyle(el).overflowY))continue;
+      if(dir>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>1)return true;
+    }
+    return false;
+  };
+  const target=dir=>dir>0?next(current):previous(current);
+  function turnPage(dir){
+    if(performance.now()<turn)return;
+    if(go(target(dir)))turn=performance.now()+(reduced.matches?80:440);
+  }
+  const local=t=>t?.closest?.('#viewer,.atelier-joy,input,textarea,select,[contenteditable]');
+  root.addEventListener('wheel',e=>{
+    const dir=Math.sign(e.deltaY);
+    if(!dir||covered()||local(e.target)||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||scrolls(e.target,dir)||!target(dir))return;
+    e.preventDefault();
+    if(Math.abs(e.deltaY)>=4)turnPage(dir);
+  },{passive:false});
+  let touch=null;
+  root.addEventListener('touchstart',e=>{
+    touch=null;
+    if(covered()||e.touches.length!==1||local(e.target))return;
+    const t=e.touches[0];
+    touch={target:e.target,x:t.clientX,y:t.clientY,dy:0,dir:0};
+  },{passive:true});
+  root.addEventListener('touchmove',e=>{
+    const t=e.touches[0];
+    if(!touch||!t)return;
+    touch.dy=t.clientY-touch.y;
+    if(!touch.dir){
+      const dx=t.clientX-touch.x;
+      if(Math.max(Math.abs(dx),Math.abs(touch.dy))<8)return;
+      const dir=-Math.sign(touch.dy);
+      if(Math.abs(dx)>=Math.abs(touch.dy)||covered()||scrolls(touch.target,dir)||!target(dir)){touch=null;return;}
+      touch.dir=dir;
+    }
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  root.addEventListener('touchend',()=>{
+    const gesture=touch;touch=null;
+    if(gesture?.dir&&Math.abs(gesture.dy)>36)turnPage(gesture.dir);
+  },{passive:true});
+  root.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+
+  const arrow={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  const directional=dir=>directions.find(b=>b.dataset.direction===dir);
+  addEventListener('keydown',e=>{
+    if(e.defaultPrevented||covered()||local(e.target)&&!joy.contains(e.target)||e.altKey||e.ctrlKey||e.metaKey)return;
+    const dir={PageDown:1,PageUp:-1}[e.key];
+    if(dir){
+      if(!scrolls(e.target,dir)&&target(dir)){e.preventDefault();if(!e.repeat)turnPage(dir);}
+      return;
+    }
+    if(!joy.contains(e.target)&&e.target.closest?.('#s-cloth,#el-list,#tz-papers'))return;
+    const button=!joy.hidden&&directional(arrow[e.key]);
+    if(button){e.preventDefault();if(!e.repeat)go(button.dataset.atelierGo);}
+  });
+  let drag=null, ignoreClick=false;
+  function aim(dir){for(const b of directions)b.classList.toggle('is-aimed',b.dataset.direction===dir);}
+  stick.addEventListener('pointerdown',e=>{
+    if(e.button!==0||covered()||drag)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,dir:null};
+    stick.setPointerCapture(e.pointerId);
+    stick.classList.add('tenu');
+  });
+  stick.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y, scale=Math.min(1,14/(Math.hypot(dx,dy)||1));
+    stick.style.setProperty('--mx',dx*scale+'px');
+    stick.style.setProperty('--my',dy*scale+'px');
+    drag.dir=Math.max(Math.abs(dx),Math.abs(dy))<8?null:Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+    aim(drag.dir);
+  });
+  function release(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const dir=drag.dir;drag=null;
+    stick.classList.remove('tenu');
+    stick.style.removeProperty('--mx');stick.style.removeProperty('--my');
+    aim(null);
+    if(e.type==='pointerup'&&dir){
+      ignoreClick=true;setTimeout(()=>{ignoreClick=false;},0);
+      go(directional(dir)?.dataset.atelierGo);
+    }
+  }
+  stick.addEventListener('pointerup',release);
+  stick.addEventListener('pointercancel',release);
+  stick.addEventListener('lostpointercapture',release);
+  stick.onclick=()=>{if(!ignoreClick)go(root.dataset.center);};
+  return {paint,place,panel};
+}
+
+function recapAtelier(host,rows){
+  host.replaceChildren(...rows.map(([label,value,step,photo])=>{
+    const div=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+    const text=document.createElement('span'), edit=document.createElement('button');
+    dt.textContent=label;text.textContent=value;
+    if(photo){
+      const img=document.createElement('img');img.src=photo;img.alt='';dd.append(img);
+    }
+    dd.append(text);
+    edit.type='button';edit.textContent='Edit';edit.dataset.atelierGo=step;edit.setAttribute('aria-label','Edit '+label.toLowerCase());
+    div.append(dt,dd,edit);
+    return div;
+  }));
+}
+/* ══ fin boutique_atelier.js ══ */
+const choices=['element','cloth','style','name'];
+const hasCloth=()=>{
+  const variant=F.support?.printful_variant_map?.[F.size];
+  return avail(F.support)>0&&!!variant&&(!variant.availability||variant.availability==='active');
+};
+function ready(s){
+  return ({element:hasSource(),cloth:hasCloth(),style:!!F.style,name:F.nameOk})[s];
+}
+function canShow(s){
+  if(s==='element'||s==='name')return !!(PROJECT||TOT);
+  if(s==='order')return choices.every(ready);
+  return ['home','cloth','style','done'].includes(s);
+}
+function next(s){
+  if(s==='home')return canShow('order')?'order':null;
+  if(!choices.includes(s)||!ready(s))return null;
+  return choices.find(x=>!ready(x))||'order';
+}
+function previous(s){
+  if(s==='home'||s==='done')return null;
+  return ['home',...choices].slice(0,s==='order'?5:choices.indexOf(s)+1).reverse().find(canShow);
+}
+function requestStage(s){
+  if(canShow(s))show(s);
+  else if(s==='element'||s==='name')totehmize(s);
+}
+const atelier=creerAtelier({canShow,ready,request:requestStage,next,previous,
+  busy:()=>!READY||GOING||ORDERING||isOpen('pass')});
+let EL_VU=false;
 function show(s,mode='doux'){
-  if(!canShow(s))s='cloth';
+  if(!canShow(s))s='home';
   stage=s;document.body.dataset.stage=s;
-  ouvrir();
-  /* Le récapitulatif dépend de ce qui a été choisi PLUS HAUT : il se refait à
-     chaque passage. Le rail des styles, lui, ne dépend de rien : le refaire
-     l'effaçait sous le doigt. */
+  atelier.place(s,mode!=='none'&&READY);
+  if(s==='style')enterStyle();
+  if(s==='name')enterName();
   if(s==='order')enterOrder();
-  arriver(s);
-  const doux=mode!=='none'&&!document.body.classList.contains('is-boot');
-  requestAnimationFrame(()=>aller(s,doux));
+  if(s==='element'&&!EL_VU){
+    EL_VU=true;
+    if(PROJECT)showProject();
+    else{openTz();renderEl();}
+  }
   history.replaceState({s},'');
-  if(document.body.classList.contains('is-boot'))requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('is-boot')));
   if(s==='done')clearFlow();else save();
 }
-/* Une étape de plus est MÉRITÉE : elle paraît dessous, et l'invitation avec.
-   On n'y descend pas à la place du membre — il choisit encore ses mini-boxes. */
-function offrir(){ ouvrir(); }
-/* REMONTER le rouleau — le serveur refuse un nom, une taille : on ramène le
-   membre à l'écran qui le concerne. Un glissement, pas un voyage. */
-function goBackTo(s){ show(s); }
-/* Un retour par le cache du navigateur rend l'étape où on était. */
+function offrir(){atelier.paint();}
+function goBackTo(s){show(s);}
 window.addEventListener('popstate',e=>{
   const s=e.state?.s;
   if(s&&s!==stage)show(s,'none');
 });
 function back(){
-  /* 30/11 — un projet venu d'une vue de l'accueil y RETOURNE, sélection intacte, la page redescend
-     (`tools/boutique_passage.js`) ; sinon la pochette, comme avant. */
-  if(stage==='cloth'||stage==='done'){if(stage==='done'||!PASSAGE.retour())location.href='/';return;}
-  show(STAGES[STAGES.indexOf(stage)-1]||'cloth');
+  if(stage!=='home'&&stage!=='done'){show('home');return;}
+  if(!PASSAGE.retour())location.href='/?mode=streetwear';
 }
+$('sw-home').addEventListener('click',e=>{if(PASSAGE.retour())e.preventDefault();});
 
 /* ══ 1 · CLOTH — le vêtement au centre ═══════════════════════════════ */
 async function loadSupports(){
@@ -1630,8 +1727,7 @@ function paintCloth(){
   $('a-up').classList.toggle('is-dead',L<2||ai===0);$('a-down').classList.toggle('is-dead',L<2||ai>=L-1);
   $('m-dots').innerHTML=n>1?supports.map((_,i)=>'<i'+(i===ci?' class="is-on"':'')+'></i>').join(''):'';
   $('a-dots').innerHTML=L>1?Array.from({length:L},(_,j)=>'<i'+(j===ai?' class="is-on"':'')+'></i>').join(''):'';
-  const b=$('totehmize');
-  if(!s){$('cl-title').textContent='';$('cl-facts').innerHTML='';b.classList.add('hide');$('cl-go').classList.add('hide');$('cl-more').classList.add('hide');return;}
+  if(!s){$('cl-title').textContent='';$('cl-facts').innerHTML='';$('cl-go').classList.add('hide');$('cl-more').hidden=true;return;}
   const left=avail(s);
   $('cl-title').textContent=s.title||'';
   /* 23/10 : au début, SEULEMENT ce qui reste. Le prix arrive à la fin, dans ORDER,
@@ -1641,10 +1737,9 @@ function paintCloth(){
     ?'<span class="left"><b>'+left+'</b><i>/ '+tot+'</i><em>pieces left</em></span>'
      +'<span class="bar"><i style="--p:'+(tot?Math.round(left/tot*100):0)+'%"></i></span>'
     :'<span class="out">sold out</span>';
-  b.classList.remove('hide');b.disabled=left<=0;b.setAttribute('aria-label',left>0?'Totehmize this cloth':'Sold out');
-  const go=$('cl-go');go.classList.remove('hide');go.disabled=left<=0;go.textContent=left>0?'Totehmize it':'Sold out';
+  const go=$('cl-go');go.classList.remove('hide');go.disabled=left<=0;go.textContent=left>0?'Use this cloth':'Sold out';
   peindreTailles();
-  $('cl-more').classList.toggle('hide',!s.details);$('cl-detail').textContent=s.details||'';$('cl-detail').classList.remove('is-on');
+  $('cl-more').hidden=!s.details;$('cl-detail').textContent=s.details||'';
 }
 /* 02/11 (Wah) : LA TAILLE EST UNE PROPRIÉTÉ DU VÊTEMENT — elle se choisit avec
    le modèle, pas à la commande. Un modèle n'a pas les mêmes tailles qu'un autre :
@@ -1652,31 +1747,31 @@ function paintCloth(){
 function peindreTailles(){
   const s=cur(),box=$('cl-sizes');if(!s||!box)return;
   const vm=s.printful_variant_map||{},sz=sizesOf(s);
-  /* Un modèle QUI A des tailles et pas la mienne me la fait oublier. Un modèle
-     qui n'en annonce aucune (épuisé, pas encore chez Printful) ne touche à rien :
-     sinon passer devant lui effaçait un choix déjà fait (mesuré). */
-  if(F.size&&sz.length&&!sz.includes(F.size)){F.size='';save();}
-  box.innerHTML=sz.map(x=>{const off=vm[x]&&vm[x].availability&&vm[x].availability!=='active';
-    return '<button type="button" class="sz'+(F.size===x?' is-on':'')+'" data-s="'+esc(x)+'" role="radio" aria-checked="'+(F.size===x)+'"'+(off?' disabled':'')+'>'+esc(x)+'</button>';}).join('')
+  box.innerHTML=sz.map(x=>{
+    const off=avail(s)<=0||(vm[x]?.availability&&vm[x].availability!=='active');
+    const on=F.support?.id===s.id&&F.size===x;
+    return '<button type="button" class="sz'+(on?' is-on':'')+'" data-s="'+esc(x)+'" role="radio" aria-checked="'+on+'"'+(off?' disabled':'')+'>'+esc(x)+'</button>';}).join('')
     ||'<div class="note dim">sizes coming soon</div>';
   box.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{
-    F.size=b.dataset.s;
+    F.support=s;F.size=b.dataset.s;$('cl-note').textContent='';
     box.querySelectorAll('.sz').forEach(x=>{x.classList.toggle('is-on',x===b);x.setAttribute('aria-checked',String(x===b));});
-    paintOrderBtn();save();});
+    paintOrderBtn();offrir();save();});
 }
 function model(d){
   if(stage!=='cloth')return;
   const n=ci+d;if(n<0||n>=supports.length){placeViewer();return;}
-  ANG[ci]=ai;ci=n;ai=ANG[ci]||0;placeViewer();paintCloth();save();
+  ANG[ci]=ai;ci=n;ai=ANG[ci]||0;placeViewer();paintCloth();$('cl-note').textContent='';save();
 }
 function angle(d){
   const L=imgs(cur()).length,n=ai+d;if(n<0||n>=L){placeViewer();return;}
   ai=n;ANG[ci]=ai;placeViewer();paintCloth();save();
 }
-$('cl-go').onclick=()=>{ if(!cur()||avail(cur())<=0)return; totehmize(); };
+$('cl-go').onclick=()=>{
+  if(F.support?.id!==cur()?.id||!hasCloth()){$('cl-note').textContent='Choose an available size';return;}
+  requestStage(next('cloth'));
+};
 $('m-prev').onclick=()=>model(-1);$('m-next').onclick=()=>model(1);
 $('a-up').onclick=()=>angle(-1);$('a-down').onclick=()=>angle(1);
-$('cl-more').onclick=()=>$('cl-detail').classList.toggle('is-on');
 /* Le geste : un doigt, un axe. Horizontal = un autre vêtement ; vertical = une autre vue. */
 (function viewerGesture(){
   const v=$('viewer');let g=null;
@@ -1734,19 +1829,24 @@ sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{
   if((me?.id||null)===was)return;
   if(PROJECT&&PROJECT.owner!==me?.id){
     projectEditor?.stop();projectEditor=null;projectState(null);clearFlow();EL_VU=false;
-    show('cloth');
+    show('home');
   }
   await loadProfile();TOT=null;loadTest();
-  if(!me&&stage!=='cloth'&&stage!=='done')show('cloth');
+  if(!me&&['element','name','order'].includes(stage))show('home');
 },0);});
 
 /* ══ TOTEHMIZE — la porte du Totehm : connexion, nom, passeport ══════ */
-async function totehmize(){
-  const s=cur();if(!s||avail(s)<=0||GOING)return;
-  F.support=s;save('element');
+async function totehmize(target='element'){
+  if(GOING)return;
+  save(target);
   if(!me){ssoLogin(false,'/streetwear'+location.search);return;}
   if(!myProfile){ssoVersDomaine(sb,'com',COM_IN);return;}
-  await toElement();
+  GOING=true;
+  try{
+    if(!PROJECT&&!await ensureTotehm())return;
+    if(!PROJECT&&!applyWant()&&F.el)vue=F.el.view;
+    show(target);
+  }finally{GOING=false;}
 }
 /* 08/11 (Wah) : « il n'est pas obligatoire d'avoir au moins une box dans chaque
    vue. Une seule box dans une vue suffit. » La porte lit donc `any` — au moins
@@ -1762,22 +1862,6 @@ async function ensureTotehm(){
   }
   if(!TOT)await loadTotehm();
   return !!TOT;
-}
-async function toElement(){
-  if(GOING)return;GOING=true;const b=$('totehmize');b.disabled=true;b.classList.add('is-busy');
-  try{
-    if(!PROJECT&&!await ensureTotehm())return;
-    /* Un élément déjà choisi (arrivé de COM, ou repris) rouvre SA vue ; sinon le
-       TOTEHM s'ouvre sans rien de choisi, et c'est Wah qui tape. */
-    if(!PROJECT){if(!applyWant()&&F.el)vue=F.el.view;else if(!F.el)vue=null;}
-    /* 02/11 : le STYLE vient d'abord. On ouvre donc là où il reste à choisir —
-       le style s'il manque, sinon la box, sinon le nom. Et on ne décompose le
-       TOTEHM que si l'on va VRAIMENT le voir : sinon il s'ouvrirait dans le vide
-       et l'on arriverait plus tard sur trois papiers déjà dépliés. */
-    const ou=!F.style?'style':(!PROJECT&&F.el?'name':'element');
-    if(ou!=='style'&&!PROJECT){EL_VU=true;openTz();renderEl();}
-    show(ou);
-  }finally{GOING=false;$('totehmize').classList.remove('is-busy');paintCloth();}
 }
 $('pass-x').onclick=()=>$('pass').classList.remove('is-open');
 $('pass-go').onclick=()=>ssoVersDomaine(sb,'com','https://www.totehm.com/totehm#in');
@@ -1832,8 +1916,8 @@ function applyWant(){
 }
 async function arrive(want){
   clearFlow();F.want=want;F.el=null;
-  show('cloth');
-  if(me&&myProfile){if(!TOT)await loadTotehm();applyWant();paintCloth();save();}
+  show('home');
+  if(me&&myProfile&&await ensureTotehm()){applyWant();offrir();save();}
 }
 async function loadTotehm(){
   const{data,error}=await sb.rpc('my_totehm');
@@ -1927,9 +2011,10 @@ function foldTz(){
 }
 $('tz-papers').addEventListener('click',e=>{
   const h=$('el-head');
-  /* Tant qu'on est au vêtement, le papier du milieu EST le logo : il ouvre. */
-  if(stage==='cloth'){if(e.target.closest('#totehmize'))totehmize();return;}
-  if(!h.classList.contains('is-split'))return;      /* la décomposition d'abord */
+  if(!h.classList.contains('is-split')){
+    if(e.target.closest('#totehmize'))openTz();
+    return;
+  }
   const v=e.target.closest('[data-v]');
   if(v&&VIEWS[v.dataset.v]){
     /* 02/11 (Wah) : UN SEUL TAP. Taper une vue pendant qu'une box est choisie
@@ -2107,7 +2192,7 @@ $('nm-input').addEventListener('input',()=>{
   nmLarge();
   F.nameRaw=v.trim();checkNow();
 });
-$('nm-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(F.nameOk)show('order');}});
+$('nm-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(F.nameOk)requestStage(next('name'));}});
 
 /* ══ 4 · STYLE — curaté, n pièces par style ═══════════════════════════ */
 const styleLeft=s=>s.remaining_capacity==null?1:s.remaining_capacity;
@@ -2137,32 +2222,35 @@ async function enterStyle(){
     save();offrir();
   });
   offrir();
-  const on=r.querySelector('.is-on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
 }
 
-/* ══ 5 · ORDER — LE PRIX ET LE PAIEMENT ══════════════════════════════
-   11/11 (Wah) : « supprimer tous les rappels de la dernière section du
-   questionnaire streetwear et garder seulement le prix et le paiement ». Plus
-   de photo de la zone d'impression, plus de nom dans le dos du Higher, plus de
-   box ni de vignette de style : chaque choix se revoit EN REMONTANT, dans la
-   section qui le porte. Ici, le prix du vêtement — relu du serveur — et le
-   bouton qui ouvre la page sécurisée. */
+/* Le récapitulatif lit le même brouillon que create-checkout. */
 function enterOrder(){
   const s=F.support;if(!s)return;
+  const box=PROJECT?(PROJECT.includeBox?PROJECT.box:null):F.el;
+  const source=box?.text||(PROJECT?.source==='spot'?'A photo from my spots':'A photo from my media');
+  const attached=PROJECT?PROJECT.shots.length+(PROJECT.primary?1:0):F.pick.shots.length;
+  recapAtelier($('od-choices'),[
+    ['Cloth',[s.title,F.size].filter(Boolean).join(' · '),'cloth',imgs(s)[0]],
+    ['Source',source+(attached?'\n'+attached+(attached===1?' photo':' photos'):''),'element'],
+    ['Style',F.style?.name||'','style',F.style?.image_url],
+    ['Name',epochPrefix()+F.nameRaw,'name']
+  ]);
   $('od-recap').innerHTML='<span class="price">'+esc(price(s))+'</span>';
   $('od-test').classList.toggle('hide',!TEST);
   paintOrderBtn();
 }
 function paintOrderBtn(){
-  const b=$('od-go');b.textContent='Order · '+price(F.support);b.disabled=!F.size||ORDERING||!hasSource();
+  const b=$('od-go');b.textContent='Order · '+price(F.support);b.disabled=ORDERING||!canShow('order');
   $('od-public').textContent=HIGHER_PROJECT.publicCopy(PROJECT);
 }
 $('od-go').onclick=order;
 async function order(){
-  if(ORDERING||!F.size||!F.style||!F.nameOk||!hasSource()||!F.support)return;
+  if(ORDERING||!canShow('order'))return;
+  ORDERING=true;paintOrderBtn();
   const{data:{session}}=await sb.auth.getSession();
-  if(!session){save('order');ssoLogin(false,'/streetwear'+location.search);return;}
-  ORDERING=true;paintOrderBtn();note('od-note','dim','opening the secure page…');
+  if(!session){ORDERING=false;paintOrderBtn();save('order');ssoLogin(false,'/streetwear'+location.search);return;}
+  note('od-note','dim','opening the secure page…');
   /* ⚠️ UNE RÉFÉRENCE, PAS UN TEXTE ; le nom SANS préfixe : le serveur pose « 0. ». */
   let data={},status=0;
   try{
@@ -2173,8 +2261,8 @@ async function order(){
         name:F.nameRaw,size:F.size,style_id:F.style.id,public:!!input.box})});
     status=r.status;data=await r.json().catch(()=>({}));
   }catch(e){console.error('[create-checkout]',e&&e.message||e);}
-  ORDERING=false;paintOrderBtn();
   if(data?.url){save('order');note('od-note','dim','');window.top.location.href=data.url;return;}
+  ORDERING=false;paintOrderBtn();
   console.error('[create-checkout]',status,data?.error);
   const err=data?.error;
   if(err==='signin'){save('order');ssoLogin(false,'/streetwear'+location.search);return;}
@@ -2186,34 +2274,29 @@ async function order(){
     return;
   }
   if(err==='box not found'||err==='choose a box'||err==='choose an element'){F.el=null;TOT=null;if(await ensureTotehm())renderEl();goBackTo('element');return;}
-  if(err==='sold out'){await loadSupports();goBackTo('cloth');return;}
+  if(err==='sold out'){
+    const id=F.support.id;
+    await loadSupports();F.support=supports.find(s=>s.id===id)||null;
+    goBackTo('cloth');return;
+  }
   note('od-note','no',({size:'choose a size',test_unavailable:'test mode is not ready yet',stripe:'payment page unavailable, try again'})[err]||'error, try again');
 }
 
 /* ══ LE CLAVIER — chaque scène sa grammaire ═══════════════════════════ */
 window.addEventListener('keydown',e=>{
-  if(document.body.classList.contains('eco-modal'))return;
+  if(e.defaultPrevented||document.body.classList.contains('eco-modal')||GOING||ORDERING)return;
   if(isOpen('pass')){if(e.key==='Escape')$('pass').classList.remove('is-open');return;}
-  const t=e.target;if(t&&t.closest&&t.closest('input,textarea,button,a,[role=button]')&&(e.key==='Enter'||e.key===' '))return;
-  if(t&&t.closest&&t.closest('input,textarea'))return;
-  if(stage==='cloth'){
-    const m={ArrowLeft:()=>model(-1),ArrowRight:()=>model(1),ArrowUp:()=>angle(-1),ArrowDown:()=>angle(1),Enter:totehmize}[e.key];
+  const t=e.target;if(t.closest?.('input,textarea,.atelier-joy'))return;
+  if(stage==='cloth'&&t.closest?.('#s-cloth')){
+    const m={ArrowLeft:()=>model(-1),ArrowRight:()=>model(1),ArrowUp:()=>angle(-1),ArrowDown:()=>angle(1)}[e.key];
     if(m){e.preventDefault();m();}
-  }else if(stage==='element'){
-    /* Les flèches passent d'un papier à l'autre ; au clavier aussi on revient au logo. */
-    const ordre=['stories','objectives','habits','repulsions','visions'];
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      e.preventDefault();const i=ordre.indexOf(vue),n=ordre[(i<0?0:i+(e.key==='ArrowRight'?1:-1)+ordre.length)%ordre.length];
-      if(n&&n!==vue){vue=n;renderEl('in');}
-    }else if(e.key==='Escape'){if(vue)foldTz();else back();}
-  }else if(e.key==='Escape')back();
-  /* 02/11 : le clavier tourne la page comme le doigt — une étape, jamais une
-     demie. Les flèches haut/bas du vêtement et des papiers gardent leur rôle. */
-  if(e.defaultPrevented)return;
-  const d={PageDown:1,PageUp:-1}[e.key]
-        ?? (stage!=='cloth'&&stage!=='element'?{ArrowDown:1,ArrowUp:-1}[e.key]:undefined);
-  if(d&&!resteDedans(d)){e.preventDefault();feuilleter(d);}
+  }
+  if(e.key==='Escape'){
+    if(stage==='element'&&vue&&!PROJECT)foldTz();
+    else back();
+  }
 });
+addEventListener('pageshow',e=>{if(e.persisted&&ORDERING){ORDERING=false;paintOrderBtn();}});
 
 $('dn-again').onclick=()=>{location.href='/streetwear';};
 
@@ -2222,33 +2305,29 @@ $('dn-again').onclick=()=>{location.href='/streetwear';};
 await loadSupports();
 async function restore(fl,cancelled){
   const i=supports.findIndex(s=>String(s.id)===String(fl.sid));
-  if(i<0){show('cloth');return;}
-  ci=i;ai=Math.max(0,Math.min(Number(fl.ai)||0,imgs(supports[i]).length-1));ANG[ci]=ai;placeViewer();paintCloth();
-  F.support=supports[i];F.nameRaw=String(fl.nm||'');F.size=String(fl.sz||'');F.el=fl.el&&!!VUE_DE[genreDuJour(fl.el.kind)]?{...fl.el,kind:genreDuJour(fl.el.kind),view:vueServeur(fl.el.view)}:null;
-  F.pick={matter:Array.isArray(fl.pk?.matter)?fl.pk.matter.filter(h=>h&&typeof h.kind==='string'&&typeof h.text==='string').slice(0,60):[],
-          shots:Array.isArray(fl.pk?.shots)?fl.pk.shots.map(String).slice(0,24):[]};
-  F.want=fl.wt&&!!VUE_DE[genreDuJour(fl.wt.kind)]?{kind:genreDuJour(fl.wt.kind),ref:String(fl.wt.ref)}:null;
-  const target=cancelled?'order':(fl.s||'cloth');
-  if(target==='cloth'||target==='done'||!me){show('cloth');return;}
-  if(!myProfile){show('cloth');return;}
-  if(!PROJECT&&!await ensureTotehm()){show('cloth');return;}
-  const wanted=!PROJECT&&applyWant();
-  if(!wanted&&F.el)vue=F.el.view;else if(!F.el)vue=null;
-  /* Le rouleau rouvre à l'étape où on l'avait laissé, sans animation. */
-  const pile=s=>{ if(s!=='style'&&!PROJECT){EL_VU=true;openTz();renderEl();} show(s,'none'); };
-  /* Le style d'abord : on relit ce qui a été gardé AVANT de décider où rouvrir. */
+  if(i>=0){
+    F.support=supports[i];F.size=String(fl.sz||'');
+    ci=i;ai=Math.max(0,Math.min(Number(fl.ai)||0,imgs(F.support).length-1));
+    ANG[ci]=ai;placeViewer();paintCloth();
+  }
+  F.nameRaw=String(fl.nm||'');
+  F.want=fl.wt&&!!VUE_DE[genreDuJour(fl.wt.kind)]?{kind:genreDuJour(fl.wt.kind),ref:String(fl.wt.ref),shot:fl.wt.shot}:null;
+  const target=cancelled?'order':(fl.s||'home');
   if(fl.st){await loadStyles();F.style=styles.find(s=>String(s.id)===String(fl.st)&&styleLeft(s)>0)||null;}
-  if(!F.style){pile('style');return;}
-  if((target==='element'&&!wanted)||!hasSource()){pile('element');return;}
-  if(F.nameRaw){const free=await checkName(F.nameRaw);F.nameOk=free===true;}
-  /* 02/11 : l'ordre est vêtement · style · box · nom · commande — on rouvre à la
-     dernière étape VRAIMENT atteinte, jamais plus loin. */
-  let s=target==='element'?'name':target;
-  if(s==='style')s='name';
-  if(s==='order'&&!F.nameOk)s='name';
-  pile(s);
-  if(cancelled&&s==='order')note('od-note','dim','payment cancelled · nothing was charged');
-  if(s==='name'&&F.nameRaw&&!F.nameOk)note('nm-note','no','already taken');
+  if(!PROJECT&&me&&myProfile&&(fl.el||F.want||['element','name','order'].includes(target))&&await ensureTotehm()){
+    const kind=genreDuJour(fl.el?.kind), view=VUE_DE[kind];
+    const box=view&&TOT[view].find(x=>String(x.ref)===String(fl.el.ref));
+    if(box){
+      F.el={kind,ref:String(box.ref),view,text:box.text,is:box.is||[]};vue=view;
+      F.pick={matter:Array.isArray(fl.pk?.matter)?fl.pk.matter.filter(h=>h&&typeof h.kind==='string'&&typeof h.text==='string').slice(0,60):[],
+        shots:Array.isArray(fl.pk?.shots)?fl.pk.shots.map(String).slice(0,24):[]};
+    }
+    applyWant();
+  }
+  if(F.nameRaw&&me&&(PROJECT||TOT))F.nameOk=await checkName(F.nameRaw)===true;
+  const stageAfter=target==='order'&&!canShow('order')?choices.find(x=>!ready(x))||'home':target;
+  show(stageAfter==='done'?'home':stageAfter,'none');
+  if(cancelled&&stage==='order')note('od-note','dim','payment cancelled · nothing was charged');
 }
 async function showDone(id){
   clearFlow();
@@ -2271,14 +2350,14 @@ async function showDone(id){
     if(want&&!ticket)await arrive(want);
     else if(fl&&(p?fl.project===p.id:!fl.project&&!ticket))await restore(fl,P.get('cancel')==='1');
     else if(ticket&&!p&&me){
-      clearFlow();show('cloth');
+      clearFlow();show('home');
       $('cl-project-note').hidden=false;
-    }else{if(ticket&&p)clearFlow();show('cloth');}
+    }else{if(ticket&&p)clearFlow();show('home');}
     if(P.has('cancel')||P.has('wear'))history.replaceState(history.state,'','/streetwear'+(p?'?project='+encodeURIComponent(p.id):''));
   }
   READY=true;
   /* La page est prête : le tour de page de l'accueil (figé jusque-là) part sur l'étape ouverte. */
-  PASSAGE.pret(etapeCourante());
+  PASSAGE.pret(atelier.panel());
 }
 </script>
 <script data-ecosystem-ui="2026-10-05">
@@ -2325,7 +2404,7 @@ async function showDone(id){
     const parentButton = scope.closest(buttonSelector);
     const buttons = [...(parentButton ? [parentButton] : []),...scope.querySelectorAll(buttonSelector)];
     buttons.forEach(b => {
-      if (b.closest('#joy,#nav,#cross,.pieces,#totehm-paper,#tz-papers,#matter,#shots,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
+      if (b.closest('#joy,#nav,#cross,.pieces,#totehm-paper,#tz-papers,#matter,#shots,.atelier-joy,.atelier-review,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,#st-next,.atelier-edit,.eco-box-zoom,.mini-toggle,.rk-a')) return;
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;

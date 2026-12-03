@@ -1,0 +1,73 @@
+/* ══ L’ATELIER À CINQ VUES — tools/boutique_atelier.css ══ */
+#stages{--atelier-safe:max(8px,env(safe-area-inset-bottom));overflow:clip}
+#stages-roll{transform:translate3d(var(--atelier-x,0%),var(--atelier-y,0%),0)}
+#stages-roll .stage{position:absolute;inset:0 0 auto;outline:none;
+  transform:translate3d(var(--vue-x,0%),var(--vue-y,0%),0)}
+.stage[data-position="up"]{--vue-y:-100%}
+.stage[data-position="left"]{--vue-x:-100%}
+.stage[data-position="right"]{--vue-x:100%}
+.stage[data-position="down"]{--vue-y:100%}
+.stage[data-position="review"]{--vue-y:200%}
+.stage[data-position="done"]{--vue-y:300%}
+.stage[data-position]:not([data-position="review"],[data-position="done"]){padding-bottom:calc(145px + var(--atelier-safe))}
+#stages.has-next .stage[data-position]:not([data-position="review"],[data-position="done"]){padding-bottom:calc(177px + var(--atelier-safe))}
+
+.atelier-logo{width:clamp(112px,31vw,148px);aspect-ratio:1;position:relative;
+  isolation:isolate;border:0;background:none;color:#fff;cursor:pointer;touch-action:manipulation}
+.atelier-logo::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--logo-navy);
+  mask:var(--perfo) center/100% 100%}
+.atelier-logo:active{scale:.98}
+.atelier-mode,.atelier-title{font:400 11px/1.35 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:#e4e4ef;margin:0;text-align:center}
+.atelier-mode{font-size:10px;color:#a9a9bc}
+.atelier-start-label{font:400 10px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#b8b8cb}
+.atelier-drawer{width:min(100%,360px);border-top:1px solid #2c2c37;text-align:left;
+  color:#b0b0bd;font:400 11px/1.65 var(--mono)}
+.atelier-drawer summary,.atelier-sources>a{padding:9px 0;color:#d9d9e2;cursor:pointer}
+.atelier-drawer p{margin:0 0 8px}
+@media(hover:hover){.atelier-drawer :is(summary,p):hover{color:#fff}}
+.atelier-sources>a{display:block;width:fit-content;padding:6px 0}
+.atelier-sources>a:focus-visible,.atelier-drawer summary:focus-visible,
+.atelier-logo:focus-visible,.atelier-joy button:focus-visible,.atelier-review button:focus-visible{
+  outline:1px solid #fff;outline-offset:3px}
+.atelier-back{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
+.atelier-review{width:100%;margin:0;display:grid;gap:0;text-align:left}
+.atelier-review>div{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:10px;
+  min-height:46px;padding:8px 0;border-bottom:1px solid #25252e}
+.atelier-review dt,.atelier-review button{font:400 9px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a5a5b7}
+.atelier-review dd{display:flex;align-items:center;gap:10px;min-width:0;margin:0;color:#f1f1f5;
+  font:400 13px/1.3 var(--q,inherit);overflow-wrap:anywhere;white-space:pre-line}
+.atelier-review dd img{width:34px;height:42px;border-radius:4px;object-fit:cover;flex:none}
+.atelier-review button,.atelier-edit{padding:7px 4px;min-height:32px;background:none;border:0;color:#c3c3d4;cursor:pointer}
+.stage :is(.sz,.chip,.field,.st-card){border-radius:10px}
+.stage :is(.sz,.chip,.st-card).is-on,.stage .field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.stage :is(.sz,.chip,.st-card):focus-visible{outline:1px solid #fff;outline-offset:2px}
+
+.atelier-joy{position:absolute;bottom:var(--atelier-safe);left:50%;translate:-50% 0;z-index:8;
+  display:grid;grid-template-columns:minmax(74px,1fr) 48px minmax(74px,1fr);grid-template-rows:38px 48px 38px;
+  gap:0 9px;justify-items:center;align-items:center;text-align:center;pointer-events:none}
+.atelier-joy[hidden],#st-next[hidden]{display:none}
+.atelier-joy>button{padding:0 3px;border:0;background:none;color:#a6a6b8;cursor:pointer;pointer-events:auto;
+  min-width:44px;min-height:38px;font:400 8px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.atelier-joy .atelier-dir{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:8px}
+.atelier-dir svg{width:12px;height:12px;flex:none;fill:none;stroke:#8888b2;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round}
+.atelier-joy [data-direction="up"]{grid-area:1/2;flex-direction:column;gap:2px}
+.atelier-joy [data-direction="down"]{grid-area:3/2;flex-direction:column-reverse;gap:2px}
+.atelier-joy [data-direction="left"]{grid-area:2/1;justify-self:end}
+.atelier-joy [data-direction="right"]{grid-area:2/3;justify-self:start;flex-direction:row-reverse}
+.atelier-joy :is(.atelier-dir:hover,.atelier-dir[aria-current="true"],.atelier-dir.is-aimed){color:#fff}
+.atelier-joy :is([aria-current="true"],.is-aimed) svg{stroke:#fff}
+.atelier-joy [data-complete] svg{filter:drop-shadow(0 0 3px #a5a5ff);stroke:#d9d9ff}
+.atelier-joy .atelier-stick{--k2j-d:48px;grid-area:2/2;position:relative;width:48px;height:48px;
+  border-radius:50%;touch-action:none;cursor:grab}
+.atelier-stick .k2j-c{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#3d3d44 0 8%,#2e2e36 54%,#212127 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1)}
+.atelier-stick.tenu .k2j-c{transition:none}
+#st-next{bottom:calc(131px + var(--atelier-safe))}
+.atelier-sticky-note:empty{display:none}
+@media(prefers-reduced-motion:reduce){#stages-roll,.atelier-logo,.stage,.atelier-stick .k2j-c{transition:none}}
+/* ══ fin boutique_atelier.css ══ */

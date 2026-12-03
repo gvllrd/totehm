@@ -103,8 +103,8 @@ try{
     ok(d.relache==='pret'&&d.attente_ms>=600,
       'Streetwear lent (700 ms) : la vue RESTE à l’écran jusqu’à l’étape prête ('+d.attente_ms+' ms, puis le tour part)');
     ok(avant.length>0&&avant.every(im=>!im.noire),'aucune image noire entre le tap et le tour de page ('+avant.length+' images)');
-    ok(!noir.at(-1)&&await pg.evaluate(()=>window.__totehm_cloth().stage==='cloth'&&document.querySelector('.stage[data-s="cloth"]').classList.contains('is-in')),
-      'le tour fini, la première étape (le vêtement) est à l’écran');
+    ok(!noir.at(-1)&&await pg.evaluate(()=>window.__totehm_cloth().stage==='home'&&document.querySelector('.stage[data-s="home"]').classList.contains('is-in')),
+      'le tour fini, le TOTEHM est à l’écran');
     /* Le « précédent » : la page redescend et la vue revient, sélection intacte, l'adresse propre. */
     await pg.goBack();
     await pg.waitForFunction(()=>location.pathname==='/'&&document.querySelector('#bv.is-open #bv-project button'),null,{timeout:15000});

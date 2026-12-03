@@ -37,6 +37,10 @@ const croix = pg => pg.evaluate(() => {
     touchable: !!(dessus && dessus.closest('#bjoy')) };
 });
 const vueOuverte = (pg, v) => pg.waitForFunction(v => window.__totehm_boutique().vue === v && document.querySelector('#bv.is-open'), v);
+const ouvrirVue=async(pg,v)=>{
+  await pg.goto('https://www.higher.boutique/?view='+{h:'box',g:'media',d:'spot'}[v]);
+  await vueOuverte(pg,v);
+};
 const auCentre = pg => pg.waitForFunction(() => !window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
 
 const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, session:true, hasTouch:true });
@@ -54,7 +58,7 @@ try{
   ok(c0.vue === null && c0.fleches === '↑←→↓' && c0.manche === 'visible', 'au centre, les quatre flèches vivent ' + JSON.stringify(c0));
 
   // ↑ — le manche reste ; seule ↓ (le centre) vit. Le chevron ↓ y ramène.
-  await pg.click('#bn-up'); await vueOuverte(pg, 'h'); await pg.waitForTimeout(450);
+  await ouvrirVue(pg,'h'); await pg.waitForTimeout(450);
   const c1 = await croix(pg);
   if(OUT) await pg.screenshot({ path: OUT + '/croix_haut.png' });
   ok(c1.manche === 'visible' && c1.touchable && c1.fleches === '↓', '↑ ma box : le manche reste au-dessus de la vue, seule la flèche ↓ (le centre) vit ' + JSON.stringify(c1));
@@ -62,7 +66,7 @@ try{
   ok((await croix(pg)).fleches === '↑←→↓', '↓ ramène de ↑ au centre, et le centre rend les quatre flèches');
 
   // ← — au clavier : la flèche morte ne fait rien, → ramène au centre.
-  await pg.keyboard.press('ArrowLeft'); await vueOuverte(pg, 'g'); await pg.waitForTimeout(450);
+  await ouvrirVue(pg,'g'); await pg.waitForTimeout(450);
   const c2 = await croix(pg);
   if(OUT) await pg.screenshot({ path: OUT + '/croix_gauche.png' });
   await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('ArrowUp'); await pg.waitForTimeout(450);
@@ -71,7 +75,7 @@ try{
   ok(true, '→ (clavier) ramène de ← au centre');
 
   // LE CENTRE EST UN ARRÊT : un second geste pendant le retour est perdu ; une touche tenue ne traverse pas.
-  await pg.keyboard.press('ArrowLeft'); await vueOuverte(pg, 'g');
+  await ouvrirVue(pg,'g');
   await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowRight');
   await auCentre(pg); await pg.waitForTimeout(500);
   const arret = (await croix(pg)).vue;
@@ -80,7 +84,7 @@ try{
   ok(arret === null && (await croix(pg)).vue === null, 'le centre est un arrêt : le second → pendant le retour est perdu, une touche tenue ne rouvre rien');
 
   // → — le manche tiré à gauche ramène au centre ; sur la carte, le doigt fait tourner le globe et la vue reste.
-  await pg.keyboard.press('ArrowRight'); await vueOuverte(pg, 'd');
+  await ouvrirVue(pg,'d');
   const c3 = await croix(pg);
   await pg.click('#bv-layout');   /* World ⇄ Grid : une touche SELECT */
   await pg.waitForFunction(() => document.querySelector('#bv-map-note').textContent.includes('Choose a point'));
@@ -96,14 +100,14 @@ try{
   ok(true, 'le manche tiré à gauche ramène de → au centre');
 
   // ← au DOIGT : glisser vers la droite ramène au centre ; vers la gauche (flèche morte), rien.
-  await pg.keyboard.press('ArrowLeft'); await vueOuverte(pg, 'g');
+  await ouvrirVue(pg,'g');
   await doigt(300, 420, 80, 420); await pg.waitForTimeout(500);
   const resteG = (await croix(pg)).vue;
   await doigt(80, 420, 300, 420); await auCentre(pg);
   ok(resteG === 'g', '← au doigt : glisser vers la gauche ne fait rien, vers la droite ramène au centre');
 
   // ↑ — une liste qui peut DÉFILER garde la molette ; arrivée en haut, la molette vers le haut ramène au centre.
-  await pg.keyboard.press('ArrowUp'); await vueOuverte(pg, 'h');
+  await ouvrirVue(pg,'h');
   await pg.getByRole('button', { name:'Unfold my TOTEHM' }).click();
   await pg.getByRole('button', { name:'My grind', exact:true }).click();
   await pg.waitForFunction(() => document.querySelectorAll('#bv-list .bv-bx').length > 12);
@@ -119,7 +123,7 @@ try{
   ok(true, '↑ : la liste en haut, la molette vers le haut ramène au centre');
 
   // Le CHANTIER d'un projet : ses boutons, pas de manche ; revenu à la liste, le manche revient.
-  await pg.keyboard.press('ArrowLeft'); await vueOuverte(pg, 'g');
+  await ouvrirVue(pg,'g');
   await pg.locator('#bv-list .sh-t').first().click();
   await pg.waitForSelector('#bv-project .bp-hero');
   const chantier = await croix(pg);

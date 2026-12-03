@@ -610,6 +610,79 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 @media(hover:hover){.bp-key:hover{color:#fff}.bp-key.is-main:hover{background:#2a2a38}.bp-pic:hover .bp-image{opacity:1}}
 @media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
 /* ══ fin TOTEHMISATION CSS ══ */
+/* ══ L’ATELIER À CINQ VUES — tools/boutique_atelier.css ══ */
+#stages{--atelier-safe:max(8px,env(safe-area-inset-bottom));overflow:clip}
+#stages-roll{transform:translate3d(var(--atelier-x,0%),var(--atelier-y,0%),0)}
+#stages-roll .stage{position:absolute;inset:0 0 auto;outline:none;
+  transform:translate3d(var(--vue-x,0%),var(--vue-y,0%),0)}
+.stage[data-position="up"]{--vue-y:-100%}
+.stage[data-position="left"]{--vue-x:-100%}
+.stage[data-position="right"]{--vue-x:100%}
+.stage[data-position="down"]{--vue-y:100%}
+.stage[data-position="review"]{--vue-y:200%}
+.stage[data-position="done"]{--vue-y:300%}
+.stage[data-position]:not([data-position="review"],[data-position="done"]){padding-bottom:calc(145px + var(--atelier-safe))}
+#stages.has-next .stage[data-position]:not([data-position="review"],[data-position="done"]){padding-bottom:calc(177px + var(--atelier-safe))}
+
+.atelier-logo{width:clamp(112px,31vw,148px);aspect-ratio:1;position:relative;
+  isolation:isolate;border:0;background:none;color:#fff;cursor:pointer;touch-action:manipulation}
+.atelier-logo::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--logo-navy);
+  mask:var(--perfo) center/100% 100%}
+.atelier-logo:active{scale:.98}
+.atelier-mode,.atelier-title{font:400 11px/1.35 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:#e4e4ef;margin:0;text-align:center}
+.atelier-mode{font-size:10px;color:#a9a9bc}
+.atelier-start-label{font:400 10px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#b8b8cb}
+.atelier-drawer{width:min(100%,360px);border-top:1px solid #2c2c37;text-align:left;
+  color:#b0b0bd;font:400 11px/1.65 var(--mono)}
+.atelier-drawer summary,.atelier-sources>a{padding:9px 0;color:#d9d9e2;cursor:pointer}
+.atelier-drawer p{margin:0 0 8px}
+@media(hover:hover){.atelier-drawer :is(summary,p):hover{color:#fff}}
+.atelier-sources>a{display:block;width:fit-content;padding:6px 0}
+.atelier-sources>a:focus-visible,.atelier-drawer summary:focus-visible,
+.atelier-logo:focus-visible,.atelier-joy button:focus-visible,.atelier-review button:focus-visible{
+  outline:1px solid #fff;outline-offset:3px}
+.atelier-back{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
+.atelier-review{width:100%;margin:0;display:grid;gap:0;text-align:left}
+.atelier-review>div{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:10px;
+  min-height:46px;padding:8px 0;border-bottom:1px solid #25252e}
+.atelier-review dt,.atelier-review button{font:400 9px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a5a5b7}
+.atelier-review dd{display:flex;align-items:center;gap:10px;min-width:0;margin:0;color:#f1f1f5;
+  font:400 13px/1.3 var(--q,inherit);overflow-wrap:anywhere;white-space:pre-line}
+.atelier-review dd img{width:34px;height:42px;border-radius:4px;object-fit:cover;flex:none}
+.atelier-review button,.atelier-edit{padding:7px 4px;min-height:32px;background:none;border:0;color:#c3c3d4;cursor:pointer}
+.stage :is(.sz,.chip,.field,.st-card){border-radius:10px}
+.stage :is(.sz,.chip,.st-card).is-on,.stage .field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.stage :is(.sz,.chip,.st-card):focus-visible{outline:1px solid #fff;outline-offset:2px}
+
+.atelier-joy{position:absolute;bottom:var(--atelier-safe);left:50%;translate:-50% 0;z-index:8;
+  display:grid;grid-template-columns:minmax(74px,1fr) 48px minmax(74px,1fr);grid-template-rows:38px 48px 38px;
+  gap:0 9px;justify-items:center;align-items:center;text-align:center;pointer-events:none}
+.atelier-joy[hidden],#st-next[hidden]{display:none}
+.atelier-joy>button{padding:0 3px;border:0;background:none;color:#a6a6b8;cursor:pointer;pointer-events:auto;
+  min-width:44px;min-height:38px;font:400 8px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.atelier-joy .atelier-dir{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:8px}
+.atelier-dir svg{width:12px;height:12px;flex:none;fill:none;stroke:#8888b2;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round}
+.atelier-joy [data-direction="up"]{grid-area:1/2;flex-direction:column;gap:2px}
+.atelier-joy [data-direction="down"]{grid-area:3/2;flex-direction:column-reverse;gap:2px}
+.atelier-joy [data-direction="left"]{grid-area:2/1;justify-self:end}
+.atelier-joy [data-direction="right"]{grid-area:2/3;justify-self:start;flex-direction:row-reverse}
+.atelier-joy :is(.atelier-dir:hover,.atelier-dir[aria-current="true"],.atelier-dir.is-aimed){color:#fff}
+.atelier-joy :is([aria-current="true"],.is-aimed) svg{stroke:#fff}
+.atelier-joy [data-complete] svg{filter:drop-shadow(0 0 3px #a5a5ff);stroke:#d9d9ff}
+.atelier-joy .atelier-stick{--k2j-d:48px;grid-area:2/2;position:relative;width:48px;height:48px;
+  border-radius:50%;touch-action:none;cursor:grab}
+.atelier-stick .k2j-c{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#3d3d44 0 8%,#2e2e36 54%,#212127 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1)}
+.atelier-stick.tenu .k2j-c{transition:none}
+#st-next{bottom:calc(131px + var(--atelier-safe))}
+.atelier-sticky-note:empty{display:none}
+@media(prefers-reduced-motion:reduce){#stages-roll,.atelier-logo,.stage,.atelier-stick .k2j-c{transition:none}}
+/* ══ fin boutique_atelier.css ══ */
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -1046,34 +1119,25 @@ const PASSAGE=(()=>{
   <a class="btn-back" id="home" href="/#luxury">Back</a>
   <button id="member" type="button" aria-label="Member" class="mc eco-connect">CONNECT WITH MY TOTEHM</button>
 </header>
-<main id="stages">
-<!-- ══ LE ROULEAU — plein écran par plein écran, comme /streetwear (11/11, Wah :
-     « la branche luxury, il faut la refaire en front sur le modèle de
-     streetwear »). `#stages` ne défile PAS : `#stages-roll` se DÉPLACE d'une
-     étape, et chaque étape défile chez elle si elle déborde. ══ -->
+<main id="stages" data-center="intro" data-review="pay">
 <div id="stages-roll">
 
-  <!-- 0 · L'INTRO — TOUT SE DIT AVANT (11/11, Wah : « poser le contexte dès
-       l'introduction… bref, donner envie »). Les matières, l'artiste local, la
-       galerie partenaire, les délais et le remboursement : rien ne se découvre
-       après le paiement. -->
-  <section class="stage" id="s-intro" data-s="intro" aria-label="Totehm Luxury">
+  <section class="stage is-open is-in" id="s-intro" data-s="intro" data-position="center" tabindex="-1" aria-label="Totehm Luxury">
     <div class="inner">
-      <div class="kicker">Totehm · Luxury</div>
-      <a class="lnk" id="lx-project-note" href="/?mode=luxury" hidden>Open Higher to choose your source again</a>
-      <h1>Totehmize<br>my piece</h1>
-      <p class="say">A box or a photograph inspires an artwork, hand-painted on a piece you own by an artist in your city.</p>
-      <!-- 12/11 (Wah) : DEUX blocs au-dessus du bouton, pas quatre — sur
-           téléphone, le dépôt arrivait après deux écrans de lecture. Ce qui
-           reste : ce qui DURE, et ce qu'on GARANTIT. Le sur-mesure et
-           l'artiste local se lisent juste dessous, dans HOW IT WORKS. -->
-      <div class="man">
+      <h1 class="atelier-mode">Luxury</h1>
+      <button class="atelier-logo" id="go" type="button" aria-label="Unfold my TOTEHM" data-atelier-go="element">
+        <span class="lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span>
+      </button>
+      <span class="atelier-start-label" aria-hidden="true">Unfold my TOTEHM</span>
+      <a class="lnk" id="lx-project-note" href="/?view=box&amp;mode=luxury" hidden>Choose your source again</a>
+      <details class="atelier-drawer">
+        <summary>How Luxury works</summary>
+        <p>A box or a photograph inspires an artwork, hand-painted on a piece you own by an artist in your city.</p>
         <p><b>Pigments that outlive us.</b> Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a luxury piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p>
         <p><b>Thirty days, or refunded.</b> We give ourselves one month to find and secure the right artist — local, through a partner gallery — for your budget and your taste. If the project cannot be done, the deposit is refunded <span class="pin">in full</span>. Once the artist is secured, the work is in the gallery within two weeks.</p>
-      </div>
-      <span class="sub">Brands we totehmize</span>
-      <div class="names">Hermès · Louis Vuitton · Gucci</div>
-      <div class="legal">Independent. Not affiliated with these brands.</div>
+        <p>Hermès · Louis Vuitton · Gucci. Independent. Not affiliated with these brands.</p>
+        <button class="lnk" id="lx-discover" type="button">Discover</button>
+      </details>
       <div id="price"></div>
       <div id="test-badge" class="hide"></div>
       <div id="s-wait" class="note">…</div>
@@ -1084,17 +1148,10 @@ const PASSAGE=(()=>{
         <p class="say">The luxury totehmization is for TotehmPaper owners.</p>
         <button class="btn gh" id="get-higher" type="button"><span class="get">Get</span><svg viewBox="0 0 600 200" aria-label="Higher"><use href="#higher-slogan"></use></svg></button>
       </div>
-      <!-- LE SEUL bouton avant le dépôt : il ne dit pas « suivant », il OUVRE
-           (il connecte et vérifie le TotehmPaper). Le reste se descend. -->
-      <button class="btn cta hide" id="go" type="button">Deposit my project</button>
-      <div class="note dim" id="go-note"></div>
+      <div class="note dim atelier-sticky-note" id="go-note" role="status"></div>
 
       <!-- MES PROJETS -->
       <section id="quotes" class="hide" aria-label="My projects"></section>
-
-      <!-- 19/11 (Wah : « faire le discover luxury sous la même forme que les discovery de com ») — le métier ne vit plus
-           replié ici : il se DÉCOUVRE (`#lxd`, la nomenclature commune), un écran par idée. -->
-      <button class="lnk" id="lx-discover" type="button">Discover</button>
 
       <!-- L'ADMINISTRATEUR -->
       <section id="admin" class="hide" aria-label="Projects to answer">
@@ -1107,21 +1164,26 @@ const PASSAGE=(()=>{
   <!-- 1 · LA PIÈCE — la photo ou la vidéo D'ABORD, puis la marque, le nom exact
        du produit et la ville (11/11, Wah : « une photo ou une vidéo haute
        définition de sa pièce qui doit arriver en premier lieu dès le départ »). -->
-  <section class="stage" id="s-piece" data-s="piece" aria-label="Your piece">
+  <section class="stage" id="s-piece" data-s="piece" data-position="left" tabindex="-1" aria-label="Your piece">
     <div class="inner">
-      <div class="step-h">1 · Your piece</div>
+      <h2 class="atelier-title">Your piece</h2>
       <label id="ph-tile" for="ph-file">
         <span id="ph-lab">Photo or HD video of your piece</span>
         <img id="ph-img" alt="" hidden>
         <video id="ph-vid" playsinline muted loop hidden></video>
       </label>
       <input type="file" id="ph-file" accept="image/*,video/*" class="hide">
+      <input type="file" id="ph-camera" accept="image/*" capture="environment" class="hide">
+      <div class="chips">
+        <button class="chip" id="ph-capture" type="button">Take a photo</button>
+        <button class="chip" id="ph-import" type="button">Import</button>
+      </div>
       <div class="note dim" id="ph-note"></div>
       <div class="step-h">The brand</div>
       <div class="chips" id="br-chips" role="radiogroup" aria-label="Brand"></div>
-      <input class="field" id="product" maxlength="60" placeholder="exact product name" autocomplete="off">
-      <input class="field" id="city" maxlength="60" placeholder="your city" autocomplete="address-level2">
-      <input class="field" id="note" maxlength="280" placeholder="your piece, in a few words (optional)">
+      <input class="field" id="product" maxlength="60" placeholder="Exact product name" aria-label="Exact product name" autocomplete="off">
+      <input class="field" id="city" maxlength="60" placeholder="Your city" aria-label="Your city" autocomplete="address-level2">
+      <input class="field" id="note" maxlength="280" placeholder="About your piece (optional)" aria-label="About your piece (optional)">
       <div class="note dim" id="pc-note"></div>
     </div>
   </section>
@@ -1129,24 +1191,29 @@ const PASSAGE=(()=>{
   <!-- 2 · LE STYLE — l'un ou l'autre : un style de la liste, ou la photo du
        style d'un artiste aimé. Et le BUDGET vit ici, avec le style : c'est lui
        qui décide du rang de l'artiste. -->
-  <section class="stage" id="s-style" data-s="style" aria-label="The artistic style">
+  <section class="stage" id="s-style" data-s="style" data-position="right" tabindex="-1" aria-label="The artistic style and budget">
     <div class="inner">
-      <div class="step-h">2 · The artistic style</div>
+      <h2 class="atelier-title">A style you love</h2>
       <div id="st-rail" class="pieces" role="listbox" aria-label="Curated styles"></div>
-      <div class="say">Or send the work of an artist you love — we read the style, never copy it.</div>
+      <button class="lnk" id="sr-import" type="button">Import a reference</button>
       <label id="sr-tile" for="sr-file">
         <span id="sr-lab">A photo of the style I want</span>
         <img id="sr-img" alt="" hidden>
       </label>
       <input type="file" id="sr-file" accept="image/*" class="hide">
       <div class="note dim" id="sr-note"></div>
+      <div class="step-h">Your budget for the artwork</div>
+      <div class="chips" id="bg-chips" role="radiogroup" aria-label="Budget"></div>
+      <details class="atelier-drawer"><summary>Style and budget</summary>
+        <p>Your reference helps us understand your taste and find an artist. The artwork is original.</p>
+        <p>The artwork budget guides the choice of artist. The deposit pays for the project to start.</p>
+      </details>
     </div>
   </section>
 
   <!-- 3 · LE TOTEHM — il se décompose À SA PLACE, une box tapée EST le choix -->
-  <section class="stage" id="s-element" data-s="element" aria-label="Choose an element of my TOTEHM">
+  <section class="stage" id="s-element" data-s="element" data-position="up" tabindex="-1" aria-label="Choose an element of my TOTEHM">
     <div class="inner">
-      <div class="step-h">3 · The element that totehmizes it</div>
       <div id="el-head" class="is-logo">
         <div id="tz-papers" role="group" aria-label="My TOTEHM, unfolded">
         <button class="pap pap-s" type="button" data-v="stories"><span class="pap-lab">my story</span></button>
@@ -1170,22 +1237,17 @@ const PASSAGE=(()=>{
       <!-- Les photos vivent HORS de la box, sous elle (27/10) -->
       <div id="shots"></div>
       <div id="project-review" class="bp-project" hidden></div>
-    </div>
-  </section>
-
-  <!-- 4 · LE BUDGET — celui de l'ŒUVRE, jamais l'acompte -->
-  <section class="stage" id="s-budget" data-s="budget" aria-label="Your budget">
-    <div class="inner">
-      <div class="step-h">4 · Your budget for the artwork</div>
-      <div class="chips" id="bg-chips" role="radiogroup" aria-label="Budget"></div>
-      <div class="say">The deposit is not the artwork. The higher the budget, the more prestigious the artists we allow ourselves to approach for you.</div>
+      <details class="atelier-drawer atelier-sources"><summary>Start from a photo instead</summary>
+        <a href="/?view=media&amp;mode=luxury">Choose from my media</a>
+        <a href="/?view=spot&amp;mode=luxury">Choose from my spots</a>
+      </details>
     </div>
   </section>
 
   <!-- 5 · LE NOM — un IDENTIFIANT, sur le verso perforé du Higher -->
-  <section class="stage" id="s-name" data-s="name" aria-label="Name the piece">
+  <section class="stage" id="s-name" data-s="name" data-position="down" tabindex="-1" aria-label="Name the piece">
     <div class="inner">
-      <div class="step-h">5 · Engrave its name</div>
+      <h2 class="atelier-title">Name your piece</h2>
       <label class="cloth-paper" id="nm-field">
         <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg>
         <span class="nm-compose"><span id="nm-prefix" aria-hidden="true">0.</span><span class="nm-edit"><span id="nm-measure" aria-hidden="true"></span><input id="nm-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="The name of the piece"></span></span>
@@ -1194,9 +1256,10 @@ const PASSAGE=(()=>{
     </div>
   </section>
 
-  <!-- 6 · LE DÉPÔT — le prix et le paiement, rien d'autre -->
-  <section class="stage" id="s-pay" data-s="pay" aria-label="Deposit">
+  <section class="stage" id="s-pay" data-s="pay" data-position="review" tabindex="-1" aria-label="Review and deposit">
     <div class="inner">
+      <h2 class="atelier-title">Review your piece</h2>
+      <dl class="atelier-review" id="pay-choices"></dl>
       <div class="recap" id="pay-price"></div>
       <!-- 28/11 (Wah : « rendre le decode gratuit pour la street ») : le nom fait retrouver l'élément à
            quiconque a vu la pièce. On le DIT avant de payer ; `luxury-quote` pose l'accord (`public:true`). -->
@@ -1205,11 +1268,12 @@ const PASSAGE=(()=>{
       <button class="btn cta" id="ask" type="button">Deposit my project</button>
       <div class="say" id="refund"></div>
       <div class="note" id="ask-n"></div>
+      <button class="atelier-edit" type="button" data-atelier-go="intro">Back to TOTEHM</button>
     </div>
   </section>
 
   <!-- 7 · DÉPOSÉ — le retour de Stripe -->
-  <section class="stage" id="s-done" data-s="done" aria-label="Deposited">
+  <section class="stage" id="s-done" data-s="done" data-position="done" tabindex="-1" aria-label="Deposited">
     <div class="inner">
       <div class="kicker">Totehm · Luxury</div>
       <h1>Deposited</h1>
@@ -1218,9 +1282,14 @@ const PASSAGE=(()=>{
     </div>
   </section>
 </div>
-<!-- LE BOUTON [NEXT], UN SEUL, HORS DU ROULEAU : il tourne la page quoi qu'il
-     arrive au geste, et n'existe que si une étape attend VRAIMENT dessous. -->
-<button id="st-next" type="button" aria-label="Next step">next<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2 L8 8 L14 2"/></svg></button>
+<button id="st-next" type="button" hidden><span>Next</span><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2 L8 8 L14 2"/></svg></button>
+<nav class="atelier-joy" aria-label="Atelier joystick" hidden>
+  <button class="atelier-dir" type="button" data-direction="up" data-atelier-go="element" aria-controls="s-element"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg><span>TOTEHM</span></button>
+  <button class="atelier-dir" type="button" data-direction="left" data-atelier-go="piece" aria-controls="s-piece"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg><span>Piece</span></button>
+  <button class="atelier-dir" type="button" data-direction="right" data-atelier-go="style" aria-controls="s-style"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg><span>Style</span></button>
+  <button class="atelier-dir" type="button" data-direction="down" data-atelier-go="name" aria-controls="s-name"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6 L8 11 L13 6"/></svg><span>Name</span></button>
+  <button class="atelier-stick k2j" type="button" aria-label="Back to TOTEHM"><span class="k2j-c" aria-hidden="true"></span></button>
+</nav>
 </main>
 
 <!-- MY TOTEHM — SELECT MODE : quelle Box matérialiser ? -->
@@ -1782,7 +1851,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVe
 
 
 /* ══ L'ÉTAT — une lecture, un écran ═════════════════════════════════ */
-const BUILD = '2026-12-02-le-discover';
+const BUILD = '2026-12-03-atelier-cinq-vues';
 let A = null, ADM = [], SEQ = 0, BUSY = false, ME = null;
 /* Le diagnostic — des booléens et des compteurs, jamais une valeur de membre. */
 window.__totehm_luxury = () => ({ build: BUILD, signed_in: !!A?.signed_in, thp: !!A?.thp, open: !!A?.open,
@@ -1796,7 +1865,7 @@ window.__totehm_luxury = () => ({ build: BUILD, signed_in: !!A?.signed_in, thp: 
   style: !!STYLE, style_ref: !!STYLE_REF, budget: BUDGET,
   papers: $('el-head')?.classList.contains('is-split') || false,
   discover: !!(window.__totehm_lxd && window.__totehm_lxd().ouvert),
-  flow: stage !== 'intro', stage, next: !!voisine(1),
+  flow: stage !== 'intro', stage, next: !$('st-next').hidden,
   ouvertes: [...document.querySelectorAll('.stage.is-open')].map(e => e.dataset.s) });
 
 const money = (c, cur) => (c/100).toLocaleString('en-GB', { style:'currency', currency:(cur||'eur').toUpperCase(), minimumFractionDigits: c % 100 ? 2 : 0 });
@@ -1805,7 +1874,7 @@ const okColor = c => /^#[0-9a-f]{3,8}$/i.test(String(c || ''));
 const SKINQ = { habits:'var(--navy)', objectives:'var(--blue)', repulsions:'var(--rep)', stories:'var(--rep)', visions:'var(--blue)',
   wisdom:'var(--rep)' };   /* `wisdom` : PONT, un projet déposé avant le 19/11 porte l'ancien nom */
 const STATUS = { requested:'waiting for our answer', quoted:'deposit to pay', paid:'deposited · we study it', declined:'not this time · refunded', cancelled:'cancelled' };
-const ETATS = ['s-wait','s-out','s-nothp','s-closed','go','quotes'];
+const ETATS = ['s-wait','s-out','s-nothp','s-closed','quotes'];
 function show(...on){ ETATS.forEach(id => $(id).classList.toggle('hide', !on.includes(id))); }
 async function call(fn, body){
   const { data:{ session } } = await sb.auth.getSession();
@@ -1840,7 +1909,7 @@ async function load(){
   if(!A.signed_in) show('s-out');
   else if(!A.thp) show('s-nothp');
   else if(!A.open) show('s-closed', 'quotes');
-  else { show('go', 'quotes'); }
+  else { show('quotes'); }
   paintQuotes();
   if(A.admin) loadAdmin(); else $('admin').classList.add('hide');
 }
@@ -1901,7 +1970,7 @@ async function cancel(id){
    l'atelier garde la vidéo, qui dit le grain mieux qu'une photo.
    La page n'envoie ensuite que des CHEMINS : `luxury-quote` vérifie qu'ils
    existent et qu'ils sont bien les siens. Jamais une image dans une requête. */
-let PHOTO = null, MEDIA_PATH = null, MEDIA_KIND = 'photo', UPLOADING = false;
+let PHOTO = null, MEDIA_PATH = null, MEDIA_KIND = 'photo', UPLOADING = false, PIECE_PREVIEW = '';
 const phNote = (txt, cls) => { const n = $('ph-note'); n.className = 'note ' + (cls || 'dim'); n.textContent = txt; };
 function versJpeg(source, w, h){
   const max = 1600, k = Math.min(1, max / Math.max(w, h));
@@ -1934,7 +2003,9 @@ async function deposer(blob, path, type){
   if(error){ console.error('[luxury media]', error.message); return false; }
   return true;
 }
-$('ph-file').addEventListener('change', async e => {
+$('ph-capture').onclick=()=>$('ph-camera').click();
+$('ph-import').onclick=()=>$('ph-file').click();
+async function uploadPiece(e){
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if(!f || UPLOADING) return;
   if(!ME){ ssoLogin(false, '/luxury'); return; }
@@ -1943,6 +2014,7 @@ $('ph-file').addEventListener('change', async e => {
   if(f.size > 50 * 1024 * 1024){ phNote('this file is too heavy (50 MB max)', 'no'); return; }
   UPLOADING = true; $('ph-tile').classList.add('is-busy');
   phNote(estVideo ? 'sending the video…' : 'sending the photo…');
+  ouvrir();
   try{
     /* L'IMAGE À ÉTUDIER, d'abord : sans elle, rien à lire pour la matière. */
     const still = estVideo ? await imageDeVideo(f) : await reduire(f);
@@ -1957,34 +2029,41 @@ $('ph-file').addEventListener('change', async e => {
     }
     PHOTO = pPhoto; MEDIA_PATH = pMedia; MEDIA_KIND = estVideo ? 'video' : 'photo';
     const im = $('ph-img'), vd = $('ph-vid');
+    if(PIECE_PREVIEW)URL.revokeObjectURL(PIECE_PREVIEW);
+    PIECE_PREVIEW=URL.createObjectURL(still);
+    if(vd.getAttribute('src')){URL.revokeObjectURL(vd.src);vd.removeAttribute('src');}
     if(estVideo){ vd.src = URL.createObjectURL(f); vd.hidden = false; im.hidden = true; vd.play().catch(() => {}); }
-    else { im.src = URL.createObjectURL(still); im.hidden = false; vd.hidden = true; }
+    else { im.src = PIECE_PREVIEW; im.hidden = false; vd.hidden = true; }
     $('ph-lab').textContent = '';
     phNote(estVideo ? 'video received' : 'photo received', 'ok');
-    ouvrir();
   }catch(err){ console.error('[luxury media]', err && err.message || err); phNote('it did not go through', 'no'); }
-  finally{ UPLOADING = false; $('ph-tile').classList.remove('is-busy'); }
-});
+  finally{ UPLOADING = false; $('ph-tile').classList.remove('is-busy');ouvrir(); }
+}
+$('ph-file').addEventListener('change',uploadPiece);
+$('ph-camera').addEventListener('change',uploadPiece);
 /* LA RÉFÉRENCE DE STYLE — la photo du style d'un artiste aimé, quand le membre
    n'en choisit pas un dans la liste (11/11, Wah). Même dossier privé. */
 let SR_BUSY = false;
+$('sr-import').onclick=()=>$('sr-file').click();
 $('sr-file').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if(!f || SR_BUSY) return;
   if(!ME){ ssoLogin(false, '/luxury'); return; }
   if(!/^image\//.test(f.type)){ $('sr-note').className = 'note no'; $('sr-note').textContent = 'an image, please'; return; }
   SR_BUSY = true; $('sr-tile').classList.add('is-busy');
+  ouvrir();
   $('sr-note').className = 'note dim'; $('sr-note').textContent = 'sending…';
   try{
     const blob = await reduire(f);
     const path = monChemin('jpg');
     if(!await deposer(blob, path, 'image/jpeg')){ $('sr-note').className = 'note no'; $('sr-note').textContent = 'it did not go through'; return; }
     STYLE_REF = path;
-    const im = $('sr-img'); im.src = URL.createObjectURL(blob); im.hidden = false; $('sr-lab').textContent = '';
+    const im = $('sr-img');
+    if(im.getAttribute('src'))URL.revokeObjectURL(im.src);
+    im.src = URL.createObjectURL(blob); im.hidden = false; $('sr-lab').textContent = '';
     $('sr-note').className = 'note ok'; $('sr-note').textContent = 'style received';
-    ouvrir();
   }catch(err){ console.error('[style ref]', err && err.message || err); $('sr-note').className = 'note no'; $('sr-note').textContent = 'it did not go through'; }
-  finally{ SR_BUSY = false; $('sr-tile').classList.remove('is-busy'); }
+  finally{ SR_BUSY = false; $('sr-tile').classList.remove('is-busy');ouvrir(); }
 });
 
 /* ══ 2 · LE TOTEHM — copié de /streetwear : le logo se décompose À SA PLACE,
@@ -2203,158 +2282,225 @@ $('nm-input').addEventListener('input',()=>{
   },420);
 });
 
-/* ══ LE FEUILLETEUR — UN GESTE = UNE ÉTAPE · 11/11/2026 ═══════════════════
-   Wah : « la branche luxury, il faut la refaire en front sur le modèle de
-   streetwear ». Le moteur est donc CELUI de /streetwear, copié (un bloc commun
-   se COPIE, jamais ne s'importe) : `ouvrir()` rend visible tout ce qui est
-   MÉRITÉ, `aller()` POSE le rouleau sur une étape, et le doigt, la molette, le
-   clavier et le bouton [NEXT] font tous la même chose — tourner d'UNE page.
-   ⚠️ LE DOIGT se décide au PREMIER mouvement : si l'étape ne peut plus défiler
-   dans ce sens, la page PREND le geste (`preventDefault` sur un `touchmove`
-   encore annulable) ; sinon elle le laisse au navigateur. C'est ce qui manquait
-   sur /streetwear : avec `pointerdown`/`pointerup`, dès qu'une étape débordait
-   d'un pixel le navigateur avalait le geste et la page ne tournait plus. */
-const STAGES=['intro','piece','style','element','budget','name','pay','done'];
-let stage='intro';
-const sc=()=>$('stages');
-const RMQ=matchMedia('(prefers-reduced-motion:reduce)');
-/* Ce qui est MÉRITÉ : une étape n'existe que lorsque la précédente est faite. */
-function canShow(x){
-  if(x==='intro'||x==='done')return true;
-  if(!OUVERT)return false;                       /* le passeport : connecté + TotehmPaper */
-  if(x==='piece')return true;
-  if(x==='style')return !!PHOTO;
-  if(x==='element')return !!PHOTO&&!!(STYLE||STYLE_REF);
-  if(x==='budget')return hasSource();
-  if(x==='name')return hasSource()&&!!BUDGET;
-  if(x==='pay')return hasSource()&&!!BUDGET&&NAME_OK;
-  return false;
-}
-let VUS=new Set();
-function ouvrir(){
-  const fini=stage==='done';
-  STAGES.forEach(x=>{
-    const el=document.querySelector('.stage[data-s="'+x+'"]'); if(!el)return;
-    const ok=fini?(x==='done'):(x!=='done'&&canShow(x));
-    el.classList.toggle('is-open',ok);
-    el.inert=!ok; el.setAttribute('aria-hidden',String(!ok));
-    if(ok){ if(!el.classList.contains('is-in'))requestAnimationFrame(()=>el.classList.add('is-in'));
-            if(!VUS.has(x)){VUS.add(x);entrer(x);} }
-    else { el.classList.remove('is-in'); VUS.delete(x); }
-  });
-  sc().classList.toggle('has-next',!!voisine(1));
-}
-/* Une étape qui s'ouvre pour la PREMIÈRE fois : on la garnit. */
-function entrer(x){
-  if(x==='style')loadStyles();
-  if(x==='pay')paintDepot();
-}
-/* ⚠️ LE TOTEHM se décompose à la première ARRIVÉE sur son étape, pas quand elle
-   s'ouvre : elle est méritée bien avant qu'on la voie. */
-let EL_VU=false;
-function arriver(x){
-  if(x!=='element'||EL_VU)return;
-  EL_VU=true;if(PROJECT)showProject();else if(ME&&!TOT)loadTotehm();
-}
-/* LE ROULEAU SE POSE — il ne défile pas. */
-function aller(x,doux){
-  const el=document.querySelector('.stage[data-s="'+x+'"]');
-  if(!el||!el.classList.contains('is-open'))return;
-  const r=sc(),k=$('stages-roll');
-  const sec=!doux||RMQ.matches;
-  if(sec)r.classList.add('is-sec');
-  k.style.setProperty('--roll',(-el.offsetTop)+'px');
-  el.scrollTop=0;
-  if(sec)requestAnimationFrame(()=>r.classList.remove('is-sec'));
-}
-function etape(x,mode){
-  if(!canShow(x))x='intro';
-  stage=x;document.body.dataset.stage=x;
-  ouvrir();arriver(x);
-  const doux=mode!=='none';
-  requestAnimationFrame(()=>aller(x,doux));
-  history.replaceState({s:x},'');
-}
-const etapesOuvertes=()=>STAGES.map(x=>document.querySelector('.stage[data-s="'+x+'"]'))
-  .filter(e=>e&&e.classList.contains('is-open')).map(e=>e.dataset.s);
-function voisine(d){
-  const l=etapesOuvertes(),i=l.indexOf(stage);
-  if(i<0)return null;
-  const n=i+d; return n>=0&&n<l.length?l[n]:null;
-}
-const etapeCourante=()=>document.querySelector('.stage[data-s="'+stage+'"]');
-/* Reste-t-il à lire DANS l'étape, dans ce sens ? */
-function resteDedans(d){
-  const el=etapeCourante(); if(!el)return false;
-  const max=el.scrollHeight-el.clientHeight;
-  if(max<=2)return false;
-  return d>0 ? el.scrollTop<max-1 : el.scrollTop>1;
-}
-let TOURNE=0;
-function feuilleter(d){
-  if(TOURNE)return false;
-  const x=voisine(d); if(!x)return false;
-  TOURNE=1; clearTimeout(feuilleter.t); feuilleter.t=setTimeout(()=>{TOURNE=0;},RMQ.matches?80:440);
-  etape(x); return true;
-}
-/* LA MOLETTE ET LE TRACKPAD — une inertie ne tourne pas trois pages. */
-const aSonGeste=t=>!!(t&&t.closest&&t.closest('#st-rail'));
-sc().addEventListener('wheel',e=>{
-  if(aSonGeste(e.target))return;
-  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
-  const d=e.deltaY>0?1:-1;
-  if(resteDedans(d))return;
-  e.preventDefault();
-  if(Math.abs(e.deltaY)>=4)feuilleter(d);
-},{passive:false});
-let TCH=null;
-sc().addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||aSonGeste(e.target)){TCH=null;return;}
-  const t=e.touches[0];
-  TCH={y0:t.clientY,x0:t.clientX,t:performance.now(),dy:0,pris:false,mort:false};
-},{passive:true});
-sc().addEventListener('touchmove',e=>{
-  const g=TCH; if(!g||g.mort)return;
-  const t=e.touches[0]; if(!t)return;
-  const dy=t.clientY-g.y0, dx=t.clientX-g.x0;
-  g.dy=dy;
-  if(!g.pris){
-    if(Math.abs(dy)<8&&Math.abs(dx)<8)return;
-    if(Math.abs(dx)>Math.abs(dy)){g.mort=true;return;}
-    const d=dy<0?1:-1;
-    if(resteDedans(d)||!voisine(d)){g.mort=true;return;}
-    g.pris=true;
+/* ══ LE TOTEHM ET LES QUATRE VUES ══ */
+/* ══ LE JOYSTICK DE L’ATELIER — tools/boutique_atelier.js ══ */
+function creerAtelier({canShow, ready, request, next, previous, busy}){
+  const root=document.getElementById('stages'), track=document.getElementById('stages-roll');
+  const joy=root.querySelector('.atelier-joy'), stick=joy.querySelector('.atelier-stick');
+  const forward=document.getElementById('st-next');
+  const panels=[...track.querySelectorAll('.stage')];
+  const directions=[...joy.querySelectorAll('[data-direction]')];
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const coordinates={center:[0,0],up:[0,100],left:[100,0],right:[-100,0],down:[0,-100],review:[0,-200],done:[0,-300]};
+  let current=root.dataset.center, turn=0;
+  const panel=()=>panels.find(e=>e.dataset.s===current);
+  const covered=()=>busy()||document.body.matches('.eco-modal,.is-dc');
+  function paint(){
+    const finished=current==='done';
+    const full=finished||current===root.dataset.review;
+    for(const el of panels){
+      const active=el.dataset.s===current;
+      const visible=active||(!finished&&el.dataset.s!=='done'&&canShow(el.dataset.s));
+      el.classList.toggle('is-open',visible);
+      el.classList.toggle('is-in',visible);
+      el.inert=!active;
+      el.setAttribute('aria-hidden',String(!active));
+    }
+    joy.hidden=full;
+    for(const button of directions){
+      button.toggleAttribute('data-complete',!!ready(button.dataset.atelierGo));
+      if(button.dataset.atelierGo===current)button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
+    }
+    const to=full?null:next(current);
+    forward.hidden=!to;
+    forward.firstElementChild.textContent=to===root.dataset.review?'Review':'Next';
+    root.classList.toggle('has-next',!!to);
   }
-  if(e.cancelable)e.preventDefault();
-},{passive:false});
-sc().addEventListener('touchend',()=>{
-  const g=TCH; TCH=null;
-  if(!g||!g.pris)return;
-  const dt=Math.max(1,performance.now()-g.t), v=Math.abs(g.dy)/dt*1000;
-  if(Math.abs(g.dy)<28&&v<420)return;
-  feuilleter(g.dy<0?1:-1);
-},{passive:true});
-sc().addEventListener('touchcancel',()=>{TCH=null;},{passive:true});
-$('st-next').addEventListener('click',()=>{feuilleter(1);});
-/* La fenêtre change de taille (rotation, clavier) : l'étape reste À L'ÉCRAN. */
-let rzT=null;
-addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>aller(stage,false),120); });
-window.addEventListener('keydown',e=>{
-  if(document.body.classList.contains('eco-modal')||document.body.classList.contains('is-dc'))return;   /* le Discover a ses touches */
-  const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;
-  const d={PageDown:1,PageUp:-1,ArrowDown:1,ArrowUp:-1}[e.key];
-  if(d&&!resteDedans(d)){e.preventDefault();feuilleter(d);}
-});
+  function place(stage, animate=true){
+    const from=panel(), focus=document.activeElement;
+    current=stage;
+    const to=panel(), [x,y]=coordinates[to.dataset.position];
+    const fixed=!animate||reduced.matches;
+    if(fixed)root.classList.add('is-sec');
+    paint();
+    track.style.setProperty('--atelier-x',x+'%');
+    track.style.setProperty('--atelier-y',y+'%');
+    if(fixed){void track.offsetWidth;root.classList.remove('is-sec');}
+    if(from!==to&&(from?.contains(focus)||focus===forward||(joy.hidden&&joy.contains(focus))))to.focus({preventScroll:true});
+  }
+  function go(stage){
+    if(!stage||stage===current||covered())return false;
+    request(stage);
+    return true;
+  }
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('[data-atelier-go]');
+    if(button)go(button.dataset.atelierGo);
+  });
+  forward.onclick=()=>go(next(current));
+  const scrolls=(t,dir)=>{
+    const start=root.contains(t)&&t!==root?t:panel();
+    for(let el=start;el instanceof Element&&el!==root;el=el.parentElement){
+      if(el.scrollHeight<=el.clientHeight+2||!/(auto|scroll)/.test(getComputedStyle(el).overflowY))continue;
+      if(dir>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>1)return true;
+    }
+    return false;
+  };
+  const target=dir=>dir>0?next(current):previous(current);
+  function turnPage(dir){
+    if(performance.now()<turn)return;
+    if(go(target(dir)))turn=performance.now()+(reduced.matches?80:440);
+  }
+  const local=t=>t?.closest?.('#viewer,.atelier-joy,input,textarea,select,[contenteditable]');
+  root.addEventListener('wheel',e=>{
+    const dir=Math.sign(e.deltaY);
+    if(!dir||covered()||local(e.target)||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||scrolls(e.target,dir)||!target(dir))return;
+    e.preventDefault();
+    if(Math.abs(e.deltaY)>=4)turnPage(dir);
+  },{passive:false});
+  let touch=null;
+  root.addEventListener('touchstart',e=>{
+    touch=null;
+    if(covered()||e.touches.length!==1||local(e.target))return;
+    const t=e.touches[0];
+    touch={target:e.target,x:t.clientX,y:t.clientY,dy:0,dir:0};
+  },{passive:true});
+  root.addEventListener('touchmove',e=>{
+    const t=e.touches[0];
+    if(!touch||!t)return;
+    touch.dy=t.clientY-touch.y;
+    if(!touch.dir){
+      const dx=t.clientX-touch.x;
+      if(Math.max(Math.abs(dx),Math.abs(touch.dy))<8)return;
+      const dir=-Math.sign(touch.dy);
+      if(Math.abs(dx)>=Math.abs(touch.dy)||covered()||scrolls(touch.target,dir)||!target(dir)){touch=null;return;}
+      touch.dir=dir;
+    }
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  root.addEventListener('touchend',()=>{
+    const gesture=touch;touch=null;
+    if(gesture?.dir&&Math.abs(gesture.dy)>36)turnPage(gesture.dir);
+  },{passive:true});
+  root.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
 
-/* ══ LA PORTE — elle connecte et vérifie le TotehmPaper, elle ne dit pas
-   « suivant » : le reste se descend. ═══════════════════════════════════ */
-let OUVERT=false;
-$('go').onclick=()=>{
+  const arrow={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  const directional=dir=>directions.find(b=>b.dataset.direction===dir);
+  addEventListener('keydown',e=>{
+    if(e.defaultPrevented||covered()||local(e.target)&&!joy.contains(e.target)||e.altKey||e.ctrlKey||e.metaKey)return;
+    const dir={PageDown:1,PageUp:-1}[e.key];
+    if(dir){
+      if(!scrolls(e.target,dir)&&target(dir)){e.preventDefault();if(!e.repeat)turnPage(dir);}
+      return;
+    }
+    if(!joy.contains(e.target)&&e.target.closest?.('#s-cloth,#el-list,#tz-papers'))return;
+    const button=!joy.hidden&&directional(arrow[e.key]);
+    if(button){e.preventDefault();if(!e.repeat)go(button.dataset.atelierGo);}
+  });
+  let drag=null, ignoreClick=false;
+  function aim(dir){for(const b of directions)b.classList.toggle('is-aimed',b.dataset.direction===dir);}
+  stick.addEventListener('pointerdown',e=>{
+    if(e.button!==0||covered()||drag)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,dir:null};
+    stick.setPointerCapture(e.pointerId);
+    stick.classList.add('tenu');
+  });
+  stick.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y, scale=Math.min(1,14/(Math.hypot(dx,dy)||1));
+    stick.style.setProperty('--mx',dx*scale+'px');
+    stick.style.setProperty('--my',dy*scale+'px');
+    drag.dir=Math.max(Math.abs(dx),Math.abs(dy))<8?null:Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+    aim(drag.dir);
+  });
+  function release(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const dir=drag.dir;drag=null;
+    stick.classList.remove('tenu');
+    stick.style.removeProperty('--mx');stick.style.removeProperty('--my');
+    aim(null);
+    if(e.type==='pointerup'&&dir){
+      ignoreClick=true;setTimeout(()=>{ignoreClick=false;},0);
+      go(directional(dir)?.dataset.atelierGo);
+    }
+  }
+  stick.addEventListener('pointerup',release);
+  stick.addEventListener('pointercancel',release);
+  stick.addEventListener('lostpointercapture',release);
+  stick.onclick=()=>{if(!ignoreClick)go(root.dataset.center);};
+  return {paint,place,panel};
+}
+
+function recapAtelier(host,rows){
+  host.replaceChildren(...rows.map(([label,value,step,photo])=>{
+    const div=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+    const text=document.createElement('span'), edit=document.createElement('button');
+    dt.textContent=label;text.textContent=value;
+    if(photo){
+      const img=document.createElement('img');img.src=photo;img.alt='';dd.append(img);
+    }
+    dd.append(text);
+    edit.type='button';edit.textContent='Edit';edit.dataset.atelierGo=step;edit.setAttribute('aria-label','Edit '+label.toLowerCase());
+    div.append(dt,dd,edit);
+    return div;
+  }));
+}
+/* ══ fin boutique_atelier.js ══ */
+const choices=['element','piece','style','name'];
+let stage='intro', OUVERT=false, READY=false, EL_VU=false;
+const pieceReady=()=>!!PHOTO&&!UPLOADING&&!!BRAND&&$('product').value.trim().length>1&&$('city').value.trim().length>1;
+function ready(s){
+  return ({element:hasSource(),piece:pieceReady(),style:!!(STYLE||STYLE_REF)&&!!BUDGET&&!SR_BUSY,name:NAME_OK})[s];
+}
+function canShow(s){
+  if(s==='intro'||s==='done')return true;
+  if(!OUVERT||!ME||!A?.thp||!A.open)return false;
+  return s==='pay'?choices.every(ready):choices.includes(s);
+}
+function next(s){
+  if(s==='intro')return canShow('pay')?'pay':null;
+  if(!choices.includes(s)||!ready(s))return null;
+  return choices.find(x=>!ready(x))||'pay';
+}
+function previous(s){
+  if(s==='intro'||s==='done')return null;
+  return ['intro',...choices].slice(0,s==='pay'?5:choices.indexOf(s)+1).reverse().find(canShow);
+}
+function requestStage(s){
+  if(canShow(s)){etape(s);return;}
+  if(!choices.includes(s))return;
   if(!ME){ssoLogin(false,'/luxury'+location.search);return;}
-  if(!A?.thp){$('go-note').className='note no';$('go-note').textContent='a TotehmPaper is needed';return;}
-  if(!A?.open){$('go-note').className='note no';$('go-note').textContent='closed for now';return;}
-  OUVERT=true;$('go-note').textContent='';etape('piece');
-};
+  if(!A?.thp){$('go-note').textContent='A TotehmPaper is needed';return;}
+  if(!A.open){$('go-note').textContent='Closed for now';return;}
+  OUVERT=true;$('go-note').textContent='';etape(s);
+}
+const atelier=creerAtelier({canShow,ready,request:requestStage,next,previous,busy:()=>!READY||BUSY});
+function ouvrir(){atelier.paint();}
+async function ouvrirBox(){
+  if(!TOT)await loadTotehm();
+  if(EL_VU&&!PROJECT&&ME){openTz();renderEl();}
+}
+function etape(s,mode='doux'){
+  if(!canShow(s))s='intro';
+  stage=s;document.body.dataset.stage=s;
+  atelier.place(s,mode!=='none'&&READY);
+  if(s==='style')loadStyles();
+  if(s==='pay')paintDepot();
+  if(s==='element'&&!EL_VU){
+    EL_VU=true;
+    if(PROJECT)showProject();
+    else if(!PICK)ouvrirBox();
+  }
+  history.replaceState({s},'');
+}
+window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||BUSY||document.body.matches('.eco-modal,.is-dc')||e.target.closest?.('input,textarea'))return;
+  if(e.key==='Escape'&&stage!=='intro'&&stage!=='done')etape('intro');
+});
+$('nm-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();if(NAME_OK)requestStage(next('name'));}
+});
 
 /* ══ LE DISCOVER DU LUXE (19/11) — la nomenclature commune monte les écrans (`TOTEHM_DISCOVER`) ; la page ne fait que
    l'ouvrir, le fermer, et dire SOUS CHAQUE ÉCRAN le geste du moment, celui que l'intro propose en ce moment même (se
@@ -2367,7 +2513,7 @@ const LXD=(()=>{
   function geste(){
     if(vu('s-out')) return {html:'Connect with my TOTEHM', f:()=>$('signin').click()};
     if(vu('s-nothp')) return {html:'<span class="get">Get</span> <svg class="dc-hi" viewBox="0 0 600 200" aria-label="Higher"><use href="#higher-slogan"></use></svg>', f:()=>$('get-higher').click()};
-    if(vu('go')) return {html:'Deposit my project', f:()=>$('go').click()};
+    if(A?.open&&A.thp&&ME) return {html:'Unfold my TOTEHM', f:()=>requestStage('element')};
     if(vu('s-closed')) return {html:'Closed for now', f:null};
     return {html:'…', f:null};
   }
@@ -2455,15 +2601,28 @@ function paintBrands(){
   $('br-chips').querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{
     BRAND=b.dataset.br;
     $('br-chips').querySelectorAll('[data-br]').forEach(c=>{const on=c===b;c.classList.toggle('is-on',on);c.setAttribute('aria-checked',String(on));});
+    ouvrir();
   });
 }
+for(const id of ['product','city'])$(id).addEventListener('input',ouvrir);
 
-/* ══ 6 · LE DÉPÔT — le prix et le paiement, rien d'autre ═══════════════ */
+/* Le récapitulatif garde la pièce à étudier et l’inspiration distinctes. */
 function paintDepot(){
   const dep=A?.price_cents!=null?money(A.price_cents,A.currency):null;
   $('pay-price').innerHTML=dep?'<span class="price">'+esc(dep)+'</span><span>deposit</span>':'<span>on quote</span>';
   $('ask').textContent=dep?'Deposit · '+dep:'Deposit my project';
   $('pay-public').textContent=HIGHER_PROJECT.publicCopy(PROJECT);
+  if(stage!=='pay')return;
+  const box=PROJECT?(PROJECT.includeBox?PROJECT.box:null):PICK;
+  const source=box?.text||(PROJECT?.source==='spot'?'A photo from my spots':'A photo from my media');
+  recapAtelier($('pay-choices'),[
+    ['Piece',[BRAND,$('product').value.trim(),$('city').value.trim()].filter(Boolean).join(' · ')
+      +($('note').value.trim()?'\n'+$('note').value.trim():''),'piece',PIECE_PREVIEW],
+    ['Source',source,'element'],
+    ['Style',[STYLE?.name,STYLE_REF?'Personal reference':null].filter(Boolean).join(' · '),'style',STYLE_REF?$('sr-img').src:STYLE?.image_url],
+    ['Budget',money(BUDGET,A?.currency),'style'],
+    ['Name',epochPrefix()+$('nm-input').value.trim(),'name']
+  ]);
 }
 $('ask').onclick = async () => {
   if(BUSY) return;
@@ -2475,7 +2634,7 @@ $('ask').onclick = async () => {
   if($('city').value.trim().length < 2) return manque('your city — the artist will be local', 'piece');
   if(!STYLE && !STYLE_REF) return manque('pick a style, or send one', 'style');
   if(!hasSource()) return manque('choose what goes into your piece', 'element');
-  if(!BUDGET) return manque('your budget for the artwork', 'budget');
+  if(!BUDGET) return manque('your budget for the artwork', 'style');
   if(!NAME_OK) return manque('engrave its name', 'name');
   if(!$('terms').checked){ n.className = 'note no'; n.textContent = 'tick the box to continue'; return; }
   BUSY = true; $('ask').disabled = true; n.className = 'note'; n.textContent = 'depositing…';
@@ -2489,10 +2648,10 @@ $('ask').onclick = async () => {
   if(d.ok && d.id){
     n.textContent = 'opening checkout…';
     const r = await call('luxury-checkout', { quote_id: d.id });
-    BUSY = false; $('ask').disabled = false;
     if(r.d.url){ location.href = r.d.url; return; }
-    n.className = 'note no'; n.textContent = 'your project is deposited — pay it below';
-    await load(); return;
+    BUSY = false; $('ask').disabled = false;
+    $('go-note').textContent='Your project is saved. Pay the deposit under My quotes.';
+    etape('intro');await load(); return;
   }
   BUSY = false; $('ask').disabled = false;
   n.className = 'note no';
@@ -2505,7 +2664,7 @@ $('ask').onclick = async () => {
   if(d.error === 'name_taken'){ NAME_OK = false; $('name-note').className = 'note no'; $('name-note').textContent = 'already taken'; etape('name'); }
   if(['choose_a_style'].includes(d.error)) etape('style');
   if(['brand','product','city','photo'].includes(d.error)) etape('piece');
-  if(d.error === 'budget') etape('budget');
+  if(d.error === 'budget') etape('style');
   if(PROJECT&&['source_photo','choose_a_box','box_not_found'].includes(d.error)){
     etape('element');projectEditor?.status(d.error==='source_photo'?'That photo is unavailable. Choose another image.':'That box is unavailable. Update the selection.');
   }
@@ -2622,7 +2781,8 @@ async function choisirDepuisAdresse(){
 }
 await choisirDepuisAdresse();
 /* La page est prête : le tour de page de l'accueil (figé jusque-là) part sur l'étape ouverte. */
-PASSAGE.pret(document.querySelector('.stage[data-s="' + stage + '"]'));
+READY=true;
+PASSAGE.pret(atelier.panel());
 </script>
 <script data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into each independent page; no runtime import. */
@@ -2668,7 +2828,7 @@ PASSAGE.pret(document.querySelector('.stage[data-s="' + stage + '"]'));
     const parentButton = scope.closest(buttonSelector);
     const buttons = [...(parentButton ? [parentButton] : []),...scope.querySelectorAll(buttonSelector)];
     buttons.forEach(b => {
-      if (b.closest('#joy,#totehm-paper,#tz-papers,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
+      if (b.closest('#joy,#totehm-paper,#tz-papers,#matter,#shots,#hb,.chips,.atelier-joy,.atelier-review,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,#st-next,.atelier-edit,.eco-box-zoom,.mini-toggle,.rk-a')) return;
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;

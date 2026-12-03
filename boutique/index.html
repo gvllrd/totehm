@@ -36,7 +36,8 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
    sur higher.boutique ») — dans le coin, comme sur une pochette d'album. */
 #bq-sticker{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:block;line-height:0;
   -webkit-tap-highlight-color:transparent}
-.real{width:min(26vw,144px,calc(50vw - 78px - max(14px,env(safe-area-inset-right))));height:auto;display:block;filter:none;transition:filter .2s ease}
+.real{width:min(26vw,144px,max(34px,calc(50vw - 82px - var(--bj-d)/2 - var(--bj-gap) - max(14px,env(safe-area-inset-right)))));
+  height:auto;display:block;filter:none;transition:filter .2s ease}
 @media(hover:hover){.real:hover{filter:brightness(1.9) contrast(1.05)}}
 .real:active{filter:brightness(1.9) contrast(1.05)}
 
@@ -77,26 +78,30 @@ body[data-mode="streetwear"] #bq-select .bq-sw,body[data-mode="luxury"] #bq-sele
   transition:opacity .35s ease,visibility 0s linear .35s}
 body[data-mode="luxury"] .bq-l-lx,body[data-mode="streetwear"] .bq-l-sw{opacity:1;visibility:visible;transition:opacity .35s ease}
 
-/* ══ LE MANCHE · comme l'atterrissage de totehm.com (`#lvjoy`) ══ quatre chevrons autour du dôme (`.k2j`, le MÊME
-   dôme que com), en bas au centre. ↑ ma box · ← mon média · → mon spot · ↓ Decode. Sans compte, le mot DECODE sous
-   la flèche du bas : c'est la seule chose que vient faire quelqu'un qui a vu un nom dans la rue. */
+/* Le manche de l’accueil ouvre les ateliers, Decode et les deux services. */
 :root{--bj-b:max(12px,env(safe-area-inset-bottom));--bj-d:64px;--bj-gap:14px;
   --bj-h:calc(26px + var(--bj-d) + 34px + 2 * var(--bj-gap) + var(--bj-b))}
 #bjoy{position:fixed;left:50%;bottom:var(--bj-b);z-index:34;transform:translateX(-50%);
-  display:grid;grid-template-columns:26px var(--bj-d) 26px;grid-template-rows:26px var(--bj-d) 34px;gap:var(--bj-gap);
+  display:grid;grid-template-columns:78px var(--bj-d) 78px;grid-template-rows:26px var(--bj-d) 34px;gap:var(--bj-gap);
   align-items:center;justify-content:center;justify-items:center;pointer-events:none}
 .bn{position:relative;width:48px;height:26px;border:0;border-radius:10px;padding:0;pointer-events:auto;background:none;
   color:#8a8a92;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
   transition:color .2s ease,filter .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent}
 .bn svg{width:14px;height:14px;fill:none;stroke:#626286;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bn-up{grid-area:1/2/2/3}#bn-lf{grid-area:2/1/3/2}#bj-box{grid-area:2/2/3/3}#bn-rt{grid-area:2/3/3/4}#bn-dn{grid-area:3/2/4/3;height:34px}
-.bn-x{width:26px;height:48px}
+.bn-x{width:100%;height:48px;flex-direction:row;gap:5px}
+#bn-rt{flex-direction:row-reverse}
 .bn:focus-visible{outline:1px solid #fff;outline-offset:3px}
-#bj-box{--k2j-d:var(--bj-d);pointer-events:auto}
+#bj-box{--k2j-d:var(--bj-d);pointer-events:auto;border:0;border-radius:50%;background:none;color:#b9b9c9}
+#bj-box:focus-visible{outline:1px solid #fff;outline-offset:3px}
+#bj-box .bj-label{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #bjoy.vers-g #bn-lf,#bjoy.vers-d #bn-rt,#bjoy.vers-h #bn-up,#bjoy.vers-b #bn-dn{filter:brightness(1.45)}
-#bn-dn-w{font:400 8px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92}
-body.is-in #bn-dn-w{display:none}
-@media(hover:hover){.bn:hover svg{stroke:#fff}.bn:hover #bn-dn-w{color:#fff}}
+.bj-label{font:400 8px/1 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase}
+#hb[data-service] #hb-tabs,
+#hb[data-service="news"] #hb-account>:not([data-service-row="news"]),
+#hb[data-service="contact"] #hb-account>:not([data-service-row="contact"]){display:none}
+body.is-bv #bjoy .bj-label,body:has(#hi.is-ecrit) #bjoy .bj-label{display:none}
+@media(hover:hover){.bn:hover svg{stroke:#fff}#bjoy button:hover{color:#fff}}
 /* Une couche ouverte : la pochette se tait dessous (rien ne se vise à travers — ni par les trous du Higher agrandi). */
 body:is(.is-bv,.is-great) #bq-sticker,body.is-great #bjoy,body:has(#hb.is-on) :is(#bjoy,#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
 /* 30/11 — LA CROIX DE TOTEHM.COM (Wah : « comme sur totehm.com on doit pouvoir changer de vue de n'importe quelle vue ») :
@@ -993,7 +998,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #bq-select .k2l span:hover,
 .k2.bq-paper-key:hover,
 .bn:hover,
-#bn-dn-w:hover,
+.bj-label:hover,
 #tz-papers .k2:hover,
 .bv-g:hover,
 .bv-vide:hover,
@@ -1273,8 +1278,7 @@ const PASSAGE=(()=>{
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
 
-<!-- ▶ Think same but opposite · ▭ STREETWEAR / LUXURY · ⟲ mon tableau.
-     Le manche : ↑ ma box · ← mon média · → mon spot · ↓ Decode. -->
+<!-- ▶ Think same but opposite · ▭ STREETWEAR / LUXURY · ⟲ mon tableau. -->
 <div id="bq-keys" role="group" aria-label="The controller">
   <button type="button" id="bq-start" class="k2r is-start" aria-label="Think same but opposite" aria-haspopup="dialog" aria-controls="bxd"><i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true">Think same but opposite</span></button>
   <button type="button" id="bq-select" class="k2r is-select" aria-label="Select — luxury or streetwear"><i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="bq-sw">Streetwear</span><span class="bq-lx">Luxury</span></span></button>
@@ -1288,12 +1292,12 @@ const PASSAGE=(()=>{
 </div>
 </section>
 
-<div id="bjoy" role="group" aria-label="Where I go">
-  <button id="bn-up" class="bn" type="button" aria-label="My TOTEHM — choose a box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg></button>
-  <button id="bn-lf" class="bn bn-x" type="button" aria-label="My media"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg></button>
-  <div id="bj-box" class="k2j" aria-hidden="true"><span class="k2j-c"></span></div>
-  <button id="bn-rt" class="bn bn-x" type="button" aria-label="My spots"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg></button>
-  <button id="bn-dn" class="bn" type="button" aria-label="Decode a Totehm Cloth"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6 L8 11 L13 6"/></svg><span id="bn-dn-w">decode</span></button>
+<div id="bjoy" role="group" aria-label="Boutique menu">
+  <button id="bn-up" class="bn" type="button" aria-label="News"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg><span class="bj-label">News</span></button>
+  <button id="bn-lf" class="bn bn-x" type="button" aria-label="Streetwear"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg><span class="bj-label">Streetwear</span></button>
+  <button id="bj-box" class="k2j" type="button" aria-label="Contact"><span class="k2j-c" aria-hidden="true"></span><span class="bj-label">Contact</span></button>
+  <button id="bn-rt" class="bn bn-x" type="button" aria-label="Luxury"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg><span class="bj-label">Luxury</span></button>
+  <button id="bn-dn" class="bn" type="button" aria-label="Decode a Totehm Cloth"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6 L8 11 L13 6"/></svg><span class="bj-label">Decode</span></button>
 </div>
 <!-- Wah : « garde l'image parental advisory qui renvoie sur totehm.com, le plaçant comme un réseau social sur
      higher.boutique (et bien plus par la suite) » — par le pont : un membre y arrive connecté. -->
@@ -2080,7 +2084,7 @@ async function loadShots(name,seq){
    qui se zoome avec du bleu navy full-screen ». Le logo tourne, le papier navy
    grandit depuis lui, la recherche est DEDANS — avec le « 0. » déjà posé, le
    curseur juste derrière — et le tableau de bord arrive ensuite, d'un bloc. */
-const HB={mode:null,seq:0,ouverture:null,ferme:false,retour:null};
+const HB={mode:null,seq:0,ouverture:null,ferme:false,retour:null,onglet:null};
 const HB_PANNEAU=$('hb'), HB_FOND=$('hb-bg'), HB_NOM=$('hb-nom'), HB_CROIX=$('hb-x');
 const MOUVEMENT_REDUIT=matchMedia('(prefers-reduced-motion:reduce)');
 function bqInerte(on){
@@ -2278,7 +2282,14 @@ async function hbOuvrir(mode){
   HB_PANNEAU.classList.add('is-pret');
   HB_CROIX.focus({preventScroll:true});
 }
-function hbDos(mode){
+function hbTab(tab){
+  HB_PANNEAU.dataset.tab=tab;
+  $('hb-tabs').querySelectorAll('button').forEach(b=>{
+    const active=b.dataset.hbTab===tab;
+    b.classList.toggle('is-on',active);b.setAttribute('aria-selected',String(active));
+  });
+}
+function hbDos(mode,service){
   if(HB.mode) return;
   HB.mode=mode;
   const q=$('decode-q');
@@ -2295,7 +2306,15 @@ function hbDos(mode){
   }
   HB.retour=document.activeElement===document.body?$(mode==='board'?'bq-flip':'hi'):document.activeElement;
   bqInerte(true);
-  if(mode==='board') hbTableau();
+  if(mode==='board'){
+    if(service){
+      HB.onglet=HB_PANNEAU.dataset.tab;
+      HB_PANNEAU.dataset.service=service;
+      HB_PANNEAU.setAttribute('aria-label',service==='news'?'Dope news':'Contact');
+      hbTab('account');
+    }
+    hbTableau();
+  }
   HB.ouverture=hbOuvrir(mode);
 }
 async function hbFermer(){
@@ -2316,6 +2335,11 @@ async function hbFermer(){
   HI.bloquer(false);
   HB.mode=null; HB.ouverture=null; HB.ferme=false;
   if(mode!=='q'){
+    if(HB.onglet){
+      hbTab(HB.onglet);HB.onglet=null;
+      delete HB_PANNEAU.dataset.service;
+      HB_PANNEAU.setAttribute('aria-label','My Higher');
+    }
     bqInerte(false);
     HB.retour?.focus({preventScroll:true});
     HB.retour=null;
@@ -2350,10 +2374,7 @@ for(const touche of document.querySelectorAll('.bq-paper-key')){
 }
 $('hb').addEventListener('click',e=>{
   const t=e.target.closest('#hb-tabs button[data-hb-tab]');
-  if(t){ $('hb').dataset.tab=t.dataset.hbTab;
-    $('hb-tabs').querySelectorAll('button').forEach(b=>{ const on=b===t;
-      b.classList.toggle('is-on',on); b.setAttribute('aria-selected',String(on)); });
-    return; }
+  if(t){hbTab(t.dataset.hbTab);return;}
   const d=e.target.closest('[data-hb-decode]');
   if(d){ decode(d.dataset.hbDecode); return; }
   if(e.target.closest('[data-hb-connect]')){ ECO_AUTH.login(false,'/'); return; }
@@ -2409,11 +2430,11 @@ const hbClothName=name=>'<div class="hb-cloth-name">'+HIGHER_SVG+'<b>'+esc(name)
 const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<br><button type="button" data-hb-connect="1">connect with my totehm</button></div>';
 /* 28/11 — MY ACCOUNT : dope news et contact. Les titres sont des LIGNES grises (`span`) : le corail est le nom
    du membre, rien d'autre. */
-const hbNews=signe=>'<div class="hb-row"><span>dope news</span>'
-  +(signe?'<div class="hb-acts"><button type="button" data-hb-news="1">email me dope news</button></div>'
-         :'<input class="line-input" id="hb-news-q" type="email" maxlength="120" placeholder="your@email" autocomplete="email" enterkeyhint="send">')
+const hbNews=signe=>'<div class="hb-row" data-service-row="news"><span>dope news</span>'
+  +(signe?'':'<input class="line-input" id="hb-news-q" type="email" maxlength="120" placeholder="your@email" aria-label="Your email" autocomplete="email" enterkeyhint="send">')
+  +'<div class="hb-acts"><button type="button" data-hb-news="1">email me dope news</button></div>'
   +'<div class="note dim" id="hb-news-n" role="status"></div></div>';
-const hbContact=email=>'<form class="hb-row" id="hb-contact" novalidate><span>contact</span>'
+const hbContact=email=>'<form class="hb-row" id="hb-contact" data-service-row="contact" novalidate><span>contact</span>'
   +'<input class="line-input" name="email" type="email" maxlength="254" placeholder="your@email" autocomplete="email" value="'+esc(email)+'">'
   +'<textarea name="message" maxlength="2000" rows="4" placeholder="your message"></textarea>'
   +'<input class="hb-pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
@@ -2554,11 +2575,7 @@ document.querySelectorAll('[data-club]').forEach(a => a.addEventListener('click'
   e.preventDefault(); ssoVersDomaine(sb, 'club', 'https://www.figher.club' + a.dataset.club);
 }));
 
-/* ══ LA POCHETTE · LES GESTES · 28/11/2026 ═══════════════════════════════════════════════════════════════
-   Wah : « moderniser la boutique sur la base de totehm.com, la gamifier, la rendre plus minimaliste ». Les MÊMES
-   gestes que l'atterrissage de totehm.com (`#lvjoy`) — molette, trackpad, doigt, clavier, manche, chevrons, avec
-   ses seuils —, mais ce qu'ils ouvrent est à la boutique : ↑ ma box · ← mon média · → mon spot (sans compte : la
-   porte ; ↑ : le Discover) · ↓ Decode. ▶ le Discover, ▭ le mode, ⟲ mon tableau ; un tap sur le Higher : la méthode. */
+/* La pochette ouvre Streetwear, Luxury, Decode, News et Contact. */
 let ME=null;
 /* ▭ SELECT — LUXURY allumé par défaut (Wah, dans cet ordre : « en premier, totehmize a stuff and cloth… »), retenu
    pour ce navigateur (une commodité : sans stockage, la page marche pareil). */
@@ -3529,15 +3546,7 @@ const GREAT=(()=>{
   return { ouvrir, ouvert:()=>ouvert };
 })();
 
-/* LE MANCHE — les gestes de l'atterrissage de totehm.com : 75 px de trackpad en X, 70 en Y, un verrou de 350 ms
-   que l'inertie prolonge ; le doigt au-delà de 60 px en moins de 0,9 s ; le manche tiré dans un sens (15 px de
-   course). Pas sur le Higher : il se tourne. Rien ne passe à travers une couche (GREATNESS, la méthode, le tableau).
-   30/11 — LA CROIX DE TOTEHM.COM (`VOISINS` de `com/totehm.html` ; Wah : « comme sur totehm.com on doit pouvoir changer
-   de vue de n'importe quelle vue ») : les vues ↑ ← → et Decode GARDENT le manche ; depuis l'une d'elles, la flèche
-   OPPOSÉE ramène au centre, la pochette. LE CENTRE EST UN ARRÊT : on ne traverse jamais le milieu — un geste reçu
-   pendant que la vue rentre est perdu, une touche tenue ne se répète pas. Une liste qui peut encore défiler garde son
-   geste vertical, la carte garde le doigt et la molette, un champ garde le clavier ; le chantier d'un projet (un
-   panneau de DÉTAIL) garde ses boutons. */
+/* Le manche garde les seuils de totehm.com et le retour depuis Decode ou les vues de projet. */
 (function manche(){
   const jy=$('bjoy'), bx=$('bj-box'), RAYON=15, SEUIL=6;
   const VOISINS={c:{h:'h',b:'b',g:'g',d:'d'}, h:{b:'c'}, g:{d:'c'}, d:{g:'c'}, b:{h:'c'}};
@@ -3566,12 +3575,15 @@ const GREAT=(()=>{
     pousse(d);
     if(v==='c'){ if(VUES.ouvert()) VUES.fermer(); else hbFermer(); }
     else if(v==='b') decoder();
-    else if(v==='h'){ if(ME) VUES.ouvrir('h'); else GREAT.ouvrir(); }
-    else VUES.ouvrir(v);
+    else if(v==='h')hbDos('board','news');
+    else{
+      const mode=v==='g'?'streetwear':'luxury';
+      MODE.set(mode);PASSAGE.partir('monte','/'+mode);
+    }
     return true;
   }
   $('bn-up').onclick=()=>aller('h'); $('bn-dn').onclick=()=>aller('b'); $('bn-lf').onclick=()=>aller('g'); $('bn-rt').onclick=()=>aller('d');
-  let id=null, x0=0, y0=0, dx=0, dy=0;
+  let id=null, x0=0, y0=0, dx=0, dy=0, glisse=false;
   const sens=()=>Math.max(Math.abs(dx),Math.abs(dy))<SEUIL?null:(Math.abs(dx)>Math.abs(dy)?(dx<0?'g':'d'):(dy<0?'h':'b'));
   bx.addEventListener('pointerdown',e=>{ if(!libre()) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; dx=dy=0;
     bx.classList.add('tenu'); try{ bx.setPointerCapture(id); }catch(_){} });
@@ -3579,8 +3591,16 @@ const GREAT=(()=>{
     const ax=e.clientX-x0, ay=e.clientY-y0, n=Math.hypot(ax,ay), k=n>RAYON?RAYON/n:1; dx=ax*k; dy=ay*k; pose(dx,dy);
     const s=sens(); vise(s&&voisin(s)?s:null); });
   bx.addEventListener('pointerup',e=>{ if(id===null||e.pointerId!==id) return; const v=sens();
-    try{ bx.releasePointerCapture(id); }catch(_){} id=null; centre(); if(v) aller(v); });
+    try{ bx.releasePointerCapture(id); }catch(_){} id=null; centre();
+    if(v){glisse=true;setTimeout(()=>{glisse=false;},0);aller(v);}
+  });
   bx.addEventListener('pointercancel',()=>{ id=null; centre(); });
+  bx.onclick=()=>{
+    if(glisse||!libre())return;
+    if(VUES.ouvert())VUES.fermer();
+    else if(HB.mode==='q')hbFermer();
+    else hbDos('board','contact');
+  };
   addEventListener('keydown',e=>{
     if(!libre()||e.metaKey||e.ctrlKey||e.altKey) return;
     const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')) return;
@@ -3611,7 +3631,7 @@ const GREAT=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-02-boutique-mobile';
+const BUILD='2026-12-03-atelier-cinq-vues';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip')}, manche:!!$('bj-box'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),
@@ -3667,11 +3687,11 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
   });
   sb.auth.getSession().then(async({data:{session}})=>{
     me=ME=session?.user||null; mbPaint();
-    const url=new URL(location.href), vue=url.searchParams.get('view');
+    const url=new URL(location.href), vue=url.searchParams.get('view'), mode=url.searchParams.get('mode');
+    if(mode==='streetwear'||mode==='luxury')MODE.set(mode);
     if(!['box','media','spot'].includes(vue)){ PASSAGE.pret(); return; }
-    const mode=url.searchParams.get('mode'), prise=url.searchParams.get('shot')||'', projet=url.searchParams.get('project');
+    const prise=url.searchParams.get('shot')||'', projet=url.searchParams.get('project');
     if(!ME){ ECO_AUTH.login(false,url.pathname+url.search); return; }
-    if(mode==='streetwear'||mode==='luxury') MODE.set(mode);
     for(const k of ['view','mode','shot','project']) url.searchParams.delete(k);
     history.replaceState(history.state,'',url);
     VUES.ouvrir(({box:'h',media:'g',spot:'d'})[vue],prise);
@@ -3731,7 +3751,7 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(),
     const parentButton = scope.closest(buttonSelector);
     const buttons = [...(parentButton ? [parentButton] : []),...scope.querySelectorAll(buttonSelector)];
     buttons.forEach(b => {
-      if (b.closest('#joy,#totehm-paper,#tz-papers,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
+      if (b.closest('#joy,#bjoy,#totehm-paper,#tz-papers,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;

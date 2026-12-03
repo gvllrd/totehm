@@ -27,8 +27,7 @@ const network=(u,req)=>{
   return null;
 };
 async function next(pg,stage,diagnostic){
-  await pg.waitForTimeout(480);
-  await pg.click('#st-next');
+  await pg.click(['order','pay'].includes(stage)?'#st-next':'.atelier-dir[data-atelier-go="'+stage+'"]');
   await pg.waitForFunction(([d,s])=>window[d]().stage===s,[diagnostic,stage]);
 }
 async function name(pg){
@@ -57,8 +56,9 @@ try{
     && !log.rpc.some(x=>/element_media_add|spot_create/.test(x.name)), 'l’ajout Higher produit une photo de projet');
   await picker.getByRole('button',{name:'Continue to Streetwear'}).tap();
   await pg.waitForURL(/streetwear\?project=/);
+  await next(pg,'cloth','__totehm_cloth');
   await pg.click('#cl-sizes .sz[data-s="M"]');
-  await pg.click('#cl-go');
+  await next(pg,'style','__totehm_cloth');
   await pg.locator('#st-rail .st-card').click();
   await next(pg,'element','__totehm_cloth');
   const review=pg.locator('#project-review');
@@ -88,8 +88,9 @@ try{
   await compose.getByRole('button',{name:'Include the box'}).click();
   await compose.getByRole('button',{name:'Continue to Streetwear'}).click();
   await street.waitForURL(/streetwear\?project=/);
+  await next(street,'cloth','__totehm_cloth');
   await street.click('#cl-sizes .sz[data-s="M"]');
-  await street.click('#cl-go');
+  await next(street,'style','__totehm_cloth');
   await street.locator('#st-rail .st-card').click();
   await next(street,'element','__totehm_cloth');
   ok(await street.locator('#project-review .bp-hero').isVisible()
@@ -118,7 +119,7 @@ try{
   if(out)await luxe.screenshot({path:out+'/higher_project_spot.png'});
   await spot.getByRole('button',{name:'Continue to Luxury'}).click();
   await luxe.waitForURL(/luxury\?project=/);
-  await luxe.click('#go');
+  await next(luxe,'piece','__totehm_luxury');
   await luxe.setInputFiles('#ph-file',image);
   await luxe.click('#br-chips .chip:nth-child(1)');
   await luxe.fill('#product','Birkin 30');
@@ -128,7 +129,7 @@ try{
   await next(luxe,'element','__totehm_luxury');
   ok(await luxe.locator('#project-review .bp-image.is-spot').isVisible()
     && await luxe.locator('#project-review [data-bp-place]').inputValue()==='Lisbon','Luxury reprend la photo ronde et le lieu');
-  await next(luxe,'budget','__totehm_luxury');
+  await next(luxe,'style','__totehm_luxury');
   await luxe.click('#bg-chips .chip:nth-child(2)');
   await next(luxe,'name','__totehm_luxury');
   await name(luxe);

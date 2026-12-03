@@ -11,6 +11,7 @@ const browser = await launch();
 
 /* Un VRAI film (VP8/WebM, 2 s), repris du banc du luxe : la méthode doit enchaîner ses films. */
 const WEBM = Buffer.from(/const WEBM = Buffer\.from\('([^']+)'/.exec(fs.readFileSync(new URL('./luxury.mjs', import.meta.url), 'utf8'))[1], 'base64');
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
 const TOT = { stories:[{ id:'w1', text:'Slow is smooth', is:['focus'] }], visions:[{ id:'v1', text:'A studio by the sea', is:['express'] }],
   objectives:[{ id:'o1', text:'Marathon in May', is:['flow'] }], repulsions:[{ id:'r1', text:'Scrolling at night', is:['focus'] }],
   habits:[{ t:'Run the hill', i:'fight' }, { t:'Cold shower', is:['fight', 'focus'] }, { t:'Run the hill', i:'fight' }] };
@@ -29,7 +30,9 @@ const network = (url, req) => {
   const m = /^\/storage\/v1\/object\/sign\/([\w-]+)$/.exec(url.pathname);
   if(m && req.method() === 'POST'){ const b = JSON.parse(req.postData() || '{}'); SIGNES.push(m[1]);
     return { status:200, contentType:'application/json', body: JSON.stringify((b.paths || []).map(p => ({ path:p, error:null, signedURL:'/object/sign/' + m[1] + '/' + p + '?token=t' }))) }; }
-  if(url.host === 'www.totehm.space' && url.pathname === '/') return { status:200, contentType:'text/html', body:'<!doctype html><title>Totehm Space</title>' };
+  if(url.pathname.startsWith('/storage/v1/object/sign/')&&req.method()==='GET')
+    return {status:200,contentType:'image/png',body:PNG};
+  if(url.host === 'www.totehm.space' && ['/', '/new-york'].includes(url.pathname)) return { status:200, contentType:'text/html', body:'<!doctype html><title>Totehm Space</title>' };
   if(url.host === 'www.totehm.com') return { status:200, contentType:'text/html', body:'<!doctype html><title>auth</title>' };
   return null;
 };
@@ -72,7 +75,7 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
       start: document.querySelector('#bq-start').classList.contains('is-start'), flip: document.querySelector('#bq-flip').classList.contains('k2'),
       ordre: hi.bottom < keys.top && keys.bottom < joy.top, joyBas: joy.bottom > innerHeight * .78 && Math.abs(joy.left + joy.width / 2 - innerWidth / 2) < 2,
       sticker: document.querySelector('#bq-sticker').getAttribute('href'), stickerCoin: st.right > innerWidth - 40 && st.bottom > innerHeight - 120 && st.left > r('#bjoy').right,
-      termes: tm.left < 40, decode: vu('#bn-dn-w') };
+      termes: tm.left < 40, decode: vu('#bn-dn .bj-label') };
   });
   ok(p.mode === 'luxury' && /255, 255, 255/.test(p.lux) && !/255, 255, 255/.test(p.sw) && p.ligneLx && !p.ligneSw,
     '28/11 · LUXURY allumé par défaut (Wah : « en premier, totehmize a stuff and cloth »), sa ligne seule : Hermès · LV · Gucci ' + JSON.stringify(p));
@@ -111,30 +114,38 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
   await pg.click('#bxd-x');
   await pg.waitForFunction(() => !window.__totehm_boutique().great && document.querySelector('#gt-vid').paused);
   ok(await pg.evaluate(() => document.activeElement.id === 'bq-start'), 'la croix arrête le film et rend le focus à GREATNESS');
-  // ↑ par la molette, sans compte : le même lecteur.
-  await pg.mouse.move(195, 560); await pg.mouse.wheel(0, 240);
-  await pg.waitForFunction(() => window.__totehm_boutique().great && !document.querySelector('#gt-vid').paused);
-  await pg.goBack();
-  await pg.waitForFunction(() => !window.__totehm_boutique().great && document.querySelector('#gt-vid').paused);
-  ok(true, 'la molette ouvre GREATNESS, précédent le referme');
-  ok(!log.errors.filter(e => !/404|Failed to load/.test(e)).length, 'sans compte : aucune erreur ' + log.errors.join(' | '));
-  // ← sans compte : la porte (totehm.com/auth, PKCE).
-  const porte = pg.waitForRequest(r => /www\.totehm\.com\/auth\?client=boutique/.test(r.url()));
-  await pg.click('#bn-lf');
-  ok(!!(await porte), '28/11 · ← sans compte : la porte de totehm.com — on ne choisit pas un média sans TOTEHM');
+  // Les deux services s’ouvrent depuis le joystick sans lancer un projet.
+  await pg.mouse.move(195,560);await pg.mouse.wheel(0,240);
+  await pg.getByRole('dialog',{name:'Dope news'}).waitFor();
+  await pg.locator('#hb-news-n').waitFor();
+  ok(!(await pg.locator('#hb-contact').isVisible()),'la molette ouvre News dans son tiroir');
+  await pg.click('#hb-x');
+  await pg.waitForFunction(()=>!window.__totehm_boutique().higher.ouvert);
+  await pg.getByRole('button',{name:'Contact',exact:true}).click();
+  await pg.getByRole('dialog',{name:'Contact'}).waitFor();
+  await pg.locator('#hb-contact').waitFor();
+  ok(!(await pg.locator('#hb-news-n').isVisible()),'un appui au centre ouvre Contact seul');
+  await pg.click('#hb-x');
+  await pg.waitForFunction(()=>!window.__totehm_boutique().higher.ouvert);
+  await Promise.all([pg.waitForURL('**/streetwear'),pg.click('#bn-lf')]);
+  await pg.waitForFunction(()=>window.__totehm_cloth?.().ready);
+  ok(await pg.getByRole('button',{name:'Unfold my TOTEHM'}).isVisible(),'à gauche, Streetwear s’ouvre sur le TOTEHM');
+  const porte=pg.waitForRequest(r=>/www\.totehm\.com\/auth\?client=boutique/.test(r.url()));
+  await pg.getByRole('button',{name:'Unfold my TOTEHM'}).click();
+  ok(!!(await porte),'un visiteur se connecte au moment de déplier son TOTEHM');
+  ok(!log.errors.filter(e=>!/404|Failed to load/.test(e)).length,'sans compte : aucune erreur');
   await pg.context().close();
 }
 
-// ══ 2 · CONNECTÉ — ↑ ← →, la méthode, ⟲ et MY ACCOUNT ══════════════════════════════════════════════════════
+// ══ 2 · CONNECTÉ — les sources de projet restent disponibles par lien ══
 {
   const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, network, session:true, hasTouch:true });
-  await pg.goto('https://www.higher.boutique/');
-  await pg.waitForFunction(() => window.__totehm_boutique && document.body.classList.contains('is-in'));
-  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#bn-dn-w')).display === 'none'), '28/11 · connecté, la flèche du bas se passe de son mot');
-  const select=await pg.locator('#bq-keys #bq-select').elementHandle();
-  // ↑ part du logo. Les trois touches de GRIND filtrent les box natives sans réinterroger le TOTEHM.
-  await pg.click('#bn-up');
-  await pg.waitForFunction(() => document.querySelector('#bv.is-open') && !document.querySelector('#bv-list').textContent);
+  const versSource=async view=>{
+    await pg.goto('https://www.higher.boutique/?view='+view+'&mode=luxury');
+    await pg.waitForSelector('#bv.is-open');
+  };
+  await versSource('box');
+  const select=await pg.locator('#bq-select').elementHandle();
   const logo = pg.getByRole('button',{name:'Unfold my TOTEHM'});
   ok(await logo.evaluate(b=>b===document.activeElement && b.querySelectorAll('use').length===3)
      && await pg.getByRole('button',{name:'My story',exact:true}).count()===0,
@@ -184,9 +195,9 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
   ok(capuchon.w===40 && capuchon.stroke==='rgb(176, 176, 186)' && capuchon.base==='""', 'la croix reprend le capuchon et son glyphe gris');
   await close.tap();
   /* 30/11 — LE CENTRE EST UN ARRÊT (la croix de totehm.com) : un geste pendant que la vue rentre est perdu ; on attend qu'elle soit rentrée. */
-  await pg.waitForFunction(()=>!window.__totehm_boutique().vue && document.activeElement.id==='bn-up' && !document.querySelector('#bv.is-on'));
+  await pg.waitForFunction(()=>!window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
   ok(await select.evaluate(b=>b.parentElement.id==='bq-keys'), 'la même touche SELECT revient sur l’accueil');
-  await pg.click('#bn-up');
+  await versSource('box');
   ok(await logo.isVisible() && await pg.getByRole('button',{name:'My story',exact:true}).count()===0,
     'la croix rend la main au manche et la vue repart du logo');
   await logo.click();
@@ -201,12 +212,11 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
   const versBox = pg.waitForRequest(r => /\/luxury\?project=[0-9a-f-]+$/.test(r.url()));
   await pg.click('#bv-project [data-bp="continue"]');
   ok(!!(await versBox), 'la box puis les photos passent au parcours Luxury');
-  await pg.goto('https://www.higher.boutique/');
-  await pg.waitForFunction(() => window.__totehm_boutique && document.body.classList.contains('is-in'));
+  await versSource('media');
   const selectEnVue=pg.locator('#bv-select-slot #bq-select');
   // ← — mon média : des tuiles PERFORÉES (la grille de gauche de COM), vignette d'abord.
-  await pg.keyboard.press('ArrowLeft');
-  await pg.waitForFunction(() => window.__totehm_boutique().vue === 'g' && document.querySelectorAll('#bv-list .sh-t img[src]').length === 2);
+  await pg.waitForFunction(() => window.__totehm_boutique().vue === 'g'
+    && document.querySelector('#bv-list .sh-t img[src]')?.getAttribute('src').includes('m-1.jpg.jpg'));
   const gm = await pg.evaluate(() => ({ n: document.querySelectorAll('#bv-list .sh-t.m').length,
     perfo: /svg/.test(getComputedStyle(document.querySelector('#bv-list .sh-t.m .sh-photo')).maskImage || getComputedStyle(document.querySelector('#bv-list .sh-t.m .sh-photo')).webkitMaskImage || ''),
     vignette: /m-1\.jpg\.jpg/.test(document.querySelector('#bv-list .sh-t img').getAttribute('src')),
@@ -233,6 +243,9 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
   for(let i = 1; i <= 6; i++) await pg.mouse.move(jb.x + i * 6, jb.y);
   const vise = await pg.evaluate(() => document.querySelector('#bjoy').classList.contains('vers-d'));
   await pg.mouse.up();
+  await pg.waitForURL('**/luxury');
+  ok(vise && await pg.getByRole('button',{name:'Unfold my TOTEHM'}).isVisible(),'le manche tiré à droite ouvre Luxury sur le TOTEHM');
+  await versSource('spot');
   await pg.waitForFunction(() => window.__totehm_boutique().vue === 'd' && document.querySelectorAll('#bv-list .sh-t.s').length === 1);
   const sp = await pg.evaluate(() => {
     const t=document.querySelector('#bv-list .sh-t.s'), photo=t.querySelector('.sh-photo'), r=photo.getBoundingClientRect();
@@ -267,18 +280,19 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
   await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints: pt(195, 620) });
   for(let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints: pt(195, 620 - i * 20) });
   await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints: [] });
-  await pg.waitForFunction(() => window.__totehm_boutique().vue === 'h');
-  ok(true, '28/11 · au doigt, glisser vers le haut ouvre ↑ (ma box), comme sur totehm.com');
-  await pg.click('#bv-x');
-  await pg.waitForFunction(() => !window.__totehm_boutique().vue && !document.querySelector('#bv.is-on'));
+  await pg.getByRole('dialog',{name:'Dope news'}).waitFor();
+  await pg.locator('#hb-news-n').waitFor();
+  ok(await pg.locator('#hb-news-n').isVisible(),'au doigt, glisser vers le haut ouvre News');
+  await pg.click('#hb-x');
+  await pg.waitForFunction(() => !window.__totehm_boutique().higher.ouvert);
   // Le Higher ouvre la page de Space adaptée à la boutique, au doigt.
   await Promise.all([pg.waitForURL('**/higher'), pg.tap('#hi')]);
   const player = pg.locator('#stoner-player');
   const film = pg.locator('#vid-wrap > video.on');
   await film.waitFor();
   const mobileVideo = await film.boundingBox();
-  ok(Math.abs(mobileVideo.width - 390 * .54) < 1 && Math.abs(mobileVideo.x + mobileVideo.width / 2 - 195) < 1,
-    'Higher · sur téléphone, le lecteur historique est centré et mesure 54 % de la largeur');
+  ok(Math.abs(mobileVideo.width-Math.min(390*.66,844*.4,280))<1 && Math.abs(mobileVideo.x+mobileVideo.width/2-195)<1,
+    'Higher · sur téléphone, le lecteur est centré et adapté à la fenêtre');
   ok(/step_0_know_yourself\.mp4$/.test(await film.getAttribute('src'))
     && await pg.locator('#vid-wrap > video').count() === 2
     && await film.evaluate(v => getComputedStyle(v).borderWidth) === '0px',
@@ -328,8 +342,8 @@ for (const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { 
   await Promise.all([pg.waitForURL(origin + '/higher'), homeHigher.press('Enter')]);
   const player = pg.locator('#stoner-player');
   const film = await pg.locator('#vid-wrap').boundingBox();
-  ok(film.width === 300 && (film.x + film.width / 2) === 680,
-    'Higher · sur ordinateur, la vidéo de 300 px reste centrée comme dans l’ancienne page');
+  ok(film.width===340 && (film.x+film.width/2)===680,
+    'Higher · sur ordinateur, le cadre vidéo reste centré et plafonné à 340 px');
   ok(await pg.locator('#totehm-mid').getAttribute('href') === 'https://www.totehm.com/'
     && (await pg.locator('#totehm-mid').textContent()).trim() === 'Write my Totehm'
     && await pg.locator('#go-higher-mid').getAttribute('href') === 'https://www.totehm.space/new-york',

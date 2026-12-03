@@ -64,7 +64,12 @@ const glisser = async (y0, y1, pas = 10) => {
   await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints: [] });
   await pg.waitForTimeout(520);
 };
-const suivant = async () => { await pg.click('#st-next'); await pg.waitForTimeout(520); };
+const suivant=async()=>{await pg.click('#st-next');await pg.waitForTimeout(520);};
+const vue=async s=>{
+  await pg.click('.atelier-dir[data-atelier-go="'+s+'"]');
+  await pg.waitForFunction(s=>window.__totehm_luxury().stage===s,s);
+  await pg.waitForTimeout(460);
+};
 
 await pg.goto('https://www.higher.boutique/luxury');
 await pg.waitForFunction(() => window.__totehm_luxury && window.__totehm_luxury().price_loaded);
@@ -75,7 +80,7 @@ ok(d.deposit === 77000 && d.stage === 'intro' && !d.flow && !d.photo && !d.box,
   'le luxe s\'ouvre sur son intro ; le dépôt est à 770 € ' + JSON.stringify({ deposit:d.deposit, stage:d.stage }));
 /* ⚠️ `#s-intro` contient AUSSI How it works : ce qu'on met au-dessus du bouton
    se mesure sur le manifeste seul (`.man`), sinon tout « passe » toujours. */
-const intro = await pg.evaluate(() => document.querySelector('#s-intro .man').textContent.replace(/\s+/g, ' '));
+const intro = await pg.evaluate(() => document.querySelector('#s-intro .atelier-drawer').textContent.replace(/\s+/g, ' '));
 const entete = await pg.evaluate(() => [...document.querySelectorAll('#s-intro .inner > *')]
   .filter(e => e.id !== 'how' && e.id !== 'admin' && e.id !== 'quotes')
   .map(e => e.textContent).join(' ').replace(/\s+/g, ' '));
@@ -88,12 +93,11 @@ ok(/30 days|thirty days/i.test(intro) && /refunded/i.test(intro) && /two weeks/i
   '11/11 · l\'intro pose la garantie : 30 jours ou remboursé, artiste local par une galerie, deux semaines');
 // 12/11 (Wah) : DEUX blocs au-dessus du bouton, pas quatre — le dépôt arrivait
 // après deux écrans de lecture. Le détail descend dans HOW IT WORKS.
-const blocs = await pg.$$eval('#s-intro .man p', l => l.length);
+const tiroir = pg.locator('#s-intro details');
 const haut = await pg.evaluate(() => { const g = document.querySelector('#go');
   return { y: Math.round(g.getBoundingClientRect().top), h: innerHeight }; });
-ok(blocs === 2 && !/largest private network/.test(intro) && haut.y < haut.h,
-  '12/11 · l\'intro tient en DEUX blocs ; le sur-mesure et le réseau se lisent dans How it works ('
-  + blocs + ' blocs, bouton à ' + haut.y + ' px dans une fenêtre de ' + haut.h + ')');
+ok(await tiroir.getAttribute('open')===null && haut.y<haut.h,
+  'l’intro montre le logo et garde les explications dans un tiroir');
 ok(/Hermès/.test(entete) && /Louis Vuitton/.test(entete) && /Gucci/.test(entete) && /Not affiliated/i.test(entete),
   'les trois marques d\'exception sont nommées, et l\'indépendance est écrite');
 const plein = await pg.evaluate(() => { const r = document.querySelector('#stages').getBoundingClientRect();
@@ -106,6 +110,7 @@ await pg.screenshot({ path: OUT + '/lux_intro.png' });
 // ── LE DISCOVER (19/11, Wah : « le discover luxury sous la même forme que les discovery de com ») : le métier se
 //    DÉCOUVRE, dans la nomenclature commune — un écran par idée, le geste du moment sous chacun.
 ok(await pg.evaluate(() => document.getElementById('lxd').hidden && !window.__totehm_lxd().ouvert), 'le Discover est fermé au départ');
+await tiroir.locator('summary').click();
 await pg.click('#lx-discover');
 await pg.waitForFunction(() => window.__totehm_lxd().ouvert);
 const croixDiscover=pg.locator('#lxd-x');
@@ -126,7 +131,7 @@ ok(/100 % bespoke/i.test(how) && /that piece alone/i.test(how) && /largest priva
 const lx = await pg.evaluate(() => ({ ...window.__totehm_lxd(), go: document.getElementById('lxd-go').textContent,
   prix: document.getElementById('lxd-prix').textContent,
   visibles: [...document.querySelectorAll('#lxd .dc-s')].filter(e => getComputedStyle(e).visibility === 'visible').length }));
-ok(lx.total === 10 && lx.ecran === 0 && lx.visibles === 1 && /Deposit my project/.test(lx.go) && /770/.test(lx.prix),
+ok(lx.total === 10 && lx.ecran === 0 && lx.visibles === 1 && /Unfold my TOTEHM/.test(lx.go) && /770/.test(lx.prix),
   '19/11 · dix écrans, UN visible ; sous chacun, le geste du moment et le prix du dépôt ' + JSON.stringify(lx));
 const texteDiscover=await pg.locator('#lxd .dc-s.is-on').evaluate(el=>[...el.querySelectorAll('p')].map(p=>{
   const s=getComputedStyle(p); return { px:parseFloat(s.fontSize), font:s.fontFamily, color:s.color };
@@ -156,8 +161,9 @@ await pg.emulateMedia({reducedMotion:'no-preference'});
 
 // ── LE GESTE DU MOMENT : il referme le Discover et ouvre le dépôt (il connecte et vérifie le TotehmPaper)
 await pg.click('#lxd-go');
-await pg.waitForFunction(() => window.__totehm_luxury().stage === 'piece' && !window.__totehm_lxd().ouvert);
-ok((await D()).ouvertes.join(',') === 'intro,piece', 'le geste du Discover ouvre LA PIÈCE, et rien de plus');
+await pg.waitForFunction(() => window.__totehm_luxury().stage === 'element' && !window.__totehm_lxd().ouvert);
+ok((await D()).stage==='element', 'le geste du Discover ouvre le TOTEHM');
+await vue('piece');
 
 // ── 1 · LA PIÈCE : UNE VIDÉO, et l'image fixe qu'on en tire
 await pg.setInputFiles('#ph-file', { name:'piece.webm', mimeType:'video/webm', buffer: WEBM });
@@ -182,21 +188,20 @@ ok(d.brand && d.product && d.city, 'la marque, le produit exact et la ville sont
 await pg.screenshot({ path: OUT + '/lux_piece.png' });
 
 // ── 2 · LE STYLE : la liste OU la photo d'un artiste
-await suivant();
+await vue('style');
 await pg.waitForFunction(() => document.querySelectorAll('#st-rail .st-card').length === 2);
-ok((await D()).stage === 'style', '[NEXT] mène au style');
+ok((await D()).stage === 'style', 'la droite ouvre le style');
 ok(!(await D()).next, 'sans style choisi, rien dessous : le bouton ne promet rien');
 await pg.setInputFiles('#sr-file', { name:'style.png', mimeType:'image/png', buffer: PNG });
 await pg.waitForFunction(() => window.__totehm_luxury().style_ref);
-ok((await D()).next, 'une photo de style suffit à ouvrir la suite');
+ok(!(await D()).next, 'la photo suffit comme style, le budget reste à choisir');
 await pg.click('#st-rail .st-card[data-id="sty1"]');
 await pg.waitForFunction(() => window.__totehm_luxury().style);
 ok((await D()).style, 'un style de la liste se choisit aussi');
 
-// ── 3 · LE TOTEHM, comme sur streetwear
-await suivant();
-await pg.waitForFunction(() => window.__totehm_luxury().stage === 'element');
-await pg.waitForFunction(() => !!document.querySelector('#tz-papers .pap-lab'));
+// ── En haut, le TOTEHM et ses boxes
+await vue('element');
+await pg.waitForFunction(() => window.__totehm_luxury().papers);
 ok((await pg.$$eval('#tz-papers .pap-lab', l => l.map(b => b.textContent.trim()))).join(',') === 'my story,my grind,my vision',
   '11/11 · le papier dit MY STORY, comme sur totehm.com');
 await pg.click('#totehmize');
@@ -236,8 +241,7 @@ await pg.waitForFunction(() => window.__totehm_luxury().shots === 1);
 await pg.screenshot({ path: OUT + '/lux_element.png' });
 
 // ── 4 · LE BUDGET
-await suivant();
-await pg.waitForFunction(() => window.__totehm_luxury().stage === 'budget');
+await vue('style');
 const bgs = await pg.$$eval('#bg-chips .chip', l => l.map(b => b.textContent.trim()));
 ok(bgs.length === 6 && /\+$/.test(bgs[5]), 'le budget se dit en paliers, le dernier ouvert (' + bgs.join(', ') + ')');
 ok(!(await D()).next, 'sans budget, rien dessous');
@@ -258,11 +262,14 @@ ok((await pg.inputValue('#nm-input')) === 'seabag' && (await D()).next,
 
 // ── LE DOIGT : il remonte et redescend, même sur une étape qui déborde
 await glisser(150, 440);
-ok((await D()).stage === 'budget', 'le doigt remonte d\'une étape (' + (await D()).stage + ')');
+ok((await D()).stage === 'style', 'le doigt remonte d\'une étape (' + (await D()).stage + ')');
+await pg.locator('#s-style').evaluate(el=>{el.scrollTop=el.scrollHeight;});
 await glisser(440, 150);
-ok((await D()).stage === 'name', 'et il redescend d\'une étape');
+ok((await D()).stage === 'pay', 'au bas du style, le geste ouvre le récapitulatif si tous les choix sont prêts');
 
 // ── 6 · LE DÉPÔT : le prix et le paiement, rien d'autre
+await pg.getByRole('button',{name:'Edit name'}).click();
+await pg.waitForFunction(()=>window.__totehm_luxury().stage==='name');
 await suivant();
 await pg.waitForFunction(() => window.__totehm_luxury().stage === 'pay');
 const fin = await pg.evaluate(() => { const st = document.querySelector('#s-pay');
@@ -271,8 +278,11 @@ const fin = await pg.evaluate(() => { const st = document.querySelector('#s-pay'
            bouton: document.querySelector('#ask').textContent,
            rappel: /Birkin|Slow is smooth|Ink Realism|Los Angeles/.test(st.textContent) };
 });
-ok(/770/.test(fin.prix) && fin.px >= 22 && /770/.test(fin.bouton) && !fin.rappel,
-  'la dernière étape ne dit que le PRIX et le PAIEMENT ' + JSON.stringify(fin));
+const resume=pg.locator('#pay-choices');
+ok(/770/.test(fin.prix) && fin.px >= 22 && /770/.test(fin.bouton) && fin.rappel
+  && /Personal reference/.test(await resume.textContent()) && /0.seabag/.test(await resume.textContent())
+  && await resume.getByRole('button',{name:'Edit piece'}).isVisible(),
+  'le récapitulatif montre la pièce, la box, le style, le budget et le prix du dépôt');
 const dit = await pg.evaluate(() => { const l = document.querySelector('#pay-public');
   return { mot: l ? l.textContent.trim() : '', vu: !!l && l.getBoundingClientRect().height > 0 }; });
 ok(dit.mot === 'Anyone who types this name will read this element.' && dit.vu,
@@ -313,10 +323,11 @@ ok(!log.errors.length, 'luxe : aucune erreur ' + log.errors.join(' | '));
   ok(!log.errors.length, 'retour de paiement : aucune erreur ' + log.errors.join(' | '));
   await pg.goto('https://www.higher.boutique/luxury');
   await pg.waitForFunction(()=>window.__totehm_luxury?.().price_loaded);
-  const texte=pg.locator('#s-intro .man p').first();
+  await pg.locator('#s-intro details summary').click();
+  const texte=pg.locator('#s-intro .atelier-drawer p').nth(1);
   const avant=await texte.evaluate(e=>getComputedStyle(e).color);
   await texte.hover();
-  ok(avant==='rgb(187, 187, 187)' && await texte.evaluate(e=>getComputedStyle(e).color)==='rgb(255, 255, 255)',
+  ok(avant==='rgb(176, 176, 189)' && await texte.evaluate(e=>getComputedStyle(e).color)==='rgb(255, 255, 255)',
     'sur ordinateur, le texte secondaire gris passe au blanc sous la souris');
 }
 
