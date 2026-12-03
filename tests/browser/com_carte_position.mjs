@@ -5,6 +5,7 @@
 // pour un relevé de 6,5 s). La carte demande maintenant sa position EXACTEMENT comme la prise.
 // Tout est simulé. LANCER : node com_carte_position.mjs /tmp
 import {launch,page,ok} from './harness.mjs';
+import {readFileSync} from 'node:fs';
 const UID='11111111-1111-4111-8111-111111111111', now=Date.now(), AS_OF=new Date(now).toISOString();
 const STEPS=[{t:'Run the hill',t0:'Run the hill',is:['fight']}];
 const sp={id:'n1',habit:'Run the hill',intentions:['fight'],mine:true,creator:'wahigher',city:'Lisbon',audience:'figher',mode:'social',location:'on',
@@ -41,12 +42,28 @@ try{
   const ouverture=await pg.evaluate(()=>({appels:window.__geo.calls.length,zoom:window.__totehm_rdr().carte.zoom}));
   ok(ouverture.appels===0&&ouverture.zoom===1,'à l’arrivée par le joystick, la carte ne demande pas la position et ne zoome pas → '+JSON.stringify(ouverture));
   /* ── la touche LOCALISATION : un relevé NEUF (comme la prise : haute précision, 8 s), puis le zoom ── */
-  await pg.locator('#rdr-locate').click();
+  const localisation=pg.getByRole('button',{name:'Center on my location'});
+  const logo=localisation.locator('img');
+  const dessin=await pg.evaluate(async()=>{
+    const image=document.querySelector('#rdr-locate img');
+    await image.decode();
+    const ctx=document.getElementById('rdr-map').getContext('2d'), dessiner=ctx.drawImage;
+    ctx.drawImage=function(source,...args){
+      if(source===image) window.__logoPosition=true;
+      return dessiner.call(this,source,...args);
+    };
+    return fetch(image.src).then(r=>r.text());
+  });
+  ok(await logo.isVisible()&&dessin===readFileSync(new URL('../../club/favicon.svg',import.meta.url),'utf8'),
+    'la touche de localisation affiche le favicon du Club');
+  await localisation.click();
   const t1=Date.now();
   await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom>5||document.getElementById('rdr-loc-note').textContent,null,{timeout:20000});
   const clic=(Date.now()-t1)/1000, appels=await pg.evaluate(()=>window.__geo.calls);
   ok(await pg.evaluate(()=>window.__totehm_rdr().carte.zoom>5)&&clic<RELEVE/1000+1.5&&appels.length===1&&appels[0].hi===true&&appels[0].timeout===8000,
     'au clic, la touche de position centre la carte dès le premier relevé → '+clic.toFixed(1)+' s · '+JSON.stringify(appels));
+  await pg.waitForFunction(()=>window.__logoPosition);
+  ok(true,'la carte dessine le logo du Club à la position de l’utilisateur');
   /* ── le navigateur ne donne RIEN (Wah, 02/12 : « LOCATION UNAVAILABLE - TRY AGAIN ») : site bloqué (1) ou
      ordinateur sans position (2). Au clic, la carte va sur la VILLE de la connexion et dit pourquoi. ── */
   await pg.route('**/api/ici',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({lat:38.7223,lng:-9.1393,city:'Lisbon'})}));

@@ -76,7 +76,9 @@ try{
   await pg.waitForFunction(r=>window.__totehm_club().radar.range<r,avant);
   await pg.click('#rdr-here');
   await pg.waitForFunction(()=>window.__totehm_club().radar.geo==='ready');
-  ok(await pg.locator('#rdr-here svg').count()===1,nom+' · le Radar règle sa portée et donne accès à la touche de position');
+  const favicon=await pg.locator('link[rel="icon"]').getAttribute('href');
+  ok(await pg.locator('#rdr-here img').getAttribute('src')===favicon,
+    nom+' · la touche de position du Radar reprend le favicon');
 
   // ══ 2 · RADAR | GRID ══
   await clic(pg,'#rdr-select'); await pg.waitForTimeout(600);
@@ -200,6 +202,20 @@ try{
   await ns.locator('[data-ns="ou"][data-v="ailleurs"]').click();
   await ns.locator('[data-ns="carte"]').click();
   await pg.locator('#rdr-choix-carte').waitFor();
+  const localisation=pg.getByRole('button',{name:'Center on my location'});
+  const logo=localisation.locator('img');
+  ok(await logo.isVisible()&&await logo.getAttribute('src')===favicon,
+    nom+' · la touche de position du globe reprend le favicon');
+  await pg.evaluate(()=>{
+    const ctx=document.getElementById('rdr-map').getContext('2d'), dessiner=ctx.drawImage;
+    ctx.drawImage=function(image,...args){
+      if(image===document.querySelector('#rdr-locate img')) window.__logoPosition=true;
+      return dessiner.call(this,image,...args);
+    };
+  });
+  await localisation.click();
+  await pg.waitForFunction(()=>window.__logoPosition&&window.__totehm_club().carte.zoom>5);
+  ok(true,nom+' · le globe zoome sur la position et la marque avec le logo');
   const globe=await pg.locator('#rdr-map').boundingBox();
   if(tel) await pg.touchscreen.tap(globe.width/2,globe.height/2);
   else await pg.mouse.click(globe.width/2,globe.height/2);

@@ -1,5 +1,5 @@
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true,marquePosition}){
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
@@ -9,6 +9,8 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
   let niveau=-1, niveauDepuis=0;
   const ptrs=new Map(), tuiles=new Map();
   const cv=()=>$('rdr-map'), fond=$('rdr-base'), loc=$('rdr-locate'), note=$('rdr-loc-note'), credit=$('rdr-map-credit');
+  const logoPosition=loc.querySelector('img');
+  logoPosition?.addEventListener('load',kick);
   const reduit=matchMedia('(prefers-reduced-motion: reduce)');
   const borner=(v,a,b)=>Math.max(a,Math.min(b,v));
   const longitude=l=>((l+180)%360+360)%360-180;
@@ -274,10 +276,11 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     }
     credit.hidden=!tuilesEnVue?.peint;
     etat.position=false;
+    let positionLogo;
     if(ici){
       const [x,y,devant]=projeter(ici,g);
       if((g.mix===1||devant>=0)&&x>=0&&x<=w&&y>=0&&y<=h){
-        if(marquePosition) marquePosition(ctx,x,y);
+        if(logoPosition?.naturalWidth) positionLogo=[x,y];
         else pointLumineux(ctx,x,y,'#fff',4,11);
         etat.position=true;
       }
@@ -299,6 +302,10 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.shadowColor=col; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
       ctx.fillStyle='#fff'; ctx.font='700 10px "Space Mono", monospace';
       ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(n),x,y);
+    }
+    if(positionLogo){
+      const [x,y]=positionLogo;
+      ctx.drawImage(logoPosition,x-10,y-10,20,20);
     }
     if(epingle){
       const [x,y,devant]=projeter(epingle,g);
