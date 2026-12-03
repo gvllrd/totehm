@@ -1,7 +1,7 @@
 // An optional locator into the member-controlled boutique flow, never a checkout.
 import {ContextReadError,validElementRef,elementURL,type ElementRef} from './chatgpt-context.ts';
 type Row=Record<string,any>;
-const STREETWEAR='https://www.higher.boutique/streetwear';
+const STREETWEAR='https://www.higher.boutique/?mode=totehmize';
 export function enrichBoutique(result:Row,requested:unknown){
   if(requested===undefined||requested===false)return result;
   if(requested!==true)throw new ContextReadError('invalid_request');
@@ -18,7 +18,7 @@ export function enrichBoutique(result:Row,requested:unknown){
     // my_totehm after sign-in. Habit text stays out of HTTP query strings.
     const preselected=item.kind!=='habit'&&item.ref.length<=160;
     return {element:{...element,url:elementURL(element)},
-      url:preselected?STREETWEAR+'?'+new URLSearchParams({wear:item.kind+':'+item.ref}):STREETWEAR,
+      url:preselected?STREETWEAR+'&'+new URLSearchParams({wear:item.kind+':'+item.ref}):STREETWEAR,
       element_preselected:preselected,selection_required:true};
   });
   return {...result,boutique:{available:true,scope:'selected_personal_elements',url:STREETWEAR,candidates,

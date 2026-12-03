@@ -6336,7 +6336,7 @@ const XO=(()=>{
    de Cloths la portent (« 2 CLOTHS ») ; ouverte, elle les montre (le nom
    0.xxx en Quantico Coral, l'étape) et un tap ouvre sa page Decode sur la
    boutique par le pont ; « + totehmize » (la mienne seulement) part sur
-   /streetwear avec CET élément déjà choisi. Droits : ceux du serveur
+   la page unique en mode Totehmize avec CET élément déjà choisi. Droits : ceux du serveur
    (`element_cloths` : les miennes, test compris ; celles d'un autre si je
    lis son Totehm, jamais un test). Une réponse tardive est jetée. */
 async function loadElementCloths(){
@@ -12582,7 +12582,7 @@ function cable(box){
       foldToGate(()=>{ if(lvAller) lvAller('d',()=>NSPOT.ouvrir(t)); }); return; }
     /* Un Cloth s'ouvre sur sa page Decode ; « + totehmize » part avec CET élément. */
     if(d.cloth){ e.stopPropagation(); ssoVersDomaine(sb,'boutique','https://www.higher.boutique/?decode='+encodeURIComponent(d.cloth)); return; }
-    if(d.totehmize){ e.stopPropagation(); if(!RO) ssoVersDomaine(sb,'boutique','https://www.higher.boutique/streetwear?wear='+encodeURIComponent(d.totehmize)); return; }
+    if(d.totehmize){ e.stopPropagation(); if(!RO) ssoVersDomaine(sb,'boutique','https://www.higher.boutique/?mode=totehmize&wear='+encodeURIComponent(d.totehmize)); return; }
     if(RO&&!['open','go','x','fint','ffq','fclear','fx'].some(k=>d[k]!==undefined))return;
 
     /* ⚠️ ON PEUT OUVRIR UNE BOÎTE EN MODE CLASSEMENT · 09/09/2026.

@@ -29,6 +29,14 @@
   ],
   "rewrites": [
     {
+      "source": "/streetwear",
+      "destination": "/"
+    },
+    {
+      "source": "/luxury",
+      "destination": "/"
+    },
+    {
       "source": "/greatness",
       "destination": "/"
     },
@@ -74,6 +82,86 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/streetwear",
+      "missing": [
+        {
+          "type": "query",
+          "key": "wear"
+        },
+        {
+          "type": "query",
+          "key": "shot"
+        },
+        {
+          "type": "query",
+          "key": "project"
+        },
+        {
+          "type": "query",
+          "key": "view"
+        },
+        {
+          "type": "query",
+          "key": "paid"
+        },
+        {
+          "type": "query",
+          "key": "cancel"
+        },
+        {
+          "type": "query",
+          "key": "cloth"
+        }
+      ],
+      "destination": "/?mode=totehmize",
+      "permanent": true
+    },
+    {
+      "source": "/luxury",
+      "missing": [
+        {
+          "type": "query",
+          "key": "wear"
+        },
+        {
+          "type": "query",
+          "key": "shot"
+        },
+        {
+          "type": "query",
+          "key": "project"
+        },
+        {
+          "type": "query",
+          "key": "view"
+        },
+        {
+          "type": "query",
+          "key": "paid"
+        },
+        {
+          "type": "query",
+          "key": "cancel"
+        },
+        {
+          "type": "query",
+          "key": "cloth"
+        }
+      ],
+      "destination": "/?mode=luxury",
+      "permanent": true
+    },
+    {
+      "source": "/streetwear.html",
+      "destination": "/streetwear",
+      "permanent": true
+    },
+    {
+      "source": "/luxury.html",
+      "destination": "/luxury",
+      "permanent": true
+    },
     {
       "source": "/greatness.html",
       "destination": "/greatness",
