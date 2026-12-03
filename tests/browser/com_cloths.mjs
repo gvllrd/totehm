@@ -52,8 +52,9 @@ try{
    const nav = pg.waitForURL(/higher\.boutique/, { timeout:8000 }).then(() => pg.url(), () => '');
    await pg.click('#habits [data-totehmize]');
    const u = await nav;
-   ok(u === 'https://www.higher.boutique/streetwear?wear=story%3Aw1#sso=' + CODE && log.functions.some(f => f.name === 'sso-mint' && f.body.target === 'boutique'),
-     '« + totehmize » → /streetwear avec l\'élément, par le pont SSO → ' + u);
+   /* 03/12 — une seule page : « + totehmize » ouvre la page unique en mode Totehmize, `wear` intact. */
+   ok(u === 'https://www.higher.boutique/?mode=totehmize&wear=story%3Aw1#sso=' + CODE && log.functions.some(f => f.name === 'sso-mint' && f.body.target === 'boutique'),
+     '« + totehmize » → la page unique en Totehmize, avec l\'élément, par le pont SSO → ' + u);
    ok(!erreurs(log).length, 'WISDOM : aucune erreur ' + erreurs(log).join(' | ')); await pg.context().close();
  }
  /* ── 2 · un Cloth ouvre sa page Decode ; 12/11 : TOUTES les vues ont « + totehmize » (Wah) ── */

@@ -56,11 +56,11 @@ ok(piece.masques === 1 && piece.trous === 18 && piece.faces === '#higher-slogan,
    && piece.refs === 'url(#hmask),url(#hmask)' && piece.memeBoite && piece.ratio === 3,
   '30/10 · une seule pièce : les deux faces partagent LE MÊME masque (18 trous) et la même boîte ' + JSON.stringify(piece));
 ok(!(await pg.$('.seam')) && !/one seam/i.test(await pg.textContent('body')), 'the landing page is bare again: no seam drawing, no caption');
-const nu = await pg.evaluate(() => ({ menu: !!document.querySelector('#decode-btn,#menu-main,a[href="streetwear.html"],a[href="/luxury"],#context,.tagline'),
+const nu = await pg.evaluate(() => ({ menu: !!document.querySelector('#decode-btn,#menu-main,a[href="streetwear.html"],a[href="/luxury"],#bq-line,#context,.tagline'),
   defile: document.scrollingElement.scrollHeight > innerHeight + 1 }));
 ok(!nu.menu && !nu.defile, '28/11 · plus de menu empilé ni de section vidéo : UN écran, qui ne défile pas ' + JSON.stringify(nu));
 // 27/10 (Wah) : le Higher se retourne SUR PLACE, et le nom s'écrit À SON DOS — 28/11 : par ↓, comme ↓ sur totehm.com.
-await pg.click('#bn-dn');
+await pg.click('#bq-select');   /* 03/12 · ▭ : le premier appui ouvre SEARCH (le Decode) */
 await pg.waitForFunction(() => document.activeElement === document.querySelector('#decode-q'));
 await pg.waitForTimeout(760);
 const dec = await pg.evaluate(() => { const i = document.querySelector('#decode-q'), s = getComputedStyle(i);
@@ -83,7 +83,7 @@ ok(await pg.locator('#higher-btn,#lisbon-btn,a[href="/market"],a[href="/origins"
   'the physical homepage keeps its Cloth paths: no digital-art detour, no Club link');
 ok(d.collab && d.logos === 0, 'Totehm x Champion 2026, written, no logo');
 await pg.screenshot({ path: OUT + '/bq_landing.png' });
-await pg.click('#bn-dn');
+await pg.click('#bq-select');   /* 03/12 · ▭ : le premier appui ouvre SEARCH (le Decode) */
 await pg.waitForFunction(() => document.activeElement === document.querySelector('#decode-q'));
 await pg.waitForTimeout(700);   // le Higher finit de tourner : à 90° il n'a plus de largeur
 for(const [name, re, lvl] of [['0.hill', /Run the hill/, 'public'], ['0.lock', /reserved for its owner and their subscribers/, 'locked'], ['0.old', /I stay higher/, 'full']]){
@@ -308,11 +308,14 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
     onglet: window.__totehm_boutique().higher.onglet,
     pseudo: document.querySelector('#hb-nom').textContent.trim(),
     dos: document.querySelector('#sl-name').textContent.trim(),
-    rien: !document.querySelector('#hb input:not(#hb-account input)'),   /* 28/11 : MY ACCOUNT porte dope news et le contact */
+    /* 03/12 (§ 7) : News et Contact ont QUITTÉ My account pour leur propre onglet — ce sont les trois
+       seuls panneaux qui portent un champ. Le tableau, lui, n'est toujours pas une recherche. */
+    rien: !document.querySelector('#hb input:not(#hb-account input):not(#hb-news input):not(#hb-contact-p input)'),
     plein: (() => { const b = document.querySelector('#hb-bg').getBoundingClientRect();
       return b.width >= innerWidth && b.height >= innerHeight; })(),
+    /* 03/12 (§ 7) : CINQ onglets — les trois d'avant sur une rangée, News et Contact sur la suivante. */
     rang: (() => { const b = [...document.querySelectorAll('#hb-tabs button')].map(e => Math.round(e.getBoundingClientRect().top));
-      return b.every(y => y === b[0]); })(),
+      return b.length === 5 && b[0] === b[1] && b[1] === b[2] && b[3] === b[4] && b[3] > b[2]; })(),
     cloth: document.querySelector('#hb-cloths .hb-row').textContent.replace(/\s+/g, ' ').trim(),
     luxVisible: document.querySelector('#hb-luxury').offsetParent !== null,
     coral: getComputedStyle(document.querySelector('#hb-cloths .hb-row b')).color }));
