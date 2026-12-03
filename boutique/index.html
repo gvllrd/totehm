@@ -3127,6 +3127,9 @@ const MODE=(()=>{
       const avant=m; m=v; peindre();
       if(avant==='totehmize') TZ.rendre();
       if(avant==='search'&&m!=='search') hbFermer();
+      /* Le TOTEM PAPER n'appartient qu'à l'atterrissage : dès qu'un mode prend la main, il se repose.
+         Sinon le film continuait à charger DERRIÈRE le Decode — de l'egress pour rien (règle « coût »). */
+      if(m!=='neutre') PAPER.repos();
       if(m==='search') decoder();
       else if(m==='totehmize') TZ.ouvrir();
       else PAPER.repos();
