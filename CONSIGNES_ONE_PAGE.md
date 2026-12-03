@@ -1,5 +1,9 @@
 # Consignes Claude Code — higher.boutique en one page (v3)
 
+> **TEMPORAIRE.** Brief de travail, pas un document permanent (règle « anti-chaos » de `CLAUDE.md`). À la fin du lot : réécrire l'état final dans `boutique/CLAUDE.md` (≤ 60 lignes), la ligne « higher.boutique » de `CLAUDE.md` (l'accueil n'est plus ↑ ma box · ← mon média · → mon spot · ↓ Decode), puis `git rm CONSIGNES_ONE_PAGE.md`.
+> **Deux décisions de Wah contredisent des règles écrites, à réconcilier en réécrivant la règle, pas en la contournant :** (1) la FAQ en TIROIRS de Hand Painting contredit « un texte qui explique se DÉCOUVRE : un écran noir par idée, une seule nomenclature `tools/discover.*` » ; (2) l'atterrissage n'a plus ▶ ▭ ⟲ ni le manche en permanence.
+
+
 Source : session avec Wah, 03/12/2026. Fichiers concernés : `boutique/index.html` (cible), `boutique/streetwear.html` (source du flux Totehmize, à supprimer en fin de lot), `boutique/luxury.html`, `boutique/vercel.json`, `space/stoner.html` (source du lecteur vidéo).
 Règle de lecture : ne jamais lire ces fichiers en entier (grep puis plage). Un lot, pas de plan à valider.
 
