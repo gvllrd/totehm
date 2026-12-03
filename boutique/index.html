@@ -93,9 +93,6 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 #bj-box .bj-label{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #bjoy.vers-g #bn-lf,#bjoy.vers-d #bn-rt,#bjoy.vers-h #bn-up,#bjoy.vers-b #bn-dn{filter:brightness(1.45)}
 .bj-label{font:400 8px/1 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase}
-#hb[data-service] #hb-tabs,
-#hb[data-service="news"] #hb-account>:not([data-service-row="news"]),
-#hb[data-service="contact"] #hb-account>:not([data-service-row="contact"]){display:none}
 body.is-bv #bjoy .bj-label,body:has(#hi.is-ecrit) #bjoy .bj-label{display:none}
 @media(hover:hover){.bn:hover svg{stroke:#fff}#bjoy button:hover{color:#fff}}
 /* Une couche ouverte : la pochette se tait dessous (rien ne se vise à travers — ni par les trous du Higher agrandi). */
@@ -610,17 +607,21 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
    à voix haute, sinon ils s'empilent (mesuré). */
 /* `align-items:stretch` à voix haute aussi : la règle `nav` de la page centre
    ses enfants, et un onglet sur deux lignes décalait les deux autres (mesuré). */
-#hb-tabs{display:flex;flex-direction:row;align-items:stretch;gap:6px;width:min(94vw,420px);flex:none;margin:2px 0 4px}
+#hb-tabs{display:flex;flex-flow:row wrap;align-items:stretch;gap:6px;width:min(94vw,420px);flex:none;margin:2px 0 4px}
 /* 02/11 (Wah) : les noms entiers — MY TOTEHM STREETWEAR CLOTHS, MY TOTEHMIZATIONS.
    Ils ne tiennent pas sur une ligne : ici, et ici seulement, un bouton revient à
    la ligne (la règle générale de la page l'interdit, d'où le `!important`). */
-#hb-tabs button{flex:1;min-width:0;border:0;border-radius:10px;background:#1f1f24;color:#b8b8c2;cursor:pointer;
+#hb-tabs button{flex:1 1 30%;min-width:0;border:0;border-radius:10px;background:#1f1f24;color:#b8b8c2;cursor:pointer;
   font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:8px 5px;
   white-space:normal!important;overflow-wrap:break-word}
+/* 03/12 — News et Contact sont des onglets (§ 7) : ils passent sur la SECONDE ligne, leurs titres
+   étant courts là où les trois premiers tiennent sur trois ou quatre lignes. */
+#hb-tabs button.hb-t2{flex-basis:45%}
 #hb-tabs button:hover{color:#fff}
 #hb-tabs button.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px #fff}
 .hb-panel{width:min(94vw,420px);display:none;flex-direction:column;gap:6px;flex:none}
-#hb[data-tab="cloths"] #hb-cloths,#hb[data-tab="luxury"] #hb-luxury,#hb[data-tab="account"] #hb-account{display:flex}
+#hb[data-tab="cloths"] #hb-cloths,#hb[data-tab="luxury"] #hb-luxury,#hb[data-tab="account"] #hb-account,
+#hb[data-tab="news"] #hb-news,#hb[data-tab="contact"] #hb-contact-p{display:flex}
 .hb-row{background:#000;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:4px}
 .hb-row b{font-family:'Quantico',sans-serif;font-weight:400;font-size:15px;color:var(--coral)}
 .hb-cloth-name{position:relative;display:flex;align-items:center;justify-content:center;padding:0 10px;width:min(170px,100%);aspect-ratio:3}
@@ -957,10 +958,30 @@ body[data-mode="totehmize"] :is(#paper,#paper-say){display:none}
 /* La case du CENTRE laisse passer le geste : le slogan et le totem sont DEVANT, dans `.hero`. */
 #tzv-center{pointer-events:none}
 #tzv-center>*{pointer-events:auto}
+/* ELLE COMMENCE OÙ EST LE TOTEM, jamais au milieu de l'écran : sinon la colonne se recentrait à chaque
+   box ajoutée et passait SOUS le slogan. `--tz-c-top` = le haut du totem (le sélecteur prend sa place,
+   c'est la continuité du § 5) ; `--tz-c-under` = son bas (le chantier se range dessous, le logo replié
+   restant visible au-dessus). Les deux sont mesurés par `mesurerCentre()`. */
+body[data-mode="totehmize"] #tzv-center{justify-content:flex-start;padding-top:var(--tz-c-top,150px)}
+body[data-mode="totehmize"] #tzv-center #tz-papers{margin-top:0}
+body.is-tz-edit #tzv-center{padding-top:var(--tz-c-under,250px)}
 /* Le slogan et les touches passent devant le plan ; la hero ne vole aucun geste. */
 body[data-mode="totehmize"] .hero{position:relative;z-index:38;pointer-events:none;
   padding-bottom:calc(var(--tz-rep) + 10px)}
-body[data-mode="totehmize"] .hero :is(#hi,#bq-keys,#tz-totem){pointer-events:auto}
+body[data-mode="totehmize"] .hero :is(#hi,#tz-totem,#bq-keys>*){pointer-events:auto}
+/* ▭ ET ⟲ MONTENT DANS LA BARRE DU HAUT (03/12, mesuré) : au milieu de la colonne du héros, la rangée
+   se posait SUR la liste des box et sur le chantier, et leur mangeait le tap. En haut, entre le coin
+   membre (à gauche) et la CROIX (à droite), elles commandent la page sans croiser le plan. La rangée
+   est large et pleine de vide : seules les TOUCHES prennent le geste. */
+body[data-mode="totehmize"] .hero #bq-keys{position:fixed;z-index:42;pointer-events:none;
+  top:max(14px,env(safe-area-inset-top));left:50%;translate:-50% 0;margin:0;align-items:center}
+/* HORS DU CENTRE, le slogan ET le totem restent VISIBLES (les deux éléments voyageurs du § 6) mais ils
+   ne prennent plus le tap : un gros rond de style, un tiroir de FAQ ou le bouton [Order · …] passe
+   dessous, et c'est LUI qu'on touche. Au centre et en neutre le slogan avance la méthode et le totem
+   ouvre les cinq vues ; dans la vue Name, c'est le VERSO du slogan qu'on signe — le champ garde donc sa
+   prise. Le raccourci « le totem ramène au centre » reste au clavier (il garde le focus). */
+body[data-tzv]:not([data-tzv="center"]):not([data-tzv=""]) .hero :is(#hi,#tz-totem){pointer-events:none}
+.hero #nm-q{pointer-events:auto}
 
 /* ══ LE TOTEM-BOUTON — D'ABORD UN LOGO (§ 5) ═══════════════════════════════════════════════════════
    Wah : « un clic le déploie en sélecteur des 5 vues… une fois la box choisie il se replie en logo,
@@ -1115,8 +1136,10 @@ body[data-mode="totehmize"] #tz-report{display:flex}
 .atelier-drawer summary:focus-visible{outline:1px solid #fff;outline-offset:3px}
 
 /* 5.2 · STYLE — une colonne VERTICALE de GROS ronds, bien visibles (Wah). */
-#tz-styles{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 2px}
-.tz-style{position:relative;width:min(70vw,208px);aspect-ratio:1;border:0;border-radius:50%;
+/* `flex:none` : la vue est une colonne flex qui DÉFILE — comprimée, elle écrasait les ronds par leur
+   `aspect-ratio` (mesuré : 149 px au lieu de 232). La colonne garde sa taille, la vue défile. */
+#tz-styles{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 2px;flex:none}
+.tz-style{position:relative;width:min(76vw,232px);aspect-ratio:1;border:0;border-radius:50%;
   background:#15151b;color:#fff;cursor:pointer;overflow:hidden;flex:none;
   display:flex;align-items:center;justify-content:center;padding:14px;
   -webkit-tap-highlight-color:transparent;transition:transform .2s ease,box-shadow .2s ease}
@@ -1734,7 +1757,7 @@ const PASSAGE=(()=>{
             <details class="atelier-drawer" name="tzfaq"><summary>Totehmize my piece</summary>
               <p>A box or a photograph inspires an artwork, hand-painted on a piece you own by an artist in your city.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>Pigments that outlive us</summary>
-              <p>Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a luxury piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></details>
+              <p>Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a high-end piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>Thirty days, or refunded</summary>
               <p>We give ourselves one month to find and secure the right artist — local, through a partner gallery — for your budget and your taste. If the project cannot be done, the deposit is refunded <span class="pin">in full</span>. Once the artist is secured, the work is in the gallery within two weeks.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We read the material</summary>
@@ -1861,10 +1884,14 @@ const PASSAGE=(()=>{
       <button type="button" role="tab" data-hb-tab="cloths" class="is-on" aria-selected="true">My Totehm Streetwear Cloths</button>
       <button type="button" role="tab" data-hb-tab="luxury" aria-selected="false">My Totehmizations</button>
       <button type="button" role="tab" data-hb-tab="account" aria-selected="false">My account</button>
+      <button type="button" role="tab" data-hb-tab="news" class="hb-t2" aria-selected="false">Dope news</button>
+      <button type="button" role="tab" data-hb-tab="contact" class="hb-t2" aria-selected="false">Contact</button>
     </nav>
     <section id="hb-cloths" class="hb-panel hb-after" role="tabpanel" aria-label="My Totehm Streetwear Cloths"></section>
     <section id="hb-luxury" class="hb-panel hb-after" role="tabpanel" aria-label="My Totehmizations"></section>
     <section id="hb-account" class="hb-panel hb-after" role="tabpanel" aria-label="My account"></section>
+    <section id="hb-news" class="hb-panel hb-after" role="tabpanel" aria-label="Dope news"></section>
+    <section id="hb-contact-p" class="hb-panel hb-after" role="tabpanel" aria-label="Contact"></section>
   </div>
   <button id="hb-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key hb-after" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
@@ -2592,7 +2619,9 @@ const HB={mode:null,seq:0,ouverture:null,ferme:false,retour:null,onglet:null};
 const HB_PANNEAU=$('hb'), HB_FOND=$('hb-bg'), HB_NOM=$('hb-nom'), HB_CROIX=$('hb-x');
 const MOUVEMENT_REDUIT=matchMedia('(prefers-reduced-motion:reduce)');
 function bqInerte(on){
-  for(const el of [$('hero'),$('bjoy'),$('bq-sticker'),$('bq-top'),document.querySelector('body>.mc-terms')]) el.inert=on;
+  /* 03/12 — le losange `#bjoy` est retiré ; le plan des vues `#tz` prend sa place dans la liste. */
+  for(const el of [$('hero'),$('tz'),$('tz-joy'),$('tz-report'),$('bq-sticker'),$('bq-top'),
+                   document.querySelector('body>.mc-terms')]) if(el) el.inert=on;
 }
 function hbNom(nom){ HB_NOM.textContent=$('sl-name').textContent=nom; }
 function hbPrefix(){ const d=new Date(),y=d.getFullYear(),e=d.getMonth()>=5?y:y-1; return Math.max(e-2026,0)+'.'; }
@@ -2811,12 +2840,7 @@ function hbDos(mode,service){
   HB.retour=document.activeElement===document.body?$(mode==='board'?'bq-flip':'hi'):document.activeElement;
   bqInerte(true);
   if(mode==='board'){
-    if(service){
-      HB.onglet=HB_PANNEAU.dataset.tab;
-      HB_PANNEAU.dataset.service=service;
-      HB_PANNEAU.setAttribute('aria-label',service==='news'?'Dope news':'Contact');
-      hbTab('account');
-    }
+    if(service){ HB.onglet=HB_PANNEAU.dataset.tab; hbTab(service); }
     hbTableau();
   }
   HB.ouverture=hbOuvrir(mode);
@@ -2841,8 +2865,6 @@ async function hbFermer(){
   if(mode!=='q'){
     if(HB.onglet){
       hbTab(HB.onglet);HB.onglet=null;
-      delete HB_PANNEAU.dataset.service;
-      HB_PANNEAU.setAttribute('aria-label','My Higher');
     }
     bqInerte(false);
     HB.retour?.focus({preventScroll:true});
@@ -2934,13 +2956,13 @@ const HB_LUX={quoted:'deposited',paid:'paid',requested:'studied',declined:'refun
 const hbVide=t=>'<div class="hb-vide">'+esc(t)+'</div>';
 const hbClothName=name=>'<div class="hb-cloth-name">'+HIGHER_SVG+'<b>'+esc(name)+'</b></div>';
 const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<br><button type="button" data-hb-connect="1">connect with my totehm</button></div>';
-/* 28/11 — MY ACCOUNT : dope news et contact. Les titres sont des LIGNES grises (`span`) : le corail est le nom
+/* 28/11 — DOPE NEWS et CONTACT, chacun son ONGLET depuis le 03/12 (§ 7). Les titres sont des LIGNES grises (`span`) : le corail est le nom
    du membre, rien d'autre. */
-const hbNews=signe=>'<div class="hb-row" data-service-row="news"><span>dope news</span>'
+const hbNews=signe=>'<div class="hb-row"><span>dope news</span>'
   +(signe?'':'<input class="line-input" id="hb-news-q" type="email" maxlength="120" placeholder="your@email" aria-label="Your email" autocomplete="email" enterkeyhint="send">')
   +'<div class="hb-acts"><button type="button" data-hb-news="1">email me dope news</button></div>'
   +'<div class="note dim" id="hb-news-n" role="status"></div></div>';
-const hbContact=email=>'<form class="hb-row" id="hb-contact" data-service-row="contact" novalidate><span>contact</span>'
+const hbContact=email=>'<form class="hb-row" id="hb-contact" novalidate><span>contact</span>'
   +'<input class="line-input" name="email" type="email" maxlength="254" placeholder="your@email" autocomplete="email" value="'+esc(email)+'">'
   +'<textarea name="message" maxlength="2000" rows="4" placeholder="your message"></textarea>'
   +'<input class="hb-pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
@@ -2955,7 +2977,8 @@ async function hbTableau(){
   hbNom(String(d.pseudo||'').trim());
   if(!d.signed_in){
     $('hb-cloths').innerHTML=hbConnect; $('hb-luxury').innerHTML=hbConnect;
-    $('hb-account').innerHTML=hbConnect+hbNews(false)+hbContact(''); return;
+    $('hb-account').innerHTML=hbConnect;
+    $('hb-news').innerHTML=hbNews(false); $('hb-contact-p').innerHTML=hbContact(''); return;
   }
   const cl=Array.isArray(d.cloths)?d.cloths:[];
   $('hb-cloths').innerHTML=cl.length?cl.map(c=>'<div class="hb-row">'+(c.name?hbClothName(c.name):'')
@@ -2968,11 +2991,12 @@ async function hbTableau(){
   $('hb-luxury').innerHTML=lx.length?lx.map(q=>'<div class="hb-row">'+(q.name?hbClothName(q.name):'<b>'+esc(q.brand||'')+'</b>')
     +'<span>'+[q.brand,q.piece,q.at].filter(Boolean).map(esc).join(' · ')+'</span>'
     +'<span>'+esc(HB_LUX[q.status]||q.status||'')+'</span></div>').join('')
-    :hbVide('No luxury project yet.');
+    :hbVide('No hand-painted project yet.');
   $('hb-account').innerHTML='<div class="hb-row"><div class="hb-acts"><button type="button" data-hb-com="1">my totehm</button>'
     +'<button type="button" data-hb-out="1">sign out</button>'
-    +'<a href="/terms_of_sale" target="_blank" rel="noopener">simple terms of sale</a></div></div>'
-    +hbNews(true)+hbContact((await sb.auth.getSession()).data.session?.user?.email||'');
+    +'<a href="/terms_of_sale" target="_blank" rel="noopener">simple terms of sale</a></div></div>';
+  $('hb-news').innerHTML=hbNews(true);
+  $('hb-contact-p').innerHTML=hbContact((await sb.auth.getSession()).data.session?.user?.email||'');
 }
 $('decode-back').onclick=()=>{$('decode-fs').classList.remove('show');if(new URLSearchParams(location.search).has('decode'))history.replaceState(null,'','/');};
 /* Le câblage de la page d'un Cloth : le dope, et une photo qu'on ouvre en entier.
@@ -4155,8 +4179,21 @@ const TZ=(()=>{
     if(c==='left') entrerCloth();
     garder();
   }
+  /* LA CASE DU CENTRE SE CALE SUR LE TOTEM, pas sur le milieu de l'écran : son haut (le sélecteur prend
+     la place du logo) et son bas (le chantier se range dessous). Mesuré sur la BOÎTE DE MISE EN PAGE
+     (`offsetTop`), jamais sur le rectangle rendu : déployé, le logo porte un `scale(.68)`. */
+  function mesurerCentre(){
+    if(document.body.dataset.mode!=='totehmize') return;
+    const h=$('hero'); if(!h||totem.offsetParent===null) return;
+    const haut=h.getBoundingClientRect().top+totem.offsetTop;
+    el.style.setProperty('--tz-c-top',Math.round(haut)+'px');
+    el.style.setProperty('--tz-c-under',Math.round(haut+totem.offsetHeight+12)+'px');
+  }
   function peindre(){
     const fin=ici==='out';
+    document.body.dataset.tzv=ouvert?ici:'';
+    document.body.classList.toggle('is-tz-edit',!!editeur);
+    mesurerCentre();
     for(const [k,v] of Object.entries(VUE)){
       const actif=k===ici;
       const visible=actif||(!fin&&k!=='out');
@@ -4957,6 +4994,8 @@ const TZ=(()=>{
     placer(c||'center',false);
     requestAnimationFrame(()=>requestAnimationFrame(()=>peindre()));
   }
+  /* La colonne du héros bouge avec l'écran : on remesure, jamais de valeur en dur. */
+  window.addEventListener('resize',()=>{ if(ouvert) mesurerCentre(); });
   function rendre(){
     if(!ouvert) return;
     ouvert=false;
@@ -4979,7 +5018,12 @@ const TZ=(()=>{
     ici:()=>ici,
     /* Les anciennes adresses, traduites (§ 8). */
     arriver(url){
-      const mode=url.searchParams.get('mode'), wear=url.searchParams.get('wear');
+      /* `/streetwear` et `/luxury` arrivent ici par un rewrite, DONC avec toute leur requête intacte
+         (une 301 vers `/?mode=…` perdrait `wear`, `project`, `cloth` : Vercel n'ajoute pas la requête
+         d'origine à une destination qui en porte déjà une). Le CHEMIN dit alors le mode. */
+      const chemin=/^\/(streetwear|luxury)(\.html)?$/.exec(url.pathname);
+      const mode=url.searchParams.get('mode')||(chemin?(chemin[1]==='luxury'?'luxury':'streetwear'):null);
+      const wear=url.searchParams.get('wear');
       const paye=url.searchParams.get('paid')==='1', annule=url.searchParams.get('cancel')==='1';
       if(mode==='luxury') poserKind('hand');
       else if(mode==='streetwear'||mode==='totehmize') poserKind('streetwear');
@@ -5019,7 +5063,7 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
   manche:!!document.querySelector('#tz-joy .tz-stick'),
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),
   /* Le Totem Paper : combien de films sur le réseau (0 avant le premier clic), et où en est la méthode. */
-  paper:{on:PAPER.actif(), step:PAPER.pas(), steps:PAPER.etapes(),
+  paper:{on:PAPER.actif(), step:PAPER.pas(), films:PAPER.etapes(),
          loaded:[...document.querySelectorAll('#paper video')].filter(v=>!!v.getAttribute('src')).length},
   tz:TZ.etat(),
   club_links:document.querySelectorAll('[data-club]').length, logos:document.querySelectorAll('.brand-logo,img[src*="champion"]').length,
@@ -5080,13 +5124,13 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
     const entre=TZ.arriver(url);
     if(!['box','media','spot'].includes(vue)){
       if(entre){ for(const k of ['mode','wear','shot','paid','cancel','cloth']) url.searchParams.delete(k);
-                 history.replaceState(history.state,'',url.pathname+(url.search||'')); }
+                 history.replaceState(history.state,'','/'+(url.search||'')); }
       PASSAGE.pret(); return;
     }
     const prise=url.searchParams.get('shot')||'', projet=url.searchParams.get('project');
     if(!ME){ ECO_AUTH.login(false,url.pathname+url.search); return; }
     for(const k of ['view','mode','shot','project','wear']) url.searchParams.delete(k);
-    history.replaceState(history.state,'',url);
+    history.replaceState(history.state,'','/'+(url.search||''));
     VUES.ouvrir(({box:'h',media:'g',spot:'d'})[vue],prise);
     /* 30/11 — revenu d'un atelier : le chantier du projet rouvre sur ses photos, elles arrivent (0,9 s au plus),
        PUIS le tour de page (figé jusque-là) redescend — rien ne paraît après coup. */
@@ -5144,7 +5188,7 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
     const parentButton = scope.closest(buttonSelector);
     const buttons = [...(parentButton ? [parentButton] : []),...scope.querySelectorAll(buttonSelector)];
     buttons.forEach(b => {
-      if (b.closest('#joy,#totehm-paper,#tz-papers,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
+      if (b.closest('#joy,#totehm-paper,#tz-papers,#tz-boxes,#tz-styles,#tz-report,#tz-joy,#tz-cl-sizes,#tz-faq,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;
