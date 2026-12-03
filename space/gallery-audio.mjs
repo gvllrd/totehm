@@ -12,7 +12,22 @@ export function createGalleryAudio() {
   let suspendTimer = null, suspendPromise = null, resumePromise = null, resumeBlocked = false;
   const tones = [], breaths = new Set(), weather = [], modulators = [], weatherBuffers = [];
   const magneticGains = [0, 0];
-  let weatherGain = 0;
+  let weatherGain = 0, breakerPhase = null;
+  let swellLayer = null, foamLayer = null;
+
+  function shapeBreaker() {
+    if (!swellLayer || !foamLayer) return;
+    // Phase decreases as the front passes. The low roar arrives before the
+    // folded lip (phase ~1), then brighter aerated water drains behind it.
+    const pulse = (centre, sharpness) => Math.exp(sharpness * (Math.cos(breakerPhase - centre) - 1));
+    const swell = breakerPhase === null ? .36 : pulse(1.75, 1.2);
+    const crash = breakerPhase === null ? .16 : pulse(.96, 7);
+    const wash = breakerPhase === null ? .28 : pulse(.12, 1.9);
+    glide(swellLayer.level.gain, .24 + .63 * swell + .37 * crash, .18);
+    glide(swellLayer.low.frequency, 180 + 240 * swell + 480 * crash, .16);
+    glide(foamLayer.level.gain, .038 + .31 * crash + .15 * wash, .14);
+    glide(foamLayer.low.frequency, 1050 + 3000 * crash + 870 * wash, .22);
+  }
 
   const audible = () => unlocked && active && !muted && !disposed;
   const hold = (parameter, time) => {
@@ -93,6 +108,7 @@ export function createGalleryAudio() {
     cancelSuspension();
     mix();
     if (audible()) {
+      shapeBreaker();
       void resume();
     } else {
       stopBreaths();
@@ -169,11 +185,13 @@ export function createGalleryAudio() {
       level.connect(panner); panner.connect(kind === 'wind' ? windBus : seaBus);
       modulate(panner.pan, .023 + sway * .009, .14, .8 + sway);
     } else level.connect(kind === 'wind' ? windBus : seaBus);
-    modulate(level.gain, surge, gain * .43, 1.4 + sway);
-    modulate(level.gain, wash, gain * .18, 3.1 + sway);
+    modulate(level.gain, surge, gain * (kind === 'wind' ? .43 : .15), 1.4 + sway);
+    modulate(level.gain, wash, gain * (kind === 'wind' ? .18 : .08), 3.1 + sway);
     modulate(low.frequency, wash * .71, lowpass * .26, .2 + sway);
     source.start(0, buffer.duration * ((sway * .37) % 1));
-    weather.push({ kind, source, high, low, level, panner });
+    const layer = { kind, source, high, low, level, panner };
+    weather.push(layer);
+    return layer;
   }
   function initialiseWeather() {
     weatherBus = context.createGain(); weatherBus.gain.value = 0; weatherBus.connect(limiter);
@@ -186,8 +204,8 @@ export function createGalleryAudio() {
     // Broad, low-Q filters avoid synthetic whistles and piercing white noise.
     weatherLayer(pink, { kind: 'wind', highpass: 105, lowpass: 780, gain: .24, rate: .81, pan: -.28, sway: .2, surge: .079, wash: .137 });
     weatherLayer(white, { kind: 'wind', highpass: 820, lowpass: 3300, gain: .033, rate: .973, pan: .31, sway: .8, surge: .079, wash: .113 });
-    weatherLayer(pink, { kind: 'sea', highpass: 29, lowpass: 205, gain: .38, rate: .693, pan: .12, sway: 1.3, surge: .061, wash: .097 });
-    weatherLayer(white, { kind: 'sea', highpass: 390, lowpass: 2450, gain: .09, rate: 1.037, pan: -.16, sway: 1.8, surge: .061, wash: .097 });
+    swellLayer = weatherLayer(pink, { kind: 'sea', highpass: 29, lowpass: 205, gain: .38, rate: .693, pan: .12, sway: 1.3, surge: .061, wash: .097 });
+    foamLayer = weatherLayer(white, { kind: 'sea', highpass: 390, lowpass: 2450, gain: .09, rate: 1.037, pan: -.16, sway: 1.8, surge: .061, wash: .097 });
   }
   function initialise() {
     context = new AudioContextClass({ latencyHint: 'interactive' });
@@ -260,6 +278,14 @@ export function createGalleryAudio() {
     active = nextActive;
     exposure = nextExposure;
     shelter = nextShelter;
+    if (state.breakerPhase === null || Number.isFinite(state.breakerPhase)) {
+      const phase = state.breakerPhase;
+      // Coalesce sub-frame changes before scheduling Web Audio automation.
+      if ((phase === null) !== (breakerPhase === null) || Math.abs(phase - breakerPhase) >= .04) {
+        breakerPhase = phase;
+        if (audible() && zone === 'temple') shapeBreaker();
+      }
+    }
     if (activityChanged) synchronise();
     else if (changed) mix();
   }
@@ -337,6 +363,7 @@ export function createGalleryAudio() {
       try { modulation.oscillator.stop(); } catch { /* already stopped */ }
       modulation.oscillator.disconnect(); modulation.amount.disconnect();
     }
+    swellLayer = foamLayer = null;
     weather.length = 0; modulators.length = 0; weatherBuffers.length = 0;
     windBus?.disconnect(); seaBus?.disconnect(); weatherBus?.disconnect();
     windBus = null; seaBus = null; weatherBus = null; weatherGain = 0;

@@ -66,7 +66,7 @@ export function createTempleLandscape(scene,renderer,{onChange=()=>{},now=()=>ne
  cap.setAttribute('color',new T.BufferAttribute(capColours,3));cap.computeVertexNormals();const capMesh=new T.Mesh(cap,terrainMaterial);capMesh.name='Rock crown tucked beneath the ancient steps';root.add(capMesh);
 
  return{
-  root,get day(){return false;},get hour(){return hour;},
+  root,get breakerPhase(){return ocean.breakerPhase;},get day(){return false;},get hour(){return hour;},
   update(dt,eye,motion){
    if(disposed)return false;
    hour=now().getHours();

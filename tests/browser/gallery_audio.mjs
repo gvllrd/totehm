@@ -69,6 +69,22 @@ try{
   check(weatherRms>.0001&&weatherRms<.1,'weather remains audible away from every portal ('+weatherRms.toFixed(5)+' RMS)');
   const peak=await pg.evaluate(async()=>{let peak=0;for(let i=0;i<12;i++){const data=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(data);for(const x of data)peak=Math.max(peak,Math.abs(x));await new Promise(resolve=>setTimeout(resolve,100));}return peak;});
   check(peak>.0001&&peak<.95,'measured storm output is audible and has ample clipping headroom ('+peak.toFixed(5)+' peak)');
+  const breaker=await pg.evaluate(async()=>{
+    async function levelAt(phase){
+      audio.update({breakerPhase:phase});
+      await new Promise(resolve=>setTimeout(resolve,750));
+      let total=0;
+      for(let i=0;i<10;i++){
+        total+=rms();
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }
+      return total/10;
+    }
+    return {trough:await levelAt(-2.2),crest:await levelAt(.96),wash:await levelAt(.12)};
+  });
+  check(breaker.crest>breaker.trough*1.45&&breaker.wash>breaker.trough&&breaker.crest<.13,
+    'the breaking front rises audibly above the trough and leaves a trailing wash '+JSON.stringify(breaker));
+  await pg.evaluate(()=>audio.update({breakerPhase:null}));
   await pg.evaluate(()=>audio.update({zone:'void',proximity:0}));
   await pg.waitForTimeout(650);
   voidRms=await pg.evaluate(()=>rms());
@@ -79,7 +95,7 @@ try{
     return audio.diagnostics().transitions===1&&audio.diagnostics().voices===8&&noiseNodes.length===5
       &&buffer?.numberOfChannels===1&&buffer.duration>=.8&&buffer.duration<=1&&filters.at(-1)?.type==='lowpass';
   }),'entry creates one real, locally generated and low-pass-filtered breath buffer');
-  await pg.waitForTimeout(1100);
+  await pg.waitForFunction(()=>audio.diagnostics().voices===7,null,{timeout:5000});
   check(await pg.evaluate(()=>audio.diagnostics().voices===7),'temporary source is removed after its 0.8-second envelope');
   await pg.evaluate(()=>audio.update({active:false}));
   await pg.waitForTimeout(220);
@@ -107,7 +123,7 @@ try{
   await pg.waitForTimeout(150);
   check(await pg.evaluate(()=>audioContext.state==='running'&&constructions===1),'rapid activity changes neither strand suspension nor create extra contexts');
   await pg.evaluate(()=>audio.transition('return'));
-  await pg.waitForTimeout(1100);
+  await pg.waitForFunction(()=>audio.diagnostics().voices===7,null,{timeout:5000});
   check(await pg.evaluate(()=>audio.diagnostics().transitions===2&&audio.diagnostics().voices===7&&noiseNodes.length===6),'return uses a second synthetic breath and cleans it up');
   await pg.evaluate(()=>{audio.dispose();audio.dispose();});
   check(await pg.evaluate(()=>audio.diagnostics().state==='closed'&&audio.diagnostics().voices===0),'disposal is idempotent and removes every voice');

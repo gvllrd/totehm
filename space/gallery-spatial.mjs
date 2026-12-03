@@ -92,7 +92,7 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
  function syncSound(){
   const active=!hidden&&!list&&!paused&&experienceFrozenAt===null,distance=Math.hypot(eye.x,eye.z-L.frontZ,eye.y-1.65);
   const shelter=vesselMode!=='island'?.92:architecture.openAir?0:T.MathUtils.smoothstep(L.frontZ-eye.z,0,4)*T.MathUtils.smoothstep(L.halfWidth-Math.abs(eye.x),0,1.1)*T.MathUtils.smoothstep(eye.z-L.backZ,0,.8)*(1-T.MathUtils.smoothstep(eye.y,ceiling(eye.x,eye.z)-.8,ceiling(eye.x,eye.z)+.3));
-  sound.update({zone:physics.position.y>3000?'void':'temple',proximity:Math.max(0,1-distance/8),exposure:T.MathUtils.clamp((physics.position.y-GROUND)/10,0,1),shelter,active});
+  sound.update({breakerPhase:landscape.breakerPhase,zone:physics.position.y>3000?'void':'temple',proximity:Math.max(0,1-distance/8),exposure:T.MathUtils.clamp((physics.position.y-GROUND)/10,0,1),shelter,active});
   if(fireSound){
    const [x,y,z]=L.fireplace.position,dx=x-eye.x,dz=z-eye.z,distance=Math.hypot(dx,dz,y-eye.y);
    fireSound.update({active:vesselMode==='island'&&active,proximity:Math.max(0,1-distance/11),pan:(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(.01,Math.hypot(dx,dz))*.65});
