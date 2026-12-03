@@ -20,7 +20,7 @@ export function createOceanSpindrift(scene,{
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  for(let i=0;i<cloudCount;i++){
   const angle=i*2.399963229728653+(random()-.5)*.4;
-  const radius=400+Math.pow(random(),1.4)*1200;
+  const radius=315+Math.pow(random(),1.85)*1285;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius,life=random();
   const along=23+random()*19,cross=7+random()*7,height=2.1+random()*1.7,character=random();
   for(let j=0;j<4;j++){
@@ -50,7 +50,8 @@ export function createOceanSpindrift(scene,{
    void main(){
     float age=fract(aMistAnchor.z+uOceanTime*.073);
     OceanSurface initial=oceanSurface(aMistAnchor.xy,uOceanTime);
-    float phase=atan(sin(initial.phaseA-1.0058),cos(initial.phaseA-1.0058));
+    float launchPhase=sprayLaunchPhase(aMistAnchor.xy);
+    float phase=atan(sin(initial.phaseA-launchPhase),cos(initial.phaseA-launchPhase));
     vec2 q=aMistAnchor.xy-initial.gradientA*phase/max(dot(initial.gradientA,initial.gradientA),.00001);
     OceanSurface sea=oceanSurface(q,uOceanTime);
     vec3 worldCenter=vec3(0.,${WORLD_CENTER_Y}.,0.);
@@ -62,10 +63,10 @@ export function createOceanSpindrift(scene,{
     up=normalize(up+wind*(drift/waterRadius));
     wind=normalize(wind-up*dot(wind,up));
     vec3 across=normalize(cross(up,wind));
-    float lift=3.8*sin(age*3.14159265359);
+    float lift=(4.+9.*sea.breaking)*sin(age*3.14159265359);
     vec3 center=worldCenter+up*(waterRadius+lift);
     float expansion=.70+.30*smoothstep(0.,.75,age);
-    vec3 radii=vec3(aMistShape.xy*expansion,aMistShape.z);
+    vec3 radii=vec3(aMistShape.xy*expansion,aMistShape.z*(1.+sea.breaking*1.4));
     vec3 right=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]));
     vec3 screenUp=normalize(vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]));
     // Support of the oriented ellipsoid on the camera plane, with a small
@@ -143,7 +144,7 @@ export function createOceanSpindrift(scene,{
   root,
   diagnostics:()=>({kind:'raymarched-sea-spindrift',volumes:cloudCount,triangles:indices.length/3,
    samplesPerRay:5,shape:'wind-oriented ellipsoids',attachedToCrests:true,sphericalDrift:true,
-   maximumRadialRise:8,maximumOpacity:.13,maximumHalfAxes:[42,14,3.8],maximumCenterLift:3.8,
+   maximumRadialRise:23,maximumOpacity:.13,maximumHalfAxes:[42,14,9.12],maximumCenterLift:13,
    altitudeFade:[600,1400],distanceFade:[1450,2250],parentClock:true,borrowedUniforms:true,
    externalFiles:0,textures:0,disposed}),
   dispose(){if(disposed)return;disposed=true;geometry.dispose();material.dispose();root.removeFromParent();root.clear();}

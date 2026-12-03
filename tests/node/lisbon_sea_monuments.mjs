@@ -52,11 +52,11 @@ try{
  assert.equal(cristoRei.feetY,stillOceanHeight(CRISTO_REI_LOCATION.x,CRISTO_REI_LOCATION.z)-CRISTO_FEET_DEPTH);
  assert.ok(surfaceAttachedFoam&&water.contactFoam&&water.littoralSpilling);
  assert.equal(water.baseHeight,stillOceanHeight(0,0));
- assert.ok(water.wavelengthMetres>590&&water.crestUpperBound< -10);
+ assert.ok(water.wavelengthMetres>590&&water.crestUpperBound>100&&water.centralCalmRadius===110);
  assert.ok(water.wideBoreShoulder&&water.crestCurlMetres===12.4);
- assert.ok(water.coastalShoaling&&water.crestFaceCascades&&water.shoalCrestLift===9.5);
- assert.equal(oceanNY.diagnostics().shoalCrestLift,0);
- assert.equal(oceanNY.diagnostics().wideBoreShoulder,false);
+ assert.ok(water.coastalShoaling&&water.crestFaceCascades&&water.shoalCrestLift===164);
+ assert.equal(oceanNY.diagnostics().shoalCrestLift,152);
+ assert.equal(oceanNY.diagnostics().wideBoreShoulder,true);
  assert.equal(oceanNY.diagnostics().mainChop,1.8);
  assert.equal(oceanNY.diagnostics().contactFoam,false);
  const waveBound=(42*(1+.26+.095)+9*1.18+5+3.6+2.3+1.2)*CRISTO_WAVE_SHADOW.transmission;

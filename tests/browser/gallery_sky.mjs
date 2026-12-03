@@ -13,6 +13,27 @@ const state=pg=>pg.evaluate(()=>{
  return {frames:scene?.frames,sky:scene?.sky??scene?.landscape?.sky,ocean:scene?.landscape?.ocean};
 });
 
+// This patch looks into unobstructed sky from both terraces at 1440 × 900.
+// Count compact highlights above their local background, in the rendered image.
+async function visibleStars(pg){
+ const patch=await pg.screenshot({clip:{x:45,y:125,width:285,height:230}});
+ return pg.evaluate(async png=>{
+  const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
+  const canvas=new OffscreenCanvas(image.width,image.height),ctx=canvas.getContext('2d');
+  ctx.drawImage(image,0,0);
+  const {data,width,height}=ctx.getImageData(0,0,image.width,image.height);
+  const light=(x,y)=>data[(y*width+x)*4+1]; // City skies are monochrome.
+  let peaks=0,total=0;
+  for(let y=3;y<height-3;y++)for(let x=3;x<width-3;x++){
+   const value=light(x,y);
+   const nearby=(light(x-3,y)+light(x+3,y)+light(x,y-3)+light(x,y+3))/4;
+   if(value>nearby+32&&value>light(x-1,y)&&value>=light(x+1,y)&&value>light(x,y-1)&&value>=light(x,y+1))peaks++;
+   total+=value;
+  }
+  return {peaks,mean:total/((width-6)*(height-6))};
+ },patch.toString('base64'));
+}
+
 try{
  const catalogues=[];
  for(const [city,path] of [['lisbon','/lisbon-space'],['new-york','/new-york'],['origin','/origin?arrival=1']]){
@@ -51,7 +72,7 @@ try{
    check(sample.reducedStart.sky.colourOpening.phase===(city==='origin'?'settled':'monochrome'),city+' shows its intended sky immediately with reduced motion');
    const {skyMotion,dimension,catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,skyPalette,astrophotography}=sample.reducedStart.sky;
    catalogues.push({catalogue,stars,stellarColours,moonDirection,galacticNormal,companionGalaxy,emissionNebula,brightAnchors,shootingStars,comet,lunarRelief,galacticPlate,skyGrade,astrophotography});
-   check(stars===23500&&stellarColours===7&&brightAnchors===14&&lunarRelief&&sample.reducedStart.sky.photographicStarPoints===4608&&sample.reducedStart.sky.photographicLocalContrast&&comet===false&&shootingStars===0,city+' keeps the shared authored stars and lunar relief');
+   check(stars===112000&&stellarColours===7&&brightAnchors===14&&lunarRelief&&sample.reducedStart.sky.photographicStarPoints===4608&&sample.reducedStart.sky.photographicLocalContrast&&comet===false&&shootingStars===0,city+' keeps the shared authored stars and lunar relief');
    check(skyGrade==='astrophotographic-night'&&skyPalette===(city==='origin'?'black-cobalt-violet-turquoise-gold':'black-and-gray')&&galacticPlate.projection==='full-sphere-astrophotography'&&skyMotion.stellarScintillation===(city==='origin')&&skyMotion.travellingPigment===(city==='origin')&&astrophotography?.ready&&astrophotography.local&&astrophotography.dimensions.join(',')==='2048,1024',city+' renders its own palette and motion profile on the ESO panorama');
    const dimensional=city==='origin';
    check(sample.reducedStart.sky.lunarPhotograph.src==='/assets/gallery/sky/lroc-moon-2048.jpg',city+' uses the local NASA lunar map');
@@ -75,6 +96,10 @@ try{
    check(sample.animated.frames>sample.reducedEnd.frames,city+' keeps rendering the world');
    check(dimensional||!sample.animated.sky.animated&&sample.animated.sky.time===0,city+' keeps a fixed sky even with normal motion enabled');
    await pg.screenshot({path:out+'/'+city+'-sky.png'});
+   if(!dimensional){
+    sample.starPatch=await visibleStars(pg);
+    check(sample.starPatch.peaks>180&&sample.starPatch.mean<32,city+' resolves bright pinpoints above a dark sky in the terrace view');
+   }
    if(dimensional){
     check(sample.animated.sky.dimension.passage>0,'the passage from the event horizon intensifies the moving sky');
     await pg.waitForFunction(()=>window.__totehm_origin?.().sky?.dimension?.passage===0,null,{timeout:60000});
