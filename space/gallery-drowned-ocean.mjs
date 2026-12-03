@@ -3,7 +3,7 @@ import {WORLD_RADIUS,WORLD_CENTER_Y,drownedWorldGLSL} from './gallery-drowned-pl
 import {SKY_PLATE_GLSL} from './gallery-drowned-sky.mjs';
 import {createOceanFoam,OCEAN_FOAM_DOMAIN,OCEAN_FOAM_GLSL} from './gallery-ocean-foam.mjs';
 import {createOceanSpindrift} from './gallery-ocean-spindrift.mjs';
-import {CRISTO_REI_LOCATION,CRISTO_WAVE_SHADOW,oceanDomain} from './gallery-lisbon-water.mjs';
+import {CRISTO_REI_LOCATION,PONTE_25_ABRIL_LOCATION,LIBERTY_ANCHOR,MONUMENT_WAVE_SHADOW,oceanDomain} from './gallery-lisbon-water.mjs';
 
 // A dense radial surface resolves the water beside the sanctuary and the
 // distant breakers without placing an equally expensive grid on the horizon.
@@ -18,7 +18,8 @@ export function createDrownedOcean(scene,{
  const mainFrequency=coastal?.0105:.0136,mainOmega=coastal?Math.sqrt(9.81*mainFrequency):.365;
  const mainAmplitude=coastal?42:40,mainChop=coastal?1.46:1.8,mainCurl=coastal?12.4:10;
  const second=coastal?.26:.30,third=coastal?.095:.12,shoalLift=coastal?164:152;
- const [shoreX,shoreZ]=oceanDomain(CRISTO_REI_LOCATION.x,CRISTO_REI_LOCATION.z);
+ const monument=coastal?CRISTO_REI_LOCATION:LIBERTY_ANCHOR;
+ const [shoreX,shoreZ]=oceanDomain(monument.x,monument.z);
  const shore=`vec2(${shoreX.toFixed(5)},${shoreZ.toFixed(5)})`;
  const offshoreX=-240,offshoreZ=-360,offshoreRadius=Math.hypot(offshoreX,offshoreZ);
  const offshoreWarp=.45*Math.sin(offshoreX*.0013+offshoreZ*.0021)+.18*Math.sin(offshoreX*.004-offshoreZ*.002);
@@ -66,6 +67,15 @@ export function createDrownedOcean(scene,{
    float radius=length(anchor);
    return mix(1.02,1.43,smoothstep(220.,360.,radius)*(1.-smoothstep(530.,700.,radius)));
   }
+  // In the flooded harbour the long crest loses height across the two
+  // deeper channels. Return the slope as well so reflected light follows it.
+  ${coastal?`
+  vec3 harbourChannel(vec2 q,vec2 axis,float width){
+   vec2 along=normalize(axis),across=vec2(-along.y,along.x);
+   float x=dot(q,across)/width,z=(dot(q,along)-455.)/315.;
+   float depth=.96*exp(-x*x-z*z);
+   return vec3(1.-depth,2.*depth*(x*across/width+z*along/315.));
+  }`:''}
   float bandLimit(float phaseStep){return 1.-smoothstep(.7,1.2,phaseStep);}
   float bandDerivative(float phaseStep){float t=clamp((phaseStep-.7)/.5,0.,1.);return -12.*t*(1.-t);}
   struct OceanSurface{vec3 p;vec3 normal;vec3 outward;float waveHeight;float phaseA;float phaseB;vec2 gradientA;float crest;float breaking;float compression;float energy;float shortFoam;};
@@ -103,15 +113,15 @@ export function createDrownedOcean(scene,{
    float sampleStep=max(radialStep,angularStep);
    float stepDerivative=radialStep>=angularStep?(radius<${nearEdge}.?0.:farScale):${Math.PI*2/sectors};
    float e=u*u*(3.-2.*u);vec2 de=q/radius*(6.*u*(1.-u)/250.);
-   ${coastal?`
+   {
     vec2 lee=q-${shore};
     float distanceFromPier=max(length(lee),.001);
-    float apron=clamp((distanceFromPier-${CRISTO_WAVE_SHADOW.inner}.)/${CRISTO_WAVE_SHADOW.outer-CRISTO_WAVE_SHADOW.inner}.,0.,1.);
-    float shade=mix(${CRISTO_WAVE_SHADOW.transmission},1.,apron*apron*(3.-2.*apron));
-    float edgeSlope=(1.-${CRISTO_WAVE_SHADOW.transmission})*6.*apron*(1.-apron)/${CRISTO_WAVE_SHADOW.outer-CRISTO_WAVE_SHADOW.inner}.;
+    float apron=clamp((distanceFromPier-${MONUMENT_WAVE_SHADOW.inner}.)/${MONUMENT_WAVE_SHADOW.outer-MONUMENT_WAVE_SHADOW.inner}.,0.,1.);
+    float shade=mix(${MONUMENT_WAVE_SHADOW.transmission},1.,apron*apron*(3.-2.*apron));
+    float edgeSlope=(1.-${MONUMENT_WAVE_SHADOW.transmission})*6.*apron*(1.-apron)/${MONUMENT_WAVE_SHADOW.outer-MONUMENT_WAVE_SHADOW.inner}.;
     de=de*shade+e*edgeSlope*lee/distanceFromPier;
     e*=shade;
-    `:''}
+   }
    vec3 p=vec3(q.x,${BASE}.,q.y),dx=vec3(1,0,0),dz=vec3(0,0,1);
    vec2 a=q-vec2(-2900.,-4500.),b=q-vec2(-6500.,-4800.);
    float ra=max(length(a),1.),rb=max(length(b),1.);vec2 da=a/ra,db=b/rb;
@@ -191,6 +201,13 @@ export function createDrownedOcean(scene,{
     float shoal=leftBank*rightBank*alignment;
     vec2 shoalGradient=leftBank*rightBank*${coastal?'offshoreGradient':'vec2(0.)'}
      +radial*alignment*(rightBank*6.*bankIn*(1.-bankIn)/140.-leftBank*6.*bankOut*(1.-bankOut)/170.);
+    ${coastal?`
+    vec3 byCristo=harbourChannel(q,${shore},44.);
+    vec3 byBridge=harbourChannel(q,vec2(${PONTE_25_ABRIL_LOCATION.x}.,${PONTE_25_ABRIL_LOCATION.z}.),62.);
+    float channels=byCristo.x*byBridge.x;
+    shoalGradient=shoalGradient*channels+shoal*(byCristo.yz*byBridge.x+byBridge.yz*byCristo.x);
+    shoal*=channels;
+    `:''}
     // A broad shoulder on the seaward face carries the narrow crown.
     // Sections of the same crest peak at different times along the front.
     const vec2 lateral=vec2(-.839,.544);
@@ -318,6 +335,12 @@ export function createDrownedOcean(scene,{
     vec2 slopes=detailA.xy/max(detailA.z,.3)*.95+unturn(detailB.xy/max(detailB.z,.3))*.46+unturn(detailC.xy/max(detailC.z,.3))*.92;
     slopes*=1.-smoothstep(2400.,7000.,distanceToEye);
     vec3 n=normalize(waterFrame(ng,vWorld,q)*normalize(vec3(slopes,1.)));
+    float wall=1.-smoothstep(.20,.80,abs(ng.y));
+    vec3 upFace=vec3(0.,1.,0.)-ng*ng.y;
+    vec3 sideFace=cross(ng,upFace);
+    vec2 sheetUV=vec2(dot(vWorld.xz,vec2(.839,-.544)),vWaveHeight);
+    vec2 faceRipples=texture2D(uNormalMap,sheetUV/34.+vec2(.009,.021)*uOceanTime).xy*2.-1.;
+    n=normalize(n+wall*(1.-smoothstep(800.,2400.,distanceToEye))*.48*(sideFace*faceRipples.x+upFace*faceRipples.y));
     float nv=clamp(dot(n,view),.025,1.),nl=clamp(dot(n,uMoon),0.,1.);
     float fresnel=.0204+.9796*pow(1.-nv,5.);
     // Drained foam stretches down the storm direction, instead of painting
@@ -396,12 +419,15 @@ export function createDrownedOcean(scene,{
     float stream=clamp(dropping*vEnergy*curtain*.57*mix(.32,1.,smoothstep(.24,.64,vBreaking)),0.,.59);
     // Wind tears the luminous crown into irregular streaks. Keep the
     // trough transparent between the plunging crest and its trailing wash.
-    float tornLip=exp(-pow((apronFront-.25+(foamB.g-.5)*.30)/.28,2.));
+    float crownPhase=apronFront-.25+(foamB.g-.5)*.30;
+    float lipWidth=.13+.17*foamA.g+min(fwidth(crownPhase),.12);
+    float tornLip=exp(-pow(crownPhase/lipWidth,2.));
     float ledge=tornLip*vEnergy*smoothstep(.22,.80,foamPatch)*(.32+.68*lace);
     foam=clamp(foam+(1.-foam)*(stream+ledge*.62),0.,.96);
     float veil=crown*(1.-abs(ng.y))*smoothstep(.48,.78,whitewater.g)
      *smoothstep(.32,.68,drain.g)*(.35+.65*max(dot(-ng,uMoon),0.));
-    foam+=.14*(1.-foam)*veil;
+    float fineBubbles=smoothstep(.22,.74,drain.r)*smoothstep(.28,.78,whitewater.g);
+    foam+=.22*(1.-foam)*veil*fineBubbles;
     float rim=ledge*(1.-foam)*(.28+.72*(1.-nv));
     colour+=vec3(.034,.32,.37)*rim;
     colour+=vec3(.009,.042,.056)*dropping*vEnergy*(1.-foam)*smoothstep(.45,.86,curtain)*.78;

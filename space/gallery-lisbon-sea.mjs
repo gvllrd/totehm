@@ -5,7 +5,7 @@ import {WORLD_CENTER_Y,WORLD_RADIUS} from './gallery-drowned-planet.mjs';
 import {createCristoRei} from './gallery-cristo-rei.mjs';
 import {
  CRISTO_REI_LOCATION,PONTE_25_ABRIL_LOCATION,CRISTO_PEDESTAL_HEIGHT,CRISTO_STATUE_HEIGHT,
- BRIDGE_DECK_LOCAL_Y,BRIDGE_DECK_DEPTH,cristoFeetHeight,bridgeHeight,stillOceanHeight
+ BRIDGE_DECK_LOCAL_Y,BRIDGE_DECK_DEPTH,statueFeetHeight,bridgeHeight,stillOceanHeight
 } from './gallery-lisbon-water.mjs';
 
 export {CRISTO_REI_LOCATION,PONTE_25_ABRIL_LOCATION};
@@ -18,7 +18,7 @@ export function createLisbonSeaMonuments(scene,{mobile=false,onChange=()=>{}}={}
  loader?.setMeshoptDecoder(MeshoptDecoder);
  const changed=()=>{dirty=true;onChange();};
  const figure=createCristoRei({loader,onChange:changed});
- const cristo=CRISTO_REI_LOCATION,bridge=PONTE_25_ABRIL_LOCATION,feetY=cristoFeetHeight();
+ const cristo=CRISTO_REI_LOCATION,bridge=PONTE_25_ABRIL_LOCATION,feetY=statueFeetHeight(cristo);
  figure.root.position.set(cristo.x,feetY,cristo.z);figure.root.scale.setScalar(cristo.scale);
  const vertical=new T.Vector3(0,1,0),localUp=new T.Vector3(cristo.x,stillOceanHeight(cristo.x,cristo.z)-WORLD_CENTER_Y,cristo.z).normalize();
  figure.root.quaternion.setFromUnitVectors(vertical,localUp).multiply(new T.Quaternion().setFromAxisAngle(vertical,cristo.yaw));

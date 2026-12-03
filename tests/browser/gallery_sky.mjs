@@ -15,13 +15,12 @@ const state=pg=>pg.evaluate(()=>{
 
 // This patch looks into unobstructed sky from both terraces at 1440 × 900.
 // Count compact highlights above their local background, in the rendered image.
-async function visibleStars(pg){
- const patch=await pg.screenshot({clip:{x:45,y:125,width:285,height:230}});
+async function visibleStars(pg,screenshot){
  return pg.evaluate(async png=>{
   const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
-  const canvas=new OffscreenCanvas(image.width,image.height),ctx=canvas.getContext('2d');
-  ctx.drawImage(image,0,0);
-  const {data,width,height}=ctx.getImageData(0,0,image.width,image.height);
+  const width=285,height=175,canvas=new OffscreenCanvas(width,height),ctx=canvas.getContext('2d');
+  ctx.drawImage(image,45,110,width,height,0,0,width,height);
+  const {data}=ctx.getImageData(0,0,width,height);
   const light=(x,y)=>data[(y*width+x)*4+1]; // City skies are monochrome.
   let peaks=0,total=0;
   for(let y=3;y<height-3;y++)for(let x=3;x<width-3;x++){
@@ -31,7 +30,7 @@ async function visibleStars(pg){
    total+=value;
   }
   return {peaks,mean:total/((width-6)*(height-6))};
- },patch.toString('base64'));
+ },screenshot.toString('base64'));
 }
 
 try{
@@ -95,10 +94,10 @@ try{
    sample.animated=await state(pg);
    check(sample.animated.frames>sample.reducedEnd.frames,city+' keeps rendering the world');
    check(dimensional||!sample.animated.sky.animated&&sample.animated.sky.time===0,city+' keeps a fixed sky even with normal motion enabled');
-   await pg.screenshot({path:out+'/'+city+'-sky.png'});
+   const screenshot=await pg.screenshot({path:out+'/'+city+'-sky.png'});
    if(!dimensional){
-    sample.starPatch=await visibleStars(pg);
-    check(sample.starPatch.peaks>180&&sample.starPatch.mean<32,city+' resolves bright pinpoints above a dark sky in the terrace view');
+    sample.starPatch=await visibleStars(pg,screenshot);
+    check(sample.starPatch.peaks>180&&sample.starPatch.mean<12,city+' resolves bright pinpoints above a dark sky in the terrace view');
    }
    if(dimensional){
     check(sample.animated.sky.dimension.passage>0,'the passage from the event horizon intensifies the moving sky');

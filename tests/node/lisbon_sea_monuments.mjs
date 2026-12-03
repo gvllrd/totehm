@@ -7,7 +7,7 @@ import {createLisbonSeaMonuments} from '../../space/gallery-lisbon-sea.mjs';
 import {createCristoRei,CRISTO_MODEL,CRISTO_PEDESTAL_MODEL} from '../../space/gallery-cristo-rei.mjs';
 import {createDrownedOcean} from '../../space/gallery-drowned-ocean.mjs';
 import {
- BRIDGE_DECK_LOCAL_Y,BRIDGE_DECK_DEPTH,CRISTO_FEET_DEPTH,CRISTO_WAVE_SHADOW,
+ BRIDGE_DECK_LOCAL_Y,BRIDGE_DECK_DEPTH,STATUE_FOOT_CLEARANCE,MONUMENT_WAVE_SHADOW,
  CRISTO_REI_LOCATION,PONTE_25_ABRIL_LOCATION,stillOceanHeight,oceanDomain,bridgeHeight
 } from '../../space/gallery-lisbon-water.mjs';
 
@@ -49,7 +49,7 @@ const scene=new T.Scene(),monuments=createLisbonSeaMonuments(scene,{}),ocean=cre
 const oceanNY=createDrownedOcean(scene,{mobile:true});
 try{
  const {cristoRei,ponte25Abril,surfaceAttachedFoam}=monuments.diagnostics(),water=ocean.diagnostics();
- assert.equal(cristoRei.feetY,stillOceanHeight(CRISTO_REI_LOCATION.x,CRISTO_REI_LOCATION.z)-CRISTO_FEET_DEPTH);
+ assert.equal(cristoRei.feetY,stillOceanHeight(CRISTO_REI_LOCATION.x,CRISTO_REI_LOCATION.z)+STATUE_FOOT_CLEARANCE);
  assert.ok(surfaceAttachedFoam&&water.contactFoam&&water.littoralSpilling);
  assert.equal(water.baseHeight,stillOceanHeight(0,0));
  assert.ok(water.wavelengthMetres>590&&water.crestUpperBound>100&&water.centralCalmRadius===110);
@@ -59,8 +59,19 @@ try{
  assert.equal(oceanNY.diagnostics().wideBoreShoulder,true);
  assert.equal(oceanNY.diagnostics().mainChop,1.8);
  assert.equal(oceanNY.diagnostics().contactFoam,false);
- const waveBound=(42*(1+.26+.095)+9*1.18+5+3.6+2.3+1.2)*CRISTO_WAVE_SHADOW.transmission;
- assert.ok(cristoRei.pedestalTopY<cristoRei.stillWaterY-waveBound-.05,'The pedestal stays under even the maximum local drawdown');
+ // The protected footprint includes the feet and the breadth of the plinth.
+ // Outside the inner lee, bound travel towards the feet for every wave phase.
+ const {inner,outer,transmission}=MONUMENT_WAVE_SHADOW;
+ for(const sea of [water,oceanNY.diagnostics()]){
+  assert.ok(STATUE_FOOT_CLEARANCE-(sea.crestUpperBound-sea.baseHeight)*transmission>20);
+  const maxTravel=42*1.8+12.4*1.48+9*.28+5*.18;
+  for(let distance=inner;distance<outer;distance++){
+   const transmissionMax=transmission+(1-transmission)*T.MathUtils.smoothstep(distance+1,inner,outer);
+   assert.ok(distance-maxTravel*transmissionMax>40,'No translated offshore vertex can enter the footprint');
+  }
+  assert.ok(outer-maxTravel>40);
+ }
+ assert.ok(cristoRei.pedestalTopY>cristoRei.stillWaterY+30);
  const sculpture=figure.diagnostics();
  assert.ok(sculpture.loaded&&sculpture.pedestalLoaded&&sculpture.photographicRelief);
  assert.equal(sculpture.triangles,9604);

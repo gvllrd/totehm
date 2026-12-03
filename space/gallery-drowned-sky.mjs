@@ -36,8 +36,9 @@ export const SKY_PLATE_GLSL=`
    vec3 deepNightExposure(vec3 radiance,float colour){
     // Darken the photographed haze with a continuous curve. The separate
     // star geometry keeps its sharp highlights against the deeper sky.
-    float exposure=mix(.074,.21,colour);
-    return radiance*exposure/(1.+1.7*skyLuminance(radiance));
+    float luminance=skyLuminance(radiance);
+    float exposure=mix(.048,.15,colour)*mix(.36,1.,smoothstep(.012,.22,luminance));
+    return max(radiance-vec3(.0014),0.)*exposure/(1.+1.7*luminance);
    }
    float neutralGalacticLight(vec3 signal,vec3 neighbourhood){
     float light=skyLuminance(signal),local=skyLuminance(neighbourhood);
@@ -380,7 +381,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     if(rr>.25)discard;
     float core=exp(-rr*mix(mix(7.,32.,vGlint),57.,vAnchor));
     float edge=1.-smoothstep(.14,.25,rr);
-    float halo=exp(-rr*16.)*edge*(.018+.10*vGlint+.11*vAnchor);
+    float halo=exp(-rr*16.)*edge*(.010+.075*vGlint+.09*vAnchor);
     float angle=.12+.18*sin(vPhase);
     float sine=sin(angle),cosine=cos(angle);
     vec2 spike=abs(mat2(cosine,sine,-sine,cosine)*p);
@@ -389,6 +390,10 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     vec3 light=mix(vColour,vec3(1.,.983,.961),smoothstep(.37,.91,core)*(.48+.31*vAnchor));
     float neutral=dot(light,vec3(.2126,.7152,.0722));
     light=mix(vec3(neutral),light,smoothstep(.05,.48,uSkyReveal));
+    // Give only the resolved cores white headroom against the black sky.
+    float hot=smoothstep(.70,.96,vIntensity)*smoothstep(.27,.78,core);
+    light=mix(light,vec3(1.),hot);
+    opacity*=mix(1.,1.55,smoothstep(.38,.93,vIntensity));
     gl_FragColor=vec4(light,min(1.,opacity));
     #include <colorspace_fragment>
    }`

@@ -1,11 +1,11 @@
 import * as T from './vendor/three-0.180.0.mjs';
-import {LISBON_FRONT_NAMES,LISBON_FRONT_COPY} from './lisbon-first-page.mjs';
+import {LISBON_FRONT_NAMES,LISBON_FRONT_COPY,LISBON_HEADLINE_STYLE} from './lisbon-first-page.mjs';
 import {LISBON_URBEX_LAYOUT as L} from './gallery-lisbon-urbex-layout.mjs';
 import {createLisbonStreetObject,LISBON_STREET_OBJECTS} from './gallery-lisbon-street-objects.mjs';
 import {createLisbonSignRays} from './gallery-lisbon-projector.mjs';
 
 export const UFO_LISBON_SIGNS_LAYOUT=Object.freeze({
- position:L.play.screen,approach:Object.freeze([0,1.65,5.8]),target:Object.freeze([0,9.6,-12.7]),
+ position:L.play.screen,headlineY:6.65,approach:Object.freeze([0,1.65,5.8]),target:Object.freeze([0,9.6,-12.7]),
  href:'/play_lisbon_street?discover=1'
 });
 
@@ -43,7 +43,7 @@ export function createUfoLisbonSigns(parent,{mobile=false,onChange=()=>{},positi
  let active=false,opened=false,disposed=false,handoff=false,dirty=true,opens=0,time=0,lastPose=-1,openCallback=()=>{};
  let projector=null,projecting=true;
  function changed(){if(!disposed){dirty=true;onChange();}}
- function makeTitle(text,width,height,y,fontSize,color){
+ function makeTitle(text,width,height,y,fontSize,{color,family,weight}){
   const geometry=new T.PlaneGeometry(width,height);
   const material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,alphaTest:.02,depthWrite:false,toneMapped:false});
   const mesh=new T.Mesh(geometry,material);mesh.name=text;mesh.renderOrder=2;mesh.position.set(0,y,.14);root.add(mesh);
@@ -51,22 +51,22 @@ export function createUfoLisbonSigns(parent,{mobile=false,onChange=()=>{},positi
   if(context){
    canvas.width=2304;canvas.height=Math.max(128,Math.round(canvas.width*height/width));
    const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
-   texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;material.map=texture;
+   texture.minFilter=T.LinearMipmapLinearFilter;texture.anisotropy=4;material.map=texture;
    const draw=()=>{
     if(disposed)return;
     context.clearRect(0,0,canvas.width,canvas.height);context.textAlign='center';context.textBaseline='middle';
-    context.font=(fontSize===116?'700 ':'400 ')+fontSize+'px "Space Mono",monospace';
+    context.font=weight+' '+fontSize+'px '+family;
     context.fillStyle=color;context.fillText(text,canvas.width/2,canvas.height/2,canvas.width*.98);
     texture.needsUpdate=true;material.opacity=1;changed();
    };
-   draw();document.fonts?.ready?.then(draw);titleResources.push(texture);
+   draw();document.fonts?.load(weight+' '+fontSize+'px '+family,text).then(draw,()=>{});titleResources.push(texture);
   }
   titleResources.push(geometry,material);return mesh;
  }
 
- const screen=makeTitle(LISBON_FRONT_COPY.headline,12.5,1.35,.24,116,'#e1e2e8');
+ const screen=makeTitle(LISBON_FRONT_COPY.headline,24.2,2.50,UFO_LISBON_SIGNS_LAYOUT.headlineY,176,LISBON_HEADLINE_STYLE);
  screen.userData={...targetData,projectedTitle:true};pickables.push(screen);
- makeTitle(LISBON_FRONT_COPY.subtitle,7.4,.46,-.54,82,'#aeb5c8');
+ makeTitle(LISBON_FRONT_COPY.subtitle,10,.69,5.16,108,{color:'#aaa9b0',family:'"Space Mono",monospace',weight:400});
  for(const id of LISBON_FRONT_NAMES){
   const model=createLisbonStreetObject(id,{mobile,onChange:changed});
   const [x,y,z,yaw,pitch=0]=placement[id];

@@ -4,10 +4,11 @@ export const CRISTO_REI_LOCATION=Object.freeze({x:-500,z:-570,yaw:Math.atan2(500
 export const PONTE_25_ABRIL_LOCATION=Object.freeze({x:95,z:-870,yaw:Math.PI*.486,scale:1.17});
 export const CRISTO_PEDESTAL_HEIGHT=82;
 export const CRISTO_STATUE_HEIGHT=28;
-export const CRISTO_FEET_DEPTH=2.25;
+export const STATUE_FOOT_CLEARANCE=32;
+export const LIBERTY_ANCHOR=Object.freeze({x:-300,z:-167,scale:4.2,yaw:Math.atan2(300,167)});
 export const BRIDGE_DECK_LOCAL_Y=79;
 export const BRIDGE_DECK_DEPTH=76;
-export const CRISTO_WAVE_SHADOW=Object.freeze({inner:24,outer:110,transmission:.029});
+export const MONUMENT_WAVE_SHADOW=Object.freeze({inner:90,outer:220,transmission:.035});
 
 export function stillOceanHeight(x,z){
  const rho=Math.hypot(x,z);
@@ -20,8 +21,8 @@ export function oceanDomain(x,z){
  return [x*scale,z*scale];
 }
 
-export function cristoFeetHeight(){
- return stillOceanHeight(CRISTO_REI_LOCATION.x,CRISTO_REI_LOCATION.z)-CRISTO_FEET_DEPTH;
+export function statueFeetHeight({x,z}){
+ return stillOceanHeight(x,z)+STATUE_FOOT_CLEARANCE;
 }
 
 export function bridgeHeight(x,z,localY){

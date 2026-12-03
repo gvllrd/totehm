@@ -2,6 +2,7 @@
 export const LISBON_FRONT_NAMES=Object.freeze(['fire_exit','Heli','aed','green_walk','red_walk','pharma','destination','lisboa_city_hall','speed_bump_caution','crosswalk_caution','no_entry','no_parking','hospital','parking','Hotel','dead_end','roundabout','left_or_straight','no_uturn','priority','crosswalk','stop']);
 export const LISBON_FRONT_SIZE=Object.freeze({width:1600,height:900});
 export const LISBON_FRONT_COPY=Object.freeze({headline:'Make them useful for your brain',subtitle:'Neurological & Digital Street Art'});
+export const LISBON_HEADLINE_STYLE=Object.freeze({color:'#fbd5ca',family:'Quantico, sans-serif',weight:700});
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 function signRow(sizes,y){
  const slots=sizes.map(size=>size*1.085+9);
@@ -40,7 +41,7 @@ export function createLisbonFirstPage({width=1600,height=900,onChange=()=>{}}={}
  function draw(){if(disposed)return;ctx.setTransform(width/1600,0,0,height/900,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,1600,900);
   for(const sign of getDrawings()){ctx.save();ctx.translate(sign.x,sign.y);ctx.rotate(sign.rotation);ctx.globalAlpha=signOpacity();ctx.drawImage(sign.image,-sign.width/2,-sign.height/2,sign.width,sign.height);ctx.restore();}
   if(reveal<1){
-   ctx.save();ctx.globalAlpha=1-reveal;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e1e2e8';ctx.font='700 60px "Space Mono",monospace';ctx.fillText(LISBON_FRONT_COPY.headline,800,427);
+   ctx.save();ctx.globalAlpha=1-reveal;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=LISBON_HEADLINE_STYLE.color;ctx.font=`${LISBON_HEADLINE_STYLE.weight} 86px ${LISBON_HEADLINE_STYLE.family}`;ctx.fillText(LISBON_FRONT_COPY.headline,800,424,1280);
    ctx.fillStyle='#999aa6';ctx.font='400 23px "Space Mono",monospace';ctx.fillText(LISBON_FRONT_COPY.subtitle,800,501);ctx.restore();
   }onChange();
  }

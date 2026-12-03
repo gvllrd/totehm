@@ -2,20 +2,13 @@ import * as T from './vendor/three-0.180.0.mjs';
 import {GLTFLoader} from './vendor/GLTFLoader-0.180.0.mjs';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
 import {WORLD_CENTER_Y} from './gallery-drowned-planet.mjs';
-import {CRISTO_REI_LOCATION,cristoFeetHeight,stillOceanHeight} from './gallery-lisbon-water.mjs';
+import {LIBERTY_ANCHOR,statueFeetHeight,stillOceanHeight} from './gallery-lisbon-water.mjs';
 
-// Both monuments occupy the same position relative to their own island.
-export const LIBERTY_LOCATION=Object.freeze({
- x:CRISTO_REI_LOCATION.x,
- y:cristoFeetHeight(),
- z:CRISTO_REI_LOCATION.z,
- yaw:CRISTO_REI_LOCATION.yaw,
- scale:4.2
-});
+export const LIBERTY_LOCATION=Object.freeze({...LIBERTY_ANCHOR,y:statueFeetHeight(LIBERTY_ANCHOR)});
 
 export function createLiberty(scene,{mobile=false,onChange=()=>{},submerged=true}={}){
  const root=new T.Group();
- root.name='Liberty — monumental photogrammetric statue submerged in storm breakers';
+ root.name='Liberty — harbour statue on a stone plinth';
  root.position.set(LIBERTY_LOCATION.x,LIBERTY_LOCATION.y,LIBERTY_LOCATION.z);
  const {x,z,yaw}=LIBERTY_LOCATION;
  const up=new T.Vector3(0,1,0);
@@ -26,6 +19,13 @@ export function createLiberty(scene,{mobile=false,onChange=()=>{},submerged=true
 
  const geometries=new Set(),materials=new Set(),textures=new Set();
  let disposed=false,dirty=true,time=0,loaded=false,triangles=0;
+
+ // The scan starts at the soles. A stone plinth carries them down into the water.
+ const pedestal=new T.CylinderGeometry(5.8,7.3,18,8);
+ const granite=new T.MeshStandardMaterial({color:0x555657,roughness:.92});
+ const plinth=new T.Mesh(pedestal,granite);
+ plinth.name='Liberty waterfront plinth';plinth.position.y=-9;root.add(plinth);
+ geometries.add(pedestal);materials.add(granite);
 
  // Precise center of the gilded torch flame from HAER NY-138 photogrammetry scan
  const TORCH_POS=new T.Vector3(-3.693,43.988,6.361);

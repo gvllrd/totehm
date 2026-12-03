@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {launch,page} from './harness.mjs';
+import {UFO_LISBON_SIGNS_LAYOUT} from '../../space/gallery-ufo-lisbon-signs.mjs';
 import {LISBON_URBEX_LAYOUT as L} from '../../space/gallery-lisbon-urbex-layout.mjs';
 
 const origin='https://www.totehm.space';
@@ -125,7 +126,8 @@ try{
   check(prop.texturedShell&&prop.contactShadow&&prop.feet===2&&prop.tableYaw===L.controller.tableYaw&&prop.width===L.controller.width&&prop.width<.24,'The compact satin controller rests on two small feet and faces the chair');
   await pg.screenshot({path:path.join(output,'island.png')});
   await pg.emulateMedia({reducedMotion:'no-preference'});
-  await clickPoint(pg,[0,.96,L.seat.position[2]]);
+  // The top of the leather back is clear of the bottom navigation.
+  await clickPoint(pg,[0,1.27,L.seat.position[2]+.52]);
   await pg.waitForFunction(()=>{const world=window.__totehm_gallery();return world.seated&&world.camera.position[1]<1.1;});
   const seatedWorld=await current(pg),seatedCamera=seatedWorld.camera,shot=seatedCamera.position;
   const projected=Object.fromEntries(seatedWorld.projection.poses.map(pose=>[pose.id,pose]));
@@ -205,7 +207,8 @@ try{
   await pg.setViewportSize({width:1100,height:800});
   check(await pg.evaluate(()=>{const state=__totehm_projection_expansion();return state.stage==='closed'&&state.physicalPanelVisible&&state.overlays===0;}),'Closing restores the original tabletop controller and releases its lift');
 
-  await clickPoint(pg,L.play.screen);
+  const [titleX,installationY,titleZ]=L.play.screen;
+  await clickPoint(pg,[titleX,installationY+UFO_LISBON_SIGNS_LAYOUT.headlineY,titleZ+.14]);
   const discover=await experience(pg,'discover');
   await discover.locator('#sdisc-stage .is-first.show').waitFor();
   check(await discover.evaluate(()=>{

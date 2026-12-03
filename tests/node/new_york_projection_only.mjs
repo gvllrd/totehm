@@ -4,7 +4,7 @@ import {createNewYorkGallery} from '../../space/gallery-new-york.mjs';
 import {NEW_YORK_LAYOUT as L,NEW_YORK_FLOOR_RECTS,NEW_YORK_GROUND_OBSTACLES} from '../../space/gallery-new-york-layout.mjs';
 import {createNewYorkPhysics,createNewYorkWalkway} from '../../space/gallery-new-york-navigation.mjs';
 import {LIBERTY_LOCATION,createLiberty} from '../../space/gallery-liberty.mjs';
-import {CRISTO_REI_LOCATION,cristoFeetHeight} from '../../space/gallery-lisbon-water.mjs';
+import {STATUE_FOOT_CLEARANCE,stillOceanHeight} from '../../space/gallery-lisbon-water.mjs';
 
 for(const mobile of [false,true]){
  const scene=new T.Scene(),gallery=createNewYorkGallery(scene,null,{mobile});
@@ -26,9 +26,11 @@ for(const mobile of [false,true]){
   assert.ok(hit&&hit.point.y<=L.groundY+.001&&hit.point.y>=L.groundY-.0275,'Stone supports the same walking plane');
  }
  const liberty=createLiberty(scene,{mobile});
- assert.equal(LIBERTY_LOCATION.x,CRISTO_REI_LOCATION.x);
- assert.equal(LIBERTY_LOCATION.z,CRISTO_REI_LOCATION.z);
- assert.equal(LIBERTY_LOCATION.y,cristoFeetHeight());
+ const camera=new T.PerspectiveCamera(82,16/9,.1,22000);
+ camera.position.fromArray(L.entry);camera.lookAt(...L.look);camera.updateMatrixWorld();
+ const torch=liberty.root.localToWorld(new T.Vector3(-3.693,43.988,6.361)).project(camera);
+ assert.ok(torch.x>-.92&&torch.x<-.40&&Math.abs(torch.y)<.9,'The torch is framed on the left at entry');
+ assert.equal(LIBERTY_LOCATION.y-stillOceanHeight(LIBERTY_LOCATION.x,LIBERTY_LOCATION.z),STATUE_FOOT_CLEARANCE);
  assert.deepEqual(liberty.root.position.toArray(),[LIBERTY_LOCATION.x,LIBERTY_LOCATION.y,LIBERTY_LOCATION.z]);
  liberty.dispose();gallery.dispose();assert.equal(scene.children.length,0);
 }
