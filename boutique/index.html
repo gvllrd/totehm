@@ -879,6 +879,9 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
      · `totehmize`  le losange de totémisation.
    ▭ SELECT fait `neutre` → `search` ⇄ `totehmize` ; la CROIX ramène à `neutre`. */
 body[data-mode="neutre"] #tz-x,body[data-mode="neutre"] #bq-line{display:none}
+/* La CROIX ferme le mode (§ 4) : elle doit rester AU-DESSUS du plan des vues (`#tz`, z-index 36),
+   sinon elle se voit sans se toucher (mesuré le 03/12 : `#tz-roll` interceptait le clic). */
+body[data-mode="totehmize"] #tz-x{z-index:42}
 body[data-mode="totehmize"] :is(#bq-start,#bq-sticker,#bq-line){display:none}
 body[data-mode="search"] #bq-line{display:none}
 #bq-select .k2l span{color:#8a8a92;transition:color .2s ease}
