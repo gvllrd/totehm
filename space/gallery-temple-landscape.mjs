@@ -16,7 +16,7 @@ export function createTempleLandscape(scene,renderer,{onChange=()=>{},now=()=>ne
  const horizon=new T.Color(0x101e32),fog=new T.FogExp2(horizon,.00024);scene.fog=fog;
  const sky=createDrownedSky(root,{mobile,profile:place,onChange:changed});
  const planet=createDrownedPlanet(root,{mobile,onChange:changed,moonDirection:sky.moonDirection});
- const ocean=createDrownedOcean(root,{mobile,renderer,onChange:changed,moonDirection:sky.moonDirection,horizonColor:horizon,environmentTexture:sky.environmentTexture,photographUniforms:sky.photographUniforms,profile:place==='lisbon'?'lisbon':'open-ocean'});
+ const ocean=createDrownedOcean(root,{mobile,renderer,onChange:changed,moonDirection:sky.moonDirection,horizonColor:horizon,environmentTexture:sky.environmentTexture,photographUniforms:sky.photographUniforms,profile:place});
  const hemisphere=new T.HemisphereLight(0x95b5da,0x242032,.62);root.add(hemisphere);
  const moon=new T.DirectionalLight(0xc2d9ff,1.65);moon.position.copy(sky.moonDirection).multiplyScalar(100);moon.castShadow=true;
  moon.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);
@@ -66,7 +66,7 @@ export function createTempleLandscape(scene,renderer,{onChange=()=>{},now=()=>ne
  cap.setAttribute('color',new T.BufferAttribute(capColours,3));cap.computeVertexNormals();const capMesh=new T.Mesh(cap,terrainMaterial);capMesh.name='Rock crown tucked beneath the ancient steps';root.add(capMesh);
 
  return{
-  root,get breakerPhase(){return ocean.breakerPhase;},get day(){return false;},get hour(){return hour;},
+  root,get day(){return false;},get hour(){return hour;},
   update(dt,eye,motion){
    if(disposed)return false;
    hour=now().getHours();

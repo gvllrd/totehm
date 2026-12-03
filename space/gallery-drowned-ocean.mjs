@@ -3,7 +3,7 @@ import {WORLD_RADIUS,WORLD_CENTER_Y,drownedWorldGLSL} from './gallery-drowned-pl
 import {SKY_PLATE_GLSL} from './gallery-drowned-sky.mjs';
 import {createOceanFoam,OCEAN_FOAM_DOMAIN,OCEAN_FOAM_GLSL} from './gallery-ocean-foam.mjs';
 import {createOceanSpindrift} from './gallery-ocean-spindrift.mjs';
-import {CRISTO_REI_LOCATION,PONTE_25_ABRIL_LOCATION,LIBERTY_ANCHOR,MONUMENT_WAVE_SHADOW,oceanDomain} from './gallery-lisbon-water.mjs';
+import {CRISTO_REI_LOCATION,CRISTO_WAVE_SHADOW,LIBERTY_ANCHOR,LIBERTY_WAVE_SHADOW,oceanDomain} from './gallery-lisbon-water.mjs';
 
 // A dense radial surface resolves the water beside the sanctuary and the
 // distant breakers without placing an equally expensive grid on the horizon.
@@ -17,15 +17,11 @@ export function createDrownedOcean(scene,{
  const coastal=profile==='lisbon';
  const mainFrequency=coastal?.0105:.0136,mainOmega=coastal?Math.sqrt(9.81*mainFrequency):.365;
  const mainAmplitude=coastal?42:40,mainChop=coastal?1.46:1.8,mainCurl=coastal?12.4:10;
- const second=coastal?.26:.30,third=coastal?.095:.12,shoalLift=coastal?164:152;
+ const second=coastal?.26:.30,third=coastal?.095:.12,shoalLift=coastal?9.5:0;
  const monument=coastal?CRISTO_REI_LOCATION:LIBERTY_ANCHOR;
+ const waveShadow=coastal?CRISTO_WAVE_SHADOW:LIBERTY_WAVE_SHADOW;
  const [shoreX,shoreZ]=oceanDomain(monument.x,monument.z);
  const shore=`vec2(${shoreX.toFixed(5)},${shoreZ.toFixed(5)})`;
- const offshoreX=-240,offshoreZ=-360,offshoreRadius=Math.hypot(offshoreX,offshoreZ);
- const offshoreWarp=.45*Math.sin(offshoreX*.0013+offshoreZ*.0021)+.18*Math.sin(offshoreX*.004-offshoreZ*.002);
- const offshorePhase=Math.hypot(offshoreX+2900,offshoreZ+4500)*mainFrequency+offshoreWarp
-  -(coastal?2.15:1.68)+(coastal?2.85*T.MathUtils.smoothstep(730-offshoreRadius,0,550)
-   *(.63+.37*T.MathUtils.smoothstep(-offshoreZ/offshoreRadius,.2,.85)):0);
  const innerRings=mobile?12:16,nearRings=mobile?176:256,farRings=mobile?36:48;
  const nearEdge=mobile?1250:1400,rings=innerRings+nearRings+farRings,sectors=mobile?384:512;
  const nearStep=(nearEdge-110)/nearRings;
@@ -63,19 +59,6 @@ export function createDrownedOcean(scene,{
  }
  detailMap('sea-normal.webp','uNormalMap');detailMap('sea-foam.webp','uFoamMap');
  const surface=`
-  float sprayLaunchPhase(vec2 anchor){
-   float radius=length(anchor);
-   return mix(1.02,1.43,smoothstep(220.,360.,radius)*(1.-smoothstep(530.,700.,radius)));
-  }
-  // In the flooded harbour the long crest loses height across the two
-  // deeper channels. Return the slope as well so reflected light follows it.
-  ${coastal?`
-  vec3 harbourChannel(vec2 q,vec2 axis,float width){
-   vec2 along=normalize(axis),across=vec2(-along.y,along.x);
-   float x=dot(q,across)/width,z=(dot(q,along)-455.)/315.;
-   float depth=.96*exp(-x*x-z*z);
-   return vec3(1.-depth,2.*depth*(x*across/width+z*along/315.));
-  }`:''}
   float bandLimit(float phaseStep){return 1.-smoothstep(.7,1.2,phaseStep);}
   float bandDerivative(float phaseStep){float t=clamp((phaseStep-.7)/.5,0.,1.);return -12.*t*(1.-t);}
   struct OceanSurface{vec3 p;vec3 normal;vec3 outward;float waveHeight;float phaseA;float phaseB;vec2 gradientA;float crest;float breaking;float compression;float energy;float shortFoam;};
@@ -88,10 +71,8 @@ export function createDrownedOcean(scene,{
    float curlHeight=curl*.5;
    float height=amplitude*f+curlHeight*lip;
    float dh=amplitude*df+curlHeight*lipDerivative;
-   // The crown pitches over its front face before the whitewater falls.
-   float pitch=1.+.48*cos(phase-.65);
-   float travel=amplitude*chop*cos(phase)+curl*lip*pitch;
-   float dTravel=-amplitude*chop*sin(phase)+curl*(lipDerivative*pitch-.48*lip*sin(phase-.65));
+   float travel=amplitude*chop*cos(phase)+curl*lip;
+   float dTravel=-amplitude*chop*sin(phase)+curl*lipDerivative;
    vec2 shift=e*travel*direction;
    vec2 sx=(de.x*travel+e*dTravel*gradient.x)*direction+e*travel*dirDx;
    vec2 sz=(de.y*travel+e*dTravel*gradient.y)*direction+e*travel*dirDz;
@@ -113,15 +94,15 @@ export function createDrownedOcean(scene,{
    float sampleStep=max(radialStep,angularStep);
    float stepDerivative=radialStep>=angularStep?(radius<${nearEdge}.?0.:farScale):${Math.PI*2/sectors};
    float e=u*u*(3.-2.*u);vec2 de=q/radius*(6.*u*(1.-u)/250.);
-   {
+   ${coastal||profile==='new-york'?`
     vec2 lee=q-${shore};
     float distanceFromPier=max(length(lee),.001);
-    float apron=clamp((distanceFromPier-${MONUMENT_WAVE_SHADOW.inner}.)/${MONUMENT_WAVE_SHADOW.outer-MONUMENT_WAVE_SHADOW.inner}.,0.,1.);
-    float shade=mix(${MONUMENT_WAVE_SHADOW.transmission},1.,apron*apron*(3.-2.*apron));
-    float edgeSlope=(1.-${MONUMENT_WAVE_SHADOW.transmission})*6.*apron*(1.-apron)/${MONUMENT_WAVE_SHADOW.outer-MONUMENT_WAVE_SHADOW.inner}.;
+    float apron=clamp((distanceFromPier-${waveShadow.inner}.)/${waveShadow.outer-waveShadow.inner}.,0.,1.);
+    float shade=mix(${waveShadow.transmission},1.,apron*apron*(3.-2.*apron));
+    float edgeSlope=(1.-${waveShadow.transmission})*6.*apron*(1.-apron)/${waveShadow.outer-waveShadow.inner}.;
     de=de*shade+e*edgeSlope*lee/distanceFromPier;
     e*=shade;
-   }
+    `:''}
    vec3 p=vec3(q.x,${BASE}.,q.y),dx=vec3(1,0,0),dz=vec3(0,0,1);
    vec2 a=q-vec2(-2900.,-4500.),b=q-vec2(-6500.,-4800.);
    float ra=max(length(a),1.),rb=max(length(b),1.);vec2 da=a/ra,db=b/rb;
@@ -158,12 +139,12 @@ export function createDrownedOcean(scene,{
    vec2 modulationGradient=.095*cos(crossA)*crestGradientA-.045*sin(crossB)*crestGradientB;
    float spill=1.;
    vec2 spillGradient=vec2(0.);
-   const vec2 setGradient=vec2(.0022,.00115);
-   float setPhase=dot(q,setGradient)-time*.105+.8;
-   float lull=.5-.5*cos(setPhase),setEnvelope=1.-.40*lull*lull;
-   modulationGradient=modulationGradient*setEnvelope-modulation*.40*lull*sin(setPhase)*setGradient;
-   modulation*=setEnvelope;
    ${coastal?`
+    const vec2 setGradient=vec2(.0022,.00115);
+    float setPhase=dot(q,setGradient)-time*.105+.8;
+    float setEnvelope=.86+.14*cos(setPhase);
+    modulationGradient=modulationGradient*setEnvelope-modulation*.14*sin(setPhase)*setGradient;
+    modulation*=setEnvelope;
     const vec2 breakGradient=vec2(-.00284,.0021);
     float breakPhase=dot(q,breakGradient)-time*.086+1.13;
     float t=clamp((.5+.5*sin(breakPhase)-.25)/.60,0.,1.);
@@ -188,43 +169,32 @@ export function createDrownedOcean(scene,{
    // The normal follows both the crests and the variable spilling lip.
    float harmonicDerivative=${mainAmplitude.toFixed(1)}*(${second}*dha.x*sin(pa*2.)+${third}*dha.y*sin(pa*3.));
    float cva=.5+.5*sin(pa+.42),lipA=pow(cva,9.);
-   float pitchA=1.+.48*cos(pa-.65);
-   vec3 lipDirection=vec3(da.x*pitchA,.5,da.y*pitchA)*lipA;
+   vec3 lipDirection=vec3(da.x,.5,da.y)*lipA;
    dx+=e*la*modulation*(vec3(0.,harmonicDerivative*radial.x,0.)+lipDirection*curlGradient.x);
    dz+=e*la*modulation*(vec3(0.,harmonicDerivative*radial.y,0.)+lipDirection*curlGradient.y);
-   // The elevated bore is strongest off the island. It raises only the
-   // crests and never deepens the troughs at the submerged monuments.
-   if(radius>220.&&radius<700.){
-    float bankIn=clamp((radius-220.)/140.,0.,1.),bankOut=clamp((700.-radius)/170.,0.,1.);
-    float leftBank=bankIn*bankIn*(3.-2.*bankIn),rightBank=bankOut*bankOut*(3.-2.*bankOut);
-    float alignment=${coastal?'offshore':'1.'};
-    float shoal=leftBank*rightBank*alignment;
-    vec2 shoalGradient=leftBank*rightBank*${coastal?'offshoreGradient':'vec2(0.)'}
-     +radial*alignment*(rightBank*6.*bankIn*(1.-bankIn)/140.-leftBank*6.*bankOut*(1.-bankOut)/170.);
-    ${coastal?`
-    vec3 byCristo=harbourChannel(q,${shore},44.);
-    vec3 byBridge=harbourChannel(q,vec2(${PONTE_25_ABRIL_LOCATION.x}.,${PONTE_25_ABRIL_LOCATION.z}.),62.);
-    float channels=byCristo.x*byBridge.x;
-    shoalGradient=shoalGradient*channels+shoal*(byCristo.yz*byBridge.x+byBridge.yz*byCristo.x);
-    shoal*=channels;
-    `:''}
-    // A broad shoulder on the seaward face carries the narrow crown.
-    // Sections of the same crest peak at different times along the front.
-    const vec2 lateral=vec2(-.839,.544);
-    float crossSea=dot(q,lateral)*.014+time*.10+.45*sin(crossB);
-    float focus=.80+.20*sin(crossSea);
-    vec2 focusGradient=.20*cos(crossSea)*(.014*lateral+.45*cos(crossB)*crestGradientB);
-    float crestPhase=.5+.5*sin(pa+.31),facePhase=.5+.5*sin(pa-.22);
-    float crestCap=.32*pow(crestPhase,6.)+.68*facePhase*facePhase;
-    vec2 crestGradient=ga*(.96*pow(crestPhase,5.)*cos(pa+.31)+.68*facePhase*cos(pa-.22));
-    float waveEnvelope=e*la*modulation;
-    vec2 envelopeGradient=(de*la+radial*(e*dla))*modulation+e*la*modulationGradient;
-    float lift=${shoalLift.toFixed(1)}*shoal*crestCap*focus;
-    vec2 liftGradient=${shoalLift.toFixed(1)}*((shoalGradient*crestCap+shoal*crestGradient)*focus+shoal*crestCap*focusGradient);
-    p.y+=waveEnvelope*lift;
-    dx.y+=envelopeGradient.x*lift+waveEnvelope*liftGradient.x;
-    dz.y+=envelopeGradient.y*lift+waveEnvelope*liftGradient.y;
-   }
+   ${coastal?`
+    // The elevated bore is strongest off the island. It raises only the
+    // crests and never deepens the troughs at the submerged monuments.
+    if(radius>178.&&radius<796.){
+     float bankIn=clamp((radius-178.)/154.,0.,1.),bankOut=clamp((796.-radius)/302.,0.,1.);
+     float leftBank=bankIn*bankIn*(3.-2.*bankIn),rightBank=bankOut*bankOut*(3.-2.*bankOut);
+     float shoal=leftBank*rightBank*offshore;
+     vec2 shoalGradient=leftBank*rightBank*offshoreGradient
+      +radial*offshore*(rightBank*6.*bankIn*(1.-bankIn)/154.-leftBank*6.*bankOut*(1.-bankOut)/302.);
+     // A broad shoulder on the seaward face carries the narrow crown.
+     // The weighted sum is bounded by the same maximum lift as before.
+     float crestPhase=.5+.5*sin(pa+.31),facePhase=.5+.5*sin(pa-.22);
+     float crestCap=.76*pow(crestPhase,7.)+.24*pow(facePhase,3.);
+     vec2 crestGradient=ga*(.76*3.5*pow(crestPhase,6.)*cos(pa+.31)+.36*facePhase*facePhase*cos(pa-.22));
+     float waveEnvelope=e*la*modulation;
+     vec2 envelopeGradient=(de*la+radial*(e*dla))*modulation+e*la*modulationGradient;
+     float lift=${shoalLift.toFixed(1)}*shoal*crestCap;
+     vec2 liftGradient=${shoalLift.toFixed(1)}*(shoalGradient*crestCap+shoal*crestGradient);
+     p.y+=waveEnvelope*lift;
+     dx.y+=envelopeGradient.x*lift+waveEnvelope*liftGradient.x;
+     dz.y+=envelopeGradient.y*lift+waveEnvelope*liftGradient.y;
+    }
+   `:''}
    swell(p,dx,dz,db,dbx,dbz,pb,gb,9.,vec2(.18*hb,0.),.28,0.,e*lb,de*lb+radial*(e*dlb));
    dx.y+=e*lb*9.*.18*dhb*sin(pb*2.)*radial.x;dz.y+=e*lb*9.*.18*dhb*sin(pb*2.)*radial.y;
    const vec2 dc=vec2(.34014,.94037);float pc=dot(q,dc)*.035-time*.586+.7;
@@ -309,8 +279,10 @@ export function createDrownedOcean(scene,{
      float footprint=max(length(skyDerivative(dFdx(uv))*size),length(skyDerivative(dFdy(uv))*size));
      float lod=max(1.45+roughness*7.5,log2(max(1.,footprint))+1.1);
      vec3 blurred=textureLod(uPhotograph,uv,lod).rgb;
-     vec3 reflectedDust=vec3(neutralGalacticLight(blurred,blurred));
-     environment=mix(environment,.52*deepNightExposure(reflectedDust,0.),uPhotographBlend);
+     vec3 reflectedGalacticLight=nightPigment(blurred,blurred,galactic,uOceanTime*uPigmentSpeed);
+     vec2 opening=openingLight(galactic);
+     vec3 galacticReflection=mix(vec3(neutralGalacticLight(blurred)),reflectedGalacticLight*opening.y,opening.x);
+     environment=mix(environment,.52*deepNightExposure(galacticReflection,opening.x),uPhotographBlend);
     }
     #endif
     fill+=environment;
@@ -335,12 +307,6 @@ export function createDrownedOcean(scene,{
     vec2 slopes=detailA.xy/max(detailA.z,.3)*.95+unturn(detailB.xy/max(detailB.z,.3))*.46+unturn(detailC.xy/max(detailC.z,.3))*.92;
     slopes*=1.-smoothstep(2400.,7000.,distanceToEye);
     vec3 n=normalize(waterFrame(ng,vWorld,q)*normalize(vec3(slopes,1.)));
-    float wall=1.-smoothstep(.20,.80,abs(ng.y));
-    vec3 upFace=vec3(0.,1.,0.)-ng*ng.y;
-    vec3 sideFace=cross(ng,upFace);
-    vec2 sheetUV=vec2(dot(vWorld.xz,vec2(.839,-.544)),vWaveHeight);
-    vec2 faceRipples=texture2D(uNormalMap,sheetUV/34.+vec2(.009,.021)*uOceanTime).xy*2.-1.;
-    n=normalize(n+wall*(1.-smoothstep(800.,2400.,distanceToEye))*.48*(sideFace*faceRipples.x+upFace*faceRipples.y));
     float nv=clamp(dot(n,view),.025,1.),nl=clamp(dot(n,uMoon),0.,1.);
     float fresnel=.0204+.9796*pow(1.-nv,5.);
     // Drained foam stretches down the storm direction, instead of painting
@@ -357,16 +323,14 @@ export function createDrownedOcean(scene,{
     float roughness=.21+.075*foamB.g+smoothstep(900.,5500.,distanceToEye)*.085+.08*smoothstep(.52,.92,vBreaking);
     vec3 reflected=reflect(-view,n),sky=marineSky(reflected,roughness);
     // Clear deep water, moonlit body, and light transmitted through thin crests.
-    float height=smoothstep(-48.,122.,vWaveHeight),hemi=.5+.5*max(ng.y,0.);
+    float height=clamp((vWaveHeight+50.)/100.,0.,1.),hemi=.5+.5*max(ng.y,0.);
     float trough=smoothstep(-42.,26.,vWaveHeight);
     float faceLight=(.26+.50*nl+.24*hemi)*mix(.52,1.,trough);
     vec3 water=mix(vec3(.0015,.009,.018),vec3(.010,.052,.075),height)*faceLight;
     water+=vec3(.002,.009,.016)*(.30+.70*hemi)*mix(.52,1.,trough);
     float thin=pow(max(dot(-ng,uMoon),0.),1.5)*vCrest*(.35+.65*(1.-nv));
     float through=pow(max(dot(view,-uMoon),0.),3.)*vCrest;
-    float crown=smoothstep(42.,138.,vWaveHeight);
-    float scattered=crown*(.24+.76*max(dot(-ng,uMoon),0.))*(.50+.50*foamB.g);
-    water+=vec3(.024,.158,.185)*(thin+through*.48)+vec3(.009,.065,.092)*scattered;
+    water+=vec3(.016,.113,.127)*(thin+through*.48);
     vec3 colour=mix(water,sky,fresnel*.94);
     // Energy-shaped moon glints break into moving facets, never a painted stripe.
     vec3 halfway=normalize(view+uMoon);
@@ -409,31 +373,21 @@ export function createDrownedOcean(scene,{
     float freshLip=smoothstep(.32,.75,foamPatch)*foamSkin*(lip*.20+crest*.18)*history;
     float aerated=mix(froth+wake,historyFoam,history);
     float foam=clamp(aerated+(1.-aerated)*(freshLip+whitecaps),0.,.94);
-    // Some of the aerated water spills down the face as stretched curtains.
-    // Keep the rest of the wave glassy and dark between those cascades.
-    float apronFront=phaseDistance(vPhase.x-1.13);
-    float dropping=smoothstep(-.015,.21,apronFront)*(1.-smoothstep(.49,1.20,apronFront));
-    vec2 waterfallUV=vec2(windSpace.x/8.5,windSpace.y/47.-vWaveHeight/58.)+vec2(.005,-.14)*uOceanTime+vec2(.06*sin(vPhase.y),-.44*sin(apronFront));
-    vec3 whitewater=texture2D(uFoamMap,waterfallUV).rgb;
-    float curtain=smoothstep(.39,.79,whitewater.g*.64+drain.g*.36)*(.24+.76*whitewater.r);
-    float stream=clamp(dropping*vEnergy*curtain*.57*mix(.32,1.,smoothstep(.24,.64,vBreaking)),0.,.59);
-    // Wind tears the luminous crown into irregular streaks. Keep the
-    // trough transparent between the plunging crest and its trailing wash.
-    float crownPhase=apronFront-.25+(foamB.g-.5)*.30;
-    float lipWidth=.13+.17*foamA.g+min(fwidth(crownPhase),.12);
-    float tornLip=exp(-pow(crownPhase/lipWidth,2.));
-    float ledge=tornLip*vEnergy*smoothstep(.22,.80,foamPatch)*(.32+.68*lace);
-    foam=clamp(foam+(1.-foam)*(stream+ledge*.62),0.,.96);
-    float veil=crown*(1.-abs(ng.y))*smoothstep(.48,.78,whitewater.g)
-     *smoothstep(.32,.68,drain.g)*(.35+.65*max(dot(-ng,uMoon),0.));
-    float fineBubbles=smoothstep(.22,.74,drain.r)*smoothstep(.28,.78,whitewater.g);
-    foam+=.22*(1.-foam)*veil*fineBubbles;
-    float rim=ledge*(1.-foam)*(.28+.72*(1.-nv));
-    colour+=vec3(.034,.32,.37)*rim;
-    colour+=vec3(.009,.042,.056)*dropping*vEnergy*(1.-foam)*smoothstep(.45,.86,curtain)*.78;
+    ${coastal?`
+     // Some of the aerated water spills down the face as stretched curtains.
+     // Keep the rest of the wave glassy and dark between those cascades.
+     float apronFront=phaseDistance(vPhase.x-1.13);
+     float dropping=smoothstep(-.015,.21,apronFront)*(1.-smoothstep(.49,1.20,apronFront));
+     vec2 waterfallUV=windSpace/vec2(8.5,47.)+vec2(.005,-.14)*uOceanTime+vec2(.06*sin(vPhase.y),-.44*sin(apronFront));
+     vec3 whitewater=texture2D(uFoamMap,waterfallUV).rgb;
+     float curtain=smoothstep(.39,.79,whitewater.g*.64+drain.g*.36)*(.24+.76*whitewater.r);
+     float stream=clamp(dropping*vEnergy*curtain*.57*mix(.32,1.,smoothstep(.24,.64,vBreaking)),0.,.59);
+     foam=clamp(foam+(1.-foam)*stream,0.,.94);
+     colour+=vec3(.009,.042,.056)*dropping*vEnergy*(1.-foam)*smoothstep(.45,.86,curtain)*.78;
+    `:''}
     // Fresh aeration is silver-white; old draining foam becomes wet, darker
     // and translucent instead of leaving a coat of frost on every wave.
-    float freshAeration=smoothstep(.08,.48,max(fresh,max(freshLip*2.6,ledge)));
+    float freshAeration=smoothstep(.08,.48,max(fresh,freshLip*2.6));
     vec3 aeration=mix(vec3(.23,.35,.39),vec3(.61,.68,.70),freshAeration);
     vec3 foamColour=aeration*(.38+.48*nl+.14*hemi)*(.88+.12*foamA.b);
     ${coastal?`
@@ -472,33 +426,11 @@ export function createDrownedOcean(scene,{
  // the swell when time is paused or the user moves around the temple.
  let seed=0x534541;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const sprayCount=mobile?1800:4800,sprayAnchors=new Float32Array(sprayCount*3),sprayLife=new Float32Array(sprayCount),spraySize=new Float32Array(sprayCount);
- for(let i=0;i<sprayCount;i++){const angle=random()*Math.PI*2,radius=270+Math.pow(random(),1.42)*1650;sprayAnchors.set([Math.cos(angle)*radius,0,Math.sin(angle)*radius],i*3);sprayLife[i]=random();spraySize[i]=.65+random()*2.2;}
+ for(let i=0;i<sprayCount;i++){const angle=random()*Math.PI*2,radius=270+Math.pow(random(),.6)*1650;sprayAnchors.set([Math.cos(angle)*radius,0,Math.sin(angle)*radius],i*3);sprayLife[i]=random();spraySize[i]=.65+random()*2.2;}
  const sprayGeometry=new T.BufferGeometry();sprayGeometry.setAttribute('position',new T.BufferAttribute(sprayAnchors,3));sprayGeometry.setAttribute('aLife',new T.BufferAttribute(sprayLife,1));sprayGeometry.setAttribute('aSize',new T.BufferAttribute(spraySize,1));
  const sprayMaterial=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,toneMapped:true,
   vertexShader:`uniform float uOceanTime;attribute float aLife,aSize;varying float vAlpha,vMist,vAge,vSeed;${surface}
-   void main(){
-    float age=fract(aLife+uOceanTime*.19);
-    vec2 anchor=position.xz;
-    float birth=uOceanTime-age/.19;
-    OceanSurface seed=oceanSurface(anchor,birth);
-    float launchPhase=sprayLaunchPhase(anchor);
-    float delta=atan(sin(seed.phaseA-launchPhase),cos(seed.phaseA-launchPhase));
-    anchor-=seed.gradientA*delta/max(dot(seed.gradientA,seed.gradientA),.00001);
-    OceanSurface sea=oceanSurface(anchor,birth);
-    vMist=step(1.8,aSize);vAge=age;vSeed=aLife*31.;
-    vec3 centre=vec3(0.,${WORLD_CENTER_Y}.,0.);
-    float radius=length(sea.p-centre);
-    vec3 wind=vec3(.544,0.,.839);
-    wind=normalize(wind-sea.outward*dot(wind,sea.outward));
-    float gust=.5+.5*sin(dot(anchor,vec2(-.839,.544))*.012+birth*.21+aLife*4.);
-    vec3 direction=normalize(sea.outward+wind*(age*mix(75.,140.,vMist)/radius));
-    float lift=age*(1.-age)*(42.+28.*gust);
-    vec3 p=centre+direction*(radius+1.+lift);
-    float distanceToEye=length(cameraPosition-p);
-    vAlpha=sea.breaking*sin(age*3.14159265)*(1.-age)*(.48+.52*gust)*(1.-smoothstep(1500.,2400.,distanceToEye));
-    gl_PointSize=clamp(aSize*mix(2350.,8400.,vMist)/distanceToEye,1.2,32.);
-    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
-   }`,
+   void main(){float age=fract(aLife+uOceanTime*.125);vec2 anchor=position.xz;OceanSurface seed=oceanSurface(anchor,uOceanTime);float delta=atan(sin(seed.phaseA-1.0058),cos(seed.phaseA-1.0058));anchor-=seed.gradientA*delta/max(dot(seed.gradientA,seed.gradientA),.00001);OceanSurface sea=oceanSurface(anchor,uOceanTime);vMist=step(1.8,aSize);vAge=age;vSeed=aLife*31.;vec3 centre=vec3(0.,${WORLD_CENTER_Y}.,0.);float radius=length(sea.p-centre);vec3 wind=vec3(.544,0.,.839);wind=normalize(wind-sea.outward*dot(wind,sea.outward));vec3 direction=normalize(sea.outward+wind*(age*mix(53.,115.,vMist)/radius));vec3 p=centre+direction*(radius+2.+age*15.-age*age*8.);float distanceToEye=length(cameraPosition-p);float gust=.55+.45*sin(dot(anchor,vec2(-.839,.544))*.012+uOceanTime*.21+aLife*4.);vAlpha=sea.breaking*sin(age*3.14159265)*pow(1.-age,1.4)*gust*${coastal?'1.24*':''}(1.-smoothstep(1500.,2400.,distanceToEye));gl_PointSize=clamp(aSize*mix(3600.,14000.,vMist)/distanceToEye,1.2,42.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:`varying float vAlpha,vMist,vAge,vSeed;void main(){vec2 p=gl_PointCoord-.5;vec2 droplet=p*vec2(.78,1.14);vec2 plume=p*vec2(.70,1.85);plume.y+=sin(plume.x*13.+vSeed+vAge*4.)*.042;float folds=.66+.17*sin(plume.x*29.+plume.y*17.+vSeed)+.17*sin(plume.x*53.-plume.y*31.-vAge*6.);float soft=mix(exp(-dot(droplet,droplet)*24.),exp(-dot(plume,plume)*11.)*folds,vMist);float alpha=soft*vAlpha*mix(.48,.045,vMist);if(alpha<.003)discard;gl_FragColor=vec4(.55,.65,.72,alpha);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -508,14 +440,10 @@ export function createDrownedOcean(scene,{
  onChange();
  return{
   root,
-  get breakerPhase(){
-   // Same incoming front as oceanSurface, including the moving phase warp.
-   return animated?offshorePhase+.12*Math.sin((offshoreX*.544+offshoreZ*.839)*.019+time*.073)-time*mainOmega:null;
-  },
   update(dt,eye,motion){if(disposed)return false;animated=!!motion;const delta=animated?Math.max(0,Math.min(Number(dt)||0,.1)):0;if(delta){time+=delta;uniforms.uOceanTime.value=time;}const foamChanged=foamSimulation.update(time,delta,animated);uniforms.uFoamState.value=foamSimulation.texture;uniforms.uFoamHistory.value=foamSimulation.diagnostics().initialized?1:0;return !!delta||foamChanged;},
   diagnostics:()=>({kind:'rolling-flood-ocean',time:+time.toFixed(4),animated,displacedGeometry:true,swells:3,waveLayers:6,
    baseHeight:BASE,crestUpperBound:+crestUpperBound.toFixed(4),centralCalmRadius:CALM,span:SPAN,
-   triangles:geometry.index.count/3+spindrift.diagnostics().triangles,surfaceTriangles:geometry.index.count/3,lod:'dense near-field / logarithmic horizon',bandLimited:true,geometryDetailRadius:1800,rings,sectors,rolledCrests:true,curledSurface:true,mainChop,profile,contactFoam:coastal,littoralSpilling:coastal,coastalShoaling:coastal,shoalCrestLift:shoalLift,crestFaceCascades:true,wideBoreShoulder:true,crestCurlMetres:mainCurl,wavelengthMetres:+(Math.PI*2/mainFrequency).toFixed(1),analyticNormals:true,sphericalWorld:true,worldRadius:WORLD_RADIUS,worldCenterY:WORLD_CENTER_Y,
+   triangles:geometry.index.count/3+spindrift.diagnostics().triangles,surfaceTriangles:geometry.index.count/3,lod:'dense near-field / logarithmic horizon',bandLimited:true,geometryDetailRadius:1800,rings,sectors,rolledCrests:true,curledSurface:true,mainChop,profile,contactFoam:coastal,littoralSpilling:coastal,coastalShoaling:coastal,shoalCrestLift:shoalLift,crestFaceCascades:coastal,wideBoreShoulder:coastal,crestCurlMetres:mainCurl,wavelengthMetres:+(Math.PI*2/mainFrequency).toFixed(1),analyticNormals:true,sphericalWorld:true,worldRadius:WORLD_RADIUS,worldCenterY:WORLD_CENTER_Y,
    foam:'advected and decaying aeration from real compression',foamSimulation:foamSimulation.diagnostics(),spindrift:spindrift.diagnostics(),dominantStormFront:true,windStretchedSpindrift:true,windRippleLayers:3,subHorizonReflections:true,wetFoamAgeing:true,detailMapsLoaded,detailMapFailures,detailTextureSize:[1024,1024],detailTextureFiles:2,detailTexturesLocal:true,translucentLips:true,mainWavePeriod:+(Math.PI*2/mainOmega).toFixed(2),sprayParticles:sprayCount,sprayOnMovingCrests:true,skyReflections:!!environmentTexture,photographicSkyReflection:!!photographUniforms,windAlignedGlints:true,crestFoamShear:true,externalTextures:0,disposed}),
   dispose(){if(disposed)return;disposed=true;animated=false;foamSimulation.dispose();spindrift.dispose();geometry.dispose();material.dispose();sprayGeometry.dispose();sprayMaterial.dispose();for(const t of textures)t.dispose();root.removeFromParent();root.clear();}
  };

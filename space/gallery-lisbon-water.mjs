@@ -8,7 +8,8 @@ export const STATUE_FOOT_CLEARANCE=32;
 export const LIBERTY_ANCHOR=Object.freeze({x:-300,z:-167,scale:4.2,yaw:Math.atan2(300,167)});
 export const BRIDGE_DECK_LOCAL_Y=79;
 export const BRIDGE_DECK_DEPTH=76;
-export const MONUMENT_WAVE_SHADOW=Object.freeze({inner:90,outer:220,transmission:.035});
+export const CRISTO_WAVE_SHADOW=Object.freeze({inner:24,outer:110,transmission:.029});
+export const LIBERTY_WAVE_SHADOW=Object.freeze({inner:65,outer:150,transmission:.035});
 
 export function stillOceanHeight(x,z){
  const rho=Math.hypot(x,z);

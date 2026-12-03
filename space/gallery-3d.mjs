@@ -29,7 +29,7 @@ export async function createGallery({select,onOverview=()=>{},interact=()=>{},fa
  function soundState(){const muted=sound.diagnostics().muted;soundButton.textContent=muted?'Sound off':'Sound on';soundButton.setAttribute('aria-pressed',String(!muted));soundButton.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');}
  try{sound.setMuted(localStorage.getItem('space-sound-muted')==='true');}catch{}
  soundState();angles();
- function syncSound(){const portals=temple.portals||[],distance=portals.length?Math.min(...portals.map(p=>Math.hypot(eye.x-p.x,eye.z-p.z,eye.y-1.65))):99;const proximity=Math.max(0,1-distance/8);sound.update({breakerPhase:landscape.breakerPhase,zone:physics.position.y>3000?'void':'temple',proximity,exposure:T.MathUtils.clamp((physics.position.y-GROUND_Y)/10,0,1),active:!hidden&&!list&&!paused});}
+ function syncSound(){const portals=temple.portals||[],distance=portals.length?Math.min(...portals.map(p=>Math.hypot(eye.x-p.x,eye.z-p.z,eye.y-1.65))):99;const proximity=Math.max(0,1-distance/8);sound.update({zone:physics.position.y>3000?'void':'temple',proximity,exposure:T.MathUtils.clamp((physics.position.y-GROUND_Y)/10,0,1),active:!hidden&&!list&&!paused});}
  const unlock=e=>{if(e.isTrusted&&!list&&!hidden&&!paused)sound.unlock().catch(()=>{});};
  document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true});
  soundButton.addEventListener('click',()=>{sound.setMuted(!sound.diagnostics().muted);try{localStorage.setItem('space-sound-muted',String(sound.diagnostics().muted));}catch{}soundState();});
