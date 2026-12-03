@@ -288,6 +288,19 @@ const dit = await pg.evaluate(() => { const l = document.querySelector('#pay-pub
 ok(dit.mot === 'Anyone who types this name will read this element.' && dit.vu,
   '28/11 · Decode gratuit pour la rue : la ligne est DITE avant le dépôt ' + JSON.stringify(dit));
 await pg.screenshot({ path: OUT + '/lux_pay.png' });
+/* 03/12 (Wah) : « des touches croix pour fermer » · « les back sont inversés avec le TOTEHM ». */
+const barre = await pg.evaluate(() => { const m = document.querySelector('#member'), x = document.querySelector('#home');
+  return { gauche: m.getBoundingClientRect().right <= x.getBoundingClientRect().left,
+    croix: x.matches('.k2.k2-x') && !x.textContent.trim() && x.getAttribute('aria-label') === 'Close',
+    back: [...document.querySelectorAll('button,a')].filter(b => /^back\b/i.test(b.textContent.trim())).length }; });
+ok(barre.gauche && barre.croix && barre.back === 0,
+  '03/12 · la barre : le TOTEHM à gauche, la touche CROIX à droite, plus aucun « Back » ' + JSON.stringify(barre));
+await pg.click('#home');
+await pg.waitForFunction(() => window.__totehm_luxury().stage === 'intro');
+ok(new URL(pg.url()).pathname === '/luxury', '03/12 · la croix du récapitulatif rend le TOTEHM, sans quitter Luxury');
+await pg.click('#st-next');
+await pg.waitForFunction(() => window.__totehm_luxury().stage === 'pay');
+await pg.waitForTimeout(520);
 await pg.click('#ask');
 await pg.waitForFunction(() => /tick the box/.test(document.querySelector('#ask-n').textContent));
 ok(true, 'sans les conditions lues, rien ne part');

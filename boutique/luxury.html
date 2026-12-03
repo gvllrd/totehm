@@ -58,13 +58,15 @@ a{color:inherit;text-decoration:none}
 .hide{display:none!important}
 .mono{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lo)}
 
-/* LA BARRE — retour à gauche, le nom du Totehm à droite (Quantico Coral, 03/10) */
+/* LA BARRE — comme l'accueil de la boutique : le TOTEHM du membre à GAUCHE, la touche CROIX à DROITE (Wah, 03/12 :
+   « des touches croix pour fermer » · « les back sont inversés avec le TOTEHM »). La croix ferme la couche du dessus :
+   une vue de l'atelier ou le récapitulatif → le TOTEHM ; le TOTEHM → la boutique. */
 #top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;
   padding:calc(10px + var(--top)) 12px 10px;background:linear-gradient(#000 60%,rgba(0,0,0,0))}
+.eco-card>.eco-x{align-self:flex-end}
 #member{background:none;border:none;cursor:pointer;font-family:var(--q);font-size:12px;color:var(--coral);padding:6px 4px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lnk{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:var(--s2);border:none;border-radius:var(--r);
   padding:2px 3px;cursor:pointer;display:inline-flex;align-items:center;gap:.4em;transition:background .15s,color .15s}
-.btn-back{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;border-radius:var(--r);padding:2px 2px;cursor:pointer}
 
 /* ══ LE ROULEAU — plein écran par plein écran (11/11, Wah : « refaire le front
    sur le modèle de streetwear »). `#stages` NE DÉFILE PAS : il montre une étape
@@ -172,7 +174,7 @@ h1{font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;
 .qa-refs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .qa-refs .qa-photo{max-width:none}
 
-@media(hover:hover){.lnk:hover{background:var(--s4);color:#fff}.btn-back:hover{color:#fff;background:var(--s2)}}
+@media(hover:hover){.lnk:hover{background:var(--s4);color:#fff}}
 
 
 /* ══ COPIÉ DE /streetwear · 24/10/2026 — produits indépendants = fichiers
@@ -1116,8 +1118,8 @@ const PASSAGE=(()=>{
   </defs>
 </svg>
 <header id="top">
-  <a class="btn-back" id="home" href="/#luxury">Back</a>
   <button id="member" type="button" aria-label="Member" class="mc eco-connect">CONNECT WITH MY TOTEHM</button>
+  <a class="k2 k2-x bq-paper-key" id="home" href="/#luxury" data-hover-art aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></a>
 </header>
 <main id="stages" data-center="intro" data-review="pay">
 <div id="stages-roll">
@@ -1268,7 +1270,6 @@ const PASSAGE=(()=>{
       <button class="btn cta" id="ask" type="button">Deposit my project</button>
       <div class="say" id="refund"></div>
       <div class="note" id="ask-n"></div>
-      <button class="atelier-edit" type="button" data-atelier-go="intro">Back to TOTEHM</button>
     </div>
   </section>
 
@@ -1278,7 +1279,6 @@ const PASSAGE=(()=>{
       <div class="kicker">Totehm · Luxury</div>
       <h1>Deposited</h1>
       <p class="say">We read the material of your piece, then we go and find your artist. You hear from us within 30 days — or you are refunded in full.</p>
-      <a class="btn" href="/#luxury">Back to the boutique</a>
     </div>
   </section>
 </div>
@@ -2743,7 +2743,12 @@ paintBrands(); paintBudget();
 etape(new URLSearchParams(location.search).get('paid') === '1' ? 'done' : 'intro', 'none');
 /* 30/11 — [Back] d'un projet venu d'une vue de l'accueil y RETOURNE, sélection intacte, la page redescend
    (`tools/boutique_passage.js`) ; sans projet de l'accueil, le lien d'avant (la pochette en mode LUXURY). */
-$('home').addEventListener('click', e => { if(PASSAGE.retour()) e.preventDefault(); });
+/* 03/12 — c'est la touche CROIX : elle ferme la couche du dessus. Dans une vue de l'atelier ou le récapitulatif, elle
+   rend le TOTEHM (comme Échap) ; au TOTEHM ou après le dépôt, elle rend la boutique. */
+$('home').addEventListener('click', e => {
+  if(stage!=='intro'&&stage!=='done'){ e.preventDefault(); if(!BUSY) etape('intro'); return; }
+  if(PASSAGE.retour()) e.preventDefault();
+});
 await load();
 /* ══ PROJET DE L'ACCUEIL OU LIEN DEPUIS LE TOTEHM ═══════════════════════ */
 function parseWear(q){
@@ -2804,8 +2809,9 @@ PASSAGE.pret(atelier.panel());
     sheet = document.createElement('div'); sheet.className = 'eco-sheet'; sheet.setAttribute('role','dialog');
     sheet.setAttribute('aria-modal','true'); sheet.setAttribute('aria-label',title); sheet.tabIndex = -1;
     const card = document.createElement('section'); card.className = 'eco-card';
-    const exit = document.createElement('button'); exit.type = 'button'; exit.className = 'eco-text-btn eco-close';
-    exit.textContent = 'CLOSE'; exit.addEventListener('click',close);
+    const exit = document.createElement('button'); exit.type = 'button'; exit.className = 'k2 k2-x bq-paper-key eco-x';
+    exit.setAttribute('aria-label','Close'); exit.setAttribute('data-hover-art','');
+    exit.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg>'; exit.addEventListener('click',close);
     card.append(exit,content); sheet.append(card);
     inert = Array.from(document.body.children).filter(el => !['SCRIPT','STYLE'].includes(el.tagName)).map(el => [el,el.inert]);
     inert.forEach(([el]) => el.inert = true);
