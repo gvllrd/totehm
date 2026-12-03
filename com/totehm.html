@@ -4571,6 +4571,12 @@ body.no-tree #lv-ram{display:none}
 :is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
 @media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
 /* ══ fin paper_ticket.css ══ */
+/* ══ LES CHOIX DES SPOTS — tools/spot_choices.css ══ */
+#rdr-sf .sfc[aria-pressed],#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
+#rdr-sf .sfc.is-on,#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+/* ══ fin spot_choices.css ══ */
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -10596,7 +10602,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-02-boutons-communs';
+const BUILD='2026-12-03-choix-spots-arrondis';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17231,7 +17237,8 @@ function installerBoutonsPerfo(selecteur){
 }
 /* ══ fin paper_ticket.js ══ */
 
-    installerBoutonsPerfo('.grid-order button, .sf-nav button, .take-primary, .take-stage .sfc, '
+    installerBoutonsPerfo('.grid-order button, .sf-nav button, .take-primary, '
+      +'.take-stage :is(.sfc:not(#rdr-new *),[data-ns="find"]), '
       +'.cap-b:not(.k2r), .spot-key.k2r>.paper-key, .card-more summary, .tlv-file a, '
       +'.ssp-info .ssp-acts button:not(.spot-key), .tlv-b .ssp-acts button:not(.spot-key)');
 

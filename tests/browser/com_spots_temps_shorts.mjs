@@ -200,6 +200,13 @@ try{
   const trait=pg.locator('#rdr-sf [data-sf="int"][data-v="fight"] i');
   ok(await trait.evaluate(e=>{const s=getComputedStyle(e); return s.width==='2px'&&s.borderRadius==='0px'&&e.offsetHeight>14;}),
     nom+' · une intention se dessine par un trait');
+  const intention=pg.locator('#rdr-sf [data-sf="int"][data-v="fight"]');
+  await intention.click();
+  ok(await intention.evaluate(b=>{
+    const s=getComputedStyle(b);
+    return b.getAttribute('aria-pressed')==='true'&&s.borderRadius==='10px'&&s.boxShadow.includes('255, 255, 255, 0.45');
+  }),nom+' · Refine entoure l’intention sélectionnée d’un filet blanc arrondi');
+  await intention.click();
   await etape('where');
   ok(await pg.locator('#rdr-sf [data-sf="rayon"]').count()===0,nom+' · le rayon attend le choix Near me');
   await pg.click('#rdr-sf [data-sf="ou"][data-v="near"]');

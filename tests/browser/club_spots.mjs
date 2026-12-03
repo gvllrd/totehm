@@ -136,6 +136,13 @@ try{
   const on=await pg.evaluate(()=>[...document.querySelectorAll('#rdr-sf [data-sf="per"].is-on')].map(e=>e.dataset.v).join('+'));
   ok(tps==='future+now'&&on==='now+future'&&!await pg.locator('#rdr-sf .sfb').count(),
      nom+' · WHEN se choisit à plusieurs (comme les intentions) → lus : '+tps+' · allumés : '+on);
+  const choix=await pg.locator('#rdr-sf [data-sf="per"]').evaluateAll(es=>es.map(e=>({
+    choisi:e.getAttribute('aria-pressed')==='true',
+    rayon:getComputedStyle(e).borderRadius,
+    surligne:getComputedStyle(e).boxShadow.includes('255, 255, 255, 0.45')
+  })));
+  ok(choix.length===3&&choix.every(e=>e.rayon==='10px'&&e.surligne===e.choisi),
+     nom+' · Refine arrondit les choix et surligne en blanc ceux qui sont actifs');
   await clic(pg,'#rdr-sf [data-sf="per"][data-v="past"]'); await pg.waitForTimeout(500);
   await clic(pg,'#rdr-sf [data-sf="close"]'); await pg.waitForTimeout(500);
   const kin=await pg.evaluate(()=>({k:[...document.querySelectorAll('.tl-kin')].map(e=>e.textContent),
@@ -183,6 +190,12 @@ try{
   await ns.locator('[data-ns="quand"][data-v="later"]').click();
   ok(await etape(pg)==='when'&&await ns.locator('[data-nsi="date"]').isVisible()
     &&!await ns.locator('[data-ns="ou"]').count(),nom+' · Later demande la date avant le lieu');
+  const date=ns.locator('[data-nsi="date"]');
+  await date.focus();
+  ok(await date.evaluate(e=>[e,e.closest('#rdr-new').querySelector('[data-v="later"][aria-pressed="true"]')].every(b=>{
+    const s=getComputedStyle(b);
+    return s.borderRadius==='10px'&&s.boxShadow.includes('255, 255, 255, 0.45');
+  })),nom+' · l’option Later et le champ date actif ont le même filet blanc arrondi');
   await suite.click();
   await ns.locator('[data-ns="ou"][data-v="ailleurs"]').click();
   await ns.locator('[data-ns="carte"]').click();

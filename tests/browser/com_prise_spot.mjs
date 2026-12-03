@@ -184,6 +184,11 @@ try{
   await pg.locator('#rdr-new .sfb').filter({hasText:'Call mum'}).click();
   await pg.click('#rdr-new [data-ns="quand"][data-v="later"]');
   const date=pg.locator('#rdr-new [data-nsi="date"]');
+  await date.focus();
+  ok(await date.evaluate(e=>{
+    const s=getComputedStyle(e);
+    return !e.classList.contains('paper-ticket')&&s.borderRadius==='10px'&&s.boxShadow.includes('255, 255, 255, 0.45');
+  }),nom+' · le champ date actif a un filet blanc arrondi');
   const demain=await date.inputValue();
   ok(/^\d{4}-\d{2}-\d{2}$/.test(demain)
     &&/^\d{2}:\d{2}$/.test(await pg.locator('#rdr-new [data-nsi="time"]').inputValue())
