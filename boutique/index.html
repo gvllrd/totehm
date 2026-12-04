@@ -922,12 +922,11 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 /* 5.1 · HAND PAINTING — la pièce DU MEMBRE, peinte à la main. Les NOMS des marques, jamais les logos. */
 .tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
 .tz-camera[hidden],.tz-field[hidden]{display:none}
-#tz-camera{width:min(100%,360px);min-height:56px;padding:8px;background:none;border:1px dashed rgba(255,255,255,.28);
+#tz-camera{width:min(100%,300px);aspect-ratio:3;min-height:56px;padding:8px;
   color:#d7d7e2;cursor:pointer;font:400 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
-  transition:border-color .15s,color .15s}
+  transition:color .15s}
 #tz-camera:disabled{opacity:.5;cursor:wait}
-#tz-camera:focus-visible,#tz-camera:hover:not(:disabled){border-color:#fff;color:#fff}
-#tz-camera:focus-visible{outline:2px solid #d7d7e2;outline-offset:3px}
+#tz-camera:focus-visible,#tz-camera:hover:not(:disabled){color:#fff}
 @media(prefers-reduced-motion:no-preference){
   :is(#tz-camera-stage,#tz-city,#tz-about,#tz-cl-next[data-next="right"]):not([hidden]){animation:tz-reveal .24s ease both}
   @keyframes tz-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -1053,7 +1052,7 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 /* Le panneau et les touches de la boutique portent la même face que les prises du TOTEHM. */
 .bp-key.is-main.paper-ticket{background:none;box-shadow:none;border:0}
 .bp-key.paper-ticket{transition:transform .12s,color .14s}
-:is(.tz-cta,.tz-sz,.tz-chip).paper-ticket:focus-visible{outline:2px solid #fff;outline-offset:3px}
+:is(#tz-camera,.tz-cta,.tz-sz,.tz-chip).paper-ticket:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -4715,7 +4714,7 @@ function installerBoutonsPerfo(selecteur){
   }).observe(document.body,{childList:true,subtree:true});
 }
 /* ══ fin paper_ticket.js ══ */
-installerBoutonsPerfo('.tz-cta, .tz-sz, .tz-chip, .bp-key.is-main');
+installerBoutonsPerfo('#tz-camera, .tz-cta, .tz-sz, .tz-chip, .bp-key.is-main');
 </script>
 </body>
 </html>

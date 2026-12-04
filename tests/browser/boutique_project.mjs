@@ -157,9 +157,13 @@ try{
     'la prise de photo ouvre la caméra arrière directement, sans champs de marque et de produit');
   const ville=spg.locator('#tz-city'), description=spg.locator('#tz-about');
   const versStyle=spg.locator('#tz-cl-next');
+  await spg.waitForFunction(()=>getComputedStyle(document.getElementById('tz-camera'),'::before').clipPath.startsWith('path(evenodd,'));
   ok(!(await ville.isVisible()) && !(await description.isVisible()) && !(await versStyle.isVisible()) &&
-    await spg.locator('#tz-camera').evaluate(b=>getComputedStyle(b).borderTopStyle==='dashed'),
-    'le rectangle pointillé précède la ville, la description et le triangle');
+    await spg.locator('#tz-camera').evaluate(b=>{
+      const face=getComputedStyle(b,'::before');
+      return face.clipPath.match(/Z/g)?.length===19&&b.clientWidth===3*b.clientHeight;
+    }),
+    'la touche photo reprend le format 3:1 et les 18 perforations du Higher');
   if(out) await spg.screenshot({path:out+'/higher_photo_first.png',animations:'disabled'});
   const capture=spg.waitForEvent('filechooser');
   await spg.getByRole('button',{name:'Take a photo'}).click();
