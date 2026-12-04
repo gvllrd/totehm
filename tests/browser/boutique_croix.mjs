@@ -42,12 +42,12 @@ try{
 
   ok(await pg.locator('#tz-joy').count()===0, 'le losange se parcourt sans joystick');
   await doigt(195, 500, 195, 460);
-  ok(await ou()==='center', 'un mouvement court garde Higher au centre');
+  ok(await ou()==='center', 'un mouvement court garde l’écran d’entrée');
   await doigt(195, 620, 195, 300);
   ok(await ou()==='up', 'le premier geste ouvre le choix de l’élément en haut');
   await doigt(195, 620, 195, 300);
   ok(await ou()==='left', 'le deuxième geste ouvre la vue du vêtement à gauche');
-  await doigt(195, 400, 195, 670);
+  await doigt(8, 400, 8, 670);
   ok(await ou()==='up', 'le geste inverse revient à l’élément');
   if(OUT) await pg.screenshot({path:OUT+'/croix_doigt.png'});
 

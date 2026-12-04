@@ -58,10 +58,10 @@ const browser = await launch();
   for(const [chemin, kind] of [['/streetwear','streetwear'], ['/luxury','hand'],
       ['/?mode=streetwear','streetwear'], ['/?mode=luxury','hand'], ['/?mode=totehmize','streetwear']]){
     await pg.goto('https://www.higher.boutique' + chemin);
-    await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
+    await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique?.().tz.on);
     const d = await D(pg);
     ok(d.mode === 'totehmize' && d.tz.kind === kind && d.one_page,
-      '§8 · ' + chemin + ' ouvre la page unique en Totehmize, position ' + kind + ' ' + JSON.stringify({mode:d.mode,kind:d.tz.kind}));
+      '§8 · ' + chemin + ' ouvre la page unique en Totehmize, mode ' + kind + ' ' + JSON.stringify({mode:d.mode,kind:d.tz.kind}));
     ok(await pg.evaluate(() => location.pathname === '/' && !location.search),
       '§8 · ' + chemin + ' : l\'adresse est nettoyée en `/`');
   }
@@ -82,7 +82,7 @@ const browser = await launch();
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   await pg.goto('https://www.higher.boutique/?mode=totehmize');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
+  await pg.waitForFunction(() => window.__totehm_boutique?.().tz.on);
   const ou = async () => (await D(pg)).tz.ici;
   const roue = async (dx, dy, n = 1, pas = 0) => { await pg.evaluate(async ([dx,dy,n,pas]) => {
       for(let i=0;i<n;i++){ window.dispatchEvent(new WheelEvent('wheel',{deltaX:dx,deltaY:dy,cancelable:true,bubbles:true}));
@@ -107,7 +107,7 @@ const browser = await launch();
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   await pg.goto('https://www.higher.boutique/?mode=totehmize');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
+  await pg.waitForFunction(() => window.__totehm_boutique?.().tz.on);
   await geste(pg,'PageDown');
   ok(await pg.evaluate(()=>document.getElementById('tz-totem').getAttribute('aria-expanded')==='false'),
     'le sélecteur commence par le logo replié');
@@ -156,7 +156,7 @@ const browser = await launch();
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   await pg.goto('https://www.higher.boutique/?mode=totehmize');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
+  await pg.waitForFunction(() => window.__totehm_boutique?.().tz.on);
   await geste(pg,'PageDown'); await geste(pg,'PageDown');
   ok((await D(pg)).tz.ici === 'left', 'la vue de GAUCHE est le Cloth');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.supports > 0);

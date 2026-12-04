@@ -143,11 +143,16 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.waitForFunction(() => document.activeElement?.id === 'decode-q');
   await pg.click('#bq-select');
   await pg.waitForFunction(() => document.body.dataset.mode === 'neutre');
+  const avantTotehmize = await pg.locator('#hi').boundingBox();
   await pg.click('#bq-start');
+  await pg.waitForFunction(() => document.getElementById('hi').getBoundingClientRect().top < 26);
+  const enHaut = await pg.locator('#hi').boundingBox();
+  ok(enHaut.y < avantTotehmize.y - 100 && enHaut.width === avantTotehmize.width,
+    'TOTEHMIZE remonte Higher sans changer sa taille');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.ici === 'center');
   ok((await B(pg)).mode === 'totehmize' && !(await pg.locator('#bq-keys').isVisible())
     && !(await pg.locator('#tz-x').isVisible()) && !(await pg.locator('#conn-bar').isVisible()),
-    'TOTEHMIZE centre la transition sur Higher');
+    'Higher est seul à l’ouverture du losange');
   await pg.keyboard.press('Escape');
   ok(!log.errors.filter(e => !/404|Failed to load|net::/.test(e)).length,
     'Totem Paper : aucune erreur ' + log.errors.slice(0, 2).join(' | '));

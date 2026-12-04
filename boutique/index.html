@@ -42,14 +42,16 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 @media(hover:hover){.real:hover{filter:brightness(1.9) contrast(1.05)}}
 .real:active{filter:brightness(1.9) contrast(1.05)}
 
-/* ══ LES TOUCHES DE LA MANETTE (`tools/ps2.css`) — ▶ GREATNESS · ▭ SELECT · ⟲ ══
-   Wah : « la touche play » ouvre le Discover ; « quand on appuie sur la touche SELECT type PS2 (le mode streetwear ou
-   luxury) il faudrait afficher les deux modes sur la page d'atterrissage » — l'actif s'allume, comme Map · Grid dans
-   les spots de totehm.com ; « une touche retourner comme sur le totehm version déployé », l'icône seule. */
+/* L’accueil reprend la touche d’action perforée et la touche SELECT de totehm.com. */
 #bq-keys{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,7vw,34px);margin-top:26px;max-width:100%}
 #bq-keys .k2r{min-width:44px}
 #bq-keys .k2l{color:#d8d8e6;font-size:10px;font-weight:700;letter-spacing:.13em}
-#bq-start .k2l{color:var(--coral)}
+#bq-start{--k2r-w:48px;--k2r-h:22px}
+#bq-start .k2k{display:grid;place-items:center}
+#bq-start .k2l{color:#b8b8c2}
+#bq-start .k2k::after{content:'';width:10px;height:12px;background:#c6c6d0;clip-path:polygon(0 0,100% 50%,0 100%)}
+#bq-select[aria-pressed="true"] .k2l{color:#fff}
+#bq-select[aria-pressed="false"] .k2l{opacity:1}
 /* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
 .k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
@@ -805,8 +807,11 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 @media(hover:hover){.bp-key:hover{color:#fff}.bp-key.is-main:hover{background:#2a2a38}.bp-pic:hover .bp-image{opacity:1}}
 @media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
 /* ══ fin TOTEHMISATION CSS ══ */
-/* Le slogan garde la même boîte à l’accueil, pendant les films et dans le losange. */
-#higher-anchor{position:relative}
+/* Le slogan reste en place pendant les films et remonte quand le losange s’ouvre. */
+:root{--tz-higher-top:max(22px,env(safe-area-inset-top))}
+#higher-anchor{position:relative;transition:translate .38s cubic-bezier(.22,.61,.36,1)}
+body[data-mode="totehmize"] #higher-anchor{translate:0 calc(var(--tz-higher-top) - var(--tz-anchor-top,0px))}
+@media(prefers-reduced-motion:reduce){#higher-anchor{transition:none}}
 body[data-mode="neutre"] #tz-x,body[data-tzv="center"] #tz-x{display:none}
 body[data-mode="totehmize"] #tz-x{z-index:42}
 body[data-mode="totehmize"] :is(#bq-top,#bq-sticker,.mc-terms){display:none}
@@ -840,13 +845,14 @@ body.is-paper #bq-top{visibility:hidden}
   #paper video{transition:none}}
 
 /* Les vues reprennent les positions de streetwear.html. Le plan voyage autour de Higher. */
-#tz{position:fixed;inset:0;z-index:36;overflow:clip;display:none;clip-path:inset(var(--tz-content-top,44dvh) 0 0)}
+#tz{--tz-content-top:calc(var(--tz-higher-top) + var(--tz-higher-height,74px) + 18px);
+  position:fixed;inset:0;z-index:36;overflow:clip;display:none;clip-path:inset(var(--tz-content-top) 0 0)}
 #tz.is-on{display:block}
 #tz-roll{position:absolute;inset:0;
   transform:translate3d(calc(var(--kx,0) * 100vw),calc(var(--ky,0) * 100dvh),0);
   transition:transform .48s cubic-bezier(.22,.61,.36,1)}
 #tz.is-sec #tz-roll{transition:none}
-.tzv{position:absolute;inset:var(--tz-content-top,44dvh) 0 0;display:flex;flex-direction:column;
+.tzv{position:absolute;inset:var(--tz-content-top) 0 0;display:flex;flex-direction:column;
   align-items:center;gap:14px;outline:none;
   padding:12px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
@@ -888,12 +894,14 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-note:empty{display:none}
 .tz-note.no{color:var(--rep)}.tz-note.ok{color:#639922}
 .tz-step{display:flex;align-items:center;justify-content:center;gap:12px}
-.tz-explain{--k2-d:34px!important}
+.k2.bq-paper-key.tz-explain{--key-color:var(--blue)}
+.k2.bq-paper-key.tz-explain[aria-expanded="true"]::before{background-color:color-mix(in srgb,var(--blue) 58%,#08080c)}
+.k2.bq-paper-key.tz-explain[aria-expanded="true"]>svg{stroke:#fff}
 .tz-step button.k2{flex:none}
 .tz-advance{align-self:center}
 .tz-mode{display:flex;justify-content:center;gap:8px}
-.tz-mode .tz-cta{flex:1;max-width:205px;color:#c6c6d0;background:#15151b}
-.tz-mode .tz-cta[aria-pressed="true"]{background:#333366;color:#fff;border-bottom-color:#a2a3d8}
+.tz-mode .tz-cta{flex:1;min-width:0;max-width:205px;color:#c6c6d0;white-space:normal!important}
+.tz-mode .tz-cta[aria-pressed="true"]{color:#fff}
 .tz-hp[hidden],.tz-sw[hidden]{display:none}
 .tz-hp,.tz-sw{display:flex;flex-direction:column;align-items:center;gap:11px}
 
@@ -920,9 +928,9 @@ body.is-paper #bq-top{visibility:hidden}
   font:400 10px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#9a9aa6}
 #tz-cl-facts b{font-family:'Quantico',sans-serif;font-weight:700;font-size:14px;letter-spacing:.02em;color:#fff}
 .tz-sizes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.tz-sz{min-width:44px;min-height:40px;padding:8px 11px;border:0;border-radius:0;border-bottom:2px solid #626286;background:#1f1f24;
+.tz-sz{min-width:44px;min-height:40px;padding:8px 11px;border:0;border-radius:0;background:none;
   color:#e4e4ed;cursor:pointer;font:400 12px/1.3 'Space Mono',monospace;letter-spacing:.1em}
-.tz-sz.is-on{background:#28283d;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.tz-sz.is-on{color:#fff}
 .tz-sz:disabled{opacity:.3;cursor:default}
 
 /* 5.1 · HAND PAINTING — la pièce DU MEMBRE, peinte à la main. Les NOMS des marques, jamais les logos. */
@@ -934,9 +942,9 @@ body.is-paper #bq-top{visibility:hidden}
 #tz-ph-tile.is-busy{opacity:.5;pointer-events:none}
 #tz-ph-tile :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tz-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
-.tz-chip{min-height:38px;padding:8px 13px;border:0;border-radius:0;border-bottom:2px solid #626286;background:#1f1f24;color:#e4e4ed;
+.tz-chip{min-height:38px;padding:8px 13px;border:0;border-radius:0;background:none;color:#e4e4ed;
   cursor:pointer;font:400 10px/1.3 'Space Mono',monospace;letter-spacing:.1em}
-.tz-chip.is-on{background:#28283d;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.tz-chip.is-on{color:#fff}
 .tz-field{width:min(100%,300px);min-height:40px;padding:9px 11px;border:0;border-bottom:1px solid #2c2c37;
   background:none;color:#fff;font:400 12px/1.5 'Quantico',sans-serif;outline:none}
 .tz-field::placeholder{color:#5a5a5a}
@@ -992,7 +1000,7 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-style:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .tz-style:hover:not(:disabled) .tz-paint{transform:scale(1.035) rotate(1deg)}
 .tz-swatch>.tz-panel{width:100%}
-.tz-panel{background:#101014;padding:14px 15px;text-align:left;display:grid;gap:8px}
+.tz-panel{background:#15151b;border-inline-start:2px solid #626286;padding:12px 14px;text-align:left;display:grid;gap:8px}
 .tz-panel[hidden]{display:none}
 .tz-panel h3{font:700 11px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin:0}
 .tz-panel p{font:400 12px/1.7 'Space Mono',monospace;color:#b0b0bd;margin:0}
@@ -1006,11 +1014,10 @@ body.is-paper #bq-top{visibility:hidden}
 #nm-q::placeholder{color:rgba(251,213,202,.38);font-weight:400}
 
 /* ORDER — la zone de compte rendu EST le récapitulatif : pas de second récapitulatif (§ 6). */
-.tz-cta{min-height:44px;width:min(100%,280px);padding:11px 14px;border:0;border-bottom:2px solid #626286;
-  background:#22222e;color:#fff;cursor:pointer;font:700 10px/1.4 'Space Mono',monospace;
+.tz-cta{min-height:44px;width:min(100%,280px);padding:10px 13px;border:0;
+  background:none;color:#fff;cursor:pointer;font:700 11px/1.4 'Space Mono',monospace;
   letter-spacing:.14em;text-transform:uppercase;border-radius:0}
 .tz-cta:disabled{opacity:.4;cursor:default}
-@media(hover:hover){.tz-cta:hover:not(:disabled){background:#2a2a38}}
 .tz-cta:active:not(:disabled){transform:translateY(2px)}
 .tz-blind{font:400 10px/1.6 'Space Mono',monospace;letter-spacing:.1em;color:#8a8a96;text-align:center;
   max-width:36ch;margin:0 auto}
@@ -1029,6 +1036,28 @@ body.is-paper #bq-top{visibility:hidden}
 @media(prefers-reduced-motion:reduce){
   #tz-roll,.tz-style,.tz-style .tz-paint,#tz-track,.tz-model .tz-angles{transition:none}
 }
+/* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
+/* La face des boutons du Discover remplace les filets et le relief colorés. */
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
+  background:none;border:0;border-radius:0;box-shadow:none}
+:is(.paper-ticket,:is(#lv,#detail) .spot-key>.paper-ticket)::before{content:'';position:absolute;inset:0;z-index:-1;
+  border-radius:0;background:var(--ticket-gris,#242429);clip-path:var(--ticket-decoupe,none);
+  box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
+:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
+.spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
+@media(hover:hover){
+  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-gris:#303037}
+}
+:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
+@media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
+/* ══ fin paper_ticket.css ══ */
+/* Le panneau et les touches de la boutique portent la même face que les prises du TOTEHM. */
+#bq-start .k2k.paper-ticket,:is(.bp-key.is-main,.bp-key.is-cap,.bp-key[aria-pressed]).paper-ticket{background:none;box-shadow:none;border:0}
+.bp-key.paper-ticket{transition:transform .12s,color .14s}
+#bq-start .k2k.paper-ticket::before{opacity:1;pointer-events:none}
+#bq-start:not(:active):hover .paper-ticket{--ticket-gris:#303037}
+#bq-start:active .paper-ticket{--ticket-gris:#1b1b20}
+:is(.tz-cta,.tz-sz,.tz-chip).paper-ticket:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -1481,8 +1510,8 @@ const PASSAGE=(()=>{
 <div class="note dim" id="dc-note" role="status"></div>
 
 <div id="bq-keys" role="group" aria-label="Higher Boutique">
-  <button type="button" id="bq-start" class="k2r is-start"><i class="k2k" aria-hidden="true"></i><span class="k2l">TOTEHMIZE</span></button>
-  <button type="button" id="bq-select" class="k2r is-select" aria-label="Selection — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Selection</span></button>
+  <button type="button" id="bq-start" class="k2r"><i class="k2k" aria-hidden="true"></i><span class="k2l">TOTEHMIZE</span></button>
+  <button type="button" id="bq-select" class="k2r is-select is-mode" aria-pressed="false" aria-label="Selection — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Selection</span></button>
   <button type="button" id="bq-flip" class="k2 k2-f bq-paper-key" data-hover-art aria-label="Turn it over — my board" aria-haspopup="dialog" aria-controls="hb"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 </div>
 </section>
@@ -1496,7 +1525,7 @@ const PASSAGE=(()=>{
     <section class="tzv" id="tzv-center" data-pos="center" tabindex="-1" aria-label="Totehmize"></section>
     <section class="tzv" id="tzv-element" data-pos="up" tabindex="-1" aria-label="Choose an element of my TOTEHM">
       <div class="tz-step"><h2 class="tz-title">My TOTEHM</h2>
-        <button type="button" class="k2 bq-paper-key tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-el-why" hidden><p>This element is what the artwork will express. Its linked boxes, media and spots can add details from your world.</p></div>
       <div id="tz-papers" role="group" aria-label="My TOTEHM views">
@@ -1531,7 +1560,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-cloth" data-pos="left" tabindex="-1" aria-label="The cloth or the piece">
       <div class="tz-step"><h2 class="tz-title">Choose the piece</h2>
-        <button type="button" class="k2 bq-paper-key tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-cl-info" hidden><p>The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p></div>
       <div class="tz-mode" role="group" aria-label="Totehmization method">
@@ -1612,7 +1641,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-style" data-pos="right" tabindex="-1" aria-label="The artistic style">
       <div class="tz-step"><h2 class="tz-title">A style you love</h2>
-        <button type="button" class="k2 bq-paper-key tz-explain" aria-label="Why choose a style?" aria-expanded="false" aria-controls="tz-st-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a style?" aria-expanded="false" aria-controls="tz-st-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-st-why" hidden><p>Style sets the visual direction of your original artwork. Choose the textures, marks and colours you want your element to take on.</p></div>
       <div id="tz-styles" role="group" aria-label="Curated styles"></div>
@@ -1629,7 +1658,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-name" data-pos="name" tabindex="-1" aria-label="Name the piece">
       <div class="tz-step"><h2 class="tz-title">Name your piece</h2>
-        <button type="button" class="k2 bq-paper-key tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature. Someone who sees your piece can use it in Decode to discover the element behind it.</p></div>
       <p class="tz-note" id="tz-nm-note" role="status"></p>
@@ -1638,7 +1667,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-order" data-pos="down" tabindex="-1" aria-label="Review and order">
       <div class="tz-step"><h2 class="tz-title" id="tz-od-h">Order</h2>
-        <button type="button" class="k2 bq-paper-key tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-od-why" hidden><p>For Streetwear, payment starts the artwork and made-to-order production. For Hand Painting, the deposit starts the material study and the search for your artist.</p></div>
       <div id="tz-report" role="group" aria-label="My choices"></div>
@@ -2941,6 +2970,7 @@ const MODE=(()=>{
   let m='neutre';
   function peindre(){
     document.body.dataset.mode=m;
+    $('bq-select').setAttribute('aria-pressed',String(m==='search'));
     $('bq-select').setAttribute('aria-label',m==='search'?'Selection — turn Higher upright':'Selection — search Totehm Cloths');
   }
   peindre();
@@ -3974,7 +4004,8 @@ const TZ=(()=>{
   const complet=()=>CHOIX.every(pret);
 
   function mesurerPlan(){
-    el.style.setProperty('--tz-content-top',Math.round(anchor.getBoundingClientRect().bottom+12)+'px');
+    anchor.style.setProperty('--tz-anchor-top',anchor.offsetTop+'px');
+    el.style.setProperty('--tz-higher-height',anchor.offsetHeight+'px');
   }
   function placer(c,anime=true){
     const avant=ici; ici=c;
@@ -4834,7 +4865,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-losange-totehmize';
+const BUILD='2026-12-04-touches-totehm';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),
@@ -5554,6 +5585,56 @@ window.TOTEHM_MOT = (() => {
   },{passive:true,capture:true});
 })();
 /* ══ fin ps2.js ══ */
+</script>
+<script>
+/* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
+function cheminBouton(w,h){
+  // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
+  const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+  const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+  const depart=(w-(colonnes-1)*pas)/2;
+  const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+  const chemins=['M0 0H'+w+'V'+h+'H0Z'];
+  for(let i=0;i<colonnes;i++){
+    const x=depart+i*pas;
+    chemins.push(trou(x,0),trou(x,h));
+  }
+  for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
+  return chemins.join(' ');
+}
+
+function installerBoutonsPerfo(selecteur){
+  const tracer=el=>{
+    const w=el.clientWidth, h=el.clientHeight;
+    if(w&&h) el.style.setProperty('--ticket-decoupe','path(evenodd, "'+cheminBouton(w,h)+'")');
+  };
+  const tailles=typeof ResizeObserver==='function'
+    ? new ResizeObserver(l=>l.forEach(({target})=>tracer(target)))
+    : null;
+  const ajouter=el=>{
+    el.classList.add('paper-ticket');
+    if(tailles) tailles.observe(el);
+    else tracer(el);
+  };
+  const parcourir=(el,sel,f)=>{
+    if(el.nodeType!==1) return;
+    if(el.matches(sel)) f(el);
+    el.querySelectorAll(sel).forEach(f);
+  };
+  parcourir(document.body,selecteur,ajouter);
+  new MutationObserver(l=>{
+    for(const m of l){
+      for(const el of m.removedNodes){
+        if(!el.isConnected&&tailles) parcourir(el,'.paper-ticket',b=>tailles.unobserve(b));
+      }
+      for(const el of m.addedNodes){
+        if(el.isConnected) parcourir(el,selecteur,ajouter);
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+/* ══ fin paper_ticket.js ══ */
+installerBoutonsPerfo('#bq-start .k2k, .tz-cta, .tz-sz, .tz-chip, .bp-key.is-main, .bp-key.is-cap, .bp-key[aria-pressed]');
 </script>
 </body>
 </html>

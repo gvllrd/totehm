@@ -23,15 +23,24 @@ const network = (u, req) => {
 };
 /* Le dessin d'un bouton, tel que le navigateur le calcule. */
 const dessin = (pg, sel) => pg.locator(sel).evaluate(b => { const s = getComputedStyle(b), r = b.getBoundingClientRect();
-  return { coins:s.borderTopLeftRadius, trait:s.borderBottomWidth + ' ' + s.borderBottomColor, fond:s.backgroundColor, casse:s.textTransform,
+  const face=getComputedStyle(b,'::before');
+  return { decoupe:face.clipPath.startsWith('path(evenodd,'), face:face.backgroundColor, coins:s.borderTopLeftRadius, trait:s.borderBottomWidth + ' ' + s.borderBottomColor, fond:s.backgroundColor, casse:s.textTransform,
     police:s.fontFamily.split(',')[0].replace(/["']/g, ''), graisse:s.fontWeight, taille:s.fontSize, l:Math.round(r.width), h:Math.round(r.height),
     icone:!!b.querySelector('svg'), ombre:s.boxShadow }; });
-const RAIL = '2px rgb(98, 98, 134)';
+const ticket = b => b.coins === '0px' && b.trait.startsWith('0px')
+  && b.fond === 'rgba(0, 0, 0, 0)' && b.decoupe;
+const dessinTicket = async (pg, sel) => {
+  await pg.waitForFunction(sel => document.querySelector(sel)?.style.getPropertyValue('--ticket-decoupe'), sel);
+  return dessin(pg, sel);
+};
 const capture = async (pg, nom) => { if(OUT){ await pg.waitForTimeout(350); await pg.screenshot({ path: OUT + '/boutons_' + nom + '.png' }); } };
 
 const browser = await launch();
 try{
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, hasTouch:true, deviceScaleFactor:2 });
+  await pg.goto('https://www.higher.boutique/');
+  const entree = await dessinTicket(pg, '#bq-start .k2k');
+  ok(ticket(entree) && /^rgb\((\d+), \1,/.test(entree.face), 'TOTEHMIZE porte un ticket gris perforé');
   // ↑ — le chantier d'une box : le titre, ce qui recule, ce qui avance.
   /* 03/12 — une seule page : le chemin d'une BOX vit dans le losange (`#tz-totem` → les 5 vues →
      `#tz-boxes` → le chantier `#tz-chantier`). Les photos et les spots gardent `#bv`. */
@@ -46,21 +55,21 @@ try{
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-box');
   const titre = await pg.locator('#tz-chantier h2').evaluate(h => { const s = getComputedStyle(h); return { casse:s.textTransform, taille:s.fontSize, graisse:s.fontWeight, espace:s.letterSpacing }; });
-  const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessin(pg, '#tz-chantier [data-bp="continue"]');
+  const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessinTicket(pg, '#tz-chantier [data-bp="continue"]');
   await capture(pg, '1_box');
   ok(titre.casse === 'uppercase' && titre.taille === '14px' && titre.graisse === '700', 'le titre du chantier : Space Mono 14 px en capitales, comme le panneau de COM ' + JSON.stringify(titre));
-  ok(avance.coins === '0px' && avance.trait === RAIL && avance.fond === 'rgb(34, 34, 46)' && avance.casse === 'uppercase'
+  ok(ticket(avance) && avance.casse === 'uppercase'
     && avance.police === 'Space Mono' && avance.taille === '10px' && avance.l >= 270 && avance.h >= 44,
-    '[Continue to the piece] AVANCE : la `.take-primary` de COM — angles droits, le trait du rail, 280 px ' + JSON.stringify(avance));
+    '[Continue to the piece] reprend le ticket perforé de COM sur 280 px ' + JSON.stringify(avance));
   ok(recule.coins === '0px' && recule.fond === 'rgba(0, 0, 0, 0)' && recule.casse === 'uppercase' && recule.ombre === 'none',
     '[Choose another element] RECULE : la `.take-secondary` de COM — du texte seul, en capitales ' + JSON.stringify(recule));
   await pg.waitForSelector('#tz-chantier .bp-pic');
   const ajout = await dessin(pg, '#tz-chantier [data-bp="pick-file"]');
   ok(ajout.fond === 'rgba(0, 0, 0, 0)', 'les photos sont visibles dès le choix de l’élément et [+ Photo] garde son style');
   await pg.click('#tz-chantier [data-bp="pick-file"]');
-  const prise = await dessin(pg, '#tz-chantier [data-bp="camera"]'), choix = await dessin(pg, '#tz-chantier [data-bp="library"]');
+  const prise = await dessinTicket(pg, '#tz-chantier [data-bp="camera"]'), choix = await dessinTicket(pg, '#tz-chantier [data-bp="library"]');
   await capture(pg, '3_prise');
-  ok(prise.icone && choix.icone && prise.trait === RAIL && prise.h >= 66 && prise.fond === 'rgb(21, 21, 27)' && Math.abs(prise.l - choix.l) <= 1,
+  ok(prise.icone && choix.icone && ticket(prise) && ticket(choix) && prise.h >= 66 && Math.abs(prise.l - choix.l) <= 1,
     'les deux PRISES : les tuiles `.cap-b` de COM, une icône et le mot, côte à côte ' + JSON.stringify(prise));
   ok(await pg.getByRole('button', { name:'Take a photo' }).count() === 1, 'l’icône ne change pas le nom du bouton (Take a photo)');
 
@@ -72,13 +81,13 @@ try{
   ok(plus.coins === '0px' && plus.fond === 'rgba(0, 0, 0, 0)' && plus.casse === 'uppercase', 'la vue ← : [+ Photo] a le dessin du panneau ' + JSON.stringify(plus));
   await pg.locator('#bv-list .sh-t').first().click();
   await pg.waitForSelector('#bv-project .bp-hero');
-  const eteint = await dessin(pg, '#bv-project [data-bp="include"]');
+  const eteint = await dessinTicket(pg, '#bv-project [data-bp="include"]');
   await pg.click('#bv-project [data-bp="include"]');
   await pg.waitForSelector('#bv-project [data-bp="include"][aria-pressed="true"]');   /* le chantier se redessine */
-  const allume = await dessin(pg, '#bv-project [data-bp="include"]');
+  const allume = await dessinTicket(pg, '#bv-project [data-bp="include"]');
   await capture(pg, '5_photo_box');
-  ok(eteint.fond === 'rgb(31, 31, 36)' && allume.fond === 'rgb(40, 40, 61)' && /inset/.test(allume.ombre) && allume.coins === '0px',
-    '[Include the box] : un choix du panneau de COM, éteint puis allumé par le trait du rail ' + JSON.stringify({ eteint:eteint.fond, allume:allume.fond }));
+  ok(ticket(eteint) && ticket(allume) && eteint.face !== allume.face,
+    '[Include the box] : le ticket s’éclaircit quand la box est incluse ' + JSON.stringify({ eteint:eteint.face, allume:allume.face }));
 
   // → — World ⇄ Grid : UNE touche SELECT ; le lieu d'un spot : le champ du panneau.
   await pg.goto('https://www.higher.boutique/?view=spot&mode=luxury');
