@@ -838,17 +838,28 @@ body.is-paper #bq-top{visibility:hidden}
 #tz-chantier .bp-image.is-spot{border-radius:10px}
 #tz-chantier .bp-pic[aria-pressed="false"] .bp-image{opacity:.42}
 #tz-chantier .bp-pic[aria-pressed="true"] .bp-image{opacity:1}
-#tz-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:9px}
-.tz-slot{min-width:0;display:grid;align-content:start;gap:5px;text-align:left;background:#15151b;
-  border:0;padding:10px;cursor:pointer;color:#d4d4e5}
-.tz-slot .tz-k{font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+#tz-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tz-slot{position:relative;min-width:0;display:grid;align-content:start;gap:8px;padding:12px;
+  color:#fff;background:#15151b;transition:background .18s ease}
+.tz-slot:is([data-slot="box"],[data-slot="name"]){grid-column:1/-1}
 .tz-slot[hidden]{display:none}
-.tz-slot .tz-v{font:400 14px/1.35 'Quantico',sans-serif;text-transform:none;letter-spacing:0;overflow-wrap:anywhere;color:#fff}
-.tz-slot .tz-v img{display:block;width:100%;height:66px;object-fit:contain;object-position:left;margin-bottom:5px}
-.tz-slot .bp-groups{margin-top:0}
+.tz-review-label{padding-right:17px;font:700 12px/1.4 'Space Mono',monospace;color:#d7d7e2;overflow-wrap:anywhere}
+.tz-review-value{display:grid;gap:5px;min-width:0;font:700 17px/1.25 'Quantico',sans-serif;overflow-wrap:anywhere}
+.tz-review-name{font-size:clamp(19px,5vw,25px);letter-spacing:.02em}
+.tz-review-detail{font:400 13px/1.4 'Space Mono',monospace;color:#d7d7e2}
+.tz-review-image,.tz-review-art{display:block;position:relative;width:100%;height:clamp(88px,29vw,156px);margin-bottom:4px}
+.tz-review-image{object-fit:contain;object-position:center;background:#101014}
+.tz-review-art{isolation:isolate}
+.tz-review-shots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tz-review-shots .bp-image{display:block;width:clamp(62px,19vw,84px);aspect-ratio:1;overflow:hidden;background:#101014}
+.tz-review-shots .bp-image[hidden]{display:none}
+.tz-review-shots .bp-image.is-spot{border-radius:10px}
 .tz-slot .bp-mini{text-decoration:none;cursor:inherit}
-.tz-slot:hover{background:#242434}
-.tz-slot:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.tz-review-edit{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;color:#b9b9c9;cursor:pointer}
+.tz-review-edit::after{content:'';position:absolute;right:14px;top:15px;width:6px;height:6px;
+  border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
+.tz-review-edit:focus-visible{outline:2px solid #d7d7e2;outline-offset:-2px}
+@media(hover:hover){.tz-slot:hover{background:#21212b}.tz-slot:hover .tz-review-edit{color:#fff}}
 
 /* ══ LES VUES ══════════════════════════════════════════════════════════════════════════════════════ */
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
@@ -937,32 +948,33 @@ body.is-paper #bq-top{visibility:hidden}
 /* Les aperçus portent des bords de peinture différents, gardés tant que la page est ouverte. */
 #tz-styles{display:grid;gap:22px;padding:4px 0}
 .tz-swatch{display:grid;justify-items:center;gap:6px;min-width:0}
-.tz-style{--blob:47% 53% 68% 32% / 38% 36% 64% 62%;
+:is(.tz-style,.tz-review-art){--blob:47% 53% 68% 32% / 38% 36% 64% 62%}
+.tz-style{
   position:relative;width:min(100%,398px);min-height:156px;aspect-ratio:1.65;border:0;background:none;color:#fff;
   display:grid;place-content:center;gap:6px;padding:24px;cursor:pointer;isolation:isolate;
   transition:transform .3s cubic-bezier(.22,.61,.36,1)}
-.tz-style[data-shape="1"]{--blob:70% 30% 46% 54% / 44% 64% 36% 56%}
-.tz-style[data-shape="2"]{--blob:32% 68% 59% 41% / 56% 24% 76% 44%}
-.tz-style .tz-paint{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:var(--blob);
+:is(.tz-style,.tz-review-art)[data-shape="1"]{--blob:70% 30% 46% 54% / 44% 64% 36% 56%}
+:is(.tz-style,.tz-review-art)[data-shape="2"]{--blob:32% 68% 59% 41% / 56% 24% 76% 44%}
+.tz-paint{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:var(--blob);
   background:#29263c;pointer-events:none;transition:transform .35s ease,filter .25s ease}
 @supports(clip-path:shape(from 0 0, line to 100% 100%, close)){
-  .tz-style .tz-paint{border-radius:0;clip-path:shape(from 5% 46%,curve to 22% 12% with 1% 20% / 13% 11%,
+  .tz-paint{border-radius:0;clip-path:shape(from 5% 46%,curve to 22% 12% with 1% 20% / 13% 11%,
     curve to 61% 8% with 33% 16% / 47% -2%,curve to 94% 28% with 73% 13% / 87% 14%,
     curve to 91% 61% with 102% 42% / 83% 42%,curve to 74% 89% with 97% 81% / 88% 90%,
     curve to 40% 88% with 64% 89% / 53% 80%,curve to 9% 79% with 30% 97% / 13% 94%,
     curve to 5% 46% with 2% 72% / 9% 61%,close)}
-  .tz-style[data-shape="1"] .tz-paint{clip-path:shape(from 6% 40%,curve to 36% 9% with 12% 18% / 20% 5%,
+  :is(.tz-style,.tz-review-art)[data-shape="1"] .tz-paint{clip-path:shape(from 6% 40%,curve to 36% 9% with 12% 18% / 20% 5%,
     curve to 68% 18% with 49% 11% / 49% 27%,curve to 95% 22% with 80% 10% / 91% 11%,
     curve to 93% 59% with 103% 37% / 88% 50%,curve to 67% 88% with 96% 75% / 89% 87%,
     curve to 32% 87% with 48% 89% / 48% 83%,curve to 4% 73% with 17% 97% / 9% 94%,
     curve to 6% 40% with -2% 63% / 0 50%,close)}
-  .tz-style[data-shape="2"] .tz-paint{clip-path:shape(from 5% 43%,curve to 29% 14% with 6% 27% / 19% 23%,
+  :is(.tz-style,.tz-review-art)[data-shape="2"] .tz-paint{clip-path:shape(from 5% 43%,curve to 29% 14% with 6% 27% / 19% 23%,
     curve to 59% 9% with 39% 3% / 50% 3%,curve to 86% 17% with 69% 18% / 77% 5%,
     curve to 95% 53% with 96% 23% / 94% 37%,curve to 77% 90% with 101% 75% / 88% 81%,
     curve to 43% 82% with 65% 101% / 55% 83%,curve to 14% 86% with 30% 81% / 23% 91%,
     curve to 5% 43% with 1% 82% / 0 61%,close)}
 }
-.tz-style img{width:100%;height:100%;object-fit:cover;opacity:.72}
+.tz-paint img{display:block;width:100%;height:100%;object-fit:cover;opacity:.72}
 .tz-style .tz-st-n{font:700 clamp(17px,5vw,24px)/1.2 'Quantico',sans-serif;overflow-wrap:anywhere;
   text-shadow:0 1px 5px #000,0 1px 12px #000}
 .tz-style .tz-st-l{font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
@@ -1627,7 +1639,28 @@ const PASSAGE=(()=>{
         <p id="tz-od-street" hidden>Payment starts work on your artwork and made-to-order garment.</p>
         <p id="tz-od-hand">The deposit covers the study of your piece and the search for a local artist. You receive a full refund if we cannot secure an artist within 30 days or if your piece cannot be painted.</p>
       </div>
-      <div id="tz-report" role="group" aria-label="My choices"></div>
+      <div id="tz-report" role="group" aria-label="My choices">
+        <div class="tz-slot" data-slot="box" hidden>
+          <span class="tz-review-label">Totehm element</span>
+          <div id="tz-review-box"></div>
+          <button type="button" class="tz-review-edit" data-vers="up" aria-label="Edit Totehm element" aria-describedby="tz-review-box"></button>
+        </div>
+        <div class="tz-slot" data-slot="cloth" hidden>
+          <span class="tz-review-label" id="tz-review-mode"></span>
+          <div class="tz-review-value" id="tz-review-cloth"></div>
+          <button type="button" class="tz-review-edit" data-vers="left" aria-label="Edit the piece" aria-describedby="tz-review-mode tz-review-cloth"></button>
+        </div>
+        <div class="tz-slot" data-slot="style" hidden>
+          <span class="tz-review-label">Style</span>
+          <div class="tz-review-value" id="tz-review-style"></div>
+          <button type="button" class="tz-review-edit" data-vers="right" aria-label="Edit style" aria-describedby="tz-review-style"></button>
+        </div>
+        <div class="tz-slot" data-slot="name" hidden>
+          <span class="tz-review-label">Name</span>
+          <div class="tz-review-value tz-review-name" id="tz-review-name"></div>
+          <button type="button" class="tz-review-edit" data-vers="name" aria-label="Edit name" aria-describedby="tz-review-name"></button>
+        </div>
+      </div>
       <!-- 28/11 (Wah : « rendre le decode gratuit pour la street ») : le nom fait retrouver l'élément à
            quiconque a vu la pièce. On le DIT avant de payer. -->
       <p class="tz-blind" id="tz-od-public"></p>
@@ -1914,7 +1947,7 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{change,proceed,label,viewName=k=>k}={}){
+  function editor(host,sb,p,{change,proceed,label,photosReady,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[];
@@ -1943,7 +1976,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted) paint();
+      if(!signal.aborted){paint();photosReady?.();}
     }
     function boxHTML(){
       const box=p.box;
@@ -1960,14 +1993,16 @@ const HIGHER_PROJECT=(()=>{
         +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
         +(matter===false?key('retry-box','Retry loading the box'):'');
     }
+    function photoUrl(x){
+      if(!x?.path||!['element-media','moments'].includes(x.bucket))return Promise.resolve('');
+      const id=x.bucket+'/'+x.path;
+      if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
+        .then(r=>r.data?.signedUrl||'').catch(()=> ''));
+      return signed.get(id);
+    }
     function images(){
       host.querySelectorAll('[data-bp-img]').forEach(img=>{
-        const x=gallery[Number(img.dataset.bpImg)];
-        if(!x?.path||!['element-media','moments'].includes(x.bucket))return;
-        const id=x.bucket+'/'+x.path;
-        if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
-          .then(r=>r.data?.signedUrl||'').catch(()=> ''));
-        signed.get(id).then(url=>{if(img.isConnected&&url)img.src=url;});
+        photoUrl(gallery[Number(img.dataset.bpImg)]).then(url=>{if(img.isConnected&&url)img.src=url;});
       });
     }
     function photoList(){
@@ -2009,7 +2044,8 @@ const HIGHER_PROJECT=(()=>{
       else if(action==='continue'&&ready(p))proceed?.(p);
     },{signal});
     loadBox();loadPhotos();paint();
-    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),status};
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),status,photoUrl,
+      selectedPhotos:()=> (photos||[]).filter(photo=>p.shots.includes(photo.id))};
   }
   return {draft,remember,read,ready,publicCopy,payload,editor,jpeg};
 })();
@@ -3279,6 +3315,7 @@ const TZ=(()=>{
     deplier(false);
     editeur=HIGHER_PROJECT.editor(chantier,sb,projet,{
       viewName:vueDuJour,label:()=> 'Continue to the piece',
+      photosReady(){ if(ici==='down') peindreRapport(); },
       change(){ HIGHER_PROJECT.remember(projet); peindre(); garder(); },
       proceed(p){
         if(!HIGHER_PROJECT.remember(p)){ editeur.status('Could not keep the selection. Try again.'); return; }
@@ -3302,57 +3339,59 @@ const TZ=(()=>{
   });
 
   /* Le récapitulatif est dans la vue de paiement. Ses touches rouvrent le choix correspondant. */
-  function slot(cle,vers,titre,corps){
-    let n=rapport.querySelector('[data-slot="'+cle+'"]');
-    if(!n){
-      n=document.createElement('button');
-      n.type='button'; n.className='tz-slot'; n.dataset.slot=cle; n.dataset.vers=vers;
-      rapport.append(n);
-    }
-    const neuf='<span class="tz-k">'+esc(titre)+'</span>'+corps;
-    if(n.dataset.html!==neuf){ n.dataset.html=neuf; n.innerHTML=neuf; }
-    n.hidden=false;
-    n.setAttribute('aria-current',String(vers===ici));
-    n.setAttribute('aria-label',titre+' — back to this view');
-    return n;
+  function slot(cle,corps){
+    const contenu=$('tz-review-'+cle);
+    contenu.parentElement.hidden=!corps;
+    if(contenu.dataset.html===corps) return false;
+    contenu.dataset.html=corps;
+    contenu.innerHTML=corps;
+    return true;
   }
-  const cache=cle=>{ const n=rapport.querySelector('[data-slot="'+cle+'"]'); if(n) n.hidden=true; };
+  const imageRapport=url=>url?'<img class="tz-review-image" src="'+esc(url)+'" alt="">':'';
+  const detailRapport=texte=>texte?'<span class="tz-review-detail">'+esc(texte)+'</span>':'';
   function peindreRapport(){
-    const ordre=[];
-    /* 1 · la BOX, dans son rendu natif. */
-    const box=PROJECT?(PROJECT.includeBox?PROJECT.box:null):null;
+    const box=PROJECT?.includeBox?PROJECT.box:null;
+    const photos=editeur?.selectedPhotos()||[];
+    const galerie=photos.length?'<div class="tz-review-shots">'+photos.map(photo=>
+      '<span class="bp-image is-'+(photo.kind==='spot'?'spot':'media')+'"><img loading="lazy" alt="'+
+      esc(photo.txt||'Selected photo')+'" data-review-photo="'+esc(photo.id)+'"></span>').join('')+'</div>':'';
+    let corpsBoxe='';
     if(box){
       const lies=PROJECT.matter.map(x=>'<span class="bp-mini '+esc(vueDuJour(x.kind))+'">'+esc(x.text)+'</span>').join('');
-      const photos=PROJECT.shots.length;
-      ordre.push(slot('box','up',PROJECT.source==='box'?'element':PROJECT.source,
-        '<div class="dc-bx" style="--skin:'+(SKIN_BOX[box.kind]||'#333366')+'">'+corpsBox(box)+'</div>'
-        +(lies?'<span class="bp-group bp-groups">'+lies+'</span>':'')
-        +(photos?'<span class="tz-v">'+photos+(photos===1?' photo':' photos')+'</span>':'')));
+      corpsBoxe='<div class="dc-bx" style="--skin:'+(SKIN_BOX[box.kind]||'#333366')+'">'+corpsBox(box)
+        +(lies?'<div class="bp-groups"><div class="bp-group">'+lies+'</div></div>':'')+'</div>'+galerie;
+    }else if(PROJECT){
+      corpsBoxe='<span class="tz-review-value">'+esc(PROJECT.source==='spot'?'A photo from my spots':'A photo from my media')+'</span>';
     }
-    else if(PROJECT) ordre.push(slot('box','up',PROJECT.source,'<span class="tz-v">'
-      +esc(PROJECT.source==='spot'?'A photo from my spots':'A photo from my media')+'</span>'));
-    else cache('box');
-    /* 2 · le VÊTEMENT ou la PIÈCE. */
-    if(hp()&&F.photo) ordre.push(slot('cloth','left','piece','<span class="tz-v">'
-      +(apercu?'<img src="'+esc(apercu)+'" alt="">':'')+esc($('tz-city').value.trim())+'</span>'));
-    else if(!hp()&&F.support) ordre.push(slot('cloth','left','cloth','<span class="tz-v">'
-      +(vues(F.support)[0]?'<img src="'+esc(vues(F.support)[0])+'" alt="">':'')
-      +esc([F.support.title,F.size].filter(Boolean).join(' · '))+'</span>'));
-    else cache('cloth');
-    /* 3 · le STYLE. */
-    if(F.style||F.styleRef) ordre.push(slot('style','right','style','<span class="tz-v">'
-      +(F.style?.image_url?'<img src="'+esc(F.style.image_url)+'" alt="">':'')
-      +esc(F.style?.name||'Personal reference')+'</span>'
-      +(hp()&&F.budget?'<span class="tz-v">'+esc(money(F.budget,ACCES?.currency))+' budget</span>':'')));
-    else cache('style');
-    /* 4 · le NOM, au format du nom du TOTEHM Cloth. */
-    if(F.nameRaw) ordre.push(slot('name','name','name','<span class="tz-v">'+esc(epoch()+F.nameRaw)+'</span>'));
-    else cache('name');
-    ordre.forEach(n=>rapport.append(n));
+    if(slot('box',corpsBoxe)){
+      $('tz-review-box').querySelectorAll('[data-review-photo]').forEach(img=>{
+        img.addEventListener('error',()=>{img.parentElement.hidden=true;},{once:true});
+        editeur.photoUrl(photos.find(photo=>photo.id===img.dataset.reviewPhoto)).then(url=>{
+          if(!img.isConnected) return;
+          if(url) img.src=url;
+          else img.parentElement.hidden=true;
+        });
+      });
+    }
+    $('tz-review-mode').textContent=hp()?'Hand Painting':'Streetwear';
+    if(hp()){
+      const ville=$('tz-city').value.trim();
+      slot('cloth',F.photo?imageRapport(apercu)+(ville?'<span>'+esc(ville)+'</span>':''):'');
+    }else{
+      slot('cloth',F.support?imageRapport(vues(F.support)[0])+'<span>'+esc(F.support.title)+'</span>'
+        +detailRapport(F.size?'Size '+F.size:''):'');
+    }
+    if(F.style||F.styleRef){
+      const apercuStyle=F.style?'<span class="tz-review-art" data-shape="'+formeStyle(F.style)+'" aria-hidden="true">'
+        +'<span class="tz-paint">'+(F.style.image_url?'<img src="'+esc(F.style.image_url)+'" alt="">':'')+'</span></span>':'';
+      slot('style',apercuStyle+'<span>'+esc(F.style?.name||'Personal reference')+'</span>'
+        +detailRapport(hp()&&F.budget?'Budget '+money(F.budget,ACCES?.currency):''));
+    }else slot('style','');
+    slot('name',F.nameRaw?esc(epoch()+F.nameRaw):'');
   }
   rapport.addEventListener('click',e=>{
-    const n=e.target.closest('.tz-slot'); if(!n||!libre()) return;
-    placer(n.dataset.vers);
+    const b=e.target.closest('.tz-review-edit'); if(!b||!libre()) return;
+    placer(b.dataset.vers);
   });
 
   $('tz-kind').onclick=()=>poserKind(hp()?'streetwear':'hand');
@@ -3555,6 +3594,10 @@ const TZ=(()=>{
 
   /* La collection de styles dépend du mode de totehmisation. */
   const formes=new Map(), premiereForme=Math.floor(Math.random()*3);
+  function formeStyle(style){
+    if(!formes.has(style.id)) formes.set(style.id,(premiereForme+formes.size)%3);
+    return formes.get(style.id);
+  }
   const styleReste=s=>s.remaining_capacity==null?1:s.remaining_capacity;
   function chargerStyles(){
     if(stylesLus||stylesEnCours) return stylesEnCours;
@@ -3578,8 +3621,7 @@ const TZ=(()=>{
     if(!styles.length){ h.innerHTML='<div class="tz-note">styles coming soon</div>'; return; }
     h.innerHTML=styles.map(s=>{
       const reste=styleReste(s), on=F.style?.id===s.id, id=esc(s.id);
-      if(!formes.has(s.id)) formes.set(s.id,(premiereForme+formes.size)%3);
-      return '<div class="tz-swatch"><button type="button" class="tz-style" data-id="'+id+'" data-shape="'+formes.get(s.id)
+      return '<div class="tz-swatch"><button type="button" class="tz-style" data-id="'+id+'" data-shape="'+formeStyle(s)
         +'" aria-pressed="'+on+'"'+(reste>0?'':' disabled')+'>'
         +'<span class="tz-paint" aria-hidden="true">'+(s.image_url?'<img loading="lazy" src="'+esc(s.image_url)+'" alt="">':'')+'</span>'
         +'<span class="tz-st-n">'+esc(s.name||'')+'</span>'
@@ -3881,7 +3923,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-hand-painting';
+const BUILD='2026-12-04-review';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

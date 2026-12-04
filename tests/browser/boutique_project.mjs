@@ -1,10 +1,10 @@
 // La box lance les deux parcours. La photo de la pièce Hand Painting est prise dans la vue de gauche.
+import { readFileSync } from 'node:fs';
 import { launch, page, ok, USER } from './harness.mjs';
 
 const origin='https://www.higher.boutique', checkout='https://checkout.stripe.test/project';
 const out=process.argv[2];
-const image={name:'photo.png',mimeType:'image/png',buffer:Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')};
+const image={name:'photo.webp',mimeType:'image/webp',buffer:readFileSync(new URL('../../com/assets/discover/lisbon-1.webp',import.meta.url))};
 const photoId='70a7e16d-e86d-49a3-b47a-97c973061ffd';
 const photo={id:photoId,kind:'w',ref:'w1',path:USER.id+'/photo.jpg',txt:'Morning light'};
 const spot={kind:'spot',id:'bc67cf86-2082-4c33-85b3-2d12e8e695c2',bucket:'moments',path:USER.id+'/spot.jpg',txt:'Lisbon'};
@@ -19,8 +19,9 @@ const rpc={
 const tables={
   profiles:[{pseudo:'Wah'}],
   totehm_cloth_support:[{id:'s1',title:'Higher Champion Sweatshirt',max_pieces:177,claimed:0,price:170,active:true,position:1,
-    image_url:'https://files.test/champion.png',printful_variant_map:{M:{sync_variant_id:2}}}],
-  artistic_styles:[{id:'st1',name:'Ink Realism',active:true,status:'active',position:1,remaining_capacity:7}],
+    image_url:origin+'/assets/discover/cloth-front.webp',printful_variant_map:{M:{sync_variant_id:2}}}],
+  artistic_styles:[{id:'st1',name:'Ink Realism',active:true,status:'active',position:1,remaining_capacity:7,
+    image_url:'https://files.test/style.webp'}],
 };
 const network=(u,req)=>{
   if(u.href===checkout)return {status:200,contentType:'text/html',body:'<title>Test checkout</title>'};
@@ -29,6 +30,13 @@ const network=(u,req)=>{
   return null;
 };
 const D=pg=>pg.evaluate(()=>window.__totehm_boutique());
+async function reviewSettled(pg){
+  await pg.waitForFunction(()=>{
+    const order=document.getElementById('tzv-order').getBoundingClientRect();
+    const higher=document.getElementById('higher-anchor').getBoundingClientRect();
+    return Math.abs(order.top-higher.bottom-18)<2;
+  });
+}
 async function signer(pg){
   await pg.click('[data-next="right"]');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.styles>0);
@@ -40,12 +48,11 @@ async function signer(pg){
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
   await pg.click('[data-next="down"]');
 }
-async function commander(pg){
+async function reviewStreetwear(pg){
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   if((await D(pg)).tz.kind==='hand') await pg.click('#tz-kind');
   await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
   await signer(pg);
-  await pg.click('#tz-od-go');
 }
 
 const browser=await launch();
@@ -82,7 +89,35 @@ try{
   await chantier.getByRole('button',{name:'Continue to the piece'}).click();
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   ok(pg.url()===avant,'§0 · le chantier rend la main au losange SANS recharger : '+pg.url().replace(origin,''));
-  await commander(pg);
+  await reviewStreetwear(pg);
+  const recap=pg.locator('#tz-report');
+  await pg.waitForFunction(()=>document.querySelector('#tz-review-box img')?.naturalWidth>0);
+  ok(await recap.locator('.dc-bx .bp-mini').textContent()==='Start before dawn' &&
+    await recap.locator('.tz-review-shots img').count()===1 &&
+    await recap.locator('.tz-review-shots img').getAttribute('alt')==='Morning light',
+    'le récapitulatif reprend la sous-box dans la box et montre uniquement la photo choisie');
+  for(const viewport of [{width:320,height:640},{width:1440,height:900}]){
+    await pg.setViewportSize(viewport);
+    await reviewSettled(pg);
+    ok(await recap.evaluate(e=>{
+      const box=e.querySelector('[data-slot="box"]').getBoundingClientRect();
+      const cloth=e.querySelector('[data-slot="cloth"]').getBoundingClientRect();
+      const style=e.querySelector('[data-slot="style"]').getBoundingClientRect();
+      const name=e.querySelector('[data-slot="name"]').getBoundingClientRect();
+      return e.scrollWidth===e.clientWidth&&box.width===name.width&&box.bottom<cloth.top&&cloth.right<style.left&&
+        style.top===cloth.top&&name.top>style.bottom;
+    }), 'récapitulatif sans chevauchement ni débordement à '+viewport.width+' px');
+    if(out) await pg.screenshot({path:out+'/higher_review_streetwear_'+viewport.width+'.png'});
+  }
+  ok(await recap.locator('#tz-review-mode').textContent()==='Streetwear' &&
+    /Size M/.test(await recap.locator('#tz-review-cloth').textContent()) &&
+    /Ink Realism/.test(await recap.locator('#tz-review-style').textContent()) &&
+    /^\d+\.softlight$/.test(await recap.locator('#tz-review-name').textContent()),
+    'Streetwear affiche le mode, la taille, le style et le nom complet');
+  await recap.getByRole('button',{name:'Edit name'}).click();
+  await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
+  await pg.click('[data-next="down"]');
+  await pg.click('#tz-od-go');
   await pg.waitForURL(checkout);
   ok(sent&&sent.box.kind==='story'&&sent.project.source==='box'&&sent.project.uploads.length===0
     && sent.pick.shots.includes(photoId)
@@ -135,6 +170,13 @@ try{
     'la photo apparaît et la même touche peut la reprendre');
   await spg.fill('#tz-city','Lisbon');
   await signer(spg);
+  await reviewSettled(spg);
+  ok(await spg.locator('#tz-review-mode').textContent()==='Hand Painting' &&
+    await spg.locator('#tz-review-cloth img').getAttribute('src')===await spg.locator('#tz-camera-preview').getAttribute('src') &&
+    /Lisbon/.test(await spg.locator('#tz-review-cloth').textContent()) &&
+    /Ink Realism.*Budget.*5,000/.test(await spg.locator('#tz-review-style').textContent()),
+    'Hand Painting affiche la photo prise, la ville, le style et le budget choisi');
+  if(out) await spg.screenshot({path:out+'/higher_review_hand_painting.png'});
   ok(await spg.locator('#tz-od-public, #tz-terms-row, #tz-od-go').evaluateAll(nodes=>
     nodes.length===3&&nodes.every(n=>n.getClientRects().length&&parseFloat(getComputedStyle(n).fontSize)>=14)),
     'la mention Decode, les conditions et le prix sont lisibles dans le paiement');

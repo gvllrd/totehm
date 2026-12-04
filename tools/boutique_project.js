@@ -61,7 +61,7 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{change,proceed,label,viewName=k=>k}={}){
+  function editor(host,sb,p,{change,proceed,label,photosReady,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[];
@@ -90,7 +90,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted) paint();
+      if(!signal.aborted){paint();photosReady?.();}
     }
     function boxHTML(){
       const box=p.box;
@@ -107,14 +107,16 @@ const HIGHER_PROJECT=(()=>{
         +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
         +(matter===false?key('retry-box','Retry loading the box'):'');
     }
+    function photoUrl(x){
+      if(!x?.path||!['element-media','moments'].includes(x.bucket))return Promise.resolve('');
+      const id=x.bucket+'/'+x.path;
+      if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
+        .then(r=>r.data?.signedUrl||'').catch(()=> ''));
+      return signed.get(id);
+    }
     function images(){
       host.querySelectorAll('[data-bp-img]').forEach(img=>{
-        const x=gallery[Number(img.dataset.bpImg)];
-        if(!x?.path||!['element-media','moments'].includes(x.bucket))return;
-        const id=x.bucket+'/'+x.path;
-        if(!signed.has(id))signed.set(id,sb.storage.from(x.bucket).createSignedUrl(x.path,3600)
-          .then(r=>r.data?.signedUrl||'').catch(()=> ''));
-        signed.get(id).then(url=>{if(img.isConnected&&url)img.src=url;});
+        photoUrl(gallery[Number(img.dataset.bpImg)]).then(url=>{if(img.isConnected&&url)img.src=url;});
       });
     }
     function photoList(){
@@ -156,7 +158,8 @@ const HIGHER_PROJECT=(()=>{
       else if(action==='continue'&&ready(p))proceed?.(p);
     },{signal});
     loadBox();loadPhotos();paint();
-    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),status};
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),status,photoUrl,
+      selectedPhotos:()=> (photos||[]).filter(photo=>p.shots.includes(photo.id))};
   }
   return {draft,remember,read,ready,publicCopy,payload,editor,jpeg};
 })();
