@@ -221,6 +221,16 @@ const browser = await launch();
              morte:l.filter(n => n.disabled).length, loupe:!!document.querySelector('#tzv-style .k2-z') }; });
   ok(st.n === 2 && st.colonne && st.plein >= 45 && st.morte === 1 && st.loupe,
     '§5.2 · les styles en COLONNE verticale, gros ronds (' + st.gros + ' px, ' + st.plein + ' % de la largeur), détail à la LOUPE');
+  // la LOUPE s'ouvre sans choisir le style : l'image du rond ne doit pas lui prendre le tap
+  const prise = await pg.click('#tz-styles .tz-style:not([disabled]) .k2-z', { timeout:4000 })
+    .then(() => true, () => false);
+  ok(prise, '§5.2 · la LOUPE prend le tap — l\'image du rond ne la recouvre pas');
+  const lo = await pg.evaluate(() => ({ ouvert:!document.getElementById('tz-st-why').hidden,
+    dit:(document.getElementById('tz-st-why').textContent || '').trim().length,
+    choisi:!!window.__totehm_boutique().tz.style }));
+  ok(lo.ouvert && lo.dit > 20 && !lo.choisi,
+    '§5.2 · la LOUPE ouvre le détail (' + lo.dit + ' signes) SANS choisir le style');
+  await pg.click('#tz-st-why [data-close]');
   await pg.click('#tz-styles .tz-style:not([disabled])');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.style);
   // ↓ la commande : la zone de compte rendu EST le récapitulatif
