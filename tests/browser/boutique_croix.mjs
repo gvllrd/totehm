@@ -53,7 +53,7 @@ try{
   ok(await ou()==='up', 'le geste inverse revient au vêtement');
   if(OUT) await pg.screenshot({path:OUT+'/croix_doigt.png'});
 
-  await pg.click('#tz-cl-next');
+  await pg.keyboard.press('PageDown');
   await pg.click('#tz-totem');
   await pg.click('.bv-grind-habits');
   await pg.waitForFunction(()=>document.querySelectorAll('#tz-boxes .bv-bx').length>12);
@@ -66,7 +66,7 @@ try{
   ok(await ou()==='left', 'la molette au bord attend le choix d’un élément');
   await pg.keyboard.press('PageUp');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
-  await pg.click('#tz-cl-next');
+  await pg.keyboard.press('PageDown');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   ok(await pg.locator('#tzv-element').evaluate(n=>n.scrollTop>0), 'le retour garde la position de la liste');
   if(OUT) await pg.screenshot({path:OUT+'/croix_liste.png'});

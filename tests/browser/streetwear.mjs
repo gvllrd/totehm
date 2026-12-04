@@ -289,7 +289,6 @@ const browser = await launch();
   await pg.goto('https://www.higher.boutique/luxury');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.kind === 'hand' && window.__totehm_boutique().tz.thp === true);
   ok((await D(pg)).tz.thp === true, '§5.1 · le dépôt reste réservé aux porteurs du TotehmPaper (`luxury_access`)');
-  await geste(pg,'PageDown');
   await pg.click('[aria-controls="tz-cl-info"]');
   ok(await pg.locator('#tz-faq').isVisible(), 'le choix Hand Painting conserve la FAQ sur la pièce');
   log.errors = log.errors.filter(e => !/404|Failed to load|net::/.test(e));

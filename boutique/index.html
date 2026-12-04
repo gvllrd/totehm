@@ -845,7 +845,7 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-slot[hidden]{display:none}
 .tz-review-label{padding-right:17px;font:700 12px/1.4 'Space Mono',monospace;color:#d7d7e2;overflow-wrap:anywhere}
 .tz-review-value{display:grid;gap:5px;min-width:0;font:700 17px/1.25 'Quantico',sans-serif;overflow-wrap:anywhere}
-.tz-review-name{font-size:clamp(19px,5vw,25px);letter-spacing:.02em}
+.tz-review-name{color:var(--coral);font-size:clamp(19px,5vw,25px);letter-spacing:.02em}
 .tz-review-detail{font:400 13px/1.4 'Space Mono',monospace;color:#d7d7e2}
 .tz-review-image,.tz-review-art{display:block;position:relative;width:100%;height:clamp(88px,29vw,156px);margin-bottom:4px}
 .tz-review-image{object-fit:contain;object-position:center;background:#101014}
@@ -3079,7 +3079,6 @@ const TZ=(()=>{
   const VUE={center:$('tzv-center'),up:$('tzv-cloth'),left:element,right:$('tzv-style'),name:$('tzv-name'),
              down:$('tzv-order'),out:$('tzv-done')};
   const PARCOURS=['center','up','left','right','name','down'];
-  const PARCOURS_MAIN=['center','up','left','photo','right','name','down'];
   const CHOIX=['up','left','right','name'];
   const suites=[...el.querySelectorAll('[data-next]')];
   const SIZES=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
@@ -3117,7 +3116,7 @@ const TZ=(()=>{
     return false;
   }
   const complet=()=>CHOIX.every(pret);
-  const apresPiece=()=>surPhoto||(!hp()&&pret('left'))?'right':'left';
+  const apresPiece=()=>pret('left')?'right':'left';
 
   function mesurerPlan(){
     anchor.style.setProperty('--tz-anchor-top',anchor.offsetTop+'px');
@@ -3166,13 +3165,13 @@ const TZ=(()=>{
     $('tz-kind').hidden=photo;
     $('tz-hp-brands').hidden=photo;
     $('tz-hp-legal').hidden=photo;
-    $('tz-camera-stage').hidden=!photo;
-    $('tz-city').hidden=!photo||!F.photo;
-    $('tz-about').hidden=!photo||!aPiece();
-    suivante.hidden=photo&&!aPiece();
+    $('tz-camera-stage').hidden=!hp();
+    $('tz-city').hidden=!hp()||!F.photo;
+    $('tz-about').hidden=!hp()||!aPiece();
+    suivante.hidden=hp()&&!aPiece();
     suivante.dataset.next=apresPiece();
     suivante.setAttribute('aria-label',suivante.dataset.next==='right'?'Continue to style':'Choose a Totehm element');
-    suivante.disabled=hp()?photo&&!pret('up'):!choixCloth();
+    suivante.disabled=hp()?!pret('up'):!choixCloth();
     for(const b of suites){ if(b!==suivante) b.disabled=!pret(b.closest('.tzv').dataset.pos); }
     if(ici==='down') peindreRapport();
   }
@@ -3196,15 +3195,12 @@ const TZ=(()=>{
     placer('up');
   }
   function voisin(d){
-    const etape=ici==='up'&&surPhoto?'photo':ici;
-    const parcours=hp()?PARCOURS_MAIN:PARCOURS;
+    if(ici==='up'&&surPhoto) return d<0?'left':pret('up')?'right':null;
     if(d>0){
-      if(etape==='up') return hp()||choixCloth()?apresPiece():null;
-      if(etape==='left'&&!pret('left')) return null;
-      if(etape==='left'&&!hp()&&!aCloth()) return 'up';
-      if(etape==='photo'&&!pret('up')) return null;
+      if(ici==='up') return hp()?(aPiece()?apresPiece():'left'):(choixCloth()?apresPiece():null);
+      if(ici==='left') return !pret('left')?null:pret('up')?'right':hp()?'photo':'up';
     }
-    return parcours[parcours.indexOf(etape)+d];
+    return PARCOURS[PARCOURS.indexOf(ici)+d];
   }
   function aller(d){
     const v=ici==='out'?null:voisin(d);
@@ -3361,7 +3357,7 @@ const TZ=(()=>{
       change(){ HIGHER_PROJECT.remember(projet); peindre(); garder(); },
       proceed(p){
         if(!HIGHER_PROJECT.remember(p)){ editeur.status('Could not keep the selection. Try again.'); return; }
-        placer(hp()?'photo':aCloth()?'right':'up');
+        placer(pret('up')?'right':hp()?'photo':'up');
       }
     });
     HIGHER_PROJECT.remember(projet);
@@ -3609,24 +3605,23 @@ const TZ=(()=>{
     if(chemin===F.photo&&!apercu&&data?.signedUrl){ montrerPhoto(data.signedUrl); peindre(); }
   }
   touchePhoto.onclick=()=>{
-    if(!ME){ garder(); ECO_AUTH.login(false,'/?mode=luxury&view=box'); return; }
-    if(!surPhoto||!pret('left')){ placer('left'); return; }
+    if(!ME){ garder(); ECO_AUTH.login(false,'/?mode=luxury'); return; }
     appareil.click();
   };
   appareil.onchange=async()=>{
     const fichier=appareil.files[0];
     appareil.value='';
-    if(!fichier||ENVOI||!ME||!PROJECT) return;
-    const projet=PROJECT, owner=ME.id;
+    if(!fichier||ENVOI||!ME) return;
+    const owner=ME.id;
     ENVOI=true; touchePhoto.disabled=true; peindre();
     mot('tz-ph-note','','Preparing photo…');
     try{
       const image=await HIGHER_PROJECT.jpeg(fichier);
-      if(projet!==PROJECT||owner!==ME?.id) return;
+      if(owner!==ME?.id) return;
       const path=owner+'/'+crypto.randomUUID()+'.jpg';
       const {error}=await sb.storage.from('luxury-pieces').upload(path,image,{contentType:'image/jpeg',upsert:false});
       if(error) throw error;
-      if(projet!==PROJECT||owner!==ME?.id) return;
+      if(owner!==ME?.id) return;
       F.photo=F.media=path; F.mediaKind='photo';
       montrerPhoto(URL.createObjectURL(image));
       mot('tz-ph-note','',''); garder();
@@ -3862,7 +3857,7 @@ const TZ=(()=>{
     F.size=f.sz||''; F.styleRef=f.sr||null; F.budget=Number(f.bg)||0;
     F.nameRaw=f.nm||''; F.nameOk=!!f.ok;
     if(f.project){ const p=HIGHER_PROJECT.read(f.project,ME.id); if(p) ouvrirChantier(p,false); }
-    if(PROJECT&&f.ph?.startsWith(ME.id+'/')){
+    if(f.ph?.startsWith(ME.id+'/')){
       F.photo=f.ph; F.media=f.md||null; F.mediaKind=f.mk||'photo';
       montrerPhoto(''); chargerApercu();
     }
@@ -3952,6 +3947,7 @@ const TZ=(()=>{
         if(boites) prendreWant(); else chargerTotehm();
       }else if(reprise) reprendreFlow(brouillon);
       if(annule) placer('down',false);
+      else if(mode==='luxury'&&!veut) placer('up',false);
       return true;
     },
     /* Le diagnostic lit cet état — des booléens et des compteurs, jamais le texte d'un élément. */
@@ -3966,7 +3962,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-green-start';
+const BUILD='2026-12-04-hand-photo';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
