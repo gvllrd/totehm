@@ -54,7 +54,17 @@ try{
      const snapshot=()=>projection.snapshot(camera,innerWidth,innerHeight);
      const before=snapshot(),raysBefore=projection.rayEndpoints();
      const fields=raysBefore.filter(ray=>ray.held),floorProjections=raysBefore.filter(ray=>!ray.held);
-     const magnetic=fields.length===20&&fields.every(ray=>ray.bend>.09)&&floorProjections.length===2&&floorProjections.every(ray=>ray.bend<.001);
+     const magnetic=fields.length===20&&fields.every(({from,to,filaments,returns})=>
+      filaments.length===5&&filaments.every(line=>
+       new Vector3(...from).distanceTo(new Vector3(...line.from))<.001&&
+       new Vector3(...to).distanceTo(new Vector3(...line.to))<.20&&
+       new Vector3(...from).lerp(new Vector3(...line.to),.5).distanceTo(new Vector3(...line.mid))>.30
+      )&&returns.length===2&&returns.every(line=>
+       new Vector3(...to).distanceTo(new Vector3(...line.from))<.36&&
+       new Vector3(...to).distanceTo(new Vector3(...line.to))<.36&&
+       new Vector3(...to).distanceTo(new Vector3(...line.mid))>.35
+      )
+     )&&floorProjections.length===2&&floorProjections.every(ray=>!ray.filaments);
      projector.rotateY(.2);
      projection.update(.1,camera.position,true);
      const moved=snapshot(),raysAfter=projection.rayEndpoints(),point=new Vector3();
@@ -75,7 +85,7 @@ try{
        return rim.every((start,i)=>rim[(i+1)%rim.length].clone().sub(start).cross(projected.clone().sub(start)).dot(normal)>=-.001);
       });
      };
-     const enclosesEveryObject=raysBefore.every(encompasses)&&raysAfter.every(encompasses);
+     const enclosesGroundMarks=floorProjections.every(encompasses)&&raysAfter.filter(ray=>!ray.held).every(encompasses);
      const mounted=projection.signs.flatMap(({id,group,hitTargets})=>{
       const post=hitTargets.find(mesh=>mesh.userData.streetPost);
       if(!post)return [];
@@ -122,7 +132,7 @@ try{
      const restoresAllBodies=visibleVolumes.every(meshes=>meshes.every(rendered))&&projection.diagnostics().beamVisible;
      return {
       world,before,sources:projection.signs.map(({face})=>face.material.map?.image?.src??face.userData.source),
-      volumes:visibleVolumes.map(meshes=>meshes.length),hidesAllBodies,restoresAllBodies,moveEndpoints,enclosesEveryObject,onPavement,transparentGaps,originalColors,magnetic,paintStaysFixed,lensesStayTogether,raisedPosts,
+      volumes:visibleVolumes.map(meshes=>meshes.length),hidesAllBodies,restoresAllBodies,moveEndpoints,enclosesGroundMarks,onPavement,transparentGaps,originalColors,magnetic,paintStaysFixed,lensesStayTogether,raisedPosts,
       moving:before.some((pose,i)=>Math.hypot(pose.x-moved[i].x,pose.y-moved[i].y)>.01),
       still:JSON.stringify(still)===JSON.stringify(moved)
      };
@@ -132,8 +142,8 @@ try{
    assert.deepEqual(shared.sources.map(src=>new URL(src,'https://www.totehm.space').pathname),LISBON_FRONT_NAMES.map(id=>'/assets/signs/'+id+'.png'));
    check(shared.world.ready&&shared.world.loaded===22&&shared.world.physicalObjects&&shared.volumes.length===20&&shared.volumes.every(count=>count>0),'Each of the 20 elevated signs includes geometry with thickness at '+viewport.width);
    check(shared.raisedPosts,'The 12 longer roadside posts are fully lifted off the paving at '+viewport.width);
-   check(shared.enclosesEveryObject,'Each dark projection encloses every corner of its mounted object at '+viewport.width);
-   check(shared.magnetic&&shared.paintStaysFixed&&shared.lensesStayTogether,'Twenty signs are held in curved fields, the linked signal stays rigid, and both ground marks stay fixed at '+viewport.width);
+   check(shared.enclosesGroundMarks,'The two ground projections cover their road markings at '+viewport.width);
+   check(shared.magnetic&&shared.paintStaysFixed&&shared.lensesStayTogether,'Five field lines and two return arcs meet at each suspended sign, the linked signal stays rigid, and both ground marks stay fixed at '+viewport.width);
    check(shared.onPavement&&shared.transparentGaps,'The two road markings are flat decals with transparent ground between white strokes at '+viewport.width);
    check(shared.originalColors,'The panels retain their native artwork colors inside the dark projection at '+viewport.width);
    check(shared.hidesAllBodies&&shared.restoresAllBodies&&shared.moveEndpoints,'All beams follow the rotating ports and their actual objects, then hide and restore with them at '+viewport.width);

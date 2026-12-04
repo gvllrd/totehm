@@ -11,6 +11,91 @@ const sides=8;
 const sections=10;
 const verticesPerBeam=sides*(sections+1);
 const apertureEnd=.16;
+const fluxSides=[
+ [-1.0,.22,.78],[-.50,-.62,.45],[.21,.84,.62],[.73,-.50,.52],[1.0,.37,.86]
+];
+const returnArcs=[[-.28,.78],[.32,.56]];
+const linesPerSign=fluxSides.length+returnArcs.length;
+const signStencil={
+ stencilWrite:true,stencilRef:LISBON_SIGN_STENCIL_BIT,stencilFuncMask:LISBON_SIGN_STENCIL_BIT,
+ stencilFunc:T.NotEqualStencilFunc,stencilWriteMask:0
+};
+
+function createFluxLines(count){
+ const samples=28,geometry=new T.InstancedBufferGeometry();
+ const vertices=[],triangles=[];
+ for(let i=0;i<=samples;i++){
+  vertices.push(i/samples,-1,0,i/samples,1,0);
+  const j=i*2;
+  if(i<samples)triangles.push(j,j+1,j+2,j+1,j+3,j+2);
+ }
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ geometry.setIndex(triangles);
+ geometry.instanceCount=count;
+ const attribute=(name,size)=>{
+  const value=new T.InstancedBufferAttribute(new Float32Array(count*size),size).setUsage(T.DynamicDrawUsage);
+  geometry.setAttribute(name,value);return value;
+ };
+ const start=attribute('aStart',3),end=attribute('aEnd',3);
+ const controlA=attribute('aControlA',3),controlB=attribute('aControlB',3),style=attribute('aStyle',3);
+ const material=new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthTest:true,depthWrite:false,toneMapped:false,
+  ...signStencil,uniforms:{time:{value:0}},
+  vertexShader:`
+   attribute vec3 aStart;
+   attribute vec3 aEnd;
+   attribute vec3 aControlA;
+   attribute vec3 aControlB;
+   attribute vec3 aStyle;
+   varying vec2 vRibbon;
+   varying vec3 vStyle;
+   void main(){
+    float t=position.x,s=1.0-t;
+    vec3 curve=s*s*s*aStart+3.0*s*s*t*aControlA+3.0*s*t*t*aControlB+t*t*t*aEnd;
+    vec3 tangent=s*s*(aControlA-aStart)+2.0*s*t*(aControlB-aControlA)+t*t*(aEnd-aControlB);
+    vec4 point=modelViewMatrix*vec4(curve,1.0);
+    vec3 velocity=mat3(modelViewMatrix)*tangent;
+    vec2 along=normalize(velocity.xy*point.z-point.xy*velocity.z+vec2(0.00001,0.0));
+    float width=mix(0.049,0.087,aStyle.x);
+    point.xy+=vec2(-along.y,along.x)*position.y*width;
+    vRibbon=position.xy;vStyle=aStyle;
+    gl_Position=projectionMatrix*point;
+   }
+  `,
+  fragmentShader:`
+   uniform float time;
+   varying vec2 vRibbon;
+   varying vec3 vStyle;
+   void main(){
+    float t=vRibbon.x,side=abs(vRibbon.y);
+    float core=1.0-smoothstep(0.04,0.32,side);
+    float halo=pow(1.0-side,2.4);
+    // A soft packet runs from the suspended pole back towards the saucer.
+    float cycle=fract(t*mix(2.35,1.0,vStyle.z)+time*0.72+vStyle.y);
+    float packet=exp(-pow((cycle-0.52)/0.13,2.0));
+    float receiver=exp(-(1.0-t)*15.0);
+    float lowerField=smoothstep(0.46,0.88,t);
+    float mainLine=smoothstep(0.58,0.78,vStyle.x);
+    float link=smoothstep(0.025,0.55,t)*mix(lowerField,1.0,mainLine);
+    float arc=sin(t*3.14159265);
+    float intensity=vStyle.x*mix(link*(0.16+0.58*packet)+receiver*0.54,arc*(0.31+0.54*packet),vStyle.z);
+    vec3 light=mix(vec3(0.14,0.26,0.35),vec3(0.32,0.48,0.56),max(packet,receiver)*0.85);
+    gl_FragColor=vec4(light,intensity*(core*0.72+halo*0.28));
+    #include <colorspace_fragment>
+   }
+  `
+ });
+ const mesh=new T.Mesh(geometry,material);
+ mesh.name='Magnetic flux lines between the saucer and the sign mounts';
+ mesh.frustumCulled=false;mesh.raycast=()=>{};
+ return {mesh,start,end,controlA,controlB,style,
+  upload(time){
+   for(const attribute of [start,end,controlA,controlB,style])attribute.needsUpdate=true;
+   material.uniforms.time.value=time;
+  },
+  dispose(){geometry.dispose();material.dispose();}
+ };
+}
 
 function makeReceivers(signs){
  const inverse=new T.Matrix4(),transform=new T.Matrix4(),part=new T.Box3();
@@ -29,22 +114,25 @@ function makeReceivers(signs){
   }
   const body=hitTargets[0],faceBounds=body.geometry.boundingBox;
   const contact=new T.Vector3((faceBounds.min.x+faceBounds.max.x)/2,T.MathUtils.lerp(faceBounds.min.y,faceBounds.max.y,.88),faceBounds.max.z);
-  return{id,group,body,contact,held:!face.userData.groundMarking,center:bounds.getCenter(new T.Vector3()),corners,anchor:new T.Vector3()};
+  return{id,group,body,contact,held:!face.userData.groundMarking,center:bounds.getCenter(new T.Vector3()),corners,anchor:new T.Vector3(),
+   poleWidth:face.geometry.parameters.width*.5};
  });
 }
 
 export function createLisbonSignRays(parent,signs){
- const geometry=new T.BufferGeometry(),vertices=signs.length*verticesPerBeam;
- const points=new T.BufferAttribute(new Float32Array(vertices*3),3).setUsage(T.DynamicDrawUsage);
- const layers=new T.Float32BufferAttribute(new Float32Array(vertices*4),4),indices=[];
  const receivers=makeReceivers(signs);
- for(let i=0;i<receivers.length;i++){
+ const projectedPaint=receivers.filter(receiver=>!receiver.held);
+ const geometry=new T.BufferGeometry(),vertices=projectedPaint.length*verticesPerBeam;
+ const points=new T.BufferAttribute(new Float32Array(vertices*3),3).setUsage(T.DynamicDrawUsage);
+ const layers=new T.Float32BufferAttribute(new Float32Array(vertices),1),indices=[];
+ const flux=createFluxLines((receivers.length-projectedPaint.length)*linesPerSign);
+ for(let i=0;i<projectedPaint.length;i++){
   const first=i*verticesPerBeam;
   for(let ring=0;ring<=sections;ring++){
    const start=first+ring*sides,end=start+sides;
    for(let j=0;j<sides;j++){
-    const next=(j+1)%sides,angle=j*2*Math.PI/sides;
-    layers.setXYZW(start+j,ring/sections,Math.cos(angle),Math.sin(angle),receivers[i].held?1:0);
+    const next=(j+1)%sides;
+    layers.setX(start+j,ring/sections);
     if(ring<sections)indices.push(start+j,start+next,end+j,start+next,end+next,end+j);
    }
   }
@@ -52,12 +140,10 @@ export function createLisbonSignRays(parent,signs){
  geometry.setAttribute('position',points);geometry.setAttribute('aLayer',layers);geometry.setIndex(indices);
  const material=new T.ShaderMaterial({
   transparent:true,blending:T.NormalBlending,side:T.BackSide,depthTest:true,depthWrite:false,toneMapped:false,
-  stencilWrite:true,stencilRef:LISBON_SIGN_STENCIL_BIT,stencilFuncMask:LISBON_SIGN_STENCIL_BIT,
-  stencilFunc:T.NotEqualStencilFunc,stencilWriteMask:0,
-  uniforms:{time:{value:0}},
+  ...signStencil,
   vertexShader:`
-   attribute vec4 aLayer;
-   varying vec4 vLayer;
+   attribute float aLayer;
+   varying float vLayer;
    varying vec3 vNormalView;
    varying vec3 vPositionView;
    void main(){
@@ -69,37 +155,29 @@ export function createLisbonSignRays(parent,signs){
    }
   `,
   fragmentShader:`
-   uniform float time;
-   varying vec4 vLayer;
+   varying float vLayer;
    varying vec3 vNormalView;
    varying vec3 vPositionView;
    void main(){
     float facing=abs(dot(normalize(vNormalView),normalize(-vPositionView)));
     float skin=smoothstep(0.02,0.62,facing);
-    float depth=vLayer.x;
+    float depth=vLayer;
     float rise=smoothstep(0.04,0.27,depth);
     float fall=1.0-smoothstep(0.8,1.0,depth);
-    float winding=atan(vLayer.z,vLayer.y)*2.0+depth*22.0-time*0.53;
-    float curl=sin(winding)+0.10*sin(depth*33.0-time*0.31);
-    float hold=smoothstep(0.12,0.42,depth)*fall*vLayer.w;
-    float contour=smoothstep(0.73,0.98,curl)*hold;
-    float rim=(1.0-smoothstep(0.05,0.4,facing))*hold;
-    float density=(0.035+0.080*skin)*rise*fall+0.20*contour+0.14*rim;
-    float reflected=clamp(0.76*contour+0.54*rim,0.0,1.0);
-    // Keep the body dark and let the silver contours catch enough light against the sky.
-    vec3 light=mix(vec3(0.007,0.010,0.014),vec3(0.24,0.27,0.30),reflected);
-    gl_FragColor=vec4(light,density);
+    gl_FragColor=vec4(0.007,0.010,0.014,(0.035+0.080*skin)*rise*fall);
     #include <colorspace_fragment>
    }
   `
  });
  const mesh=new T.Mesh(geometry,material);
- mesh.name='Lisbon saucer — magnetic suspension and ground projections';
+ mesh.name='Lisbon saucer — ground projections';
  mesh.frustumCulled=false;mesh.visible=false;mesh.raycast=()=>{};
+ mesh.add(flux.mesh);
  parent.add(mesh);
 
  const source=new T.Vector3(),center=new T.Vector3(),axis=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3();
  const corner=new T.Vector3(),section=new T.Vector3(),point=new T.Vector3();
+ const poleAxis=new T.Vector3(),poleRight=new T.Vector3(),poleUp=new T.Vector3();
  const inverse=new T.Matrix4(),objectMatrix=new T.Matrix4();
  const coordinates=[];
  function update(projector,elapsed){
@@ -107,24 +185,65 @@ export function createLisbonSignRays(parent,signs){
   projector.updateWorldMatrix(true,false);
   parent.updateWorldMatrix(true,false);
   inverse.copy(parent.matrixWorld).invert();
+  let line=0,paint=0;
   for(let index=0;index<receivers.length;index++){
-   const {group,body,contact,corners,center:objectCenter,anchor,held}=receivers[index];
+   const receiver=receivers[index];
+   const {group,body,contact,corners,center:objectCenter,anchor,held,poleWidth}=receiver;
    group.updateWorldMatrix(true,false);body.updateWorldMatrix(false,false);
    objectMatrix.multiplyMatrices(inverse,group.matrixWorld);
    anchor.copy(contact).applyMatrix4(body.matrixWorld).applyMatrix4(inverse);
    source.fromArray(LISBON_PROJECTOR_PORTS[index]).applyMatrix4(projector.matrixWorld).applyMatrix4(inverse);
+   right.set(1,0,0).transformDirection(objectMatrix);
+
+   if(held){
+    // The lines flare between the poles and converge on the top of the metal sign.
+    receiver.firstLine=line;
+    poleAxis.copy(anchor).sub(source).normalize();
+    poleRight.copy(right).addScaledVector(poleAxis,-right.dot(poleAxis)).normalize();
+    poleUp.crossVectors(poleAxis,poleRight).normalize();
+    const spread=T.MathUtils.clamp(source.distanceTo(anchor)*.14,.90,1.75);
+    const sway=.20*Math.sin(index*1.41+elapsed*.73);
+    for(const [across,around,strength] of fluxSides){
+     flux.start.setXYZ(line,source.x,source.y,source.z);
+     point.copy(anchor).addScaledVector(poleRight,across*.16).addScaledVector(poleUp,around*.08);
+     flux.end.setXYZ(line,point.x,point.y,point.z);
+     point.copy(source).lerp(anchor,.26).addScaledVector(poleRight,spread*across+sway)
+      .addScaledVector(poleUp,spread*around*.67);
+     flux.controlA.setXYZ(line,point.x,point.y,point.z);
+     point.copy(source).lerp(anchor,.72).addScaledVector(poleRight,spread*across*.84+sway)
+      .addScaledVector(poleUp,spread*around*.84);
+     flux.controlB.setXYZ(line,point.x,point.y,point.z);
+     flux.style.setXYZ(line,strength,(index*.173+line*.071)%1,0);
+     line++;
+    }
+    // Close the visible field around the receiver with short return paths.
+    const radius=T.MathUtils.clamp(poleWidth*.54,.34,.65);
+    for(const [tilt,strength] of returnArcs){
+     point.copy(anchor).addScaledVector(poleRight,-radius*.54);
+     flux.start.setXYZ(line,point.x,point.y,point.z);
+     point.copy(anchor).addScaledVector(poleRight,radius*.54);
+     flux.end.setXYZ(line,point.x,point.y,point.z);
+     point.copy(anchor).addScaledVector(poleRight,-radius).addScaledVector(poleAxis,-radius*1.65)
+      .addScaledVector(poleUp,radius*tilt);
+     flux.controlA.setXYZ(line,point.x,point.y,point.z);
+     point.addScaledVector(poleRight,2*radius).addScaledVector(poleUp,-radius*tilt*1.4);
+     flux.controlB.setXYZ(line,point.x,point.y,point.z);
+     flux.style.setXYZ(line,strength,(index*.173+line*.071)%1,1);
+     line++;
+    }
+    continue;
+   }
+
    center.copy(objectCenter).applyMatrix4(objectMatrix);
    axis.copy(center).sub(source).normalize();
-   right.set(1,0,0).transformDirection(objectMatrix);
    right.addScaledVector(axis,-right.dot(axis)).normalize();
    up.crossVectors(axis,right).normalize();
-
-   let endDistance=0,frontDistance=Infinity,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+   let endDistance=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
    // Project every corner from the port onto a plane past the entire object.
    for(let j=0;j<corners.length;j++){
     corner.copy(corners[j]).applyMatrix4(objectMatrix).sub(source);
     const depth=Math.max(.1,corner.dot(axis));
-    endDistance=Math.max(endDistance,depth);frontDistance=Math.min(frontDistance,depth);
+    endDistance=Math.max(endDistance,depth);
     const x=corner.dot(right)/depth,y=corner.dot(up)/depth;
     minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
    }
@@ -143,17 +262,13 @@ export function createLisbonSignRays(parent,signs){
    coordinates[14]=minX;coordinates[15]=minY+bevel;
    const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
    const throat=.034/Math.hypot(maxX-cx,maxY-cy);
-   const first=index*verticesPerBeam;
-   // Bow the field only upstream of the sign; its final rings still enclose the exact object.
-   const flexEnd=Math.min(.77,Math.max(.12,frontDistance/endDistance-1/sections));
-   const twist=index*1.41+elapsed*.24,reach=Math.min(.74,endDistance*.057);
-   const lateral=Math.sin(twist)*reach,forward=Math.cos(twist)*reach*.58;
+   const first=paint*verticesPerBeam;
+   receiver.apertureOffset=first+sections*sides;
+   paint++;
    for(let ring=0;ring<=sections;ring++){
     const t=ring/sections;
-    const flex=held&&t<flexEnd?Math.sin(Math.PI*t/flexEnd)**2:0;
-    const radius=T.MathUtils.lerp(throat,1,t)+.07*flex;
-    section.copy(source).addScaledVector(axis,endDistance*t)
-     .addScaledVector(right,cx*t+lateral*flex).addScaledVector(up,cy*t+forward*flex);
+    const radius=T.MathUtils.lerp(throat,1,t);
+    section.copy(source).addScaledVector(axis,endDistance*t).addScaledVector(right,cx*t).addScaledVector(up,cy*t);
     for(let j=0;j<sides;j++){
      point.copy(section).addScaledVector(right,(coordinates[j*2]-cx)*radius).addScaledVector(up,(coordinates[j*2+1]-cy)*radius);
      points.setXYZ(first+ring*sides+j,point.x,point.y,point.z);
@@ -162,26 +277,32 @@ export function createLisbonSignRays(parent,signs){
   }
   points.needsUpdate=true;
   geometry.computeVertexNormals();
-  material.uniforms.time.value=elapsed;
+  flux.upload(elapsed);
  }
  return{mesh,update,
   diagnostics(projector){
-   const sample=new T.Vector3(),curve=new T.Vector3(),end=new T.Vector3();
+   const sample=new T.Vector3(),midpoint=new T.Vector3();
    projector.updateWorldMatrix(true,false);
    mesh.updateWorldMatrix(true,false);
-   return receivers.map(({id,anchor,group,corners,held},i)=>{
-    const first=i*verticesPerBeam,apertureOffset=first+sections*sides,mid=first+3*sides;
-    curve.fromBufferAttribute(points,mid).add(sample.fromBufferAttribute(points,mid+4)).multiplyScalar(.5).applyMatrix4(mesh.matrixWorld);
+   const read=(attribute,index)=>sample.fromBufferAttribute(attribute,index).applyMatrix4(mesh.matrixWorld).toArray();
+   return receivers.map(({id,anchor,group,corners,held,firstLine,apertureOffset},i)=>{
     const from=sample.fromArray(LISBON_PROJECTOR_PORTS[i]).applyMatrix4(projector.matrixWorld).toArray();
-    end.fromBufferAttribute(points,apertureOffset).add(sample.fromBufferAttribute(points,apertureOffset+4)).multiplyScalar(.5).applyMatrix4(mesh.matrixWorld);
-    const bend=curve.distanceTo(sample.fromArray(from).lerp(end,3/sections));
-    return{id,from,held,bend,
-     to:sample.copy(anchor).applyMatrix4(mesh.matrixWorld).toArray(),
-     aperture:Array.from({length:sides},(_,j)=>sample.fromBufferAttribute(points,apertureOffset+j).applyMatrix4(mesh.matrixWorld).toArray()),
-     bounds:corners.map(corner=>sample.copy(corner).applyMatrix4(group.matrixWorld).toArray())
+    const to=sample.copy(anchor).applyMatrix4(mesh.matrixWorld).toArray();
+    const bounds=corners.map(corner=>sample.copy(corner).applyMatrix4(group.matrixWorld).toArray());
+    if(!held)return {id,from,to,held,bounds,aperture:Array.from({length:sides},(_,j)=>read(points,apertureOffset+j))};
+    const sampleLine=line=>{
+     const start=read(flux.start,line),end=read(flux.end,line);
+     // At half distance the control points carry three quarters of the cubic.
+     midpoint.fromArray(start).add(sample.fromArray(end)).multiplyScalar(.125);
+     midpoint.addScaledVector(sample.fromArray(read(flux.controlA,line)),.375);
+     midpoint.addScaledVector(sample.fromArray(read(flux.controlB,line)),.375);
+     return {from:start,to:end,mid:midpoint.toArray()};
     };
+    const filaments=fluxSides.map((_,j)=>sampleLine(firstLine+j));
+    const returns=returnArcs.map((_,j)=>sampleLine(firstLine+fluxSides.length+j));
+    return {id,from,to,held,bounds,filaments,returns};
    });
   },
-  dispose(){mesh.removeFromParent();geometry.dispose();material.dispose();}
+  dispose(){mesh.removeFromParent();flux.dispose();geometry.dispose();material.dispose();}
  };
 }
