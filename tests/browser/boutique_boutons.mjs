@@ -38,8 +38,6 @@ try{
   await pg.goto('https://www.higher.boutique/?view=box&mode=streetwear');
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
-  await pg.waitForFunction(() => !document.getElementById('tz-papers').hidden);
-  await pg.click('#bv-grind');
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
   await pg.getByRole('button', { name:'My story', exact:true }).click();
   await pg.waitForSelector('#tz-boxes .bv-bx');
@@ -48,20 +46,17 @@ try{
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-box');
   const titre = await pg.locator('#tz-chantier h2').evaluate(h => { const s = getComputedStyle(h); return { casse:s.textTransform, taille:s.fontSize, graisse:s.fontWeight, espace:s.letterSpacing }; });
-  const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessin(pg, '#tz-chantier [data-bp="photos"]');
+  const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessin(pg, '#tz-chantier [data-bp="continue"]');
   await capture(pg, '1_box');
   ok(titre.casse === 'uppercase' && titre.taille === '14px' && titre.graisse === '700', 'le titre du chantier : Space Mono 14 px en capitales, comme le panneau de COM ' + JSON.stringify(titre));
   ok(avance.coins === '0px' && avance.trait === RAIL && avance.fond === 'rgb(34, 34, 46)' && avance.casse === 'uppercase'
     && avance.police === 'Space Mono' && avance.taille === '10px' && avance.l >= 270 && avance.h >= 44,
-    '[Next · Photos] AVANCE : la `.take-primary` de COM — angles droits, le trait du rail, 280 px ' + JSON.stringify(avance));
+    '[Continue to the piece] AVANCE : la `.take-primary` de COM — angles droits, le trait du rail, 280 px ' + JSON.stringify(avance));
   ok(recule.coins === '0px' && recule.fond === 'rgba(0, 0, 0, 0)' && recule.casse === 'uppercase' && recule.ombre === 'none',
-    '[Back] RECULE : la `.take-secondary` de COM — du texte seul, en capitales ' + JSON.stringify(recule));
-  await pg.click('#tz-chantier [data-bp="photos"]');
+    '[Choose another element] RECULE : la `.take-secondary` de COM — du texte seul, en capitales ' + JSON.stringify(recule));
   await pg.waitForSelector('#tz-chantier .bp-pic');
-  const suite = await dessin(pg, '#tz-chantier [data-bp="continue"]'), retour = await dessin(pg, '#tz-chantier [data-bp="box"]'), ajout = await dessin(pg, '#tz-chantier [data-bp="pick-file"]');
-  await capture(pg, '2_photos');
-  ok(suite.trait === RAIL && suite.coins === '0px' && suite.l >= 270 && retour.fond === 'rgba(0, 0, 0, 0)' && ajout.fond === 'rgba(0, 0, 0, 0)',
-    'les photos : [Continue to Streetwear] avance, [Back to box] et [+ Photo] reculent');
+  const ajout = await dessin(pg, '#tz-chantier [data-bp="pick-file"]');
+  ok(ajout.fond === 'rgba(0, 0, 0, 0)', 'les photos sont visibles dès le choix de l’élément et [+ Photo] garde son style');
   await pg.click('#tz-chantier [data-bp="pick-file"]');
   const prise = await dessin(pg, '#tz-chantier [data-bp="camera"]'), choix = await dessin(pg, '#tz-chantier [data-bp="library"]');
   await capture(pg, '3_prise');

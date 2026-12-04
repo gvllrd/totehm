@@ -1,8 +1,7 @@
 // higher.boutique — LA TOTÉMISATION, EN UNE SEULE PAGE (03/12/2026). Zéro réseau.
 // `streetwear.html` et `luxury.html` n'existent plus : tout vit dans `index.html`, mode Totehmize.
 // Le slogan Higher est l'ancre ; aucun rechargement entre les écrans.
-// CENTRE (le totem-bouton → les 5 vues → une box) → ← CLOTH (Streetwear ⇄ Hand Painting)
-// → ↑ NAME → → STYLE → ↓ ORDER → hors du losange DONE.
+// Higher au centre, puis élément en haut, vêtement à gauche, style à droite, nom et paiement en bas.
 // LANCER : node streetwear.mjs /tmp
 import { launch, page, ok, USER } from './harness.mjs';
 const OUT = process.argv[2] || '.';
@@ -40,6 +39,7 @@ const rpc = {
 const tables = { totehm_cloth_support: supports, artistic_styles: styles,
   totehm_cloth_support_views: [], cloth_support_views: [] };
 const network = url => {
+  if(url.hostname==='checkout.stripe.test') return {status:200,contentType:'text/html',body:'<title>Test checkout</title>'};
   if(/files\.cdn\.printful\.test/.test(url.host))
     return { status:200, contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>' };
   if(/stoner-method/.test(url.pathname)) return { status:200, contentType:'video/mp4', body:'' };
@@ -76,7 +76,7 @@ const browser = await launch();
   ok(!log.errors.length, 'adresses : aucune erreur ' + log.errors.join(' | '));
 }
 
-// ══ 2 · UN GESTE = UNE VUE, ET JAMAIS LE MILIEU ═══════════════════════════
+// ══ 2 · UN GESTE = UNE VUE ═══════════════════════════
 //    §6 : les gestes de `com/totehm.html`, aux mêmes mesures. Le bug des
 //    « trois vues en un geste » ne doit jamais revenir.
 {
@@ -89,14 +89,11 @@ const browser = await launch();
         await new Promise(r=>setTimeout(r,pas)); } }, [dx,dy,n,pas]); await pg.waitForTimeout(680); };
   ok(await ou() === 'center', 'le losange s\'ouvre au CENTRE');
   await roue(0, 90);  ok(await ou() === 'up',     '§6 · molette +Y (deux doigts vers le haut) → la vue du HAUT');
-  await roue(-90, 0); ok(await ou() === 'up',     '§6 · ON NE TRAVERSE JAMAIS LE MILIEU : du haut, aucune voisine latérale');
   await roue(0, -90); ok(await ou() === 'center', '§6 · le retour passe par le centre');
-  await roue(90, 0);  ok(await ou() === 'left',   '§6 · molette +X (deux doigts vers la gauche) → la vue de GAUCHE');
-  await roue(-90, 0); ok(await ou() === 'center', '§6 · retour au centre');
   await roue(0, 40, 18, 14);
   ok(await ou() === 'up', '§6 · DIX-HUIT événements d\'inertie ne franchissent qu\'UNE vue');
   await pg.waitForTimeout(900);
-  await geste(pg, 'ArrowDown'); ok(await ou() === 'center', '§6 · le clavier POUSSE le manche (POUSSE_JOY)');
+  await geste(pg, 'PageDown'); ok(await ou() === 'left', 'le clavier ouvre la vue du vêtement à gauche');
   const voyage = await pg.evaluate(() => {
     const r = document.getElementById('hi').getBoundingClientRect();
     return r.width > 0 && r.left < innerWidth && r.right > 0 && r.top < innerHeight && r.bottom > 0; });
@@ -111,48 +108,56 @@ const browser = await launch();
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   await pg.goto('https://www.higher.boutique/?mode=totehmize');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
-  ok(await pg.evaluate(() => document.getElementById('tz-papers').hidden && document.getElementById('tz-totem').getAttribute('aria-expanded') === 'false'),
-    '§5 · au départ le totem-bouton est un LOGO : aucun sélecteur');
-  await pg.click('#tz-totem');
-  await pg.waitForFunction(() => !document.getElementById('tz-papers').hidden);
-  await pg.click('#bv-grind');            // premier tap : le papier s'ouvre en trois
-  await pg.waitForTimeout(400);
-  const vues = await pg.evaluate(() => [...document.querySelectorAll('#tz-papers [data-bv-view]')].map(n => n.dataset.bvView));
-  ok(['stories','grind','objectives','habits','repulsions','visions'].every(v => vues.includes(v)),
-    '§5 · le logo se déploie en my story · my grind (3) · my vision ' + vues.join(' · '));
-  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('tz-totem')).pointerEvents === 'none'),
-    '§5 · déployé, le logo DEVIENT le sélecteur : il se retire du geste');
-  await pg.click('#bv-grind'); await pg.waitForTimeout(350);
+  await geste(pg,'PageDown');
+  ok(await pg.evaluate(()=>document.getElementById('tz-totem').getAttribute('aria-expanded')==='false'),
+    'le sélecteur commence par le logo replié');
+  await pg.evaluate(()=>{
+    const paper=document.querySelector('.bv-vision'), start=performance.now();
+    window.paperPositions=[];
+    function frame(){
+      window.paperPositions.push(Math.round(paper.getBoundingClientRect().x));
+      if(performance.now()-start<700) requestAnimationFrame(frame);
+    }
+    frame();
+    document.getElementById('tz-totem').click();
+  });
+  await pg.waitForTimeout(730);
+  const vues=await pg.evaluate(()=>({
+    keys:[...document.querySelectorAll('#tz-papers [data-bv-view]')].map(n=>n.dataset.bvView),
+    positions:new Set(window.paperPositions).size
+  }));
+  ok(vues.keys.join(',')==='stories,objectives,habits,repulsions,visions'&&vues.positions>=8,
+    'un appui déploie les cinq vues avec des positions intermédiaires ('+vues.positions+')');
   await pg.click('.bv-grind-habits');
   await pg.waitForFunction(() => document.querySelectorAll('#tz-boxes .bv-bx').length > 0);
   ok((await pg.evaluate(() => document.querySelectorAll('#tz-boxes .bv-bx').length)) === 2,
     'les deux Habits du TOTEHM sont là, dans leur ordre');
   await pg.click('#tz-boxes .bv-bx');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.element === 'habit');
-  const t = await pg.evaluate(() => { const n = document.getElementById('tz-totem');
-    return { replie:document.getElementById('tz-papers').hidden, teinte:n.classList.contains('is-picked'),
-             couleur:n.style.getPropertyValue('--tz-glow') }; });
-  ok(t.replie && t.teinte && t.couleur === '#333366',
-    '§5 · la box choisie replie le logo avec son ombrage TEINTÉ ' + JSON.stringify(t));
-  const r = await pg.evaluate(() => { const b = document.querySelector('#tz-report [data-slot="box"] .dc-bx');
-    return { jeton:!!b, natif:!!b && b.classList.contains('dc-bx'), skin:b && b.style.getPropertyValue('--skin'),
-             visible:document.getElementById('tz-report').getBoundingClientRect().height > 0 }; });
-  ok(r.jeton && r.natif && r.visible,
-    '§6 + règle n° 1 · le choix se pose dans la zone de compte rendu, la box dans son RENDU NATIF ' + JSON.stringify(r));
+  ok(await pg.locator('#tz-totem').getAttribute('aria-expanded')==='false', 'la box choisie replie le logo');
+  const mini=pg.locator('#tz-chantier .bp-mini').first();
+  await mini.waitFor();
+  ok(await mini.evaluate(b=>getComputedStyle(b).textDecorationLine==='line-through'&&getComputedStyle(b).fontFamily.includes('Quantico')),
+    'les mini-boxes sont barrées et composées en Quantico');
+  const image=pg.locator('#tz-chantier .bp-pic .bp-image').first();
+  await image.waitFor();
+  ok(await image.evaluate(i=>+getComputedStyle(i).opacity<.55), 'les photos de la box sont visibles et assombries');
+  ok((await D(pg)).tz.slots===0, 'le récapitulatif est réservé au paiement');
+  for(let n=0;n<4;n++) await geste(pg,'PageDown');
   await pg.click('#tz-report [data-slot="box"]');
-  await pg.waitForTimeout(600);
-  ok((await D(pg)).tz.ici === 'center', '§6 · un appui sur un élément ramène à SA vue');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
+  ok((await D(pg)).tz.ici==='up','la box du récapitulatif permet de rouvrir l’élément');
   log.errors = log.errors.filter(e => !/404|Failed to load|net::/.test(e));
   ok(!log.errors.length, 'totem : aucune erreur ' + log.errors.join(' | '));
   await pg.screenshot({ path: OUT + '/tz_totem.png' });
 }
 
-// ══ 4 · CLOTH — STREETWEAR ⇄ HAND PAINTING, UNE TOUCHE SELECT ═════════════
+// ══ 4 · CLOTH — STREETWEAR ET HAND PAINTING ═════════════
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   await pg.goto('https://www.higher.boutique/?mode=totehmize');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
-  await geste(pg, 'ArrowLeft');
+  await geste(pg,'PageDown'); await geste(pg,'PageDown');
   ok((await D(pg)).tz.ici === 'left', 'la vue de GAUCHE est le Cloth');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.supports > 0);
   const sw = await pg.evaluate(() => ({ vu:!document.getElementById('tz-sw').hidden,
@@ -170,18 +175,20 @@ const browser = await launch();
     marques:[...document.querySelectorAll('#tz-hp .brand-names')].map(n => n.textContent.trim()).join(' '),
     logos:document.querySelectorAll('#tz-hp img[src*="hermes"],#tz-hp img[src*="gucci"],#tz-hp img[src*="vuitton"]').length,
     luxe:/luxury/i.test(document.getElementById('tzv-cloth').textContent) }));
-  ok(hpv.kind === 'hand' && hpv.vu && hpv.cache, '§5.1 · SELECT bascule sur Hand Painting');
+  ok(hpv.kind === 'hand' && hpv.vu && hpv.cache, 'la touche Hand Painting affiche la pièce à peindre');
   ok(/Hermès/.test(hpv.marques) && /Louis Vuitton/.test(hpv.marques) && /Gucci/.test(hpv.marques) && !hpv.logos,
     '§5.1 · les trois marques en NOMS seuls, jamais un logo ' + hpv.marques);
   ok(!hpv.luxe, '§5.1 · le mot « Luxury » a disparu de l\'interface');
-  await pg.click('#tz-cl-why'); await pg.waitForTimeout(300);
+  await pg.click('[aria-controls="tz-cl-info"]');
+  ok(await pg.locator('#tz-cl-info').isVisible(), 'la touche explique le choix de la pièce');
+  await pg.click('#tz-hp-why > summary');
   const faq = await pg.evaluate(() => { const ds = [...document.querySelectorAll('#tz-faq details')];
     ds[0].open = true; ds[1].open = true;
-    return { ouvert:!document.getElementById('tz-hp-why').hidden, n:ds.length,
+    return { ouvert:document.getElementById('tz-hp-why').open, n:ds.length,
              ouverts:document.querySelectorAll('#tz-faq details[open]').length,
              prix:(document.getElementById('tz-how-price')||{}).textContent }; });
   ok(faq.ouvert && faq.n === 10 && faq.ouverts === 1,
-    '§5.1 · la touche « ? » ouvre la FAQ : dix tiroirs, UN SEUL ouvert à la fois ' + JSON.stringify(faq));
+    'la FAQ propose dix tiroirs, UN SEUL ouvert à la fois ' + JSON.stringify(faq));
   ok(/770/.test(faq.prix || ''), '§5.1 · le dépôt se lit à la MÊME source : ' + faq.prix);
   log.errors = log.errors.filter(e => !/404|Failed to load|net::/.test(e));
   ok(!log.errors.length, 'cloth : aucune erreur ' + log.errors.join(' | '));
@@ -195,57 +202,50 @@ const browser = await launch();
     functions:{ 'create-checkout': b => { commandes.push(b); return { url:'https://checkout.stripe.test/c/1' }; } } });
   await pg.goto('https://www.higher.boutique/?mode=totehmize&wear=' + encodeURIComponent('habit:Run the hill'));
   await pg.waitForFunction(() => window.__totehm_boutique().tz.element === 'habit');
-  // ← le vêtement et sa taille
-  await geste(pg, 'ArrowLeft');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.supports > 0);
+  await geste(pg,'PageDown');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.supports>0);
   await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.size);
-  // ↑ le nom : le slogan se RETOURNE et l'on y signe
-  await geste(pg, 'ArrowRight'); await geste(pg, 'ArrowUp');
-  const nm = await pg.evaluate(() => ({ ici:window.__totehm_boutique().tz.ici,
-    verso:document.getElementById('slogan').classList.contains('is-back'),
-    champ:!!document.getElementById('nm-q') && document.getElementById('nm-q').getBoundingClientRect().width > 0 }));
-  ok(nm.ici === 'up' && nm.verso && nm.champ,
-    '§5 · NAME : le slogan Higher se RETOURNE et le nom se signe dessus ' + JSON.stringify(nm));
-  await pg.fill('#nm-q', 'hillrunner');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.named);
-  ok(NAMES.some(n => /^\d+\.hillrunner$/.test(n)),
-    'le nom est vérifié par le SERVEUR, avec son `0.` d\'epoch (`name_available`) ' + NAMES.join(','));
-  // → le style, en gros ronds d'une colonne verticale
-  await geste(pg, 'ArrowDown'); await geste(pg, 'ArrowRight');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.styles > 0);
+  await pg.click('[data-next="right"]');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.styles>0);
   const st = await pg.evaluate(() => { const l = [...document.querySelectorAll('#tz-styles .tz-style')];
     const r = l.map(n => n.getBoundingClientRect());
     return { n:l.length, colonne:r.every((b,i) => !i || b.top >= r[i-1].bottom - 1),
              gros:Math.round(r[0].width), plein:Math.round(r[0].width / innerWidth * 100),
-             morte:l.filter(n => n.disabled).length, loupe:!!document.querySelector('#tzv-style .k2-z') }; });
-  ok(st.n === 2 && st.colonne && st.plein >= 45 && st.morte === 1 && st.loupe,
-    '§5.2 · les styles en COLONNE verticale, gros ronds (' + st.gros + ' px, ' + st.plein + ' % de la largeur), détail à la LOUPE');
+             morte:l.filter(n => n.disabled).length, formes:new Set(l.map(n=>n.dataset.shape)).size, loupe:!!document.querySelector('#tzv-style .k2-z') }; });
+  ok(st.n === 2 && st.colonne && st.plein >= 45 && st.morte === 1 && st.loupe && st.formes === 2,
+    '§5.2 · les styles en taches de peinture distinctes (' + st.gros + ' px, ' + st.plein + ' % de la largeur), détail à la LOUPE');
   // la LOUPE s'ouvre sans choisir le style : l'image du rond ne doit pas lui prendre le tap
-  const prise = await pg.click('#tz-styles .tz-style:not([disabled]) .k2-z', { timeout:4000 })
+  const prise = await pg.locator('#tz-styles .tz-swatch').first().locator('.k2-z').click({timeout:4000})
     .then(() => true, () => false);
-  ok(prise, '§5.2 · la LOUPE prend le tap — l\'image du rond ne la recouvre pas');
-  const lo = await pg.evaluate(() => ({ ouvert:!document.getElementById('tz-st-why').hidden,
-    dit:(document.getElementById('tz-st-why').textContent || '').trim().length,
+  ok(prise, 'la loupe reçoit bien le clic');
+  const lo = await pg.evaluate(() => ({ ouvert:!document.querySelector('.tz-swatch .tz-panel').hidden,
+    dit:document.querySelector('.tz-swatch .tz-panel').textContent.trim().length,
     choisi:!!window.__totehm_boutique().tz.style }));
   ok(lo.ouvert && lo.dit > 20 && !lo.choisi,
     '§5.2 · la LOUPE ouvre le détail (' + lo.dit + ' signes) SANS choisir le style');
-  await pg.click('#tz-st-why [data-close]');
+  await pg.locator('#tz-styles .tz-swatch').first().locator('.k2-z').click();
+  await pg.click('[aria-controls="tz-st-why"]');
+  ok(await pg.locator('#tz-st-why').isVisible(),'la touche du style explique la direction artistique');
   await pg.click('#tz-styles .tz-style:not([disabled])');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.style);
-  // ↓ la commande : la zone de compte rendu EST le récapitulatif
-  await geste(pg, 'ArrowLeft'); await geste(pg, 'ArrowDown');
+  await pg.click('[data-next="name"]');
+  await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
+  ok((await D(pg)).tz.ici==='name' && await pg.locator('#slogan').evaluate(n=>n.classList.contains('is-back')),
+    'le nom se signe sur le verso de Higher');
+  await pg.fill('#nm-q','hillrunner');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
+  ok(NAMES.some(n=>/^\d+\.hillrunner$/.test(n)), 'le serveur vérifie le nom avec son millésime');
+  await pg.click('[data-next="down"]');
   const od = await pg.evaluate(() => ({ ici:window.__totehm_boutique().tz.ici,
     pret:window.__totehm_boutique().tz.ready, slots:window.__totehm_boutique().tz.slots,
     recap:document.querySelectorAll('#tzv-order .tz-slot, #tzv-order [data-slot]').length,
     accord:(document.getElementById('tz-od-public')||{}).textContent }));
-  ok(od.ici === 'down' && od.pret && od.slots >= 4 && !od.recap,
+  ok(od.ici === 'down' && od.pret && od.slots === 4 && od.recap === 4,
     '§6 · ORDER montre la MÊME zone de compte rendu : aucun second récapitulatif ' + JSON.stringify(od));
   ok(/Anyone who types this name/i.test(od.accord || ''),
     '28/11 · le Decode gratuit se DIT avant de payer : ' + (od.accord || '').slice(0, 44));
-  await pg.check('#tz-terms');
   await pg.click('#tz-od-go');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.ici === 'out' || document.getElementById('tz-od-note').textContent);
+  await pg.waitForURL('https://checkout.stripe.test/c/1');
   ok(commandes.length === 1, 'un seul appel à `create-checkout`');
   const c = commandes[0] || {};
   ok(c.garment_id === 's1' && c.size && c.style_id === 'st1' && c.name === 'hillrunner' && c.public === true
@@ -265,13 +265,11 @@ const browser = await launch();
     functions:{ 'luxury-quote': b => { devis.push(b); return { ok:true, id:'q1' }; },
                 'luxury-checkout': () => ({ url:'https://checkout.stripe.test/c/2' }) } });
   await pg.goto('https://www.higher.boutique/luxury');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.kind === 'hand');
+  await pg.waitForFunction(() => window.__totehm_boutique().tz.kind === 'hand' && window.__totehm_boutique().tz.thp === true);
   ok((await D(pg)).tz.thp === true, '§5.1 · le dépôt reste réservé aux porteurs du TotehmPaper (`luxury_access`)');
-  await geste(pg, 'ArrowLeft');
-  await pg.click('#tz-cl-why'); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => { const b = document.getElementById('tz-hp-go'), f = document.getElementById('tz-faq');
-      return !!b && f.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING; }),
-    '§5.1 · « Deposit my project » est au BAS de la FAQ');
+  await geste(pg,'PageDown'); await geste(pg,'PageDown');
+  await pg.click('#tz-hp-why > summary');
+  ok(await pg.locator('#tz-faq').isVisible(), 'le choix Hand Painting conserve la FAQ sur la pièce');
   log.errors = log.errors.filter(e => !/404|Failed to load|net::/.test(e));
   ok(!log.errors.length, 'hand painting : aucune erreur ' + log.errors.join(' | '));
 }

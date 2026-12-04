@@ -34,10 +34,9 @@ const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.hi
 await pg.goto('https://www.higher.boutique/');
 await pg.waitForFunction(() => window.__totehm_boutique && /47 pieces left/.test(document.querySelector('#sw-col-sold').textContent));
 const d = await pg.evaluate(() => window.__totehm_boutique());
-/* 28/11 — LA POCHETTE (Wah : « moderniser sur la base de totehm.com, la gamifier, la rendre plus minimaliste ») :
-   le Higher, trois touches, le manche — et plus de menu empilé. Les gestes eux-mêmes : `boutique_pochette.mjs`. */
-ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && d.manche && !d.member_window,
-  '28/11 · la pochette : le Higher, ▶ ▭ ⟲ et le manche ; aucune fenêtre membre ici');
+
+ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && !d.member_window && !(await pg.locator('#tz-joy').count()),
+  'la pochette affiche Higher et ses trois touches');
 // 30/10 (Wah) : « la face verso du [Higher] doit avoir EXACTEMENT les mêmes
 // perforations que la face recto — logique, on retourne la même pièce ». Donc
 // UN SEUL masque dans le document, et les deux faces le référencent.

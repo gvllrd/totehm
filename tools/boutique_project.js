@@ -71,7 +71,7 @@ const HIGHER_PROJECT=(()=>{
   const key=(action,label,extra='')=>'<button class="bp-key'+(ROLE[action]?' '+ROLE[action]:'')+'" type="button" data-bp="'+action+'" '+extra+'>'+(ICONE[action]||'')+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
   /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
-  function editor(host,sb,p,{review=false,startUpload=false,start='',back,change,proceed,label,viewName=k=>k}={}){
+  function editor(host,sb,p,{review=false,startUpload=false,start='',inlinePhotos=false,back,change,proceed,label,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let step=p.source==='box'?(start==='photos'?'photos':'box'):'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[],renderedStep=null;
@@ -100,7 +100,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted&&step==='photos')paint();
+      if(!signal.aborted&&(inlinePhotos||step==='photos'))paint();
     }
     function boxHTML(){
       const box=p.box;
@@ -137,21 +137,29 @@ const HIGHER_PROJECT=(()=>{
         signed.get(id).then(url=>{if(img.isConnected&&url)img.src=url;});
       });
     }
+    function photoList(){
+      gallery=[...p.uploads,...(photos||[])];
+      return (gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
+        '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
+        +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
+        +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+    }
     function paint(){
-      const focus=host.contains(document.activeElement)?document.activeElement.dataset.bp:null;
+      const active=host.contains(document.activeElement)?document.activeElement:null;
+      const focus=active?.dataset.bp;
+      const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
       let title='',content='',actions='';
       if(step==='box'){
         title='Choose what goes in';
         content=boxHTML();
-        actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
+        if(inlinePhotos){
+          content+=photoList();
+          actions=confirmKey()+(back?key('back','Choose another element'):'');
+        }else actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
       }else if(step==='photos'){
         title='Add photos';
-        gallery=[...p.uploads,...(photos||[])];
-        content=(gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
-          '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
-          +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
-          +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+        content=photoList();
         actions=key('box','Back to box')+confirmKey();
       }else{
         title=p.source==='spot'?'Your spot':'Your photo';
@@ -171,7 +179,8 @@ const HIGHER_PROJECT=(()=>{
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
       renderedStep=step;
       images();
-      if(focus)host.querySelector('[data-bp="'+focus+'"]:not(:disabled)')?.focus({preventScroll:true});
+      if(focus) [...host.querySelectorAll('[data-bp="'+focus+'"]:not(:disabled)')]
+        .find(n=>n.dataset.index===index&&n.dataset.kind===kind&&n.dataset.text===text)?.focus({preventScroll:true});
     }
     function toggle(values,index,value){
       if(index>=0)values.splice(index,1);else values.push(value);
@@ -225,7 +234,7 @@ const HIGHER_PROJECT=(()=>{
         if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
       }
     },{signal});
-    loadBox();if(step==='photos')loadPhotos();paint();
+    loadBox();if(inlinePhotos||step==='photos')loadPhotos();paint();
     return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
   }
   return {draft,remember,read,ready,publicCopy,payload,editor};

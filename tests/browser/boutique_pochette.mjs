@@ -42,7 +42,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
 
 // ══ 1 · TROIS GABARITS — L'ACCUEIL TIENT À L'ÉCRAN, SANS MODE ════════════════════════════════════
 for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { width:568, height:320 }]){
-  const { pg, ctx } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', tables, session:false, hasTouch:true, viewport });
+  const { pg, ctx } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', tables, network, session:false, hasTouch:true, viewport });
   await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique && document.querySelector('#bq-start').classList.contains('eco-text-btn'));
   const cut = await pg.evaluate(() => {
@@ -59,6 +59,12 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
     retenu:Object.keys(localStorage).filter(k => /bq_mode/.test(k)) }));
   ok(propre.mode === 'neutre' && !propre.vieux.length && !propre.defile && !propre.retenu.length,
     '§2 · aucun mode à l’arrivée, plus rien de l’ancien accueil ' + JSON.stringify(propre));
+  const higher=await pg.locator('#hi').boundingBox();
+  await pg.click('#hi');
+  await pg.waitForFunction(()=>window.__totehm_boutique().paper.step===0);
+  const papier=await pg.locator('#paper').boundingBox();
+  ok(papier.y>=0&&papier.y+papier.height<higher.y&&!(await pg.locator('#conn-bar').isVisible()),
+    viewport.width+' × '+viewport.height+' · le film reste entier au-dessus de Higher');
   await ctx.close();
 }
 
@@ -72,23 +78,24 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   const repos = await B(pg);
   ok(repos.paper.on === false && repos.paper.loaded === 0 && FILMS.length === 0,
     '§3 · AUCUN film avant le premier clic (' + FILMS.length + ' sur le réseau)');
-  ok(repos.paper.films === 11, '§3 · les onze films de `STEPS`, dans leur ordre (' + repos.paper.films + ')');
+  ok(repos.paper.films === 11, 'les onze films de la méthode');
 
-  await pg.click('#bq-start');
+  const anchor = await pg.locator('#hi').boundingBox();
+  await pg.click('#hi');
   await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 0);
   await pg.waitForTimeout(400);
-  const un = await pg.evaluate(() => ({ dit:document.getElementById('paper-say').textContent.trim(),
-    badge:!!document.querySelector('#paper-say .hi-b svg use[href="#higher-slogan"]'),
-    bouton:document.getElementById('bq-start').hidden,
-    voies:[...document.querySelectorAll('#paper video')].map(v => (v.classList.contains('on') ? 'on' : '-') + (v.getAttribute('src') ? '+' : '')),
-    papier:Math.round(document.getElementById('paper-box').getBoundingClientRect().width),
-    part:+(document.getElementById('paper-box').getBoundingClientRect().width / innerWidth).toFixed(2) }));
-  ok(un.dit === 'Tap  to continue.' && un.badge,
-    '§3 · [Play dope branding] ne lance QUE l’étape 0, puis « Tap [Higher] to continue. » · ' + JSON.stringify(un.dit));
-  ok(un.bouton, '§3 · le bouton se retire une fois le film lancé');
-  ok(un.voies.filter(v => v.startsWith('on')).length === 1,
-    '§3 · UNE SEULE voie visible à la fois ' + JSON.stringify(un.voies));
-  ok(un.part <= .5, '§3 · un PETIT papier suspendu : ' + un.papier + ' px, ' + Math.round(un.part * 100) + ' % de la largeur');
+  const un = await pg.evaluate(() => ({
+    texte:document.getElementById('paper').textContent.trim(),
+    bouton:document.getElementById('bq-start').textContent.trim(),
+    voies:document.querySelectorAll('#paper video.on').length,
+    ancien:!!document.getElementById('paper-say') }));
+  const film = await pg.locator('#paper').boundingBox();
+  ok(un.texte === '' && !un.ancien && un.bouton === 'TOTEHMIZE' && un.voies === 1,
+    'Higher lance un film sans texte et garde l’accès à TOTEHMIZE');
+  ok(film.width >= 118*1.3 && film.y > 0 && film.y + film.height < anchor.y,
+    'le film mesure au moins 30 % de plus et se trouve au-dessus de Higher');
+  ok(JSON.stringify(await pg.locator('#hi').boundingBox()) === JSON.stringify(anchor),
+    'la lecture garde la position et la taille de Higher');
   await pg.waitForTimeout(600);
   ok(FILMS.length <= 2 && FILMS[0] === 'step_0_know_yourself.mp4',
     '§3 · seule l’étape SUIVANTE est préchargée (' + FILMS.join(', ') + ')');
@@ -107,7 +114,6 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
     noirs.push(await pg.evaluate(() => window.__noir));
   }
   const fin = await pg.evaluate(() => ({ step:window.__totehm_boutique().paper.step,
-    dit:document.getElementById('paper-say').textContent.trim(),
     face:document.querySelector('#slogan .hi-front use').getAttribute('href'),
     voies:[...document.querySelectorAll('#paper video')].filter(v => v.classList.contains('on')).length }));
   ok(fin.step === 10 && fin.voies === 1, '§3 · les onze étapes s’enchaînent, toujours une seule voie ' + JSON.stringify(fin));
@@ -116,8 +122,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
       'step_5_determination','step_6_make_it_Happen','step_7_step_by_step','step_8_love_the_process','step_9_express','step_10_Time']
       .map(n => n + '.mp4').join(','),
     '§3 · les films dans l’ORDRE EXACT de `STEPS` (' + FILMS.length + ')');
-  ok(/Master your Time/.test(fin.dit) && fin.face === '#higher-slogan',
-    '§3 · le slogan se TRANSFORME à chaque étape ' + JSON.stringify({ dit:fin.dit, face:fin.face }));
+  ok(fin.face === '#higher-slogan', 'le dernier film retrouve le slogan');
   await pg.screenshot({ path: OUT + '/paper_10.png' });
 
   /* Un clic sur le film mène au SPACE, par le pont SSO. */
@@ -127,8 +132,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.goBack();
   await pg.waitForFunction(() => window.__totehm_boutique && document.querySelector('#bq-start'));
 
-  /* ▭ : le mode prend la main, le papier se repose et le bouton revient. */
-  await pg.click('#bq-start');
+  await pg.click('#hi');
   await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 0);
   await pg.click('#bq-select');
   await pg.waitForFunction(() => document.body.dataset.mode === 'search');
@@ -136,6 +140,15 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   const apres = await B(pg);
   ok(!apres.paper.on && apres.paper.loaded === 0 && await pg.evaluate(() => !document.getElementById('bq-start').hidden),
     '§3 · le mode prend la main : plus un film sur le réseau, le bouton revient ' + JSON.stringify(apres.paper));
+  await pg.waitForFunction(() => document.activeElement?.id === 'decode-q');
+  await pg.click('#bq-select');
+  await pg.waitForFunction(() => document.body.dataset.mode === 'neutre');
+  await pg.click('#bq-start');
+  await pg.waitForFunction(() => window.__totehm_boutique().tz.ici === 'center');
+  ok((await B(pg)).mode === 'totehmize' && !(await pg.locator('#bq-keys').isVisible())
+    && !(await pg.locator('#tz-x').isVisible()) && !(await pg.locator('#conn-bar').isVisible()),
+    'TOTEHMIZE centre la transition sur Higher');
+  await pg.keyboard.press('Escape');
   ok(!log.errors.filter(e => !/404|Failed to load|net::/.test(e)).length,
     'Totem Paper : aucune erreur ' + log.errors.slice(0, 2).join(' | '));
   await ctx.close();

@@ -1,8 +1,4 @@
-// higher.boutique — LE MANCHE DU LOSANGE (03/12/2026). Zéro réseau.
-// §9 : le losange `#bjoy` de l'accueil n'existe plus ; la croix de totehm.com vit dans `#tz-joy`.
-// `streetwear.mjs` mesure la molette, l'inertie et le clavier ; ici on mesure ce qu'il ne touche pas :
-// LE DOIGT, les CHEVRONS, et la règle du § 6 — dans une liste le geste suit le défilement, et seul
-// le BORD change de vue. On ne traverse jamais le milieu.
+// higher.boutique — Le défilement tactile du losange et la fermeture des vues.
 // LANCER : node boutique_croix.mjs [dossier des captures]
 import { launch, page, ok } from './harness.mjs';
 const OUT = process.argv[2] || '';
@@ -44,57 +40,32 @@ try{
   await pg.goto('https://www.higher.boutique/?mode=totehmize');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
 
-  // ══ LE DOIGT — glisser vers le HAUT va en HAUT, vers la GAUCHE à GAUCHE ═════════════════════════
-  await doigt(195, 620, 195, 300);
-  ok(await ou() === 'up', '§6 · le doigt vers le HAUT ouvre la vue du haut (Name)');
-  await doigt(195, 300, 195, 620);
-  ok(await ou() === 'center', '§6 · le doigt vers le bas revient au centre');
-  await doigt(320, 500, 70, 500);
-  ok(await ou() === 'left', '§6 · le doigt vers la GAUCHE ouvre la vue de gauche (Cloth)');
-  await doigt(70, 500, 70, 200);
-  ok(await ou() === 'left', '§6 · ON NE TRAVERSE JAMAIS LE MILIEU : de gauche, le haut n’existe pas');
-  await doigt(70, 500, 320, 500);
-  ok(await ou() === 'center', '§6 · le doigt vers la droite revient au centre');
+  ok(await pg.locator('#tz-joy').count()===0, 'le losange se parcourt sans joystick');
   await doigt(195, 500, 195, 460);
-  ok(await ou() === 'center', '§6 · 40 px ne suffisent pas : il en faut 60');
-  if(OUT) await pg.screenshot({ path: OUT + '/croix_doigt.png' });
+  ok(await ou()==='center', 'un mouvement court garde Higher au centre');
+  await doigt(195, 620, 195, 300);
+  ok(await ou()==='up', 'le premier geste ouvre le choix de l’élément en haut');
+  await doigt(195, 620, 195, 300);
+  ok(await ou()==='left', 'le deuxième geste ouvre la vue du vêtement à gauche');
+  await doigt(195, 400, 195, 670);
+  ok(await ou()==='up', 'le geste inverse revient à l’élément');
+  if(OUT) await pg.screenshot({path:OUT+'/croix_doigt.png'});
 
-  // ══ LES CHEVRONS ET LE MANCHE — ils POUSSENT, comme POUSSE_JOY sur totehm.com ═══════════════════
-  /* La poussée dure 240 ms : on la lit dans le MÊME tour que le clic. */
-  const pousse = await pg.evaluate(() => { document.querySelector('#tz-joy .tz-dir[data-dir="left"]').click();
-    const s = document.querySelector('#tz-joy .tz-stick');
-    return { mx:s.style.getPropertyValue('--mx'), tenu:!!document.querySelector('#tz-joy .tz-dir.is-aimed') }; });
-  await pg.waitForTimeout(600);
-  ok(await ou() === 'left' && pousse.mx === '-15.0px' && pousse.tenu,
-    '§6 · le chevron POUSSE le manche de 15 px, puis ouvre la vue ' + JSON.stringify(pousse));
-  await pg.waitForTimeout(300);
-  await pg.click('#tz-joy .tz-stick');
-  await pg.waitForTimeout(500);
-  ok(await ou() === 'center', 'le manche pressé ramène au centre');
-
-  // ══ UNE LISTE QUI PEUT DÉFILER GARDE LE GESTE ; SEUL LE BORD CHANGE DE VUE (§ 6) ════════════════
   await pg.click('#tz-totem');
-  await pg.waitForFunction(() => !document.getElementById('tz-papers').hidden);
-  await pg.click('#bv-grind'); await pg.waitForTimeout(350);
-  await pg.click('#bv-grind'); await pg.waitForTimeout(350);
   await pg.click('.bv-grind-habits');
-  await pg.waitForFunction(() => document.querySelectorAll('#tz-boxes .bv-bx').length > 12);
-  const liste = await pg.evaluate(() => { const l = document.getElementById('tz-boxes'); const r = l.getBoundingClientRect();
-    return { defile:l.scrollHeight > l.clientHeight + 40, x:Math.round(r.left + r.width / 2), y:Math.round(r.top + r.height / 2) }; });
-  await pg.mouse.move(liste.x, liste.y);
-  await pg.mouse.wheel(0, 120); await pg.waitForTimeout(500);
-  const dedans = await pg.evaluate(() => ({ vue:window.__totehm_boutique().tz.ici, top:document.getElementById('tz-boxes').scrollTop }));
-  ok(liste.defile && dedans.vue === 'center' && dedans.top > 0,
-    '§6 · dans la liste, la molette DÉFILE et la vue reste ' + JSON.stringify(dedans));
-  await pg.evaluate(() => { const l = document.getElementById('tz-boxes'); l.scrollTop = l.scrollHeight; });
-  await pg.mouse.wheel(0, 120); await pg.waitForTimeout(640);
-  ok(await ou() === 'up', '§6 · AU BORD de la liste, le même geste change de vue');
-  await pg.waitForTimeout(400);
-  await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowDown', bubbles:true })));
-  await pg.waitForTimeout(640);
-  const bas = await pg.evaluate(() => ({ vue:window.__totehm_boutique().tz.ici, top:document.getElementById('tz-boxes').scrollTop }));
-  ok(bas.vue === 'center' && bas.top > 0, 'le retour au centre garde la liste où elle était ' + JSON.stringify(bas));
-  if(OUT) await pg.screenshot({ path: OUT + '/croix_liste.png' });
+  await pg.waitForFunction(()=>document.querySelectorAll('#tz-boxes .bv-bx').length>12);
+  await pg.mouse.move(195,680);
+  await pg.mouse.wheel(0,120);
+  await pg.waitForFunction(()=>document.getElementById('tzv-element').scrollTop>0);
+  ok(await ou()==='up', 'lorsque la liste peut défiler, le geste y reste');
+  await pg.evaluate(()=>{const l=document.getElementById('tzv-element');l.scrollTop=l.scrollHeight;});
+  await pg.mouse.wheel(0,120);
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
+  ok(await ou()==='left', 'une molette au bord de la liste passe au vêtement');
+  await pg.keyboard.press('PageUp');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
+  ok(await pg.locator('#tzv-element').evaluate(n=>n.scrollTop>0), 'le retour garde la position de la liste');
+  if(OUT) await pg.screenshot({path:OUT+'/croix_liste.png'});
 
   // ══ LA CROIX REND L'ACCUEIL NEUTRE (§ 4) ════════════════════════════════════════════════════════
   await pg.click('#tz-x');

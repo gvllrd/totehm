@@ -12,11 +12,12 @@ const image={name:'photo.png',mimeType:'image/png',buffer:Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')};
 const photoId='70a7e16d-e86d-49a3-b47a-97c973061ffd';
 const photo={id:photoId,kind:'w',ref:'w1',path:USER.id+'/photo.jpg',txt:'Morning light'};
+const spot={kind:'spot',id:'bc67cf86-2082-4c33-85b3-2d12e8e695c2',bucket:'moments',path:USER.id+'/spot.jpg',txt:'Lisbon'};
 const story={id:'w1',text:'Slow is smooth',is:['focus']};
 const rpc={
   my_totehm:{stories:[story]},my_media_shots:[photo],my_spot_shots:[],
   my_box_matter:{text:story.text,view:'stories',is:story.is,matter:{stories:[{text:'Start before dawn'}]}},
-  my_box_shots:[{kind:'media',id:photo.id,bucket:'element-media',path:photo.path,txt:photo.txt}],
+  my_box_shots:[{kind:'media',id:photo.id,bucket:'element-media',path:photo.path,txt:photo.txt},spot],
   totehm_complete:{any:true},my_streetwear_test_mode:true,name_available:true,
   luxury_access:{signed_in:true,thp:true,open:true,price_cents:77000,currency:'eur',quotes:[],admin:false,test_mode:true},
 };
@@ -32,25 +33,22 @@ const network=(u,req)=>{
     return {status:200,contentType:image.mimeType,body:image.buffer};
   return null;
 };
-/* Le MANCHE au clavier, comme sur totehm.com : un geste = une vue, jamais par le milieu. */
-const geste=async(pg,k)=>{ await pg.evaluate(t=>window.dispatchEvent(new KeyboardEvent('keydown',{key:t,bubbles:true})),k);
-  await pg.waitForTimeout(620); };
 const D=pg=>pg.evaluate(()=>window.__totehm_boutique());
-/* ← taille · ↑ nom · → style · ↓ commande : la course du losange, sans un seul rechargement. */
-async function commander(pg){
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.supports>0);
-  await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.size);
-  await geste(pg,'ArrowRight'); await geste(pg,'ArrowUp');
-  await pg.fill('#nm-q','softlight');
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
-  await geste(pg,'ArrowDown'); await geste(pg,'ArrowRight');
+async function signer(pg){
+  await pg.click('[data-next="right"]');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.styles>0);
   await pg.click('#tz-styles .tz-style:not([disabled])');
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.style);
-  await geste(pg,'ArrowLeft'); await geste(pg,'ArrowDown');
-  await pg.check('#tz-terms');
+  if((await D(pg)).tz.kind==='hand') await pg.click('#tz-bg .tz-chip:nth-child(2)');
+  await pg.click('[data-next="name"]');
+  await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
+  await pg.fill('#nm-q','softlight');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
+  await pg.click('[data-next="down"]');
+}
+async function commander(pg){
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
+  await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
+  await signer(pg);
   await pg.click('#tz-od-go');
 }
 
@@ -60,11 +58,12 @@ try{
   let sent;
   const {pg,log,ctx}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true,
     functions:{'create-checkout':b=>{sent=b;return {url:checkout};}}});
-  await pg.goto(origin+'/?view=box&mode=streetwear');
-  await pg.waitForFunction(()=>window.__totehm_boutique&&window.__totehm_boutique().tz.on);
+  await pg.goto(origin+'/');
+  await pg.click('#bq-start');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.on);
+  await pg.keyboard.press('PageDown');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
   await pg.click('#tz-totem');
-  await pg.waitForFunction(()=>!document.getElementById('tz-papers').hidden);
-  await pg.click('#bv-grind');
   await pg.waitForFunction(()=>document.getElementById('tz-papers').classList.contains('is-split'));
   await pg.getByRole('button',{name:'My story',exact:true}).click();
   await pg.waitForSelector('#tz-boxes .bv-bx');
@@ -73,23 +72,29 @@ try{
   await chantier.locator('.bp-box').waitFor();
   await chantier.getByRole('button',{name:'Start before dawn'}).click();
   if(out)await pg.screenshot({path:out+'/higher_project_box.png'});
-  ok(await chantier.locator('.bp-box .bp-image').count()===0,'↑ la box montre ses sous-boxes ; la photo a son étape');
-  await chantier.getByRole('button',{name:'Next · Photos'}).click();
-  await chantier.getByRole('button',{name:'Morning light'}).click();
+  ok(await chantier.locator('.bp-box .bp-image').count()===0, 'les photos vivent en dessous de la box');
+  const photoBox=chantier.getByRole('button',{name:'Morning light'});
+  const lieu=chantier.getByRole('button',{name:'Lisbon'});
+  await Promise.all([photoBox.waitFor(),lieu.waitFor()]);
+  ok(await photoBox.getAttribute('aria-pressed')==='false'&&await lieu.getAttribute('aria-pressed')==='false'
+    && await photoBox.locator('.bp-image').evaluate(n=>getComputedStyle(n).maskImage!=='none')
+    && await lieu.locator('.bp-image').evaluate(n=>getComputedStyle(n).borderTopLeftRadius==='10px'),
+    'le média perforé et le spot aux coins arrondis sont désélectionnés au départ');
+  await photoBox.click();
   await chantier.getByRole('button',{name:'+ Photo'}).click();
   await chantier.locator('[data-bp-input="library"]').setInputFiles(image);
   await chantier.getByRole('button',{name:'Project photo'}).waitFor();
   ok(log.upload.some(x=>x.path.startsWith('element-media/'+USER.id+'/higher-projects/'))
     && !log.rpc.some(x=>/element_media_add|spot_create/.test(x.name)),'l’ajout Higher produit une photo de projet');
   const avant=pg.url();
-  await chantier.getByRole('button',{name:'Continue to Streetwear'}).click();
+  await chantier.getByRole('button',{name:'Continue to the piece'}).click();
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   ok(pg.url()===avant,'§0 · le chantier rend la main au losange SANS recharger : '+pg.url().replace(origin,''));
   await commander(pg);
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='out'
-    ||document.getElementById('tz-od-note').textContent);
+  await pg.waitForURL(checkout);
   ok(sent&&sent.box.kind==='story'&&sent.project.source==='box'&&sent.project.uploads.length===1
-    && sent.pick.shots[0]===sent.project.uploads[0].id&&sent.pick.matter[0].text==='Start before dawn',
+    && sent.pick.shots.includes(sent.project.uploads[0].id)&&sent.pick.shots.includes(photoId)
+    && !sent.pick.shots.includes(spot.id)&&sent.pick.matter[0].text==='Start before dawn',
     'la commande transmet la box, ses sous-boxes retenues et la photo ajoutée');
   ok(!/"price"|"amount"/.test(JSON.stringify(sent)),'aucun prix ne part de la page');
   await ctx.close();
@@ -111,8 +116,7 @@ try{
     return b.getAttribute('aria-hidden')==='true'&&b.inert&&!document.body.classList.contains('is-bv');}),
     '← le sélecteur de média se retire quand le losange prend la main');
   await commander(mpg);
-  await mpg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='out'
-    ||document.getElementById('tz-od-note').textContent);
+  await mpg.waitForURL(checkout);
   ok(media&&media.box===null&&media.project.source==='media'&&media.project.primary.id===photoId
     && media.pick.matter.length===0,'← la photo seule part sans box ni sous-box');
   await gauche.ctx.close();
@@ -140,19 +144,10 @@ try{
   await spg.click('#tz-br .tz-chip:nth-child(1)');
   await spg.fill('#tz-product','Birkin 30');
   await spg.fill('#tz-city','Lisbon');
-  await geste(spg,'ArrowRight'); await geste(spg,'ArrowUp');
-  await spg.fill('#nm-q','softlight');
-  await spg.waitForFunction(()=>window.__totehm_boutique().tz.named);
-  await geste(spg,'ArrowDown'); await geste(spg,'ArrowRight');
-  await spg.waitForFunction(()=>window.__totehm_boutique().tz.styles>0);
-  await spg.click('#tz-styles .tz-style:not([disabled])');
-  /* Hand Painting pose le BUDGET avec le style, pas sur la commande. */
-  await spg.click('#tz-bg .tz-chip:nth-child(2)');
-  await geste(spg,'ArrowLeft'); await geste(spg,'ArrowDown');
+  await signer(spg);
   await spg.check('#tz-terms');
   await spg.click('#tz-od-go');
-  await spg.waitForFunction(()=>!!window.__TZ_DEVIS__||document.getElementById('tz-od-note').textContent
-    ||window.__totehm_boutique().tz.ici==='out');
+  await spg.waitForURL(checkout);
   ok(devis&&devis.box===null&&devis.project.primary.place==='Lisbon'&&devis.project.primary.uploaded
     && devis.photo.includes(USER.id)&&!devis.photo.includes(devis.project.primary.id),
     'Hand Painting sépare la référence d’inspiration et la photo de la pièce à étudier');
