@@ -782,7 +782,7 @@ body[data-mode="totehmize"] #tz-x{z-index:42}
 body[data-mode="totehmize"] :is(#bq-top,#bq-sticker,.mc-terms){display:none}
 body[data-mode="totehmize"] :is(#bq-keys,#dc-note){visibility:hidden}
 body[data-mode="totehmize"] .hero{z-index:38;pointer-events:none}
-body[data-mode="totehmize"][data-tzv="name"] :is(#hi,#nm-q){pointer-events:auto}
+body[data-mode="totehmize"][data-tzv="name"] :is(#hi,#nm-field){pointer-events:auto}
 
 /* Le Totem Paper est suspendu au-dessus de Higher, hors du flux de l’accueil. */
 #paper{position:absolute;bottom:calc(100% + 15px);left:50%;translate:-50% 0;
@@ -973,11 +973,14 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-panel .k2{justify-self:end}
 
 /* 5 · NAME — le slogan Higher SE RETOURNE et l'on y signe le nom du Totehm Cloth (§ 5). */
-#nm-q{position:relative;z-index:2;width:100%;min-width:0;background:none;border:0;outline:none;padding:0;
-  text-align:center;font-family:'Quantico',sans-serif;font-weight:700;font-size:clamp(13px,4.6vw,17px);
-  letter-spacing:.02em;color:var(--coral);caret-color:var(--coral);text-transform:lowercase;
+#nm-field{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;cursor:text;
+  font:700 clamp(13px,4.6vw,17px)/1.25 'Quantico',sans-serif;letter-spacing:.02em;color:var(--coral)}
+#nm-prefix{flex:none;user-select:none}
+#nm-edit{position:relative;min-width:3px;overflow:hidden}
+#nm-edit::before{content:attr(data-name);display:block;min-height:1.25em;padding-inline-end:2px;visibility:hidden;white-space:pre}
+#nm-q{position:absolute;inset:0;width:100%;min-width:0;background:none;border:0;outline:none;padding:0;
+  text-align:left;font:inherit;letter-spacing:inherit;color:inherit;caret-color:currentColor;
   -webkit-appearance:none;appearance:none}
-#nm-q::placeholder{color:rgba(251,213,202,.38);font-weight:400}
 
 /* ORDER — la zone de compte rendu EST le récapitulatif : pas de second récapitulatif (§ 6). */
 .tz-cta{min-height:44px;width:min(100%,280px);padding:10px 13px;border:0;
@@ -1457,8 +1460,10 @@ const PASSAGE=(()=>{
            spellcheck="false" enterkeyhint="search" aria-label="Decode a Totehm Cloth" placeholder="0.name">
     <!-- 03/12 (§ 5) : LE NOM DU TOTEHM CLOTH SE SIGNE ICI — « le slogan Higher se retourne, on y signe
          le nom ». La MÊME pièce que Decode retourne, le même format : le `0.` et le nom d'un trait. -->
-    <input id="nm-q" class="hide" maxlength="18" autocomplete="off" autocapitalize="off"
-           spellcheck="false" enterkeyhint="done" aria-label="Name your Totehm Cloth" placeholder="0.name">
+    <label class="hide" id="nm-field" for="nm-q">
+      <span id="nm-prefix">0.</span><span id="nm-edit" data-name=""><input id="nm-q" autocomplete="off" autocapitalize="off"
+        spellcheck="false" enterkeyhint="done" aria-label="Name your Totehm Cloth" aria-describedby="nm-prefix"></span>
+    </label>
   </div>
 </div>
 </div>
@@ -3027,7 +3032,7 @@ const TZ=(()=>{
   const money=(c,cur)=>(c/100).toLocaleString('en-GB',{style:'currency',currency:(cur||'eur').toUpperCase(),
     minimumFractionDigits:c%100?2:0});
   const epoch=()=>{const d=new Date(),y=d.getUTCFullYear(),e=d.getUTCMonth()>=5?y:y-1;return Math.max(e-2026,0)+'.';};
-  const propre=v=>String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,18);
+  const propre=v=>String(v||'').trim().toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'').slice(0,18);
 
   let ici='center', ouvert=false, sortante=null, ACCES=null, support=[], styles=[], stylesLus=false, styleSeq=0, stylesEnCours=null;
   let ci=0, ai=0, ANG={}, IMG={}, PRINT={}, TEST=false, EN_COURS=false, chargeAtelier=null;
@@ -3603,16 +3608,18 @@ const TZ=(()=>{
   function entrerNom(){
     HI.bloquer(true);
     $('sl-name').classList.add('hide'); $('decode-q').classList.add('hide');
-    $('nm-q').classList.remove('hide');
+    $('nm-field').classList.remove('hide');
+    $('nm-prefix').textContent=epoch();
     $('nm-q').value=F.nameRaw;
+    $('nm-edit').dataset.name=F.nameRaw;
     const focus=()=>{ if(ici==='name'&&ouvert) $('nm-q').focus({preventScroll:true}); };
     if(HI.face()!==1) HI.aller(1,focus); else focus();
     if(F.nameRaw&&!F.nameOk) verifierNom();
     else if(!F.nameRaw) mot('tz-nm-note','','');
   }
   function quitterNom(){
-    if($('nm-q').classList.contains('hide')) return;
-    $('nm-q').classList.add('hide'); $('nm-q').blur();
+    if($('nm-field').classList.contains('hide')) return;
+    $('nm-field').classList.add('hide'); $('nm-q').blur();
     $('sl-name').classList.remove('hide');
     if(!HB.mode) HI.aller(0);
     HI.bloquer(false);
@@ -3637,7 +3644,8 @@ const TZ=(()=>{
   }
   $('nm-q').addEventListener('input',e=>{
     const v=propre(e.target.value); if(v!==e.target.value) e.target.value=v;
-    F.nameRaw=v.trim(); verifierNom();
+    $('nm-edit').dataset.name=v;
+    F.nameRaw=v; verifierNom();
   });
   $('nm-q').addEventListener('keydown',e=>{ e.stopPropagation();
     if(e.key==='Enter'){ e.preventDefault(); if(F.nameOk) placer('down'); } });
@@ -3871,7 +3879,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-totehm-direct';
+const BUILD='2026-12-04-prefixe-du-nom';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

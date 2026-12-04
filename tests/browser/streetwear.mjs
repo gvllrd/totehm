@@ -231,9 +231,19 @@ const browser = await launch();
   await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
   ok((await D(pg)).tz.ici==='name' && await pg.locator('#slogan').evaluate(n=>n.classList.contains('is-back')),
     'le nom se signe sur le verso de Higher');
-  await pg.fill('#nm-q','hillrunner');
+  const prefix=pg.locator('#nm-prefix'), input=pg.locator('#nm-q'), annee=await prefix.textContent();
+  ok(/^\d+\.$/.test(annee)&&await prefix.isVisible()&&await input.inputValue()==='',
+    'le préfixe s’affiche avant la saisie');
+  await input.fill(`${annee}hillrunner`);
+  ok(await input.inputValue()==='hillrunner'&&await prefix.textContent()===annee,
+    'un nom complet collé conserve un seul préfixe');
+  await input.press('ControlOrMeta+a');
+  await input.press('Backspace');
+  ok(await input.inputValue()===''&&await prefix.isVisible()&&await prefix.textContent()===annee,
+    'sélectionner et effacer le champ laisse le préfixe intact');
+  await input.fill('hillrunner');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
-  ok(NAMES.some(n=>/^\d+\.hillrunner$/.test(n)), 'le serveur vérifie le nom avec son millésime');
+  ok(NAMES.includes(`${annee}hillrunner`), 'le serveur vérifie le nom avec son millésime');
   await pg.click('[data-next="down"]');
   const od = await pg.evaluate(() => ({ ici:window.__totehm_boutique().tz.ici,
     pret:window.__totehm_boutique().tz.ready, slots:window.__totehm_boutique().tz.slots,
