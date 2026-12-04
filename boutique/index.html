@@ -1510,7 +1510,7 @@ const PASSAGE=(()=>{
 
 <div id="bq-keys" role="group" aria-label="Higher Boutique">
   <button type="button" id="bq-start" class="k2r is-start" data-hover-art><i class="k2k" aria-hidden="true"></i><span class="k2l">Play dope branding</span></button>
-  <button type="button" id="bq-select" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Selection — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Selection</span></button>
+  <button type="button" id="bq-select" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Decode — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Decode</span></button>
   <button type="button" id="bq-flip" class="k2 k2-f bq-paper-key" data-hover-art aria-label="Turn it over — my board" aria-haspopup="dialog" aria-controls="hb"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 </div>
 </section>
@@ -2874,7 +2874,7 @@ const MODE=(()=>{
   function peindre(){
     document.body.dataset.mode=m;
     $('bq-select').setAttribute('aria-pressed',String(m==='search'));
-    $('bq-select').setAttribute('aria-label',m==='search'?'Selection — turn Higher upright':'Selection — search Totehm Cloths');
+    $('bq-select').setAttribute('aria-label',m==='search'?'Decode — turn Higher upright':'Decode — search Totehm Cloths');
   }
   peindre();
   return {get:()=>m,
