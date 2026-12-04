@@ -170,13 +170,15 @@ try{
      nom+' · SELECT sans icône indique que Grid est la vue active');
   const tuile=await pg.locator('#rdr-g .tl[data-cle]').first().evaluate(e=>{
     const disque=e.getBoundingClientRect(), box=e.querySelector('.tl-bx').getBoundingClientRect();
-    const trait=e.querySelector('.tl-traits path'), contour=trait.getBBox();
-    return {rond:getComputedStyle(e).borderRadius, largeur:Math.abs(box.width-disque.width)<1,
-      base:Math.abs(box.bottom-disque.bottom)<1, fraction:box.height/disque.height, bord:getComputedStyle(trait).stroke,
-      haut:contour.y, bas:contour.y+contour.height, arc:/^M[\d.]+ 70A/.test(trait.getAttribute('d'))};
+    const css=getComputedStyle(e), nom=getComputedStyle(e.querySelector('.v-name'));
+    return {rond:css.borderRadius, largeur:Math.abs(box.width-disque.width)<1,
+      base:Math.abs(box.bottom-disque.bottom)<1, fraction:box.height/disque.height,
+      intention:css.getPropertyValue('--spot-intent').trim().toLowerCase(), halo:css.boxShadow,
+      trait:!!e.querySelector('.tl-traits'), taille:parseFloat(nom.fontSize)};
   });
-  ok(tuile.rond==='50%'&&tuile.largeur&&tuile.base&&tuile.fraction<.31&&tuile.bord==='rgb(226, 75, 74)'&&tuile.haut===70&&tuile.bas>98&&tuile.arc,
-     nom+' · la box occupe 30 % du rond et le trait Fight suit son arc extérieur → '+JSON.stringify(tuile));
+  ok(tuile.rond==='50%'&&tuile.largeur&&tuile.base&&tuile.fraction<.31&&tuile.intention==='#e24b4a'&&
+    tuile.halo!=='none'&&!tuile.trait&&tuile.taille>=12,
+    nom+' · la box reste dans le rond, le halo Fight reprend la carte et le texte est lisible → '+JSON.stringify(tuile));
   /* ── plusieurs temps ── */
   const tuiles=()=>pg.evaluate(()=>[...document.querySelectorAll('#rdr-g .tl[data-cle]')].map(t=>t.dataset.cle.slice(3)).join(','));
   ok((await tuiles()).split(',').length===6,nom+' · la grille retrouve les six spots chargés en Map');

@@ -87,6 +87,10 @@ try{
     cols:getComputedStyle(document.querySelector('#rdr-g-f .tlg')).gridTemplateColumns.split(' ').length, box:[...document.querySelectorAll('.tl-bx .v-name')].map(e=>e.textContent)}));
   ok(g.mode==='grid'&&g.t===2&&g.plus&&g.box.length===2&&g.cols===(tel?2:3),
      nom+' · GRID : les mêmes spots en tuiles, la box du TOTEHM posée dessus, le « + » en tête → '+g.box.join(' · '));
+  ok(await pg.locator('#rdr-g-f .tl[data-cle]').evaluateAll(tuiles=>tuiles.every(e=>{
+    const css=getComputedStyle(e), name=getComputedStyle(e.querySelector('.tl-bx .v-name'));
+    return css.borderRadius==='50%'&&css.boxShadow!=='none'&&!e.querySelector('.tl-traits')&&parseFloat(name.fontSize)>=12;
+  })),nom+' · les spots du Club sont ronds, ombrés et lisibles');
   await pg.screenshot({path:OUT+'/club_grid_'+(tel?'tel':'ordi')+'.png'});
 
   // ══ 3 · LE FILTRE : une Habit choisie ouvre ses PARENTES ══

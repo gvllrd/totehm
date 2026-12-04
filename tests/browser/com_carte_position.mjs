@@ -36,6 +36,15 @@ try{
     tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]}});
   await pg.goto('https://www.totehm.com/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(900);
   await pg.evaluate(gps);
+  const essais=new Map();
+  if(viewport.width===390){
+    const carre=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+    await pg.route('https://tile.openstreetmap.org/**',r=>{
+      const url=r.request().url(), tentative=(essais.get(url)||0)+1;
+      essais.set(url,tentative);
+      return tentative===1?r.fulfill({status:503,body:''}):r.fulfill({status:200,contentType:'image/png',body:carre});
+    });
+  }
   await pg.click('#lvn-rt');
   /* ── l'arrivée dans la vue (le joystick) ne touche PAS à la carte (Wah, 02/12) : aucune position, aucun zoom ── */
   await pg.waitForTimeout(RELEVE+1500);
@@ -58,12 +67,25 @@ try{
     'la touche de localisation affiche le favicon du Club');
   await localisation.click();
   const t1=Date.now();
+  await pg.evaluate(()=>{
+    const canvas=document.getElementById('rdr-map'), r=canvas.getBoundingClientRect();
+    const p={pointerId:91,pointerType:'touch',clientX:r.left+r.width/2+55,clientY:r.top+r.height/2-50,bubbles:true};
+    canvas.dispatchEvent(new PointerEvent('pointerdown',p));
+    canvas.dispatchEvent(new PointerEvent('pointerup',p));
+  });
   await pg.waitForFunction(()=>window.__totehm_rdr().carte.zoom>5||document.getElementById('rdr-loc-note').textContent,null,{timeout:20000});
   const clic=(Date.now()-t1)/1000, appels=await pg.evaluate(()=>window.__geo.calls);
   ok(await pg.evaluate(()=>window.__totehm_rdr().carte.zoom>5)&&clic<RELEVE/1000+1.5&&appels.length===1&&appels[0].hi===true&&appels[0].timeout===8000,
     'au clic, la touche de position centre la carte dès le premier relevé → '+clic.toFixed(1)+' s · '+JSON.stringify(appels));
   await pg.waitForFunction(()=>window.__logoPosition);
-  ok(true,'la carte dessine le logo du Club à la position de l’utilisateur');
+  ok(true,'un tap sur le fond ne coupe pas la localisation, le logo apparaît à la position obtenue');
+  if(viewport.width===390){
+    await pg.waitForFunction(()=>document.getElementById('rdr-map-note').textContent==='Map tiles unavailable');
+    await pg.waitForFunction(()=>!document.getElementById('rdr-map-credit').hidden,undefined,{timeout:23000});
+    ok(essais.size>0&&[...essais.values()].every(n=>n===2)&&!(await pg.locator('#rdr-map-note').textContent()),
+      'les tuiles en erreur se rétablissent une fois sans autre geste et l’attribution revient');
+    await pg.unroute('https://tile.openstreetmap.org/**');
+  }
   /* ── le navigateur ne donne RIEN (Wah, 02/12 : « LOCATION UNAVAILABLE - TRY AGAIN ») : site bloqué (1) ou
      ordinateur sans position (2). Au clic, la carte va sur la VILLE de la connexion et dit pourquoi. ── */
   await pg.route('**/api/ici',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({lat:38.7223,lng:-9.1393,city:'Lisbon'})}));

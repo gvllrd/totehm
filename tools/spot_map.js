@@ -6,9 +6,9 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
   const etat={on:false, terres:0, points:0, groupes:0, repartis:0, villes:0, sans:0, zoom:1, centre:false, position:false};
   let terre=null, terreP=null, lon0=8, lat0=28, k=1, tenu=null, pinch=null, pts=[], lieux=[], seq=0, rq=0, pique=null, epingle=null;
   let geoSeq=0, geoAttente=false, ici=null, dernierTap=null, trajet=null, roue=null, zoomDoigt=null, repartition=null;
-  let niveau=-1, niveauDepuis=0;
+  let relanceTuiles=0;
   const ptrs=new Map(), tuiles=new Map();
-  const cv=()=>$('rdr-map'), fond=$('rdr-base'), loc=$('rdr-locate'), note=$('rdr-loc-note'), credit=$('rdr-map-credit');
+  const cv=()=>$('rdr-map'), fond=$('rdr-base'), loc=$('rdr-locate'), note=$('rdr-loc-note'), credit=$('rdr-map-credit'), noteCarte=$('rdr-map-note');
   const logoPosition=loc.querySelector('img');
   logoPosition?.addEventListener('load',kick);
   const reduit=matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,13 +122,17 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(fini) roue=null; else w.t=t;
     }
   }
+  function planifierRelance(delai){
+    if(relanceTuiles||!Number.isFinite(delai)) return;
+    relanceTuiles=setTimeout(()=>{ relanceTuiles=0; kick(); },Math.max(1,Math.ceil(delai)));
+  }
   function tuile(z,x,y,charger,maintenant){
     const n=2**z, cle=z+'/'+((x%n+n)%n)+'/'+y;
     let t=tuiles.get(cle);
-    if(charger&&(!t||(t.echec!=null&&maintenant-t.echec>=DELAI_TUILE))){
-      t={im:new Image(), at:null, echec:null};
+    if(charger&&(!t||(t.essais===1&&t.echec!=null&&maintenant-t.echec>=DELAI_TUILE))){
+      t={im:new Image(), at:null, echec:null, essais:(t?.essais||0)+1};
       t.im.referrerPolicy='strict-origin-when-cross-origin'; t.im.onload=()=>{ t.at=performance.now(); kick(); };
-      t.im.onerror=()=>{ t.echec=performance.now(); };
+      t.im.onerror=()=>{ t.echec=performance.now(); kick(); };
       t.im.src='https://tile.openstreetmap.org/'+cle+'.png';
       tuiles.set(cle,t);
       if(tuiles.size>180) tuiles.delete(tuiles.keys().next().value);
@@ -141,11 +145,15 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     const dx=g.cx-g.x*g.echelle, dy=g.cy-g.y*g.echelle;
     const x0=Math.floor(-dx/cote), x1=Math.ceil((w-dx)/cote)-1;
     const y0=Math.floor(-dy/cote), y1=Math.ceil((h-dy)/cote)-1;
-    if(niveau!==z){ niveau=z; niveauDepuis=t; }
-    const charger=navigator.onLine&&((!trajet&&!roue&&!pinch)||t-niveauDepuis>100);
-    let peint=false, couvre=y0>=0&&y1<n, fondu=false;
+    const charger=navigator.onLine&&!trajet&&!roue&&!pinch;
+    let peint=false, couvre=y0>=0&&y1<n, fondu=false, total=0, ratees=0, delai=Infinity;
     for(let y=Math.max(0,y0);y<=Math.min(n-1,y1);y++) for(let x=x0;x<=x1;x++){
       const a=tuile(z,x,y,charger,t), alpha=a?.at!=null?(reduit.matches?1:borner((t-a.at)/135,0,1)):0;
+      total++;
+      if(a?.echec!=null){
+        ratees++;
+        if(charger&&a.essais===1) delai=Math.min(delai,a.echec+DELAI_TUILE-t);
+      }
       const l=dx+x*cote, top=dy+y*cote;
       let compte=alpha===1;
       if(alpha<1){
@@ -175,7 +183,8 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       }
       couvre=couvre&&compte;
     }
-    return {peint,couvre,fondu};
+    planifierRelance(delai);
+    return {peint,couvre,fondu,indisponible:!peint&&(!navigator.onLine||(total>0&&ratees===total))};
   }
   function dessinerTerre(ctx,g,w,h){
     /* Les gris ci-dessous passent par le même filtre monochrome que les tuiles. */
@@ -275,6 +284,10 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       base.globalCompositeOperation='destination-over'; dessinerTerre(base,g,w,h); base.globalCompositeOperation='source-over';
     }
     credit.hidden=!tuilesEnVue?.peint;
+    if(noteCarte){
+      const texte=tuilesEnVue?.indisponible?(navigator.onLine?'Map tiles unavailable':'Map offline'):'';
+      if(noteCarte.textContent!==texte) noteCarte.textContent=texte;
+    }
     etat.position=false;
     let positionLogo;
     if(ici){
@@ -401,10 +414,10 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     if(!etat.on||ptrs.size>=2||(e.pointerType==='mouse'&&e.button!==0)) return;
     const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
     if(!ptrs.size&&!dansDisque(x,y)){ etat.horsDisque=(etat.horsDisque||0)+1; return; }
-    interrompre(); etat.centre=true; kick();
     ptrs.set(e.pointerId,{x,y});
     try{ c.setPointerCapture(e.pointerId); }catch(_){}
     if(ptrs.size===2){
+      interrompre(); etat.centre=true;
       const [a,b]=[...ptrs.values()], gx=(a.x+b.x)/2, gy=(a.y+b.y)/2;
       pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k,ancre:inverse(gx,gy,camera(geo()))};
       tenu=null; dernierTap=null; repartition=null; return;
@@ -424,7 +437,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     const dx=x-tenu.x, dy=y-tenu.y;
     if(!tenu.bouge){
       if(Math.hypot(dx,dy)<=SEUIL_GLISSE) return;
-      tenu.bouge=true; repartition=null; dernierTap=null;
+      interrompre(); etat.centre=true; tenu.bouge=true; repartition=null; dernierTap=null;
     }
     const g=camera(geo());
     lon0=longitude(lon0-dx*360/g.echelle);
@@ -436,8 +449,8 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     if(pinch){
       if(zoomDoigt) avancer(performance.now(),geo());
       pinch=null;
-      const [id,p]=ptrs.entries().next().value;
-      tenu={id,x:p.x,y:p.y,bouge:true};
+      const restant=ptrs.entries().next().value;
+      tenu=restant?{id:restant[0],x:restant[1].x,y:restant[1].y,bouge:true}:null;
       kick(); return;
     }
     c.classList.remove('is-tenu');
@@ -453,7 +466,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     }
     const p=viser(x,y);
     if(p){
-      dernierTap=null;
+      interrompre(); dernierTap=null;
       if(p.enfants.length>1&&groupesOuverts()) ouvrirGroupe(p);
       else{
         const cle=p.lieu.cle, avec=repartition?.ids.has(cle)?[cle,...[...repartition.ids].filter(o=>o!==cle)]:null;
@@ -463,7 +476,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     }
     const maintenant=performance.now();
     if(dernierTap&&maintenant-dernierTap.t<320&&Math.hypot(x-dernierTap.x,y-dernierTap.y)<22){
-      dernierTap=null; repartition=null; viserZoom(k*2.5,x,y);
+      interrompre(); dernierTap=null; repartition=null; viserZoom(k*2.5,x,y);
     }else dernierTap={t:maintenant,x,y};
   };
   /* 02/12 — le spot s'ouvre au RELÂCHEMENT ; le navigateur envoie ensuite le clic à ce qui est sous le doigt, c'est-à-dire
@@ -494,6 +507,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     viserZoom((roue?.k??k)*Math.exp(-borner(pixels,-240,240)*.005),x,y);
   },{passive:false});
   window.addEventListener('resize',kick);
+  window.addEventListener('offline',kick);
   window.addEventListener('online',()=>{
     for(const [cle,t] of tuiles) if(t.echec!=null) tuiles.delete(cle);
     if(etat.on&&terre?.length===0){ terreP=null; chargerTerre(); }
@@ -510,7 +524,9 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     fermer(){
       etat.on=false; interrompre(); relacherGeste();
       if(rq){ cancelAnimationFrame(rq); rq=0; }
+      clearTimeout(relanceTuiles); relanceTuiles=0;
       credit.hidden=true;
+      if(noteCarte) noteCarte.textContent='';
     },
     maj(){ if(etat.on) situer(); },
     rafraichir:kick, monde,
