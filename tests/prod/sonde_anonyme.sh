@@ -26,7 +26,7 @@ echo -n "artistic_styles prompts  → "; curl -s -m 20 "$U/artistic_styles?selec
 import sys,json
 d=json.loads(sys.stdin.read())
 print('REFUS',d.get('code')) if isinstance(d,dict) else print('lignes:',len(d),'· prompt lisible:',any((x.get('system_prompt_prefix') or '') for x in d))"
-echo -n "artistic_styles (boutique) → "; curl -s -m 20 "$U/artistic_styles?select=id,name,image_url,position,status,remaining_capacity,total_capacity&active=eq.true&scope=in.(streetwear,both)&order=position" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" | n
+echo -n "artistic_styles (boutique) → "; curl -s -m 20 "$U/artistic_styles?select=id,name,image_url,position,status,remaining_capacity,total_capacity,description&active=eq.true&scope=in.(streetwear,both)&order=position" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" | n
 echo -n "signature_styles (vue)   → "; curl -s -m 20 "$U/signature_styles?select=style_name,system_prompt_prefix&limit=3" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" | n
 echo -n "figher_cohort (vue)      → "; curl -s -m 20 "$U/figher_cohort?select=*" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" | n
 echo -n "runs_by_mode (vue)       → "; curl -s -m 20 "$U/runs_by_mode?select=*" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" | n
