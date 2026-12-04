@@ -867,6 +867,8 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-note{font:400 13px/1.6 'Space Mono',monospace;color:#d9d9e2;text-align:center;
   min-height:1.6em;margin:0}
 .tz-note:empty{display:none}
+#tz-nm-note{position:absolute;top:calc(100% + 3px);left:50%;translate:-50% 0;width:max-content;max-width:85vw}
+body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .tz-note.no{color:var(--rep)}.tz-note.ok{color:#639922}
 .tz-step{display:flex;justify-content:flex-end;align-items:center}
 .k2.bq-paper-key.tz-explain{--key-color:var(--blue)}
@@ -1507,6 +1509,7 @@ const PASSAGE=(()=>{
   <button type="button" id="paper-tap" aria-label="Enter the New York space"></button>
 </div>
 <p id="paper-prompt" hidden>Tap on the slogan to play the logo</p>
+<p class="tz-note" id="tz-nm-note" role="status"></p>
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
 
@@ -1642,7 +1645,6 @@ const PASSAGE=(()=>{
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature. Someone who sees your piece can use it in Decode to discover the element behind it.</p></div>
-      <p class="tz-note" id="tz-nm-note" role="status"></p>
       <button type="button" class="k2 bq-paper-key tz-advance" data-next="down" aria-label="Review my piece" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
     </section>
 
