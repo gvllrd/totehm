@@ -1,4 +1,4 @@
-// La box est la seule entrée. Les photos viennent du Totehm. Les deux paiements sont simulés.
+// La box lance les deux parcours. La photo de la pièce Hand Painting est prise dans la vue de gauche.
 import { launch, page, ok, USER } from './harness.mjs';
 
 const origin='https://www.higher.boutique', checkout='https://checkout.stripe.test/project';
@@ -76,8 +76,8 @@ try{
     && await lieu.locator('.bp-image').evaluate(n=>getComputedStyle(n).borderTopLeftRadius==='10px'),
     'le média perforé et le spot aux coins arrondis sont désélectionnés au départ');
   await photoBox.click();
-  ok(await pg.locator('input[type=file], [data-bp=pick-file], #tz-sources').count()===0,
-    'la boutique propose uniquement les photos du Totehm');
+  ok(await chantier.locator('input[type=file], [data-bp=pick-file]').count()===0 && await pg.locator('#tz-sources').count()===0,
+    'le choix de l’élément utilise uniquement les photos liées au Totehm');
   const avant=pg.url();
   await chantier.getByRole('button',{name:'Continue to the piece'}).click();
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
@@ -103,24 +103,53 @@ try{
   await spg.click('#bv-story');
   await spg.locator('#tz-boxes .bv-bx').click();
   await spg.click('#tz-chantier [data-bp="continue"]');
+  await spg.waitForFunction(()=>{
+    const r=document.getElementById('tz-kind').getBoundingClientRect();
+    return Math.abs(r.x+r.width/2-innerWidth/2)<2;
+  });
   ok(await spg.locator('#tz-hp').evaluate(e=>e.firstElementChild.className==='brand-names'&&e.children[1].className==='brand-legal'),
     'le nom des marques et la mention d’indépendance ouvrent la vue Hand Painting');
+  ok(await spg.locator('#tz-kind').evaluate(e=>{
+    const r=e.getBoundingClientRect(), higher=document.getElementById('higher-anchor').getBoundingClientRect();
+    return r.top>=higher.bottom && r.top-higher.bottom<36;
+  }), 'les deux modes sont centrés à proximité du Higher');
   ok(!(await spg.locator('#tz-hp-why').isVisible()),'le processus reste dans le panneau d’aide');
   await spg.click('[aria-controls="tz-cl-info"]');
   ok(await spg.locator('#tz-cl-info #tz-hp-why').isVisible(),'la touche interrogation ouvre le processus Hand Painting');
+  const drawers=spg.locator('#tz-faq details');
+  await drawers.nth(0).locator('summary').click();
+  await drawers.nth(1).locator('summary').click();
+  ok(await spg.locator('#tz-faq details[open]').count()===1 && await drawers.nth(1).locator('p').evaluate(e=>{
+    const style=getComputedStyle(e);
+    return style.textAlign==='center' && parseFloat(style.fontSize)>=14;
+  }), 'les questions se déplient une à la fois et les réponses sont centrées et lisibles');
   await spg.click('[aria-controls="tz-cl-info"]');
-  await spg.getByRole('group',{name:'Photo of your piece from my TOTEHM'}).getByRole('button',{name:'Morning light'}).click();
+  ok(await spg.locator('#tz-camera-file').getAttribute('capture')==='environment' &&
+    await spg.locator('#tz-product, #tz-br, #tz-piece-photos').count()===0,
+    'la prise de photo ouvre la caméra arrière directement, sans champs de marque et de produit');
+  const capture=spg.waitForEvent('filechooser');
+  await spg.getByRole('button',{name:'Take a photo'}).click();
+  await (await capture).setFiles(image);
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.photo);
-  await spg.click('#tz-br .tz-chip:nth-child(1)');
-  await spg.fill('#tz-product','Birkin 30');
+  ok(await spg.locator('#tz-camera-preview').isVisible() && await spg.getByRole('button',{name:'Retake photo'}).isVisible(),
+    'la photo apparaît et la même touche peut la reprendre');
   await spg.fill('#tz-city','Lisbon');
   await signer(spg);
+  ok(await spg.locator('#tz-od-public, #tz-terms-row, #tz-od-go').evaluateAll(nodes=>
+    nodes.length===3&&nodes.every(n=>n.getClientRects().length&&parseFloat(getComputedStyle(n).fontSize)>=14)),
+    'la mention Decode, les conditions et le prix sont lisibles dans le paiement');
+  ok(!(await spg.locator('#tz-od-hand').isVisible()), 'le remboursement est dans Questionnement');
+  await spg.click('[aria-controls="tz-od-why"]');
+  ok(await spg.locator('#tz-od-hand').isVisible(), 'Questionnement affiche le remboursement de Hand Painting');
+  await spg.click('[aria-controls="tz-od-why"]');
   await spg.check('#tz-terms');
   await spg.click('#tz-od-go');
   await spg.waitForURL(checkout);
   ok(devis&&devis.box?.ref===story.id&&devis.project.source==='box'
-    &&devis.photo.startsWith(USER.id+'/')&&devis.pick.shots.length===0,
-    'Hand Painting transmet la box et prépare la photo du Totehm pour le devis');
+    &&devis.photo.startsWith(USER.id+'/')&&devis.pick.shots.length===0
+    &&!Object.hasOwn(devis,'brand')&&!Object.hasOwn(devis,'product')
+    &&droite.log.upload.some(x=>x.path.endsWith('luxury-pieces/'+devis.photo)&&x.size>0),
+    'Hand Painting transmet la box et la photo privée au devis sans marque ni produit');
   ok(!/"price"|"amount"/.test(JSON.stringify(devis||{})),'le devis ne porte aucun prix');
   await droite.ctx.close();
 }finally{await browser.close();}

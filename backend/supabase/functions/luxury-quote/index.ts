@@ -1,10 +1,8 @@
 // TOTEHM · luxury-quote — LE LUXE, UN PROJET QUE L'ON DÉPOSE · 05/10 → 11/11/2026
-// why : Wah, 11/11 — « avant tout règlement de l'acompte de 770 €, l'utilisateur
-//       doit obligatoirement fournir : le nom exact du produit (parmi les 3
-//       marques d'exception), une photo ou une vidéo haute définition de sa
-//       pièce, sa ville, une Box de son Totehm, un style artistique (liste ou
-//       photo d'un artiste) et son budget ». TOUT est donc exigé ICI, avant le
-//       moindre paiement. Le montant de l'acompte vit dans `luxury_offer`
+// why : avant l'acompte, le membre fournit une photo de sa pièce, sa ville,
+//       une Box de son Totehm, un style artistique et son budget. La marque
+//       peut être vérifiée sur la photo pendant l'étude de la pièce.
+//       Le montant de l'acompte vit dans `luxury_offer`
 //       (770 €), relu ici — jamais reçu de la page. L'artiste est LOCAL (la
 //       ville), la mise en relation passe par une galerie partenaire, et nous
 //       avons 30 JOURS pour le sécuriser : sans artiste, remboursement intégral
@@ -40,9 +38,7 @@ const admin = createClient(
 );
 
 const PIECES = ["bag", "jacket", "shoes", "other"] as const;
-// 11/11 (Wah) : « le nom exact du produit, parmi les 3 marques d'exception avec
-// lesquelles nous travaillons ». Trois, pas une de plus : la page les propose,
-// le serveur les VÉRIFIE — une marque reçue qui n'est pas là est refusée.
+// Les anciennes pages peuvent encore déclarer une marque parmi les trois acceptées.
 const BRANDS = ["Hermès", "Louis Vuitton", "Gucci"] as const;
 const MEDIA = ["photo", "video"] as const;
 // Le budget de l'ŒUVRE (pas l'acompte) : il décide du rang de l'artiste qu'on
@@ -178,11 +174,13 @@ Deno.serve(async (req) => {
     if (styleRef && !await aMoi(styleRef, "style_ref")) return json({ error: "style_ref" }, 422);
     if (!style_id && !styleRef) return json({ error: "choose_a_style" }, 422);
 
-    // ── LA MARQUE, LE PRODUIT, LA VILLE, LE BUDGET — tout avant de payer.
-    const brand = BRANDS.includes(body.brand as typeof BRANDS[number]) ? String(body.brand) : "";
-    if (!brand) return json({ error: "brand" }, 422);
-    const product = clean(body.product, 60);
-    if (product.length < 2) return json({ error: "product" }, 422);
+    // Les anciennes pages peuvent encore envoyer les deux champs facultatifs.
+    const submittedBrand = BRANDS.find((brand) => brand === body.brand);
+    if (body.brand != null && !submittedBrand) return json({ error: "brand" }, 422);
+    const product = clean(body.product, 60) || null;
+    if (product && product.length < 2) return json({ error: "product" }, 422);
+    const brand = submittedBrand ?? "Hand-painted piece"; // luxury_quotes.brand est NOT NULL
+    const pieceLabel = [submittedBrand, product].filter(Boolean).join(" ") || brand;
     const city = clean(body.city, 60);
     if (city.length < 2) return json({ error: "city" }, 422);
     const budget = Math.round(Number(body.budget_cents));
@@ -214,12 +212,13 @@ Deno.serve(async (req) => {
 
     const prix = money(depot, String(o.currency ?? "eur"));
     await send([email], "Your luxury project is deposited",
-      mail("PROJECT DEPOSITED", [name, `${brand} ${product}`, prix + " · deposit",
+      mail("PROJECT DEPOSITED", [name, pieceLabel, prix + " · deposit",
         "We study the material of your piece, then we look for an artist in " + city + ".",
         "We give ourselves 30 days to secure the right one. If we cannot, the deposit is refunded in full.",
         "Once the artist is secured, the work is in the partner gallery within two weeks."]));
-    await send(await adminEmails(), `Luxury project · ${brand} ${product} · ${city}`,
-      mail("NEW LUXURY PROJECT", [name, `${brand} ${product} · ${piece}`, `City: ${city}`,
+    await send(await adminEmails(), `Luxury project · ${pieceLabel} · ${city}`,
+      mail("NEW LUXURY PROJECT", [name, `${pieceLabel} · ${piece}`, `City: ${city}`,
+        submittedBrand ? "" : "Verify the brand from the photo.",
         `Budget: ${money(budget, String(o.currency ?? "eur"))}`, note ?? "",
         `Box: ${String(snap.text).slice(0, 140)}`],
         { href: PAGE + "#admin", label: "See the piece" }));

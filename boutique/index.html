@@ -853,7 +853,7 @@ body.is-paper #bq-top{visibility:hidden}
 /* ══ LES VUES ══════════════════════════════════════════════════════════════════════════════════════ */
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
   overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.tz-note{font:400 11px/1.6 'Space Mono',monospace;letter-spacing:.06em;color:#bbb;text-align:center;
+.tz-note{font:400 13px/1.6 'Space Mono',monospace;color:#d9d9e2;text-align:center;
   min-height:1.6em;margin:0}
 .tz-note:empty{display:none}
 .tz-note.no{color:var(--rep)}.tz-note.ok{color:#639922}
@@ -869,11 +869,14 @@ body.is-paper #bq-top{visibility:hidden}
 .k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
 .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
-.tz-method{align-self:center;width:auto}
-.tz-method .k2l{display:flex;gap:12px}
+.tz-cl-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:-8px}
+.tz-cl-controls .tz-explain{grid-column:3;justify-self:end}
+.k2r.is-select.tz-method{grid-column:2;--k2r-w:40px;--k2r-h:22px}
+.tz-method .k2l{display:flex;gap:clamp(8px,3vw,16px);font-size:clamp(11px,3vw,14px);letter-spacing:.04em;color:#a6a6b0}
 .tz-method[aria-pressed="true"] .tz-label-hp,.tz-method[aria-pressed="false"] .tz-label-sw{color:#fff}
 .tz-hp[hidden],.tz-sw[hidden]{display:none}
 .tz-hp,.tz-sw{display:flex;flex-direction:column;align-items:center;gap:11px}
+.tz-hp{text-align:center}
 
 /* 5.1 · STREETWEAR — un déplacement = un vêtement, en diapositives (`#viewer`, `#vw-track`). */
 #tz-viewer{position:relative;width:100%;height:clamp(170px,34dvh,400px);overflow:hidden;
@@ -904,28 +907,32 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-sz:disabled{opacity:.3;cursor:default}
 
 /* 5.1 · HAND PAINTING — la pièce DU MEMBRE, peinte à la main. Les NOMS des marques, jamais les logos. */
-.tz-piece-photos{display:grid;justify-items:center;gap:8px;width:100%}
-.tz-piece-photos .bp-image.is-spot{border-radius:10px}
-.tz-piece-photos .bp-key{text-decoration:none}
+.tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
+.tz-camera .bp-key{min-height:44px;font-size:13px}
+.tz-camera img{width:min(100%,300px);max-height:30dvh;object-fit:contain}
 .tz-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 .tz-chip{min-height:38px;padding:8px 13px;border:0;border-radius:0;background:none;color:#e4e4ed;
   cursor:pointer;font:400 10px/1.3 'Space Mono',monospace;letter-spacing:.1em}
 .tz-chip.is-on{color:#fff}
-.tz-field{width:min(100%,300px);min-height:40px;padding:9px 11px;border:0;
+.tz-field{width:min(100%,300px);min-height:40px;padding:9px 11px;border:0;text-align:center;
   background:#15151b;color:#fff;font:400 16px/1.5 'Quantico',sans-serif;outline:none}
-.tz-field::placeholder{color:#5a5a5a}
+.tz-field::placeholder{color:#a6a6b0}
 .tz-field:focus{background:#242429}
 /* La FAQ en TIROIRS (§ 9) : une question par tiroir, UN SEUL ouvert à la fois. */
-.tz-faq{width:min(100%,400px);display:grid;gap:0}
-.atelier-drawer{width:100%;text-align:left;color:#b0b0bd;
-  font:400 11px/1.65 'Space Mono',monospace}
-.atelier-drawer summary{padding:10px 0;color:#d9d9e2;cursor:pointer;list-style:none;
-  font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.tz-faq{width:min(100%,460px);display:grid;gap:8px;margin:12px auto 0}
+.atelier-drawer{min-width:0;background:#22222b;text-align:center}
+.atelier-drawer[open]{background:#292932}
+.atelier-drawer summary{position:relative;display:grid;place-items:center;min-height:44px;padding:10px 32px;
+  color:#f0f0f5;cursor:pointer;list-style:none;font:700 16px/1.35 'Quantico',sans-serif}
+.atelier-drawer summary::after{content:'';position:absolute;right:15px;width:6px;height:6px;
+  border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);transition:transform .2s ease}
+.atelier-drawer[open] summary::after{transform:rotate(225deg)}
 .atelier-drawer summary::-webkit-details-marker{display:none}
-.atelier-drawer p{margin:0 0 9px}
+.tz-panel .atelier-drawer p{padding:0 14px 14px}
 .atelier-drawer .pin{color:#fff}
 @media(hover:hover){.atelier-drawer :is(summary,p):hover{color:#fff}}
-.atelier-drawer summary:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.atelier-drawer summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.atelier-drawer summary::after{transition:none}}
 
 /* Les aperçus portent des bords de peinture différents, gardés tant que la page est ouverte. */
 #tz-styles{display:grid;gap:22px;padding:4px 0}
@@ -965,10 +972,12 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-style:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .tz-style:hover:not(:disabled) .tz-paint{transform:scale(1.035) rotate(1deg)}
 .tz-swatch>.tz-panel{width:100%}
-.tz-panel{background:#15151b;padding:12px 14px;text-align:left;display:grid;gap:8px}
+.tz-panel{background:#15151b;padding:12px 14px;text-align:center;display:grid;gap:8px}
 .tz-panel[hidden]{display:none}
-.tz-panel h3{font:700 11px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin:0}
-.tz-panel p{font:400 12px/1.7 'Space Mono',monospace;color:#b0b0bd;margin:0}
+.tz-panel h3{font:700 19px/1.4 'Quantico',sans-serif;color:#fff;margin:10px 0 4px}
+.tz-panel p,.tz-blind,.tz-tick{font:400 clamp(14px,1.5vw,16px)/1.65 'Space Mono',monospace;color:#d9d9e2}
+.tz-panel p{margin:0}
+.tz-panel p[hidden]{display:none}
 .tz-panel .k2{justify-self:end}
 
 /* 5 · NAME — le slogan Higher SE RETOURNE et l'on y signe le nom du Totehm Cloth (§ 5). */
@@ -983,19 +992,17 @@ body.is-paper #bq-top{visibility:hidden}
 
 /* ORDER — la zone de compte rendu EST le récapitulatif : pas de second récapitulatif (§ 6). */
 .tz-cta{min-height:44px;width:min(100%,280px);padding:10px 13px;border:0;
-  background:none;color:#fff;cursor:pointer;font:700 11px/1.4 'Space Mono',monospace;
-  letter-spacing:.14em;text-transform:uppercase;border-radius:0}
+  background:none;color:#fff;cursor:pointer;font:700 14px/1.4 'Space Mono',monospace;
+  letter-spacing:.09em;text-transform:uppercase;border-radius:0}
+#tz-od-go{font-size:clamp(16px,2.6vw,19px)}
 .tz-cta:disabled{opacity:.4;cursor:default}
 .tz-cta:active:not(:disabled){transform:translateY(2px)}
-.tz-blind{font:400 10px/1.6 'Space Mono',monospace;letter-spacing:.1em;color:#8a8a96;text-align:center;
-  max-width:36ch;margin:0 auto}
-.tz-price{font:700 clamp(18px,5.4vw,24px)/1.2 'Quantico',sans-serif;color:#fff;text-align:center}
-.tz-tick{display:flex;align-items:flex-start;gap:8px;justify-content:center;
-  font:400 10px/1.6 'Space Mono',monospace;letter-spacing:.06em;color:#9a9aa6}
+.tz-blind{text-align:center;max-width:43ch;margin:0 auto}
+.tz-tick{display:flex;align-items:center;gap:8px;justify-content:center;text-align:center}
+.tz-tick input{width:18px;height:18px;flex:none;margin:0}
 .tz-tick[hidden]{display:none}
-.tz-tick a{color:#b8b8c2}
-#tz-test{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
-  color:#639922;text-align:center}
+.tz-tick a{color:#fff;text-underline-offset:.2em}
+#tz-test{font:400 13px/1.5 'Space Mono',monospace;color:#9abd68;text-align:center}
 #tz-test[hidden]{display:none}
 
 @media(min-width:740px){
@@ -1519,17 +1526,18 @@ const PASSAGE=(()=>{
     </section>
 
     <section class="tzv" id="tzv-cloth" data-pos="left" tabindex="-1" aria-label="The cloth or the piece">
-      <div class="tz-step">
+      <div class="tz-cl-controls">
+        <button type="button" class="k2r is-select tz-method" id="tz-kind" aria-pressed="true"
+          aria-label="Select Hand Painting or Streetwear" aria-controls="tz-sw tz-hp">
+          <i class="k2k" aria-hidden="true"></i><span class="k2l"><span class="tz-label-sw">Streetwear</span><span class="tz-label-hp">Hand Painting</span></span>
+        </button>
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-cl-info" hidden>
         <p><span id="tz-piece-title">Choose your own cloth or accessory</span>. The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p>
         <div id="tz-hp-why">
           <h3>Hand Painting process</h3>
-          <p>Hand painting: your TOTEHM is the reference, but the artwork is painted by hand, by an artist, directly on the item you choose. Choose the photo of your piece from your TOTEHM.</p>
-          <!-- ⚠️ CETTE FAQ EST HORS de la règle « un texte qui EXPLIQUE se DÉCOUVRE » : ce sont des
-               QUESTIONS qu'on ouvre quand on en a une, pas un récit qu'on déroule. Les mots sont ceux
-               de /luxury, inchangés. Un seul tiroir ouvert à la fois. -->
+          <p>Take a photo of your piece here. A local artist uses your TOTEHM element as the starting point for the artwork and paints directly on the piece.</p>
           <div class="tz-faq" id="tz-faq">
             <details class="atelier-drawer" name="tzfaq"><summary>Totehmize my piece</summary>
               <p>Your TOTEHM element inspires the artwork. We accept any garment or accessory from Hermès, Louis Vuitton or Gucci. An artist in your city paints the piece by hand after we study its material.</p></details>
@@ -1555,10 +1563,6 @@ const PASSAGE=(()=>{
           </div>
         </div>
       </div>
-      <button type="button" class="k2r is-select tz-method" id="tz-kind" aria-pressed="true"
-        aria-label="Select Hand Painting or Streetwear" aria-controls="tz-sw tz-hp">
-        <i class="k2k" aria-hidden="true"></i><span class="k2l"><span class="tz-label-sw">Streetwear</span><span class="tz-label-hp">Hand Painting</span></span>
-      </button>
       <!-- STREETWEAR : le vêtement, sa taille et tout ce que disait la vue Cloth — en diapositives. -->
       <div class="tz-sw" id="tz-sw" hidden>
         <!-- 05/10 : la collection du moment, au format des marques — un NOM, jamais un logo. -->
@@ -1576,13 +1580,12 @@ const PASSAGE=(()=>{
         <!-- 02/10 : les NOMS, jamais les logos (droit des marques). -->
         <div class="brand-names">Hermès · Louis Vuitton · Gucci</div>
         <div class="brand-legal">Independent. Not affiliated with these brands.</div>
-        <div class="tz-piece-photos" role="group" aria-label="Photo of your piece from my TOTEHM">
-          <div class="bp-photos" id="tz-piece-photos"></div>
+        <div class="tz-camera">
+          <button type="button" class="bp-key" id="tz-camera">Take a photo</button>
+          <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
+          <img id="tz-camera-preview" alt="Photo of your piece" hidden>
           <p class="tz-note" id="tz-ph-note" role="status"></p>
-          <a class="bp-key" href="https://www.totehm.com/totehm" data-com="/totehm">My TOTEHM photos</a>
         </div>
-        <div class="tz-chips" id="tz-br" role="radiogroup" aria-label="Brand"></div>
-        <input class="tz-field" id="tz-product" maxlength="60" placeholder="Exact product name" aria-label="Exact product name" autocomplete="off">
         <input class="tz-field" id="tz-city" maxlength="60" placeholder="Your city" aria-label="Your city" autocomplete="address-level2">
         <input class="tz-field" id="tz-about" maxlength="280" placeholder="About your piece (optional)" aria-label="About your piece (optional)">
         <div id="tz-nothp" hidden>
@@ -1620,15 +1623,16 @@ const PASSAGE=(()=>{
       <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-od-why" hidden><p>For Streetwear, payment starts the artwork and made-to-order production. For Hand Painting, the deposit starts the material study and the search for your artist.</p></div>
+      <div class="tz-panel" id="tz-od-why" hidden>
+        <p id="tz-od-street" hidden>Payment starts work on your artwork and made-to-order garment.</p>
+        <p id="tz-od-hand">The deposit covers the study of your piece and the search for a local artist. You receive a full refund if we cannot secure an artist within 30 days or if your piece cannot be painted.</p>
+      </div>
       <div id="tz-report" role="group" aria-label="My choices"></div>
-      <div class="tz-price" id="tz-od-price"></div>
       <!-- 28/11 (Wah : « rendre le decode gratuit pour la street ») : le nom fait retrouver l'élément à
            quiconque a vu la pièce. On le DIT avant de payer. -->
       <p class="tz-blind" id="tz-od-public"></p>
       <label class="tz-tick" id="tz-terms-row" hidden><input type="checkbox" id="tz-terms"> <span>I read the <a href="/terms_of_sale" target="_blank" rel="noopener">Simple terms of sale</a></span></label>
       <button class="tz-cta" id="tz-od-go" type="button">Order</button>
-      <p class="tz-blind" id="tz-refund"></p>
       <div id="tz-test" hidden></div>
       <p class="tz-note" id="tz-od-note" role="status"></p>
     </section>
@@ -1910,7 +1914,7 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{change,proceed,label,photos:onPhotos,viewName=k=>k}={}){
+  function editor(host,sb,p,{change,proceed,label,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[];
@@ -1939,7 +1943,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted){ onPhotos?.(photos||[]); paint(); }
+      if(!signal.aborted) paint();
     }
     function boxHTML(){
       const box=p.box;
@@ -3028,7 +3032,6 @@ const TZ=(()=>{
   const suites=[...el.querySelectorAll('[data-next]')];
   const SIZES=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
   const PALIERS=[200000,500000,1000000,2500000,5000000,10000000];
-  const BRANDS=['Hermès','Louis Vuitton','Gucci'];
   const SKIN_BOX={story:'#743169',vision:'#36498c',objective:'#36498c',habit:'#333366',repulsion:'#743169'};
   const FLOW='totehm_cloth_flow';
   const money=(c,cur)=>(c/100).toLocaleString('en-GB',{style:'currency',currency:(cur||'eur').toUpperCase(),
@@ -3038,9 +3041,9 @@ const TZ=(()=>{
 
   let ici='center', ouvert=false, depuisAccueil=false, sortante=null, ACCES=null, support=[], styles=[], stylesLus=false, styleSeq=0, stylesEnCours=null;
   let ci=0, ai=0, ANG={}, IMG={}, PRINT={}, TEST=false, EN_COURS=false, chargeAtelier=null;
-  let PROJECT=null, editeur=null, apercu='', photosBox=null;
+  let PROJECT=null, editeur=null, apercu='';
   const F={kind:'hand',support:null,size:'',style:null,styleRef:null,budget:0,
-           nameRaw:'',nameOk:false,photo:null,media:null,mediaKind:'photo',brand:'',pieceShot:'',want:null};
+           nameRaw:'',nameOk:false,photo:null,media:null,mediaKind:'photo',want:null};
   const hp=()=>F.kind==='hand';
   const dispo=s=>Math.max((s?.max_pieces||0)-(s?.claimed||0),0);
   const prix=s=>Number(s?.price||0)+' €';
@@ -3051,7 +3054,7 @@ const TZ=(()=>{
   /* ── CE QUI EST PRÊT ─────────────────────────────────────────────────────────────────────────── */
   const aCloth=()=>{ const v=F.support?.printful_variant_map?.[F.size];
     return dispo(F.support)>0&&!!v&&(!v.availability||v.availability==='active'); };
-  const aPiece=()=>!!F.photo&&!!F.brand&&$('tz-product').value.trim().length>1&&$('tz-city').value.trim().length>1;
+  const aPiece=()=>!!F.photo&&$('tz-city').value.trim().length>1;
   function pret(c){
     if(c==='up') return !!PROJECT&&HIGHER_PROJECT.ready(PROJECT);
     if(c==='left') return hp()?aPiece()&&!ENVOI:aCloth();
@@ -3270,12 +3273,12 @@ const TZ=(()=>{
   }
   function ouvrirChantier(projet,focus=true){
     editeur?.stop();
-    PROJECT=projet; photosBox=null;
-    F.photo=null; F.media=null; F.pieceShot=''; apercu='';
+    PROJECT=projet;
+    F.photo=F.media=null; F.mediaKind='photo';
+    montrerPhoto('');
     deplier(false);
     editeur=HIGHER_PROJECT.editor(chantier,sb,projet,{
       viewName:vueDuJour,label:()=> 'Continue to the piece',
-      photos(shots){ photosBox=shots; if(ici==='left'&&hp()) peindrePhotosPiece(); },
       change(){ HIGHER_PROJECT.remember(projet); peindre(); garder(); },
       proceed(p){
         if(!HIGHER_PROJECT.remember(p)){ editeur.status('Could not keep the selection. Try again.'); return; }
@@ -3331,7 +3334,7 @@ const TZ=(()=>{
     else cache('box');
     /* 2 · le VÊTEMENT ou la PIÈCE. */
     if(hp()&&F.photo) ordre.push(slot('cloth','left','piece','<span class="tz-v">'
-      +(apercu?'<img src="'+esc(apercu)+'" alt="">':'')+esc([F.brand,$('tz-product').value.trim()].filter(Boolean).join(' · '))+'</span>'));
+      +(apercu?'<img src="'+esc(apercu)+'" alt="">':'')+esc($('tz-city').value.trim())+'</span>'));
     else if(!hp()&&F.support) ordre.push(slot('cloth','left','cloth','<span class="tz-v">'
       +(vues(F.support)[0]?'<img src="'+esc(vues(F.support)[0])+'" alt="">':'')
       +esc([F.support.title,F.size].filter(Boolean).join(' · '))+'</span>'));
@@ -3367,7 +3370,7 @@ const TZ=(()=>{
       peindre(); garder();
     }else if(hp()) lireAcces();
   }
-  function entrerCloth(){ if(hp()){ peindrePhotosPiece(); lireAcces(); } else chargerSupports(); }
+  function entrerCloth(){ if(hp()){ lireAcces(); chargerApercu(); } else chargerSupports(); }
 
   /* STREETWEAR — le vêtement, sa taille et tout ce que disait la vue Cloth, en DIAPOSITIVES. */
   async function chargerSupports(){
@@ -3494,16 +3497,7 @@ const TZ=(()=>{
     const dep=ACCES.price_cents!=null?money(ACCES.price_cents,ACCES.currency):null;
     if(dep) $('tz-how-price').textContent=dep;
     $('tz-nothp').hidden=!(ACCES.signed_in&&!ACCES.thp);
-    peindreMarques(); peindreBudget(); entrerOrder(); peindre();
-  }
-  function peindreMarques(){
-    const h=$('tz-br'); if(h.childElementCount) return;
-    h.innerHTML=BRANDS.map(b=>'<button class="tz-chip" type="button" data-br="'+esc(b)+'" role="radio" aria-checked="false">'+esc(b)+'</button>').join('');
-    h.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{
-      F.brand=b.dataset.br;
-      h.querySelectorAll('[data-br]').forEach(c=>{ const on=c===b; c.classList.toggle('is-on',on); c.setAttribute('aria-checked',String(on)); });
-      peindre(); garder();
-    });
+    peindreBudget(); entrerOrder(); peindre();
   }
   /* LE BUDGET est celui de l'ŒUVRE : il décide du rang de l'artiste, il n'est JAMAIS un prix. */
   function peindreBudget(){
@@ -3516,55 +3510,47 @@ const TZ=(()=>{
       peindre(); garder();
     });
   }
-  for(const id of ['tz-product','tz-city']) $(id).addEventListener('input',()=>{ peindre(); garder(); });
-  const photosPiece=$('tz-piece-photos');
-  function peindrePhotosPiece(){
-    photosPiece.replaceChildren();
-    if(!photosBox?.length){
-      mot('tz-ph-note','',photosBox?'Link a photo of your piece to this element on totehm.com.':'');
-      return;
-    }
-    mot('tz-ph-note','','');
-    for(const photo of photosBox){
-      if(!['element-media','moments'].includes(photo.bucket)||!photo.path) continue;
-      const b=document.createElement('button');
-      b.type='button'; b.className='bp-pic';
-      b.setAttribute('aria-label',photo.txt||'Photo of your piece');
-      b.setAttribute('aria-pressed',String(F.pieceShot===photo.id));
-      const cadre=document.createElement('span'), img=document.createElement('img');
-      cadre.className='bp-image is-'+(photo.kind==='spot'?'spot':'media');
-      img.alt=''; cadre.append(img); b.append(cadre); photosPiece.append(b);
-      const path=/\.(mp4|mov|webm|m4v)$/i.test(photo.path)?photo.path+'.jpg':photo.path;
-      const signed=sb.storage.from(photo.bucket).createSignedUrl(path,3600);
-      signed.then(({data})=>{
-        if(!data?.signedUrl){ b.disabled=true; return; }
-        img.src=data.signedUrl;
-        if(F.pieceShot===photo.id&&b.isConnected) apercu=data.signedUrl;
-      });
-      b.onclick=async()=>{
-        if(ENVOI||F.pieceShot===photo.id||!ME) return;
-        const projet=PROJECT, owner=ME.id;
-        ENVOI=true; peindre();
-        mot('tz-ph-note','','Preparing photo…');
-        try{
-          const {data}=await signed;
-          const response=await fetch(data.signedUrl);
-          if(!response.ok) throw new Error('Photo unavailable');
-          const image=await HIGHER_PROJECT.jpeg(await response.blob());
-          if(projet!==PROJECT||owner!==ME?.id) return;
-          const path=owner+'/'+crypto.randomUUID()+'.jpg';
-          const {error}=await sb.storage.from('luxury-pieces').upload(path,image,{contentType:'image/jpeg',upsert:false});
-          if(error) throw error;
-          if(projet!==PROJECT||owner!==ME?.id) return;
-          F.photo=F.media=path; F.mediaKind='photo'; F.pieceShot=photo.id;
-          apercu=data.signedUrl;
-          for(const n of photosPiece.children) n.setAttribute('aria-pressed',String(n===b));
-          mot('tz-ph-note','',''); garder();
-        }catch(error){ console.error('[hand painting photo]',error); mot('tz-ph-note','no','Photo unavailable — try again'); }
-        finally{ ENVOI=false; peindre(); }
-      };
-    }
+  for(const id of ['tz-city','tz-about']) $(id).addEventListener('input',()=>{ peindre(); garder(); });
+  const appareil=$('tz-camera-file'), touchePhoto=$('tz-camera'), photoPiece=$('tz-camera-preview');
+  function montrerPhoto(url){
+    if(apercu.startsWith('blob:')) URL.revokeObjectURL(apercu);
+    apercu=url;
+    if(url) photoPiece.src=url;
+    else photoPiece.removeAttribute('src');
+    photoPiece.hidden=!url;
+    touchePhoto.textContent=F.photo?'Retake photo':'Take a photo';
   }
+  async function chargerApercu(){
+    const chemin=F.photo;
+    if(!chemin||apercu) return;
+    const {data}=await sb.storage.from('luxury-pieces').createSignedUrl(chemin,3600);
+    if(chemin===F.photo&&!apercu&&data?.signedUrl){ montrerPhoto(data.signedUrl); peindre(); }
+  }
+  touchePhoto.onclick=()=>{
+    if(!ME){ garder(); ECO_AUTH.login(false,'/?mode=luxury'); return; }
+    if(!pret('up')){ placer('up'); return; }
+    appareil.click();
+  };
+  appareil.onchange=async()=>{
+    const fichier=appareil.files[0];
+    appareil.value='';
+    if(!fichier||ENVOI||!ME||!PROJECT) return;
+    const projet=PROJECT, owner=ME.id;
+    ENVOI=true; touchePhoto.disabled=true; peindre();
+    mot('tz-ph-note','','Preparing photo…');
+    try{
+      const image=await HIGHER_PROJECT.jpeg(fichier);
+      if(projet!==PROJECT||owner!==ME?.id) return;
+      const path=owner+'/'+crypto.randomUUID()+'.jpg';
+      const {error}=await sb.storage.from('luxury-pieces').upload(path,image,{contentType:'image/jpeg',upsert:false});
+      if(error) throw error;
+      if(projet!==PROJECT||owner!==ME?.id) return;
+      F.photo=F.media=path; F.mediaKind='photo';
+      montrerPhoto(URL.createObjectURL(image));
+      mot('tz-ph-note','',''); garder();
+    }catch(error){ console.error('[hand painting photo]',error); mot('tz-ph-note','no','Could not save your photo. Try again.'); }
+    finally{ ENVOI=false; touchePhoto.disabled=false; peindre(); }
+  };
   $('tz-gethp').onclick=()=>{ location.href='/discover'; };
 
   /* La collection de styles dépend du mode de totehmisation. */
@@ -3679,14 +3665,10 @@ const TZ=(()=>{
     TEST=data===true; entrerOrder();
   }
   function entrerOrder(){
-    const dep=hp()&&ACCES?.price_cents!=null?money(ACCES.price_cents,ACCES.currency):null;
-    $('tz-od-price').textContent=hp()?(dep||'on quote'):(F.support?prix(F.support):'');
     $('tz-od-public').textContent=HIGHER_PROJECT.publicCopy(PROJECT);
     $('tz-terms-row').hidden=!hp();
-    $('tz-refund').textContent=hp()
-      ?(dep?dep+' deposits the project. No artist secured within 30 days, or a piece that cannot take the work: refunded in full.'
-          :'Refunded in full if no artist is secured within 30 days.')
-      :'';
+    $('tz-od-street').hidden=hp();
+    $('tz-od-hand').hidden=!hp();
     $('tz-test').hidden=!(hp()?ACCES?.test_mode:TEST);
     $('tz-test').textContent=$('tz-test').hidden?'':'test mode · card 4242 4242 4242 4242 · no real money';
     peindreOrderBtn();
@@ -3738,8 +3720,7 @@ const TZ=(()=>{
     };
     const input=HIGHER_PROJECT.payload(PROJECT);
     const d=await appel('luxury-quote',{action:'request',note:$('tz-about').value,photo:F.photo,
-      media:F.media||F.photo,media_kind:F.mediaKind,brand:F.brand,
-      product:$('tz-product').value.trim(),city:$('tz-city').value.trim(),
+      media:F.media||F.photo,media_kind:F.mediaKind,city:$('tz-city').value.trim(),
       style:F.style?F.style.id:undefined,style_ref:F.styleRef||undefined,budget_cents:F.budget,
       ...input,name:F.nameRaw,public:!!input.box});
     if(d.ok&&d.id){
@@ -3759,7 +3740,11 @@ const TZ=(()=>{
       mot('tz-nm-note','no','already taken'); return; }
     if(['style','style sold out','choose_a_style'].includes(err)){ F.style=null; stylesLus=false;
       placer('right'); return; }
-    if(['brand','product','city','photo'].includes(err)){ placer('left'); }
+    if(err==='city'||err==='photo'){
+      placer('left');
+      mot(err==='photo'?'tz-ph-note':'tz-cl-note','no',err==='photo'?'Take a new photo to continue.':'Enter your city to continue.');
+      return;
+    }
     if(err==='budget'){ placer('right'); }
     if(err==='sold out'){ const id=F.support?.id; support=[]; chargeAtelier=null;
       chargerSupports().then(()=>{ F.support=support.find(s=>s.id===id)||null; peindre(); }); placer('left'); return; }
@@ -3782,8 +3767,7 @@ const TZ=(()=>{
     try{ sessionStorage.setItem(FLOW,JSON.stringify({c:ici,kind:F.kind,sid:F.support?.id??null,sz:F.size||'',
       ai:F.support===courant()?ai:(ANG[support.indexOf(F.support)]||0),
       st:F.style?.id??null,sr:F.styleRef,bg:F.budget,nm:F.nameRaw,ok:F.nameOk,
-      ph:F.photo,md:F.media,mk:F.mediaKind,br:F.brand,ps:F.pieceShot,
-      pr:$('tz-product').value,cy:$('tz-city').value,ab:$('tz-about').value,
+      ph:F.photo,md:F.media,mk:F.mediaKind,cy:$('tz-city').value,ab:$('tz-about').value,
       project:PROJECT?.id||null})); }catch(_){}
   }
   const lireFlow=()=>{ try{ return JSON.parse(sessionStorage.getItem(FLOW)||'null'); }catch(_){ return null; } };
@@ -3793,10 +3777,11 @@ const TZ=(()=>{
     F.size=f.sz||''; F.styleRef=f.sr||null; F.budget=Number(f.bg)||0;
     F.nameRaw=f.nm||''; F.nameOk=!!f.ok;
     if(f.project){ const p=HIGHER_PROJECT.read(f.project,ME.id); if(p) ouvrirChantier(p,false); }
-    F.photo=f.ph||null; F.media=f.md||null; F.mediaKind=f.mk||'photo'; F.brand=f.br||''; F.pieceShot=f.ps||'';
-    $('tz-product').value=f.pr||''; $('tz-city').value=f.cy||''; $('tz-about').value=f.ab||'';
-    if(F.brand) $('tz-br').querySelectorAll('[data-br]').forEach(b=>{ const on=b.dataset.br===F.brand;
-      b.classList.toggle('is-on',on); b.setAttribute('aria-checked',String(on)); });
+    if(PROJECT&&f.ph?.startsWith(ME.id+'/')){
+      F.photo=f.ph; F.media=f.md||null; F.mediaKind=f.mk||'photo';
+      montrerPhoto(''); chargerApercu();
+    }
+    $('tz-city').value=f.cy||''; $('tz-about').value=f.ab||'';
     if(F.budget) $('tz-bg').querySelectorAll('[data-b]').forEach(b=>{ const on=Number(b.dataset.b)===F.budget;
       b.classList.toggle('is-on',on); b.setAttribute('aria-checked',String(on)); });
     if(!hp()){ await chargerSupports();
@@ -3889,14 +3874,14 @@ const TZ=(()=>{
       styles:styles.length,view:vue,unfolded:!deploye?false:true,
       project:PROJECT?.source||null,element:PROJECT?(PROJECT.includeBox?PROJECT.box?.kind:null):null,
       linked:PROJECT?PROJECT.matter.length:0,shots:PROJECT?(PROJECT.primary?1:PROJECT.shots.length):0,
-      photo:!!F.photo,brand:!!F.brand,named:F.nameOk,style:!!F.style,style_ref:!!F.styleRef,
+      photo:!!F.photo,named:F.nameOk,style:!!F.style,style_ref:!!F.styleRef,
       size:!!F.size,budget:F.budget,ready:complet(),test:hp()?!!ACCES?.test_mode:TEST,
       thp:hp()?!!ACCES?.thp:null,slots:ici==='down'?rapport.querySelectorAll('.tz-slot:not([hidden])').length:0})
   };
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-scroll-branding';
+const BUILD='2026-12-04-hand-painting';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

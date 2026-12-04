@@ -61,7 +61,7 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{change,proceed,label,photos:onPhotos,viewName=k=>k}={}){
+  function editor(host,sb,p,{change,proceed,label,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[];
@@ -90,7 +90,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted){ onPhotos?.(photos||[]); paint(); }
+      if(!signal.aborted) paint();
     }
     function boxHTML(){
       const box=p.box;
