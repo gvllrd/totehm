@@ -78,8 +78,8 @@ try{
   await Promise.all([photoBox.waitFor(),lieu.waitFor()]);
   ok(await photoBox.getAttribute('aria-pressed')==='false'&&await lieu.getAttribute('aria-pressed')==='false'
     && await photoBox.locator('.bp-image').evaluate(n=>getComputedStyle(n).maskImage!=='none')
-    && await lieu.locator('.bp-image').evaluate(n=>getComputedStyle(n).borderTopLeftRadius==='10px'),
-    'le média perforé et le spot aux coins arrondis sont désélectionnés au départ');
+    && await lieu.locator('.bp-image').evaluate(n=>getComputedStyle(n).borderTopLeftRadius==='50%'),
+    'le média perforé et le spot rond sont désélectionnés au départ');
   await photoBox.click();
   ok(await chantier.locator('input[type=file], [data-bp=pick-file]').count()===0 && await pg.locator('#tz-sources').count()===0,
     'le choix de l’élément utilise uniquement les photos liées au Totehm');
