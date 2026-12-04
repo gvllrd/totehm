@@ -1910,7 +1910,7 @@ const HIGHER_PROJECT=(()=>{
   }
   const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{back,change,proceed,label,photos:onPhotos,viewName=k=>k}={}){
+  function editor(host,sb,p,{change,proceed,label,photos:onPhotos,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[];
@@ -1978,9 +1978,9 @@ const HIGHER_PROJECT=(()=>{
       const focus=active?.dataset.bp;
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
-      const actions=key('continue',label?.()||'Continue')+(back?key('back','Choose another element'):'');
+      const continuer=key('continue',label?.()||'Continue');
       host.innerHTML='<div class="bp-content"><h2 class="visually-hidden" tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
-        '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
+        '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+continuer+'</div></div>';
       images();
       if(focus) [...host.querySelectorAll('[data-bp="'+focus+'"]:not(:disabled)')]
         .find(n=>n.dataset.index===index&&n.dataset.kind===kind&&n.dataset.text===text)?.focus({preventScroll:true});
@@ -2002,7 +2002,6 @@ const HIGHER_PROJECT=(()=>{
         toggle(p.shots,i,x.id);b.setAttribute('aria-pressed',String(i<0));status('');changed();
       }else if(action==='retry-box'){matter=null;loadBox();paint();}
       else if(action==='retry-photos'){photos=null;loadPhotos();paint();}
-      else if(action==='back')back?.();
       else if(action==='continue'&&ready(p))proceed?.(p);
     },{signal});
     loadBox();loadPhotos();paint();
@@ -3277,7 +3276,6 @@ const TZ=(()=>{
     editeur=HIGHER_PROJECT.editor(chantier,sb,projet,{
       viewName:vueDuJour,label:()=> 'Continue to the piece',
       photos(shots){ photosBox=shots; if(ici==='left'&&hp()) peindrePhotosPiece(); },
-      back(){ fermerChantier(); touches[0].focus({preventScroll:true}); },
       change(){ HIGHER_PROJECT.remember(projet); peindre(); garder(); },
       proceed(p){
         if(!HIGHER_PROJECT.remember(p)){ editeur.status('Could not keep the selection. Try again.'); return; }

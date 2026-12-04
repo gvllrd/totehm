@@ -58,14 +58,20 @@ try{
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-box');
   const titre = await pg.locator('#tz-chantier h2').evaluate(h=>getComputedStyle(h).clipPath);
-  const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessinTicket(pg, '#tz-chantier [data-bp="continue"]');
+  const avance = await dessinTicket(pg, '#tz-chantier [data-bp="continue"]');
   await capture(pg, '1_box');
   ok(titre==='inset(50%)','le titre du chantier reste réservé aux lecteurs d’écran');
   ok(ticket(avance) && avance.casse === 'uppercase'
     && avance.police === 'Space Mono' && avance.taille === '10px' && avance.l >= 270 && avance.h >= 44,
     '[Continue to the piece] reprend le ticket perforé de COM sur 280 px ' + JSON.stringify(avance));
-  ok(recule.coins === '0px' && recule.fond === 'rgba(0, 0, 0, 0)' && recule.casse === 'uppercase' && recule.ombre === 'none',
-    '[Choose another element] RECULE : la `.take-secondary` de COM — du texte seul, en capitales ' + JSON.stringify(recule));
+  ok(await pg.locator('#tz-chantier .bp-actions > button').count()===1,
+    'le chantier propose une seule action pour continuer');
+  await pg.click('#tz-totem');
+  await pg.locator('#tz-chantier').waitFor({state:'hidden'});
+  await pg.locator('#tz-boxes .bv-bx').waitFor();
+  ok(await pg.locator('#tz-totem').getAttribute('aria-expanded')==='true',
+    'un appui sur le Totehm replie le chantier et rouvre le sélecteur');
+  await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-pic');
   ok(await pg.locator('#tz-chantier input[type=file], #tz-chantier [data-bp="pick-file"]').count()===0,
     'le chantier ne propose que les photos liées à la box');
