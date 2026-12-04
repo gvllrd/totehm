@@ -44,13 +44,13 @@ try{
   await pg.waitForSelector('#tz-chantier .bp-box');
   const titre = await pg.locator('#tz-chantier h2').evaluate(h=>getComputedStyle(h).clipPath);
   const avance=await pg.locator('#tz-chantier [data-bp="continue"]').evaluate(b=>({
-    triangle:b.querySelector('path').getAttribute('d')==='M3 5h10l-5 8Z'&&getComputedStyle(b).getPropertyValue('--key-color').trim()==='#639922',
+    triangle:b.querySelector('path').getAttribute('d')==='M3 5h10l-5 8Z'&&getComputedStyle(b).getPropertyValue('--key-color').trim()==='#333366',
     nom:b.getAttribute('aria-label'),texte:b.textContent.trim(),hauteur:b.offsetHeight
   }));
   await capture(pg, '1_box');
   ok(titre==='inset(50%)','le titre du chantier reste réservé aux lecteurs d’écran');
   ok(avance.triangle && avance.nom==='Continue with this Totehm element' && !avance.texte && avance.hauteur===40,
-    'le chantier utilise la touche verte avec triangle et garde son libellé accessible');
+    'le chantier utilise la touche navy avec triangle et garde son libellé accessible');
   ok(await pg.locator('#tz-chantier .bp-actions > button').count()===1,
     'le chantier propose une seule action pour continuer');
   await pg.click('#tz-totem');

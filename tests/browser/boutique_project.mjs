@@ -178,7 +178,7 @@ try{
     'après la photo, seule la ville se dévoile');
   await ville.fill('Lisbon');
   ok(await description.isVisible() && await versStyle.isEnabled() &&
-    await versStyle.evaluate(e=>e.querySelector('path').getAttribute('transform')==='rotate(-90 8 8)' && getComputedStyle(e).getPropertyValue('--key-color').trim()==='#639922'),
+    await versStyle.evaluate(e=>e.querySelector('path').getAttribute('transform')==='rotate(-90 8 8)' && getComputedStyle(e).getPropertyValue('--key-color').trim()==='#333366'),
     'la ville renseignée révèle la description facultative et le triangle de style');
   await description.fill('Leather accessory');
   await versStyle.click();

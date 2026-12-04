@@ -875,9 +875,7 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]::before{background-color:color-mix(in srgb,var(--blue) 58%,#08080c)}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]>svg{stroke:#fff}
 .tz-step button.k2{flex:none}
-.k2.bq-paper-key.tz-advance{--key-color:#639922;align-self:center}
-.k2.bq-paper-key.tz-advance::before{background-color:color-mix(in srgb,var(--key-color) 58%,#08080c)}
-.k2.bq-paper-key.tz-advance>svg{stroke:#f3ffe5}
+.k2.bq-paper-key.tz-advance{align-self:center}
 .k2.bq-paper-key.tz-advance[hidden]{display:none}
 .k2.bq-paper-key.tz-advance:disabled{opacity:.35;cursor:default}
 .k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
@@ -1500,6 +1498,7 @@ const PASSAGE=(()=>{
     </label>
   </div>
 </div>
+<p class="tz-note" id="tz-nm-note" role="status"></p>
 </div>
 <div id="paper">
   <div id="paper-box" aria-hidden="true">
@@ -1509,7 +1508,6 @@ const PASSAGE=(()=>{
   <button type="button" id="paper-tap" aria-label="Enter the New York space"></button>
 </div>
 <p id="paper-prompt" hidden>Tap on the slogan to play the logo</p>
-<p class="tz-note" id="tz-nm-note" role="status"></p>
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
 
