@@ -161,9 +161,10 @@ try{
   ok(!(await ville.isVisible()) && !(await description.isVisible()) && !(await versStyle.isVisible()) &&
     await spg.locator('#tz-camera').evaluate(b=>{
       const face=getComputedStyle(b,'::before');
-      return face.clipPath.match(/Z/g)?.length===19&&b.clientWidth===3*b.clientHeight;
+      return face.clipPath.match(/Z/g)?.length===19&&b.clientWidth===3*b.clientHeight&&
+        face.backgroundColor==='rgba(255, 255, 255, 0.04)'&&getComputedStyle(b).outlineStyle==='dashed';
     }),
-    'la touche photo reprend le format 3:1 et les 18 perforations du Higher');
+    'la touche photo reprend les 18 perforations du Higher avec un fond discret et un pointillé au repos');
   if(out) await spg.screenshot({path:out+'/higher_photo_first.png',animations:'disabled'});
   const capture=spg.waitForEvent('filechooser');
   await spg.getByRole('button',{name:'Take a photo'}).click();

@@ -921,11 +921,16 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 /* 5.1 · HAND PAINTING — la pièce DU MEMBRE, peinte à la main. Les NOMS des marques, jamais les logos. */
 .tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
 .tz-camera[hidden],.tz-field[hidden]{display:none}
-#tz-camera{width:min(100%,300px);aspect-ratio:3;min-height:56px;padding:8px;
-  color:#d7d7e2;cursor:pointer;font:400 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+#tz-camera{--ticket-gris:rgba(255,255,255,.04);width:min(100%,300px);aspect-ratio:3;min-height:56px;padding:12px;
+  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;
+  color:rgba(255,255,255,.6);cursor:pointer;font:400 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
   transition:color .15s}
 #tz-camera:disabled{opacity:.5;cursor:wait}
-#tz-camera:focus-visible,#tz-camera:hover:not(:disabled){color:#fff}
+@media(hover:hover){
+  #tz-camera:hover:not(:disabled,:active){--ticket-gris:rgba(255,255,255,.1);color:#fff}
+}
+#tz-camera:focus-visible{--ticket-gris:rgba(255,255,255,.14);color:#fff}
+#tz-camera:active:not(:disabled){--ticket-gris:rgba(255,255,255,.07);color:#fff}
 @media(prefers-reduced-motion:no-preference){
   :is(#tz-camera-stage,#tz-city,#tz-about,#tz-cl-next[data-next="right"]):not([hidden]){animation:tz-reveal .24s ease both}
   @keyframes tz-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
