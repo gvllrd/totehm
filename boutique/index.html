@@ -873,10 +873,11 @@ body.is-paper #bq-top{visibility:hidden}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]::before{background-color:color-mix(in srgb,var(--blue) 58%,#08080c)}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]>svg{stroke:#fff}
 .tz-step button.k2{flex:none}
-.k2r.tz-advance{justify-content:center;width:48px;min-height:44px;align-self:center}
-.k2r.tz-advance[hidden]{display:none}
-.k2r.tz-advance:disabled{opacity:.35;cursor:default}
-.k2r.is-start.tz-advance .k2k{background:linear-gradient(#73737f,#46464f 62%,#25252c)}
+.k2.bq-paper-key.tz-advance{--key-color:#639922;align-self:center}
+.k2.bq-paper-key.tz-advance::before{background-color:color-mix(in srgb,var(--key-color) 58%,#08080c)}
+.k2.bq-paper-key.tz-advance>svg{stroke:#f3ffe5}
+.k2.bq-paper-key.tz-advance[hidden]{display:none}
+.k2.bq-paper-key.tz-advance:disabled{opacity:.35;cursor:default}
 .k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
 .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
 .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
@@ -886,6 +887,7 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-cl-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:-8px}
 .tz-cl-controls .tz-explain{grid-column:3;justify-self:end}
 .tz-method{grid-column:2}
+.tz-method[hidden]{display:none}
 .tz-method .k2l{display:flex;gap:12px}
 .tz-method[aria-pressed="true"] .tz-label-hp,.tz-method[aria-pressed="false"] .tz-label-sw{color:#fff}
 .tz-hp[hidden],.tz-sw[hidden]{display:none}
@@ -1603,8 +1605,8 @@ const PASSAGE=(()=>{
       <!-- HAND PAINTING : la pièce du membre, peinte à la main par un artiste local. -->
       <div class="tz-hp" id="tz-hp">
         <!-- 02/10 : les NOMS, jamais les logos (droit des marques). -->
-        <div class="brand-names">Hermès · Louis Vuitton · Gucci</div>
-        <div class="brand-legal">Independent. Not affiliated with these brands.</div>
+        <div class="brand-names" id="tz-hp-brands">Hermès · Louis Vuitton · Gucci</div>
+        <div class="brand-legal" id="tz-hp-legal">Independent. Not affiliated with these brands.</div>
         <div class="tz-camera" id="tz-camera-stage" hidden>
           <button type="button" id="tz-camera">Take a photo</button>
           <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
@@ -1619,7 +1621,7 @@ const PASSAGE=(()=>{
         </div>
       </div>
       <p class="tz-note" id="tz-cl-note" role="status"></p>
-      <button type="button" class="k2r is-start tz-advance" id="tz-cl-next" data-next="left" aria-label="Choose a Totehm element"><i class="k2k" aria-hidden="true"></i></button>
+      <button type="button" class="k2 bq-paper-key tz-advance" id="tz-cl-next" data-next="left" aria-label="Choose a Totehm element"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
     </section>
 
     <section class="tzv" id="tzv-style" data-pos="right" tabindex="-1" aria-label="The artistic style">
@@ -1632,7 +1634,7 @@ const PASSAGE=(()=>{
         <div class="tz-chips" id="tz-bg" role="radiogroup" aria-label="Budget"></div>
       </div>
       <p class="tz-note" id="tz-st-note" role="status"></p>
-      <button type="button" class="k2r is-start tz-advance" data-next="name" aria-label="Continue to the name" disabled><i class="k2k" aria-hidden="true"></i></button>
+      <button type="button" class="k2 bq-paper-key tz-advance" data-next="name" aria-label="Continue to the name" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
     </section>
 
     <section class="tzv" id="tzv-name" data-pos="name" tabindex="-1" aria-label="Name the piece">
@@ -1641,7 +1643,7 @@ const PASSAGE=(()=>{
       </div>
       <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature. Someone who sees your piece can use it in Decode to discover the element behind it.</p></div>
       <p class="tz-note" id="tz-nm-note" role="status"></p>
-      <button type="button" class="k2r is-start tz-advance" data-next="down" aria-label="Review my piece" disabled><i class="k2k" aria-hidden="true"></i></button>
+      <button type="button" class="k2 bq-paper-key tz-advance" data-next="down" aria-label="Review my piece" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
     </section>
 
     <section class="tzv" id="tzv-order" data-pos="down" tabindex="-1" aria-label="Review and order">
@@ -2030,7 +2032,7 @@ const HIGHER_PROJECT=(()=>{
       const focus=active?.dataset.bp;
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
-      const continuer='<button type="button" class="k2r is-start tz-advance" data-bp="continue" aria-label="Continue with this Totehm element"><i class="k2k" aria-hidden="true"></i></button>';
+      const continuer='<button type="button" class="k2 bq-paper-key tz-advance" data-bp="continue" aria-label="Continue with this Totehm element"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>';
       host.innerHTML='<div class="bp-content"><h2 class="visually-hidden" tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+continuer+'</div></div>';
       images();
@@ -3161,6 +3163,9 @@ const TZ=(()=>{
       v.setAttribute('aria-hidden',String(!actif));
     }
     const photo=hp()&&surPhoto, suivante=$('tz-cl-next');
+    $('tz-kind').hidden=photo;
+    $('tz-hp-brands').hidden=photo;
+    $('tz-hp-legal').hidden=photo;
     $('tz-camera-stage').hidden=!photo;
     $('tz-city').hidden=!photo||!F.photo;
     $('tz-about').hidden=!photo||!aPiece();
@@ -3961,7 +3966,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-piece-first';
+const BUILD='2026-12-04-green-start';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

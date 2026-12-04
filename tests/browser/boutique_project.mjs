@@ -135,21 +135,19 @@ try{
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
   ok((await D(spg)).tz.kind==='hand' && !(await spg.locator('#tz-camera').isVisible()),
     'Hand Painting commence par le mode et garde la photo après le Totehm');
+  await spg.waitForFunction(()=>{
+    const r=document.getElementById('tz-kind').getBoundingClientRect();
+    const higher=document.getElementById('higher-anchor').getBoundingClientRect();
+    return Math.abs(r.x+r.width/2-innerWidth/2)<2&&r.top>=higher.bottom&&r.top-higher.bottom<36;
+  });
+  ok(await spg.locator('#tz-hp').evaluate(e=>e.firstElementChild.className==='brand-names'&&e.children[1].className==='brand-legal'),
+    'le nom des marques et la mention d’indépendance ouvrent la vue Hand Painting');
   await spg.getByRole('button',{name:'Choose a Totehm element'}).click();
   await spg.click('#tz-totem');
   await spg.click('#bv-story');
   await spg.locator('#tz-boxes .bv-bx').click();
   await spg.click('#tz-chantier [data-bp="continue"]');
-  await spg.waitForFunction(()=>{
-    const r=document.getElementById('tz-kind').getBoundingClientRect();
-    return Math.abs(r.x+r.width/2-innerWidth/2)<2;
-  });
-  ok(await spg.locator('#tz-hp').evaluate(e=>e.firstElementChild.className==='brand-names'&&e.children[1].className==='brand-legal'),
-    'le nom des marques et la mention d’indépendance ouvrent la vue Hand Painting');
-  ok(await spg.locator('#tz-kind').evaluate(e=>{
-    const r=e.getBoundingClientRect(), higher=document.getElementById('higher-anchor').getBoundingClientRect();
-    return r.top>=higher.bottom && r.top-higher.bottom<36;
-  }), 'les deux modes sont centrés à proximité du Higher');
+  ok(!(await spg.locator('#tz-kind').isVisible()), 'la prise de photo ne répète pas le choix du mode');
   ok(!(await spg.locator('#tz-hp-why').isVisible()),'le processus reste dans le panneau d’aide');
   await spg.click('[aria-controls="tz-cl-info"]');
   ok(await spg.locator('#tz-cl-info #tz-hp-why').isVisible(),'la touche interrogation ouvre le processus Hand Painting');
@@ -180,7 +178,7 @@ try{
     'après la photo, seule la ville se dévoile');
   await ville.fill('Lisbon');
   ok(await description.isVisible() && await versStyle.isEnabled() &&
-    await versStyle.locator('.k2k').evaluate(e=>getComputedStyle(e).clipPath.startsWith('polygon(')),
+    await versStyle.evaluate(e=>e.querySelector('path').getAttribute('transform')==='rotate(-90 8 8)' && getComputedStyle(e).getPropertyValue('--key-color').trim()==='#639922'),
     'la ville renseignée révèle la description facultative et le triangle de style');
   await description.fill('Leather accessory');
   await versStyle.click();

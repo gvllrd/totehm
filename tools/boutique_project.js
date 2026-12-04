@@ -131,7 +131,7 @@ const HIGHER_PROJECT=(()=>{
       const focus=active?.dataset.bp;
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
-      const continuer='<button type="button" class="k2r is-start tz-advance" data-bp="continue" aria-label="Continue with this Totehm element"><i class="k2k" aria-hidden="true"></i></button>';
+      const continuer='<button type="button" class="k2 bq-paper-key tz-advance" data-bp="continue" aria-label="Continue with this Totehm element"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>';
       host.innerHTML='<div class="bp-content"><h2 class="visually-hidden" tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+continuer+'</div></div>';
       images();
