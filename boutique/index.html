@@ -58,7 +58,7 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
   padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#b0b0ba;cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
 .k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
-.k2.bq-paper-key:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2.bq-paper-key:focus-visible{outline:none;filter:brightness(1.65)}
 .k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
@@ -128,7 +128,7 @@ body:is(.is-bv,.is-great) #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-to
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 color-mix(in srgb,var(--paper) 52%,#000);
   font-size:clamp(10px,2.7vw,14px);letter-spacing:0;transition:box-shadow .12s,background-color .12s}
 #tz-papers .bv-grind-key[aria-pressed="true"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.46)}
-#tz-papers .k2:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#tz-papers .k2:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .bv-paper:has(>.bv-view-key:focus-visible)::after,#tz-papers .bv-grind-key:focus-visible{filter:brightness(1.3)}
 #tz-papers .bv-grind-key:is(:active,.is-press){box-shadow:inset 0 2px 4px rgba(0,0,0,.6);background:color-mix(in srgb,var(--paper) 80%,#000)}
 @media(hover:hover){.bv-paper:has(>.bv-view-key:hover)::after{filter:brightness(1.13)}
@@ -142,7 +142,7 @@ body:is(.is-bv,.is-great) #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-to
 .bv-g:first-child{margin-top:0}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
 @media(hover:hover){.bv-bx:hover{filter:brightness(1.18)}}
-.bv-bx:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .bv-vide{grid-column:1/-1;font:400 10px/1.6 'Space Mono',monospace;color:#b8b8c2;text-align:center;padding:24px 8px}
 .bv-vide button{margin-top:10px}
 #bv-guide{width:min(100%,460px);flex:none;display:grid;justify-items:center;gap:9px;margin-bottom:14px;text-align:center}
@@ -526,7 +526,7 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
 .hi.tenu{cursor:grabbing}
 /* Quand on écrit au dos, le doigt sert à écrire, pas à tourner. */
 .hi.is-ecrit{touch-action:auto;cursor:text}
-.hi:focus-visible{outline:1px solid rgba(255,255,255,.35);outline-offset:10px}
+.hi:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .slogan{position:relative;width:100%;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
 .hi-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .hi-face>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -690,7 +690,7 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
   stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .k2:active,.k2.is-press{transform:translateY(3px) scale(.96);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
-.k2:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2:focus-visible{outline:none;filter:brightness(1.65)}
 .k2[disabled]{opacity:.45;cursor:default}
 .k2.is-s{--k2-d:22px}
 .k2.is-s>svg{stroke-width:2.4}
@@ -719,7 +719,8 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
   box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
 .k2r.is-press .k2l{color:#fff}
 .k2r:focus-visible{outline:none}
-.k2r:focus-visible .k2k{outline:1px solid #fff;outline-offset:3px}
+.k2r:focus-visible .k2k{filter:brightness(1.65)}
+.k2r:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
 .k2r[aria-pressed="false"] .k2l{opacity:.5}
 .k2r.is-off{opacity:.55}
 .k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
@@ -735,7 +736,32 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .k2r.is-mode .k2k::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;
   background:rgba(255,255,255,.18);transition:background .2s ease,box-shadow .2s ease}
 .k2r.is-mode[aria-pressed="true"] .k2k::after{background:#fff;box-shadow:0 0 5px rgba(255,255,255,.75)}
-@media(prefers-reduced-motion:reduce){.k2,.k2r .k2k{transition:none}}
+/* ══ LE MANCHE · le dôme de la manette ══ Wah (25/11) : « je veux le joystick très simple, rond uniforme très inspiré
+   par le joystick de la manette PS2, plus gros et imposant que celui actuellement et plus simple. Minimalisme. »
+   26/11 : « en réduisant un peu le blanc si possible mais en tentant de garder au maximum les éléments de la manette
+   PS2 » · « pas de noir autour du joystick ». Donc : le dôme, dont le haut capte la lumière et le bas rentre dans
+   l'ombre — et RIEN autour : ni cerclage, ni puits, ni ombre portée, ni socle carré. Sa couleur vient de `--k2j-c`
+   (la vue, dans le TOTEHM déployé, où il porte aussi les trois points de la marque). Tenu, il s'enfonce. */
+.k2j{position:relative;width:var(--k2j-d,64px);height:var(--k2j-d,64px);flex:none;touch-action:none;cursor:grab;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.k2j:active{cursor:grabbing}
+.k2j .k2j-c{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--k2j-c,#2e2e36) 93%,#fff) 0 8%,var(--k2j-c,#2e2e36) 54%,color-mix(in srgb,var(--k2j-c,#2e2e36) 72%,#000) 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),background-color .42s ease}
+.k2j.tenu .k2j-c,.k2j:active .k2j-c{box-shadow:inset 0 -2px 4px rgba(0,0,0,.6),inset 0 3px 5px rgba(0,0,0,.4)}
+.k2j.tenu .k2j-c{transition:none}
+/* LES TROIS POINTS VERTICAUX DE LA MARQUE, dans le capuchon (bleu · navy · rouge-violet) : la racine de l'arbre. */
+.k2j .k2j-p{position:absolute;inset:0;pointer-events:none;
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),opacity .3s ease}
+.k2j.tenu .k2j-p{transition:opacity .3s ease}
+.k2j .k2j-p i{--d:calc(var(--k2j-d,64px) * .13);position:absolute;left:50%;display:block;width:var(--d);height:var(--d);
+  margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;background:var(--c,#fff);
+  box-shadow:0 1px 2px rgba(0,0,0,.6);transition:opacity .25s ease,transform .25s ease}
+.k2j .k2j-p .o{top:24%}.k2j .k2j-p .h{top:50%}.k2j .k2j-p .r{top:76%}
+.k2j .k2j-p i.is-current{opacity:0;transform:scale(.4)}
+.k2j.is-side .k2j-p{opacity:0}
+@media(prefers-reduced-motion:reduce){.k2,.k2r .k2k,.k2j .k2j-c,.k2j .k2j-p,.k2j .k2j-p i{transition:none}}
 /* ══ fin ps2 ══ */
 /* ══ TOTEHMISATION · copié de tools/boutique_project.css ══ */
 .bp-project[hidden],.bp-project [hidden]{display:none!important}
@@ -765,7 +791,7 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .bp-key:active{transform:translateY(2px)}
 .bp-key.is-cap:active{transform:translateY(3px);background:#262634}
 .bp-key:disabled{opacity:.4;cursor:default;transform:none}
-.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.bp-key:focus-visible,.bp-pic:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* `tools/ecosystem_ui` ajuste tout bouton de texte à son mot (`.eco-text-btn` — totehm.com ne le porte pas) : le panneau
    garde ici la mesure de totehm.com. */
 button.bp-key.eco-text-btn{inline-size:auto!important;min-inline-size:0!important;flex:0 1 auto!important;padding:7px 10px!important}
@@ -884,7 +910,7 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-slot .bp-mini{text-decoration:none;cursor:inherit}
 .tz-slot .dc-bx{width:100%;font-family:'Quantico',sans-serif}
 .tz-slot:hover{background:#242434}
-.tz-slot:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tz-slot:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 
 /* ══ LES VUES ══════════════════════════════════════════════════════════════════════════════════════ */
 .tz-title{font:700 clamp(14px,4vw,18px)/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
@@ -960,7 +986,7 @@ body.is-paper #bq-top{visibility:hidden}
 .atelier-drawer p{margin:0 0 9px}
 .atelier-drawer .pin{color:#fff}
 @media(hover:hover){.atelier-drawer :is(summary,p):hover{color:#fff}}
-.atelier-drawer summary:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.atelier-drawer summary:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 
 /* Les aperçus portent des bords de peinture différents, gardés tant que la page est ouverte. */
 #tz-styles{display:grid;gap:22px;padding:4px 0}
@@ -997,7 +1023,7 @@ body.is-paper #bq-top{visibility:hidden}
   justify-self:center;background:#171620;padding:3px 7px}
 .tz-style[aria-pressed="true"] .tz-paint{filter:brightness(1.24);transform:scale(1.045) rotate(-1deg)}
 .tz-style:disabled{opacity:.45;cursor:default}
-.tz-style:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tz-style:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .tz-style:hover:not(:disabled) .tz-paint{transform:scale(1.035) rotate(1deg)}
 .tz-swatch>.tz-panel{width:100%}
 .tz-panel{background:#15151b;border-inline-start:2px solid #626286;padding:12px 14px;text-align:left;display:grid;gap:8px}

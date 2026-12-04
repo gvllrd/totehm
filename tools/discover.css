@@ -87,9 +87,9 @@
 .dc-rail span.on{background:#bdbdbd}
 .dc-next{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:none;border:0;padding:10px;cursor:pointer;color:#a0a0a0;transition:color .15s,opacity .3s}
 .dc-next svg{display:block;width:24px;height:24px;animation:dc-bob 1.6s ease-in-out infinite}
-.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible{outline:1px solid #fff;outline-offset:3px}
-.dc-x:focus-visible{outline:1px solid #fff;outline-offset:-6px}
-.dc.is-last .dc-next{opacity:0;pointer-events:none}
+.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible,.dc-x:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.dc-lnk:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.dc.is-last .dc-next{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes dc-bob{0%,100%{transform:none;opacity:.4}50%{transform:translateY(6px);opacity:1}}
 /* LA LIGNE FRAPPÉE (`.dc-tw`) — Wah, 24/11 : la phrase de l'écran s'écrit à la machine, en Quantico blanc, comme
    `totehm.space/get_higher?paper=1`. C'est la VOIX du récit : une phrase par écran, au-dessus de son explication.
@@ -157,7 +157,7 @@
 /* un écran bas : l'illustration se resserre, puis s'efface — le texte passe avant */
 @media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}
 @media(max-height:700px){.dc{--dc-ill-h:clamp(110px,19dvh,150px)}}
-@media(max-height:600px){.dc-ill,.dc-hero{display:none}}
+@media(max-height:600px){.dc:not(.is-compact-art) :is(.dc-ill,.dc-hero){display:none}}
 @media(prefers-reduced-motion:reduce){.dc-s,.dc-s.is-on,.dc-s.is-avant{transition:none;transform:none}.dc-next svg{animation:none}.dc.is-overlay,.dc.is-overlay.is-open{transition:none}
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}

@@ -18,11 +18,12 @@ const ecran=pg=>pg.evaluate(()=>{const h=document.getElementById('lvd'),b=docume
   return {i:+h.dataset.i, n:+h.dataset.n, scene:h.dataset.scene,
     tw:on.querySelector('.dc-tw').textContent,
     sousTitre:texte.querySelector('.dc-p').textContent,
-    science:texte.querySelector('.dc-fine').textContent,
+    science:(h.querySelector('[data-talk][aria-hidden="false"] .dc-fine')||on.querySelector('.dc-fine')).textContent,
     cta:b.getAttribute('aria-label'),
     etape:h.dataset.etape,
     objets:[...h.querySelectorAll('.dc-hero .lvh')].filter(n=>+getComputedStyle(n).opacity>.5).map(n=>n.classList[n.classList.length-1])};});
-const avance=async(pg,k)=>{for(let j=0;j<k;j++){await pg.keyboard.press('ArrowDown');await pg.waitForSelector('#lvd[data-etape="2"]');}};
+const pret=pg=>pg.waitForSelector('#lvd[data-actions-ready]');
+const avance=async(pg,k)=>{for(let j=0;j<k;j++){await pg.keyboard.press('ArrowDown');await pret(pg);}};
 try{
  /* ── 1 · SANS COMPTE : le récit, et sa porte unique ── */
  {const{pg,ctx,log}=await page(browser,{dir:'com',origin,tables:{profiles:[]},rpc:{my_landing:{signed_in:false}},viewport:{width:390,height:844},hasTouch:true,session:false});
@@ -30,8 +31,8 @@ try{
   const c=await pg.evaluate(()=>{const vu=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
     return {titre:!!document.querySelector('#lv-title'),touchesRondes:document.querySelectorAll('#lv-c-acts .k2').length,
       touches:[...document.querySelectorAll('#lv-keys .k2r')].filter(vu).map(b=>b.querySelector('.k2l').textContent.trim())};});
-  ok(!c.titre&&c.touchesRondes===0&&c.touches.join('|')==='Tree|Greatness',
-     'sans compte : Tree et Greatness → '+c.touches.join(' | '));
+  ok(!c.titre&&c.touchesRondes===0&&c.touches.join('|')==='Greatness',
+     'sans compte sur mobile : Greatness → '+c.touches.join(' | '));
   /* le SCROLL ouvre le Discover, et l'inertie du même geste ne le fait pas défiler */
   {const cdp=await ctx.newCDPSession(pg);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:600}]});
@@ -41,7 +42,8 @@ try{
    ok(s.ouvert&&s.i===0&&s.parScroll===1,'sans compte, un glissé vers le haut ouvre le Discover sur son premier écran → '+JSON.stringify(s));
    await pg.keyboard.press('Escape');await pg.waitForTimeout(700);}
   await pg.click('#lv-great');
-  await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+  await pret(pg);
+  await pg.waitForFunction(()=>getComputedStyle(document.querySelector('#lvd .sfpile')).opacity==='1');
   /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
   ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw==='Architect your greatness.'
@@ -57,18 +59,19 @@ try{
       'TOTEHM reste compact dans les boutons comme dans les textes → '+JSON.stringify(marque));}
   const touches=await pg.locator('#lvd .lvh-tabs').evaluate(liste=>{
     const copie=liste.previousElementSibling.getBoundingClientRect();
-    const ombre=getComputedStyle(document.getElementById('lvd-x'),'::before').boxShadow;
     return [...liste.querySelectorAll('button.k2r')].map(t=>{
       const face=t.querySelector('.paper-key'), icone=face.querySelector('svg'), libelle=t.querySelector('.k2l');
-      return {mot:libelle.textContent, icone:icone.getBoundingClientRect().width>0,
-        source:icone.querySelector('image')?.getAttribute('href'),
-        socle:getComputedStyle(face,'::before').boxShadow===ombre&&ombre!=='none',
-        dessous:copie.bottom<icone.getBoundingClientRect().top
-          &&icone.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
+      const glyphe=face.querySelector('.lvh-key-logo')||icone;
+      return {mot:t.getAttribute('aria-label'), taille:face.getBoundingClientRect().width,
+        marque:!!libelle.querySelector('use[href="#higher-badge"]'),
+        logo:face.querySelectorAll('.lvh-key-logo .glayer').length,
+        socle:getComputedStyle(face,'::before').boxShadow!=='none',
+        dessous:copie.bottom<glyphe.getBoundingClientRect().top
+          &&glyphe.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
     });
   });
-  ok(touches.map(t=>t.mot).join('|')==='ΤΟΤΕHΜ|TotehmBot|Higher GPT'
-    &&touches[0].source==='/assets/img/T.svg'&&touches.every(t=>t.icone&&t.dessous&&t.socle),
+  ok(touches.map(t=>t.mot).join('|')==='TOTEHM|Higher Telegram|Higher GPT'
+    &&touches[0].logo===4&&touches.slice(1).every(t=>t.marque)&&touches.every(t=>t.taille>=52&&t.dessous&&t.socle),
     'les trois touches ont le socle du TOTEHM, avec leur libellé sous l’icône');
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
@@ -116,7 +119,7 @@ try{
   const enfoncee=await pg.locator('#lvd-tab-telegram .paper-key').evaluate(t=>
     new DOMMatrixReadOnly(getComputedStyle(t,'::before').transform).m42);
   ok(enfoncee===4,
-    'la touche TotehmBot s’enfonce à l’appui');
+    'la touche Higher Telegram s’enfonce à l’appui');
   await pg.mouse.up();
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-tg')).opacity>.98);
   const tg=await pg.evaluate(()=>{
@@ -127,20 +130,29 @@ try{
       largeur:r.width, textePx:parseFloat(getComputedStyle(carte.querySelector('.lvh-tg-prompt')).fontSize),
       grind:sf.classList.contains('is-grind-only'),
       pile:getComputedStyle(sf.querySelector('.sfpile')).opacity,
+      unite:sf.querySelector('.sfv-g > .sf-key').textContent,
+      science:carte.nextElementSibling.getBoundingClientRect().bottom<=centre.top
+        &&carte.nextElementSibling.getBoundingClientRect().top>=r.bottom,
       cotes:[...sf.querySelectorAll('.sfv-s,.sfv-v')].map(e=>getComputedStyle(e).opacity),
       auDessus:carte.getBoundingClientRect().bottom<=centre.top,
       texte:[...carte.children].slice(0,-1).map(n=>n.textContent),
       actions:[...carte.querySelectorAll('.lvh-tg-actions .k2r .k2k')].map(n=>n.textContent)};
   });
-  ok(tg.i===0&&tg.mode==='telegram'&&tg.titre==='Remember your path to greatness.'&&tg.largeur>=340&&tg.textePx>=12&&tg.grind&&tg.pile==='1'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
-    &&tg.texte.join('|')==='TotehmBot · Telegram example|Calisthenics|Are you on it?|↺ Why: Peak body energy & sharp focus all day'
+  ok(tg.i===0&&tg.mode==='telegram'&&tg.titre==='Remember your path to greatness.'&&tg.largeur>=340&&tg.textePx>=12&&tg.grind&&tg.pile==='0'&&tg.unite==='GRIND'&&tg.science&&tg.cotes.every(x=>x==='0')&&tg.auDessus
+    &&tg.texte.join('|')===' Telegram · Example|Calisthenics|Are you on it?|↺ Why: More energy. Sharper focus.'
     &&tg.actions.join('|')==='On It|No Time|No Energy',
     'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
   const telegram=await ecran(pg);
-  ok(telegram.sousTitre==='Keep your brightest priorities alive with timely cues that spark effortless momentum.'
+  ok(telegram.sousTitre==='Bring your Grind into your day. Get timely reminders of what you committed to and why.'
     &&telegram.science==='BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS & SPACED REINFORCEMENT'
-    &&telegram.cta==='CONFIGURE TOTEHMBOT','TotehmBot affiche son texte et son bouton');
+    &&telegram.cta==='SET UP HIGHER TELEGRAM','Higher Telegram affiche son texte et son bouton');
   await pg.locator('#lvd-tab-telegram').press('ArrowRight');
+  const focus=await pg.locator('#lvd-tab-chatgpt').evaluate(t=>({
+    clavier:t.matches(':focus-visible'),
+    contour:getComputedStyle(t).outlineStyle,
+    face:getComputedStyle(t.querySelector('.k2k'),'::before').filter
+  }));
+  ok(focus.clavier&&focus.contour==='none'&&focus.face!=='none','le clavier éclaire la touche GPT sans contour');
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity>.98);
   const gpt=await pg.evaluate(()=>{
     const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf'), carte=h.querySelector('.lvh-gp .lvh-talk-card');
@@ -150,19 +162,20 @@ try{
       largeur:r.width, textePx:parseFloat(getComputedStyle(carte.querySelector('.lvh-gp-turn')).fontSize),
       cinq:sf.classList.contains('is-grind')&&!sf.classList.contains('is-grind-only')
       &&[...sf.querySelectorAll('.sfv-s,.sfv-v')].every(e=>+getComputedStyle(e).opacity>.98),
-      auDessus:carte.getBoundingClientRect().bottom<=sf.querySelector('.sfv-g').getBoundingClientRect().top,
+      entre:carte.nextElementSibling.getBoundingClientRect().top>=r.bottom
+        &&carte.nextElementSibling.getBoundingClientRect().bottom<=sf.querySelector('.sfv-g').getBoundingClientRect().top,
       texte:[...carte.children].map(n=>n.textContent)};
   });
   ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.titre==='Reflect on your TOTEHM. Choose your next move.'&&gpt.totehmCompact
-    &&gpt.largeur>=340&&gpt.textePx>=12&&gpt.cinq&&gpt.auDessus
-    &&gpt.texte.join('|')==='Higher GPT · Spot match|You · Calisthenics session right now. Where?|Higher GPT · Head to Parque Eduardo VII pull-up bars. 20 min explosive circuit, wired to your Habits & Vision.',
+    &&gpt.largeur>=340&&gpt.textePx>=12&&gpt.cinq&&gpt.entre
+    &&gpt.texte.join('|')===' GPT · Spot match|You · Where can I train now?|GPT · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.',
     'Higher GPT propose un spot de callisthénie au-dessus des cinq vues → '+JSON.stringify(gpt));
   const chatgpt=await ecran(pg);
-  ok(chatgpt.sousTitre==='Turn every moment into a sharp, decisive move aligned with your own TOTEHM.'
+  ok(chatgpt.sousTitre==='Bring your TOTEHM into ChatGPT and turn what matters into a concrete next step.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'
-    &&chatgpt.cta==='MY CHATGPT','Higher GPT affiche son texte et son bouton');
+    &&chatgpt.cta==='CONNECT HIGHER GPT','Higher GPT affiche son texte et son bouton');
   await pg.click('#lvd-tab-totehm');
-  await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity<.02);
+  await pret(pg);
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
   const attendu=[
     ['totehm','lvh-pp','Architect your greatness.','OPEN MY TOTEHM',e.sousTitre,e.science],
@@ -172,7 +185,7 @@ try{
     ['inspiration','lvh-pp','Rise alongside proven minds.','FIND AN ECOSYSTEM',
       "Step inside a creator's TOTEHM and experience high-level habits and frameworks in action.",
       'ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING & DELIBERATE PRACTICE'],
-    ['club','lvh-rd','Bring your greatness to life.','ENTER HIGHER CLUB',
+    ['club','lvh-rd','Bring your greatness to life.','Enter Figher Club',
       'Connect with driven people, live spots, and shared habits in the real world right now.',
       'DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING & COLLECTIVE MOMENTUM']
   ];
@@ -193,8 +206,8 @@ try{
           negFond:getComputedStyle(neg).backgroundColor, powFond:getComputedStyle(power).backgroundColor};
       });
       ok(get.corail==='rgb(251, 213, 202)'&&get.police.includes('Quantico')&&get.graisse==='700'&&get.taille>=98&&get.fond==='hidden'
-        &&get.phrase==='Turn negative into power.'&&get.negative==='rgb(86, 84, 119)'&&get.negFond==='rgb(100, 41, 89)'&&get.power==='rgb(69, 86, 145)'&&get.powFond==='rgb(37, 57, 115)',
-        'Stoner : negative et power ont la couleur du − et du + de la dernière image du film, surlignés de leur bloc, puis Get Higher → '+JSON.stringify(get));
+        &&get.phrase==='Turn negative into power.'&&get.negative==='rgb(255, 255, 255)'&&get.negFond==='rgb(100, 41, 89)'&&get.power==='rgb(255, 255, 255)'&&get.powFond==='rgb(37, 57, 115)',
+        'Stoner : negative et power sont blancs sur leurs blocs, puis Get Higher → '+JSON.stringify(get));
     }
     if(x.scene==='inspiration'){
       await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
@@ -223,15 +236,15 @@ try{
      '24/11 · le TOTEHM est REVENU en pièce (le mouvement inverse est passé par GRIND) → '+piece);
   /* Le badge Higher signe le récit. Le HOW précède le WHAT et le CTA a sa découpe propre. */
   {const s=await pg.evaluate(()=>{const g=document.querySelector('#lvd .dc-sig'), b=document.getElementById('lvd-cta');
-     return {badge:!!g.querySelector('use[href="#higher-badge"]'), question:document.querySelector('#lvd .lvh-question').textContent,
+     return {badge:!!g.querySelector('use[href="#higher-badge"]'),
        caps:b.querySelector('.lvh-ticket-face path').getAttribute('fill-rule'), relief:getComputedStyle(b).boxShadow,
        mots:[...document.querySelectorAll('#lvd .dc-s')].map(e=>{
          const h=e.querySelector('.dc-tw'), p=e.querySelector('.lvh-what');
-         return {how:h.dataset.txt||h.textContent, what:p.textContent, dessous:h.nextElementSibling===p};
+         return {how:h.dataset.txt||h.textContent, what:p.textContent, dessous:!!(h.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING)};
        })};});
-   ok(s.badge&&s.question==='Achieve your greatness'&&s.caps==='evenodd'&&s.relief==='none'
+   ok(s.badge&&s.caps==='evenodd'&&s.relief==='none'
       &&s.mots.length===4&&s.mots.every(m=>m.how&&m.what&&m.dessous),
-      'Achieve your greatness guide les quatre écrans HOW / WHAT → '+JSON.stringify(s));}
+      'les quatre écrans partent du titre, puis viennent l’illustration et les explications → '+JSON.stringify(s));}
   const nat=await pg.evaluate(()=>{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
       croix:document.getElementById('lvd-x').classList.contains('k2-x'),
@@ -254,17 +267,18 @@ try{
       '26/11 · LE TOTEHM NE DISPARAÎT JAMAIS : '+s.length+' images, l\'objet jamais éteint ('+noir+'), cadre jamais vide (creux '+creux.toFixed(2)+')');}
   {await pg.keyboard.press('Escape');await pg.waitForTimeout(700);await pg.click('#lv-great');await pg.waitForTimeout(2600);
    await pg.keyboard.press('ArrowDown');
-   const vus=[]; for(let j=0;j<10;j++){ vus.push(await pg.evaluate(()=>{const h=document.getElementById('lvd'),on=h.querySelector('.dc-s.is-on');
-     return {e:h.dataset.etape, o:+getComputedStyle(h.querySelector('.dc-hero')).opacity>.9,
-       w:+getComputedStyle(on.querySelector('.dc-tw')).opacity>.5, c:+getComputedStyle(h.querySelector('.dc-cta')).opacity>.5};}));
-     await pg.waitForTimeout(320); }
-   const e0=vus.findIndex(v=>v.e==='0'), e1=vus.findIndex(v=>v.e==='1'), e2=vus.findIndex(v=>v.e==='2');
-   const iw=vus.findIndex(v=>v.w), ic=vus.findIndex((v,k)=>k>0&&v.c);
-   ok(e0===0&&e1>e0&&e2>e1&&vus.every(v=>v.o)&&iw>=e1&&ic>=e2&&iw<ic,
-      'l\'ordre : l\'objet se transforme (0, toujours visible), PUIS la phrase (1), PUIS la porte (2) → '+JSON.stringify({e0,e1,e2,iw,ic}));}
+   await pg.waitForSelector('#lvd .dc-s.is-on .is-frappe');
+   const enCours=await pg.evaluate(()=>{
+     const h=document.getElementById('lvd');
+     return h.dataset.etape==='1'&&document.getElementById('lvd-cta').inert
+       &&getComputedStyle(h.querySelector('.is-on .lvh-what')).visibility==='hidden';
+   });
+   await pret(pg);
+   ok(enCours&&!(await pg.locator('#lvd-cta').evaluate(b=>b.inert)),
+      'la phrase se frappe avant les explications et la porte devient ensuite utilisable');}
   await pg.screenshot({path:OUT+'/accueil_discover.png'});
   /* 60 / 30 / 10 : hors de l'objet (ses couleurs sont natives) et des deux mots qui disent sa polarité, aucune couleur */
-  const coul=await pg.evaluate(()=>{const vus=new Set();for(const e of document.querySelectorAll('#lvd *')){ if(e.closest('.tw,.dc-hero,.k2-x,.lvh-get,.lvh-negative,.lvh-power')) continue; const c=getComputedStyle(e);
+  const coul=await pg.evaluate(()=>{const vus=new Set();for(const e of document.querySelectorAll('#lvd *')){ if(e.closest('.tw,.dc-hero,.k2-x,.lvh-get,.lvh-negative,.lvh-power,.lvh-tabs')) continue; const c=getComputedStyle(e);
       for(const v of [c.color,c.backgroundColor]){ const m=v.match(/\d+(\.\d+)?/g); if(!m||(m[3]!==undefined&&+m[3]===0)) continue; const [r,g,b]=m.map(Number); if(Math.max(r,g,b)-Math.min(r,g,b)>24) vus.add(v); } } return [...vus];});
   ok(coul.length===0,'60 / 30 / 10 : hors de l\'objet, noir, blanc, gris — rien d\'autre → '+JSON.stringify(coul));
   /* sans TOTEHM, toutes les portes mènent à la même : s'inscrire */
@@ -286,10 +300,14 @@ try{
     await pg.click('#lvd-tab-'+onglet);
     const tient=await pg.evaluate(carte=>{
       const bord=sel=>document.querySelector(sel).getBoundingClientRect();
-      return bord('#lvd .lvh-'+carte+' .lvh-talk-card').bottom<=bord('#lvd .lvh-pp .sfv-g').top;
+      const carteSel='#lvd .lvh-'+carte;
+      const science=bord(carteSel+' .lvh-talk-science');
+      return bord(carteSel+' .lvh-talk-card').bottom<=science.top
+        &&science.bottom<=bord('#lvd .lvh-pp .sfv-g').top;
     },carte);
     ok(tient,'petit écran : la carte '+onglet+' tient au-dessus du papier');
   }
+  await pg.click('#lvd-tab-totehm');
   for(let i=0;i<4;i++){
     if(i) await avance(pg,1);
     const tient=await pg.evaluate(()=>{
@@ -298,7 +316,7 @@ try{
       const texte=bord('#lvd .dc-s.is-on .dc-fine:not([aria-hidden="true"] *)');
       const touches=s.querySelector('.lvh-tabs')?.getBoundingClientRect();
       const bas=touches?Math.max(texte.bottom,touches.bottom):texte.bottom;
-      return bord('#lvd .lvh-question').bottom<bord('#lvd .dc-s.is-on .dc-ill').top
+      return bord('#lvd .dc-s.is-on .lvh-title').bottom<=bord('#lvd .dc-s.is-on .dc-ill').top
         &&bas<bord('#lvd-cta').top;
     });
     ok(tient,'petit écran : le texte tient dans l’écran '+(i+1));
@@ -337,8 +355,8 @@ try{
   await pg.click('#lvd-tab-chatgpt'); portes.push((await ecran(pg)).cta);
   await pg.click('#lvd-tab-totehm');
   for(let k=0;k<4;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
-  ok(JSON.stringify(portes)===JSON.stringify(['CONFIGURE TOTEHMBOT','MY CHATGPT','OPEN MY TOTEHM',
-     'Get Higher','FIND AN ECOSYSTEM','ENTER HIGHER CLUB']),
+  ok(JSON.stringify(portes)===JSON.stringify(['SET UP HIGHER TELEGRAM','CONNECT HIGHER GPT','OPEN MY TOTEHM',
+     'Get Higher','FIND AN ECOSYSTEM','Enter Figher Club']),
      'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};
     return {a:r(document.getElementById('gate-asteroid')),d:r(document.querySelector('#lvd .lvh-pp .sfv-g'))};});

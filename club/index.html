@@ -152,7 +152,7 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 #rdr-list .sfl{width:min(92vw,520px)}
 .rl{width:min(92vw,520px);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rl .sdata{margin-top:4px}
-.rl:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.rl:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* La grille suit le format circulaire des spots de Totehm. */
 .tlg{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
 @media(min-width:700px){.tlg{grid-template-columns:repeat(3,1fr);gap:8px}#rdr-g-f{padding-left:0;padding-right:0;max-width:980px;margin:0 auto}}
@@ -173,7 +173,7 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .tl-traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;fill:none;stroke-width:2}
 .tl-traits path{vector-effect:non-scaling-stroke}
 .tl:not(.tl-add) .tl-v{top:21%;right:16%}
-.tl:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.tl:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .tl-add{display:flex;align-items:center;justify-content:center;background:none;outline:1px dashed rgba(255,255,255,.3);outline-offset:-8px;
   color:var(--lo);font:400 26px/1 var(--mono)}
 @media(hover:hover){.tl-add:hover{color:#fff}}
@@ -195,8 +195,8 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 .sfr{display:flex;flex-wrap:wrap;gap:5px}
 .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 .sfb{cursor:pointer;width:min(92vw,420px)}
-.sfb.is-on{outline:1px solid #fff;outline-offset:1px}
-.sfb:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.sfb.is-on{filter:brightness(1.35);text-decoration:underline;text-underline-offset:3px}
+.sfb:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* 14/11 — UNE HABIT PRIVÉE NE SE PREND PAS ICI (Wah) : grisée, non sélectionnable, et un bouton pour
    l'ouvrir à mes abonnés. La box garde son rendu natif (règle n° 1) : c'est l'OPACITÉ qui dit l'état,
    jamais une peau réinterprétée. */
@@ -206,7 +206,7 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 .sfc{border:0;border-radius:10px;padding:8px 11px;background:#1f1f24;color:#b0b0b0;cursor:pointer;
   font:400 11.5px/1.3 var(--mono);text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
 .sfc.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.sfc:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.sfc:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* une intention se dit avec le badge : « Fight [Higher] » — un POINT de sa couleur, le mot gris */
 .sfi i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
 .sfi .sfh{display:inline-block;width:38px;height:13px;margin-left:5px;vertical-align:-2px}
@@ -232,7 +232,7 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 .ns-hit{display:block;width:100%;text-align:left;border:0;border-radius:9px;padding:9px 11px;background:#1f1f24;
   color:#b0b0b0;font:400 11px/1.4 var(--mono);cursor:pointer}
 .ns-hit.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.ns-hit:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.ns-hit:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .ns-in{border:0;outline:0;color:#fff;font-family:var(--q);font-size:13px;color-scheme:dark}
 .ns-in:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .ns-min{width:76px}
@@ -330,7 +330,7 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 #spass button:not(.side-close){border:0;border-radius:10px;background:#1f1f24;color:#fff;cursor:pointer;padding:8px 12px;font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 #spass .side-close{position:sticky;top:0;z-index:1;flex:none;align-self:flex-end;margin:-10px -6px -8px 0}
 #spass button.is-sur{background:var(--rep);color:#fff}
-#spass button:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#spass button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* ══ fin L'INVITATION AU SPOT ══ */
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
 /* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
@@ -353,7 +353,7 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 .spot-key.is-sur>.paper-key{--joy-vue:#743169;color:#d698bb}
 .spot-key.k2r.is-sur .k2l{color:#d698bb}
 .spot-key:focus-visible{outline:none}
-.spot-key:focus-visible>.paper-key{outline:1px solid #fff;outline-offset:3px}
+.spot-key:focus-visible>.paper-key{filter:brightness(1.65)}
 .spot-key:disabled{opacity:.45;cursor:default}
 .spot-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
 /* LE LOSANGE (Wah, 02/12 : « remonte SHARE et descends GO pour faire plus losange ») : 3 colonnes et 3 rangées de
@@ -409,14 +409,14 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 #detail .spot-data+.habit{margin-top:-3px}
 #detail .by{margin:0;justify-content:center}
 #detail .acts-note{justify-content:center;text-align:center;margin:0}
-#detail .btn:focus-visible,.sf-nav button:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#detail .btn:focus-visible,.sf-nav button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .k2.dt-close{position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));top:calc(11px + var(--top));--k2-d:41px;color:#8585a0}
 .dt-grab{position:absolute;z-index:4;top:calc(9px + var(--top));left:50%;transform:translateX(-50%);display:grid;place-items:center;
   width:120px;height:32px;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .dt-grab i{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.55)}
 .dt-grab:active{cursor:grabbing}
 .dt-grab:active i{background:#fff}
-.dt-grab:focus-visible{outline:1px solid #fff;outline-offset:-2px}
+.dt-grab:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 @media(prefers-reduced-motion:reduce){.view,#detail{transition:none!important}}
 body.is-detail .view{filter:brightness(.36);pointer-events:none}
 body.is-detail #rdr-flt,body.is-detail #rdr-mode,body.is-detail #who,body.is-detail #rdr-say,
@@ -606,9 +606,9 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 .dc-rail span.on{background:#bdbdbd}
 .dc-next{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:none;border:0;padding:10px;cursor:pointer;color:#a0a0a0;transition:color .15s,opacity .3s}
 .dc-next svg{display:block;width:24px;height:24px;animation:dc-bob 1.6s ease-in-out infinite}
-.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible{outline:1px solid #fff;outline-offset:3px}
-.dc-x:focus-visible{outline:1px solid #fff;outline-offset:-6px}
-.dc.is-last .dc-next{opacity:0;pointer-events:none}
+.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible,.dc-x:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.dc-lnk:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.dc.is-last .dc-next{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes dc-bob{0%,100%{transform:none;opacity:.4}50%{transform:translateY(6px);opacity:1}}
 /* LA LIGNE FRAPPÉE (`.dc-tw`) — Wah, 24/11 : la phrase de l'écran s'écrit à la machine, en Quantico blanc, comme
    `totehm.space/get_higher?paper=1`. C'est la VOIX du récit : une phrase par écran, au-dessus de son explication.
@@ -676,7 +676,7 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 /* un écran bas : l'illustration se resserre, puis s'efface — le texte passe avant */
 @media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}
 @media(max-height:700px){.dc{--dc-ill-h:clamp(110px,19dvh,150px)}}
-@media(max-height:600px){.dc-ill,.dc-hero{display:none}}
+@media(max-height:600px){.dc:not(.is-compact-art) :is(.dc-ill,.dc-hero){display:none}}
 @media(prefers-reduced-motion:reduce){.dc-s,.dc-s.is-on,.dc-s.is-avant{transition:none;transform:none}.dc-next svg{animation:none}.dc.is-overlay,.dc.is-overlay.is-open{transition:none}
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}
@@ -723,7 +723,7 @@ body:has(.mc.is-in) #club-disc::before{display:none}
   stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .k2:active,.k2.is-press{transform:translateY(3px) scale(.96);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
-.k2:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2:focus-visible{outline:none;filter:brightness(1.65)}
 .k2[disabled]{opacity:.45;cursor:default}
 .k2.is-s{--k2-d:22px}
 .k2.is-s>svg{stroke-width:2.4}
@@ -752,7 +752,8 @@ body:has(.mc.is-in) #club-disc::before{display:none}
   box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
 .k2r.is-press .k2l{color:#fff}
 .k2r:focus-visible{outline:none}
-.k2r:focus-visible .k2k{outline:1px solid #fff;outline-offset:3px}
+.k2r:focus-visible .k2k{filter:brightness(1.65)}
+.k2r:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
 .k2r[aria-pressed="false"] .k2l{opacity:.5}
 .k2r.is-off{opacity:.55}
 .k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
@@ -803,7 +804,8 @@ body:has(.mc.is-in) #club-disc::before{display:none}
 :is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
 :is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--joy-vue) 72%,#fff),0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
+  box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
 :is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
 :is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
@@ -818,6 +820,8 @@ body:has(.mc.is-in) #club-disc::before{display:none}
 @media(hover:hover){
   :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
 }
+:is(.face-controls>.k2,#rdr-locate,.side-close):focus-visible::before,
+.k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
 /* ══ fin paper_keys ══ */
 /* ══ LES ÉTAPES DE PRISE — copié de tools/spot_capture.css ══ */
 /* ── LA CAPTURE (PHOTO · VIDEO · IMPORT) : une feuille ancrée EN HAUT (le clavier mange le bas), qui naît de
@@ -839,7 +843,7 @@ body:has(.mc.is-in) #club-disc::before{display:none}
 .cap-b:active{transform:translateY(3px);background:#262634}
 .cap-b svg{width:24px;height:24px}
 .cap-b:disabled{opacity:.45;cursor:default}
-.cap-b:focus-visible,#cap-x:focus-visible,#cap-shot:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.cap-b:focus-visible,#cap-x:focus-visible,#cap-shot:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 #cap-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:48dvh;background:#000;overflow:hidden}
 #cap-cam.hide{display:none}
 #cap-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -882,7 +886,7 @@ body:has(.mc.is-in) #club-disc::before{display:none}
 .take-primary:disabled{opacity:.4;cursor:default}
 .take-secondary{min-height:40px;padding:7px 10px;border:0;background:none;color:#c6c6d0;cursor:pointer;
   font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
-:is(.take-primary,.take-secondary):focus-visible{outline:1px solid #fff;outline-offset:3px}
+:is(.take-primary,.take-secondary):focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .take-preview{margin:0;width:min(100%,360px);display:flex;flex-direction:column;gap:7px;align-items:center}
 .take-preview :is(img,video){display:block;max-width:100%;max-height:min(35dvh,330px);object-fit:contain;background:#09090b}
 .take-preview audio{max-width:100%}
@@ -1146,8 +1150,9 @@ window.TOTEHM_DISCOVER = (() => {
   const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const ACTIF = 'input,textarea,select,button,a,[contenteditable]';
   function monter(hote, opt){
-    const o = Object.assign({ surChangement:null }, opt || {});
+    const o = Object.assign({ surChangement:null, surEtape:null, texteDabord:false }, opt || {});
     let i = 0, ecrans = [], verrou = 0, cumul = 0, tCumul = 0, y0 = null, actif = true, tEtape = 0, frappeSeq = 0;
+    let titreEnCours = null;
     const stage = hote.querySelector('.dc-stage'), rail = document.createElement('div'), next = document.createElement('button');
     rail.className = 'dc-rail'; rail.setAttribute('aria-hidden', 'true');
     next.className = 'dc-next'; next.type = 'button'; next.setAttribute('aria-label', 'Next'); next.innerHTML = CHEVRON;
@@ -1188,27 +1193,40 @@ window.TOTEHM_DISCOVER = (() => {
       n.dataset.frappe = '1';
       if(RM.matches){ n.innerHTML = html; if(fin) fin(); return; }
       const mien = ++frappeSeq;
+      titreEnCours = n;
+      if(o.texteDabord) n.style.minHeight = n.offsetHeight + 'px';
       n.textContent = ''; n.classList.add('is-frappe');
       (function pas(k){
         if(!n.isConnected || mien !== frappeSeq) return;
         n.textContent = txt.slice(0, k);
-        if(k < txt.length){ setTimeout(() => pas(k + 1), 21 + Math.random() * 17); return; }
+        if(k < txt.length){ setTimeout(() => pas(k + 1), o.texteDabord ? 14 : 21 + Math.random() * 17); return; }
+        titreEnCours = null;
+        if(o.texteDabord) n.style.removeProperty('min-height');
         n.classList.remove('is-frappe'); n.innerHTML = html; if(fin) fin(); })(1);
     }
     /* L'ORDRE (Wah, 26/11) : l'objet se transforme d'abord (0), PUIS la phrase se frappe (1), PUIS la porte (2).
        L'objet, lui, n'attend rien et ne s'éteint jamais : il est déjà là, il change de forme. */
-    function etapes(){
+    function arreterFrappe(){
       clearTimeout(tEtape);
-      const pose = k => { if(hote.dataset.etape !== String(k)) hote.dataset.etape = k; };
+      frappeSeq++;
+      if(!titreEnCours) return;
+      if(o.texteDabord) titreEnCours.style.removeProperty('min-height');
+      titreEnCours.classList.remove('is-frappe');
+      titreEnCours.innerHTML = titreEnCours._dcHTML;
+      titreEnCours = null;
+    }
+    function etapes(){
+      arreterFrappe();
+      const pose = k => { hote.dataset.etape = k; if(o.surEtape) o.surEtape(k); };
       if(RM.matches){ pose(2); frapper(); return; }
       pose(0);
       tEtape = setTimeout(() => { if(!hote.isConnected) return; pose(1);
-        frapper(() => { if(hote.isConnected) pose(2); }); }, 760);
+        frapper(() => { if(hote.isConnected) pose(2); }); }, o.texteDabord ? 80 : 760);
     }
     function remettre(){ hote.querySelectorAll('.dc-tw').forEach(n => { delete n.dataset.frappe;
       if(n._dcHTML) n.innerHTML = n._dcHTML; else if(n.dataset.txt) n.textContent = n.dataset.txt; }); }
     function peindre(instant){
-      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on));
+      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on)); e.inert = !on;
         if(instant) e.style.transition = 'none'; else e.style.removeProperty('transition'); });
       if(instant) void hote.offsetWidth;
       rail.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
@@ -1216,8 +1234,8 @@ window.TOTEHM_DISCOVER = (() => {
       hote.dataset.i = i; hote.dataset.n = ecrans.length;
       objets();
       ajuster();
-      etapes();
       if(o.surChangement) o.surChangement(i, ecrans.length);
+      etapes();
     }
     function aller(k, instant){
       k = Math.max(0, Math.min(ecrans.length - 1, k)); if(k === i && !instant) return false;
@@ -1261,7 +1279,7 @@ window.TOTEHM_DISCOVER = (() => {
     return { aller, suivant, precedent, index:() => i, total:() => ecrans.length, etape:() => +(hote.dataset.etape || 0),
       derniere:() => aller(ecrans.length - 1, true),
       rafraichir(garder){ const k = garder ? i : 0; lire(); i = Math.min(k, Math.max(0, ecrans.length - 1)); peindre(true); },
-      ajuster, activer(v){ actif = !!v; } };
+      ajuster, relire:etapes, activer(v){ actif = !!v; if(!actif) arreterFrappe(); } };
   }
   return { monter };
 })();

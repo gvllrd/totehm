@@ -1140,7 +1140,7 @@ body.v-visions{--paper:#2b3a73}
   stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .k2:active,.k2.is-press{transform:translateY(3px) scale(.96);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
-.k2:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.k2:focus-visible{outline:none;filter:brightness(1.65)}
 .k2[disabled]{opacity:.45;cursor:default}
 .k2.is-s{--k2-d:22px}
 .k2.is-s>svg{stroke-width:2.4}
@@ -1169,7 +1169,8 @@ body.v-visions{--paper:#2b3a73}
   box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
 .k2r.is-press .k2l{color:#fff}
 .k2r:focus-visible{outline:none}
-.k2r:focus-visible .k2k{outline:1px solid #fff;outline-offset:3px}
+.k2r:focus-visible .k2k{filter:brightness(1.65)}
+.k2r:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
 .k2r[aria-pressed="false"] .k2l{opacity:.5}
 .k2r.is-off{opacity:.55}
 .k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
@@ -1335,7 +1336,7 @@ body.v-visions{--paper:#2b3a73}
   text-transform:uppercase;color:rgba(255,255,255,.4);transition:color .2s ease}
 .baud-o.is-on{color:#fff;cursor:default}
 .baud-o[disabled]{cursor:progress}
-.baud-o:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.baud-o:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* 14/11 — ARMÉ : le premier tap DEMANDE (la note devient la question), le second écrit. Jamais un niveau
    de confidentialité sur un tap égaré — c'est l'idiome de [delete], au mot près. */
 .baud-o.is-sur{color:#fff;box-shadow:inset 0 -2px 0 var(--rep)}
@@ -2026,7 +2027,7 @@ body:not(.gate) #gate{display:none}
   perspective:480px;cursor:grab;touch-action:none;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #gate-asteroid.tenu{cursor:grabbing}
-#gate-asteroid:has(#gate-enter:focus-visible),#gate-asteroid:has(#gate-search-go:focus-visible){outline:1px solid rgba(255,255,255,.35);outline-offset:12px}
+#gate-asteroid:has(#gate-enter:focus-visible) #gate-logo,#gate-asteroid:has(#gate-search-go:focus-visible) #gate-logo{filter:brightness(1.4)}
 @media(prefers-reduced-motion:reduce){#gate-asteroid{cursor:pointer}}
 #gate-card{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .ast-face{position:absolute;inset:0;
@@ -2120,7 +2121,7 @@ body.gate.entered .ast-back{visibility:hidden}
   -webkit-tap-highlight-color:transparent;transition:opacity .3s ease}
 #gate-mouth svg{display:block;width:100%;height:100%;overflow:visible}
 #m-lips{pointer-events:visiblePainted;cursor:pointer}
-#gate-mouth:focus-visible{outline:1px solid rgba(255,255,255,.35);outline-offset:6px}
+#gate-mouth:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* La porte d'inscription ouverte, le Totehm déplié : la bouche se retire. */
 body.is-door #gate-mouth,body.gate.entered #gate-mouth{opacity:0;visibility:hidden;
   transition:opacity .3s ease,visibility 0s linear .3s}
@@ -2307,7 +2308,8 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 :is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
 :is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--joy-vue) 72%,#fff),0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
+  box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
 :is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
 :is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
@@ -2322,6 +2324,8 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 @media(hover:hover){
   :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
 }
+:is(.face-controls>.k2,#rdr-locate,.side-close):focus-visible::before,
+.k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
 /* ══ fin paper_keys ══ */
 #recto-controls :is(.k2,#joy){pointer-events:auto}
 #verso-controls>.k2{pointer-events:none}
@@ -2925,7 +2929,7 @@ body.lv-d #lv-proc,body.lv-d #lv-slogan{opacity:0}
 .lv-mono{font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;color:#9a9aa2;text-align:center}
 .lv-h2{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .lv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;inline-size:fit-content;padding:11px 18px;border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;font:400 12px/1.4 'Space Mono',monospace;text-decoration:none;white-space:nowrap;cursor:pointer}
-.lv-btn:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.lv-btn:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .lv-btn svg{width:48px;height:16px;flex:none}
 .lv-note{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#6d6d74;min-height:12px;text-align:center}
 /* ── LE SLOGAN : [Higher] voyage du centre à « Get [Higher] » sous la langue (LE bouton). Posé par `sloganPour()` ; invisible tant que le module ne l'a pas posé (09/10). ── */
@@ -2949,7 +2953,7 @@ body.lv-d #lv-proc,body.lv-d #lv-slogan{opacity:0}
 body.lv-b #lv-slogan{opacity:1;pointer-events:none}
 body.lv-membre.lv-b #lv-slogan,body.lv-verrou.lv-b #lv-slogan{opacity:0}
 #lv-slogan.is-h{pointer-events:auto;cursor:pointer}
-#lv-slogan:focus-visible{outline:1px solid rgba(255,255,255,.4);outline-offset:6px}
+#lv-slogan:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 #lv-slogan.is-c{opacity:.45;pointer-events:none}
 #lv-slogan.is-c .lvs-pre{opacity:0}
 /* ══ LA MANETTE DE L'ATTERRISSAGE · 18/10/2026 ══════════════════════════════════════════════════
@@ -2976,7 +2980,7 @@ body.lv-membre.lv-b #lv-slogan,body.lv-verrou.lv-b #lv-slogan{opacity:0}
 #lvn-dn{grid-area:3/2/4/3}
 .lvn-x{width:26px;height:48px}
 .lvn.is-mort{opacity:0;pointer-events:none}
-.lvn:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.lvn:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* 25/11 — LE MANCHE DE L'ATTERRISSAGE, NU (Wah : « très simple, rond uniforme … plus gros et imposant …
    minimalisme ») : la touche `.k2j` de `tools/ps2.css`, sans couleur et sans les trois points — ceux-là vivent
    dans le TOTEHM déployé, où ils disent la vue. */
@@ -3118,7 +3122,7 @@ body.gate.lv-c:not(.entered):not(.is-aspire):not(.folding):not(.ram-morph) #gate
   font:700 11px/1.2 'Space Mono',monospace;letter-spacing:.14em;white-space:nowrap;
   transition:background .2s ease}
 .lvp-cta:hover{background:#3a3a42}
-.lvp-cta:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.lvp-cta:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* ── LA VENTE DE GET HIGHER (vue du haut), au-dessus du cerveau ── */
 #lv-sell{position:absolute;left:50%;top:var(--sell-top,calc(49% + var(--tn-h) / 2));transform:translateX(-50%);width:min(92vw,560px);
   text-align:center;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;
@@ -3219,7 +3223,7 @@ body.lv-b #rf-gpt{animation-play-state:running}
 #chatgpt-connect{display:inline-flex;align-items:center;justify-content:center;gap:.5em;color:#fff;background:#2a2a31;border-radius:10px;padding:10px 20px;text-decoration:none;
  font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;transition:background .2s ease}
 #chatgpt-connect .chatgpt-higher{display:block;width:4.8em;height:1.6em;flex:none}
-#chatgpt-connect:focus-visible{outline:1px solid #fff;outline-offset:3px}
+#chatgpt-connect:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 @media(hover:hover) and (pointer:fine){#chatgpt-connect:hover{background:#3a3a42}}
 #chatgpt-title{font-size:clamp(14px,2.2vw,19px);line-height:1.6}
 #chatgpt-pitch{width:100%;text-align:center;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
@@ -3245,7 +3249,7 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88vw;display:block;
   background:none;border:0;padding:0;cursor:pointer}
 #self-name:empty{display:none}
-#self-name:focus-visible{outline:1px solid rgba(255,255,255,.4);outline-offset:6px}
+#self-name:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 #srch.is-prep #self-h{opacity:0}
 /* ══ 18/11 · [MEMBERS] : LE VERSO EN MODE RECHERCHE ══ Wah : « quand l'utilisateur clique sur [Members], le verso du TOTEHM
    s'affiche avec le mode recherche, dans le même format que le nom du TOTEHM ; ensuite l'abonnement au même format que
@@ -3289,7 +3293,7 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
   background:linear-gradient(#26262d,#17171d);box-shadow:inset 0 1px 0 #3c3c49,0 2px 0 #101015;
   border-radius:6px;max-width:48%;white-space:normal;transition:background .15s,transform .12s,box-shadow .12s;touch-action:manipulation}
 .mb-action:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #09090c}
-.mb-abo:focus-visible,.mb-action:focus-visible,.mb-query-key:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.mb-abo:focus-visible,.mb-action:focus-visible,.mb-query-key:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 @media(max-width:360px){.mb-result-row,.mb-result-note{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:no-preference){
   #srch.is-pret .mb-result,.mb-abos{animation:mb-result-in .22s var(--gate-ease) both}
@@ -3612,7 +3616,7 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 #spass button:not(.side-close){border:0;border-radius:10px;background:#1f1f24;color:#fff;cursor:pointer;padding:8px 12px;font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 #spass .side-close{position:sticky;top:0;z-index:1;flex:none;align-self:flex-end;margin:-10px -6px -8px 0}
 #spass button.is-sur{background:var(--rep);color:#fff}
-#spass button:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#spass button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* ══ fin L'INVITATION AU SPOT ══ */
 .ssp-acts button:not(.spot-key)[data-del],.ssp-acts button:not(.spot-key)[data-tlv]{font:700 10px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
 .tlv-b .ssp-row{align-self:center;min-height:0;padding:3px}
@@ -3636,7 +3640,7 @@ body.is-tlv :is(#gate-asteroid,#lvjoy){opacity:0;visibility:hidden;pointer-event
 #lv-sh .tl-bx .loupe{pointer-events:auto}
 #lv-sh.is-ordering .tl-bx .loupe{visibility:hidden}
 @media(min-width:700px){.tl-bx{left:9px;bottom:9px;max-width:calc(100% - 18px)}.tl-bx .v-name{font-size:12.5px}}
-.tl:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.tl:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* La box choisie, REMISE en tête des résultats, sur toute la largeur. */
 .tl-sel{grid-column:1/-1;padding:2px 0 8px;cursor:pointer}
 .tl-add + .tl-sel{grid-column:2/-1;align-self:center}
@@ -3755,8 +3759,8 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 }
 .lsh-sf .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 .lsh-sf .sfb,.lsh-pick .pk-b{cursor:pointer;width:min(92vw,420px)}
-.lsh-sf .sfb.is-on{outline:1px solid #fff;outline-offset:1px}
-.lsh-sf .sfb:focus-visible,.lsh-pick .pk-b:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.lsh-sf .sfb.is-on{filter:brightness(1.35);text-decoration:underline;text-underline-offset:3px}
+.lsh-sf .sfb:focus-visible,.lsh-pick .pk-b:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .lsh-pick .pk-vue{width:min(92vw,420px);margin:10px 0 2px;font:700 8.5px/1.3 'Space Mono',monospace;letter-spacing:.2em;
   text-transform:uppercase;color:#fff}
 .lsh-pick .pk-vue::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;vertical-align:-1px;background:var(--skin,var(--navy))}
@@ -3786,7 +3790,7 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .spot-key.is-sur>.paper-key{--joy-vue:#743169;color:#d698bb}
 .spot-key.k2r.is-sur .k2l{color:#d698bb}
 .spot-key:focus-visible{outline:none}
-.spot-key:focus-visible>.paper-key{outline:1px solid #fff;outline-offset:3px}
+.spot-key:focus-visible>.paper-key{filter:brightness(1.65)}
 .spot-key:disabled{opacity:.45;cursor:default}
 .spot-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
 /* LE LOSANGE (Wah, 02/12 : « remonte SHARE et descends GO pour faire plus losange ») : 3 colonnes et 3 rangées de
@@ -3835,7 +3839,7 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .ssp-info>*{flex-shrink:0}
 .ssp-box{box-shadow:0 14px 34px rgba(0,0,0,.7)}
 .ssp-box[role=button]{cursor:pointer}
-.ssp-box:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.ssp-box:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .sdata{background:rgba(0,0,0,.86);border-radius:16px;padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
 .sd-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .sd-row:empty{display:none}
@@ -3866,7 +3870,7 @@ button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
 .ssp-acts{display:flex;gap:6px}
 .ssp-acts button:not(.spot-key){border:0;border-radius:10px;background:#1f1f24;color:#fff;cursor:pointer;padding:8px 12px;
   font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
-.ssp-acts button:not(.spot-key):focus-visible,.ssp-by:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.ssp-acts button:not(.spot-key):focus-visible,.ssp-by:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .ssp-acts button:not(.spot-key){white-space:nowrap}
 .ssp-acts button:not(.spot-key)[data-del].is-sur,.ssp-acts button:not(.spot-key)[data-tlv].is-sur{background:var(--rep);color:#fff}
 @media(max-width:420px){.ssp-acts{gap:5px}.ssp-acts button:not(.spot-key){padding:8px 9px;letter-spacing:.12em}}
@@ -3953,7 +3957,7 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
 .sfc.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .sfc.is-int{border-left:3px solid var(--c,#fff)}
 .sfc.is-box{background:var(--navy);color:#fff;font-family:'Quantico',sans-serif;font-size:13px}
-.sfc:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.sfc:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .lsh-sf .sfk{background:none;color:#8a8a92;font:700 8.5px/1.3 'Space Mono',monospace;letter-spacing:.14em;
   text-transform:uppercase;padding:8px 2px}
 .lsh-sf .sfa{justify-content:space-between;margin-top:6px}
@@ -3972,7 +3976,7 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
   background:#101012;color:#ababba;cursor:pointer;touch-action:manipulation;
   font:700 9px/1.2 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase;transition:background .14s,transform .1s}
 .sf-nav button[aria-pressed="true"]{border-color:var(--rail-color);background:#20202b;color:#fff}
-.sf-nav button:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.sf-nav button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .sf-nav button:active{transform:translateY(2px);background:#242433}
 .sf-stage{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;padding-top:12px}
 .sf-stage .sfr .sfc{min-height:38px;border-radius:0}
@@ -3991,7 +3995,7 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
 .ns-hit{display:block;width:100%;text-align:left;border:0;border-radius:9px;padding:9px 11px;background:#1f1f24;
   color:#b0b0b0;font:400 11px/1.4 'Space Mono',monospace;cursor:pointer}
 .ns-hit.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.ns-hit:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.ns-hit:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .ns-in{border:0;outline:0;color:#fff;font-family:'Quantico',sans-serif;font-size:13px;color-scheme:dark}
 .ns-in:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .ns-min{width:76px}
@@ -4035,7 +4039,7 @@ body:is(.is-nspot,.is-media-take) #lvjoy{opacity:0;visibility:hidden;pointer-eve
 .lsh-pick[hidden]{display:none}
 .lsh-pick button{width:min(92vw,420px);display:flex;align-items:center;gap:9px;border:0;border-radius:10px;
   padding:10px 12px;background:#1f1f24;color:#fff;text-align:left;cursor:pointer}
-.lsh-pick button:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.lsh-pick button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* ══ 20/10 sexies · → LES SPOTS : MAP · GRID ════════════════════════════════════════════════════════════════
    Wah : « on oublie le radar, réservé au figher.club ; deux modes, MAP et GRILLE, dans le même format que MINE et
    MEMBERS ». MAP : la Terre (un canvas, `SPMAP`), les spots en carrés à la couleur de leur intention — plein si le
@@ -4083,7 +4087,7 @@ body.rdr-voir #rdr-grab{display:flex}
 #rdr-grab i{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.55);transition:background .15s}
 #rdr-grab:active{cursor:grabbing}
 #rdr-grab:active i{background:#fff}
-#rdr-grab:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#rdr-grab:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 @media(prefers-reduced-motion:reduce){#rdr-sh,#rdr-grab{transition:none!important}}
 body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidden;pointer-events:none}
 /* L'intention + le badge Higher (« Fight [Higher] »), dans les deux panneaux de filtres. */
@@ -4117,7 +4121,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .cap-b:active{transform:translateY(3px);background:#262634}
 .cap-b svg{width:24px;height:24px}
 .cap-b:disabled{opacity:.45;cursor:default}
-.cap-b:focus-visible,#cap-x:focus-visible,#cap-shot:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.cap-b:focus-visible,#cap-x:focus-visible,#cap-shot:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 #cap-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:48dvh;background:#000;overflow:hidden}
 #cap-cam.hide{display:none}
 #cap-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -4160,7 +4164,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .take-primary:disabled{opacity:.4;cursor:default}
 .take-secondary{min-height:40px;padding:7px 10px;border:0;background:none;color:#c6c6d0;cursor:pointer;
   font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
-:is(.take-primary,.take-secondary):focus-visible{outline:1px solid #fff;outline-offset:3px}
+:is(.take-primary,.take-secondary):focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .take-preview{margin:0;width:min(100%,360px);display:flex;flex-direction:column;gap:7px;align-items:center}
 .take-preview :is(img,video){display:block;max-width:100%;max-height:min(35dvh,330px);object-fit:contain;background:#09090b}
 .take-preview audio{max-width:100%}
@@ -4323,9 +4327,9 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .dc-rail span.on{background:#bdbdbd}
 .dc-next{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:none;border:0;padding:10px;cursor:pointer;color:#a0a0a0;transition:color .15s,opacity .3s}
 .dc-next svg{display:block;width:24px;height:24px;animation:dc-bob 1.6s ease-in-out infinite}
-.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible{outline:1px solid #fff;outline-offset:3px}
-.dc-x:focus-visible{outline:1px solid #fff;outline-offset:-6px}
-.dc.is-last .dc-next{opacity:0;pointer-events:none}
+.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible,.dc-x:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.dc-lnk:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.dc.is-last .dc-next{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes dc-bob{0%,100%{transform:none;opacity:.4}50%{transform:translateY(6px);opacity:1}}
 /* LA LIGNE FRAPPÉE (`.dc-tw`) — Wah, 24/11 : la phrase de l'écran s'écrit à la machine, en Quantico blanc, comme
    `totehm.space/get_higher?paper=1`. C'est la VOIX du récit : une phrase par écran, au-dessus de son explication.
@@ -4393,7 +4397,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 /* un écran bas : l'illustration se resserre, puis s'efface — le texte passe avant */
 @media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}
 @media(max-height:700px){.dc{--dc-ill-h:clamp(110px,19dvh,150px)}}
-@media(max-height:600px){.dc-ill,.dc-hero{display:none}}
+@media(max-height:600px){.dc:not(.is-compact-art) :is(.dc-ill,.dc-hero){display:none}}
 @media(prefers-reduced-motion:reduce){.dc-s,.dc-s.is-on,.dc-s.is-avant{transition:none;transform:none}.dc-next svg{animation:none}.dc.is-overlay,.dc.is-overlay.is-open{transition:none}
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}
@@ -4419,13 +4423,12 @@ body.no-tree #lv-ram{display:none}
    couleurs natives), la pièce TOTEHM, le badge [Higher], le GPT qui tourne. Le reste reste noir, blanc, gris. */
 /* LE CADRE, LE HAUT FIXE DE L'ÉCRAN, LA RÉDUCTION : la nomenclature (`tools/discover.css`, `is-illustre`, `--dc-ill-h`).
    Ici, seulement ce que CES illustrations contiennent. */
-#lvd .dc-ill .tb{width:100%}
 #lvd .dc-radar{display:block;width:var(--dc-ill-h);height:auto;aspect-ratio:1}
 /* Le Discover anime les mêmes touches que Refine dans une illustration non interactive. */
 #lvd .lsh-sf.dc-sf{position:relative;inset:auto;z-index:auto;width:100%;padding:0;background:none;overflow:visible}
 /* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
 @supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
-#lvd{--dc-ill-h:clamp(224px,32dvh,286px);--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;--lvh-n:110;
+#lvd{--lvh-art-size:clamp(216px,32dvh,280px);--dc-ill-h:calc(var(--lvh-art-size) + var(--lvh-extra,0px));--dc-ins-b:142px;--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;--lvh-n:110;
   --lvh-size:min(var(--lvh-s),calc(var(--dc-ill-h) - var(--lvh-talk-space,0px)),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
 #lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
@@ -4440,7 +4443,10 @@ body.no-tree #lv-ram{display:none}
 #lvd .dc-sf .sf-touch.is-grind-only .sfv-v{transform:translateX(calc(-100% - var(--gap)))}
 #lvd .dc-sf .sf-touch .sfv-g>.sf-key{z-index:1;visibility:visible;opacity:1;transition:opacity .13s ease}
 #lvd .dc-sf .sf-touch.is-grind-ready .sfv-g>.sf-key{opacity:0}
-#lvd .dc-sf .sf-touch .sfpile{z-index:1;transition:opacity .2s ease,transform .2s ease}
+#lvd .dc-sf .sf-touch .sfpile{z-index:1;transition:opacity .24s ease,transform .28s ease,visibility 0s linear .28s}
+#lvd .dc-sf .sf-touch.is-grind .sfpile{transition-delay:0s}
+#lvd .dc-sf .sf-touch.is-grind-only .sfpile{transform:scale(.75,.12)}
+#lvd .dc-sf .sf-touch.is-grind-only .sf-lab{transition-delay:.16s}
 #lvd .dc-sf .sf-touch .sf-key{pointer-events:none}
 #lvd .lvh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;
   transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
@@ -4449,9 +4455,9 @@ body.no-tree #lv-ram{display:none}
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
 #lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
-#lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:124px}
+#lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:160px;--lvh-extra:34px}
 #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]) .lvh-pp{
-  transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 + 3px))}
+  transform:translateY(calc((var(--dc-ill-h) - var(--lvh-size)) / 2 - 4px))}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
@@ -4464,13 +4470,22 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
 #lvd[data-scene="higher"] .lvh-vid.is-pret{opacity:1}
+#lvd .lvh-polarity{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .25s ease}
+#lvd[data-scene="higher"][data-etape="2"] .lvh-polarity{opacity:1}
+#lvd[data-scene="higher"][data-etape="2"] .lvh-polarity + .lvh-logo{opacity:0}
+#lvd .lvh-polarity span{display:inline-flex;align-items:center;gap:4px;
+  font:700 clamp(14px,3vw,20px)/1 Quantico,sans-serif;color:#fff}
+#lvd .lvh-polarity b{padding:3px 6px;background:#642959}
+#lvd .lvh-polarity b:last-child{background:#253973}
 /* Les deux conversations restent au-dessus du Grind ou des cinq vues, mais sortent du petit carré de l'illustration :
    ce sont des captures à LIRE, pas des légendes. Leur largeur suit donc l'écran, avec une limite confortable. */
-#lvd .lvh-talk{align-items:flex-start;z-index:2;transform:none;pointer-events:none}
-#lvd[data-preview="telegram"] .lvh-tg,#lvd[data-preview="chatgpt"] .lvh-gp{opacity:1;transform:none}
-#lvd .lvh-talk-card{display:grid;flex:none;gap:6px;width:min(350px,calc(100vw - 2 * var(--dc-ins-x)));padding:10px 14px;text-align:left;
+#lvd .lvh-talk{flex-direction:column;justify-content:flex-start;gap:8px;z-index:2;pointer-events:none;visibility:hidden}
+#lvd[data-etape="2"] .lvh-talk[aria-hidden="false"]{opacity:1;visibility:visible}
+#lvd .lvh-talk>.lvh-talk-science{width:min(360px,calc(100vw - 2 * var(--dc-ins-x)));
+  text-align:center;font-size:10px;line-height:1.35;color:#b8b8bf}
+#lvd .lvh-talk-card{display:grid;flex:none;gap:4px;width:min(350px,calc(100vw - 2 * var(--dc-ins-x)));padding:8px 14px;text-align:left;
   background:#242428;border-radius:10px;color:#f6f6f7;box-shadow:0 10px 28px rgba(0,0,0,.32)}
-#lvd .lvh-tg-from{font:400 11px/1.3 'Space Mono',monospace;letter-spacing:.02em;color:#b8b8bf}
+#lvd .lvh-tg-from{display:flex;align-items:center;gap:5px;font:400 11px/1.3 'Space Mono',monospace;letter-spacing:.02em;color:#b8b8bf}
 #lvd .lvh-tg-habit{font:400 18px/1.15 Quantico,sans-serif}
 #lvd .lvh-tg-prompt,#lvd .lvh-tg-why{font:400 12px/1.3 'Space Mono',monospace;color:#d4d4d9}
 #lvd .lvh-tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -4505,40 +4520,36 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-b.is-res .lvh-r{opacity:1}
 #lvd .lvh-rd{transform:scale(.72)}
 #lvd[data-scene="club"] .lvh-rd{opacity:1;transform:none}
-#lvd .lvh-question{position:absolute;inset:53px 20px auto;margin:0;text-align:center;pointer-events:none;
-  font:400 10px/1.35 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#b8b8bf}
-#lvd .lvh-what{opacity:0;transition:opacity .32s ease}
-#lvd[data-etape="2"] .dc-s.is-on .lvh-what{opacity:1}
-#lvd .lvh-first,#lvd .lvh-copy{display:grid;justify-items:center;gap:6px}
-#lvd .lvh-first{visibility:hidden}
-#lvd[data-etape="2"] .dc-s.is-on .lvh-first{visibility:visible}
+#lvd .lvh-what{opacity:0;visibility:hidden;transition:opacity .28s ease}
+#lvd[data-etape="2"] .is-on .lvh-what{opacity:1;visibility:visible}
+#lvd:focus{outline:none}
+#lvd .lvh-screen{gap:10px}
+#lvd .lvh-title{text-wrap:balance}
+#lvd .lvh-first,#lvd .lvh-copy{display:grid;justify-items:center;gap:12px}
 #lvd .lvh-first-copy{display:grid;justify-items:center}
 #lvd .lvh-first-copy [role="tabpanel"]{grid-area:1/1}
 #lvd .lvh-first-copy [aria-hidden="true"]{visibility:hidden}
-/* La ligne de recherche se lit JUSTE sous l'illustration du haut (Wah, 02/12), au-dessus du titre ; au premier écran,
-   une par onglet, empilées au même endroit comme les textes. */
-#lvd .lvh-fines{display:grid;justify-items:center}
-#lvd .lvh-fines>.dc-fine{grid-area:1/1}
-#lvd .lvh-fines>[aria-hidden="true"]{visibility:hidden}
-#lvd .dc-s .dc-fine,#lvd .lvh-fines{text-align:center}
-/* Le cadre de l'illustration est un carré (`--dc-hero-h`) dont l'image visible n'occupe qu'~40 % : ~29 % de noir dessous.
-   La ligne remonte de ce vide, par un DÉCALAGE VISUEL (le titre ne bouge pas d'un écran à l'autre). Le radar remplit son cadre. */
-#lvd .dc-s:is([data-scene="totehm"],[data-scene="higher"],[data-scene="inspiration"])>:is(.dc-fine,.lvh-fines){
-  position:relative;top:calc(var(--dc-hero-h,0px) * -.29)}
+#lvd .lvh-science{font-size:10px;line-height:1.4;color:#aaaab1;text-align:center}
+#lvd:is([data-preview="telegram"],[data-preview="chatgpt"]) #lvd-fine-totehm{display:none}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
-  width:min(100%,276px);--k2r-w:40px;--k2r-h:40px}
-#lvd .lvh-tabs .k2r{min-height:44px;touch-action:manipulation}
-#lvd .lvh-tabs .k2k{display:grid;place-items:center;border-radius:50%;color:#b8b8bf}
-#lvd .lvh-tabs .k2k>svg{fill:currentColor;stroke:none}
-#lvd .lvh-tabs .k2l{font-size:10px;letter-spacing:.04em;text-transform:none;color:#b8b8bf}
+  width:min(100%,360px);--k2r-w:60px;--k2r-h:60px;opacity:0;visibility:hidden;transition:opacity .24s ease}
+#lvd[data-tabs-ready] .is-on .lvh-tabs{opacity:1;visibility:visible}
+#lvd .lvh-tabs .k2r{min-height:44px;touch-action:manipulation;gap:8px}
+#lvd .lvh-tabs .k2k{display:grid;place-items:center;border-radius:50%;color:#bbbcc6}
+#lvd .lvh-tabs .k2k>svg{width:27px;height:27px;fill:currentColor;stroke:none}
+#lvd .lvh-key-logo{inset:10px}
+#lvd .lvh-tabs .k2l{display:flex;align-items:center;gap:4px;min-height:16px;
+  font-size:11px;letter-spacing:0;text-transform:none;color:#b8b8bf}
+#lvd .lvh-tabs [aria-selected="true"] .k2k{--joy-vue:#333366}
 #lvd .lvh-tabs [aria-selected="true"] :is(.k2k,.k2l){color:#fff}
-/* La marque reste un mot compact, même dans un texte ou une touche dont le tracking est plus large. */
 #lvd .lvh-totehm{letter-spacing:0px!important;white-space:nowrap}
-/* Le titre Stoner reprend la dernière image du film (mesurée) : le mot a la couleur du SIGNE (− gris-violet, + bleu)
-   et un surlignage rectangulaire à la couleur du BLOC qui le porte (rouge-violet du moins, bleu du plus). */
-#lvd .lvh-negative,#lvd .lvh-power{padding:.02em .22em;border-radius:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-#lvd .lvh-negative{color:#565477;background:#642959}
-#lvd .lvh-power{color:#455691;background:#253973}
+#lvd .lvh-negative,#lvd .lvh-power{padding:.02em .22em;color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#lvd .lvh-negative{background:#642959}
+#lvd .lvh-power{background:#253973}
+#lvd .lvh-actions{bottom:92px;visibility:hidden}
+#lvd[data-actions-ready] .lvh-actions{visibility:visible}
+#lvd .lvh-terms{visibility:hidden}
+#lvd[data-actions-ready] .is-on .lvh-terms{visibility:visible}
 #lvd-cta.lvh-ticket{position:relative;min-height:44px;padding:10px 24px;border-radius:0;
   background:none;box-shadow:none;transform:none}
 #lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#242429;pointer-events:none;transition:fill .16s ease}
@@ -4550,18 +4561,44 @@ body.no-tree #lv-ram{display:none}
 #lvd-cta .lvh-get{font:700 clamp(25px,6.6vw,36px)/1 Quantico,sans-serif;color:var(--coral,#fbd5ca);text-transform:none}
 #lvd-cta[data-va="higher"] .lvh-ticket-label svg{width:clamp(98px,27vw,132px);height:auto;aspect-ratio:3}
 #lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3}
-@media(max-width:650px) and (min-height:601px) and (max-height:780px){
-  #lvd{--dc-ill-h:clamp(180px,calc(60dvh - 190px),224px);--dc-ins-b:150px}
-  #lvd .lvh-actions{bottom:84px}
-  #lvd .lvh-question{top:48px}
+@media(max-height:760px){
+  #lvd{--dc-ins-t:66px;--lvh-art-size:clamp(199px,32dvh,240px)}
+  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:137px}
   #lvd .lvh-talk-card{gap:3px;padding-block:6px}
-  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:116px}
+  #lvd .lvh-tabs{--k2r-w:52px;--k2r-h:52px}
+  #lvd .lvh-key-logo{inset:8px}
 }
-@media(max-height:700px){#lvd .lvh-tabs{--k2r-w:34px;--k2r-h:34px}}
-@media(max-height:620px){#lvd .lvh-question{top:39px}}
-@media(max-height:440px){#lvd .lvh-question{top:36px;font-size:9px}}
+@media(max-height:660px){
+  #lvd{--dc-ins-t:52px;--dc-ins-b:118px;--lvh-art-size:clamp(176px,33dvh,205px)}
+  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-talk-space:121px}
+  #lvd .lvh-actions{bottom:67px}
+  #lvd .lvh-screen{gap:6px}
+  #lvd .lvh-tabs{--k2r-w:46px;--k2r-h:46px}
+  #lvd .lvh-key-logo{inset:7px}
+}
+@media(min-height:621px) and (max-height:660px){
+  #lvd{--dc-ins-b:132px}
+  #lvd .lvh-actions{bottom:84px}
+}
+@media(max-height:500px) and (min-width:600px){
+  #lvd{--dc-ins-t:46px;--dc-ins-b:94px;--lvh-art-size:clamp(132px,43dvh,195px)}
+  #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-extra:44px}
+  #lvd .lvh-actions,#lvd.is-last .lvh-actions{bottom:45px}
+  #lvd .lvh-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"title art" "copy art" "science art" "terms art";
+    align-content:center;justify-items:center;gap:7px 16px}
+  #lvd .lvh-title{grid-area:title}
+  #lvd .lvh-frame{grid-area:art;align-self:center}
+  #lvd :is(.lvh-first,.lvh-copy):not([role="tabpanel"]){grid-area:copy}
+  #lvd .lvh-science{grid-area:science}
+  #lvd .lvh-terms{grid-area:terms}
+  #lvd .lvh-talk-card,#lvd .lvh-talk>.lvh-talk-science{width:min(350px,43vw)}
+  #lvd .lvh-tabs .k2l{font-size:10px}
+  #lvd .dc-sf .sfpile .sf-key{font-size:clamp(7px,1.8dvh,9px)}
+  #lvd .lvh-tabs{gap:4px}
+}
 @media(prefers-reduced-motion:reduce){
-  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-r,.lvh-what,.lvh-ticket-face,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
+  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-polarity,.lvh-vid,.lvh-r,.lvh-what,.lvh-tabs,.lvh-ticket-face,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile){transition:none}
 }
 /* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
 /* La face des boutons du Discover remplace les filets et le relief colorés. */
@@ -4852,7 +4889,6 @@ div:not(:has(> :not(br,wbr))):hover,
 #lvd .lvh-tg-actions .k2k:hover,
 #lvd .lvh-gp-turn:hover,
 #lvd .lvh-q:hover,
-#lvd .lvh-question:hover,
 #lvd .lvh-tabs .k2k:hover,
 #lvd .lvh-tabs .k2l:hover,
 #lvd-cta .lvh-get:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
@@ -5235,63 +5271,67 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 </div>
 
 <!-- Le Discover de Greatness. Le TOTEHM ouvre le récit, accompagne les usages et rejoint le radar du Club. -->
-<div class="dc is-overlay is-illustre is-hero is-carre has-cta has-x" id="lvd" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
-  <div class="dc-hero" aria-hidden="true"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
+<div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="lvd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
+  <div class="dc-hero"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
-  <p class="lvh-question">Achieve your greatness</p>
   <div class="dc-stage">
-    <div class="dc-s" data-scene="totehm"><div class="dc-ill" aria-hidden="true"></div>
-      <div class="lvh-what lvh-fines">
-        <p class="dc-fine" id="lvd-fine-totehm">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
-        <p class="dc-fine" id="lvd-fine-telegram" aria-hidden="true">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
-        <p class="dc-fine" id="lvd-fine-chatgpt" aria-hidden="true">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
-      </div><h2 class="dc-tw">Architect your greatness.</h2>
-      <div class="lvh-what lvh-first">
-        <div class="lvh-first-copy">
+    <div class="dc-s lvh-screen" data-scene="totehm">
+      <h2 class="dc-tw lvh-title">Architect your greatness.</h2>
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <p class="dc-fine lvh-what lvh-science" id="lvd-fine-totehm">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
+      <div class="lvh-first">
+        <div class="lvh-first-copy lvh-what">
           <div class="lvh-copy" id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm">
             <p class="dc-p">Shape your mind with intention and turn your deepest drives into daily momentum.</p>
           </div>
           <div class="lvh-copy" id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" aria-hidden="true">
-            <p class="dc-p">Keep your brightest priorities alive with timely cues that spark effortless momentum.</p>
+            <p class="dc-p">Bring your Grind into your day. Get timely reminders of what you committed to and why.</p>
           </div>
           <div class="lvh-copy" id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" aria-hidden="true">
-            <p class="dc-p">Turn every moment into a sharp, decisive move aligned with your own <span class="lvh-totehm">TOTEHM</span>.</p>
+            <p class="dc-p">Bring your <span class="lvh-totehm">TOTEHM</span> into ChatGPT and turn what matters into a concrete next step.</p>
           </div>
         </div>
         <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
           <!-- Glyphes Telegram et ChatGPT de Simple Icons. -->
           <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="TOTEHM">
-            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">
-              <image href="/assets/img/T.svg" x="-12" y="-1.5" width="48" height="27"/>
-            </svg></span>
+            <span class="k2k paper-key" aria-hidden="true"></span>
             <span class="k2l"><span class="lvh-totehm">ΤΟΤΕHΜ</span></span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
-            <span class="k2l">TotehmBot</span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>Telegram</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-chatgpt" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
-            <span class="k2l">Higher GPT</span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>GPT</span>
           </button>
         </div>
       </div>
     </div>
-    <div class="dc-s" data-scene="higher" data-cta="higher"><div class="dc-ill" aria-hidden="true"></div><p class="dc-fine lvh-what">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p><h2 class="dc-tw">Turn <span class="lvh-negative">negative</span> into <span class="lvh-power">power</span>.</h2>
+    <div class="dc-s lvh-screen" data-scene="higher" data-cta="higher">
+      <h2 class="dc-tw lvh-title">Turn <span class="lvh-negative">negative</span> into <span class="lvh-power">power</span>.</h2>
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <p class="dc-fine lvh-what lvh-science">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p>
       <div class="lvh-what lvh-copy">
         <p class="dc-p">The TotehmPaper opens the Stoner Experience: turning bad thoughts, heavy emotions, and dark impulses into sharp drive like top performers.</p>
       </div>
     </div>
-    <div class="dc-s" data-scene="inspiration" data-cta="eco"><div class="dc-ill" aria-hidden="true"></div><p class="dc-fine lvh-what">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p><h2 class="dc-tw">Rise alongside proven minds.</h2>
+    <div class="dc-s lvh-screen" data-scene="inspiration" data-cta="eco">
+      <h2 class="dc-tw lvh-title">Rise alongside proven minds.</h2>
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <p class="dc-fine lvh-what lvh-science">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p>
       <div class="lvh-what lvh-copy">
         <p class="dc-p">Step inside a creator's <span class="lvh-totehm">TOTEHM</span> and experience high-level habits and frameworks in action.</p>
       </div>
     </div>
-    <div class="dc-s" data-scene="club" data-cta="club"><div class="dc-ill" aria-hidden="true"></div><p class="dc-fine lvh-what">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</p><h2 class="dc-tw">Bring your greatness to life.</h2>
+    <div class="dc-s lvh-screen" data-scene="club" data-cta="club">
+      <h2 class="dc-tw lvh-title">Bring your greatness to life.</h2>
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <p class="dc-fine lvh-what lvh-science">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</p>
       <div class="lvh-what lvh-copy">
         <p class="dc-p">Connect with driven people, live spots, and shared habits in the real world right now.</p>
       </div>
-      <div class="dc-row"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
+      <div class="dc-row lvh-terms"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
   </div>
   <div class="dc-cta lvh-actions"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
@@ -17276,27 +17316,28 @@ function installerBoutonsPerfo(selecteur){
          plus le logo : il EST le logo. On CLONE `#gate-logo` et on le pose dans le panneau central natif, à la place
          de `.sf-lg`. Les identifiants internes du clone sont préfixés — deux fois le même id casserait les masques du
          papier — mais les quatre calques gardent leurs classes, dont les positions sont définies UNE fois (plus haut). */
-      function clonerLogo(){
+      function clonerLogo(prefixe, classe = ''){
         const src=$('gate-logo'); if(!src) return '';
         const n=src.cloneNode(true);
-        n.removeAttribute('id'); n.className='lvh-logo';
+        n.removeAttribute('id'); n.className='lvh-logo'+classe;
         n.querySelectorAll('button').forEach(b=>b.remove());
         const CL={'gl-bg':'g-bg','gl-rail':'g-rail','gl-t':'g-t','gl-wm':'g-wm'}, vus=new Map();
         n.querySelectorAll('[id]').forEach(e=>{ const v=e.id;
           if(CL[v]){ e.removeAttribute('id'); e.classList.add(CL[v]); return; }
-          vus.set(v,'lvdl-'+v); e.id='lvdl-'+v; });
+          vus.set(v,prefixe+v); e.id=prefixe+v; });
         let h=n.outerHTML;
         h=h.replace(/url\(#([^)]+)\)/g,(m,k)=>vus.has(k)?'url(#'+vus.get(k)+')':m)
            .replace(/(xlink:href|href)="#([^"]+)"/g,(m,b,k)=>vus.has(k)?b+'="#'+vus.get(k)+'"':m);
         return h;
       }
       const HERO=()=>
-        '<div class="lvh lvh-pp">'
+        '<div class="lvh lvh-pp" aria-hidden="true">'
           +'<div class="lvh-f"><div class="lsh-sf dc-sf"><div class="sfg"><div class="sfcmd sf-touch is-logo" id="lvd-sf">'
             +'<span class="sfv sfv-sq sfv-s blk-w"><span class="k2 sf-key">My Story</span></span>'
             +'<span class="sfv sfv-sq sfv-g">'
-              + clonerLogo()
-              +'<span class="k2 sf-key"><span class="sf-lab">My Grind</span></span><span class="sfpile">'
+              +'<span class="lvh-polarity"><span><b>−</b> → <b>+</b></span></span>'
+              + clonerLogo('lvdl-')
+              +'<span class="k2 sf-key"><span class="sf-lab">GRIND</span></span><span class="sfpile">'
                 +'<span class="k2 sf-key" data-v="objectives">My Objectives</span>'
                 +'<span class="k2 sf-key" data-v="habits">My Habits</span>'
                 +'<span class="k2 sf-key" data-v="repulsions">My Repulsions</span>'
@@ -17310,21 +17351,21 @@ function installerBoutonsPerfo(selecteur){
             +'<span class="lvh-r"><span class="vs-month"><b>60 €</b><i>per year · stop anytime</i></span></span>'
           +'</span></span></div>'
         +'</div>'
-        +'<div class="lvh lvh-talk lvh-tg"><div class="lvh-talk-card">'
-          +'<span class="lvh-tg-from">TotehmBot · Telegram example</span>'
+        +'<div class="lvh lvh-talk lvh-tg" data-talk="telegram" aria-hidden="true"><div class="lvh-talk-card">'
+          +'<span class="lvh-tg-from">'+BADGE+' Telegram · Example</span>'
           +'<span class="lvh-tg-habit">Calisthenics</span>'
           +'<span class="lvh-tg-prompt">Are you on it?</span>'
-          +'<span class="lvh-tg-why">↺ Why: Peak body energy &amp; sharp focus all day</span>'
+          +'<span class="lvh-tg-why">↺ Why: More energy. Sharper focus.</span>'
           +'<div class="lvh-tg-actions"><span class="k2r"><span class="k2k paper-key">On It</span></span>'
             +'<span class="k2r"><span class="k2k paper-key">No Time</span></span>'
             +'<span class="k2r"><span class="k2k paper-key">No Energy</span></span></div>'
-        +'</div></div>'
-        +'<div class="lvh lvh-talk lvh-gp"><div class="lvh-talk-card">'
-          +'<span class="lvh-tg-from">Higher GPT · Spot match</span>'
-          +'<span class="lvh-gp-turn is-user"><b>You</b> · Calisthenics session right now. Where?</span>'
-          +'<span class="lvh-gp-turn"><b>Higher GPT</b> · Head to Parque Eduardo VII pull-up bars. 20 min explosive circuit, wired to your Habits &amp; Vision.</span>'
-        +'</div></div>'
-        +'<div class="lvh lvh-rd"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
+        +'</div><p class="dc-fine lvh-talk-science" id="lvd-fine-telegram">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p></div>'
+        +'<div class="lvh lvh-talk lvh-gp" data-talk="chatgpt" aria-hidden="true"><div class="lvh-talk-card">'
+          +'<span class="lvh-tg-from">'+BADGE+' GPT · Spot match</span>'
+          +'<span class="lvh-gp-turn is-user"><b>You</b> · Where can I train now?</span>'
+          +'<span class="lvh-gp-turn"><b>GPT</b> · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.</span>'
+        +'</div><p class="dc-fine lvh-talk-science" id="lvd-fine-chatgpt">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p></div>'
+        +'<div class="lvh lvh-rd" aria-hidden="true"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
       /* ⚠️ LA VIDÉO DE LA MÉTHODE — une COPIE PUBLIQUE, dans le seau `com`. Le seau `stoner-method` est privé DEPUIS
          LE 01/08 parce que ses onze films SONT le produit payant (URL signée après `stoner-gate`) : on ne l'ouvre
          pas pour une page de vente. Tant que la copie n'est pas déposée, l'écran garde le TOTEHM recto et rien ne
@@ -17333,11 +17374,11 @@ function installerBoutonsPerfo(selecteur){
       const MOT_TOTEHM='<span class="lvh-totehm">TOTEHM</span>';
       const PORTES={
         totehm:{label:'OPEN MY TOTEHM', html:'OPEN MY '+MOT_TOTEHM},
-        telegram:{label:'CONFIGURE TOTEHMBOT'},
-        gpt:{label:'MY CHATGPT'},
+        telegram:{label:'SET UP HIGHER TELEGRAM', html:'SET UP '+BADGE+' TELEGRAM'},
+        gpt:{label:'CONNECT HIGHER GPT', html:'CONNECT '+BADGE+' GPT'},
         eco:{label:'FIND AN ECOSYSTEM'},
         higher:{label:'Get Higher', html:'<span class="lvh-get" data-hover-art>Get</span> '+BADGE},
-        club:{label:'ENTER HIGHER CLUB', url:'https://www.figher.club/'}
+        club:{label:'Enter Figher Club', url:'https://www.figher.club/'}
       };
       /* ⚠️ 24/11 (Wah : « le radar est à reprendre avec le vrai sur figher club ainsi que les spots ») — LE RADAR DU
          CLUB, règle pour règle (`draw()` de `club/index.html`) : le disque en dégradé, quatre anneaux, les portées
@@ -17399,12 +17440,20 @@ function installerBoutonsPerfo(selecteur){
       })();
       function illustrer(){
         if(illus) return; illus=true;
-        try{ $('lvd-o').innerHTML=HERO(); }catch(e){ console.error('[discover récit]',e&&e.message||e); }
+        try{
+          $('lvd-o').innerHTML=HERO();
+          apercus[0].querySelector('.paper-key').innerHTML=clonerLogo('lvdk-',' lvh-key-logo');
+        }catch(e){ console.error('[discover récit]',e&&e.message||e); }
         /* le cadre, l'enveloppe et la réduction : le moteur de la nomenclature (`tools/discover.js`) */
         if(dc) dc.rafraichir(true); }
       let ouvertureTimer=0, versoTimer=0, sceneActive='';
       const mouvementReduit=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       function caler(){
+        const carte=el.querySelector('[data-talk][aria-hidden="false"]');
+        if(carte){
+          const bas=carte.querySelector('.lvh-talk-science');
+          el.style.setProperty('--lvh-talk-space',(bas.offsetTop+bas.offsetHeight+16)+'px');
+        }else el.style.removeProperty('--lvh-talk-space');
         const source=$('gate-logo'), centre=$('lvd-sf')?.querySelector('.sfv-g');
         const largeur=parseFloat(el.style.getPropertyValue('--dc-hero-w'));
         if(!source || !centre || !largeur || !source.offsetWidth) return;
@@ -17421,7 +17470,7 @@ function installerBoutonsPerfo(selecteur){
       function video(on){
         const w=$('lvd-vid'), v=w?.querySelector('video');
         if(!v) return;
-        if(!on){ v.pause(); return; }
+        if(!on||mouvementReduit()){ v.pause(); return; }
         if(!v.hasAttribute('src')){
           v.addEventListener('loadeddata',()=>w.classList.add('is-pret'),{once:true});
           v.addEventListener('error',()=>w.classList.remove('is-pret'),{once:true});
@@ -17459,13 +17508,15 @@ function installerBoutonsPerfo(selecteur){
         sceneActive=scene;
         el.dataset.scene=scene;
         el.dataset.preview=apercu;
+        el.querySelectorAll('[data-talk]').forEach(n=>n.setAttribute('aria-hidden',String(n.dataset.talk!==apercu)));
+        $('lvd-fine-totehm').setAttribute('aria-hidden',String(apercu!=='totehm'));
         clearTimeout(ouvertureTimer);
         const sf=$('lvd-sf');
         const poser=(...etats)=>{ sf.className=['sfcmd','sf-touch',...etats].join(' '); };
         const ouvrirGrind=(...etats)=>poser('is-melt','is-split','is-grind-ready','is-grind',...etats);
         if(apercu==='telegram'){
           el.classList.remove('is-arriving');
-          ouvrirGrind('is-grind-only');
+          poser('is-melt','is-split','is-grind-only');
         }else if(scene!=='totehm'){
           el.classList.remove('is-arriving');
           poser('is-logo');
@@ -17490,7 +17541,7 @@ function installerBoutonsPerfo(selecteur){
           avancer();
         }
         montrerVerso(scene==='inspiration');
-        video(scene==='higher');
+        if(scene!=='higher') video(false);
         const radar=scene==='club' && el.querySelector('.dc-radar');
         if(radar) RADAR.on(radar); else RADAR.off();
       }
@@ -17500,18 +17551,16 @@ function installerBoutonsPerfo(selecteur){
         if(titre&&texte){
           const html=esc(texte).replace(/\bTOTEHM\b/g,'<span class="lvh-totehm">TOTEHM</span>');
           titre.innerHTML=html;
-          /* Le moteur de frappe garde sa propre copie HTML : la mettre à jour empêche qu'un ancien titre revienne
-             à la réouverture. Sur un changement d'onglet, le nouveau titre est déjà lisible, sans seconde attente. */
+          // Le moteur restaure ce balisage à la fin de la frappe ou si on change de vue.
           titre._dcHTML=html;
           titre.dataset.txt=texte;
-          if(dc) titre.dataset.frappe='1'; else delete titre.dataset.frappe;
+          delete titre.dataset.frappe;
         }
         for(const b of apercus){
           const actif=b===bouton;
           b.setAttribute('aria-selected',String(actif));
           b.tabIndex=actif?0:-1;
           $(b.getAttribute('aria-controls')).setAttribute('aria-hidden',String(!actif));
-          $(b.getAttribute('aria-controls').replace('copy','fine')).setAttribute('aria-hidden',String(!actif));
         }
       }
       listeApercus.addEventListener('click',e=>{
@@ -17519,6 +17568,7 @@ function installerBoutonsPerfo(selecteur){
         if(!bouton||bouton===apercuActif||!ouvert||dc?.index()!==0) return;
         selectionnerApercu(bouton);
         peindre(0);
+        dc.relire();
       });
       listeApercus.addEventListener('keydown',e=>{
         const i=apercus.indexOf(e.target), n=apercus.length;
@@ -17529,11 +17579,32 @@ function installerBoutonsPerfo(selecteur){
         apercus[prochain].focus();
         apercus[prochain].click();
       });
+      let actionsTimer=0;
+      function masquerActions(){
+        clearTimeout(actionsTimer);
+        delete el.dataset.actionsReady;
+        cta.inert=true;
+      }
+      function etapeRecit(etape){
+        masquerActions();
+        if(!ouvert || etape!==2) return;
+        dc?.ajuster();
+        caler();
+        if(el.dataset.scene==='higher') video(true);
+        const reveler=()=>{
+          el.dataset.tabsReady='';
+          el.dataset.actionsReady='';
+          cta.inert=false;
+        };
+        if(mouvementReduit()) reveler();
+        else actionsTimer=setTimeout(reveler,280);
+      }
       function peindre(i=dc?.index() ?? 0){
         const e=ecrans[i], strategie=e.dataset.scene==='totehm';
         const cle=strategie?apercuActif.dataset.porte:e.dataset.cta, por=PORTES[cle];
-        caler();
         conter(e.dataset.scene,strategie?apercuActif.dataset.preview:'');
+        dc?.ajuster();
+        caler();
         if(por.html) libelle.innerHTML=por.html;
         else libelle.textContent=por.label;
         cta.dataset.va=cle;
@@ -17548,20 +17619,22 @@ function installerBoutonsPerfo(selecteur){
         if(ouvert||!window.TOTEHM_DISCOVER) return; ouvert=true; diagD.ouvertures++; origine=document.activeElement; clearTimeout(t);
         if(parScroll===true){ diagD.parScroll++; const n=Date.now(); sourdine=n+250; sourdineFin=n+1500; }
         el.hidden=false; illustrer();
+        delete el.dataset.tabsReady;
+        masquerActions();
         sceneActive='';
         selectionnerApercu(apercus[0]);
         const papier=el.querySelector('.lvh-pp');
         papier.style.transition='none';
         el.classList.add('is-arriving');
-        if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre});
+        if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
         else dc.aller(0,true);
         dc.activer(true);
         void el.offsetWidth; body.classList.add('is-dc'); el.classList.add('is-open');
         requestAnimationFrame(()=>papier.style.removeProperty('transition'));
-        $('lvd-x').focus({preventScroll:true}); }
+        el.focus({preventScroll:true}); }
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
-        ouvert=false; dc.activer(false); RADAR.off(); video(false);
+        ouvert=false; masquerActions(); dc.activer(false); RADAR.off(); video(false);
         clearTimeout(ouvertureTimer);
         clearTimeout(versoTimer);
         el.classList.remove('is-open'); body.classList.remove('is-dc');
@@ -17580,7 +17653,17 @@ function installerBoutonsPerfo(selecteur){
           if(va==='gpt') return void location.assign('/chatgpt');
           if(va==='telegram') return void ouvrirVerso();
           ouvrirDepuisAccueil(); }); });
-      window.addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); } },{capture:true});
+      window.addEventListener('keydown',e=>{
+        if(!ouvert) return;
+        if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
+        if(e.key!=='Tab') return;
+        const touches=[...el.querySelectorAll('button:not([disabled]),a[href]')].filter(n=>
+          n.tabIndex>=0 && !n.closest('[inert]') && n.getClientRects().length && getComputedStyle(n).visibility==='visible');
+        const debut=touches[0], fin=touches.at(-1), focus=document.activeElement;
+        if(!debut || (touches.includes(focus) && focus!==(e.shiftKey?debut:fin))) return;
+        e.preventDefault();
+        (e.shiftKey?fin:debut).focus({preventScroll:true});
+      },{capture:true});
       return {ouvrir, fermer, ouvert:()=>ouvert,
         etat:()=>({...diagD, ouvert, radar:RADAR.tourne(), spots:RADAR.spots(), i:dc?dc.index():0,
                    n:ecrans.length, porte:cta.dataset.va||''})};
@@ -18185,8 +18268,9 @@ window.TOTEHM_DISCOVER = (() => {
   const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const ACTIF = 'input,textarea,select,button,a,[contenteditable]';
   function monter(hote, opt){
-    const o = Object.assign({ surChangement:null }, opt || {});
+    const o = Object.assign({ surChangement:null, surEtape:null, texteDabord:false }, opt || {});
     let i = 0, ecrans = [], verrou = 0, cumul = 0, tCumul = 0, y0 = null, actif = true, tEtape = 0, frappeSeq = 0;
+    let titreEnCours = null;
     const stage = hote.querySelector('.dc-stage'), rail = document.createElement('div'), next = document.createElement('button');
     rail.className = 'dc-rail'; rail.setAttribute('aria-hidden', 'true');
     next.className = 'dc-next'; next.type = 'button'; next.setAttribute('aria-label', 'Next'); next.innerHTML = CHEVRON;
@@ -18227,27 +18311,40 @@ window.TOTEHM_DISCOVER = (() => {
       n.dataset.frappe = '1';
       if(RM.matches){ n.innerHTML = html; if(fin) fin(); return; }
       const mien = ++frappeSeq;
+      titreEnCours = n;
+      if(o.texteDabord) n.style.minHeight = n.offsetHeight + 'px';
       n.textContent = ''; n.classList.add('is-frappe');
       (function pas(k){
         if(!n.isConnected || mien !== frappeSeq) return;
         n.textContent = txt.slice(0, k);
-        if(k < txt.length){ setTimeout(() => pas(k + 1), 21 + Math.random() * 17); return; }
+        if(k < txt.length){ setTimeout(() => pas(k + 1), o.texteDabord ? 14 : 21 + Math.random() * 17); return; }
+        titreEnCours = null;
+        if(o.texteDabord) n.style.removeProperty('min-height');
         n.classList.remove('is-frappe'); n.innerHTML = html; if(fin) fin(); })(1);
     }
     /* L'ORDRE (Wah, 26/11) : l'objet se transforme d'abord (0), PUIS la phrase se frappe (1), PUIS la porte (2).
        L'objet, lui, n'attend rien et ne s'éteint jamais : il est déjà là, il change de forme. */
-    function etapes(){
+    function arreterFrappe(){
       clearTimeout(tEtape);
-      const pose = k => { if(hote.dataset.etape !== String(k)) hote.dataset.etape = k; };
+      frappeSeq++;
+      if(!titreEnCours) return;
+      if(o.texteDabord) titreEnCours.style.removeProperty('min-height');
+      titreEnCours.classList.remove('is-frappe');
+      titreEnCours.innerHTML = titreEnCours._dcHTML;
+      titreEnCours = null;
+    }
+    function etapes(){
+      arreterFrappe();
+      const pose = k => { hote.dataset.etape = k; if(o.surEtape) o.surEtape(k); };
       if(RM.matches){ pose(2); frapper(); return; }
       pose(0);
       tEtape = setTimeout(() => { if(!hote.isConnected) return; pose(1);
-        frapper(() => { if(hote.isConnected) pose(2); }); }, 760);
+        frapper(() => { if(hote.isConnected) pose(2); }); }, o.texteDabord ? 80 : 760);
     }
     function remettre(){ hote.querySelectorAll('.dc-tw').forEach(n => { delete n.dataset.frappe;
       if(n._dcHTML) n.innerHTML = n._dcHTML; else if(n.dataset.txt) n.textContent = n.dataset.txt; }); }
     function peindre(instant){
-      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on));
+      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on)); e.inert = !on;
         if(instant) e.style.transition = 'none'; else e.style.removeProperty('transition'); });
       if(instant) void hote.offsetWidth;
       rail.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
@@ -18255,8 +18352,8 @@ window.TOTEHM_DISCOVER = (() => {
       hote.dataset.i = i; hote.dataset.n = ecrans.length;
       objets();
       ajuster();
-      etapes();
       if(o.surChangement) o.surChangement(i, ecrans.length);
+      etapes();
     }
     function aller(k, instant){
       k = Math.max(0, Math.min(ecrans.length - 1, k)); if(k === i && !instant) return false;
@@ -18300,7 +18397,7 @@ window.TOTEHM_DISCOVER = (() => {
     return { aller, suivant, precedent, index:() => i, total:() => ecrans.length, etape:() => +(hote.dataset.etape || 0),
       derniere:() => aller(ecrans.length - 1, true),
       rafraichir(garder){ const k = garder ? i : 0; lire(); i = Math.min(k, Math.max(0, ecrans.length - 1)); peindre(true); },
-      ajuster, activer(v){ actif = !!v; } };
+      ajuster, relire:etapes, activer(v){ actif = !!v; if(!actif) arreterFrappe(); } };
   }
   return { monter };
 })();

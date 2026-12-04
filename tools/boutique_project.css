@@ -26,7 +26,7 @@
 .bp-key:active{transform:translateY(2px)}
 .bp-key.is-cap:active{transform:translateY(3px);background:#262634}
 .bp-key:disabled{opacity:.4;cursor:default;transform:none}
-.bp-key:focus-visible,.bp-pic:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.bp-key:focus-visible,.bp-pic:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* `tools/ecosystem_ui` ajuste tout bouton de texte à son mot (`.eco-text-btn` — totehm.com ne le porte pas) : le panneau
    garde ici la mesure de totehm.com. */
 button.bp-key.eco-text-btn{inline-size:auto!important;min-inline-size:0!important;flex:0 1 auto!important;padding:7px 10px!important}

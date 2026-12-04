@@ -18,5 +18,5 @@
 #spass button:not(.side-close){border:0;border-radius:10px;background:#1f1f24;color:#fff;cursor:pointer;padding:8px 12px;font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 #spass .side-close{position:sticky;top:0;z-index:1;flex:none;align-self:flex-end;margin:-10px -6px -8px 0}
 #spass button.is-sur{background:var(--rep);color:#fff}
-#spass button:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#spass button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* ══ fin L'INVITATION AU SPOT ══ */

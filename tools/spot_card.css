@@ -19,7 +19,7 @@
 .spot-key.is-sur>.paper-key{--joy-vue:#743169;color:#d698bb}
 .spot-key.k2r.is-sur .k2l{color:#d698bb}
 .spot-key:focus-visible{outline:none}
-.spot-key:focus-visible>.paper-key{outline:1px solid #fff;outline-offset:3px}
+.spot-key:focus-visible>.paper-key{filter:brightness(1.65)}
 .spot-key:disabled{opacity:.45;cursor:default}
 .spot-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
 /* LE LOSANGE (Wah, 02/12 : « remonte SHARE et descends GO pour faire plus losange ») : 3 colonnes et 3 rangées de

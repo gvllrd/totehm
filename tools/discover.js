@@ -10,8 +10,9 @@ window.TOTEHM_DISCOVER = (() => {
   const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const ACTIF = 'input,textarea,select,button,a,[contenteditable]';
   function monter(hote, opt){
-    const o = Object.assign({ surChangement:null }, opt || {});
+    const o = Object.assign({ surChangement:null, surEtape:null, texteDabord:false }, opt || {});
     let i = 0, ecrans = [], verrou = 0, cumul = 0, tCumul = 0, y0 = null, actif = true, tEtape = 0, frappeSeq = 0;
+    let titreEnCours = null;
     const stage = hote.querySelector('.dc-stage'), rail = document.createElement('div'), next = document.createElement('button');
     rail.className = 'dc-rail'; rail.setAttribute('aria-hidden', 'true');
     next.className = 'dc-next'; next.type = 'button'; next.setAttribute('aria-label', 'Next'); next.innerHTML = CHEVRON;
@@ -52,27 +53,40 @@ window.TOTEHM_DISCOVER = (() => {
       n.dataset.frappe = '1';
       if(RM.matches){ n.innerHTML = html; if(fin) fin(); return; }
       const mien = ++frappeSeq;
+      titreEnCours = n;
+      if(o.texteDabord) n.style.minHeight = n.offsetHeight + 'px';
       n.textContent = ''; n.classList.add('is-frappe');
       (function pas(k){
         if(!n.isConnected || mien !== frappeSeq) return;
         n.textContent = txt.slice(0, k);
-        if(k < txt.length){ setTimeout(() => pas(k + 1), 21 + Math.random() * 17); return; }
+        if(k < txt.length){ setTimeout(() => pas(k + 1), o.texteDabord ? 14 : 21 + Math.random() * 17); return; }
+        titreEnCours = null;
+        if(o.texteDabord) n.style.removeProperty('min-height');
         n.classList.remove('is-frappe'); n.innerHTML = html; if(fin) fin(); })(1);
     }
     /* L'ORDRE (Wah, 26/11) : l'objet se transforme d'abord (0), PUIS la phrase se frappe (1), PUIS la porte (2).
        L'objet, lui, n'attend rien et ne s'éteint jamais : il est déjà là, il change de forme. */
-    function etapes(){
+    function arreterFrappe(){
       clearTimeout(tEtape);
-      const pose = k => { if(hote.dataset.etape !== String(k)) hote.dataset.etape = k; };
+      frappeSeq++;
+      if(!titreEnCours) return;
+      if(o.texteDabord) titreEnCours.style.removeProperty('min-height');
+      titreEnCours.classList.remove('is-frappe');
+      titreEnCours.innerHTML = titreEnCours._dcHTML;
+      titreEnCours = null;
+    }
+    function etapes(){
+      arreterFrappe();
+      const pose = k => { hote.dataset.etape = k; if(o.surEtape) o.surEtape(k); };
       if(RM.matches){ pose(2); frapper(); return; }
       pose(0);
       tEtape = setTimeout(() => { if(!hote.isConnected) return; pose(1);
-        frapper(() => { if(hote.isConnected) pose(2); }); }, 760);
+        frapper(() => { if(hote.isConnected) pose(2); }); }, o.texteDabord ? 80 : 760);
     }
     function remettre(){ hote.querySelectorAll('.dc-tw').forEach(n => { delete n.dataset.frappe;
       if(n._dcHTML) n.innerHTML = n._dcHTML; else if(n.dataset.txt) n.textContent = n.dataset.txt; }); }
     function peindre(instant){
-      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on));
+      ecrans.forEach((e, k) => { const on = k === i; e.classList.toggle('is-on', on); e.classList.toggle('is-avant', k < i); e.setAttribute('aria-hidden', String(!on)); e.inert = !on;
         if(instant) e.style.transition = 'none'; else e.style.removeProperty('transition'); });
       if(instant) void hote.offsetWidth;
       rail.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
@@ -80,8 +94,8 @@ window.TOTEHM_DISCOVER = (() => {
       hote.dataset.i = i; hote.dataset.n = ecrans.length;
       objets();
       ajuster();
-      etapes();
       if(o.surChangement) o.surChangement(i, ecrans.length);
+      etapes();
     }
     function aller(k, instant){
       k = Math.max(0, Math.min(ecrans.length - 1, k)); if(k === i && !instant) return false;
@@ -125,7 +139,7 @@ window.TOTEHM_DISCOVER = (() => {
     return { aller, suivant, precedent, index:() => i, total:() => ecrans.length, etape:() => +(hote.dataset.etape || 0),
       derniere:() => aller(ecrans.length - 1, true),
       rafraichir(garder){ const k = garder ? i : 0; lire(); i = Math.min(k, Math.max(0, ecrans.length - 1)); peindre(true); },
-      ajuster, activer(v){ actif = !!v; } };
+      ajuster, relire:etapes, activer(v){ actif = !!v; if(!actif) arreterFrappe(); } };
   }
   return { monter };
 })();
