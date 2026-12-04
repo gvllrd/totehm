@@ -132,6 +132,12 @@ const browser = await launch();
   await pg.waitForFunction(() => document.querySelectorAll('#tz-boxes .bv-bx').length > 0);
   ok((await pg.evaluate(() => document.querySelectorAll('#tz-boxes .bv-bx').length)) === 2,
     'les deux Habits du TOTEHM sont là, dans leur ordre');
+  const formatBox=locator=>locator.first().evaluate(box=>{
+    const n=box.querySelector('.nm'), texte=getComputedStyle(n);
+    return {libelle:n.textContent, police:texte.font, casse:texte.textTransform, espacements:texte.letterSpacing,
+      fond:getComputedStyle(box).backgroundColor, marques:[...box.querySelectorAll('.tick i')].map(i=>i.style.backgroundColor)};
+  });
+  const avant=await formatBox(pg.locator('#tz-boxes .bv-bx'));
   await pg.click('#tz-boxes .bv-bx');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.element === 'habit');
   ok(await pg.locator('#tz-totem').getAttribute('aria-expanded')==='false', 'la box choisie replie le logo');
@@ -144,6 +150,8 @@ const browser = await launch();
   ok(await image.evaluate(i=>+getComputedStyle(i).opacity<.55), 'les photos de la box sont visibles et assombries');
   ok((await D(pg)).tz.slots===0, 'le récapitulatif est réservé au paiement');
   for(let n=0;n<4;n++) await geste(pg,'PageDown');
+  const recap=await formatBox(pg.locator('#tz-report [data-slot="box"] .dc-bx'));
+  ok(JSON.stringify(recap)===JSON.stringify(avant),'la box du récapitulatif reprend le rendu natif du sélecteur');
   await pg.click('#tz-report [data-slot="box"]');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
   ok((await D(pg)).tz.ici==='up','la box du récapitulatif permet de rouvrir l’élément');

@@ -130,7 +130,7 @@ const HIGHER_PROJECT=(()=>{
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
       const actions=key('continue',label?.()||'Continue')+(back?key('back','Choose another element'):'');
-      host.innerHTML='<div class="bp-content"><h2 tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
+      host.innerHTML='<div class="bp-content"><h2 class="visually-hidden" tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
       images();
       if(focus) [...host.querySelectorAll('[data-bp="'+focus+'"]:not(:disabled)')]

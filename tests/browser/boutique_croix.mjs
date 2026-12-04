@@ -37,13 +37,15 @@ try{
     await pg.waitForTimeout(640);
   }
   const ou = async () => (await pg.evaluate(() => window.__totehm_boutique().tz.ici));
-  await pg.goto('https://www.higher.boutique/?mode=totehmize');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.on);
+  await pg.goto('https://www.higher.boutique/');
+  await pg.waitForFunction(() => window.__totehm_boutique);
 
   ok(await pg.locator('#tz-joy').count()===0, 'le losange se parcourt sans joystick');
   await doigt(195, 500, 195, 460);
   ok(await ou()==='center', 'un mouvement court garde l’écran d’entrée');
-  await doigt(195, 620, 195, 300);
+  const higher=await pg.locator('#hi').boundingBox();
+  const centre=higher.y+higher.height/2;
+  await doigt(195, centre, 195, centre-160);
   ok(await ou()==='up', 'le premier geste ouvre le choix de l’élément en haut');
   await doigt(195, 620, 195, 300);
   ok(await ou()==='left', 'le deuxième geste ouvre la vue du vêtement à gauche');

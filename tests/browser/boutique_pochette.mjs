@@ -60,10 +60,12 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   ok(propre.mode === 'neutre' && !propre.vieux.length && !propre.defile && !propre.retenu.length,
     '§2 · aucun mode à l’arrivée, plus rien de l’ancien accueil ' + JSON.stringify(propre));
   const higher=await pg.locator('#hi').boundingBox();
-  await pg.click('#hi');
+  await pg.click('#bq-start');
   await pg.waitForFunction(()=>window.__totehm_boutique().paper.step===0);
   const papier=await pg.locator('#paper').boundingBox();
-  ok(papier.y>=0&&papier.y+papier.height<higher.y&&!(await pg.locator('#conn-bar').isVisible()),
+  const phrase=await pg.locator('#paper-prompt').boundingBox(), touches=await pg.locator('#bq-keys').boundingBox();
+  ok(papier.y>=0&&papier.y+papier.height<higher.y&&!(await pg.locator('#conn-bar').isVisible())
+    && phrase.y>=higher.y+higher.height&&phrase.y+phrase.height<=touches.y,
     viewport.width+' × '+viewport.height+' · le film reste entier au-dessus de Higher');
   await ctx.close();
 }
@@ -81,19 +83,21 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   ok(repos.paper.films === 11, 'les onze films de la méthode');
 
   const anchor = await pg.locator('#hi').boundingBox();
-  await pg.click('#hi');
+  await pg.click('#bq-start');
   await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 0);
   await pg.waitForTimeout(400);
   const un = await pg.evaluate(() => ({
     texte:document.getElementById('paper').textContent.trim(),
     bouton:document.getElementById('bq-start').textContent.trim(),
-    voies:document.querySelectorAll('#paper video.on').length,
-    ancien:!!document.getElementById('paper-say') }));
+    voies:document.querySelectorAll('#paper video.on').length }));
   const film = await pg.locator('#paper').boundingBox();
-  ok(un.texte === '' && !un.ancien && un.bouton === 'TOTEHMIZE' && un.voies === 1,
-    'Higher lance un film sans texte et garde l’accès à TOTEHMIZE');
-  ok(film.width >= 118*1.3 && film.y > 0 && film.y + film.height < anchor.y,
-    'le film mesure au moins 30 % de plus et se trouve au-dessus de Higher');
+  const prompt = await pg.locator('#paper-prompt').boundingBox();
+  ok(un.texte === '' && un.bouton === 'Play dope branding' && un.voies === 1
+    && await pg.locator('#paper-prompt').textContent() === 'Tap on the slogan to play the logo'
+    && prompt.y >= anchor.y + anchor.height,
+    'Play dope branding lance le premier film et affiche sa seule phrase sous Higher');
+  ok(film.width > 200 && film.height > 180 && film.y > 0 && film.y + film.height < anchor.y,
+    'le lecteur du Totem Paper grandit au-dessus de Higher');
   ok(JSON.stringify(await pg.locator('#hi').boundingBox()) === JSON.stringify(anchor),
     'la lecture garde la position et la taille de Higher');
   await pg.waitForTimeout(600);
@@ -113,6 +117,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
     await pg.waitForTimeout(520);
     noirs.push(await pg.evaluate(() => window.__noir));
   }
+  ok(!(await pg.locator('#paper-prompt').isVisible()), 'la phrase reste réservée au premier film');
   const fin = await pg.evaluate(() => ({ step:window.__totehm_boutique().paper.step,
     face:document.querySelector('#slogan .hi-front use').getAttribute('href'),
     voies:[...document.querySelectorAll('#paper video')].filter(v => v.classList.contains('on')).length }));
@@ -144,15 +149,17 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.click('#bq-select');
   await pg.waitForFunction(() => document.body.dataset.mode === 'neutre');
   const avantTotehmize = await pg.locator('#hi').boundingBox();
-  await pg.click('#bq-start');
+  await pg.mouse.move(42,560);
+  await pg.mouse.wheel(0,120);
   await pg.waitForFunction(() => document.getElementById('hi').getBoundingClientRect().top < 26);
   const enHaut = await pg.locator('#hi').boundingBox();
   ok(enHaut.y < avantTotehmize.y - 100 && enHaut.width === avantTotehmize.width,
-    'TOTEHMIZE remonte Higher sans changer sa taille');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.ici === 'center');
+    'le premier scroll remonte Higher sans changer sa taille');
+  await pg.waitForFunction(() => window.__totehm_boutique().tz.ici === 'up');
   ok((await B(pg)).mode === 'totehmize' && !(await pg.locator('#bq-keys').isVisible())
-    && !(await pg.locator('#tz-x').isVisible()) && !(await pg.locator('#conn-bar').isVisible()),
-    'Higher est seul à l’ouverture du losange');
+    && await pg.locator('#tz-totem').isVisible() && !(await pg.locator('#conn-bar').isVisible())
+    && await pg.locator('#tzv-element h2').count() === 0,
+    'le premier scroll ouvre directement le Totehm sans titre');
   await pg.keyboard.press('Escape');
   ok(!log.errors.filter(e => !/404|Failed to load|net::/.test(e)).length,
     'Totem Paper : aucune erreur ' + log.errors.slice(0, 2).join(' | '));

@@ -111,8 +111,6 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 @media(hover:hover){.bv-paper:has(>.bv-view-key:hover)::after{filter:brightness(1.13)}
   #tz-papers .bv-grind-key:hover{background:color-mix(in srgb,var(--paper) 86%,#fff)}}
 @media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo,.k2,.k2>span),#bv-grind-views,.bv-paper::after{transition:none}}
-.bv-g{font:400 8px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8a8a92;margin:10px 0 2px}
-.bv-g:first-child{margin-top:0}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
 @media(hover:hover){.bv-bx:hover{filter:brightness(1.18)}}
 .bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
@@ -227,7 +225,7 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   padding:10px 14px 12px 16px;text-align:left}
 .dc-bx .tick{position:absolute;left:0;top:0;bottom:0;width:3px;display:flex;flex-direction:column}
 .dc-bx .tick i{flex:1 1 0;display:block}
-.dc-bx .nm{font-family:'Quantico',sans-serif;font-size:15px;line-height:1.5;word-break:break-word}
+.dc-bx .nm{font:400 15px/1.5 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;word-break:break-word}
 .dc-bx .sb{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(255,255,255,.74);margin-top:5px;display:flex;flex-wrap:wrap;gap:0 10px}
 .dc-bx .lock{font-family:'Space Mono',monospace;font-size:11px;line-height:1.7;color:rgba(255,255,255,.88)}
@@ -551,7 +549,7 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 @media(max-height:460px){
   .hero #hi{width:min(52vw,168px)}
   #dc-note:empty{min-height:0;margin-bottom:0}
-  #bq-keys{margin-top:12px}
+  #bq-keys{margin-top:30px}
 }
 @media(max-width:520px) and (max-height:460px){
   #bq-top .mc:not(.is-in){max-width:min(110px,calc(24vw - 8px))!important}
@@ -786,9 +784,12 @@ body[data-mode="totehmize"][data-tzv="name"] :is(#hi,#nm-field){pointer-events:a
 
 /* Le Totem Paper est suspendu au-dessus de Higher, hors du flux de l’accueil. */
 #paper{position:absolute;bottom:calc(100% + 15px);left:50%;translate:-50% 0;
-  width:min(46vw,160px,35dvh);aspect-ratio:1;perspective:460px;display:none}
+  width:min(68vw,248px);height:min(248px,max(1px,calc(var(--tz-anchor-top,180px) - 25px)));perspective:460px;display:none}
 body.is-paper #paper{display:block}
 body.is-paper #bq-top{visibility:hidden}
+#paper-prompt{position:absolute;top:calc(100% + 2px);left:50%;translate:-50% 0;
+  width:max-content;max-width:85vw;text-align:center;color:#c6c6d0;
+  font:400 10px/1.35 'Space Mono',monospace;pointer-events:none}
 #paper-box{position:absolute;inset:0;transform-style:preserve-3d;
   animation:paper-float 7.5s ease-in-out infinite}
 #paper-box::after{content:"";position:absolute;left:12%;right:12%;bottom:-13%;height:12%;
@@ -833,32 +834,30 @@ body.is-paper #bq-top{visibility:hidden}
 #tzv-element #tz-papers{margin:0 auto 6px}
 #tz-boxes{display:grid;gap:7px}
 #tz-boxes:empty{display:none}
-#tz-boxes .dc-bx{font:400 16px/1.5 'Quantico',sans-serif}
 #tz-chantier .bp-mini{font-size:13px}
 #tz-chantier .bp-image.is-spot{border-radius:10px}
 #tz-chantier .bp-pic[aria-pressed="false"] .bp-image{opacity:.42}
 #tz-chantier .bp-pic[aria-pressed="true"] .bp-image{opacity:1}
 #tz-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:9px}
 .tz-slot{min-width:0;display:grid;align-content:start;gap:5px;text-align:left;background:#15151b;
-  border:0;padding:10px;cursor:pointer;color:#d4d4e5;
-  font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+  border:0;padding:10px;cursor:pointer;color:#d4d4e5}
+.tz-slot .tz-k{font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 .tz-slot[hidden]{display:none}
 .tz-slot .tz-v{font:400 14px/1.35 'Quantico',sans-serif;text-transform:none;letter-spacing:0;overflow-wrap:anywhere;color:#fff}
 .tz-slot .tz-v img{display:block;width:100%;height:66px;object-fit:contain;object-position:left;margin-bottom:5px}
 .tz-slot .bp-groups{margin-top:0}
 .tz-slot .bp-mini{text-decoration:none;cursor:inherit}
-.tz-slot .dc-bx{width:100%;font-family:'Quantico',sans-serif}
 .tz-slot:hover{background:#242434}
 .tz-slot:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 
 /* ══ LES VUES ══════════════════════════════════════════════════════════════════════════════════════ */
-.tz-title{font:700 clamp(14px,4vw,18px)/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
-  color:#f6f6fa;text-align:center;margin:0}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tz-note{font:400 11px/1.6 'Space Mono',monospace;letter-spacing:.06em;color:#bbb;text-align:center;
   min-height:1.6em;margin:0}
 .tz-note:empty{display:none}
 .tz-note.no{color:var(--rep)}.tz-note.ok{color:#639922}
-.tz-step{display:flex;align-items:center;justify-content:center;gap:12px}
+.tz-step{display:flex;justify-content:flex-end;align-items:center}
 .k2.bq-paper-key.tz-explain{--key-color:var(--blue)}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]::before{background-color:color-mix(in srgb,var(--blue) 58%,#08080c)}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]>svg{stroke:#fff}
@@ -1153,7 +1152,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .k2.bq-paper-key:hover,
 .bj-label:hover,
 #tz-papers .k2:hover,
-.bv-g:hover,
 .bv-vide:hover,
 #bv-layout .k2l span:hover,
 #bv-copy:hover,
@@ -1474,11 +1472,12 @@ const PASSAGE=(()=>{
   </div>
   <button type="button" id="paper-tap" aria-label="Enter the New York space"></button>
 </div>
+<p id="paper-prompt" hidden>Tap on the slogan to play the logo</p>
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
 
 <div id="bq-keys" role="group" aria-label="Higher Boutique">
-  <button type="button" id="bq-start" class="k2r is-start" data-hover-art><i class="k2k" aria-hidden="true"></i><span class="k2l">TOTEHMIZE</span></button>
+  <button type="button" id="bq-start" class="k2r is-start" data-hover-art><i class="k2k" aria-hidden="true"></i><span class="k2l">Play dope branding</span></button>
   <button type="button" id="bq-select" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Selection — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Selection</span></button>
   <button type="button" id="bq-flip" class="k2 k2-f bq-paper-key" data-hover-art aria-label="Turn it over — my board" aria-haspopup="dialog" aria-controls="hb"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 </div>
@@ -1492,10 +1491,10 @@ const PASSAGE=(()=>{
   <div id="tz-roll">
     <section class="tzv" id="tzv-center" data-pos="center" tabindex="-1" aria-label="Totehmize"></section>
     <section class="tzv" id="tzv-element" data-pos="up" tabindex="-1" aria-label="Choose an element of my TOTEHM">
-      <div class="tz-step"><h2 class="tz-title">My TOTEHM</h2>
+      <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-el-why" hidden><p>This element is what the artwork will express. Its linked boxes, media and spots can add details from your world.</p></div>
+      <div class="tz-panel" id="tz-el-why" hidden><p>Tap the Totehm to unfold its five views and choose the element your artwork will express. The boxes, media and spots linked to that element can add details from your world.</p></div>
       <div id="tz-papers" role="group" aria-label="My TOTEHM views">
         <div class="bv-paper bv-story" aria-hidden="true" inert>
           <button id="bv-story" class="k2 bv-view-key" type="button" data-bv-view="stories" aria-controls="tz-boxes" aria-pressed="false"><span>My story</span></button>
@@ -1520,11 +1519,11 @@ const PASSAGE=(()=>{
     </section>
 
     <section class="tzv" id="tzv-cloth" data-pos="left" tabindex="-1" aria-label="The cloth or the piece">
-      <div class="tz-step"><h2 class="tz-title" id="tz-piece-title">Choose your own cloth or accessory</h2>
+      <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-cl-info" hidden>
-        <p>The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p>
+        <p><span id="tz-piece-title">Choose your own cloth or accessory</span>. The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p>
         <div id="tz-hp-why">
           <h3>Hand Painting process</h3>
           <p>Hand painting: your TOTEHM is the reference, but the artwork is painted by hand, by an artist, directly on the item you choose. Choose the photo of your piece from your TOTEHM.</p>
@@ -1578,7 +1577,6 @@ const PASSAGE=(()=>{
         <div class="brand-names">Hermès · Louis Vuitton · Gucci</div>
         <div class="brand-legal">Independent. Not affiliated with these brands.</div>
         <div class="tz-piece-photos" role="group" aria-label="Photo of your piece from my TOTEHM">
-          <h3 class="tz-title">Photo of your piece</h3>
           <div class="bp-photos" id="tz-piece-photos"></div>
           <p class="tz-note" id="tz-ph-note" role="status"></p>
           <a class="bp-key" href="https://www.totehm.com/totehm" data-com="/totehm">My TOTEHM photos</a>
@@ -1597,13 +1595,12 @@ const PASSAGE=(()=>{
     </section>
 
     <section class="tzv" id="tzv-style" data-pos="right" tabindex="-1" aria-label="The artistic style">
-      <div class="tz-step"><h2 class="tz-title">A style you love</h2>
+      <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a style?" aria-expanded="false" aria-controls="tz-st-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-st-why" hidden><p>Style sets the visual direction of your original artwork. Choose the textures, marks and colours you want your element to take on.</p></div>
+      <div class="tz-panel" id="tz-st-why" hidden><p>Style sets the visual direction of your original artwork. Choose the textures, marks and colours you want your element to take on. For Hand Painting, select your budget for the artwork below the styles.</p></div>
       <div id="tz-styles" role="group" aria-label="Curated styles"></div>
       <div class="tz-hp" id="tz-budget">
-        <h2 class="tz-title">Your budget for the artwork</h2>
         <div class="tz-chips" id="tz-bg" role="radiogroup" aria-label="Budget"></div>
       </div>
       <p class="tz-note" id="tz-st-note" role="status"></p>
@@ -1611,7 +1608,7 @@ const PASSAGE=(()=>{
     </section>
 
     <section class="tzv" id="tzv-name" data-pos="name" tabindex="-1" aria-label="Name the piece">
-      <div class="tz-step"><h2 class="tz-title">Name your piece</h2>
+      <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature. Someone who sees your piece can use it in Decode to discover the element behind it.</p></div>
@@ -1620,7 +1617,7 @@ const PASSAGE=(()=>{
     </section>
 
     <section class="tzv" id="tzv-order" data-pos="down" tabindex="-1" aria-label="Review and order">
-      <div class="tz-step"><h2 class="tz-title" id="tz-od-h">Order</h2>
+      <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-od-why" hidden><p>For Streetwear, payment starts the artwork and made-to-order production. For Hand Painting, the deposit starts the material study and the search for your artist.</p></div>
@@ -1638,7 +1635,6 @@ const PASSAGE=(()=>{
 
     <!-- HORS DU LOSANGE — Done : « In the making », après la commande. -->
     <section class="tzv" id="tzv-done" data-pos="out" tabindex="-1" aria-label="In the making">
-      <h2 class="tz-title" id="tz-dn-h">In the making</h2>
       <p class="tz-blind" id="tz-dn-say"></p>
     </section>
   </div>
@@ -1983,7 +1979,7 @@ const HIGHER_PROJECT=(()=>{
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
       const actions=key('continue',label?.()||'Continue')+(back?key('back','Choose another element'):'');
-      host.innerHTML='<div class="bp-content"><h2 tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
+      host.innerHTML='<div class="bp-content"><h2 class="visually-hidden" tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
       images();
       if(focus) [...host.querySelectorAll('[data-bp="'+focus+'"]:not(:disabled)')]
@@ -2452,8 +2448,13 @@ const HI=(()=>{
   sc.addEventListener('pointermove',e=>{
     if(!appui||e.pointerId!==appui.id) return;
     if(!appui.on){
-      if(Math.hypot(e.clientX-appui.x0,e.clientY-appui.y0)<7) return;
-      appui.on=true; aGlisse=true;
+      const x=e.clientX-appui.x0, y=e.clientY-appui.y0;
+      if(Math.hypot(x,y)<7) return;
+      aGlisse=true;
+      if(appui.vertical||(e.pointerType==='touch'&&Math.abs(y)>Math.abs(x)*1.3)){
+        appui.vertical=true; sc.classList.remove('is-press'); return;
+      }
+      appui.on=true;
       sc.classList.remove('is-press');
       if(mode==='plat') quitterRepos();
       appui.th0=th; om=0; mode='tenu'; last=0; sc.classList.add('tenu'); kick();
@@ -2844,7 +2845,7 @@ const MODE=(()=>{
 $('bq-start').onclick=async()=>{
   if(HI.occupe()||HB.ferme) return;
   if(HB.mode) await hbFermer();
-  MODE.set('totehmize');
+  if(MODE.get()==='neutre') PAPER.demarrer();
 };
 $('bq-select').onclick=()=>{
   if(HB.ferme) return;
@@ -2990,6 +2991,7 @@ const PAPER=(()=>{
       if(enCours!==lecture) return;
       avant?.pause(); avant?.classList.replace('on','under');
       v.classList.add('on'); vue=v; pas=i; attente=null;
+      $('paper-prompt').hidden=i!==0;
       face.setAttribute('href','#higher-'+STEPS[i][1]);
       if(avant){
         if(!MOUVEMENT_REDUIT.matches) await new Promise(r=>setTimeout(r,180));
@@ -3006,10 +3008,11 @@ const PAPER=(()=>{
     for(const v of voies){ v.pause(); v.classList.remove('on','under'); v.removeAttribute('src'); v.load(); }
     vue=null; pas=-1; occupe=false;
     document.body.classList.remove('is-paper');
+    $('paper-prompt').hidden=true;
     face.setAttribute('href','#higher-slogan');
   }
   $('paper-tap').onclick=()=>ssoVersDomaine(sb,'space','https://www.totehm.space/new-york');
-  return { avancer(){ pas<0?aller(0):aller(pas+1); }, repos, actif:()=>pas>=0, pas:()=>pas,
+  return { demarrer(){ if(pas!==0) aller(0); }, avancer(){ aller(pas+1); }, repos, actif:()=>pas>=0, pas:()=>pas,
            etapes:()=>STEPS.length };
 })();
 
@@ -3034,7 +3037,7 @@ const TZ=(()=>{
   const epoch=()=>{const d=new Date(),y=d.getUTCFullYear(),e=d.getUTCMonth()>=5?y:y-1;return Math.max(e-2026,0)+'.';};
   const propre=v=>String(v||'').trim().toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'').slice(0,18);
 
-  let ici='center', ouvert=false, sortante=null, ACCES=null, support=[], styles=[], stylesLus=false, styleSeq=0, stylesEnCours=null;
+  let ici='center', ouvert=false, depuisAccueil=false, sortante=null, ACCES=null, support=[], styles=[], stylesLus=false, styleSeq=0, stylesEnCours=null;
   let ci=0, ai=0, ANG={}, IMG={}, PRINT={}, TEST=false, EN_COURS=false, chargeAtelier=null;
   let PROJECT=null, editeur=null, apercu='', photosBox=null;
   const F={kind:'hand',support:null,size:'',style:null,styleRef:null,budget:0,
@@ -3111,12 +3114,22 @@ const TZ=(()=>{
     $(b.getAttribute('aria-controls')).hidden=!open;
   });
 
-  const libre=()=>ouvert&&!GREAT.ouvert()&&!EN_COURS&&!HI.occupe()&&!ENVOI
-    &&!document.body.classList.contains('eco-modal')&&!$('dc-full').classList.contains('show');
+  const sansDialogue=()=>!GREAT.ouvert()&&!document.body.classList.contains('eco-modal')
+    &&!$('dc-full').classList.contains('show')&&!$('decode-fs').classList.contains('show');
+  const accueilLibre=()=>MODE.get()==='neutre'&&!HB.mode&&!HB.ferme&&!HI.occupe()&&sansDialogue();
+  const libre=()=>ouvert&&!EN_COURS&&!HI.occupe()&&!ENVOI&&sansDialogue();
+  function commencer(){
+    if(!accueilLibre()) return;
+    MODE.set('totehmize');
+    depuisAccueil=true;
+    placer('up');
+  }
   const voisin=d=>PARCOURS[PARCOURS.indexOf(ici)+d];
   function aller(d){
     const v=ici==='out'?null:voisin(d);
-    if(v&&libre()) placer(v);
+    if(!v||!libre()) return;
+    if(v==='center'&&depuisAccueil) MODE.set('neutre');
+    else placer(v);
   }
   /* La liste sous le geste peut-elle encore défiler dans ce sens ? (`sens` > 0 : vers son bas) */
   function defile(t,sens){
@@ -3127,9 +3140,15 @@ const TZ=(()=>{
     return false;
   }
   addEventListener('keydown',e=>{
-    if(!ouvert||GREAT.ouvert()||document.body.classList.contains('eco-modal')||$('dc-full').classList.contains('show')) return;
-    if(e.key==='Escape'){ e.preventDefault(); MODE.set('neutre'); return; }
-    if(!libre()||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if(e.key==='Escape'&&ouvert&&sansDialogue()){ e.preventDefault(); MODE.set('neutre'); return; }
+    if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if(!ouvert){
+      if(!e.repeat&&accueilLibre()&&['ArrowDown','PageDown'].includes(e.key)){
+        e.preventDefault(); commencer();
+      }
+      return;
+    }
+    if(!libre()) return;
     const d={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1}[e.key];
     if(!d||ici==='out') return;
     if(ici!=='center'&&['ArrowUp','ArrowDown'].includes(e.key)&&defile(VUE[ici],d)) return;
@@ -3137,33 +3156,35 @@ const TZ=(()=>{
   });
   let sensR=0, sum=0, last=0, verrou=0;
   addEventListener('wheel',e=>{
-    if(!libre()||e.ctrlKey||ici==='out') return;
+    if(e.ctrlKey||(ouvert?(!libre()||ici==='out'):!accueilLibre())) return;
     const f=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
     const hor=Math.abs(e.deltaX)>Math.abs(e.deltaY), delta=(hor?e.deltaX:e.deltaY)*f;
-    if(!delta) return;
-    const d=ici==='center'?1:Math.sign(delta), now=performance.now();
-    if(!hor&&defile(e.target,delta)){ sum=0; return; }
-    if(!hor&&!(e.target instanceof Node&&VUE[ici].contains(e.target))&&defile(VUE[ici],delta)){
+    if(!delta||(!ouvert&&(hor||delta<0))) return;
+    const d=!ouvert||ici==='center'?1:Math.sign(delta), now=performance.now();
+    if(ouvert&&!hor&&defile(e.target,delta)){ sum=0; return; }
+    if(ouvert&&!hor&&!(e.target instanceof Node&&VUE[ici].contains(e.target))&&defile(VUE[ici],delta)){
       e.preventDefault(); sum=0; VUE[ici].scrollBy(0,delta); return;
     }
     if(now<verrou){ verrou=now+200; return; }
-    if(!voisin(d)) return;
+    if(ouvert&&!voisin(d)) return;
     e.preventDefault();
     if(now-last>180||d!==sensR) sum=0;
     sensR=d; last=now; sum+=Math.min(160,Math.abs(delta));
-    if(sum>=70){ sum=0; verrou=now+350; aller(d); }
+    if(sum>=70){ sum=0; verrou=now+350; if(ouvert) aller(d); else commencer(); }
   },{passive:false});
   let p=null;
   addEventListener('touchstart',e=>{
     p=null;
-    if(!libre()||e.touches.length!==1||e.target.closest?.('#tz-viewer,input,textarea,select')) return;
-    const t=e.touches[0]; p={x:t.clientX,y:t.clientY,haut:defile(e.target,-1),bas:defile(e.target,1)};
+    if((!libre()&&!accueilLibre())||e.touches.length!==1||e.target.closest?.('#tz-viewer,input,textarea,select')) return;
+    const t=e.touches[0]; p={x:t.clientX,y:t.clientY,accueil:!ouvert,haut:defile(e.target,-1),bas:defile(e.target,1)};
   },{passive:true});
   addEventListener('touchcancel',()=>{ p=null; },{passive:true});
   addEventListener('touchend',e=>{
     const q=p,t=e.changedTouches[0]; p=null;
-    if(!q||!t||!libre()) return;
+    if(!q||!t) return;
     const x=t.clientX-q.x,y=t.clientY-q.y;
+    if(q.accueil){ if(y < -60&&Math.abs(y)>Math.abs(x)*1.3) commencer(); return; }
+    if(!libre()) return;
     if(Math.abs(y)>60&&Math.abs(y)>Math.abs(x)*1.3){
       if(ici!=='center'&&(y>0?q.haut:q.bas)) return;
       aller(ici==='center'?1:y<0?1:-1);
@@ -3231,10 +3252,9 @@ const TZ=(()=>{
     }
     if(!vue){ hote.replaceChildren(); return; }
     const html=[];
-    for(const [k,kind,nom,skin] of LISTE){
+    for(const [k,kind,,skin] of LISTE){
       if(k!==vue) continue;
       const l=boites[k]; if(!l.length) continue;
-      html.push('<div class="bv-g">'+esc(nom)+'</div>');
       l.forEach(o=>html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin
         +'" data-tz-kind="'+kind+'" data-tz-ref="'+esc(o.ref)+'">'+corpsBox(o)+'</div>'));
     }
@@ -3281,7 +3301,7 @@ const TZ=(()=>{
   });
 
   /* Le récapitulatif est dans la vue de paiement. Ses touches rouvrent le choix correspondant. */
-  function slot(cle,vers,titre,corps,photo){
+  function slot(cle,vers,titre,corps){
     let n=rapport.querySelector('[data-slot="'+cle+'"]');
     if(!n){
       n=document.createElement('button');
@@ -3662,7 +3682,6 @@ const TZ=(()=>{
   }
   function entrerOrder(){
     const dep=hp()&&ACCES?.price_cents!=null?money(ACCES.price_cents,ACCES.currency):null;
-    $('tz-od-h').textContent=hp()?'Deposit your project':'Order';
     $('tz-od-price').textContent=hp()?(dep||'on quote'):(F.support?prix(F.support):'');
     $('tz-od-public').textContent=HIGHER_PROJECT.publicCopy(PROJECT);
     $('tz-terms-row').hidden=!hp();
@@ -3822,7 +3841,7 @@ const TZ=(()=>{
   window.addEventListener('resize',mesurerPlan);
   function rendre(){
     if(!ouvert) return;
-    ouvert=false;
+    ouvert=false; depuisAccueil=false;
     quitterNom();
     document.body.dataset.tzv='';
     el.inert=true; el.classList.remove('is-on');
@@ -3879,7 +3898,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-prefixe-du-nom';
+const BUILD='2026-12-04-scroll-branding';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

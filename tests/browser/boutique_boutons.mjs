@@ -57,10 +57,10 @@ try{
   await pg.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'));
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-box');
-  const titre = await pg.locator('#tz-chantier h2').evaluate(h => { const s = getComputedStyle(h); return { casse:s.textTransform, taille:s.fontSize, graisse:s.fontWeight, espace:s.letterSpacing }; });
+  const titre = await pg.locator('#tz-chantier h2').evaluate(h=>getComputedStyle(h).clipPath);
   const recule = await dessin(pg, '#tz-chantier [data-bp="back"]'), avance = await dessinTicket(pg, '#tz-chantier [data-bp="continue"]');
   await capture(pg, '1_box');
-  ok(titre.casse === 'uppercase' && titre.taille === '14px' && titre.graisse === '700', 'le titre du chantier : Space Mono 14 px en capitales, comme le panneau de COM ' + JSON.stringify(titre));
+  ok(titre==='inset(50%)','le titre du chantier reste réservé aux lecteurs d’écran');
   ok(ticket(avance) && avance.casse === 'uppercase'
     && avance.police === 'Space Mono' && avance.taille === '10px' && avance.l >= 270 && avance.h >= 44,
     '[Continue to the piece] reprend le ticket perforé de COM sur 280 px ' + JSON.stringify(avance));

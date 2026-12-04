@@ -55,8 +55,7 @@ try{
   const {pg,log,ctx}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true,
     functions:{'create-checkout':b=>{sent=b;return {url:checkout};}}});
   await pg.goto(origin+'/');
-  await pg.click('#bq-start');
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.on);
+  await pg.waitForFunction(()=>window.__totehm_boutique);
   await pg.keyboard.press('PageDown');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
   await pg.click('#tz-totem');
