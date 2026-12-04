@@ -159,37 +159,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await ctx.close();
 }
 
-// ══ 3 · LES TUILES DU SÉLECTEUR DE SOURCE ════════════════════════════════════════════════════════
-{
-  const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, functions, hasTouch:true });
-  await pg.goto('https://www.higher.boutique/?view=media&mode=streetwear');
-  await pg.waitForSelector('#bv-list .sh-t');
-  const gm = await pg.evaluate(() => { const t = [...document.querySelectorAll('#bv-list .sh-t')];
-    return { n:t.length, vignette:t.every(x => /object\/sign\/element-media/.test(x.querySelector('.sh-photo img')?.src || '')),
-      mots:t.map(x => (x.querySelector('.sh-place') || {}).textContent || ''),
-      /* Règle n° 1 : la box garde son rendu NATIF, avec sa couleur de catégorie. */
-      natif:t.every(x => !!x.querySelector('.dc-bx')),
-      peaux:t.map(x => (x.querySelector('.dc-bx') || { style:{} }).style.getPropertyValue('--skin')) }; });
-  ok(gm.n === 2 && gm.vignette && SIGNES.includes('element-media'),
-    '← mes médias : deux tuiles, la VIGNETTE signée d’abord ' + JSON.stringify({ n:gm.n, vignette:gm.vignette }));
-  ok(gm.natif && gm.peaux.join('|') === '#743169|#333366' && gm.mots.join('|') === 'sea|hill',
-    'chaque média porte sa box NATIVE, avec sa couleur de catégorie ' + JSON.stringify({ peaux:gm.peaux, mots:gm.mots }));
-  await pg.goto('https://www.higher.boutique/?view=spot&mode=streetwear');
-  await pg.waitForSelector('#bv-list .sh-t');
-  await pg.locator('#bv-list .sh-t').first().click();
-  await pg.waitForSelector('#bv-project .bp-hero');
-  const sp = await pg.evaluate(() => { const h = document.querySelector('#bv-project .bp-image.is-spot');
-    const r = h.getBoundingClientRect();
-    return { coins:getComputedStyle(h).borderTopLeftRadius, photo:[Math.round(r.width), Math.round(r.height)],
-      lieu:(document.querySelector('#bv-project .bp-hero figcaption') || {}).textContent }; });
-  ok(sp.coins === '50%' && Math.abs(sp.photo[0] - sp.photo[1]) <= 1 && sp.lieu === 'Lisbon',
-    '→ mes spots : la photo RONDE du spot et son lieu ' + JSON.stringify(sp));
-  ok(!log.errors.filter(e => !/404|Failed to load|net::/.test(e)).length,
-    'sélecteur de source : aucune erreur ' + log.errors.slice(0, 2).join(' | '));
-  await ctx.close();
-}
-
-// ══ 4 · MY ACCOUNT — LE CONTACT PART PAR L'EDGE FUNCTION ═════════════════════════════════════════
+// ══ 3 · MY ACCOUNT — LE CONTACT PART PAR L'EDGE FUNCTION ═════════════════════════════════════════
 {
   const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, functions });
   await pg.goto('https://www.higher.boutique/');

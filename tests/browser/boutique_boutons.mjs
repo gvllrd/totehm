@@ -39,11 +39,14 @@ const browser = await launch();
 try{
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, hasTouch:true, deviceScaleFactor:2 });
   await pg.goto('https://www.higher.boutique/');
-  const entree = await dessinTicket(pg, '#bq-start .k2k');
-  ok(ticket(entree) && /^rgb\((\d+), \1,/.test(entree.face), 'TOTEHMIZE porte un ticket gris perforé');
-  // ↑ — le chantier d'une box : le titre, ce qui recule, ce qui avance.
-  /* 03/12 — une seule page : le chemin d'une BOX vit dans le losange (`#tz-totem` → les 5 vues →
-     `#tz-boxes` → le chantier `#tz-chantier`). Les photos et les spots gardent `#bv`. */
+  const commande=await pg.evaluate(()=>{
+    const play=document.querySelector('#bq-start'), select=document.querySelector('#bq-select');
+    const face=b=>getComputedStyle(b.querySelector('.k2k'));
+    return {start:play.classList.contains('is-start'),select:select.classList.contains('is-select'),
+      triangle:face(play).clipPath, playWidth:face(play).width, selectWidth:face(select).width};
+  });
+  ok(commande.start&&commande.select&&commande.triangle.startsWith('polygon(')
+    &&commande.playWidth==='24px'&&commande.selectWidth==='30px','les touches Play et Select reprennent les dimensions natives de COM');
   await pg.goto('https://www.higher.boutique/?view=box&mode=streetwear');
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
@@ -64,54 +67,17 @@ try{
   ok(recule.coins === '0px' && recule.fond === 'rgba(0, 0, 0, 0)' && recule.casse === 'uppercase' && recule.ombre === 'none',
     '[Choose another element] RECULE : la `.take-secondary` de COM — du texte seul, en capitales ' + JSON.stringify(recule));
   await pg.waitForSelector('#tz-chantier .bp-pic');
-  const ajout = await dessin(pg, '#tz-chantier [data-bp="pick-file"]');
-  ok(ajout.fond === 'rgba(0, 0, 0, 0)', 'les photos sont visibles dès le choix de l’élément et [+ Photo] garde son style');
-  await pg.click('#tz-chantier [data-bp="pick-file"]');
-  const prise = await dessinTicket(pg, '#tz-chantier [data-bp="camera"]'), choix = await dessinTicket(pg, '#tz-chantier [data-bp="library"]');
-  await capture(pg, '3_prise');
-  ok(prise.icone && choix.icone && ticket(prise) && ticket(choix) && prise.h >= 66 && Math.abs(prise.l - choix.l) <= 1,
-    'les deux PRISES : les tuiles `.cap-b` de COM, une icône et le mot, côte à côte ' + JSON.stringify(prise));
-  ok(await pg.getByRole('button', { name:'Take a photo' }).count() === 1, 'l’icône ne change pas le nom du bouton (Take a photo)');
-
-  // ← — une photo : le choix « Include the box » s'allume comme un `.sfc.is-on` du panneau.
-  await pg.goto('https://www.higher.boutique/?view=media&mode=streetwear');
-  await pg.waitForSelector('#bv-list .sh-t');
-  const plus = await dessin(pg, '#bv-add');
-  await capture(pg, '4_medias');
-  ok(plus.coins === '0px' && plus.fond === 'rgba(0, 0, 0, 0)' && plus.casse === 'uppercase', 'la vue ← : [+ Photo] a le dessin du panneau ' + JSON.stringify(plus));
-  await pg.locator('#bv-list .sh-t').first().click();
-  await pg.waitForSelector('#bv-project .bp-hero');
-  const eteint = await dessinTicket(pg, '#bv-project [data-bp="include"]');
-  await pg.click('#bv-project [data-bp="include"]');
-  await pg.waitForSelector('#bv-project [data-bp="include"][aria-pressed="true"]');   /* le chantier se redessine */
-  const allume = await dessinTicket(pg, '#bv-project [data-bp="include"]');
-  await capture(pg, '5_photo_box');
-  ok(ticket(eteint) && ticket(allume) && eteint.face !== allume.face,
-    '[Include the box] : le ticket s’éclaircit quand la box est incluse ' + JSON.stringify({ eteint:eteint.face, allume:allume.face }));
-
-  // → — World ⇄ Grid : UNE touche SELECT ; le lieu d'un spot : le champ du panneau.
-  await pg.goto('https://www.higher.boutique/?view=spot&mode=luxury');
-  await pg.waitForSelector('#bv-list .sh-t');
-  const sel = pg.locator('#bv-layout');
-  const avant = await sel.evaluate(b => ({ k2r:b.classList.contains('k2r') && b.classList.contains('is-select'), presse:b.getAttribute('aria-pressed'),
-    mots:[...b.querySelectorAll('.k2l span')].map(s => s.textContent + ':' + getComputedStyle(s).color) }));
-  await capture(pg, '6_spots');
-  await sel.click();
-  await pg.waitForFunction(() => !document.querySelector('#bv-map').hidden);
-  const monde = await sel.getAttribute('aria-pressed');
-  await sel.click();
-  await pg.waitForFunction(() => !document.querySelector('#bv-list').hidden);
-  ok(avant.k2r && avant.presse === 'true' && avant.mots.join() === 'World:rgb(138, 138, 146),Grid:rgb(255, 255, 255)' && monde === 'false'
-    && await pg.locator('[data-bv-layout]').count() === 0,
-    'World ⇄ Grid : UNE touche SELECT comme Map ⇄ Grid sur COM, le mode actif éclairé dessous ' + JSON.stringify(avant));
-  await pg.click('#bv-add');
-  await pg.locator('#bv-project [data-bp-input="camera"]').setInputFiles({ name:'s.png', mimeType:'image/png', buffer:PNG });
-  await pg.locator('#bv-project [data-bp-place]').waitFor();
-  const lieu = await pg.locator('#bv-project [data-bp-place]').evaluate(i => { const s = getComputedStyle(i);
-    return { coins:s.borderTopLeftRadius, trait:s.borderBottomWidth + ' ' + s.borderBottomColor, focus:document.activeElement === i, contour:s.outlineStyle }; });
-  await capture(pg, '7_spot_lieu');
-  const repos = await pg.locator('#bv-project [data-bp-place]').evaluate(i => { i.blur(); return getComputedStyle(i).borderBottomColor; });
-  ok(lieu.coins === '0px' && lieu.focus && lieu.trait === '2px rgb(255, 255, 255)' && lieu.contour === 'none' && repos === 'rgb(98, 98, 134)',
-    'le lieu d’un spot : le champ du panneau, à angles droits ; le trait du rail au repos, blanc au focus, sans contour ' + JSON.stringify(lieu));
+  ok(await pg.locator('#tz-chantier input[type=file], #tz-chantier [data-bp="pick-file"]').count()===0,
+    'le chantier ne propose que les photos liées à la box');
+  await pg.click('#tz-chantier [data-bp="continue"]');
+  const select=pg.locator('#tz-kind');
+  ok((await select.textContent()).includes('Streetwear')&&(await select.textContent()).includes('Hand Painting')
+    &&await select.getAttribute('aria-pressed')==='false','une touche Select affiche les deux options');
+  ok(await pg.locator('#tz-piece-title').textContent()==='Choose a cloth support'
+    && await pg.locator('#tz-sw').evaluate(n=>n.children[0].id==='collab'&&n.children[1].id==='sw-col-sold'),
+    'le titre, la collaboration et le stock ouvrent la vue Streetwear');
+  await select.click();
+  ok(await select.getAttribute('aria-pressed')==='true'
+    &&await pg.locator('#tz-piece-title').textContent()==='Choose your own cloth or accessory','la touche Select change le mode et le titre');
   ok(!log.errors.length, 'aucune erreur de page ' + log.errors.slice(0, 2).join(' | '));
 }finally{ await browser.close(); }

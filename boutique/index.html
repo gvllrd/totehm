@@ -44,14 +44,6 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 
 /* L’accueil reprend la touche d’action perforée et la touche SELECT de totehm.com. */
 #bq-keys{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,7vw,34px);margin-top:26px;max-width:100%}
-#bq-keys .k2r{min-width:44px}
-#bq-keys .k2l{color:#d8d8e6;font-size:10px;font-weight:700;letter-spacing:.13em}
-#bq-start{--k2r-w:48px;--k2r-h:22px}
-#bq-start .k2k{display:grid;place-items:center}
-#bq-start .k2l{color:#b8b8c2}
-#bq-start .k2k::after{content:'';width:10px;height:12px;background:#c6c6d0;clip-path:polygon(0 0,100% 50%,0 100%)}
-#bq-select[aria-pressed="true"] .k2l{color:#fff}
-#bq-select[aria-pressed="false"] .k2l{opacity:1}
 /* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
 .k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
@@ -74,22 +66,7 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 /* ══ fin boutique_keys ══ */
 #bq-flip{margin-bottom:2px}
 /* Une couche ouverte reprend les commandes de l’accueil. */
-body:is(.is-bv,.is-great) #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
-/* ══ ↑ ← → · CE QUE JE TOTEHMISE ══ Wah : « la vue en scroll lance la totehmisation par un choix d'une box à
-   totehmiser, la vue de gauche permet de choisir directement un media, la vue de droite un spot ». Une couche noire
-   qui ARRIVE DU CÔTÉ de sa flèche ; le choix prépare le projet dans le mode allumé. Ce qui vient du TOTEHM
-   garde son dessin exact : la box (`.dc-bx`), le média perforé, la photo ronde du spot. */
-#bv{position:fixed;inset:0;z-index:230;background:#000;display:none;flex-direction:column;align-items:center;
-  padding:calc(max(14px,env(safe-area-inset-top)) + 46px) 16px max(22px,env(safe-area-inset-bottom));
-  opacity:0;transform:translate(var(--bv-x,0),var(--bv-y,0));transition:opacity .3s ease,transform .36s cubic-bezier(.22,.61,.36,1)}
-#bv.is-on{display:flex}
-#bv:not(.is-open){pointer-events:none}   /* qui se ferme ne prend plus aucun geste : la pochette les reçoit déjà */
-#bv.is-open{opacity:1;transform:none}
-#bv[data-v="h"]{--bv-y:-28px}#bv[data-v="g"]{--bv-x:-28px}#bv[data-v="d"]{--bv-x:28px}
-#bv{padding-bottom:max(22px,env(safe-area-inset-bottom))}
-#bv-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:14px;flex:none}
-#bv-titre{font:700 11px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
-#bv-project{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
 /* Le papier de Refine conserve ses douze trous et sa couleur ; son capuchon descend à l'appui. */
 #tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   --unfold:.58s cubic-bezier(.22,.72,.24,1);gap:var(--gap);margin-bottom:20px;isolation:isolate}
@@ -134,10 +111,6 @@ body:is(.is-bv,.is-great) #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-to
 @media(hover:hover){.bv-paper:has(>.bv-view-key:hover)::after{filter:brightness(1.13)}
   #tz-papers .bv-grind-key:hover{background:color-mix(in srgb,var(--paper) 86%,#fff)}}
 @media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo,.k2,.k2>span),#bv-grind-views,.bv-paper::after{transition:none}}
-#bv-list{width:min(100%,460px);flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
-  display:flex;flex-direction:column;gap:6px}
-#bv-list::-webkit-scrollbar{display:none}
-#bv[data-v="g"] #bv-list:not([hidden]),#bv[data-v="d"] #bv-list:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-content:start}
 .bv-g{font:400 8px/1.3 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8a8a92;margin:10px 0 2px}
 .bv-g:first-child{margin-top:0}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
@@ -145,40 +118,6 @@ body:is(.is-bv,.is-great) #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-to
 .bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .bv-vide{grid-column:1/-1;font:400 10px/1.6 'Space Mono',monospace;color:#b8b8c2;text-align:center;padding:24px 8px}
 .bv-vide button{margin-top:10px}
-#bv-guide{width:min(100%,460px);flex:none;display:grid;justify-items:center;gap:9px;margin-bottom:14px;text-align:center}
-#bv-guide[hidden],#bv-map[hidden],#bv-spot-layout[hidden],#bv-list[hidden]{display:none}
-.bv-choose{display:flex;gap:5px;justify-content:center}
-/* 01/12 — WORLD ⇄ GRID est UNE touche SELECT, comme Map ⇄ Grid dans les spots de totehm.com (`#rdr-m-sel`) : le rectangle
-   à angles droits, les deux mots DESSOUS, le mode actif éclairé (`aria-pressed` = Grid). */
-#bv-layout .k2l{display:flex;gap:8px}
-#bv-layout .k2l span{color:#8a8a92;transition:color .2s ease}
-#bv-layout[aria-pressed="false"] .bv-world,#bv-layout[aria-pressed="true"] .bv-grid,#bv-layout.is-press .k2l span{color:#fff}
-#bv-copy,#bv-map-note{font:400 12px/1.6 'Space Mono',monospace;color:#bbb;margin:0}
-#bv-copy{font-size:clamp(13px,1.6vw,15px);max-width:42ch}
-#bv[data-v="g"] #bv-list,#bv[data-v="d"] #bv-list{gap:10px}
-.sh-t{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:5px;color:#fff;text-decoration:none;cursor:pointer}
-.sh-photo{position:relative;display:block;width:100%;aspect-ratio:1;background:#101016;overflow:hidden}
-.sh-t.s .sh-photo{border-radius:50%}
-.sh-t.m .sh-photo{-webkit-mask:var(--perfo-dc) 0 0/100% 100% no-repeat;mask:var(--perfo-dc) 0 0/100% 100% no-repeat}
-.sh-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.sh-place{font:400 10px/1.4 'Space Mono',monospace;text-align:center;overflow-wrap:anywhere}
-.sh-t .dc-bx{position:relative;min-width:0;width:100%}
-.sh-t .dc-bx .nm{font-size:clamp(10px,3vw,13px);overflow-wrap:anywhere}
-.sh-t.is-new{outline:1px solid #d9d9e5;outline-offset:2px}
-#bv-map{width:min(100%,460px);flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
-#bv-world{position:relative;height:clamp(155px,37dvh,360px)}
-#rdr-base,#rdr-map{position:absolute;inset:0;width:100%;height:100%;display:block}
-#rdr-base{pointer-events:none;filter:grayscale(1) invert(1) brightness(.72)}
-#rdr-map{touch-action:none;cursor:grab}#rdr-map.is-tenu{cursor:grabbing}
-#rdr-locate,#rdr-loc-note{position:absolute;left:var(--loc-x,220px);top:var(--loc-y,80%);translate:-50% -50%}
-#rdr-loc-note{font:400 9px 'Space Mono',monospace;color:#ddd;pointer-events:none;translate:-50% -250%}
-#rdr-map-credit{position:absolute;bottom:0;right:0;font:400 9px 'Space Mono',monospace;color:#b8b8c2}
-#bv-map-pick{width:min(135px,45%);margin:8px auto 4px}
-#bv-map-note{text-align:center}
-@media(hover:hover){.sh-t:hover{filter:brightness(1.16)}}
-#bv.is-part{opacity:0;transition:opacity .22s ease}
-@media(prefers-reduced-motion:reduce){#bv,#bv.is-part{transition:none;transform:none}}
-
 /* GREATNESS : un film et le lien vers totehm.space. */
 #bxd{position:fixed;inset:0;z-index:9000;background:#000;opacity:0;visibility:hidden;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto;
@@ -605,7 +544,7 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 #bq-top{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));z-index:85}
 @media(max-width:520px){
   #bq-keys{align-items:center;gap:clamp(10px,4vw,16px)}
-  #bq-keys .k2r.eco-text-btn{min-height:44px;padding:.45em 5px!important}
+  #bq-keys .k2r.eco-text-btn{min-height:44px;padding:6px 2px!important}
   #bq-start .k2l{white-space:normal;text-align:center;text-wrap:balance}
   #bq-keys #bq-select{flex-shrink:0!important}
 }
@@ -804,7 +743,7 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 .bp-box .bp-tick{display:flex;flex-direction:column;position:absolute;inset:0 auto 0 0;width:3px}
 .bp-box .bp-tick i{flex:1}
 .bp-box .bp-text{font:400 15px/1.5 'Quantico',sans-serif;overflow-wrap:anywhere}
-.bp-groups{display:grid;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff36}
+.bp-groups{display:grid;gap:7px;margin-top:8px;padding-top:8px}
 .bp-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .bp-group-label{color:#e0dce7;font:400 9px/1.35 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 .bp-mini{padding:2px 7px;border:0;background:#333366;color:#fff;font:400 12px/1.5 'Quantico',sans-serif;text-align:left;
@@ -901,7 +840,7 @@ body.is-paper #bq-top{visibility:hidden}
 #tz-chantier .bp-pic[aria-pressed="true"] .bp-image{opacity:1}
 #tz-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:9px}
 .tz-slot{min-width:0;display:grid;align-content:start;gap:5px;text-align:left;background:#15151b;
-  border:0;border-bottom:2px solid #626286;padding:10px;cursor:pointer;color:#d4d4e5;
+  border:0;padding:10px;cursor:pointer;color:#d4d4e5;
   font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 .tz-slot[hidden]{display:none}
 .tz-slot .tz-v{font:400 14px/1.35 'Quantico',sans-serif;text-transform:none;letter-spacing:0;overflow-wrap:anywhere;color:#fff}
@@ -925,9 +864,15 @@ body.is-paper #bq-top{visibility:hidden}
 .k2.bq-paper-key.tz-explain[aria-expanded="true"]>svg{stroke:#fff}
 .tz-step button.k2{flex:none}
 .tz-advance{align-self:center}
-.tz-mode{display:flex;justify-content:center;gap:8px}
-.tz-mode .tz-cta{flex:1;min-width:0;max-width:205px;color:#c6c6d0;white-space:normal!important}
-.tz-mode .tz-cta[aria-pressed="true"]{color:#fff}
+.k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
+.k2r.is-select :is(.k2k,.k2l){pointer-events:none}
+.k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
+.k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
+.k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+.tz-method{align-self:center;width:auto}
+.tz-method .k2l{display:flex;gap:12px}
+.tz-method[aria-pressed="true"] .tz-label-hp,.tz-method[aria-pressed="false"] .tz-label-sw{color:#fff}
 .tz-hp[hidden],.tz-sw[hidden]{display:none}
 .tz-hp,.tz-sw{display:flex;flex-direction:column;align-items:center;gap:11px}
 
@@ -960,26 +905,21 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-sz:disabled{opacity:.3;cursor:default}
 
 /* 5.1 · HAND PAINTING — la pièce DU MEMBRE, peinte à la main. Les NOMS des marques, jamais les logos. */
-#tz-ph-tile{position:relative;display:flex;align-items:center;justify-content:center;width:min(100%,260px);
-  aspect-ratio:4/5;background:#0d0d11;cursor:pointer;overflow:hidden;
-  font:400 9px/1.6 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6e6e7a;
-  text-align:center;padding:14px}
-#tz-ph-tile [hidden]{display:none}
-#tz-ph-tile.is-busy{opacity:.5;pointer-events:none}
-#tz-ph-tile :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tz-piece-photos{display:grid;justify-items:center;gap:8px;width:100%}
+.tz-piece-photos .bp-image.is-spot{border-radius:10px}
+.tz-piece-photos .bp-key{text-decoration:none}
 .tz-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 .tz-chip{min-height:38px;padding:8px 13px;border:0;border-radius:0;background:none;color:#e4e4ed;
   cursor:pointer;font:400 10px/1.3 'Space Mono',monospace;letter-spacing:.1em}
 .tz-chip.is-on{color:#fff}
-.tz-field{width:min(100%,300px);min-height:40px;padding:9px 11px;border:0;border-bottom:1px solid #2c2c37;
-  background:none;color:#fff;font:400 12px/1.5 'Quantico',sans-serif;outline:none}
+.tz-field{width:min(100%,300px);min-height:40px;padding:9px 11px;border:0;
+  background:#15151b;color:#fff;font:400 16px/1.5 'Quantico',sans-serif;outline:none}
 .tz-field::placeholder{color:#5a5a5a}
-.tz-field:focus{border-bottom-color:#fff}
+.tz-field:focus{background:#242429}
 /* La FAQ en TIROIRS (§ 9) : une question par tiroir, UN SEUL ouvert à la fois. */
 .tz-faq{width:min(100%,400px);display:grid;gap:0}
-.atelier-drawer{width:100%;border-top:1px solid #2c2c37;text-align:left;color:#b0b0bd;
+.atelier-drawer{width:100%;text-align:left;color:#b0b0bd;
   font:400 11px/1.65 'Space Mono',monospace}
-.atelier-drawer:last-of-type{border-bottom:1px solid #2c2c37}
 .atelier-drawer summary{padding:10px 0;color:#d9d9e2;cursor:pointer;list-style:none;
   font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 .atelier-drawer summary::-webkit-details-marker{display:none}
@@ -1026,7 +966,7 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-style:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .tz-style:hover:not(:disabled) .tz-paint{transform:scale(1.035) rotate(1deg)}
 .tz-swatch>.tz-panel{width:100%}
-.tz-panel{background:#15151b;border-inline-start:2px solid #626286;padding:12px 14px;text-align:left;display:grid;gap:8px}
+.tz-panel{background:#15151b;padding:12px 14px;text-align:left;display:grid;gap:8px}
 .tz-panel[hidden]{display:none}
 .tz-panel h3{font:700 11px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin:0}
 .tz-panel p{font:400 12px/1.7 'Space Mono',monospace;color:#b0b0bd;margin:0}
@@ -1078,11 +1018,8 @@ body.is-paper #bq-top{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
 /* ══ fin paper_ticket.css ══ */
 /* Le panneau et les touches de la boutique portent la même face que les prises du TOTEHM. */
-#bq-start .k2k.paper-ticket,:is(.bp-key.is-main,.bp-key.is-cap,.bp-key[aria-pressed]).paper-ticket{background:none;box-shadow:none;border:0}
+.bp-key.is-main.paper-ticket{background:none;box-shadow:none;border:0}
 .bp-key.paper-ticket{transition:transform .12s,color .14s}
-#bq-start .k2k.paper-ticket::before{opacity:1;pointer-events:none}
-#bq-start:not(:active):hover .paper-ticket{--ticket-gris:#303037}
-#bq-start:active .paper-ticket{--ticket-gris:#1b1b20}
 :is(.tz-cta,.tz-sz,.tz-chip).paper-ticket:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
 <style data-ecosystem-ui="2026-10-05">
@@ -1536,8 +1473,8 @@ const PASSAGE=(()=>{
 <div class="note dim" id="dc-note" role="status"></div>
 
 <div id="bq-keys" role="group" aria-label="Higher Boutique">
-  <button type="button" id="bq-start" class="k2r"><i class="k2k" aria-hidden="true"></i><span class="k2l">TOTEHMIZE</span></button>
-  <button type="button" id="bq-select" class="k2r is-select is-mode" aria-pressed="false" aria-label="Selection — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Selection</span></button>
+  <button type="button" id="bq-start" class="k2r is-start" data-hover-art><i class="k2k" aria-hidden="true"></i><span class="k2l">TOTEHMIZE</span></button>
+  <button type="button" id="bq-select" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Selection — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Selection</span></button>
   <button type="button" id="bq-flip" class="k2 k2-f bq-paper-key" data-hover-art aria-label="Turn it over — my board" aria-haspopup="dialog" aria-controls="hb"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 </div>
 </section>
@@ -1575,72 +1512,29 @@ const PASSAGE=(()=>{
       <div id="tz-boxes" role="group" aria-label="My boxes"></div>
       <div id="tz-chantier" class="bp-project" hidden></div>
       <p class="tz-note" id="tz-c-note" role="status"></p>
-      <details class="atelier-drawer" id="tz-sources">
-        <summary>Start from a photo</summary>
-        <div class="tz-mode">
-          <button type="button" class="tz-cta" data-source="g">My media</button>
-          <button type="button" class="tz-cta" data-source="d">My spots</button>
-        </div>
-      </details>
     </section>
 
     <section class="tzv" id="tzv-cloth" data-pos="left" tabindex="-1" aria-label="The cloth or the piece">
-      <div class="tz-step"><h2 class="tz-title">Choose the piece</h2>
+      <div class="tz-step"><h2 class="tz-title" id="tz-piece-title">Choose your own cloth or accessory</h2>
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-cl-info" hidden><p>The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p></div>
-      <div class="tz-mode" role="group" aria-label="Totehmization method">
-        <button type="button" class="tz-cta" id="tz-streetwear" aria-pressed="true">Streetwear</button>
-        <button type="button" class="tz-cta" id="tz-kind" aria-pressed="false">Hand Painting</button>
-      </div>
-      <!-- STREETWEAR : le vêtement, sa taille et tout ce que disait la vue Cloth — en diapositives. -->
-      <div class="tz-sw" id="tz-sw">
-        <div id="tz-viewer" aria-label="The collection"><div id="tz-track"></div></div>
-        <div class="tz-dots" id="tz-m-dots" aria-hidden="true"></div>
-        <div class="tz-dots" id="tz-a-dots" aria-hidden="true"></div>
-        <div id="tz-cl-title"></div>
-        <div id="tz-cl-facts"></div>
-        <div class="tz-sizes" id="tz-cl-sizes" role="radiogroup" aria-label="Size"></div>
-        <!-- 05/10 : la collection du moment, au format des marques — un NOM, jamais un logo. -->
-        <div class="brand-names" id="collab">Totehm x Champion 2026</div>
-        <div id="sw-col-sold"></div>
-      </div>
-      <!-- HAND PAINTING : la pièce du membre, peinte à la main par un artiste local. -->
-      <div class="tz-hp" id="tz-hp" hidden>
-        <label id="tz-ph-tile" for="tz-ph-file">
-          <span id="tz-ph-lab">Photo or HD video of your piece</span>
-          <img id="tz-ph-img" alt="" hidden>
-          <video id="tz-ph-vid" playsinline muted loop hidden></video>
-        </label>
-        <input type="file" id="tz-ph-file" accept="image/*,video/*" class="hide">
-        <input type="file" id="tz-ph-cam" accept="image/*" capture="environment" class="hide">
-        <div class="tz-chips">
-          <button class="tz-chip" id="tz-ph-capture" type="button">Take a photo</button>
-          <button class="tz-chip" id="tz-ph-import" type="button">Import</button>
-        </div>
-        <p class="tz-note" id="tz-ph-note" role="status"></p>
-        <div class="tz-chips" id="tz-br" role="radiogroup" aria-label="Brand"></div>
-        <input class="tz-field" id="tz-product" maxlength="60" placeholder="Exact product name" aria-label="Exact product name" autocomplete="off">
-        <input class="tz-field" id="tz-city" maxlength="60" placeholder="Your city" aria-label="Your city" autocomplete="address-level2">
-        <input class="tz-field" id="tz-about" maxlength="280" placeholder="About your piece (optional)" aria-label="About your piece (optional)">
-        <!-- 02/10 : les NOMS, jamais les logos (droit des marques). -->
-        <div class="brand-names">Hermès · Louis Vuitton · Gucci</div>
-        <div class="brand-legal">Independent. Not affiliated with these brands.</div>
-        <details class="atelier-drawer" id="tz-hp-why">
-          <summary>Hand Painting process</summary>
-          <p>Hand painting: your TOTEHM is the reference, but the artwork is painted by hand, by an artist, directly on the item you choose. Pick the photo of your piece.</p>
+      <div class="tz-panel" id="tz-cl-info" hidden>
+        <p>The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p>
+        <div id="tz-hp-why">
+          <h3>Hand Painting process</h3>
+          <p>Hand painting: your TOTEHM is the reference, but the artwork is painted by hand, by an artist, directly on the item you choose. Choose the photo of your piece from your TOTEHM.</p>
           <!-- ⚠️ CETTE FAQ EST HORS de la règle « un texte qui EXPLIQUE se DÉCOUVRE » : ce sont des
                QUESTIONS qu'on ouvre quand on en a une, pas un récit qu'on déroule. Les mots sont ceux
                de /luxury, inchangés. Un seul tiroir ouvert à la fois. -->
           <div class="tz-faq" id="tz-faq">
             <details class="atelier-drawer" name="tzfaq"><summary>Totehmize my piece</summary>
-              <p>A box or a photograph inspires an artwork, hand-painted on a piece you own by an artist in your city.</p></details>
+              <p>Your TOTEHM element inspires the artwork. We accept any garment or accessory from Hermès, Louis Vuitton or Gucci. An artist in your city paints the piece by hand after we study its material.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>Pigments that outlive us</summary>
               <p>Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a high-end piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>Thirty days, or refunded</summary>
               <p>We give ourselves one month to find and secure the right artist — local, through a partner gallery — for your budget and your taste. If the project cannot be done, the deposit is refunded <span class="pin">in full</span>. Once the artist is secured, the work is in the gallery within two weeks.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We read the material</summary>
-              <p>Nothing is painted before your piece is studied. Your photo or video is read automatically, then by us: the material, its texture, its grain, its coating. Leather takes the work differently from coated canvas, and some finishes refuse it altogether. The primer and the paint are then chosen for that piece alone. That answer comes first, and it costs you nothing: if the piece cannot be painted, the deposit is refunded in full.</p></details>
+              <p>Nothing is painted before your piece is studied. Your photo is read automatically, then by us: the material, its texture, its grain, its coating. Leather takes the work differently from coated canvas, and some finishes refuse it altogether. The primer and the paint are then chosen for that piece alone. That answer comes first, and it costs you nothing: if the piece cannot be painted, the deposit is refunded in full.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We find your artist, where you are</summary>
               <p>Ask from Los Angeles, and the artist is from Los Angeles. It is written into the TOTEHM DNA. The mise en relation goes through a partner art gallery — the official and unavoidable intermediary — and we draw on the largest private network of galleries and artists there is. Your city, your budget and the style you chose decide who we go after: the higher the budget, the more prestigious the names we allow ourselves to approach. We give ourselves 30 days; past that, without an artist, you are refunded in full.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We prepare the piece</summary>
@@ -1655,7 +1549,39 @@ const PASSAGE=(()=>{
             <details class="atelier-drawer" name="tzfaq"><summary>The deposit</summary>
               <p><span id="tz-how-price">770 €</span> deposits the project: it pays for the study of your material, the tests on it and the search for your artist. If no artist is secured within 30 days, or if the piece cannot take the work, you are refunded in full. If it can, we tell you the price of the artwork before anything is painted, and the deposit counts towards it.</p></details>
           </div>
-        </details>
+        </div>
+      </div>
+      <button type="button" class="k2r is-select tz-method" id="tz-kind" aria-pressed="true"
+        aria-label="Select Hand Painting or Streetwear" aria-controls="tz-sw tz-hp">
+        <i class="k2k" aria-hidden="true"></i><span class="k2l"><span class="tz-label-sw">Streetwear</span><span class="tz-label-hp">Hand Painting</span></span>
+      </button>
+      <!-- STREETWEAR : le vêtement, sa taille et tout ce que disait la vue Cloth — en diapositives. -->
+      <div class="tz-sw" id="tz-sw" hidden>
+        <!-- 05/10 : la collection du moment, au format des marques — un NOM, jamais un logo. -->
+        <div class="brand-names" id="collab">Totehm x Champion 2026</div>
+        <div id="sw-col-sold"></div>
+        <div id="tz-viewer" aria-label="The collection"><div id="tz-track"></div></div>
+        <div class="tz-dots" id="tz-m-dots" aria-hidden="true"></div>
+        <div class="tz-dots" id="tz-a-dots" aria-hidden="true"></div>
+        <div id="tz-cl-title"></div>
+        <div id="tz-cl-facts"></div>
+        <div class="tz-sizes" id="tz-cl-sizes" role="radiogroup" aria-label="Size"></div>
+      </div>
+      <!-- HAND PAINTING : la pièce du membre, peinte à la main par un artiste local. -->
+      <div class="tz-hp" id="tz-hp">
+        <!-- 02/10 : les NOMS, jamais les logos (droit des marques). -->
+        <div class="brand-names">Hermès · Louis Vuitton · Gucci</div>
+        <div class="brand-legal">Independent. Not affiliated with these brands.</div>
+        <div class="tz-piece-photos" role="group" aria-label="Photo of your piece from my TOTEHM">
+          <h3 class="tz-title">Photo of your piece</h3>
+          <div class="bp-photos" id="tz-piece-photos"></div>
+          <p class="tz-note" id="tz-ph-note" role="status"></p>
+          <a class="bp-key" href="https://www.totehm.com/totehm" data-com="/totehm">My TOTEHM photos</a>
+        </div>
+        <div class="tz-chips" id="tz-br" role="radiogroup" aria-label="Brand"></div>
+        <input class="tz-field" id="tz-product" maxlength="60" placeholder="Exact product name" aria-label="Exact product name" autocomplete="off">
+        <input class="tz-field" id="tz-city" maxlength="60" placeholder="Your city" aria-label="Your city" autocomplete="address-level2">
+        <input class="tz-field" id="tz-about" maxlength="280" placeholder="About your piece (optional)" aria-label="About your piece (optional)">
         <div id="tz-nothp" hidden>
           <p class="tz-blind">The hand-painted totehmization is for TotehmPaper owners.</p>
           <button class="tz-cta" id="tz-gethp" type="button">Get Higher</button>
@@ -1671,12 +1597,9 @@ const PASSAGE=(()=>{
       </div>
       <div class="tz-panel" id="tz-st-why" hidden><p>Style sets the visual direction of your original artwork. Choose the textures, marks and colours you want your element to take on.</p></div>
       <div id="tz-styles" role="group" aria-label="Curated styles"></div>
-      <div class="tz-hp" id="tz-budget" hidden>
+      <div class="tz-hp" id="tz-budget">
         <h2 class="tz-title">Your budget for the artwork</h2>
         <div class="tz-chips" id="tz-bg" role="radiogroup" aria-label="Budget"></div>
-        <button class="tz-chip" id="tz-sr-import" type="button">Import a reference</button>
-        <input type="file" id="tz-sr-file" accept="image/*" class="hide">
-        <p class="tz-note" id="tz-sr-note" role="status"></p>
       </div>
       <p class="tz-note" id="tz-st-note" role="status"></p>
       <button type="button" class="tz-cta tz-advance" data-next="name" disabled>Continue to the name</button>
@@ -1717,30 +1640,6 @@ const PASSAGE=(()=>{
 </div>
 <button id="tz-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key side-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 
-<!-- ↑ ← → : CE QUE JE TOTEHMISE -->
-<div id="bv" role="dialog" aria-modal="true" aria-label="What I totehmize" aria-hidden="true" inert>
-  <div id="bv-head"><span id="bv-titre"></span><span id="bv-select-slot"></span></div>
-  <div id="bv-guide" hidden>
-    <p id="bv-copy" aria-live="polite"></p>
-    <button class="bp-key" id="bv-add" type="button">+ Photo</button>
-    <div class="bv-choose" id="bv-spot-layout" role="group" aria-label="Spot display" hidden>
-      <button type="button" id="bv-layout" class="k2r is-select" aria-label="Grid view" aria-pressed="true" aria-controls="bv-map bv-list"><i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="bv-world">World</span><span class="bv-grid">Grid</span></span></button>
-    </div>
-  </div>
-  <div id="bv-list"></div>
-  <div id="bv-project" class="bp-project" hidden></div>
-  <div id="bv-map" hidden>
-    <div id="bv-world">
-      <canvas id="rdr-base" aria-hidden="true"></canvas><canvas id="rdr-map" aria-label="World map of my spots"></canvas>
-      <button type="button" id="rdr-locate" class="k2" aria-label="Center on my location"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3"/></svg></button>
-      <span id="rdr-loc-note" role="status"></span>
-      <a id="rdr-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap</a>
-    </div>
-    <p id="bv-map-note" role="status"></p><div id="bv-map-pick"></div>
-  </div>
-  <div class="note dim" id="bv-note" role="status"></div>
-  <button id="bv-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
-</div>
 <!-- Lecteur de la route historique /greatness. -->
 <div id="bxd" role="dialog" aria-label="Think same but opposite" aria-modal="true" inert>
   <video id="gt-vid" controls playsinline preload="none" aria-label="Think same but opposite"></video>
@@ -1965,7 +1864,10 @@ const HIGHER_PROJECT=(()=>{
     if(!owner||!UUID.test(id||''))return null;
     try{
       const p=JSON.parse(sessionStorage.getItem(KEY+id));
-      if(p?.owner===owner&&p.id===id&&['box','media','spot'].includes(p.source))return p;
+      if(p?.owner===owner&&p.id===id&&p.source==='box'&&p.box){
+        const local=new Set(p.uploads.map(x=>x.id));
+        return {...p,shots:p.shots.filter(id=>!local.has(id)),uploads:[]};
+      }
     }catch(_){}
     return null;
   }
@@ -2005,25 +1907,12 @@ const HIGHER_PROJECT=(()=>{
       return photo;
     }finally{URL.revokeObjectURL(url);}
   }
-  async function upload(sb,owner,file,kind){
-    const photo=await jpeg(file),id=crypto.randomUUID(),bucket='element-media';
-    const path=owner+'/higher-projects/'+id+'.jpg';
-    const {error}=await sb.storage.from(bucket).upload(path,photo,{contentType:'image/jpeg',upsert:false});
-    if(error)throw error;
-    return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
-  }
-  /* 01/12 — le RÔLE d'un bouton dit son dessin (les boutons du panneau de totehm.com, `tools/boutique_project.css`) :
-     ce qui avance = `.take-primary`, les deux prises = `.cap-b` avec leurs icônes, le reste recule (du texte). */
-  const ROLE={continue:'is-main',photos:'is-main',camera:'is-cap',library:'is-cap'};
-  const ICONE={camera:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>',
-    library:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>'};
-  const key=(action,label,extra='')=>'<button class="bp-key'+(ROLE[action]?' '+ROLE[action]:'')+'" type="button" data-bp="'+action+'" '+extra+'>'+(ICONE[action]||'')+label+'</button>';
+  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
-  function editor(host,sb,p,{review=false,startUpload=false,start='',inlinePhotos=false,back,change,proceed,label,viewName=k=>k}={}){
+  function editor(host,sb,p,{back,change,proceed,label,photos:onPhotos,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
-    let step=p.source==='box'?(start==='photos'?'photos':'box'):'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
-    let gallery=[],renderedStep=null;
+    let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let gallery=[];
     host.hidden=false;
     function stop(){events.abort();host.replaceChildren();host.hidden=true;}
     function status(txt){issue=txt;const node=host.querySelector('.bp-status');if(node)node.textContent=txt;}
@@ -2049,7 +1938,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted&&(inlinePhotos||step==='photos'))paint();
+      if(!signal.aborted){ onPhotos?.(photos||[]); paint(); }
     }
     function boxHTML(){
       const box=p.box;
@@ -2066,16 +1955,6 @@ const HIGHER_PROJECT=(()=>{
         +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
         +(matter===false?key('retry-box','Retry loading the box'):'');
     }
-    function chooser(){
-      if(!more)return key('pick-file',p.source==='box'?'+ Photo':p.primary?'Change photo':'+ Photo',busy?'disabled':'');
-      return '<div class="bp-input-choices">'+
-        key('camera','Take a photo',busy?'disabled':'')+key('library','Choose a photo',busy?'disabled':'')+
-        '<input type="file" accept="image/*" capture="environment" data-bp-input="camera" hidden>'+
-        '<input type="file" accept="image/*" data-bp-input="library" hidden></div>';
-    }
-    function confirmKey(){
-      return proceed?key('continue',label?.()||'Continue',busy||!ready(p)?'disabled':''):'';
-    }
     function images(){
       host.querySelectorAll('[data-bp-img]').forEach(img=>{
         const x=gallery[Number(img.dataset.bpImg)];
@@ -2087,46 +1966,20 @@ const HIGHER_PROJECT=(()=>{
       });
     }
     function photoList(){
-      gallery=[...p.uploads,...(photos||[])];
+      gallery=photos||[];
       return (gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
         '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
         +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
-        +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+        +(photos===false?key('retry-photos','Retry loading photos'):'');
     }
     function paint(){
       const active=host.contains(document.activeElement)?document.activeElement:null;
       const focus=active?.dataset.bp;
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
-      let title='',content='',actions='';
-      if(step==='box'){
-        title='Choose what goes in';
-        content=boxHTML();
-        if(inlinePhotos){
-          content+=photoList();
-          actions=confirmKey()+(back?key('back','Choose another element'):'');
-        }else actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
-      }else if(step==='photos'){
-        title='Add photos';
-        content=photoList();
-        actions=key('box','Back to box')+confirmKey();
-      }else{
-        title=p.source==='spot'?'Your spot':'Your photo';
-        if(p.primary){
-          gallery=[p.primary];
-          content='<figure class="bp-hero">'+photoMarkup(p.primary,0)
-            +(p.primary.kind==='spot'&&!p.primary.uploaded?'<figcaption>'+escape(p.primary.txt)+'</figcaption>':'')+'</figure>';
-        }
-        if(p.primary?.uploaded&&p.source==='spot'){
-          content+='<label class="bp-place-label">Place<input type="text" class="bp-place" maxlength="100" autocomplete="off" data-bp-place value="'+escape(p.primary.place)+'"></label>';
-        }
-        if(p.box)content+=key('include','Include the box','aria-pressed="'+p.includeBox+'"')+(p.includeBox?boxHTML():'');
-        if(!p.primary||more||review)content+=chooser();
-        actions=(back?key('back','Back'):'')+confirmKey();
-      }
-      host.innerHTML='<div class="bp-content'+(step!==renderedStep?' is-entering':'')+'"><h2 tabindex="-1">'+title+'</h2>'+content+
+      const actions=key('continue',label?.()||'Continue')+(back?key('back','Choose another element'):'');
+      host.innerHTML='<div class="bp-content"><h2 tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
-      renderedStep=step;
       images();
       if(focus) [...host.querySelectorAll('[data-bp="'+focus+'"]:not(:disabled)')]
         .find(n=>n.dataset.index===index&&n.dataset.kind===kind&&n.dataset.text===text)?.focus({preventScroll:true});
@@ -2146,47 +1999,15 @@ const HIGHER_PROJECT=(()=>{
         const i=p.shots.indexOf(x.id);
         if(i<0&&p.shots.length>=MAX_PHOTOS){status('You can include up to 24 photos.');return;}
         toggle(p.shots,i,x.id);b.setAttribute('aria-pressed',String(i<0));status('');changed();
-      }else if(action==='include'){
-        p.includeBox=!p.includeBox;changed();loadBox();paint();
-      }else if(action==='photos'){
-        step='photos';loadPhotos();paint();host.querySelector('h2').focus({preventScroll:true});
-      }else if(action==='box'){
-        step='box';paint();host.querySelector('h2').focus({preventScroll:true});
       }else if(action==='retry-box'){matter=null;loadBox();paint();}
       else if(action==='retry-photos'){photos=null;loadPhotos();paint();}
-      else if(action==='pick-file'){more=true;paint();host.querySelector('[data-bp="camera"]').focus();}
-      else if(action==='camera'||action==='library'){host.querySelector('[data-bp-input="'+action+'"]').click();}
       else if(action==='back')back?.();
-      else if(action==='continue'&&ready(p)&&!busy)proceed?.(p);
+      else if(action==='continue'&&ready(p))proceed?.(p);
     },{signal});
-    host.addEventListener('input',e=>{
-      if(!e.target.matches('[data-bp-place]')||!p.primary)return;
-      p.primary.place=e.target.value;
-      const b=host.querySelector('[data-bp="continue"]');
-      if(b)b.disabled=!ready(p)||busy;
-      changed();
-    },{signal});
-    host.addEventListener('change',async e=>{
-      if(!e.target.matches('[data-bp-input]')||!e.target.files?.length||busy)return;
-      if(p.source==='box'&&(p.shots.length>=MAX_PHOTOS||p.uploads.length>=MAX_PHOTOS)){status('You can include up to 24 photos.');return;}
-      const file=e.target.files[0];
-      busy=true;issue='Adding your photo…';paint();changed();
-      try{
-        const x=await upload(sb,p.owner,file,p.source==='spot'?'spot':'media');
-        if(signal.aborted)return;
-        if(p.source==='box'){p.uploads.unshift(x);p.shots.unshift(x.id);}
-        else{p.primary=x;p.box=null;p.includeBox=false;p.matter=[];}
-        more=false;issue='';
-      }catch(_){issue='Could not add this photo. Try another image.';}
-      finally{
-        busy=false;
-        if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
-      }
-    },{signal});
-    loadBox();if(inlinePhotos||step==='photos')loadPhotos();paint();
-    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
+    loadBox();loadPhotos();paint();
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),status};
   }
-  return {draft,remember,read,ready,publicCopy,payload,editor};
+  return {draft,remember,read,ready,publicCopy,payload,editor,jpeg};
 })();
 /* ══ fin TOTEHMISATION JS ══ */
 
@@ -2194,8 +2015,6 @@ const HIGHER_PROJECT=(()=>{
 window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;
   $('decode-fs').classList.remove('show');
-  /* Revenir d'une page d'achat par « précédent » : la couche du choix est déjà refermée. */
-  $('bv').classList.remove('is-on','is-open','is-part'); document.body.classList.remove('is-bv');
 });
 
 /* DECODE a Totehm Cloth — 08/10 : LA PAGE DU CLOTH, L'ÉLÉMENT EN TÊTE.
@@ -3029,800 +2848,6 @@ $('bq-select').onclick=()=>{
 };
 $('tz-x').onclick=()=>MODE.set('neutre');
 
-/* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
-function creerLocalisation(){
-  let dernier=null, vol=null, erreur=0;
-  function lecture(options){
-    return new Promise(resolve=>{
-      const service=navigator.geolocation;
-      if(!service){ resolve({code:2}); return; }
-      const timer=setTimeout(()=>resolve({code:3}),options.timeout+750);
-      const fin=r=>{ clearTimeout(timer); resolve(r); };
-      try{
-        service.getCurrentPosition(({coords})=>{
-          const {latitude:lat,longitude:lng,accuracy}=coords;
-          fin(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180
-            ?{point:{lat,lng,accuracy}}:{code:2});
-        },e=>fin({code:e.code}),options);
-      }catch(_){ fin({code:2}); }
-    });
-  }
-  function demander({frais=false,precis=false}={}){
-    const age=dernier?Date.now()-dernier.at:Infinity;
-    if(vol) return vol;
-    if(!frais&&age<120000&&(!precis||dernier.point.accuracy<=250)) return Promise.resolve(dernier.point);
-    vol=(async()=>{
-      const a=await lecture({enableHighAccuracy:precis,timeout:precis?8000:5000,maximumAge:frais?0:120000});
-      if(a.code===1){ dernier=null; erreur=1; return null; }
-      let point=a.point;
-      if(!point||(!precis&&point.accuracy>5000)){
-        const b=await lecture({enableHighAccuracy:!precis,timeout:6500,maximumAge:frais?0:120000});
-        if(b.code===1){ dernier=null; erreur=1; return null; }
-        if(b.point&&(!point||b.point.accuracy<point.accuracy)) point=b.point;
-      }
-      if(point){ dernier={point,at:Date.now()}; erreur=0; return point; }
-      erreur=a.code||2;
-      return !precis&&dernier&&Date.now()-dernier.at<300000?dernier.point:null;
-    })().finally(()=>{ vol=null; });
-    return vol;
-  }
-  /* Pourquoi le dernier relevé a échoué : 1 = refusé par le navigateur, 2 = introuvable, 3 = trop long. */
-  demander.erreur=()=>erreur;
-  return demander;
-}
-/* ══ fin LA POSITION DES SPOTS ══ */
-/* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
-  const $=id=>document.getElementById(id);
-  const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
-  const SEUIL_GLISSE=6, DELAI_TUILE=15000;
-  const etat={on:false, terres:0, points:0, groupes:0, repartis:0, villes:0, sans:0, zoom:1, centre:false, position:false};
-  let terre=null, terreP=null, lon0=8, lat0=28, k=1, tenu=null, pinch=null, pts=[], lieux=[], seq=0, rq=0, pique=null, epingle=null;
-  let geoSeq=0, geoAttente=false, ici=null, dernierTap=null, trajet=null, roue=null, zoomDoigt=null, repartition=null;
-  let niveau=-1, niveauDepuis=0;
-  const ptrs=new Map(), tuiles=new Map();
-  const cv=()=>$('rdr-map'), fond=$('rdr-base'), loc=$('rdr-locate'), note=$('rdr-loc-note'), credit=$('rdr-map-credit');
-  const logoPosition=loc.querySelector('img');
-  logoPosition?.addEventListener('load',kick);
-  const reduit=matchMedia('(prefers-reduced-motion: reduce)');
-  const borner=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const longitude=l=>((l+180)%360+360)%360-180;
-  const latitude=l=>borner(l,-85,85);
-  const doux=t=>t*t*(3-2*t);
-  const mercY=la=>(1-Math.asinh(Math.tan(borner(la,-85.0511,85.0511)*D))/Math.PI)/2;
-  const latMerc=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))/D;
-
-  const geo=()=>geometrie(cv().clientWidth||innerWidth,cv().clientHeight||innerHeight);
-  let ancreTouche='';
-  function poserTouche(g,w,h){
-    const x=Math.round(Math.min(w-30,g.cx+g.R0*.74+12));
-    const y=Math.round(Math.min(h-30,g.cy+g.R0*.74+12));
-    const cle=x+':'+y;
-    if(cle===ancreTouche) return;
-    ancreTouche=cle;
-    for(const el of [loc,note]){
-      el.style.setProperty('--loc-x',x+'px');
-      el.style.setProperty('--loc-y',y+'px');
-    }
-  }
-  function coord(lng,lat){
-    const l=lng*D, p=lat*D, c=Math.cos(p);
-    return {lng,lat, y:mercY(lat), a:c*Math.cos(l), b:c*Math.sin(l), c:Math.sin(p)};
-  }
-  function chargerTerre(){
-    if(!terreP) terreP=fetch('/assets/earth.json').then(r=>r.ok?r.json():[])
-      .then(data=>Array.isArray(data)?data.map(r=>{
-        const polygone=[];
-        for(let i=0;i<r.length;i+=2) polygone.push(coord(r[i],r[i+1]));
-        return polygone;
-      }):[])
-      .catch(e=>{ console.error('[earth]',e&&e.message||e); return []; })
-      .then(t=>{ terre=t; etat.terres=t.length; kick(); });
-  }
-  function camera(g){
-    const r=g.R0*k, rotation=lon0*D, inclinaison=lat0*D, cos=Math.cos(inclinaison);
-    const mix=doux(borner(Math.log(k/2.4)/Math.log(ZOOM_PLAN/2.4),0,1));
-    return {cx:g.cx, cy:g.cy, r, mix, echelle:2*Math.PI*r*cos, x:(lon0+180)/360,
-      y:mercY(lat0), cos, sin:Math.sin(inclinaison), cosLon:Math.cos(rotation), sinLon:Math.sin(rotation)};
-  }
-  function projeter(q,g,cote=false){
-    const mx=g.echelle*longitude(q.lng-lon0)/360, my=g.echelle*(q.y-g.y);
-    if(g.mix===1) return [g.cx+mx,g.cy+my,1];
-    const vers=q.a*g.cosLon+q.b*g.sinLon;
-    const devant=g.sin*q.c+g.cos*vers;
-    let x=g.r*(q.b*g.cosLon-q.a*g.sinLon), y=-g.r*(g.cos*q.c-g.sin*vers);
-    if(cote&&devant<0){
-      const r=g.r/(Math.hypot(x,y)||1); x*=r; y*=r;
-    }
-    return [g.cx+x+(mx-x)*g.mix,g.cy+y+(my-y)*g.mix,devant];
-  }
-  function inverse(x,y,g){
-    const rx=(x-g.cx)/g.r, ry=(g.cy-y)/g.r, r=Math.hypot(rx,ry);
-    const ll=g.mix===0?null:{lat:latitude(latMerc(g.y+(y-g.cy)/g.echelle)),lng:longitude(lon0+(x-g.cx)*360/g.echelle)};
-    if(g.mix===1) return ll;
-    if(g.mix===0){
-      if(r>1) return null; if(r<1e-9) return {lat:lat0,lng:lon0};
-      const z=Math.sqrt(Math.max(0,1-r*r));
-      return {lat:Math.asin(borner(z*g.sin+ry*g.cos,-1,1))/D,
-        lng:longitude(lon0+Math.atan2(rx,z*g.cos-ry*g.sin)/D)};
-    }
-    /* Au milieu de la transition, inverser localement la projection mélangée. */
-    const delta=.001;
-    for(let i=0;i<4;i++){
-      const [px,py]=projeter(coord(ll.lng,ll.lat),g);
-      if(Math.hypot(x-px,y-py)<.03) break;
-      const [hx,hy]=projeter(coord(ll.lng+delta,ll.lat),g);
-      const [vx,vy]=projeter(coord(ll.lng,ll.lat+delta),g);
-      const a=hx-px, b=vx-px, c=hy-py, d=vy-py, det=a*d-b*c;
-      if(Math.abs(det)<1e-9) break;
-      ll.lng=longitude(ll.lng+delta*(d*(x-px)-b*(y-py))/det);
-      ll.lat=latitude(ll.lat+delta*(a*(y-py)-c*(x-px))/det);
-    }
-    return ll;
-  }
-  function zoomerVers(n,x,y,ancre,g){
-    k=borner(n,1,ZOOM_MAX);
-    if(!ancre) return;
-    for(let i=0;i<3;i++){
-      const sous=inverse(x,y,camera(g)); if(!sous) break;
-      lon0=longitude(lon0+longitude(ancre.lng-sous.lng));
-      lat0=latitude(lat0+ancre.lat-sous.lat);
-    }
-  }
-  function voler(lat,lng,zoom,ms,fin){
-    roue=null; zoomDoigt=null;
-    if(reduit.matches){
-      lat0=latitude(lat); lon0=longitude(lng); k=zoom; trajet=null;
-      fin?.(null); kick(); return;
-    }
-    trajet={t:performance.now(), lat:lat0, lon:lon0, k, dy:latitude(lat)-lat0, dx:longitude(lng-lon0),zoom,ms,fin};
-    kick();
-  }
-  function avancer(t,g){
-    if(trajet){
-      const v=trajet, p=borner((t-v.t)/v.ms,0,1), f=doux(p);
-      lon0=longitude(v.lon+v.dx*doux(Math.min(1,p/.78))); lat0=v.lat+v.dy*doux(Math.min(1,p/.78));
-      k=v.k*(v.zoom/v.k)**f;
-      if(p===1){ trajet=null; v.fin?.(t); }
-    }else if(zoomDoigt){
-      const {k1,x,y,ancre}=zoomDoigt; zoomDoigt=null;
-      zoomerVers(k1,x,y,ancre,g);
-    }else if(roue){
-      const w=roue, reste=Math.log(w.k/k), dt=borner(t-w.t,8,40);
-      const fini=reduit.matches||Math.abs(reste)<.002;
-      const pas=borner(reste*(1-Math.exp(-dt/53)),-dt*.013,dt*.013);
-      zoomerVers(fini?w.k:k*Math.exp(pas),w.x,w.y,w.ancre,g);
-      if(fini) roue=null; else w.t=t;
-    }
-  }
-  function tuile(z,x,y,charger,maintenant){
-    const n=2**z, cle=z+'/'+((x%n+n)%n)+'/'+y;
-    let t=tuiles.get(cle);
-    if(charger&&(!t||(t.echec!=null&&maintenant-t.echec>=DELAI_TUILE))){
-      t={im:new Image(), at:null, echec:null};
-      t.im.referrerPolicy='strict-origin-when-cross-origin'; t.im.onload=()=>{ t.at=performance.now(); kick(); };
-      t.im.onerror=()=>{ t.echec=performance.now(); };
-      t.im.src='https://tile.openstreetmap.org/'+cle+'.png';
-      tuiles.set(cle,t);
-      if(tuiles.size>180) tuiles.delete(tuiles.keys().next().value);
-    }
-    return t;
-  }
-  /* Les tuiles déjà chargées restent visibles quand on change d'échelle. Une tuile nette remplace sa parente en fondu. */
-  function dessinerTuiles(ctx,g,w,h,t){
-    const z=borner(Math.round(Math.log2(g.echelle/256)),2,18), n=2**z, cote=g.echelle/n;
-    const dx=g.cx-g.x*g.echelle, dy=g.cy-g.y*g.echelle;
-    const x0=Math.floor(-dx/cote), x1=Math.ceil((w-dx)/cote)-1;
-    const y0=Math.floor(-dy/cote), y1=Math.ceil((h-dy)/cote)-1;
-    if(niveau!==z){ niveau=z; niveauDepuis=t; }
-    const charger=navigator.onLine&&((!trajet&&!roue&&!pinch)||t-niveauDepuis>100);
-    let peint=false, couvre=y0>=0&&y1<n, fondu=false;
-    for(let y=Math.max(0,y0);y<=Math.min(n-1,y1);y++) for(let x=x0;x<=x1;x++){
-      const a=tuile(z,x,y,charger,t), alpha=a?.at!=null?(reduit.matches?1:borner((t-a.at)/135,0,1)):0;
-      const l=dx+x*cote, top=dy+y*cote;
-      let compte=alpha===1;
-      if(alpha<1){
-        for(let zz=z-1;zz>=Math.max(2,z-5);zz--){
-          const facteur=2**(z-zz), i=Math.floor(x/facteur), j=Math.floor(y/facteur);
-          const parent=tuile(zz,i,j,false);
-          if(parent?.at==null) continue;
-          const taille=parent.im.naturalWidth/facteur;
-          ctx.drawImage(parent.im,(x-i*facteur)*taille,(y-j*facteur)*taille,taille,taille,l,top,cote,cote);
-          peint=true; compte=true; break;
-        }
-        if(!compte&&z<18){
-          let enfants=0;
-          for(let j=0;j<2;j++) for(let i=0;i<2;i++){
-            const enfant=tuile(z+1,x*2+i,y*2+j,false);
-            if(enfant?.at==null) continue;
-            ctx.drawImage(enfant.im,l+i*cote/2,top+j*cote/2,cote/2+.25,cote/2+.25);
-            enfants++; peint=true;
-          }
-          compte=enfants===4;
-        }
-      }
-      if(a?.at!=null){
-        ctx.globalAlpha=alpha;
-        ctx.drawImage(a.im,l,top,cote+.35,cote+.35);
-        ctx.globalAlpha=1; peint=true; fondu=fondu||alpha<1;
-      }
-      couvre=couvre&&compte;
-    }
-    return {peint,couvre,fondu};
-  }
-  function dessinerTerre(ctx,g,w,h){
-    /* Les gris ci-dessous passent par le même filtre monochrome que les tuiles. */
-    if(g.mix<1){
-      ctx.beginPath(); ctx.arc(g.cx,g.cy,g.r,0,2*Math.PI);
-      ctx.strokeStyle='#dcdcdc'; ctx.globalAlpha=1-g.mix; ctx.lineWidth=1;
-      ctx.stroke(); ctx.globalAlpha=1;
-    }
-    ctx.fillStyle='#dedede';
-    for(const polygone of terre||[]){
-      let visible=g.mix===1; ctx.beginPath();
-      for(let i=0;i<polygone.length;i++){
-        const [x,y,devant]=projeter(polygone[i],g,true);
-        if(devant>=0) visible=true;
-        if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y);
-      }
-      if(visible){ ctx.closePath(); ctx.fill(); }
-    }
-    ctx.fillStyle='#fbfbfb';
-    if(g.mix===1) ctx.fillRect(0,0,w,h);
-    else{ ctx.beginPath(); ctx.arc(g.cx,g.cy,g.r,0,2*Math.PI); ctx.fill(); }
-  }
-  function cadrerSpots(){
-    if(!lieux.length||etat.centre||geoAttente) return;
-    etat.centre=true; lon0=lieux[0].p.lng; lat0=latitude(lieux[0].p.lat);
-  }
-  async function situer(){
-    const s=++seq, l=spots();
-    const r=await Promise.all(l.map(async z=>{
-      const lieu=await lieuDe(z);
-      return lieu?{z, cle:'sp:'+z.id, p:{...coord(lieu.lng,lieu.lat),plein:lieu.plein}}:null;
-    }));
-    if(s!==seq) return;
-    lieux=r.filter(Boolean); etat.sans=r.length-lieux.length; etat.villes=lieux.filter(x=>!x.p.plein).length;
-    cadrerSpots(); kick();
-  }
-  function regrouper(g,w,h){
-    const groupes=[];
-    for(const lieu of lieux){
-      const [x,y,devant]=projeter(lieu.p,g);
-      if((g.mix<1&&devant<0)||x<0||y<0||x>w||y>h) continue;
-      const point={lieu,x,y};
-      const voisin=groupes.find(a=>Math.hypot(a.x-x,a.y-y)<26);
-      if(!voisin) groupes.push({...point,enfants:[point]});
-      else if(lieu.p.plein&&!voisin.lieu.p.plein){
-        Object.assign(voisin,point); voisin.enfants.unshift(point);
-      }else voisin.enfants.push(point);
-    }
-    return groupes;
-  }
-  function ecarter(ctx,marques,groupe,choisis,t,w,h){
-    const f=repartition.t==null?1:doux(borner((t-repartition.t)/210,0,1));
-    const tracer=(p,dx,dy)=>{
-      const x=p.x+(dx-p.x)*f, y=p.y+(dy-p.y)*f;
-      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(x,y); ctx.stroke();
-      marques.push({lieu:p.lieu,x,y,enfants:[p]});
-    };
-    const n=choisis.length;
-    ctx.strokeStyle=n>12?'rgba(165,165,178,.15)':'rgba(165,165,178,.35)'; ctx.lineWidth=1;
-    if(n<=12){
-      const r=Math.min(Math.max(25,n*28/(2*Math.PI)),Math.max(6,Math.min(w,h)/2-16));
-      const cx=borner(groupe.x,r+12,w-r-12), cy=borner(groupe.y,r+16,h-r-16);
-      choisis.forEach((p,i)=>{
-        const angle=-Math.PI/2+i*2*Math.PI/n;
-        tracer(p,cx+r*Math.cos(angle),cy+r*Math.sin(angle));
-      });
-    }else{
-      /* Une grille locale garde les gros groupes cliquables, même sur un écran étroit. */
-      const largeur=Math.max(1,w-40), hauteur=Math.max(1,h-100);
-      const cols=borner(Math.ceil(Math.sqrt(n*largeur/hauteur)),1,n), rangs=Math.ceil(n/cols);
-      const pas=Math.min(28,largeur/cols,hauteur/rangs), lx=(cols-1)*pas/2, ly=(rangs-1)*pas/2;
-      const x0=borner(groupe.x,lx+20,w-lx-20)-lx, y0=borner(groupe.y,ly+50,h-ly-50)-ly;
-      choisis.forEach((p,i)=>tracer(p,x0+i%cols*pas,y0+Math.floor(i/cols)*pas));
-    }
-    return f<1;
-  }
-  function pointLumineux(ctx,x,y,col,r,halo,plein=true){
-    ctx.shadowColor=col; ctx.shadowBlur=halo;
-    ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI);
-    if(plein){ ctx.fillStyle=col; ctx.fill(); }
-    else{ ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.stroke(); }
-    ctx.shadowBlur=0;
-  }
-  function dessiner(t){
-    rq=0; if(!etat.on) return;
-    const c=cv(), d=Math.min(2,devicePixelRatio||1), w=c.clientWidth, h=c.clientHeight;
-    if(!w||!h) return;
-    for(const el of [c,fond]){
-      const W=Math.round(w*d), H=Math.round(h*d);
-      if(el.width!==W||el.height!==H){ el.width=W; el.height=H; }
-    }
-    const geo0=geo(); poserTouche(geo0,w,h); avancer(t,geo0);
-    const g=camera(geo0), ctx=c.getContext('2d'), base=fond.getContext('2d');
-    for(const x of [ctx,base]){ x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); }
-    const tuilesEnVue=g.mix===1?dessinerTuiles(base,g,w,h,t):null;
-    if(!tuilesEnVue?.couvre){
-      base.globalCompositeOperation='destination-over'; dessinerTerre(base,g,w,h); base.globalCompositeOperation='source-over';
-    }
-    credit.hidden=!tuilesEnVue?.peint;
-    etat.position=false;
-    let positionLogo;
-    if(ici){
-      const [x,y,devant]=projeter(ici,g);
-      if((g.mix===1||devant>=0)&&x>=0&&x<=w&&y>=0&&y<=h){
-        if(logoPosition?.naturalWidth) positionLogo=[x,y];
-        else pointLumineux(ctx,x,y,'#fff',4,11);
-        etat.position=true;
-      }
-    }
-    let anime=false, repartis=0;
-    pts=[];
-    for(const groupe of regrouper(g,w,h)){
-      const choisis=repartition&&groupe.enfants.filter(p=>repartition.ids.has(p.lieu.cle));
-      if(!choisis?.length||groupe.enfants.length===1){ pts.push(groupe); continue; }
-      if(choisis.length>1){ anime=ecarter(ctx,pts,groupe,choisis,t,w,h)||anime; repartis+=choisis.length; }
-      else pts.push({...choisis[0],enfants:choisis});
-      const autres=groupe.enfants.filter(p=>!repartition.ids.has(p.lieu.cle));
-      if(autres.length) pts.push({...autres[0],enfants:autres});
-    }
-    for(const {lieu,x,y,enfants} of pts){
-      const z=lieu.z, col=couleur(z.intentions||((z.habit_box||{}).ints)||[]), n=enfants.length;
-      if(n===1){ pointLumineux(ctx,x,y,col,z.state==='am'?5.5:4,z.state==='am'?16:11,lieu.p.plein); continue; }
-      ctx.fillStyle='#101010'; ctx.beginPath(); ctx.arc(x,y,Math.max(11,5+String(n).length*3),0,2*Math.PI); ctx.fill();
-      ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.shadowColor=col; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
-      ctx.fillStyle='#fff'; ctx.font='700 10px "Space Mono", monospace';
-      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(n),x,y);
-    }
-    if(positionLogo){
-      const [x,y]=positionLogo;
-      ctx.drawImage(logoPosition,x-10,y-10,20,20);
-    }
-    if(epingle){
-      const [x,y,devant]=projeter(epingle,g);
-      if(g.mix===1||devant>=0){
-        ctx.beginPath(); ctx.arc(x,y,7,0,2*Math.PI); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
-        pointLumineux(ctx,x,y,'#fff',2,0);
-      }
-    }
-    etat.points=pts.reduce((n,p)=>n+p.enfants.length,0);
-    etat.groupes=pts.filter(p=>p.enfants.length>1).length;
-    etat.repartis=repartis; etat.zoom=Math.round(k*100)/100;
-    if(trajet||roue||anime||tuilesEnVue?.fondu) kick();
-  }
-  function kick(){ if(!rq&&etat.on) rq=requestAnimationFrame(dessiner); }
-  function annulerPosition(){ geoSeq++; geoAttente=false; loc.removeAttribute('aria-busy'); }
-  function interrompre(){ annulerPosition(); trajet=null; roue=null; zoomDoigt=null; }
-  function zoomerIci(clic=false){
-    if(!etat.on) return;
-    interrompre(); repartition=null; note.textContent='';
-    const s=++geoSeq; geoAttente=true;
-    loc.setAttribute('aria-busy','true');
-    /* La position se demande EXACTEMENT comme la prise d'un spot (`precis`) : haute précision, 8 s. Un ordinateur la
-       trouve par le Wi-Fi en plusieurs secondes ; à 5 s la carte abandonnait et repartait de zéro (12 s, ou rien). */
-    position({frais:clic,precis:true}).then(async p=>{
-      if(s!==geoSeq) return;
-      /* Le navigateur n'a rien donné (site bloqué, ordinateur sans Wi-Fi utilisable) : au geste, la carte va quand
-         même sur la VILLE de la connexion (`positionApprochee`, fournie par la page), sans point « ici » — elle
-         n'est qu'approchée —, et la ligne dit pourquoi le point exact manque. */
-      const refus=!p&&position.erreur?.()===1;
-      const ville=!p&&clic&&positionApprochee?await positionApprochee().catch(()=>null):null;
-      if(s!==geoSeq) return;
-      annulerPosition();
-      if(!p&&!ville){
-        if(clic) note.textContent=refus?'location blocked for this site · allow it in the browser':'location unavailable · try again';
-        cadrerSpots(); kick(); return;
-      }
-      etat.centre=true;
-      if(!p){
-        ici=null;
-        note.textContent=(refus?'location blocked for this site':'no exact location on this device')+' · around '+(ville.city||'you');
-        const c=coord(ville.lng,ville.lat); voler(c.lat,c.lng,ZOOM_VILLE,750); return;
-      }
-      ici=coord(p.lng,p.lat);
-      voler(ici.lat,ici.lng,ZOOM_VILLE,clic?750:1050);
-    });
-  }
-  loc.addEventListener('click',()=>zoomerIci(true));
-
-  function monde(){
-    const initial=k<=1.005&&Math.abs(lat0-28)<.01&&Math.abs(longitude(lon0-8))<.01;
-    if(!etat.on||pique||(!geoAttente&&!trajet&&!roue&&!repartition&&!ptrs.size&&initial)) return false;
-    interrompre(); relacherGeste(); dernierTap=null; repartition=null; etat.centre=true;
-    voler(28,8,1,620);
-    return true;
-  }
-
-  function dansDisque(x,y){
-    const g=geo();
-    if(k>=ZOOM_PLAN) return x>=12&&x<=cv().clientWidth-12;
-    return Math.hypot(x-g.cx,y-g.cy)<=g.R0*k;
-  }
-  function viser(x,y){
-    let best=null, dm=22;
-    for(const p of pts){ const dd=Math.hypot(p.x-x,p.y-y); if(dd<dm){ dm=dd; best=p; } }
-    return best;
-  }
-  function ouvrirGroupe(groupe){
-    const points=groupe.enfants, repere=groupe.lieu.p.lng, g=geo(), c=cv();
-    const l=points.map(o=>longitude(o.lieu.p.lng-repere)), ys=points.map(o=>o.lieu.p.y);
-    const gauche=Math.min(...l), droite=Math.max(...l), haut=Math.min(...ys), bas=Math.max(...ys);
-    const lng=longitude(repere+(gauche+droite)/2), lat=latitude(latMerc((haut+bas)/2));
-    const dx=(droite-gauche)/360, dy=bas-haut;
-    const maximum=Math.min((c.clientWidth-84)/Math.max(dx,1e-9),(Math.max(100,c.clientHeight-320))/Math.max(dy,1e-9));
-    const cible=dx<.000025&&dy<.000025?ZOOM_VILLE:maximum/(2*Math.PI*g.R0*Math.cos(lat*D));
-    const zoom=borner(cible,k,ZOOM_MAX);
-    const ids=new Set(points.map(o=>o.lieu.cle));
-    repartition=null; etat.centre=true;
-    const placer=t=>{ repartition={ids,t}; };
-    if(Math.abs(lat-lat0)<.00001&&Math.abs(longitude(lng-lon0))<.00001&&zoom===k){
-      placer(reduit.matches?null:performance.now()); kick(); return;
-    }
-    voler(lat,lng,zoom,borner(Math.log(zoom/k)*170,620,1150),placer);
-  }
-
-  const c=cv();
-  function relacherGeste(){
-    const ids=[...ptrs.keys()];
-    ptrs.clear(); tenu=null; pinch=null;
-    c.classList.remove('is-tenu');
-    for(const id of ids) if(c.hasPointerCapture(id)) c.releasePointerCapture(id);
-  }
-  c.addEventListener('pointerdown',e=>{
-    if(!etat.on||ptrs.size>=2||(e.pointerType==='mouse'&&e.button!==0)) return;
-    const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-    if(!ptrs.size&&!dansDisque(x,y)){ etat.horsDisque=(etat.horsDisque||0)+1; return; }
-    interrompre(); etat.centre=true; kick();
-    ptrs.set(e.pointerId,{x,y});
-    try{ c.setPointerCapture(e.pointerId); }catch(_){}
-    if(ptrs.size===2){
-      const [a,b]=[...ptrs.values()], gx=(a.x+b.x)/2, gy=(a.y+b.y)/2;
-      pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k,ancre:inverse(gx,gy,camera(geo()))};
-      tenu=null; dernierTap=null; repartition=null; return;
-    }
-    tenu={id:e.pointerId,x,y,bouge:false}; c.classList.add('is-tenu');
-  });
-  c.addEventListener('pointermove',e=>{
-    if(!ptrs.has(e.pointerId)) return;
-    const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-    ptrs.set(e.pointerId,{x,y});
-    if(pinch&&ptrs.size===2){
-      const [a,b]=[...ptrs.values()], ratio=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;
-      zoomDoigt={k1:pinch.k*ratio**1.6,x:(a.x+b.x)/2,y:(a.y+b.y)/2,ancre:pinch.ancre};
-      kick(); return;
-    }
-    if(!tenu||tenu.id!==e.pointerId) return;
-    const dx=x-tenu.x, dy=y-tenu.y;
-    if(!tenu.bouge){
-      if(Math.hypot(dx,dy)<=SEUIL_GLISSE) return;
-      tenu.bouge=true; repartition=null; dernierTap=null;
-    }
-    const g=camera(geo());
-    lon0=longitude(lon0-dx*360/g.echelle);
-    lat0=latitude(lat0+(1-g.mix)*dy/(D*g.r)+g.mix*(latMerc(g.y-dy/g.echelle)-lat0));
-    tenu.x=x; tenu.y=y; etat.tours=(etat.tours||0)+1; kick();
-  });
-  const relacher=e=>{
-    if(!ptrs.delete(e.pointerId)) return;
-    if(pinch){
-      if(zoomDoigt) avancer(performance.now(),geo());
-      pinch=null;
-      const [id,p]=ptrs.entries().next().value;
-      tenu={id,x:p.x,y:p.y,bouge:true};
-      kick(); return;
-    }
-    c.classList.remove('is-tenu');
-    if(!tenu||tenu.id!==e.pointerId) return; const tenu0=tenu; tenu=null;
-    const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-    if(e.type!=='pointerup'||tenu0.bouge||Math.hypot(x-tenu0.x,y-tenu0.y)>SEUIL_GLISSE){
-      dernierTap=null; return;
-    }
-    if(pique){
-      const ll=inverse(x,y,camera(geo())); if(!ll) return;
-      ll.lat=+ll.lat.toFixed(5); ll.lng=+ll.lng.toFixed(5);
-      epingle=coord(ll.lng,ll.lat); kick(); const f=pique; pique=null; f(ll); return;
-    }
-    const p=viser(x,y);
-    if(p){
-      dernierTap=null;
-      if(p.enfants.length>1&&groupesOuverts()) ouvrirGroupe(p);
-      else{
-        const cle=p.lieu.cle, avec=repartition?.ids.has(cle)?[cle,...[...repartition.ids].filter(o=>o!==cle)]:null;
-        avalerClic(); voir(cle,avec);
-      }
-      return;
-    }
-    const maintenant=performance.now();
-    if(dernierTap&&maintenant-dernierTap.t<320&&Math.hypot(x-dernierTap.x,y-dernierTap.y)<22){
-      dernierTap=null; repartition=null; viserZoom(k*2.5,x,y);
-    }else dernierTap={t:maintenant,x,y};
-  };
-  /* 02/12 — le spot s'ouvre au RELÂCHEMENT ; le navigateur envoie ensuite le clic à ce qui est sous le doigt, c'est-à-dire
-     à la touche du spot qui vient d'apparaître (mesuré : PASSES s'ouvrait toute seule). Ce clic-là est avalé, une fois,
-     500 ms au plus. */
-  function avalerClic(){
-    const t=performance.now();
-    const f=ev=>{ window.removeEventListener('click',f,true); if(performance.now()-t<500){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
-    window.addEventListener('click',f,true);
-    setTimeout(()=>window.removeEventListener('click',f,true),500);
-  }
-  c.addEventListener('pointerup',relacher);
-  c.addEventListener('pointercancel',relacher);
-  c.addEventListener('lostpointercapture',relacher);
-  function viserZoom(k1,x,y){
-    const proche=roue&&Math.hypot(roue.x-x,roue.y-y)<2;
-    const ancre=proche?roue.ancre:inverse(x,y,camera(geo()));
-    roue={k:borner(k1,1,ZOOM_MAX),x,y,ancre,t:roue?.t??performance.now()};
-    kick();
-  }
-  c.addEventListener('wheel',e=>{
-    const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-    if(!etat.on||!dansDisque(x,y)) return;
-    e.preventDefault(); e.stopPropagation();
-    if(!e.deltaY) return;
-    annulerPosition(); trajet=null; repartition=null; etat.centre=true;
-    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-    viserZoom((roue?.k??k)*Math.exp(-borner(pixels,-240,240)*.005),x,y);
-  },{passive:false});
-  window.addEventListener('resize',kick);
-  window.addEventListener('online',()=>{
-    for(const [cle,t] of tuiles) if(t.echec!=null) tuiles.delete(cle);
-    if(etat.on&&terre?.length===0){ terreP=null; chargerTerre(); }
-    kick();
-  });
-  return {
-    geo,
-    ouvrir(){
-      interrompre(); etat.on=true; etat.centre=false; lon0=8; lat0=28; k=1; ici=null; dernierTap=null; repartition=null; note.textContent='';
-      chargerTerre();
-      if(positionAuto()) zoomerIci();
-      situer(); kick();
-    },
-    fermer(){
-      etat.on=false; interrompre(); relacherGeste();
-      if(rq){ cancelAnimationFrame(rq); rq=0; }
-      credit.hidden=true;
-    },
-    maj(){ if(etat.on) situer(); },
-    rafraichir:kick, monde,
-    vider(){ seq++; lieux=[]; pts=[]; repartition=null; etat.centre=false; etat.points=0; etat.groupes=0; etat.repartis=0; },
-    ou:()=>pts.map(p=>[Math.round(p.x),Math.round(p.y)]),
-    dans(x,y){ if(!etat.on) return false; const r=c.getBoundingClientRect(); return dansDisque(x-r.left,y-r.top); },
-    piquer(f){
-      const a=pique; pique=typeof f==='function'?f:null;
-      if(pique){ interrompre(); repartition=null; etat.centre=true; kick(); }
-      if(a&&!pique) a(null);
-    },
-    epingler(ll){ epingle=ll&&typeof ll.lat==='number'?coord(ll.lng,ll.lat):null; kick(); },
-    pique:()=>!!pique,
-    etat:()=>Object.assign({},etat)
-  };
-}
-/* ══ fin LA CARTE DES SPOTS ══ */
-
-/* Les trois entrées préparent le même projet. La photo et la box ont leurs propres choix. */
-const VUES=(()=>{
-  const el=$('bv'), liste=$('bv-list'), note=$('bv-note');
-  const TITRE={g:'my media · choose a photo', d:'my spots · choose a spot'};
-  const GENRE={h:'habit',o:'objective',r:'repulsion',w:'story',v:'vision'};
-  const VUE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],['habits','habit','my habits','#333366'],
-             ['repulsions','repulsion','my repulsions','#743169'],['visions','vision','my vision','#36498c']];
-  const chantier=$('bv-project');
-  let edition=null, selection=null, debut=null, part=false;
-  let ouvert=null, seq=0, hist=false, retour=null;
-  let prises=[], miseEnPage='grid', lieux=[], chargeLieux=false, lieuxTermines=false;
-  const localisation=creerLocalisation();
-  const carte=creerCarteSpots({
-    spots:()=>lieux, lieuDe:z=>z.point, couleur:ints=>DC_INT[ints[0]]?.[1]||'#a6a6d5',
-    voir:cle=>{
-      const x=prises.find(o=>'sp:'+o.id===cle);
-      if(!x) return;
-      poserCarte($('bv-map-pick'),[x]);
-      $('bv-map-pick').querySelector('[data-k]')?.focus({preventScroll:true});
-    },
-    positionAuto:()=>false, position:localisation,
-    geometrie:(w,h)=>({cx:w/2,cy:h/2,R0:Math.min(w,h)*.43})
-  });
-  const vide=(t,ecrire)=>'<div class="bv-vide">'+esc(t)+(ecrire?'<br><button type="button" class="btn-sig" data-bv-com="1">'+esc(ecrire)+'</button>':'')+'</div>';
-  function guide(){
-    const source=ouvert==='d'?'spot':'photo';
-    $('bv-copy').textContent=TZ.kind()==='hand'
-      ? 'Choose a '+source+' to guide the artwork on your piece.'
-      : 'Choose a '+source+' to create a Totehm Cloth.';
-    $('bv-add').textContent=ouvert==='d'?'Add a spot':'+ Photo';
-  }
-  function nomMode(){return TZ.kind()==='hand'?'Continue to Hand Painting':'Continue to Streetwear';}
-  function retourChoix(){
-    edition?.stop();edition=null;selection=null;el.classList.remove('is-edit');
-    $('bv-guide').hidden=false;
-    $('bv-titre').textContent=TITRE[ouvert];
-    choisirDisposition(miseEnPage);
-    debut?.focus({preventScroll:true});debut=null;
-  }
-  function preparer(project,origine,ajout=false,etape=''){
-    if(edition||!ME)return;
-    /* Le chantier est un panneau de détail avec ses propres touches. */
-    selection=project;debut=origine;el.classList.add('is-edit');
-    $('bv-guide').hidden=true;liste.hidden=true;$('bv-map').hidden=true;carte.fermer();
-    $('bv-titre').textContent=project.source==='box'?'My TOTEHM':project.source==='spot'?'My spots':'My media';
-    edition=HIGHER_PROJECT.editor(chantier,sb,project,{
-      startUpload:ajout,start:etape,back:retourChoix,label:nomMode,viewName:vueDuJour,
-      proceed(p){
-        if(part)return;
-        if(!HIGHER_PROJECT.remember(p)){edition.status('Could not keep the selection. Try again.');return;}
-        part=true;
-        /* 03/12 — UNE SEULE PAGE : plus de tour de page vers /streetwear ni /luxury. Le projet ENTRE
-           dans le losange, qui s'ouvre sur sa vue Cloth. Aucun rechargement, donc aucune coupure. */
-        rendre();
-        TZ.reprendreProjet(p);
-      }
-    });
-    chantier.scrollTop=0;edition.focus();
-  }
-  $('bv-add').onclick=e=>{
-    if(!ouvert||ouvert==='h')return;
-    preparer(HIGHER_PROJECT.draft(ME.id,ouvert==='d'?'spot':'media'),e.currentTarget,true);
-  };
-  /* World ⇄ Grid : UNE touche SELECT, comme Map ⇄ Grid sur totehm.com. */
-  $('bv-layout').addEventListener('click',()=>choisirDisposition(miseEnPage==='grid'?'world':'grid'));
-  async function situerSpots(s){
-    if(chargeLieux||!prises.length) return;
-    chargeLieux=true;
-    const restant=prises.slice(), points=[];
-    $('bv-map-note').textContent='Locating your spots…';
-    await Promise.all(Array.from({length:Math.min(6,restant.length)},async()=>{
-      while(s===seq&&restant.length){
-        const x=restant.shift();
-        const {data}=await sb.rpc('spot_get',{p_id:x.id});
-        const exact=data?.spot?.exact;
-        if(exact&&Number.isFinite(exact.lat)&&Number.isFinite(exact.lng))
-          points.push({...x,point:{lat:exact.lat,lng:exact.lng,plein:true}});
-      }
-    }));
-    if(s!==seq) return;
-    const ordre=new Map(prises.map((x,i)=>[x.id,i]));
-    lieuxTermines=true;
-    lieux=points.sort((a,b)=>ordre.get(a.id)-ordre.get(b.id));
-    $('bv-map-note').textContent=lieux.length?'Choose a point to see its spot and box.':'Your spots without a map point are available in Grid.';
-    carte.maj();
-  }
-  function choisirDisposition(v){
-    miseEnPage=v;
-    const monde=v==='world';
-    $('bv-list').hidden=monde;
-    $('bv-map').hidden=!monde;
-    $('bv-layout').setAttribute('aria-pressed',String(!monde));
-    $('bv-layout').setAttribute('aria-label',monde?'World view':'Grid view');
-    if(!monde){ carte.fermer(); return; }
-    carte.ouvrir();
-    $('bv-map-note').textContent=lieux.length?'Choose a point to see its spot and box.':prises.length?'Locating your spots…':'';
-    if(lieuxTermines&&!lieux.length) $('bv-map-note').textContent=prises.length?'Your spots without a map point are available in Grid.':'No spot with a photo yet.';
-    situerSpots(seq);
-  }
-  let retourPrise='';
-  function ouvrir(d,prise=''){
-    if(d==='h'){ MODE.set('totehmize'); TZ.allerElement(); return; }   /* la BOX vit dans le losange (§ 5) */
-    if(!ME){ ECO_AUTH.login(false,'/?view='+({d:'spot',g:'media'})[d]+'&mode=totehmize'); return; }
-    if(ouvert) return; ouvert=d; part=false; retourPrise=prise; const s=++seq;
-    retour=document.activeElement;
-    bqInerte(true);
-    el.inert=false;
-    el.dataset.v=d; el.classList.remove('is-part','is-edit'); el.classList.add('is-on'); el.setAttribute('aria-hidden','false');
-    $('bv-guide').hidden=false;
-    $('bv-spot-layout').hidden=d!=='d';
-    prises=[]; lieux=[]; chargeLieux=false; lieuxTermines=false; carte.vider(); $('bv-map-pick').replaceChildren();
-    choisirDisposition('grid');
-    guide();
-    document.body.classList.add('is-bv');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(ouvert===d) el.classList.add('is-open'); }));
-    $('bv-titre').textContent=TITRE[d]; note.textContent='';
-    liste.innerHTML='<div class="bv-vide">…</div>'; liste.scrollTop=0;
-    /* Rouverte au retour d'un atelier, la vue est DÉJÀ sur son entrée d'historique : on n'en empile pas une seconde. */
-    try{ if(!history.state?.bv) history.pushState({bv:1},''); hist=true; }catch(_){ hist=false; }
-    $('bv-x').focus({preventScroll:true});
-    (d==='g'?medias:spots)(s);
-  }
-  function rendre(){ if(!ouvert) return; ouvert=null; hist=false; seq++;
-    edition?.stop();edition=null;selection=null;debut=null;part=false;
-    carte.fermer();
-    el.inert=true;
-    el.classList.remove('is-open'); el.setAttribute('aria-hidden','true'); document.body.classList.remove('is-bv');
-    bqInerte(false);
-    retour?.focus({preventScroll:true}); retour=null;
-    setTimeout(()=>{ if(!ouvert) el.classList.remove('is-on','is-edit'); },360); }
-  function fermer(){ if(!ouvert) return; if(hist&&history.state&&history.state.bv) history.back(); else rendre(); }
-  addEventListener('popstate',()=>{ if(ouvert) rendre(); });
-  function chargerPhoto(image,x){
-    if(x.vignette){ image.onerror=()=>{ image.onerror=null; if(x.photo) image.src=x.photo; }; image.src=x.vignette; }
-    else if(x.photo) image.src=x.photo;
-  }
-  function poserCarte(hote,items){
-    hote.innerHTML=items.map(x=>'<div class="sh-t '+x.classe+'" data-k="'+x.k+'" role="button" tabindex="0">'
-      +'<span class="sh-photo"><img alt="" loading="lazy"></span><span class="sh-place">'+esc(x.txt||'')+'</span>'
-      +(x.box?'<div class="dc-bx" style="--skin:'+x.skin+'">'+corpsBox(x.box)+'</div>':'')+'</div>').join('');
-    hote.querySelectorAll('.sh-t').forEach((a,i)=>chargerPhoto(a.querySelector('img'),items[i]));
-  }
-  /* L'identifiant reste celui que la page d'achat sait relire. */
-  async function tuiles(s,rpc,bucket,classe){
-    const [r,t]=await Promise.all([sb.rpc(rpc),sb.rpc('my_totehm')]); if(s!==seq) return;
-    if(r.error){ console.error('['+rpc+']',r.error.message); liste.innerHTML=vide('unavailable, try again'); return; }
-    if(t.error) console.error('[my_totehm]',t.error.message);
-    const arbre=t.data||{}, l=Array.isArray(r.data)?r.data:[];
-    if(!l.length){
-      liste.innerHTML=vide(classe==='m'?'No photo in your TOTEHM yet.':'No spot with a photo yet.');
-      if(classe==='s'){ lieuxTermines=true; $('bv-map-note').textContent='No spot with a photo yet.'; }
-      return;
-    }
-    prises=l.map((x,k)=>{
-      const kind=classe==='s'?'h':x.kind, ref=classe==='s'?x.habit:x.ref;
-      const [vue,,,skin]=VUE.find(v=>v[1]===GENRE[kind])||[];
-      const o=(arbre[vue]||[]).find(b=>kind==='h'?b.t===ref:String(b.id)===String(ref));
-      return {...x,k,classe,kind,ref,skin:skin||'#333366',
-        box:{text:o?.text||o?.t||(kind==='h'?ref:x.txt),is:o?.is||(o?.i?[o.i]:[])}};
-    });
-    poserCarte(liste,prises);
-    const nouveau=prises.find(x=>x.id===retourPrise);
-    if(nouveau){
-      const a=liste.querySelector('[data-k="'+nouveau.k+'"]');
-      a.classList.add('is-new'); a.focus({preventScroll:true}); a.scrollIntoView({block:'nearest'});
-    }
-    if(retourPrise&&!nouveau) note.textContent='The new item is not available here. Choose another photo or try again.';
-    retourPrise='';
-    if(miseEnPage==='world') situerSpots(s);
-    const {data:u,error}=await sb.storage.from(bucket).createSignedUrls(prises.flatMap(x=>[x.path+'.jpg',x.path]),3600);
-    if(s!==seq) return;
-    if(error){ console.error('[signed urls]',error.message); return; }
-    const url=new Map((u||[]).filter(r=>r?.signedUrl).map(r=>[r.path,r.signedUrl]));
-    prises.forEach(x=>{ x.vignette=url.get(x.path+'.jpg'); x.photo=url.get(x.path); });
-    el.querySelectorAll('.sh-t').forEach(a=>chargerPhoto(a.querySelector('img'),prises[Number(a.dataset.k)]));
-  }
-  const medias=s=>tuiles(s,'my_media_shots','element-media','m');
-  const spots=s=>tuiles(s,'my_spot_shots','moments','s');
-  function choisir(t){
-    if(!t||edition)return;
-    const x=prises[Number(t.dataset.k)];if(!x)return;
-    const source=ouvert==='d'?'spot':'media';
-    const primary={kind:source,id:x.id,path:x.path,txt:x.txt,bucket:source==='spot'?'moments':'element-media'};
-    const box=x.box?{...x.box,kind:GENRE[x.kind],ref:String(x.ref)}:null;
-    preparer(HIGHER_PROJECT.draft(ME.id,source,box,primary),t);
-  }
-  const pick='.sh-t[data-k]';
-  el.addEventListener('click',e=>{
-    if(e.target.closest('[data-bv-com]')){ ssoVersDomaine(sb,'com','https://www.totehm.com/totehm'); return; }
-    choisir(e.target.closest(pick));
-  });
-  el.addEventListener('keydown',e=>{
-    if((e.key==='Enter'||e.key===' ')&&e.target.matches(pick)){e.preventDefault();choisir(e.target);}
-  });
-  $('bv-x').onclick=fermer;
-  addEventListener('keydown',e=>{ if(ouvert&&e.key==='Escape'){e.preventDefault();e.stopPropagation();if(edition)retourChoix();else fermer();} },true);
-  addEventListener('pageshow',e=>{
-    if(!e.persisted||!selection)return;
-    const saved=HIGHER_PROJECT.read(selection.id,ME?.id);
-    if(saved){Object.assign(selection,saved);edition?.refresh();}
-    el.classList.remove('is-part');part=false;
-    const u=new URL(location.href);
-    if(u.searchParams.has('project')){ for(const k of ['view','mode','project']) u.searchParams.delete(k); history.replaceState(history.state,'',u); }
-  });
-  return { ouvrir, fermer, ouvert:()=>ouvert, modeChange(){
-    if(!ouvert)return;
-    guide();edition?.refresh();
-  },
-  rendre,
-  edition:()=>!!edition,
-  bouge:()=>!ouvert&&el.classList.contains('is-on'),
-  /* 30/11 — le retour d'un atelier sans le cache du navigateur : la vue rouvre le chantier du projet gardé dans l'onglet. */
-  reprendre(id){
-    const p=ME&&HIGHER_PROJECT.read(id,ME.id);
-    if(!p||!ouvert)return false;
-    preparer(p,null,false,'photos');
-    return true;
-  } };
-
-})();
-
 /* GREATNESS : le clic lance le film dans la page, avec le son si le navigateur l'autorise. */
 const GREAT=(()=>{
   const panneau=$('bxd'), video=$('gt-vid'), bouton=$('bq-start');
@@ -3840,7 +2865,7 @@ const GREAT=(()=>{
     }
   }
   function montrer(){
-    if(ouvert||HB.mode||HI.occupe()||VUES.ouvert()) return false;
+    if(ouvert||HB.mode||HI.occupe()) return false;
     ouvert=true;
     retour=document.activeElement===document.body?bouton:document.activeElement;
     bqInerte(true);
@@ -4006,9 +3031,9 @@ const TZ=(()=>{
 
   let ici='center', ouvert=false, sortante=null, ACCES=null, support=[], styles=[], stylesLus=false, styleSeq=0, stylesEnCours=null;
   let ci=0, ai=0, ANG={}, IMG={}, PRINT={}, TEST=false, EN_COURS=false, chargeAtelier=null;
-  let PROJECT=null, editeur=null, apercu='';
-  const F={kind:'streetwear',support:null,size:'',style:null,styleRef:null,budget:0,
-           nameRaw:'',nameOk:false,photo:null,media:null,mediaKind:'photo',brand:'',want:null};
+  let PROJECT=null, editeur=null, apercu='', photosBox=null;
+  const F={kind:'hand',support:null,size:'',style:null,styleRef:null,budget:0,
+           nameRaw:'',nameOk:false,photo:null,media:null,mediaKind:'photo',brand:'',pieceShot:'',want:null};
   const hp=()=>F.kind==='hand';
   const dispo=s=>Math.max((s?.max_pieces||0)-(s?.claimed||0),0);
   const prix=s=>Number(s?.price||0)+' €';
@@ -4021,7 +3046,7 @@ const TZ=(()=>{
     return dispo(F.support)>0&&!!v&&(!v.availability||v.availability==='active'); };
   const aPiece=()=>!!F.photo&&!!F.brand&&$('tz-product').value.trim().length>1&&$('tz-city').value.trim().length>1;
   function pret(c){
-    if(c==='up') return !!PROJECT&&HIGHER_PROJECT.ready(PROJECT)&&!editeur?.busy();
+    if(c==='up') return !!PROJECT&&HIGHER_PROJECT.ready(PROJECT);
     if(c==='left') return hp()?aPiece()&&!ENVOI:aCloth();
     if(c==='right') return hp()?(!!(F.style||F.styleRef)&&!!F.budget):!!F.style;
     if(c==='name') return F.nameOk;
@@ -4048,7 +3073,7 @@ const TZ=(()=>{
       else cible.focus({preventScroll:true});
     }
     if(c==='up') peindreBoites();
-    if(c==='right') entrerStyle();
+    if(c==='right'){ if(hp()&&!ACCES) lireAcces(); entrerStyle(); }
     if(c==='name') entrerNom(); else quitterNom();
     if(c==='down') entrerOrder();
     if(c==='left') entrerCloth();
@@ -4081,7 +3106,7 @@ const TZ=(()=>{
     $(b.getAttribute('aria-controls')).hidden=!open;
   });
 
-  const libre=()=>ouvert&&!VUES.ouvert()&&!GREAT.ouvert()&&!EN_COURS&&!HI.occupe()&&!editeur?.busy()
+  const libre=()=>ouvert&&!GREAT.ouvert()&&!EN_COURS&&!HI.occupe()&&!ENVOI
     &&!document.body.classList.contains('eco-modal')&&!$('dc-full').classList.contains('show');
   const voisin=d=>PARCOURS[PARCOURS.indexOf(ici)+d];
   function aller(d){
@@ -4097,7 +3122,7 @@ const TZ=(()=>{
     return false;
   }
   addEventListener('keydown',e=>{
-    if(!ouvert||VUES.ouvert()||GREAT.ouvert()||document.body.classList.contains('eco-modal')||$('dc-full').classList.contains('show')) return;
+    if(!ouvert||GREAT.ouvert()||document.body.classList.contains('eco-modal')||$('dc-full').classList.contains('show')) return;
     if(e.key==='Escape'){ e.preventDefault(); MODE.set('neutre'); return; }
     if(!libre()||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
     const d={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1}[e.key];
@@ -4221,13 +3246,12 @@ const TZ=(()=>{
   }
   function ouvrirChantier(projet,focus=true){
     editeur?.stop();
-    PROJECT=projet;
+    PROJECT=projet; photosBox=null;
+    F.photo=null; F.media=null; F.pieceShot=''; apercu='';
     deplier(false);
-    if(projet.source!=='box'){
-      editeur=null; peindre(); garder(); return;
-    }
     editeur=HIGHER_PROJECT.editor(chantier,sb,projet,{
-      inlinePhotos:true,viewName:vueDuJour,label:()=> 'Continue to the piece',
+      viewName:vueDuJour,label:()=> 'Continue to the piece',
+      photos(shots){ photosBox=shots; if(ici==='left'&&hp()) peindrePhotosPiece(); },
       back(){ fermerChantier(); touches[0].focus({preventScroll:true}); },
       change(){ HIGHER_PROJECT.remember(projet); peindre(); garder(); },
       proceed(p){
@@ -4245,8 +3269,6 @@ const TZ=(()=>{
   }
   element.addEventListener('click',e=>{
     if(e.target.closest('[data-tz-com]')){ ssoVersDomaine(sb,'com','https://www.totehm.com/totehm'); return; }
-    const source=e.target.closest('[data-source]');
-    if(source){ VUES.ouvrir(source.dataset.source); return; }
     const b=e.target.closest('[data-tz-kind]'); if(b) choisirBox(b);
   });
   element.addEventListener('keydown',e=>{
@@ -4307,22 +3329,22 @@ const TZ=(()=>{
     placer(n.dataset.vers);
   });
 
-  $('tz-streetwear').onclick=()=>{ if(hp()) poserKind('streetwear'); };
-  $('tz-kind').onclick=()=>{ if(!hp()) poserKind('hand'); };
+  $('tz-kind').onclick=()=>poserKind(hp()?'streetwear':'hand');
   function poserKind(k){
     F.kind=k==='hand'?'hand':'streetwear';
-    $('tz-streetwear').setAttribute('aria-pressed',String(!hp()));
     $('tz-kind').setAttribute('aria-pressed',String(hp()));
+    $('tz-piece-title').textContent=hp()?'Choose your own cloth or accessory':'Choose a cloth support';
     $('tz-sw').hidden=hp(); $('tz-hp').hidden=!hp();
+    $('tz-hp-why').hidden=!hp();
     $('tz-budget').hidden=!hp();
-    if(hp()) lireAcces(); else chargerSupports();
     F.style=null; F.styleRef=null; styles=[]; stylesLus=false; styleSeq++; stylesEnCours=null; $('tz-styles').replaceChildren();
     if(ouvert){
+      if(ici==='left') entrerCloth();
       if(ici==='right') entrerStyle();
       peindre(); garder();
-    }
+    }else if(hp()) lireAcces();
   }
-  function entrerCloth(){ if(hp()) lireAcces(); else chargerSupports(); }
+  function entrerCloth(){ if(hp()){ peindrePhotosPiece(); lireAcces(); } else chargerSupports(); }
 
   /* STREETWEAR — le vêtement, sa taille et tout ce que disait la vue Cloth, en DIAPOSITIVES. */
   async function chargerSupports(){
@@ -4472,89 +3494,55 @@ const TZ=(()=>{
     });
   }
   for(const id of ['tz-product','tz-city']) $(id).addEventListener('input',()=>{ peindre(); garder(); });
-  /* UNE PHOTO **OU UNE VIDÉO HD**, EN PREMIER (11/11, Wah). Deux fichiers dans le dossier privé du
-     membre : `media` (ce qu'il a envoyé) et `photo` (TOUJOURS une image — le modèle de vision lit une
-     image). La page n'envoie ensuite que des CHEMINS ; `luxury-quote` vérifie qu'ils sont les siens. */
-  const monChemin=ext=>ME.id+'/'+(crypto.randomUUID?crypto.randomUUID():String(Date.now()))+'.'+ext;
-  function versJpeg(src,w,h){
-    const max=1600, k=Math.min(1,max/Math.max(w,h));
-    const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
-    c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-    return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+  const photosPiece=$('tz-piece-photos');
+  function peindrePhotosPiece(){
+    photosPiece.replaceChildren();
+    if(!photosBox?.length){
+      mot('tz-ph-note','',photosBox?'Link a photo of your piece to this element on totehm.com.':'');
+      return;
+    }
+    mot('tz-ph-note','','');
+    for(const photo of photosBox){
+      if(!['element-media','moments'].includes(photo.bucket)||!photo.path) continue;
+      const b=document.createElement('button');
+      b.type='button'; b.className='bp-pic';
+      b.setAttribute('aria-label',photo.txt||'Photo of your piece');
+      b.setAttribute('aria-pressed',String(F.pieceShot===photo.id));
+      const cadre=document.createElement('span'), img=document.createElement('img');
+      cadre.className='bp-image is-'+(photo.kind==='spot'?'spot':'media');
+      img.alt=''; cadre.append(img); b.append(cadre); photosPiece.append(b);
+      const path=/\.(mp4|mov|webm|m4v)$/i.test(photo.path)?photo.path+'.jpg':photo.path;
+      const signed=sb.storage.from(photo.bucket).createSignedUrl(path,3600);
+      signed.then(({data})=>{
+        if(!data?.signedUrl){ b.disabled=true; return; }
+        img.src=data.signedUrl;
+        if(F.pieceShot===photo.id&&b.isConnected) apercu=data.signedUrl;
+      });
+      b.onclick=async()=>{
+        if(ENVOI||F.pieceShot===photo.id||!ME) return;
+        const projet=PROJECT, owner=ME.id;
+        ENVOI=true; peindre();
+        mot('tz-ph-note','','Preparing photo…');
+        try{
+          const {data}=await signed;
+          const response=await fetch(data.signedUrl);
+          if(!response.ok) throw new Error('Photo unavailable');
+          const image=await HIGHER_PROJECT.jpeg(await response.blob());
+          if(projet!==PROJECT||owner!==ME?.id) return;
+          const path=owner+'/'+crypto.randomUUID()+'.jpg';
+          const {error}=await sb.storage.from('luxury-pieces').upload(path,image,{contentType:'image/jpeg',upsert:false});
+          if(error) throw error;
+          if(projet!==PROJECT||owner!==ME?.id) return;
+          F.photo=F.media=path; F.mediaKind='photo'; F.pieceShot=photo.id;
+          apercu=data.signedUrl;
+          for(const n of photosPiece.children) n.setAttribute('aria-pressed',String(n===b));
+          mot('tz-ph-note','',''); garder();
+        }catch(error){ console.error('[hand painting photo]',error); mot('tz-ph-note','no','Photo unavailable — try again'); }
+        finally{ ENVOI=false; peindre(); }
+      };
+    }
   }
-  async function reduire(f){
-    const i=await new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=ko; im.src=URL.createObjectURL(f); });
-    const b=await versJpeg(i,i.width,i.height); URL.revokeObjectURL(i.src); return b;
-  }
-  async function imageDeVideo(f){
-    const u=URL.createObjectURL(f);
-    try{
-      const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto'; v.src=u;
-      await new Promise((ok,ko)=>{ v.onloadeddata=ok; v.onerror=()=>ko(new Error('video')); });
-      const t=Math.min(1,(v.duration||2)/2);
-      await new Promise((ok,ko)=>{ v.onseeked=ok; v.onerror=()=>ko(new Error('seek')); v.currentTime=t; });
-      return await versJpeg(v,v.videoWidth||1280,v.videoHeight||720);
-    }finally{ URL.revokeObjectURL(u); }
-  }
-  async function deposer(blob,chemin,type){
-    const {error}=await sb.storage.from('luxury-pieces').upload(chemin,blob,{contentType:type,upsert:false});
-    if(error){ console.error('[hand painting media]',error.message); return false; }
-    return true;
-  }
-  $('tz-ph-capture').onclick=()=>$('tz-ph-cam').click();
-  $('tz-ph-import').onclick=()=>$('tz-ph-file').click();
-  async function envoyerPiece(e){
-    const f=e.target.files&&e.target.files[0]; e.target.value='';
-    if(!f||ENVOI) return;
-    if(!ME){ ECO_AUTH.login(false,'/?mode=totehmize'); return; }
-    const video=/^video\//.test(f.type);
-    if(!video&&!/^image\//.test(f.type)){ mot('tz-ph-note','no','a photo or a video, please'); return; }
-    if(f.size>50*1024*1024){ mot('tz-ph-note','no','this file is too heavy (50 MB max)'); return; }
-    ENVOI=true; $('tz-ph-tile').classList.add('is-busy'); peindre();
-    mot('tz-ph-note','',video?'sending the video…':'sending the photo…');
-    try{
-      const fixe=video?await imageDeVideo(f):await reduire(f);
-      if(!fixe){ mot('tz-ph-note','no','this file could not be read'); return; }
-      const pPhoto=monChemin('jpg');
-      if(!await deposer(fixe,pPhoto,'image/jpeg')){ mot('tz-ph-note','no','it did not go through'); return; }
-      let pMedia=pPhoto;
-      if(video){
-        const ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4)||'mp4';
-        pMedia=monChemin(ext);
-        if(!await deposer(f,pMedia,f.type)){ mot('tz-ph-note','no','the video did not go through'); return; }
-      }
-      F.photo=pPhoto; F.media=pMedia; F.mediaKind=video?'video':'photo';
-      const im=$('tz-ph-img'), vd=$('tz-ph-vid');
-      if(apercu) URL.revokeObjectURL(apercu);
-      apercu=URL.createObjectURL(fixe);
-      if(vd.getAttribute('src')){ URL.revokeObjectURL(vd.src); vd.removeAttribute('src'); }
-      if(video){ vd.src=URL.createObjectURL(f); vd.hidden=false; im.hidden=true; vd.play().catch(()=>{}); }
-      else{ im.src=apercu; im.hidden=false; vd.hidden=true; }
-      $('tz-ph-lab').textContent='';
-      mot('tz-ph-note','ok',video?'video received':'photo received');
-      peindre(); garder();
-    }catch(x){ console.error('[hand painting media]',x&&x.message||x); mot('tz-ph-note','no','it did not go through'); }
-    finally{ ENVOI=false; $('tz-ph-tile').classList.remove('is-busy'); peindre(); }
-  }
-  $('tz-ph-file').addEventListener('change',envoyerPiece);
-  $('tz-ph-cam').addEventListener('change',envoyerPiece);
   $('tz-gethp').onclick=()=>{ location.href='/discover'; };
-  /* LA RÉFÉRENCE DE STYLE — la photo du style d'un artiste aimé, quand aucun style de la liste ne va. */
-  let SR=false;
-  $('tz-sr-import').onclick=()=>$('tz-sr-file').click();
-  $('tz-sr-file').addEventListener('change',async e=>{
-    const f=e.target.files&&e.target.files[0]; e.target.value='';
-    if(!f||SR) return;
-    if(!ME){ ECO_AUTH.login(false,'/?mode=totehmize'); return; }
-    if(!/^image\//.test(f.type)){ mot('tz-sr-note','no','an image, please'); return; }
-    SR=true; mot('tz-sr-note','','sending…');
-    try{
-      const b=await reduire(f), chemin=monChemin('jpg');
-      if(!await deposer(b,chemin,'image/jpeg')){ mot('tz-sr-note','no','it did not go through'); return; }
-      F.styleRef=chemin; mot('tz-sr-note','ok','style received'); peindre(); garder();
-    }catch(x){ console.error('[style ref]',x&&x.message||x); mot('tz-sr-note','no','it did not go through'); }
-    finally{ SR=false; }
-  });
 
   /* La collection de styles dépend du mode de totehmisation. */
   const formes=new Map(), premiereForme=Math.floor(Math.random()*3);
@@ -4769,7 +3757,7 @@ const TZ=(()=>{
     try{ sessionStorage.setItem(FLOW,JSON.stringify({c:ici,kind:F.kind,sid:F.support?.id??null,sz:F.size||'',
       ai:F.support===courant()?ai:(ANG[support.indexOf(F.support)]||0),
       st:F.style?.id??null,sr:F.styleRef,bg:F.budget,nm:F.nameRaw,ok:F.nameOk,
-      ph:F.photo,md:F.media,mk:F.mediaKind,br:F.brand,
+      ph:F.photo,md:F.media,mk:F.mediaKind,br:F.brand,ps:F.pieceShot,
       pr:$('tz-product').value,cy:$('tz-city').value,ab:$('tz-about').value,
       project:PROJECT?.id||null})); }catch(_){}
   }
@@ -4779,13 +3767,13 @@ const TZ=(()=>{
     if(!f||!ME) return false;
     F.size=f.sz||''; F.styleRef=f.sr||null; F.budget=Number(f.bg)||0;
     F.nameRaw=f.nm||''; F.nameOk=!!f.ok;
-    F.photo=f.ph||null; F.media=f.md||null; F.mediaKind=f.mk||'photo'; F.brand=f.br||'';
+    if(f.project){ const p=HIGHER_PROJECT.read(f.project,ME.id); if(p) ouvrirChantier(p,false); }
+    F.photo=f.ph||null; F.media=f.md||null; F.mediaKind=f.mk||'photo'; F.brand=f.br||''; F.pieceShot=f.ps||'';
     $('tz-product').value=f.pr||''; $('tz-city').value=f.cy||''; $('tz-about').value=f.ab||'';
     if(F.brand) $('tz-br').querySelectorAll('[data-br]').forEach(b=>{ const on=b.dataset.br===F.brand;
       b.classList.toggle('is-on',on); b.setAttribute('aria-checked',String(on)); });
     if(F.budget) $('tz-bg').querySelectorAll('[data-b]').forEach(b=>{ const on=Number(b.dataset.b)===F.budget;
       b.classList.toggle('is-on',on); b.setAttribute('aria-checked',String(on)); });
-    if(f.project){ const p=HIGHER_PROJECT.read(f.project,ME.id); if(p) ouvrirChantier(p,false); }
     if(!hp()){ await chargerSupports();
       const i=support.findIndex(s=>s.id===f.sid);
       if(i>=0){ ci=i; ai=Number(f.ai)||0; F.support=support[i]; placerViewer(); peindreCloth(); } }
@@ -4833,16 +3821,8 @@ const TZ=(()=>{
     higher.tabIndex=0; higher.setAttribute('aria-label',accueil);
     $('bq-start').focus({preventScroll:true});
   }
-  /* Le retour d'un média ou d'un spot (`?view=media|spot`) : le projet entre dans le losange, SANS
-     recharger la page — c'est ce que le tour de page de `tools/boutique_passage.*` faisait avant. */
-  function reprendreProjet(p){
-    MODE.set('totehmize');
-    HIGHER_PROJECT.remember(p);
-    ouvrirChantier(p,false);
-    placer('left');
-  }
   return {
-    ouvrir, rendre, reprendreProjet, allerElement:()=>placer('up',false),
+    ouvrir, rendre, allerElement:()=>placer('up',false),
     kind:()=>F.kind,
     poserKind,
     ouvert:()=>ouvert,
@@ -4861,7 +3841,7 @@ const TZ=(()=>{
       if(veut){ veut.shot=url.searchParams.get('shot')||''; F.want=veut; }
       const type=mode==='luxury'?'hand':mode==='streetwear'?'streetwear':null;
       const reprise=ME&&brouillon&&!veut&&(!type||brouillon.kind===type);
-      poserKind(type||(reprise?brouillon.kind:'streetwear'));
+      poserKind(type||(reprise?brouillon.kind:'hand'));
       MODE.set('totehmize');
       if(paye){
         const cloth=url.searchParams.get('cloth')||'';
@@ -4891,10 +3871,10 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-touches-totehm';
+const BUILD='2026-12-04-totehm-direct';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
-  sticker:$('bq-sticker')?.getAttribute('href')||null, vue:VUES.ouvert(), great:GREAT.ouvert(),
+  sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
   /* Le Totem Paper : combien de films sur le réseau (0 avant le premier clic), et où en est la méthode. */
   paper:{on:PAPER.actif(), step:PAPER.pas(), films:PAPER.etapes(),
          loaded:[...document.querySelectorAll('#paper video')].filter(v=>!!v.getAttribute('src')).length},
@@ -4946,34 +3926,22 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
   };
   sb.auth.onAuthStateChange((_event,session)=>{
     const next=session?.user||null;
-    if(next?.id!==me?.id)VUES.fermer();
     me=ME=next;setTimeout(mbPaint,0);
   });
-  sb.auth.getSession().then(async({data:{session}})=>{
+  sb.auth.getSession().then(({data:{session}})=>{
     me=ME=session?.user||null; mbPaint();
     const url=new URL(location.href), vue=url.searchParams.get('view');
     /* `/streetwear` et `/luxury` sont redirigés ici en gardant leur requête (`boutique/vercel.json`) :
        `?mode=streetwear|luxury|totehmize`, `?wear=`, `?paid=1`, `?cancel=1` sont lus et traduits. */
+    const element=['box','media','spot'].includes(vue);
+    if(element&&!url.searchParams.has('mode')) url.searchParams.set('mode','totehmize');
     const entre=TZ.arriver(url);
-    if(!['box','media','spot'].includes(vue)){
-      if(entre){ for(const k of ['mode','wear','shot','paid','cancel','cloth']) url.searchParams.delete(k);
-                 history.replaceState(history.state,'','/'+(url.search||'')); }
-      PASSAGE.pret(); return;
+    if(element&&!url.searchParams.has('paid')&&!url.searchParams.has('cancel')) TZ.allerElement();
+    if(entre){
+      for(const k of ['view','mode','wear','shot','project','paid','cancel','cloth']) url.searchParams.delete(k);
+      history.replaceState(history.state,'','/'+url.search);
     }
-    const prise=url.searchParams.get('shot')||'', projet=url.searchParams.get('project');
-    if(!ME){ ECO_AUTH.login(false,url.pathname+url.search); return; }
-    for(const k of ['view','mode','shot','project','wear']) url.searchParams.delete(k);
-    history.replaceState(history.state,'','/'+(url.search||''));
-    VUES.ouvrir(({box:'h',media:'g',spot:'d'})[vue],prise);
-    /* 30/11 — revenu d'un atelier : le chantier du projet rouvre sur ses photos, elles arrivent (0,9 s au plus),
-       PUIS le tour de page (figé jusque-là) redescend — rien ne paraît après coup. */
-    if(projet&&VUES.reprendre(projet)){
-      const h=$('bv-project'), fin=performance.now()+900;
-      const enCours=()=>[...h.querySelectorAll('.bp-status')].some(s=>/…$/.test(s.textContent.trim()))
-        ||[...h.querySelectorAll('img[data-bp-img]')].some(i=>!i.getAttribute('src'));
-      while(enCours()&&performance.now()<fin) await new Promise(r=>setTimeout(r,50));
-    }
-    PASSAGE.pret($('bv'));
+    PASSAGE.pret();
   });
 })();
 </script>
@@ -5660,7 +4628,7 @@ function installerBoutonsPerfo(selecteur){
   }).observe(document.body,{childList:true,subtree:true});
 }
 /* ══ fin paper_ticket.js ══ */
-installerBoutonsPerfo('#bq-start .k2k, .tz-cta, .tz-sz, .tz-chip, .bp-key.is-main, .bp-key.is-cap, .bp-key[aria-pressed]');
+installerBoutonsPerfo('.tz-cta, .tz-sz, .tz-chip, .bp-key.is-main');
 </script>
 </body>
 </html>

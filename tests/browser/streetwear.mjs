@@ -56,7 +56,7 @@ const browser = await launch();
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
   for(const [chemin, kind] of [['/streetwear','streetwear'], ['/luxury','hand'],
-      ['/?mode=streetwear','streetwear'], ['/?mode=luxury','hand'], ['/?mode=totehmize','streetwear']]){
+      ['/?mode=streetwear','streetwear'], ['/?mode=luxury','hand'], ['/?mode=totehmize','hand']]){
     await pg.goto('https://www.higher.boutique' + chemin);
     await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique?.().tz.on);
     const d = await D(pg);
@@ -155,7 +155,7 @@ const browser = await launch();
 // ══ 4 · CLOTH — STREETWEAR ET HAND PAINTING ═════════════
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
-  await pg.goto('https://www.higher.boutique/?mode=totehmize');
+  await pg.goto('https://www.higher.boutique/?mode=streetwear');
   await pg.waitForFunction(() => window.__totehm_boutique?.().tz.on);
   await geste(pg,'PageDown'); await geste(pg,'PageDown');
   ok((await D(pg)).tz.ici === 'left', 'la vue de GAUCHE est le Cloth');
@@ -181,10 +181,9 @@ const browser = await launch();
   ok(!hpv.luxe, '§5.1 · le mot « Luxury » a disparu de l\'interface');
   await pg.click('[aria-controls="tz-cl-info"]');
   ok(await pg.locator('#tz-cl-info').isVisible(), 'la touche explique le choix de la pièce');
-  await pg.click('#tz-hp-why > summary');
   const faq = await pg.evaluate(() => { const ds = [...document.querySelectorAll('#tz-faq details')];
     ds[0].open = true; ds[1].open = true;
-    return { ouvert:document.getElementById('tz-hp-why').open, n:ds.length,
+    return { ouvert:!document.getElementById('tz-cl-info').hidden, n:ds.length,
              ouverts:document.querySelectorAll('#tz-faq details[open]').length,
              prix:(document.getElementById('tz-how-price')||{}).textContent }; });
   ok(faq.ouvert && faq.n === 10 && faq.ouverts === 1,
@@ -200,7 +199,7 @@ const browser = await launch();
   const commandes = [];
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network,
     functions:{ 'create-checkout': b => { commandes.push(b); return { url:'https://checkout.stripe.test/c/1' }; } } });
-  await pg.goto('https://www.higher.boutique/?mode=totehmize&wear=' + encodeURIComponent('habit:Run the hill'));
+  await pg.goto('https://www.higher.boutique/?mode=streetwear&wear=' + encodeURIComponent('habit:Run the hill'));
   await pg.waitForFunction(() => window.__totehm_boutique().tz.element === 'habit');
   await geste(pg,'PageDown');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.supports>0);
@@ -268,7 +267,7 @@ const browser = await launch();
   await pg.waitForFunction(() => window.__totehm_boutique().tz.kind === 'hand' && window.__totehm_boutique().tz.thp === true);
   ok((await D(pg)).tz.thp === true, '§5.1 · le dépôt reste réservé aux porteurs du TotehmPaper (`luxury_access`)');
   await geste(pg,'PageDown'); await geste(pg,'PageDown');
-  await pg.click('#tz-hp-why > summary');
+  await pg.click('[aria-controls="tz-cl-info"]');
   ok(await pg.locator('#tz-faq').isVisible(), 'le choix Hand Painting conserve la FAQ sur la pièce');
   log.errors = log.errors.filter(e => !/404|Failed to load|net::/.test(e));
   ok(!log.errors.length, 'hand painting : aucune erreur ' + log.errors.join(' | '));

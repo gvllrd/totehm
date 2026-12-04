@@ -73,11 +73,10 @@ try{
   ok(await pg.evaluate(() => !window.__totehm_boutique().tz.on && !document.getElementById('tz').classList.contains('is-on')),
     '§4 · la CROIX ferme le losange et rend l’accueil neutre');
 
-  // ══ LE SÉLECTEUR DE SOURCE (`?view=media`) EST UNE MODALE : Échap la referme ════════════════════
   await pg.goto('https://www.higher.boutique/?view=media&mode=streetwear');
-  await pg.waitForSelector('#bv-list .sh-t');
+  await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='up');
   await pg.keyboard.press('Escape');
-  await pg.waitForFunction(() => document.getElementById('bv').getAttribute('aria-hidden') === 'true');
-  ok(true, 'le sélecteur de source se referme sur Échap, sans quitter la page');
+  await pg.waitForFunction(()=>document.body.dataset.mode==='neutre');
+  ok(true,'Échap ferme le Totehm ouvert par une ancienne adresse photo');
   ok(!log.errors.length, 'aucune erreur de page ' + log.errors.slice(0, 2).join(' | '));
 }finally{ await browser.close(); }

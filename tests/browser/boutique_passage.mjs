@@ -134,32 +134,7 @@ try{
     await ctx.close();
   }
 
-  // ══ 3 · UN SPOT REND LA MAIN DE LA MÊME FAÇON, EN HAND PAINTING ═════════════════════════════════
-  {
-    const {pg,ctx,log}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true});
-    await pg.goto(origin+'/?view=spot&mode=luxury');
-    await pg.click('#bv-add');
-    const spot=pg.locator('#bv-project');
-    await spot.locator('[data-bp-input="camera"]').setInputFiles(image);
-    await spot.locator('[data-bp-place]').waitFor();
-    await pg.waitForFunction(()=>document.querySelector('#bv-project .bp-hero img')?.naturalWidth>0);
-    await spot.locator('[data-bp-place]').fill('Lisbon');
-    await pg.waitForTimeout(400);
-    const avant=pg.url(), film=await filmer(ctx,pg), t0=Date.now();
-    await spot.getByRole('button',{name:'Continue to Hand Painting'}).click();
-    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-    await pg.waitForTimeout(500);
-    await film.stop();
-    const noir=await noires(browser,film.images), d=await passage(pg);
-    await planche(browser,'spot',film.images,t0);
-    ok(pg.url()===avant&&d.tours===0&&await pg.evaluate(()=>window.__totehm_boutique().tz.kind==='hand'),
-      '→ le spot entre en Hand Painting sans quitter la page ni tourner la page');
-    ok(!noir.some(Boolean),'aucune image noire pendant la reprise du spot ('+film.images.length+' images)');
-    ok(!log.errors.length,'aucune erreur de page ('+log.errors.slice(0,2).join(' | ')+')');
-    await ctx.close();
-  }
-
-  // ══ 4 · LE TOUR DE PAGE NE SERT PLUS QU'AUX ALLERS-RETOURS AVEC TOTEHM.COM ══════════════════════
+  // ══ 3 · LE TOUR DE PAGE NE SERT PLUS QU'AUX ALLERS-RETOURS AVEC TOTEHM.COM ══════════════════════
   {
     const {pg,ctx}=await page(browser,{dir:'boutique',origin,rpc,tables,network});
     await pg.goto(origin+'/');

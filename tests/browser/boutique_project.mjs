@@ -1,9 +1,4 @@
-// higher.boutique — LES TROIS SOURCES D'UN PROJET, EN UNE SEULE PAGE (03/12/2026). Zéro réseau.
-// Un projet part d'une BOX (↑), d'un MÉDIA (←) ou d'un SPOT (→). Depuis le 03/12 il n'y a plus de tour
-// de page vers /streetwear ni /luxury : le chantier rend la main AU LOSANGE, dans le même document.
-// On mesure ici ce que `streetwear.mjs` ne mesure pas : la source, ce que le chantier retient, et la
-// CHARGE envoyée au paiement (`create-checkout`, `luxury-quote`) — jamais un prix.
-// LANCER : node boutique_project.mjs [dossier des captures]
+// La box est la seule entrée. Les photos viennent du Totehm. Les deux paiements sont simulés.
 import { launch, page, ok, USER } from './harness.mjs';
 
 const origin='https://www.higher.boutique', checkout='https://checkout.stripe.test/project';
@@ -47,6 +42,7 @@ async function signer(pg){
 }
 async function commander(pg){
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
+  if((await D(pg)).tz.kind==='hand') await pg.click('#tz-kind');
   await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
   await signer(pg);
   await pg.click('#tz-od-go');
@@ -81,66 +77,41 @@ try{
     && await lieu.locator('.bp-image').evaluate(n=>getComputedStyle(n).borderTopLeftRadius==='10px'),
     'le média perforé et le spot aux coins arrondis sont désélectionnés au départ');
   await photoBox.click();
-  await chantier.getByRole('button',{name:'+ Photo'}).click();
-  await chantier.locator('[data-bp-input="library"]').setInputFiles(image);
-  await chantier.getByRole('button',{name:'Project photo'}).waitFor();
-  ok(log.upload.some(x=>x.path.startsWith('element-media/'+USER.id+'/higher-projects/'))
-    && !log.rpc.some(x=>/element_media_add|spot_create/.test(x.name)),'l’ajout Higher produit une photo de projet');
+  ok(await pg.locator('input[type=file], [data-bp=pick-file], #tz-sources').count()===0,
+    'la boutique propose uniquement les photos du Totehm');
   const avant=pg.url();
   await chantier.getByRole('button',{name:'Continue to the piece'}).click();
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   ok(pg.url()===avant,'§0 · le chantier rend la main au losange SANS recharger : '+pg.url().replace(origin,''));
   await commander(pg);
   await pg.waitForURL(checkout);
-  ok(sent&&sent.box.kind==='story'&&sent.project.source==='box'&&sent.project.uploads.length===1
-    && sent.pick.shots.includes(sent.project.uploads[0].id)&&sent.pick.shots.includes(photoId)
+  ok(sent&&sent.box.kind==='story'&&sent.project.source==='box'&&sent.project.uploads.length===0
+    && sent.pick.shots.includes(photoId)
     && !sent.pick.shots.includes(spot.id)&&sent.pick.matter[0].text==='Start before dawn',
-    'la commande transmet la box, ses sous-boxes retenues et la photo ajoutée');
+    'la commande transmet la box, ses sous-boxes retenues et la photo liée');
   ok(!/"price"|"amount"/.test(JSON.stringify(sent)),'aucun prix ne part de la page');
   await ctx.close();
 
-  // ══ ← LE MÉDIA SEUL — la box est exclue, ses sous-boxes avec ═════════════════════════════════════
-  let media;
-  const gauche=await page(browser,{dir:'boutique',origin,rpc,tables,network,
-    functions:{'create-checkout':b=>{media=b;return {url:checkout};}}});
-  const mpg=gauche.pg;
-  await mpg.goto(origin+'/?view=media&mode=streetwear');
-  await mpg.locator('#bv-list .sh-t').click();
-  const compose=mpg.locator('#bv-project');
-  await compose.getByRole('button',{name:'Include the box'}).click();
-  await compose.getByRole('button',{name:'Start before dawn'}).click();
-  await compose.getByRole('button',{name:'Include the box'}).click();
-  await compose.getByRole('button',{name:'Continue to Streetwear'}).click();
-  await mpg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-  ok(await mpg.evaluate(()=>{const b=document.getElementById('bv');
-    return b.getAttribute('aria-hidden')==='true'&&b.inert&&!document.body.classList.contains('is-bv');}),
-    '← le sélecteur de média se retire quand le losange prend la main');
-  await commander(mpg);
-  await mpg.waitForURL(checkout);
-  ok(media&&media.box===null&&media.project.source==='media'&&media.project.primary.id===photoId
-    && media.pick.matter.length===0,'← la photo seule part sans box ni sous-box');
-  await gauche.ctx.close();
-
-  // ══ → LE SPOT — son LIEU voyage jusqu'au devis Hand Painting ═════════════════════════════════════
   let devis;
   const droite=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true,
     functions:{'luxury-quote':b=>{if(b.action==='request'){devis=b;return {ok:true,id:'q1'};}return {};},
                'luxury-checkout':()=>({url:checkout})}});
   const spg=droite.pg;
-  await spg.goto(origin+'/?view=spot&mode=luxury');
-  await spg.click('#bv-add');
-  const prise=spg.locator('#bv-project');
-  await prise.locator('[data-bp-input="camera"]').setInputFiles(image);
-  await prise.locator('[data-bp-place]').waitFor();
-  await spg.waitForFunction(()=>document.querySelector('#bv-project .bp-hero img')?.naturalWidth>0);
-  ok(await prise.getByRole('button',{name:'Continue to Hand Painting'}).isDisabled(),
-    '→ le lieu se choisit avec la photo du spot, avant de continuer');
-  await prise.locator('[data-bp-place]').fill('Lisbon');
-  if(out)await spg.screenshot({path:out+'/higher_project_spot.png'});
-  await prise.getByRole('button',{name:'Continue to Hand Painting'}).click();
-  await spg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-  ok((await D(spg)).tz.kind==='hand','→ un projet venu de /?mode=luxury arrive en Hand Painting');
-  await spg.setInputFiles('#tz-ph-file',image);
+  await spg.goto(origin+'/?view=spot');
+  await spg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='up');
+  ok((await D(spg)).tz.kind==='hand' && !(await spg.locator('#bv').count()),'une ancienne adresse photo ouvre le Totehm et Hand Painting est actif par défaut');
+  await spg.click('#tz-totem');
+  await spg.click('#bv-story');
+  await spg.locator('#tz-boxes .bv-bx').click();
+  await spg.click('#tz-chantier [data-bp="continue"]');
+  ok(await spg.locator('#tz-hp').evaluate(e=>e.firstElementChild.className==='brand-names'&&e.children[1].className==='brand-legal'),
+    'le nom des marques et la mention d’indépendance ouvrent la vue Hand Painting');
+  ok(!(await spg.locator('#tz-hp-why').isVisible()),'le processus reste dans le panneau d’aide');
+  await spg.click('[aria-controls="tz-cl-info"]');
+  ok(await spg.locator('#tz-cl-info #tz-hp-why').isVisible(),'la touche interrogation ouvre le processus Hand Painting');
+  await spg.click('[aria-controls="tz-cl-info"]');
+  await spg.getByRole('group',{name:'Photo of your piece from my TOTEHM'}).getByRole('button',{name:'Morning light'}).click();
+  await spg.waitForFunction(()=>window.__totehm_boutique().tz.photo);
   await spg.click('#tz-br .tz-chip:nth-child(1)');
   await spg.fill('#tz-product','Birkin 30');
   await spg.fill('#tz-city','Lisbon');
@@ -148,9 +119,9 @@ try{
   await spg.check('#tz-terms');
   await spg.click('#tz-od-go');
   await spg.waitForURL(checkout);
-  ok(devis&&devis.box===null&&devis.project.primary.place==='Lisbon'&&devis.project.primary.uploaded
-    && devis.photo.includes(USER.id)&&!devis.photo.includes(devis.project.primary.id),
-    'Hand Painting sépare la référence d’inspiration et la photo de la pièce à étudier');
+  ok(devis&&devis.box?.ref===story.id&&devis.project.source==='box'
+    &&devis.photo.startsWith(USER.id+'/')&&devis.pick.shots.length===0,
+    'Hand Painting transmet la box et prépare la photo du Totehm pour le devis');
   ok(!/"price"|"amount"/.test(JSON.stringify(devis||{})),'le devis ne porte aucun prix');
   await droite.ctx.close();
 }finally{await browser.close();}

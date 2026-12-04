@@ -16,7 +16,10 @@ const HIGHER_PROJECT=(()=>{
     if(!owner||!UUID.test(id||''))return null;
     try{
       const p=JSON.parse(sessionStorage.getItem(KEY+id));
-      if(p?.owner===owner&&p.id===id&&['box','media','spot'].includes(p.source))return p;
+      if(p?.owner===owner&&p.id===id&&p.source==='box'&&p.box){
+        const local=new Set(p.uploads.map(x=>x.id));
+        return {...p,shots:p.shots.filter(id=>!local.has(id)),uploads:[]};
+      }
     }catch(_){}
     return null;
   }
@@ -56,25 +59,12 @@ const HIGHER_PROJECT=(()=>{
       return photo;
     }finally{URL.revokeObjectURL(url);}
   }
-  async function upload(sb,owner,file,kind){
-    const photo=await jpeg(file),id=crypto.randomUUID(),bucket='element-media';
-    const path=owner+'/higher-projects/'+id+'.jpg';
-    const {error}=await sb.storage.from(bucket).upload(path,photo,{contentType:'image/jpeg',upsert:false});
-    if(error)throw error;
-    return {id,kind,bucket,path,uploaded:true,txt:'Project photo'};
-  }
-  /* 01/12 — le RÔLE d'un bouton dit son dessin (les boutons du panneau de totehm.com, `tools/boutique_project.css`) :
-     ce qui avance = `.take-primary`, les deux prises = `.cap-b` avec leurs icônes, le reste recule (du texte). */
-  const ROLE={continue:'is-main',photos:'is-main',camera:'is-cap',library:'is-cap'};
-  const ICONE={camera:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>',
-    library:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>'};
-  const key=(action,label,extra='')=>'<button class="bp-key'+(ROLE[action]?' '+ROLE[action]:'')+'" type="button" data-bp="'+action+'" '+extra+'>'+(ICONE[action]||'')+label+'</button>';
+  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  /* `start:'photos'` : le chantier d'une box rouvre sur ses photos — là où l'on touche [Continue] (le retour d'un atelier). */
-  function editor(host,sb,p,{review=false,startUpload=false,start='',inlinePhotos=false,back,change,proceed,label,viewName=k=>k}={}){
+  function editor(host,sb,p,{back,change,proceed,label,photos:onPhotos,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
-    let step=p.source==='box'?(start==='photos'?'photos':'box'):'photo',more=startUpload,busy=false,issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
-    let gallery=[],renderedStep=null;
+    let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
+    let gallery=[];
     host.hidden=false;
     function stop(){events.abort();host.replaceChildren();host.hidden=true;}
     function status(txt){issue=txt;const node=host.querySelector('.bp-status');if(node)node.textContent=txt;}
@@ -100,7 +90,7 @@ const HIGHER_PROJECT=(()=>{
         photos=Array.isArray(data)?data:[];
       }catch(_){photos=false;}
       photoLoading=false;
-      if(!signal.aborted&&(inlinePhotos||step==='photos'))paint();
+      if(!signal.aborted){ onPhotos?.(photos||[]); paint(); }
     }
     function boxHTML(){
       const box=p.box;
@@ -117,16 +107,6 @@ const HIGHER_PROJECT=(()=>{
         +(boxLoading?'<p class="bp-status">Reading the box…</p>':'')
         +(matter===false?key('retry-box','Retry loading the box'):'');
     }
-    function chooser(){
-      if(!more)return key('pick-file',p.source==='box'?'+ Photo':p.primary?'Change photo':'+ Photo',busy?'disabled':'');
-      return '<div class="bp-input-choices">'+
-        key('camera','Take a photo',busy?'disabled':'')+key('library','Choose a photo',busy?'disabled':'')+
-        '<input type="file" accept="image/*" capture="environment" data-bp-input="camera" hidden>'+
-        '<input type="file" accept="image/*" data-bp-input="library" hidden></div>';
-    }
-    function confirmKey(){
-      return proceed?key('continue',label?.()||'Continue',busy||!ready(p)?'disabled':''):'';
-    }
     function images(){
       host.querySelectorAll('[data-bp-img]').forEach(img=>{
         const x=gallery[Number(img.dataset.bpImg)];
@@ -138,46 +118,20 @@ const HIGHER_PROJECT=(()=>{
       });
     }
     function photoList(){
-      gallery=[...p.uploads,...(photos||[])];
+      gallery=photos||[];
       return (gallery.length?'<div class="bp-photos">'+gallery.map((x,i)=>
         '<button type="button" class="bp-pic" data-bp="shot" data-index="'+i+'" aria-pressed="'+p.shots.includes(x.id)+'" aria-label="'+escape(x.txt||'Photo')+'">'+photoMarkup(x,i)+'</button>').join('')+'</div>':'')
         +(photoLoading?'<p class="bp-status">Loading photos…</p>':'')
-        +(photos===false?key('retry-photos','Retry loading photos'):'')+chooser();
+        +(photos===false?key('retry-photos','Retry loading photos'):'');
     }
     function paint(){
       const active=host.contains(document.activeElement)?document.activeElement:null;
       const focus=active?.dataset.bp;
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
-      let title='',content='',actions='';
-      if(step==='box'){
-        title='Choose what goes in';
-        content=boxHTML();
-        if(inlinePhotos){
-          content+=photoList();
-          actions=confirmKey()+(back?key('back','Choose another element'):'');
-        }else actions=(back?key('back','Back'):'')+key('photos',review?'Photos · '+p.shots.length:'Next · Photos');
-      }else if(step==='photos'){
-        title='Add photos';
-        content=photoList();
-        actions=key('box','Back to box')+confirmKey();
-      }else{
-        title=p.source==='spot'?'Your spot':'Your photo';
-        if(p.primary){
-          gallery=[p.primary];
-          content='<figure class="bp-hero">'+photoMarkup(p.primary,0)
-            +(p.primary.kind==='spot'&&!p.primary.uploaded?'<figcaption>'+escape(p.primary.txt)+'</figcaption>':'')+'</figure>';
-        }
-        if(p.primary?.uploaded&&p.source==='spot'){
-          content+='<label class="bp-place-label">Place<input type="text" class="bp-place" maxlength="100" autocomplete="off" data-bp-place value="'+escape(p.primary.place)+'"></label>';
-        }
-        if(p.box)content+=key('include','Include the box','aria-pressed="'+p.includeBox+'"')+(p.includeBox?boxHTML():'');
-        if(!p.primary||more||review)content+=chooser();
-        actions=(back?key('back','Back'):'')+confirmKey();
-      }
-      host.innerHTML='<div class="bp-content'+(step!==renderedStep?' is-entering':'')+'"><h2 tabindex="-1">'+title+'</h2>'+content+
+      const actions=key('continue',label?.()||'Continue')+(back?key('back','Choose another element'):'');
+      host.innerHTML='<div class="bp-content"><h2 tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+actions+'</div></div>';
-      renderedStep=step;
       images();
       if(focus) [...host.querySelectorAll('[data-bp="'+focus+'"]:not(:disabled)')]
         .find(n=>n.dataset.index===index&&n.dataset.kind===kind&&n.dataset.text===text)?.focus({preventScroll:true});
@@ -197,46 +151,14 @@ const HIGHER_PROJECT=(()=>{
         const i=p.shots.indexOf(x.id);
         if(i<0&&p.shots.length>=MAX_PHOTOS){status('You can include up to 24 photos.');return;}
         toggle(p.shots,i,x.id);b.setAttribute('aria-pressed',String(i<0));status('');changed();
-      }else if(action==='include'){
-        p.includeBox=!p.includeBox;changed();loadBox();paint();
-      }else if(action==='photos'){
-        step='photos';loadPhotos();paint();host.querySelector('h2').focus({preventScroll:true});
-      }else if(action==='box'){
-        step='box';paint();host.querySelector('h2').focus({preventScroll:true});
       }else if(action==='retry-box'){matter=null;loadBox();paint();}
       else if(action==='retry-photos'){photos=null;loadPhotos();paint();}
-      else if(action==='pick-file'){more=true;paint();host.querySelector('[data-bp="camera"]').focus();}
-      else if(action==='camera'||action==='library'){host.querySelector('[data-bp-input="'+action+'"]').click();}
       else if(action==='back')back?.();
-      else if(action==='continue'&&ready(p)&&!busy)proceed?.(p);
+      else if(action==='continue'&&ready(p))proceed?.(p);
     },{signal});
-    host.addEventListener('input',e=>{
-      if(!e.target.matches('[data-bp-place]')||!p.primary)return;
-      p.primary.place=e.target.value;
-      const b=host.querySelector('[data-bp="continue"]');
-      if(b)b.disabled=!ready(p)||busy;
-      changed();
-    },{signal});
-    host.addEventListener('change',async e=>{
-      if(!e.target.matches('[data-bp-input]')||!e.target.files?.length||busy)return;
-      if(p.source==='box'&&(p.shots.length>=MAX_PHOTOS||p.uploads.length>=MAX_PHOTOS)){status('You can include up to 24 photos.');return;}
-      const file=e.target.files[0];
-      busy=true;issue='Adding your photo…';paint();changed();
-      try{
-        const x=await upload(sb,p.owner,file,p.source==='spot'?'spot':'media');
-        if(signal.aborted)return;
-        if(p.source==='box'){p.uploads.unshift(x);p.shots.unshift(x.id);}
-        else{p.primary=x;p.box=null;p.includeBox=false;p.matter=[];}
-        more=false;issue='';
-      }catch(_){issue='Could not add this photo. Try another image.';}
-      finally{
-        busy=false;
-        if(!signal.aborted){changed();paint();host.querySelector('[data-bp-place]')?.focus({preventScroll:true});}
-      }
-    },{signal});
-    loadBox();if(inlinePhotos||step==='photos')loadPhotos();paint();
-    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),refresh:paint,status,busy:()=>busy};
+    loadBox();loadPhotos();paint();
+    return {stop,focus:()=>host.querySelector('h2').focus({preventScroll:true}),status};
   }
-  return {draft,remember,read,ready,publicCopy,payload,editor};
+  return {draft,remember,read,ready,publicCopy,payload,editor,jpeg};
 })();
 /* ══ fin TOTEHMISATION JS ══ */
