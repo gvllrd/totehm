@@ -3530,9 +3530,12 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
   touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tl.is-tenu{outline:2px solid #fff;outline-offset:-2px}
 .tl-time{position:absolute;top:12%;left:50%;translate:-50% 0;z-index:2;pointer-events:none;
-  color:#e8e8ee;background:rgba(5,5,8,.88);border-bottom:1px solid var(--rail-color);padding:4px 8px;
   font:700 9px/1.2 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase}
-.tl-time.is-now{color:#fff;border-color:#a3a3bb}
+.tl-time{display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
+  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674)}
+.tl-time[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
+.tl-time[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
+.tl-time[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
 .is-ordering .tl-time{visibility:hidden}
 .tl-file{display:flex;position:absolute;inset:0 0 23%;align-items:center;justify-content:center;flex-direction:column;gap:6px;
   padding:8px 15px;background:linear-gradient(140deg,#171725,#08080b);color:#c3c3d4}
@@ -4071,7 +4074,7 @@ body.rdr-grid #rdr-g{display:block}
 #rdr-g .tl-bx .habit .h-body{padding:3px 15% 0;background:none}
 #rdr-g .tl-bx .v-col{width:100%;min-width:0}
 #rdr-g .tl-bx .v-name{font:400 clamp(12px,3.8vw,16px)/1.15 Quantico,sans-serif;text-align:center;overflow-wrap:anywhere}
-#rdr-g .tl-time{font-size:clamp(10px,2.7vw,12px);border:0}
+#rdr-g .tl-time{font-size:clamp(10px,2.7vw,12px)}
 #rdr-g .tl-v{top:15%;right:18%}
 body.rdr-grid :is(#rdr-map,#rdr-base){display:none}
 /* Le polaroid, par-dessus : le fil TikTok, aimanté, un spot par écran. */
@@ -7971,7 +7974,7 @@ const SPGRID=(()=>{
     return '<article class="tl" style="--spot-intent:'+halo+'" data-cle="sp:'+esc(String(z.id))+'"'+rang+' data-i="'+i+'" tabindex="0" role="button" aria-label="'
       +esc(habit.t||'spot')+'">'
       +'<div class="tl-ph">'+media+((clip||z.video)?'<span class="tl-v" aria-hidden="true"></span>':'')+'</div>'
-      +'<span class="tl-time'+(z.state==='am'?' is-now':'')+'">'+({am:'Now',will:'Later',was:'Past'}[z.state]||'Spot')+'</span>'
+      +'<span class="tl-time" data-time="'+esc(z.state)+'">'+({am:'Now',will:'Future',was:'Past'}[z.state]||'Spot')+'</span>'
       +'<div class="tl-bx">'+boxTotehm('h',habit,{court:true,sansLoupe:true})+'</div>'+(rang?PRISE_RANG:'')+'</article>';
   }
   async function charger(el){

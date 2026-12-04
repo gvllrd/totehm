@@ -174,8 +174,13 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .tl-kin,.tl-time{font:700 clamp(10px,2.7vw,12px)/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#eeeef4}
 .tl-kin{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9c9d6}
 .tl-meta{position:absolute;top:13%;left:50%;translate:-50% 0;display:flex;flex-direction:column;
-  justify-items:center;text-align:center;gap:3px;max-width:75%;background:rgba(5,5,8,.88);padding:4px 8px}
-.tl-time.is-now{color:#fff}
+  align-items:center;text-align:center;gap:3px;max-width:75%}
+.tl-kin{background:rgba(5,5,8,.88);padding:3px 6px}
+.tl-time{display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
+  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674)}
+.tl-time[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
+.tl-time[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
+.tl-time[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
 .tl:not(.tl-add) .tl-v{top:21%;right:16%}
 .tl:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tl-add{display:flex;align-items:center;justify-content:center;background:none;outline:1px dashed rgba(255,255,255,.3);outline-offset:-8px;
@@ -2744,15 +2749,15 @@ const GRID = (() => {
   const etat = { tuiles:0 };
   let io = null, L = [];
   function tuile(z, i){
-    const halo = melange(z.intentions || z.habit_box?.ints || []);
+    const halo = melange(z.intentions || z.habit_box?.ints || []), temps = spotState(z);
     const clip = z.clip && z.clip.id ? String(z.clip.id) : '';
     const media = clip ? '<img alt="" data-bunny="' + esc(clip) + '" data-spot="' + esc(String(z.id)) + '">'
       : z.photo ? '<img alt="" data-moment="' + esc(String(z.photo)) + '">'
       : z.video ? '<video muted playsinline preload="none" data-moment-v="' + esc(String(z.video)) + '"></video>' : '';
     return '<article class="tl" style="--spot-intent:' + halo + '" data-cle="' + esc(String(z.id)) + '" data-i="' + i + '" tabindex="0" role="button" aria-label="'
       + esc(z.habit || 'spot') + '"><div class="tl-ph">' + media + ((clip || z.video) ? '<span class="tl-v" aria-hidden="true"></span>' : '') + '</div>'
-      + '<div class="tl-meta"><span class="tl-time'+(spotState(z)==='am'?' is-now':'')+'">'
-      + ({am:'Now',will:'Later',was:'Past'}[spotState(z)]||'Spot')+'</span>'
+      + '<div class="tl-meta"><span class="tl-time" data-time="'+esc(temps)+'">'
+      + ({am:'Now',will:'Future',was:'Past'}[temps]||'Spot')+'</span>'
       + (kinMot(z) ? '<span class="tl-kin">' + esc(kinMot(z)) + '</span>' : '') + '</div>'
       + '<div class="tl-bx">' + boxSpot(z, true) + '</div></article>';
   }
