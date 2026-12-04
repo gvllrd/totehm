@@ -1,8 +1,5 @@
 // higher.boutique — LES BOUTONS DU PANNEAU DE TOTEHM.COM (01/12/2026). Zéro réseau.
-// Wah : « les boutons ça ne va pas dans la boutique… je veux que ce soit dans le style de totehm.com ». On MESURE, dans
-// le chantier d'un projet (les vues ↑ ← →) et sur la vue →, que chaque bouton a le dessin de la prise rapide de COM :
-// l'action qui avance = `.take-primary`, celle qui recule = `.take-secondary`, les prises = `.cap-b`, un choix allumé =
-// `.sfc.is-on` du panneau ; et que World ⇄ Grid est UNE touche SELECT, comme Map ⇄ Grid.
+// Vérifie les dimensions des touches de COM, le triangle du chantier et le sélecteur de mode.
 // LANCER : node boutique_boutons.mjs [dossier des captures]
 import { launch, page, ok, USER } from './harness.mjs';
 const OUT = process.argv[2] || '';
@@ -20,18 +17,6 @@ const network = (u, req) => {
     return { status:200, contentType:'application/json', body: JSON.stringify((b.paths || []).map(p => ({ path:p, error:null, signedURL:'/object/sign/' + m[1] + '/' + p + '?token=t' }))) }; }
   if(u.pathname.startsWith('/storage/v1/object/sign/') && req.method() === 'GET') return { status:200, contentType:'image/png', body:PNG };
   return null;
-};
-/* Le dessin d'un bouton, tel que le navigateur le calcule. */
-const dessin = (pg, sel) => pg.locator(sel).evaluate(b => { const s = getComputedStyle(b), r = b.getBoundingClientRect();
-  const face=getComputedStyle(b,'::before');
-  return { decoupe:face.clipPath.startsWith('path(evenodd,'), face:face.backgroundColor, coins:s.borderTopLeftRadius, trait:s.borderBottomWidth + ' ' + s.borderBottomColor, fond:s.backgroundColor, casse:s.textTransform,
-    police:s.fontFamily.split(',')[0].replace(/["']/g, ''), graisse:s.fontWeight, taille:s.fontSize, l:Math.round(r.width), h:Math.round(r.height),
-    icone:!!b.querySelector('svg'), ombre:s.boxShadow }; });
-const ticket = b => b.coins === '0px' && b.trait.startsWith('0px')
-  && b.fond === 'rgba(0, 0, 0, 0)' && b.decoupe;
-const dessinTicket = async (pg, sel) => {
-  await pg.waitForFunction(sel => document.querySelector(sel)?.style.getPropertyValue('--ticket-decoupe'), sel);
-  return dessin(pg, sel);
 };
 const capture = async (pg, nom) => { if(OUT){ await pg.waitForTimeout(350); await pg.screenshot({ path: OUT + '/boutons_' + nom + '.png' }); } };
 
@@ -58,12 +43,14 @@ try{
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-box');
   const titre = await pg.locator('#tz-chantier h2').evaluate(h=>getComputedStyle(h).clipPath);
-  const avance = await dessinTicket(pg, '#tz-chantier [data-bp="continue"]');
+  const avance=await pg.locator('#tz-chantier [data-bp="continue"]').evaluate(b=>({
+    triangle:getComputedStyle(b.querySelector('.k2k')).clipPath.startsWith('polygon('),
+    nom:b.getAttribute('aria-label'),texte:b.textContent.trim(),hauteur:b.offsetHeight
+  }));
   await capture(pg, '1_box');
   ok(titre==='inset(50%)','le titre du chantier reste réservé aux lecteurs d’écran');
-  ok(ticket(avance) && avance.casse === 'uppercase'
-    && avance.police === 'Space Mono' && avance.taille === '10px' && avance.l >= 270 && avance.h >= 44,
-    '[Continue to the piece] reprend le ticket perforé de COM sur 280 px ' + JSON.stringify(avance));
+  ok(avance.triangle && avance.nom==='Continue with this Totehm element' && !avance.texte && avance.hauteur>=44,
+    'le chantier utilise la touche triangulaire et garde son libellé accessible');
   ok(await pg.locator('#tz-chantier .bp-actions > button').count()===1,
     'le chantier propose une seule action pour continuer');
   await pg.click('#tz-totem');

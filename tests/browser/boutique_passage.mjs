@@ -119,8 +119,8 @@ try{
     await pg.waitForTimeout(400);
     lent=700;
     const avant=pg.url(), film=await filmer(ctx,pg), t0=Date.now();
-    await chantier.getByRole('button',{name:'Continue to the piece'}).click();
-    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
+    await chantier.getByRole('button',{name:'Continue with this Totehm element'}).click();
+    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
     await pg.waitForTimeout(500);
     await film.stop(); lent=0;
     const noir=await noires(browser,film.images), d=await passage(pg);

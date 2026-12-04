@@ -157,9 +157,9 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
     'le premier scroll remonte Higher sans changer sa taille');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.ici === 'up');
   ok((await B(pg)).mode === 'totehmize' && !(await pg.locator('#bq-keys').isVisible())
-    && await pg.locator('#tz-totem').isVisible() && !(await pg.locator('#conn-bar').isVisible())
+    && await pg.locator('#tz-kind').isVisible() && !(await pg.locator('#conn-bar').isVisible())
     && await pg.locator('#tzv-element h2').count() === 0,
-    'le premier scroll ouvre directement le Totehm sans titre');
+    'le premier scroll ouvre les options de vêtement en haut');
   await pg.keyboard.press('Escape');
   ok(!log.errors.filter(e => !/404|Failed to load|net::/.test(e)).length,
     'Totem Paper : aucune erreur ' + log.errors.slice(0, 2).join(' | '));

@@ -59,9 +59,9 @@ const HIGHER_PROJECT=(()=>{
       return photo;
     }finally{URL.revokeObjectURL(url);}
   }
-  const key=(action,label,extra='')=>'<button class="bp-key'+(action==='continue'?' is-main':'')+'" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
+  const key=(action,label,extra='')=>'<button class="bp-key" type="button" data-bp="'+action+'" '+extra+'>'+label+'</button>';
   const photoMarkup=(x,i)=>'<span class="bp-image is-'+(x.kind==='spot'?'spot':'media')+'"><img alt="" data-bp-img="'+i+'"></span>';
-  function editor(host,sb,p,{change,proceed,label,photosReady,viewName=k=>k}={}){
+  function editor(host,sb,p,{change,proceed,photosReady,viewName=k=>k}={}){
     const events=new AbortController(),signal=events.signal, signed=new Map();
     let issue='',matter=null,photos=null,boxLoading=false,photoLoading=false;
     let gallery=[];
@@ -131,7 +131,7 @@ const HIGHER_PROJECT=(()=>{
       const focus=active?.dataset.bp;
       const index=active?.dataset.index, kind=active?.dataset.kind, text=active?.dataset.text;
       gallery=[];
-      const continuer=key('continue',label?.()||'Continue');
+      const continuer='<button type="button" class="k2r is-start tz-advance" data-bp="continue" aria-label="Continue with this Totehm element"><i class="k2k" aria-hidden="true"></i></button>';
       host.innerHTML='<div class="bp-content"><h2 class="visually-hidden" tabindex="-1">Choose what goes in</h2>'+boxHTML()+photoList()+
         '<p class="bp-status" role="status">'+escape(issue)+'</p><div class="bp-actions">'+continuer+'</div></div>';
       images();

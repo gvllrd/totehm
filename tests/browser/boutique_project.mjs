@@ -38,8 +38,7 @@ async function reviewSettled(pg){
   });
 }
 async function signer(pg){
-  await pg.click('[data-next="right"]');
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.styles>0);
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='right'&&window.__totehm_boutique().tz.styles>0);
   await pg.click('#tz-styles .tz-style:not([disabled])');
   if((await D(pg)).tz.kind==='hand') await pg.click('#tz-bg .tz-chip:nth-child(2)');
   await pg.click('[data-next="name"]');
@@ -48,16 +47,9 @@ async function signer(pg){
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
   await pg.click('[data-next="down"]');
 }
-async function reviewStreetwear(pg){
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-  if((await D(pg)).tz.kind==='hand') await pg.click('#tz-kind');
-  await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
-  await signer(pg);
-}
-
 const browser=await launch();
 try{
-  // ══ ↑ LA BOX — le chantier vit DANS le losange (`#tz-chantier`), plus dans une page à part ═══════
+  // Streetwear ouvre le vêtement en haut, puis le chantier du Totehm à gauche.
   let sent;
   const {pg,log,ctx}=await page(browser,{dir:'boutique',origin,rpc,tables,network,hasTouch:true,
     functions:{'create-checkout':b=>{sent=b;return {url:checkout};}}});
@@ -65,6 +57,12 @@ try{
   await pg.waitForFunction(()=>window.__totehm_boutique);
   await pg.keyboard.press('PageDown');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
+  await pg.click('#tz-kind');
+  ok(await pg.locator('#tz-sw').isVisible() && await pg.locator('#tz-cl-next').isDisabled(),
+    'le vêtement se choisit avant le Totehm et le triangle attend la taille');
+  await pg.click('#tz-cl-sizes .tz-sz:not([disabled])');
+  await pg.getByRole('button',{name:'Choose a Totehm element'}).click();
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   await pg.click('#tz-totem');
   await pg.waitForFunction(()=>document.getElementById('tz-papers').classList.contains('is-split'));
   await pg.getByRole('button',{name:'My story',exact:true}).click();
@@ -86,10 +84,10 @@ try{
   ok(await chantier.locator('input[type=file], [data-bp=pick-file]').count()===0 && await pg.locator('#tz-sources').count()===0,
     'le choix de l’élément utilise uniquement les photos liées au Totehm');
   const avant=pg.url();
-  await chantier.getByRole('button',{name:'Continue to the piece'}).click();
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-  ok(pg.url()===avant,'§0 · le chantier rend la main au losange SANS recharger : '+pg.url().replace(origin,''));
-  await reviewStreetwear(pg);
+  await chantier.getByRole('button',{name:'Continue with this Totehm element'}).click();
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='right');
+  ok(pg.url()===avant,'le chantier ouvre le style sans rechargement');
+  await signer(pg);
   const recap=pg.locator('#tz-report');
   await pg.waitForFunction(()=>document.querySelector('#tz-review-box img')?.naturalWidth>0);
   ok(await recap.locator('.dc-bx .bp-mini').textContent()==='Start before dawn' &&
@@ -131,9 +129,13 @@ try{
     functions:{'luxury-quote':b=>{if(b.action==='request'){devis=b;return {ok:true,id:'q1'};}return {};},
                'luxury-checkout':()=>({url:checkout})}});
   const spg=droite.pg;
-  await spg.goto(origin+'/?view=spot');
-  await spg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='up');
-  ok((await D(spg)).tz.kind==='hand' && !(await spg.locator('#bv').count()),'une ancienne adresse photo ouvre le Totehm et Hand Painting est actif par défaut');
+  await spg.goto(origin+'/');
+  await spg.waitForFunction(()=>window.__totehm_boutique);
+  await spg.keyboard.press('PageDown');
+  await spg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
+  ok((await D(spg)).tz.kind==='hand' && !(await spg.locator('#tz-camera').isVisible()),
+    'Hand Painting commence par le mode et garde la photo après le Totehm');
+  await spg.getByRole('button',{name:'Choose a Totehm element'}).click();
   await spg.click('#tz-totem');
   await spg.click('#bv-story');
   await spg.locator('#tz-boxes .bv-bx').click();
@@ -162,13 +164,26 @@ try{
   ok(await spg.locator('#tz-camera-file').getAttribute('capture')==='environment' &&
     await spg.locator('#tz-product, #tz-br, #tz-piece-photos').count()===0,
     'la prise de photo ouvre la caméra arrière directement, sans champs de marque et de produit');
+  const ville=spg.locator('#tz-city'), description=spg.locator('#tz-about');
+  const versStyle=spg.locator('#tz-cl-next');
+  ok(!(await ville.isVisible()) && !(await description.isVisible()) && !(await versStyle.isVisible()) &&
+    await spg.locator('#tz-camera').evaluate(b=>getComputedStyle(b).borderTopStyle==='dashed'),
+    'le rectangle pointillé précède la ville, la description et le triangle');
+  if(out) await spg.screenshot({path:out+'/higher_photo_first.png',animations:'disabled'});
   const capture=spg.waitForEvent('filechooser');
   await spg.getByRole('button',{name:'Take a photo'}).click();
   await (await capture).setFiles(image);
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.photo);
   ok(await spg.locator('#tz-camera-preview').isVisible() && await spg.getByRole('button',{name:'Retake photo'}).isVisible(),
     'la photo apparaît et la même touche peut la reprendre');
-  await spg.fill('#tz-city','Lisbon');
+  ok(await ville.isVisible() && !(await description.isVisible()) && !(await versStyle.isVisible()),
+    'après la photo, seule la ville se dévoile');
+  await ville.fill('Lisbon');
+  ok(await description.isVisible() && await versStyle.isEnabled() &&
+    await versStyle.locator('.k2k').evaluate(e=>getComputedStyle(e).clipPath.startsWith('polygon(')),
+    'la ville renseignée révèle la description facultative et le triangle de style');
+  await description.fill('Leather accessory');
+  await versStyle.click();
   await signer(spg);
   await reviewSettled(spg);
   ok(await spg.locator('#tz-review-mode').textContent()==='Hand Painting' &&
@@ -188,7 +203,7 @@ try{
   await spg.click('#tz-od-go');
   await spg.waitForURL(checkout);
   ok(devis&&devis.box?.ref===story.id&&devis.project.source==='box'
-    &&devis.photo.startsWith(USER.id+'/')&&devis.pick.shots.length===0
+    &&devis.photo.startsWith(USER.id+'/')&&devis.pick.shots.length===0&&devis.note==='Leather accessory'
     &&!Object.hasOwn(devis,'brand')&&!Object.hasOwn(devis,'product')
     &&droite.log.upload.some(x=>x.path.endsWith('luxury-pieces/'+devis.photo)&&x.size>0),
     'Hand Painting transmet la box et la photo privée au devis sans marque ni produit');

@@ -46,26 +46,28 @@ try{
   const higher=await pg.locator('#hi').boundingBox();
   const centre=higher.y+higher.height/2;
   await doigt(195, centre, 195, centre-160);
-  ok(await ou()==='up', 'le premier geste ouvre le choix de l’élément en haut');
+  ok(await ou()==='up', 'le premier geste ouvre les options du vêtement en haut');
   await doigt(195, 620, 195, 300);
-  ok(await ou()==='left', 'le deuxième geste ouvre la vue du vêtement à gauche');
+  ok(await ou()==='left', 'le deuxième geste ouvre le choix du Totehm à gauche');
   await doigt(8, 400, 8, 670);
-  ok(await ou()==='up', 'le geste inverse revient à l’élément');
+  ok(await ou()==='up', 'le geste inverse revient au vêtement');
   if(OUT) await pg.screenshot({path:OUT+'/croix_doigt.png'});
 
+  await pg.click('#tz-cl-next');
   await pg.click('#tz-totem');
   await pg.click('.bv-grind-habits');
   await pg.waitForFunction(()=>document.querySelectorAll('#tz-boxes .bv-bx').length>12);
   await pg.mouse.move(195,680);
   await pg.mouse.wheel(0,120);
   await pg.waitForFunction(()=>document.getElementById('tzv-element').scrollTop>0);
-  ok(await ou()==='up', 'lorsque la liste peut défiler, le geste y reste');
+  ok(await ou()==='left', 'lorsque la liste peut défiler, le geste y reste');
   await pg.evaluate(()=>{const l=document.getElementById('tzv-element');l.scrollTop=l.scrollHeight;});
   await pg.mouse.wheel(0,120);
-  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
-  ok(await ou()==='left', 'une molette au bord de la liste passe au vêtement');
+  ok(await ou()==='left', 'la molette au bord attend le choix d’un élément');
   await pg.keyboard.press('PageUp');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
+  await pg.click('#tz-cl-next');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
   ok(await pg.locator('#tzv-element').evaluate(n=>n.scrollTop>0), 'le retour garde la position de la liste');
   if(OUT) await pg.screenshot({path:OUT+'/croix_liste.png'});
 
@@ -76,7 +78,7 @@ try{
     '§4 · la CROIX ferme le losange et rend l’accueil neutre');
 
   await pg.goto('https://www.higher.boutique/?view=media&mode=streetwear');
-  await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='up');
+  await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='left');
   await pg.keyboard.press('Escape');
   await pg.waitForFunction(()=>document.body.dataset.mode==='neutre');
   ok(true,'Échap ferme le Totehm ouvert par une ancienne adresse photo');
