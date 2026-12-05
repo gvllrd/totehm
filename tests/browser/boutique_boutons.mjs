@@ -32,11 +32,28 @@ try{
   });
   ok(commande.start&&commande.select&&commande.triangle.startsWith('polygon(')
     &&commande.playWidth==='24px'&&commande.selectWidth==='30px','les touches Play et Select reprennent les dimensions natives de COM');
+  ok(await pg.locator('#hi .hi-front svg').evaluate(svg=>svg.children.length===2 &&
+    svg.firstElementChild.getAttribute('href')==='#higher-slogan' && svg.lastElementChild.classList.contains('hi-light')),
+    'le recto de Higher est le papier natif et sa lumière de retournement');
   await pg.goto('https://www.higher.boutique/?view=box&mode=streetwear');
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
+  ok(await pg.locator('#tz-papers').evaluate(papers=>{
+    const views=[...papers.querySelectorAll('[data-bv-view]')];
+    return views.length===5 && views.every(view=>{
+      const style=getComputedStyle(view);
+      return style.backgroundColor==='rgba(0, 0, 0, 0)' && style.boxShadow==='none' && !view.classList.contains('k2');
+    }) && [...papers.querySelectorAll('.bv-paper')].every(paper=>{
+      const face=getComputedStyle(paper,'::before');
+      return face.maskImage!=='none' && face.transform==='none' && getComputedStyle(paper,'::after').content==='none';
+    });
+  }), 'les cinq vues sont inscrites sur les trois papiers perforés');
+  await capture(pg, 'papiers');
   await pg.getByRole('button', { name:'My story', exact:true }).click();
+  ok(await pg.locator('#bv-story').getAttribute('aria-pressed')==='true' &&
+    await pg.locator('#bv-story span').evaluate(label=>getComputedStyle(label).textDecorationLine==='underline'),
+    'la vue choisie est soulignée sur le papier');
   await pg.waitForSelector('#tz-boxes .bv-bx');
   /* Le sélecteur se déplie en animant ses papiers : on attend la fin, sinon la liste bouge sous le doigt. */
   await pg.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'));

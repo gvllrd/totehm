@@ -67,30 +67,24 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 #bq-flip{margin-bottom:2px}
 /* Une couche ouverte reprend les commandes de l’accueil. */
 body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
-/* Le papier de Refine conserve ses douze trous et sa couleur ; son capuchon descend à l'appui. */
+/* Le TOTEHM se déplie en trois papiers perforés. Les vues sont imprimées sur ces papiers. */
 #tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   --unfold:.58s cubic-bezier(.22,.72,.24,1);gap:var(--gap);margin-bottom:20px;isolation:isolate}
 #tz-papers:not(.is-split){--fold:.76}
 .bv-paper{position:relative;min-width:0;aspect-ratio:1;isolation:isolate;
   transition:transform var(--unfold),opacity var(--unfold)}
-.bv-paper::before,.bv-paper::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+.bv-paper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--paper);
   -webkit-mask:var(--perfo-dc) 0 0/100% 100% no-repeat;mask:var(--perfo-dc) 0 0/100% 100% no-repeat}
-.bv-paper::before{background:color-mix(in srgb,var(--paper) 62%,#000);transform:translateY(4px)}
-.bv-paper::after{background:var(--paper);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
-  transition:transform .12s ease,filter .18s ease}
-.bv-paper:has(>.bv-view-key:is(:active,.is-press))::after{transform:translateY(3px);transition-duration:.05s}
-.bv-paper:has(>.bv-view-key[aria-pressed="true"]){transform:scale(1.035);z-index:1}
 #tz-papers:not(.is-split) .bv-story{opacity:0;transform:translateX(calc(100% + var(--gap))) scale(var(--fold));pointer-events:none}
 #tz-papers:not(.is-split) .bv-vision{opacity:0;transform:translateX(calc(-100% - var(--gap))) scale(var(--fold));pointer-events:none}
-.bv-story,.bv-grind-repulsions{--paper:var(--rep)}
-.bv-vision,.bv-grind-objectives{--paper:var(--blue)}
+.bv-story{--paper:var(--rep)}
+.bv-vision{--paper:var(--blue)}
 .bv-grind{--paper:var(--navy);z-index:2;transform:scale(var(--fold,1))}
-.bv-grind-habits{--paper:#3a3a70}
-#tz-papers .k2{border-radius:0;color:#fff;touch-action:manipulation;transform:none;filter:none;
+#tz-papers button{display:grid;place-items:center;border:0;background:none;color:#fff;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:normal;
   font:700 clamp(11px,3vw,15px)/1.15 'Quantico',sans-serif;text-transform:uppercase;letter-spacing:.065em}
-#tz-papers .bv-view-key{position:absolute;inset:0;width:100%;height:100%;padding:0 4px;background:none;box-shadow:none}
-.bv-view-key>span,.bv-grind-key>span{pointer-events:none;transition:transform .12s ease}
-#tz-papers .k2:is(:active,.is-press)>span{transform:translateY(2px);transition-duration:.05s}
+#tz-papers .bv-view{position:absolute;inset:0;width:100%;height:100%;padding:0 4px}
+.bv-view>span,.bv-grind-view>span{pointer-events:none}
 #tz-papers .bv-logo{position:absolute;inset:0;transition:opacity .38s ease,scale var(--unfold)}
 .bv-logo svg{position:absolute;display:block;overflow:visible;fill:#fff}
 .bv-logo .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
@@ -101,16 +95,12 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
   opacity:0;transform:scale(.54);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
 #tz-papers.is-split #bv-grind-views{opacity:1;transform:none;pointer-events:auto}
 #tz-papers.is-split #tz-totem{pointer-events:none}
-#tz-papers .bv-grind-key{width:100%;height:100%;min-height:0;padding:0 1px;background:var(--paper);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 color-mix(in srgb,var(--paper) 52%,#000);
-  font-size:clamp(10px,2.7vw,14px);letter-spacing:0;transition:box-shadow .12s,background-color .12s}
-#tz-papers .bv-grind-key[aria-pressed="true"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.46)}
-#tz-papers .k2:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.bv-paper:has(>.bv-view-key:focus-visible)::after,#tz-papers .bv-grind-key:focus-visible{filter:brightness(1.3)}
-#tz-papers .bv-grind-key:is(:active,.is-press){box-shadow:inset 0 2px 4px rgba(0,0,0,.6);background:color-mix(in srgb,var(--paper) 80%,#000)}
-@media(hover:hover){.bv-paper:has(>.bv-view-key:hover)::after{filter:brightness(1.13)}
-  #tz-papers .bv-grind-key:hover{background:color-mix(in srgb,var(--paper) 86%,#fff)}}
-@media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo,.k2,.k2>span),#bv-grind-views,.bv-paper::after{transition:none}}
+#tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 1px;font-size:clamp(10px,2.7vw,14px);letter-spacing:0}
+#tz-papers button[aria-pressed="true"]>span{text-decoration:underline;text-underline-offset:3px}
+#tz-papers button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media(hover:hover){.bv-paper:has(>.bv-view:hover)::before{filter:brightness(1.13)}
+  #tz-papers [data-bv-view]:hover>span{text-decoration:underline;text-underline-offset:3px}}
+@media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo),#bv-grind-views{transition:none}}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
 @media(hover:hover){.bv-bx:hover{filter:brightness(1.18)}}
 .bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
@@ -447,17 +437,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
    doigt tourne l'objet au lieu de faire défiler la page.
    ⚠️ POSÉ, LA FACE VISIBLE N'A AUCUNE TRANSFORMATION (`is-flat`, `is-back`) :
    on n'garde jamais un `rotateY(180deg)` éternel — c'est l'invariant de COM. */
-/* ══ LA TOUCHE HIGHER · copié de tools/higher_key.css ══ */
-.higher-key-art{display:block;overflow:visible}
-.higher-key-base{transform:translateY(4px)}
-.higher-key-face{transition:transform .12s ease,filter .16s ease}
-.higher-key.is-press .higher-key-face,button.higher-key:active .higher-key-face{
-  transform:translateY(3px);filter:brightness(.94);transition-duration:.055s}
-@media(hover:hover){
-  .higher-key:hover:not(.is-press) .higher-key-face{filter:brightness(1.1)}
-}
-@media(prefers-reduced-motion:reduce){.higher-key-face{transition:none}}
-/* ══ fin higher_key ══ */
 .hi{position:relative;width:min(52vw,200px);margin-bottom:9px;perspective:480px;
   cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .hi.tenu{cursor:grabbing}
@@ -1440,13 +1419,6 @@ const PASSAGE=(()=>{
       <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
     </mask>
     <!-- LE DOS : la MÊME pièce, le MÊME masque, sans l'encre. -->
-    <linearGradient id="higher-key-finish" x2="0" y2="1">
-      <stop stop-color="#fff" stop-opacity=".28"/>
-      <stop offset=".04" stop-color="#fff" stop-opacity=".12"/>
-      <stop offset=".36" stop-color="#fff" stop-opacity="0"/>
-      <stop offset=".58" stop-opacity="0"/>
-      <stop offset="1" stop-opacity=".28"/>
-    </linearGradient>
     <symbol id="higher-dos" viewBox="0 0 600 200">
       <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
     </symbol>
@@ -1500,16 +1472,12 @@ const PASSAGE=(()=>{
      pas de champ. Comme `#gate-asteroid` sur COM, c'est un objet qu'on prend —
      le clavier l'ouvre par Entrée ou Espace (`aria-label` + `tabindex`). -->
 <div id="higher-anchor">
-<div class="hi higher-key" id="hi" tabindex="0" aria-label="Higher — play the method, turn it over to open my board">
+<div class="hi" id="hi" tabindex="0" aria-label="Higher — play the method, turn it over to open my board">
 <div class="slogan" id="slogan">
   <div class="hi-face hi-front">
-    <svg class="higher-key-art" viewBox="0 0 600 200" aria-hidden="true">
-      <rect class="higher-key-base" width="600" height="200" fill="#202040" mask="url(#hmask)"/>
-      <g class="higher-key-face">
-        <use href="#higher-slogan"></use>
-        <rect width="600" height="200" fill="url(#higher-key-finish)" mask="url(#hmask)"/>
-        <rect class="hi-light" width="600" height="200" mask="url(#hmask)" fill="#000" opacity="0"/>
-      </g>
+    <svg viewBox="0 0 600 200" aria-hidden="true">
+      <use href="#higher-slogan"></use>
+      <rect class="hi-light" width="600" height="200" mask="url(#hmask)" fill="#000" opacity="0"/>
     </svg>
   </div>
   <div class="hi-face" id="sl-back" aria-hidden="true" inert>
@@ -1560,20 +1528,20 @@ const PASSAGE=(()=>{
       <div class="tz-panel" id="tz-el-why" hidden><p>Tap the Totehm to unfold its five views and choose the element your artwork will express. The boxes, media and spots linked to that element can add details from your world.</p></div>
       <div id="tz-papers" role="group" aria-label="My TOTEHM views">
         <div class="bv-paper bv-story" aria-hidden="true" inert>
-          <button id="bv-story" class="k2 bv-view-key" type="button" data-bv-view="stories" aria-controls="tz-boxes" aria-pressed="false"><span>My story</span></button>
+          <button id="bv-story" class="bv-view" type="button" data-bv-view="stories" aria-controls="tz-boxes" aria-pressed="false"><span>My story</span></button>
         </div>
         <div class="bv-paper bv-grind">
-          <button id="tz-totem" class="k2 bv-view-key" type="button" aria-label="Unfold my TOTEHM" aria-expanded="false" aria-controls="bv-story bv-grind-views bv-vision">
+          <button id="tz-totem" class="bv-view" type="button" aria-label="Unfold my TOTEHM" aria-expanded="false" aria-controls="bv-story bv-grind-views bv-vision">
             <span class="bv-logo" aria-hidden="true"><svg class="g-rail"><use href="#lg-rail"/></svg><svg class="g-t"><use href="#lg-t"/></svg><svg class="g-wm"><use href="#lg-wm"/></svg></span>
           </button>
           <div id="bv-grind-views" role="group" aria-label="Grind views" aria-hidden="true" inert>
-            <button class="k2 bv-grind-key bv-grind-objectives" type="button" data-bv-view="objectives" aria-controls="tz-boxes" aria-pressed="false"><span>My objectives</span></button>
-            <button class="k2 bv-grind-key bv-grind-habits" type="button" data-bv-view="habits" aria-controls="tz-boxes" aria-pressed="false"><span>My habits</span></button>
-            <button class="k2 bv-grind-key bv-grind-repulsions" type="button" data-bv-view="repulsions" aria-controls="tz-boxes" aria-pressed="false"><span>My repulsions</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="objectives" aria-controls="tz-boxes" aria-pressed="false"><span>My objectives</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="habits" aria-controls="tz-boxes" aria-pressed="false"><span>My habits</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="repulsions" aria-controls="tz-boxes" aria-pressed="false"><span>My repulsions</span></button>
           </div>
         </div>
         <div class="bv-paper bv-vision" aria-hidden="true" inert>
-          <button id="bv-vision" class="k2 bv-view-key" type="button" data-bv-view="visions" aria-controls="tz-boxes" aria-pressed="false"><span>My vision</span></button>
+          <button id="bv-vision" class="bv-view" type="button" data-bv-view="visions" aria-controls="tz-boxes" aria-pressed="false"><span>My vision</span></button>
         </div>
       </div>
       <div id="tz-boxes" role="group" aria-label="My boxes"></div>
@@ -2491,7 +2459,7 @@ const HI=(()=>{
     card.style.transform='';
     lights.forEach(l=>l.setAttribute('opacity','0'));
     card.classList.add('is-flat'); card.classList.toggle('is-back',face===1);
-    sc.classList.remove('tenu','is-press');
+    sc.classList.remove('tenu');
     dos.inert=face===0;
     dos.setAttribute('aria-hidden',String(face===0));
   }
@@ -2541,7 +2509,6 @@ const HI=(()=>{
     if(mode!=='plat') return;
     appui={id:e.pointerId,x0:e.clientX,y0:e.clientY,th0:th,rx:0,on:false,hist:[]};
     aGlisse=false;
-    if(face===0) sc.classList.add('is-press');
     try{ sc.setPointerCapture(e.pointerId); }catch(_){}
   });
   /* L'appui long d'Android appelle un menu : pas sur le papier. */
@@ -2553,10 +2520,9 @@ const HI=(()=>{
       if(Math.hypot(x,y)<7) return;
       aGlisse=true;
       if(appui.vertical||(e.pointerType==='touch'&&Math.abs(y)>Math.abs(x)*1.3)){
-        appui.vertical=true; sc.classList.remove('is-press'); return;
+        appui.vertical=true; return;
       }
       appui.on=true;
-      sc.classList.remove('is-press');
       if(mode==='plat') quitterRepos();
       appui.th0=th; om=0; mode='tenu'; last=0; sc.classList.add('tenu'); kick();
     }
@@ -2568,7 +2534,6 @@ const HI=(()=>{
   });
   const lacher=e=>{
     if(!appui||e.pointerId!==appui.id) return;
-    sc.classList.remove('is-press');
     if(!appui.on){ appui=null; return; }          /* un tap : le clic s'en charge */
     om=elan(performance.now());
     const d=th-appui.th0, a=Math.abs(d)%360;
@@ -3337,7 +3302,7 @@ const TZ=(()=>{
     }else if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.3) aller(ici==='center'?1:x<0?1:-1);
   },{passive:true});
 
-  /* Les cinq touches se déploient depuis les mêmes calques que le logo. */
+  /* Les cinq vues se déploient depuis les mêmes papiers que le logo. */
   const LISTE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],
                ['habits','habit','my habits','#333366'],['repulsions','repulsion','my repulsions','#743169'],
                ['visions','vision','my vision','#36498c']];
@@ -4031,7 +3996,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-hand-painting-discover';
+const BUILD='2026-12-05-papiers';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
