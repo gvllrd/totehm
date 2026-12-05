@@ -39,6 +39,12 @@ try{
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
+  const grind=pg.getByRole('button',{name:'My Grind',exact:true});
+  ok(await grind.isVisible() && await grind.getAttribute('aria-expanded')==='false' &&
+    await pg.locator('#bv-grind-views').evaluate(pile=>pile.inert), 'My Grind apparaît avant ses trois choix');
+  await capture(pg, 'grind_ferme');
+  await grind.tap();
+  await pg.waitForFunction(()=>document.getElementById('tz-papers').classList.contains('is-grind-open'));
   ok(await pg.locator('#tz-papers').evaluate(papers=>{
     const views=[...papers.querySelectorAll('[data-bv-view]')];
     return views.length===5 && views.every(view=>!view.classList.contains('k2')) && [...papers.querySelectorAll('.bv-paper')].every(paper=>{
@@ -48,8 +54,12 @@ try{
   }), 'les cinq vues sont inscrites sur les trois papiers perforés');
   ok(await pg.locator('#bv-grind-views').evaluate(pile=>{
     const [objective,habit,repulsion]=[...pile.children].map(element=>({style:getComputedStyle(element),width:element.offsetWidth}));
-    return objective.style.backgroundColor==='rgb(54, 73, 140)' && habit.style.backgroundColor==='rgb(51, 51, 102)' &&
-      repulsion.style.backgroundColor==='rgb(116, 49, 105)' && habit.width>objective.width && habit.width>repulsion.width &&
+    const square=pile.querySelector('.bv-objective-mark');
+    const mark=square.getBoundingClientRect();
+    return getComputedStyle(square).backgroundColor==='rgb(54, 73, 140)' && square.textContent==='+' &&
+      Math.abs(mark.width-mark.height)<1 && pile.querySelector('[data-bv-view="repulsions"] .bv-grind-mark').textContent==='−' &&
+      habit.style.backgroundColor==='rgb(51, 51, 102)' &&
+      repulsion.style.backgroundColor==='rgb(116, 49, 105)' && objective.width>mark.width && habit.width>mark.width && habit.width>repulsion.width &&
       habit.style.zIndex==='1' && habit.style.boxShadow!=='none' && objective.style.boxShadow==='none' && repulsion.style.boxShadow==='none';
   }), 'les trois couleurs TOTEHM forment une pile compacte, avec Habit au premier plan');
   const views=pg.locator('#tz-papers [data-bv-view]');
@@ -59,7 +69,7 @@ try{
   })), 'les cinq libellés sont petits et fins en Space Mono');
   const story=pg.locator('#bv-story');
   const paperStyle=view=>view.evaluate(button=>{
-    const label=getComputedStyle(button.firstElementChild), paper=getComputedStyle(button.parentElement,'::before');
+    const label=getComputedStyle(button.lastElementChild), paper=getComputedStyle(button.parentElement,'::before');
     const control=getComputedStyle(button);
     return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor,control.outlineStyle,control.backgroundColor];
   });

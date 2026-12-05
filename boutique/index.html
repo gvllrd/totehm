@@ -89,16 +89,21 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-logo .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
 .bv-logo .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
 #tz-papers.is-split .bv-logo{opacity:0;scale:1.12}
-#bv-grind-views{position:absolute;inset:12% 8%;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:2px;
-  opacity:0;transform:scale(.54);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
-#tz-papers.is-split #bv-grind-views{opacity:1;transform:none;pointer-events:auto}
+#bv-grind-toggle[hidden]{display:none}
+#bv-grind-views{position:absolute;inset:7% 9%;display:grid;grid-template-rows:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1fr);gap:2px;
+  opacity:0;visibility:hidden;transform:scale(.8);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
+#tz-papers.is-grind-open #bv-grind-views{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #tz-papers.is-split #tz-totem{pointer-events:none}
 #tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 2px;font-size:clamp(8px,2.15vw,10px);letter-spacing:0}
 .bv-grind-view>span{max-width:100%;white-space:normal;line-height:1.04}
-#tz-papers [data-bv-view="objectives"]{margin-inline:3%;background:var(--blue)}
-#tz-papers [data-bv-view="repulsions"]{margin-inline:3%;background:var(--rep)}
+#tz-papers [data-bv-view="objectives"]{grid-template-rows:minmax(0,1fr) auto;gap:1px}
+.bv-objective-mark{display:grid;place-items:center;height:100%;aspect-ratio:1;background:var(--blue);
+  font:700 clamp(14px,4vw,25px)/1 'Space Mono',monospace}
+#tz-papers :is([data-bv-view="habits"],[data-bv-view="repulsions"]){grid-template-columns:auto minmax(0,1fr);gap:1px}
+.bv-grind-mark{font:400 clamp(10px,3vw,16px)/1 'Space Mono',monospace}
+#tz-papers [data-bv-view="repulsions"]{margin-inline:6%;background:var(--rep)}
 #tz-papers [data-bv-view="habits"]{position:relative;z-index:1;background:var(--navy);
-  box-shadow:0 3px 6px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.25)}
+  box-shadow:0 2px 0 #202040,0 4px 6px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.22)}
 #tz-papers button:focus-visible{outline:1px dashed #b6b6c4;outline-offset:-4px}
 @media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo),#bv-grind-views{transition:none}}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
@@ -1398,19 +1403,20 @@ const PASSAGE=(()=>{
       <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-el-why" hidden><p>Tap the Totehm to unfold its five views and choose the element your artwork will express. The boxes, media and spots linked to that element can add details from your world.</p></div>
+      <div class="tz-panel" id="tz-el-why" hidden><p>Unfold your TOTEHM and choose the element your artwork will express. Open My Grind for your objectives, habits and repulsions. The boxes, media and spots linked to that element can add details from your world.</p></div>
       <div id="tz-papers" role="group" aria-label="My TOTEHM views">
         <div class="bv-paper bv-story" aria-hidden="true" inert>
           <button id="bv-story" class="bv-view" type="button" data-bv-view="stories" aria-controls="tz-boxes" aria-pressed="false"><span>My story</span></button>
         </div>
         <div class="bv-paper bv-grind">
-          <button id="tz-totem" class="bv-view" type="button" aria-label="Unfold my TOTEHM" aria-expanded="false" aria-controls="bv-story bv-grind-views bv-vision">
+          <button id="tz-totem" class="bv-view" type="button" aria-label="Unfold my TOTEHM" aria-expanded="false" aria-controls="bv-story bv-grind-toggle bv-vision">
             <span class="bv-logo" aria-hidden="true"><svg class="g-rail"><use href="#lg-rail"/></svg><svg class="g-t"><use href="#lg-t"/></svg><svg class="g-wm"><use href="#lg-wm"/></svg></span>
           </button>
+          <button id="bv-grind-toggle" class="bv-view" type="button" aria-expanded="false" aria-controls="bv-grind-views" hidden><span>My Grind</span></button>
           <div id="bv-grind-views" role="group" aria-label="Grind views" aria-hidden="true" inert>
-            <button class="bv-grind-view" type="button" data-bv-view="objectives" aria-controls="tz-boxes" aria-pressed="false"><span>My objectives</span></button>
-            <button class="bv-grind-view" type="button" data-bv-view="habits" aria-controls="tz-boxes" aria-pressed="false"><span>My habits</span></button>
-            <button class="bv-grind-view" type="button" data-bv-view="repulsions" aria-controls="tz-boxes" aria-pressed="false"><span>My repulsions</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="objectives" aria-controls="tz-boxes" aria-pressed="false"><span class="bv-objective-mark" aria-hidden="true">+</span><span>My objectives</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="habits" aria-controls="tz-boxes" aria-pressed="false"><span class="bv-grind-mark" aria-hidden="true">∿</span><span>My habits</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="repulsions" aria-controls="tz-boxes" aria-pressed="false"><span class="bv-grind-mark" aria-hidden="true">−</span><span>My repulsions</span></button>
           </div>
         </div>
         <div class="bv-paper bv-vision" aria-hidden="true" inert>
@@ -3184,15 +3190,21 @@ const TZ=(()=>{
   const LISTE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],
                ['habits','habit','my habits','#333366'],['repulsions','repulsion','my repulsions','#743169'],
                ['visions','vision','my vision','#36498c']];
-  const pile=$('bv-grind-views');
+  const grind=$('bv-grind-toggle'), pile=$('bv-grind-views');
   const cotes=[$('bv-story').parentElement,$('bv-vision').parentElement];
   const touches=[...papier.querySelectorAll('[data-bv-view]')];
-  let boites=null, vue='', deploye=false, lectureTotehm=null;
+  let boites=null, vue='', deploye=false, grindOuvert=false, lectureTotehm=null;
   function peindreSelecteur(){
+    const stratesVisibles=deploye&&grindOuvert;
     papier.classList.toggle('is-split',deploye);
-    for(const n of [...cotes,pile]){
+    papier.classList.toggle('is-grind-open',stratesVisibles);
+    for(const n of cotes){
       n.inert=!deploye; n.setAttribute('aria-hidden',String(!deploye));
     }
+    grind.hidden=!deploye||stratesVisibles;
+    grind.setAttribute('aria-expanded',String(stratesVisibles));
+    pile.inert=!stratesVisibles;
+    pile.setAttribute('aria-hidden',String(!stratesVisibles));
     totem.inert=deploye;
     totem.setAttribute('aria-expanded',String(deploye));
     touches.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.bvView===vue)));
@@ -3211,6 +3223,12 @@ const TZ=(()=>{
     if(editeur) fermerChantier();
     else deplier(true);
     if(focusClavier) touches[0].focus({preventScroll:true});
+  };
+  grind.onclick=event=>{
+    const focusClavier=event.detail===0&&grind.matches(':focus-visible');
+    grindOuvert=true;
+    peindreSelecteur();
+    if(focusClavier) pile.querySelector('button').focus({preventScroll:true});
   };
   papier.addEventListener('click',e=>{
     const t=e.target.closest('[data-bv-view]'); if(!t) return;
@@ -3801,6 +3819,7 @@ const TZ=(()=>{
     const o=boites[v[0]]?.find(x=>String(x.ref)===String(w.ref));
     if(!o){ console.info('[wear] element not found'); return false; }
     vue=v[0];
+    grindOuvert=!!pile.querySelector('[data-bv-view="'+vue+'"]');
     const p=HIGHER_PROJECT.draft(ME.id,'box',{...o,kind:w.kind,ref:String(o.ref)});
     if(w.shot) p.shots=[String(w.shot)];
     ouvrirChantier(p,ici==='left');
@@ -3875,7 +3894,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-higher-stoner';
+const BUILD='2026-12-05-strates-grind';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
