@@ -79,7 +79,7 @@ développement personnel, un réseau social classique, une marque streetwear cla
 - **Icônes des touches en gris.** Le blanc marque le Higher et le logo TOTEHM. Les explications se lisent en Space Mono,
   avec le texte principal bien contrasté et le texte secondaire en gris clair.
 - Aucune bordure autour d'une box (elle se détache par sa valeur) ; carrée, avec sa loupe (× 1,25, en place) partout où elle est
-  détaillée ; une tuile grandit au survol (× 1,06). Contrôles gris, `border-radius:10px`, ajustés au label, jamais un fond blanc ; sur ordinateur, TOUT texte devient blanc au survol, quelle que soit sa couleur au repos (`tools/hover.py`, toutes les feuilles de style) ; surfaces, dessins et contrôles désactivés restent intacts, aucun survol collant au toucher.
+  détaillée. Contrôles gris, `border-radius:10px`, ajustés au label. Sur la Boutique, le survol garde les couleurs et les formes au repos. Sur les autres sites, une tuile grandit au survol (× 1,06) et le texte devient blanc (`tools/hover.py`).
 - **Continuité** : rien ne se coupe entre deux vues, deux pages, deux couches — l'objet se transforme, jamais un écran figé.
 
 ## L'espace

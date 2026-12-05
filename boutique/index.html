@@ -39,7 +39,6 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
   -webkit-tap-highlight-color:transparent}
 .real{width:min(26vw,144px);
   height:auto;display:block;filter:none;transition:filter .2s ease}
-@media(hover:hover){.real:hover{filter:brightness(1.9) contrast(1.05)}}
 .real:active{filter:brightness(1.9) contrast(1.05)}
 
 /* L’accueil reprend la touche d’action perforée et la touche SELECT de totehm.com. */
@@ -61,7 +60,6 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
   background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color);transition-duration:.035s}
 .k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
-@media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
 /* ══ fin boutique_keys ══ */
 #bq-flip{margin-bottom:2px}
@@ -82,7 +80,7 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-grind{--paper:var(--navy);z-index:2;transform:scale(var(--fold,1))}
 #tz-papers button{display:grid;place-items:center;border:0;background:none;color:#fff;cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:normal;
-  font:700 clamp(11px,3vw,15px)/1.15 'Quantico',sans-serif;text-transform:uppercase;letter-spacing:.065em}
+  font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
 #tz-papers .bv-view{position:absolute;inset:0;width:100%;height:100%;padding:0 4px}
 .bv-view>span,.bv-grind-view>span{pointer-events:none}
 #tz-papers .bv-logo{position:absolute;inset:0;transition:opacity .38s ease,scale var(--unfold)}
@@ -95,7 +93,7 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
   opacity:0;transform:scale(.54);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
 #tz-papers.is-split #bv-grind-views{opacity:1;transform:none;pointer-events:auto}
 #tz-papers.is-split #tz-totem{pointer-events:none}
-#tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 2px;font-size:clamp(9px,2.45vw,14px);letter-spacing:0}
+#tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 2px;font-size:clamp(8px,2.15vw,10px);letter-spacing:0}
 .bv-grind-view>span{max-width:100%;white-space:normal;line-height:1.04}
 #tz-papers [data-bv-view="objectives"]{margin-inline:3%;background:var(--blue)}
 #tz-papers [data-bv-view="repulsions"]{margin-inline:3%;background:var(--rep)}
@@ -103,11 +101,8 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
   box-shadow:0 3px 6px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.25)}
 #tz-papers button[aria-pressed="true"]>span{text-decoration:underline;text-underline-offset:3px}
 #tz-papers button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-@media(hover:hover){.bv-paper:has(>.bv-view:hover)::before{filter:brightness(1.13)}
-  #tz-papers [data-bv-view]:hover>span{text-decoration:underline;text-underline-offset:3px}}
 @media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo),#bv-grind-views{transition:none}}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
-@media(hover:hover){.bv-bx:hover{filter:brightness(1.18)}}
 .bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .bv-vide{grid-column:1/-1;font:400 10px/1.6 'Space Mono',monospace;color:#b8b8c2;text-align:center;padding:24px 8px}
 .bv-vide button{margin-top:10px}
@@ -134,13 +129,11 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .higher-inline{height:1.5em;width:auto;vertical-align:-.32em;display:inline-block;margin:0 .04em}
 .art-row{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px}
 .wm-totehm{font-family:'Space Mono',monospace;font-weight:700;font-style:normal;color:#fff;letter-spacing:.16em;margin-right:-.16em;text-transform:uppercase}
-@media(hover:hover){.btn-sig:hover{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}}
 .btn-sig:active{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}
 .btn-coral{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;letter-spacing:0;color:var(--coral);background:none;cursor:pointer;border:2px solid transparent;padding:0;line-height:1.5;text-decoration:none;display:inline-block;-webkit-tap-highlight-color:transparent;transition:color .15s ease;text-align:center}
-@media(hover:hover){.btn-coral:hover{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}}
 .btn-coral:active{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}
 .btn-back{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;letter-spacing:0;color:#b0b0b0;background:none;cursor:pointer;border:none;padding:0 2px;line-height:1.4;-webkit-tap-highlight-color:transparent;transition:color .15s ease,background .15s ease}
-.btn-back:hover,.btn-back:active{color:#fff;background:var(--rep)}
+.btn-back:active{color:#fff;background:var(--rep)}
 
 /* 27/10 (Wah) : « dans le menu central, je veux plus d'aération entre les
    grandes parties ». Chaque bloc respire ; l'intérieur d'un bloc reste serré. */
@@ -201,7 +194,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   word-break:break-word;text-decoration:none;
   border:6px solid transparent;border-image-source:var(--tile-btn);border-image-slice:6 fill;
   border-image-repeat:round;padding:0 8px;transition:filter .15s ease}
-@media(hover:hover){.dc-facts a.by:hover{filter:brightness(1.3)}}
 .dc-facts .by-w{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
 .dc-facts .by-w i{font-style:normal;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;
   text-transform:uppercase;color:#b0b0b0}
@@ -330,7 +322,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   font-size:var(--dcn,15px);line-height:1.15;color:var(--coral);text-decoration:none;
   text-align:center;padding:0 16px;max-width:100%;overflow-wrap:anywhere;
   transition:filter .15s ease}
-@media(hover:hover){.dc-sig a.who:hover{filter:brightness(1.25)}}
 /* LE MOT TOTEHM fait la JONCTION entre le papier du membre et la CARD (Wah,
    09/11) : il chevauche le bord bas du papier et DÉBORDE de chaque côté —
    c'est ce qui relie le TOTEHM du membre au TOTEHM CLOTH CARD. */
@@ -371,7 +362,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--coral);text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-joint .go b{color:#fff}
-@media(hover:hover){.dc-joint .go:hover{filter:brightness(1.22)}}
 /* 09/11 (Wah) : « le [TURN IT OVER] doit être pareil que le [DECODE A TOTEHM
    CLOTH] » — c'est donc `.btn-sig`, le bouton de l'accueil, rien de plus. */
 .dc-turn{margin-top:12px}
@@ -392,7 +382,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
   -webkit-mask-size:100% 100%;mask-size:100% 100%}
 .dc-who a span{position:relative;z-index:2;font-family:'Quantico',sans-serif;font-size:12px;
   line-height:1.25;color:var(--coral);text-align:center;padding:0 12px;word-break:break-word}
-@media(hover:hover){.dc-who a:hover{filter:brightness(1.25)}}
 .dc-who .none{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;
   color:#4e4e57;padding:10px 0;text-align:center}
 /* LE TIROIR — le vêtement, plié. */
@@ -400,7 +389,6 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
 .dc-draw summary{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
   color:#6a6a72;cursor:pointer;list-style:none;text-align:center}
 .dc-draw summary::-webkit-details-marker{display:none}
-@media(hover:hover){.dc-draw summary:hover{color:#b0b0b0}}
 .dc-draw .in{font-family:'Space Mono',monospace;font-size:11px;line-height:1.75;color:#9a9aa2;
   text-align:left;margin-top:10px;white-space:pre-line}
 .dc-draw .in b{color:#d0d0d6;font-weight:400}
@@ -501,7 +489,6 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 /* 03/12 — News et Contact sont des onglets (§ 7) : ils passent sur la SECONDE ligne, leurs titres
    étant courts là où les trois premiers tiennent sur trois ou quatre lignes. */
 #hb-tabs button.hb-t2{flex-basis:45%}
-#hb-tabs button:hover{color:#fff}
 #hb-tabs button.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px #fff}
 .hb-panel{width:min(94vw,420px);display:none;flex-direction:column;gap:6px;flex:none}
 #hb[data-tab="cloths"] #hb-cloths,#hb[data-tab="luxury"] #hb-luxury,#hb[data-tab="account"] #hb-account,
@@ -518,7 +505,6 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
   border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none;
   font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b8b8c2;
   transition:background .15s ease,color .15s ease}
-@media(hover:hover){.hb-row a:hover,.hb-row button:hover,.hb-vide a:hover{background:#3a3a42;color:#fff}}
 .hb-row .hb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .hb-vide{background:#000;padding:16px;font:400 10px/1.5 'Space Mono',monospace;color:#d2d2da;text-align:left}
 @media(prefers-reduced-motion:reduce){.hb-after,#hb.is-pret .hb-after{transition:none}}
@@ -538,14 +524,12 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
   #bq-top .mc:not(.is-in){max-width:min(110px,calc(24vw - 8px))!important}
 }
 #conn-bar{position:relative;display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-family:'Space Mono',monospace;font-weight:400;font-size:12px;letter-spacing:0;color:#b0b0b0;padding:4px;-webkit-tap-highlight-color:transparent;transition:color .2s}
-#conn-bar:hover{color:#fff}
 #conn-bar .dot{width:8px;height:8px;border-radius:50%;background:#888}
 #member-window{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.84);display:none;align-items:flex-start;justify-content:center;padding:max(44px,8dvh) 24px 24px}
 #member-window.show{display:flex}
 .mw-card{background:#131316;border:none;max-width:360px;width:100%;padding:30px 24px;text-align:center;position:relative;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .mw-card::-webkit-scrollbar{display:none}
 .mw-close{position:absolute;top:12px;right:14px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;color:#b4b4b4;background:none;border:none;cursor:pointer;padding:0}
-.mw-close:hover{color:#fff}
 .mw-input{width:100%;background:none;border:none;outline:none;color:#fff;font-family:'Quantico',sans-serif;font-weight:400;font-size:14px;padding:6px 2px;caret-color:#fff;text-align:center;margin-bottom:10px}
 .mw-input::placeholder{color:rgba(255,255,255,.33)}
 .mw-note{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;min-height:12px;margin-top:6px}
@@ -553,16 +537,15 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .mw-who{font-family:'Quantico',sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px}
 .mw-mail{font-family:'Space Mono',monospace;font-size:9px;color:#6d6d6d;margin-bottom:12px;word-break:break-all}
 .mw-signout{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6d6d6d;background:none;border:none;cursor:pointer;padding:2px 0;margin-top:8px}
-.mw-signout:hover{color:#fff}
 
 
 
 
 
 /* 03/10 — the member's TOTEHM name: Quantico Coral, without status dots. */
-#conn-bar,#conn-bar:hover,#conn-txt,#member,#member:hover,#member-txt,.mw-pseudo,.mw-pseudo:hover,.mw-who,.mw-who:hover,#mw-who,#mw-who:hover,#ro-who,#ro-who:hover,.tv-name,.tv-name:hover,#member-txt:hover,#conn-txt:hover{font-family:'Quantico',sans-serif;font-weight:400;color:#fbd5ca;text-transform:none}
+#conn-bar,#conn-txt,#member,#member-txt,.mw-pseudo,.mw-who,#mw-who,#ro-who,.tv-name{font-family:'Quantico',sans-serif;font-weight:400;color:#fbd5ca;text-transform:none}
 #conn-bar .dot,#conn-bar .dc,#member>i,#mw-dot{display:none!important;animation:none}
-.tname,.tname:hover{font-family:'Quantico',sans-serif;font-weight:400;color:#fbd5ca;background:#333366;border:0;border-image:none;border-radius:0;padding:6px 10px;filter:none}
+.tname{font-family:'Quantico',sans-serif;font-weight:400;color:#fbd5ca;background:#333366;border:0;border-image:none;border-radius:0;padding:6px 10px;filter:none}
 
 
 
@@ -625,7 +608,6 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
 .k2.is-navy:active,.k2.is-navy.is-press{box-shadow:inset 0 2px 4px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0)}
 .k2.is-navy.k2-f{color:#fff}
-@media(hover:hover){.k2:hover{filter:brightness(1.25)}}
 /* L'INTITULÉ SOUS LA TOUCHE — comme sur la manette : le mot est imprimé SOUS le bouton, petit, espacé, gris. */
 .k2r{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:none;border:0;padding:0;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
@@ -645,7 +627,6 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .k2r.is-off{opacity:.55}
 .k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
-@media(hover:hover){.k2r:hover .k2k{filter:brightness(1.25)}.k2r:hover .k2l{color:#fff}}
 /* START EST un triangle (le play de la manette) : la même matière, taillée — donc une ombre PORTÉE, qui suit la
    découpe, au lieu d'une ombre de boîte qui dessinerait un rectangle autour. MODE garde sa diode. */
 .k2r.is-start .k2k{--k2r-w:24px;--k2r-h:22px;clip-path:polygon(0 0,100% 50%,0 100%);box-shadow:none;
@@ -750,7 +731,6 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
   background:#15151b;color:#e4e4eb;font:400 16px/1.3 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;text-align:center}
 .bp-place:focus{outline:0;border-bottom-color:#fff}   /* comme les champs du panneau de COM : le trait dit le focus */
 .bp-place-label{display:grid;gap:5px}
-@media(hover:hover){.bp-key:hover{color:#fff}.bp-key.is-main:hover{background:#2a2a38}.bp-pic:hover .bp-image{opacity:1}}
 @media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
 /* ══ fin TOTEHMISATION CSS ══ */
 /* Le slogan reste en place pendant les films et remonte quand le losange s’ouvre. */
@@ -828,7 +808,6 @@ body.is-paper #bq-top{visibility:hidden}
 .tz-review-edit::after{content:'';position:absolute;right:14px;top:15px;width:6px;height:6px;
   border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
 .tz-review-edit:focus-visible{outline:2px solid #d7d7e2;outline-offset:-2px}
-@media(hover:hover){.tz-slot:hover{background:#21212b}.tz-slot:hover .tz-review-edit{color:#fff}}
 
 /* ══ LES VUES ══════════════════════════════════════════════════════════════════════════════════════ */
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
@@ -900,9 +879,6 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
   transition:color .15s}
 #tz-camera-hint{max-width:260px;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace}
 #tz-camera:disabled{opacity:.5;cursor:wait}
-@media(hover:hover){
-  #tz-camera:hover:not(:disabled,:active){--ticket-gris:rgba(255,255,255,.1);color:#fff}
-}
 #tz-camera:focus-visible{--ticket-gris:rgba(255,255,255,.14);color:#fff}
 #tz-camera:active:not(:disabled){--ticket-gris:rgba(255,255,255,.07);color:#fff}
 @media(prefers-reduced-motion:no-preference){
@@ -961,7 +937,6 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .atelier-drawer summary::-webkit-details-marker{display:none}
 .tz-panel .atelier-drawer p{padding:0 14px 14px}
 .atelier-drawer .pin{color:#fff}
-@media(hover:hover){.atelier-drawer :is(summary,p):hover{color:#fff}}
 .atelier-drawer summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){.atelier-drawer summary::after{transition:none}}
 
@@ -1002,7 +977,6 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .tz-style[aria-pressed="true"] .tz-paint{filter:brightness(1.24);transform:scale(1.045) rotate(-1deg)}
 .tz-style:disabled{opacity:.45;cursor:default}
 .tz-style:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.tz-style:hover:not(:disabled) .tz-paint{transform:scale(1.035) rotate(1deg)}
 .tz-swatch>.tz-panel{width:100%}
 .tz-panel{background:#15151b;padding:12px 14px;text-align:center;display:grid;gap:8px}
 .tz-panel[hidden]{display:none}
@@ -1052,9 +1026,6 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
   box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
 :is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
 .spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
-@media(hover:hover){
-  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-gris:#303037}
-}
 :is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
 @media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
 /* ══ fin paper_ticket.css ══ */
@@ -1078,7 +1049,6 @@ button.eco-connect{background:#252529!important;border:0!important;border-radius
 .eco-box-zoom[aria-pressed=true]{color:#fff}
 .habit:has(> .eco-box-zoom) .v-name,.r-habit:has(> .eco-box-zoom) .r-text,.bx:has(> .eco-box-zoom) .nm{padding-right:22px}
 .habit.is-zoom>.h-body,.r-habit.is-zoom,.bx.is-zoom{zoom:1.25}
-@media(hover:hover){.eco-box-zoom:hover{color:#fff}}
 .eco-sheet{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.94);display:flex;justify-content:center;align-items:flex-start;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;text-align:left}
 .eco-card{width:min(720px,100%);min-width:0;display:flex;flex-direction:column;gap:18px;margin:auto;touch-action:pan-y}
 .eco-close{align-self:flex-end!important;border:0;border-radius:10px;background:#252529;color:#ddd;font:700 11px 'Space Mono',monospace;cursor:pointer}
@@ -1086,7 +1056,6 @@ body.eco-modal #joy{pointer-events:none!important;opacity:.2!important}
 body[data-eco-auth="central"] #mw-email,body[data-eco-auth="central"] #mw-code,body[data-eco-auth="central"] #in-email,body[data-eco-auth="central"] #in-otp,body[data-eco-auth="central"] #pt-email,body[data-eco-auth="central"] #pt-otp,body[data-eco-auth="central"] #pt-verify,body[data-eco-auth="central"] #btn-send,body[data-eco-auth="central"] #pt-send,body[data-eco-auth="central"] #btn-verify{display:none!important}
 /* Standalone interface T glyphs are forbidden. The rotating TOTEHM paper keeps its brand artwork. */
 #bigT>svg{visibility:hidden!important}.tv-T{display:none!important}
-@media(hover:hover){.eco-close:hover{background:#34343a;color:#fff}.eco-connect:hover{color:#fff!important}}
 </style>
 <style data-boutique-type="2026-10-06">
 /* 06/10 — Wah : « réduis un peu la police sur higher.boutique ; le texte d'un
@@ -1140,7 +1109,6 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
 .mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 8px/1.3 'Space Mono',monospace;
   letter-spacing:.08em;text-transform:uppercase;color:#707077;text-decoration:none;padding:4px;opacity:1;visibility:visible;
   transition:opacity .25s,visibility 0s}
-@media(hover:hover){.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
 @media(prefers-reduced-motion:reduce){.mc.is-in{animation:none}.mcp{will-change:auto}.mcp-l{display:none}.mc-terms{transition:none}}
 
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
@@ -1181,106 +1149,6 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
 .tw.is-plat .tw-p{transform:none}
 @media(prefers-reduced-motion:reduce){.tw-p{transform:rotateY(180deg)}.tw.is-plat .tw-p{transform:none}}
 /* ══ fin LE MOT TOTEHM ══ */
-/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
-/* Tout texte devient blanc sous la souris. Les dessins, surfaces
-   et contrôles désactivés gardent leur apparence. */
-@media(hover:hover) and (pointer:fine){
-:is(
-:is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
-div:not(:has(> :not(br,wbr))):hover,
-.k2.bq-paper-key:hover,
-.bj-label:hover,
-#tz-papers .k2:hover,
-.bv-vide:hover,
-#bv-layout .k2l span:hover,
-#bv-copy:hover,
-#bv-map-note:hover,
-#rdr-loc-note:hover,
-#rdr-map-credit:hover,
-.btn-sig:hover,
-.btn-coral:hover,
-.btn-back:hover,
-.note.ok:hover,
-.note.no:hover,
-.note.dim:hover,
-.dc-name:hover,
-.dc-meta:hover,
-.dc-el small:hover,
-.dc-el .lock:hover,
-.dc-art span:hover,
-.dc-facts:hover,
-.dc-facts .by-w i:hover,
-.dc-bx .sb:hover,
-.dc-bx .lock:hover,
-.dc-grp .grp-label:hover,
-.dc-devant .dc-art span:hover,
-.dc-f .k:hover,
-.dc-duo .k:hover,
-.dc-sig .k:hover,
-.dc-sig .who:hover,
-.dc-joint .go .t:hover,
-.dc-joint .go b:hover,
-.dc-who .hd:hover,
-.dc-who a span:hover,
-.dc-who .none:hover,
-.dc-draw summary:hover,
-.dc-draw .in:hover,
-.dc-draw .in b:hover,
-.brand-names:hover,
-.brand-legal:hover,
-#sw-col-sold:hover,
-#sl-name:hover,
-#decode-q:hover,
-#hb-nom:hover,
-#hb-tabs button:hover,
-.hb-row b:hover,
-.hb-row span:hover,
-.hb-row a:hover,
-.hb-row button:hover,
-.hb-vide a:hover,
-.hb-vide:hover,
-#conn-bar:hover,
-.mw-close:hover,
-.mw-note.ok:hover,
-.mw-note.no:hover,
-.mw-note.dim:hover,
-.mw-mail:hover,
-.mw-signout:hover,
-#conn-txt:hover,
-#member:hover,
-#member-txt:hover,
-.mw-pseudo:hover,
-.mw-who:hover,
-#mw-who:hover,
-#ro-who:hover,
-.tv-name:hover,
-.tname:hover,
-.k2:hover,
-.k2-x:hover,
-.k2-f:hover,
-.k2-z:hover,
-.k2r .k2l:hover,
-.bp-project:hover,
-.bp-content h2:hover,
-.bp-key:hover,
-.bp-status:hover,
-.bp-group-label:hover,
-.bp-hero figcaption:hover,
-.bp-place-label:hover,
-.bp-place:hover,
-.eco-connect:hover,
-.eco-connect #member-txt:hover,
-.eco-connect #conn-txt:hover,
-.eco-box-zoom:hover,
-.eco-close:hover,
-.mc:not(.is-in):hover,
-.tn-l:hover,
-.mc-terms:hover,
-.tw .tn-l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
-#decode-q:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
-.mw-input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
-}
-/* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
 <style>
 /* ══ PASSAGE · copié de tools/boutique_passage.css ══ */
@@ -3962,7 +3830,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-grind-stoner';
+const BUILD='2026-12-05-sans-survol';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

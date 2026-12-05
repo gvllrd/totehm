@@ -52,6 +52,19 @@ try{
       repulsion.style.backgroundColor==='rgb(116, 49, 105)' && habit.width>objective.width && habit.width>repulsion.width &&
       habit.style.zIndex==='1' && habit.style.boxShadow!=='none' && objective.style.boxShadow==='none' && repulsion.style.boxShadow==='none';
   }), 'les trois couleurs TOTEHM forment une pile compacte, avec Habit au premier plan');
+  const views=pg.locator('#tz-papers [data-bv-view]');
+  ok(await views.evaluateAll(nodes=>nodes.every(node=>{
+    const type=getComputedStyle(node);
+    return type.fontFamily.includes('Space Mono') && type.fontWeight==='400' && parseFloat(type.fontSize)<=12;
+  })), 'les cinq libellés sont petits et fins en Space Mono');
+  const story=pg.locator('#bv-story');
+  const paperStyle=()=>story.evaluate(button=>{
+    const label=getComputedStyle(button.firstElementChild), paper=getComputedStyle(button.parentElement,'::before');
+    return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor];
+  });
+  const rested=await paperStyle();
+  await story.hover();
+  ok(JSON.stringify(await paperStyle())===JSON.stringify(rested),'le survol ne change pas la vue ni son papier');
   await capture(pg, 'papiers');
   await pg.getByRole('button', { name:'My story', exact:true }).click();
   ok(await pg.locator('#bv-story').getAttribute('aria-pressed')==='true' &&

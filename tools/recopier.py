@@ -12,8 +12,9 @@ bloc si elle contient sa première ligne. Il fait deux choses :
 Un bloc sans borne de fin (coin membre, SSO, nomenclature, envoi Bunny, écosystème) ne se réécrit que si la copie périmée
 a la même forme (autant de lignes, la même dernière ligne) ; sinon l'outil le signale et on le recopie à la main.
 Après une recopie de CSS : `python3 tools/hover.py <page>`.
+Sur la Boutique, les copies CSS excluent les blocs de survol.
 """
-import pathlib, sys
+import pathlib, re, sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SITES = ['com', 'club', 'boutique', 'space']
@@ -24,6 +25,7 @@ ANCIENS = {'club/create.html'}
 # Il ne se compare pas ligne à ligne ; ses parcours sont tenus par les tests de connexion.
 GABARITS = {'sso_snippet.js'}
 BLOCS = sorted([p for p in (RACINE / 'tools').iterdir() if p.suffix in ('.js', '.css') and p.name not in GABARITS])
+SURVOL = re.compile(r'^@media\(hover:hover\)\s*\{(?:[^{}]|\{[^{}]*\})*\}\n', re.M)
 
 
 def pages(sites):
@@ -33,8 +35,11 @@ def pages(sites):
                 yield p
 
 
-def bloc(p):
-    t = p.read_text().rstrip('\n')
+def bloc(p, sans_survol=False):
+    t = p.read_text()
+    if sans_survol and p.suffix == '.css':
+        t = SURVOL.sub('', t)
+    t = t.rstrip('\n')
     lignes = t.split('\n')
     fin = lignes[-1] if lignes[-1].startswith('/* ══ fin ') else None
     return t, lignes[0], fin
@@ -48,7 +53,7 @@ def main():
         html = page.read_text()
         neuf = html
         for b in BLOCS:
-            texte, tete, fin = bloc(b)
+            texte, tete, fin = bloc(b, sans_survol=page.parent.name == 'boutique')
             if tete not in neuf:
                 continue
             portes += 1

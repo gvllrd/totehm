@@ -14,8 +14,10 @@ intacts. Le survol n'est activé qu'avec une souris, jamais au toucher.
 
 verify() relit le fichier produit et signale toute couverture de texte
 manquante, y compris les exclusions et la détection du pointeur.
+Sur la Boutique, le bloc de survol est retiré.
 """
 import re, sys
+from pathlib import Path
 
 MARK_A = '/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */'
 MARK_B = '/* ══ FIN DU BLOC GÉNÉRÉ ══ */'
@@ -108,6 +110,12 @@ def collect(css):
 
 def build(path, write=True):
     src = open(path, encoding='utf-8').read()
+    if Path(path).resolve().parent.name == 'boutique':
+        if write:
+            clean = strip_generated(src)
+            if clean != src:
+                Path(path).write_text(clean, encoding='utf-8')
+        return 0
     styles = list(STYLES.finditer(src))
     if not styles: return 0
     sheets = [strip_generated(m.group(2)) for m in styles]
@@ -125,6 +133,8 @@ def build(path, write=True):
 
 def verify(path):
     src = open(path, encoding='utf-8').read()
+    if Path(path).resolve().parent.name == 'boutique':
+        return [MARK_A] if MARK_A in src else []
     styles = list(STYLES.finditer(src))
     if not styles: return []
     css = '\n'.join(m.group(2) for m in styles)
