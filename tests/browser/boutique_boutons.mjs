@@ -58,24 +58,29 @@ try{
     return type.fontFamily.includes('Space Mono') && type.fontWeight==='400' && parseFloat(type.fontSize)<=12;
   })), 'les cinq libellés sont petits et fins en Space Mono');
   const story=pg.locator('#bv-story');
-  const paperStyle=()=>story.evaluate(button=>{
+  const paperStyle=view=>view.evaluate(button=>{
     const label=getComputedStyle(button.firstElementChild), paper=getComputedStyle(button.parentElement,'::before');
-    return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor];
+    const control=getComputedStyle(button);
+    return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor,control.outlineStyle,control.backgroundColor];
   });
-  const rested=await paperStyle();
+  const rested=await paperStyle(story);
   await story.hover();
-  ok(JSON.stringify(await paperStyle())===JSON.stringify(rested),'le survol ne change pas la vue ni son papier');
+  ok(JSON.stringify(await paperStyle(story))===JSON.stringify(rested),'le survol ne change pas la vue ni son papier');
   await capture(pg, 'papiers');
-  await pg.getByRole('button', { name:'My story', exact:true }).click();
-  ok(await pg.locator('#bv-story').getAttribute('aria-pressed')==='true' &&
-    await pg.locator('#bv-story span').evaluate(label=>getComputedStyle(label).textDecorationLine==='underline'),
-    'la vue choisie est soulignée sur le papier');
+  const habits=pg.locator('[data-bv-view="habits"]');
+  const habitRepos=await paperStyle(habits);
+  await habits.tap();
+  ok(await habits.getAttribute('aria-pressed')==='true' &&
+    JSON.stringify(await paperStyle(habits))===JSON.stringify(habitRepos), 'le toucher sélectionne Habits sans le surligner');
+  await story.click();
+  ok(await story.getAttribute('aria-pressed')==='true' &&
+    JSON.stringify(await paperStyle(story))===JSON.stringify(rested), 'le clic sélectionne My story sans le surligner');
   await pg.waitForSelector('#tz-boxes .bv-bx');
   /* Le sélecteur se déplie en animant ses papiers : on attend la fin, sinon la liste bouge sous le doigt. */
   await pg.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'));
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-box');
-  const titre = await pg.locator('#tz-chantier h2').evaluate(h=>getComputedStyle(h).clipPath);
+  const titre = await pg.locator('#tz-chantier').evaluate(panel=>getComputedStyle(panel.querySelector('h2')).clipPath);
   const avance=await pg.locator('#tz-chantier [data-bp="continue"]').evaluate(b=>({
     triangle:b.querySelector('path').getAttribute('d')==='M3 5h10l-5 8Z'&&getComputedStyle(b).getPropertyValue('--key-color').trim()==='#333366',
     nom:b.getAttribute('aria-label'),texte:b.textContent.trim(),hauteur:b.offsetHeight

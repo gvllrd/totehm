@@ -79,7 +79,7 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-vision{--paper:var(--blue)}
 .bv-grind{--paper:var(--navy);z-index:2;transform:scale(var(--fold,1))}
 #tz-papers button{display:grid;place-items:center;border:0;background:none;color:#fff;cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:normal;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;white-space:normal;
   font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
 #tz-papers .bv-view{position:absolute;inset:0;width:100%;height:100%;padding:0 4px}
 .bv-view>span,.bv-grind-view>span{pointer-events:none}
@@ -99,8 +99,7 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 #tz-papers [data-bv-view="repulsions"]{margin-inline:3%;background:var(--rep)}
 #tz-papers [data-bv-view="habits"]{position:relative;z-index:1;background:var(--navy);
   box-shadow:0 3px 6px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.25)}
-#tz-papers button[aria-pressed="true"]>span{text-decoration:underline;text-underline-offset:3px}
-#tz-papers button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#tz-papers button:focus-visible{outline:1px dashed #b6b6c4;outline-offset:-4px}
 @media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo),#bv-grind-views{transition:none}}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
 .bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
@@ -3161,11 +3160,12 @@ const TZ=(()=>{
     if(boites||lectureTotehm) return;
     lectureTotehm=lireTotehm().finally(()=>{ lectureTotehm=null; });
   }
-  totem.onclick=()=>{
+  totem.onclick=event=>{
     if(!ME){ garder(); ECO_AUTH.login(false,'/?mode=totehmize&view=box'); return; }
+    const focusClavier=event.detail===0&&totem.matches(':focus-visible');
     if(editeur) fermerChantier();
     else deplier(true);
-    touches[0].focus({preventScroll:true});
+    if(focusClavier) touches[0].focus({preventScroll:true});
   };
   papier.addEventListener('click',e=>{
     const t=e.target.closest('[data-bv-view]'); if(!t) return;
@@ -3830,7 +3830,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-sans-survol';
+const BUILD='2026-12-05-vues-sans-surlignage';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
