@@ -3272,9 +3272,9 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
    [Monetize my TOTEHM] ». Le MÊME verso, le même zoom, la même pièce que [Mine] : seul son contenu change (`is-cherche`).
    La saisie a la police, la taille, l'interlettrage et le corail de `#self-name` (le nom d'un membre est corail). */
 #mb-form,#mb-res{display:none}
+/* 05/12 (Wah) : « je ne veux pas de trait blanc » — plus de filet sous la saisie, ni au repos ni au focus. */
 #srch.is-cherche #mb-form{display:grid;grid-template-columns:66px minmax(0,1fr) 66px;align-items:center;
-  gap:3px;width:var(--verso-column);border-bottom:1px solid #626286}
-#srch.is-cherche #mb-form:focus-within{border-color:#a5a5bd}
+  gap:3px;width:var(--verso-column)}
 #mb-q{grid-column:2;grid-row:1;width:100%;min-width:0;height:44px;margin:0;padding:0;
   border:0;border-radius:0;outline:none;background:none;font:400 clamp(19px,5vw,26px)/1.2 'Quantico',sans-serif;
   letter-spacing:.04em;color:#fbd5ca;caret-color:#fbd5ca;text-align:center;text-overflow:ellipsis;appearance:none}
@@ -3291,9 +3291,6 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
 #srch.is-cherche :is(#self-name,#self-mail,#vs-tabs,#vs-vide,#lv-card,#member-window){display:none!important}
 #srch.is-cherche #mb-res{display:block;width:var(--verso-column);flex:none;margin:8px 0 0;outline:none}
 #srch.is-cherche #mb-res:empty{display:none}
-#mb-club{display:none}
-#srch.is-cherche #mb-club{display:inline-flex;min-height:44px;align-items:center;margin-top:8px;
-  font:400 12px/1.4 'Space Mono',monospace;color:#e0e0ed;text-underline-offset:4px}
 #mb-annonce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mb-result{background:#000;border-top:2px solid #626286}
 .mb-result:has(.mb-intentions){border-top:0}
@@ -3380,7 +3377,7 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
 #mwc-disc-row{margin-top:8px}
 .vs-val,.vs-act,.vs-btn,.vs-seg button{flex:none;border:0;border-radius:10px;background:#1f1f24;color:#e4e4ea;cursor:pointer;
   min-height:44px;font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase;padding:8px 11px;white-space:nowrap}
-#srch :is(.vs-val,.vs-act,.vs-btn,.vs-tog,.vs-acc,.vs-in,#vs-tabs button,#vs-loupe,#mb-club):focus-visible{
+#srch :is(.vs-val,.vs-act,.vs-btn,.vs-tog,.vs-acc,.vs-in,#vs-tabs button,#vs-loupe):focus-visible{
   outline:2px solid #d8d8ef;outline-offset:-2px}
 #srch .vs-primary{box-shadow:inset 0 0 0 1px #66668c}
 .vs-val{letter-spacing:.06em;text-transform:none;font-weight:400;font-size:11px}
@@ -4465,6 +4462,8 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 body.no-tree #lv-ram{display:none}
 /* Wah · 02/12/2026 : le contrôle Tree reste disponible sur desktop, masqué sur mobile. */
 @media(max-width:650px){#lv-tree-k{display:none!important}}
+/* 05/12 — [Search a TOTEHM] : la recherche est aux membres (puis au Club, `_figher`) ; sans compte, l'accueil garde Greatness seul. */
+body:not(.member) #lv-search-k{display:none}
 /* Le Discover prend tout l'écran PAR-DESSUS l'accueil, qui ne bouge pas dessous (`body.is-dc` : ses gestes sont rendus). */
 /* 17/11 — L'ILLUSTRATION D'UN ÉCRAN (`DISC`, `ILL`) : au-dessus du titre, faite des éléments du site — box natives (leurs
    couleurs natives), la pièce TOTEHM, le badge [Higher], le GPT qui tourne. Le reste reste noir, blanc, gris. */
@@ -4602,6 +4601,8 @@ body.no-tree #lv-ram{display:none}
 @media(hover:hover){#lvd-cta:hover .lvh-ticket-face{fill:#303037}}
 #lvd-cta:active .lvh-ticket-face{fill:#1b1b20}
 #lvd-cta[data-va="higher"] .lvh-ticket-face{visibility:hidden}
+/* 05/12 (Wah) : « my » reste en minuscule — il continue la phrase de [Higher]. */
+#lvd-cta:is([data-va="totehm"],[data-va="telegram"],[data-va="gpt"]) .lvh-ticket-label{text-transform:none}
 #lvd-cta[data-va="higher"] .lvh-ticket-label{gap:9px;--higher-paper:#333366}
 #lvd-cta .lvh-get{font:700 clamp(25px,6.6vw,36px)/1 Quantico,sans-serif;color:var(--coral,#fbd5ca);text-transform:none}
 #lvd-cta[data-va="higher"] .lvh-ticket-label svg{width:clamp(98px,27vw,132px);height:auto;aspect-ratio:3}
@@ -4815,7 +4816,6 @@ div:not(:has(> :not(br,wbr))):hover,
 #self-name:hover,
 #mb-q:hover,
 .mb-query-key:hover,
-#srch.is-cherche #mb-club:hover,
 .mb-result-detail:hover,
 .mb-result-note:hover,
 #self-mail .mw-mail:hover,
@@ -5195,6 +5195,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <button type="button" id="lv-tree-k" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Tree">
           <i class="k2k" aria-hidden="true"></i><span class="k2l">Tree</span>
         </button>
+        <!-- 05/12 (Wah) : la touche Decode de higher.boutique, sur totehm.com : elle fait ce que fait ↓ au manche. -->
+        <button type="button" id="lv-search-k" class="k2r is-select" data-hover-art aria-label="Search a TOTEHM"><i class="k2k" aria-hidden="true"></i><span class="k2l">Search a TOTEHM</span></button>
         <button type="button" id="lv-great" class="k2r is-start" data-hover-art aria-label="Discover your greatness"><i class="k2k" aria-hidden="true"></i><span class="k2l">Greatness</span></button>
       </div>
       <p id="lv-m-say" role="status" aria-live="polite"></p>
@@ -5338,17 +5340,17 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </div>
         <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
           <!-- Glyphes Telegram et ChatGPT de Simple Icons. -->
-          <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="TOTEHM">
+          <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="Higher my strategy">
             <span class="k2k paper-key" aria-hidden="true"></span>
-            <span class="k2l"><span class="lvh-totehm">ΤΟΤΕHΜ</span></span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my strategy</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher My Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher my Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
-            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>My Telegram</span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my Telegram</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher My GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher my GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
-            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>My GPT</span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my GPT</span>
           </button>
         </div>
       </div>
@@ -5380,7 +5382,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   </div>
   <div class="dc-cta lvh-actions"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
-    <span class="lvh-ticket-label">OPEN MY <span class="lvh-totehm">TOTEHM</span></span>
+    <span class="lvh-ticket-label"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg> my strategy</span>
   </button></div>
   <button class="k2 k2-x side-close" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
@@ -5400,7 +5402,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <button id="mb-clear" class="mb-query-key" type="button" aria-label="Clear name" hidden>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M4 12l8-8"/></svg>
         </button>
-        <input id="mb-q" maxlength="200" placeholder="Name or link" aria-label="A TOTEHM name or link" aria-controls="mb-res"
+        <input id="mb-q" maxlength="200" placeholder="Search a TOTEHM" aria-label="Search a TOTEHM by its name or link" aria-controls="mb-res"
           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <button id="mb-go" class="mb-query-key" type="submit" disabled>Search</button>
       </form>
@@ -5409,7 +5411,6 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     <p id="self-mail" class="srch-after"><span class="mw-mail" id="mw-mail"></span><span class="mw-sync" id="mw-sync"></span></p>
     <section id="mb-res" class="srch-after" aria-label="Search result" tabindex="-1"></section>
     <p id="mb-annonce" class="srch-after" role="status"></p>
-    <a id="mb-club" class="srch-after" href="https://www.figher.club/">Explore Club spots</a>
     <div class="vs-nav srch-after">
       <div id="vs-tabs" role="tablist" aria-label="My TOTEHM">
         <button id="vs-tab-higher" type="button" role="tab" data-vs-tab="higher" aria-controls="settings" class="is-on" aria-selected="true">Go<svg class="vs-hi" viewBox="0 0 600 200" role="img" aria-label="Higher"><use href="#higher-badge"/></svg></button>
@@ -10711,7 +10712,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-vision-partout';
+const BUILD='2026-12-05-higher-my';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -15892,12 +15893,6 @@ window.addEventListener('pageshow',e=>{
   /* Échap ferme mes réglages — sauf s'il annulait déjà un renommage (`#set-name`). */
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sOpen&&!e.defaultPrevented){ e.preventDefault(); if(enRecherche()) CHERCHE.fermer(); else fermerVerso(); } });
 
-  $('mb-club').onclick=e=>{
-    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    e.preventDefault();
-    ssoVersDomaine(sb,'club',e.currentTarget.href);
-  };
-
   /* Un nom donne un seul résultat. L'offre et l'accès viennent du serveur.
      Le recto se prépare seulement lorsqu'un résultat annonce un accès. */
   const CHERCHE=(()=>{
@@ -16573,6 +16568,8 @@ window.addEventListener('pageshow',e=>{
        manche : d'un coup (`ouvrirVerso` joue le retournement). À la molette et au doigt : `ECO` pilote le demi-tour
        (`PAPIER.piloter`) ; lâché après la moitié, il finit sur le verso, avant, il revient sur sa face. */
     function ecosystemes(){ if(vue!=='c'||mode!=='mine') return false; return chercherIci(); }
+    /* 05/12 — [Search a TOTEHM] : le même chemin que ↓ au manche (sans compte, comme le manche : la porte). */
+    $('lv-search-k').onclick=()=>{ if(!inscrit()) return void ouvrirPorte(null); demander('b'); };
     const ECO=(()=>{
       let q=0, vu=0, on=false, t=0, fini=false, raf=0;
       /* la molette arrive par crans : l'angle les rejoint en douceur, image par image (le doigt, lui, est suivi au pixel) */
@@ -17421,7 +17418,7 @@ function installerBoutonsPerfo(selecteur){
           +'</span></span></div>'
         +'</div>'
         +'<div class="lvh lvh-talk lvh-tg" data-talk="telegram" aria-hidden="true"><div class="lvh-talk-card">'
-          +'<span class="lvh-tg-from">'+BADGE+' Telegram · Example</span>'
+          +'<span class="lvh-tg-from">'+BADGE+' my Telegram · Example</span>'
           +'<span class="lvh-tg-habit">Calisthenics</span>'
           +'<span class="lvh-tg-prompt">Are you on it?</span>'
           +'<span class="lvh-tg-why">↺ Why: More energy. Sharper focus.</span>'
@@ -17430,7 +17427,7 @@ function installerBoutonsPerfo(selecteur){
             +'<span class="k2r"><span class="k2k paper-key">No Energy</span></span></div>'
         +'</div><p class="dc-fine lvh-talk-science" id="lvd-fine-telegram">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p></div>'
         +'<div class="lvh lvh-talk lvh-gp" data-talk="chatgpt" aria-hidden="true"><div class="lvh-talk-card">'
-          +'<span class="lvh-tg-from">'+BADGE+' GPT · Spot match</span>'
+          +'<span class="lvh-tg-from">'+BADGE+' my GPT · Spot match</span>'
           +'<span class="lvh-gp-turn is-user"><b>You</b> · Where can I train now?</span>'
           +'<span class="lvh-gp-turn"><b>GPT</b> · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.</span>'
         +'</div><p class="dc-fine lvh-talk-science" id="lvd-fine-chatgpt">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p></div>'
@@ -17440,12 +17437,12 @@ function installerBoutonsPerfo(selecteur){
          pas pour une page de vente. Tant que la copie n'est pas déposée, l'écran garde le TOTEHM recto et rien ne
          casse — `is-pret` n'est jamais posée, aucune image cassée. */
       const VIDEO='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/com/step_0_know_yourself.mp4';
-      const MOT_TOTEHM='<span class="lvh-totehm">TOTEHM</span>';
       const PORTES={
-        totehm:{label:'OPEN MY TOTEHM', html:'OPEN MY '+MOT_TOTEHM},
-        /* 05/12 (Wah) : la touche dit « Higher My Telegram » / « Higher My GPT », et le bouton la REPREND au milieu. */
-        telegram:{label:'SET UP HIGHER MY TELEGRAM', html:'SET UP '+BADGE+' MY TELEGRAM'},
-        gpt:{label:'CONNECT HIGHER MY GPT', html:'CONNECT '+BADGE+' MY GPT'},
+        /* 05/12 (Wah) : le bouton REPREND la touche, mot pour mot, « my » en minuscule (il continue la phrase) :
+           [Higher] my strategy · [Higher] my Telegram · [Higher] my GPT — ni Open, ni Set up, ni Connect. */
+        totehm:{label:'Higher my strategy', html:BADGE+' my strategy'},
+        telegram:{label:'Higher my Telegram', html:BADGE+' my Telegram'},
+        gpt:{label:'Higher my GPT', html:BADGE+' my GPT'},
         eco:{label:'FIND AN ECOSYSTEM'},
         higher:{label:'Get Higher', html:'<span class="lvh-get" data-hover-art>Get</span> '+BADGE},
         club:{label:'Enter Figher Club', url:'https://www.figher.club/'}

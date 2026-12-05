@@ -49,13 +49,13 @@ try{
   ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw==='Architect your greatness.'
      &&e.sousTitre==='Shape your mind with intention and turn your deepest drives into daily momentum.'
      &&e.science==='GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL & HABIT FORMATION'
-     &&e.cta==='OPEN MY TOTEHM',
+     &&e.cta==='Higher my strategy',
      'quatre écrans, le premier présente TOTEHM → '+JSON.stringify(e));
   {const marque=await pg.evaluate(()=>{const mots=[...document.querySelectorAll('#lvd .lvh-totehm')];
      return {n:mots.length,compacts:mots.every(n=>['0px','normal'].includes(getComputedStyle(n).letterSpacing)),
        boutons:mots.filter(n=>n.closest('button')).length,textes:mots.filter(n=>n.closest('p')).length,
        espace:/T O T E H M/.test(document.getElementById('lvd').textContent)};});
-   ok(marque.n>=4&&marque.compacts&&marque.boutons>=2&&marque.textes>=2&&!marque.espace,
+   ok(marque.n>=2&&marque.compacts&&marque.textes>=2&&!marque.espace,
       'TOTEHM reste compact dans les boutons comme dans les textes → '+JSON.stringify(marque));}
   const touches=await pg.locator('#lvd .lvh-tabs').evaluate(liste=>{
     const copie=liste.previousElementSibling.getBoundingClientRect();
@@ -70,8 +70,8 @@ try{
           &&glyphe.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
     });
   });
-  ok(touches.map(t=>t.mot).join('|')==='TOTEHM|Higher My Telegram|Higher My GPT'
-    &&touches[0].logo===4&&touches.slice(1).every(t=>t.marque)&&touches.every(t=>t.taille>=52&&t.dessous&&t.socle),
+  ok(touches.map(t=>t.mot).join('|')==='Higher my strategy|Higher my Telegram|Higher my GPT'
+    &&touches[0].logo===4&&touches.every(t=>t.marque)&&touches.every(t=>t.taille>=52&&t.dessous&&t.socle),
     'les trois touches ont le socle du TOTEHM, avec leur libellé sous l’icône');
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
      return {present:!!l, calques:l?[...l.querySelectorAll('.glayer')].map(e=>e.getAttribute('class')).join('|'):null,
@@ -139,13 +139,13 @@ try{
       actions:[...carte.querySelectorAll('.lvh-tg-actions .k2r .k2k')].map(n=>n.textContent)};
   });
   ok(tg.i===0&&tg.mode==='telegram'&&tg.titre==='Remember your path to greatness.'&&tg.largeur>=340&&tg.textePx>=12&&tg.grind&&tg.pile==='0'&&tg.unite==='GRIND'&&tg.science&&tg.cotes.every(x=>x==='0')&&tg.auDessus
-    &&tg.texte.join('|')===' Telegram · Example|Calisthenics|Are you on it?|↺ Why: More energy. Sharper focus.'
+    &&tg.texte.join('|')===' my Telegram · Example|Calisthenics|Are you on it?|↺ Why: More energy. Sharper focus.'
     &&tg.actions.join('|')==='On It|No Time|No Energy',
     'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
   const telegram=await ecran(pg);
   ok(telegram.sousTitre==='Bring your Grind into your day. Get timely reminders of what you committed to and why.'
     &&telegram.science==='BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS & SPACED REINFORCEMENT'
-    &&telegram.cta==='SET UP HIGHER MY TELEGRAM','Higher Telegram affiche son texte et son bouton');
+    &&telegram.cta==='Higher my Telegram','Higher Telegram affiche son texte et son bouton');
   await pg.locator('#lvd-tab-telegram').press('ArrowRight');
   const focus=await pg.locator('#lvd-tab-chatgpt').evaluate(t=>({
     clavier:t.matches(':focus-visible'),
@@ -168,17 +168,17 @@ try{
   });
   ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.titre==='Reflect on your TOTEHM. Choose your next move.'&&gpt.totehmCompact
     &&gpt.largeur>=340&&gpt.textePx>=12&&gpt.cinq&&gpt.entre
-    &&gpt.texte.join('|')===' GPT · Spot match|You · Where can I train now?|GPT · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.',
+    &&gpt.texte.join('|')===' my GPT · Spot match|You · Where can I train now?|GPT · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.',
     'Higher GPT propose un spot de callisthénie au-dessus des cinq vues → '+JSON.stringify(gpt));
   const chatgpt=await ecran(pg);
   ok(chatgpt.sousTitre==='Bring your TOTEHM into ChatGPT and turn what matters into a concrete next step.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'
-    &&chatgpt.cta==='CONNECT HIGHER MY GPT','Higher GPT affiche son texte et son bouton');
+    &&chatgpt.cta==='Higher my GPT','Higher GPT affiche son texte et son bouton');
   await pg.click('#lvd-tab-totehm');
   await pret(pg);
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
   const attendu=[
-    ['totehm','lvh-pp','Architect your greatness.','OPEN MY TOTEHM',e.sousTitre,e.science],
+    ['totehm','lvh-pp','Architect your greatness.','Higher my strategy',e.sousTitre,e.science],
     ['higher','lvh-pp','Turn negative into power.','Get Higher',
       'The TotehmPaper opens the Stoner Experience: turning bad thoughts, heavy emotions, and dark impulses into sharp drive like top performers.',
       'BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION & EEG FOCUS RESEARCH'],
@@ -355,7 +355,7 @@ try{
   await pg.click('#lvd-tab-chatgpt'); portes.push((await ecran(pg)).cta);
   await pg.click('#lvd-tab-totehm');
   for(let k=0;k<4;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
-  ok(JSON.stringify(portes)===JSON.stringify(['SET UP HIGHER MY TELEGRAM','CONNECT HIGHER MY GPT','OPEN MY TOTEHM',
+  ok(JSON.stringify(portes)===JSON.stringify(['Higher my Telegram','Higher my GPT','Higher my strategy',
      'Get Higher','FIND AN ECOSYSTEM','Enter Figher Club']),
      'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};

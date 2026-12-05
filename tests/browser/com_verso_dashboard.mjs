@@ -46,9 +46,9 @@ try{
    await pg.goto(origin+'/totehm?members=alice');
    await pg.waitForSelector('#srch.is-cherche.is-pret');
    await pg.waitForSelector('#mb-res [data-mb="disc"]');
-   check(await pg.getAttribute('#mb-club','href')==='https://www.figher.club/'&&await pg.isVisible('#mb-club'),'Ecosystem search leads to Club spots');
+   check(!await pg.locator('#mb-club').count()&&await pg.getAttribute('#mb-q','placeholder')==='Search a TOTEHM','05/12 · the search says what it searches, and Explore Club spots is gone');
    check(!await pg.isVisible('#vs-loupe')&&!await pg.isVisible('#mw-gpt')&&!await pg.isVisible('#mw-creator'),'Someone else’s ecosystem hides my controls');
-   check(!log.functions.some(f=>f.name==='sso-mint'),'Displaying the Club link does not start SSO');
+   check(!log.functions.some(f=>f.name==='sso-mint'),'Searching does not start SSO');
    await pg.screenshot({path:out+'/ecosystems.png'});
   }
   await ctx.close();

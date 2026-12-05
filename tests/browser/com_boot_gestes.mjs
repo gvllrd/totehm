@@ -62,8 +62,9 @@ try{
  {/* c · sans session : les touches mènent à la porte */
   const{pg,ctx}=await page(browser,{dir:'com',origin,session:false,tables:{},viewport:{width:390,height:664}});
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(1500);
-  const r=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),actions:[...document.querySelectorAll('#lv-keys .k2r')].filter(e=>getComputedStyle(e).visibility==='visible').length}));
-  ok(!r.att&&r.actions===2,'sans session : Tree et Greatness sont visibles → '+JSON.stringify(r));
+  const r=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),actions:[...document.querySelectorAll('#lv-keys .k2r:not(#lv-search-k)')].filter(e=>getComputedStyle(e).visibility==='visible').length,
+    cherche:getComputedStyle(document.getElementById('lv-search-k')).display}));
+  ok(!r.att&&r.actions===2&&r.cherche==='none','sans session : Tree et Greatness sont visibles, pas Search a TOTEHM (05/12) → '+JSON.stringify(r));
   await ctx.close();}
 
  /* ── 1 · LES GESTES ── */
