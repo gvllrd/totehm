@@ -41,14 +41,17 @@ try{
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
   ok(await pg.locator('#tz-papers').evaluate(papers=>{
     const views=[...papers.querySelectorAll('[data-bv-view]')];
-    return views.length===5 && views.every(view=>{
-      const style=getComputedStyle(view);
-      return style.backgroundColor==='rgba(0, 0, 0, 0)' && style.boxShadow==='none' && !view.classList.contains('k2');
-    }) && [...papers.querySelectorAll('.bv-paper')].every(paper=>{
+    return views.length===5 && views.every(view=>!view.classList.contains('k2')) && [...papers.querySelectorAll('.bv-paper')].every(paper=>{
       const face=getComputedStyle(paper,'::before');
       return face.maskImage!=='none' && face.transform==='none' && getComputedStyle(paper,'::after').content==='none';
     });
   }), 'les cinq vues sont inscrites sur les trois papiers perforés');
+  ok(await pg.locator('#bv-grind-views').evaluate(pile=>{
+    const [objective,habit,repulsion]=[...pile.children].map(element=>({style:getComputedStyle(element),width:element.offsetWidth}));
+    return objective.style.backgroundColor==='rgb(54, 73, 140)' && habit.style.backgroundColor==='rgb(51, 51, 102)' &&
+      repulsion.style.backgroundColor==='rgb(116, 49, 105)' && habit.width>objective.width && habit.width>repulsion.width &&
+      habit.style.zIndex==='1' && habit.style.boxShadow!=='none' && objective.style.boxShadow==='none' && repulsion.style.boxShadow==='none';
+  }), 'les trois couleurs TOTEHM forment une pile compacte, avec Habit au premier plan');
   await capture(pg, 'papiers');
   await pg.getByRole('button', { name:'My story', exact:true }).click();
   ok(await pg.locator('#bv-story').getAttribute('aria-pressed')==='true' &&

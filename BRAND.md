@@ -74,7 +74,7 @@ développement personnel, un réseau social classique, une marque streetwear cla
   bleu clair `#36498c`, rouge-violet `#743169` (les panneaux un ton en arrière : `#22224a` · `#263362` · `#51224a`) ·
   10 % les sept intentions, en trait ou en point, jamais une surface. Exception : le TOTEHM déployé, où le navy domine.
 - **Coral `#fbd5ca`** = le NOM d'un TOTEHM (toujours sur son papier navy perforé, même au coin membre), la méthode Stoner, le « Get » de [Get Higher]. Nulle part ailleurs : CONNECT WITH MY TOTEHM est un bouton normal.
-- **Space Mono et Quantico.** Quantico blanc pour le texte des boxes et mini-boxes, y compris « learned from ».
+- **Space Mono et Quantico.** Aucun surlignage de texte ou de slogan. Quantico blanc pour le texte des boxes et mini-boxes, y compris « learned from ».
   Quantico coral pour les noms sur le verso de leur papier. Space Mono pour les titres, les explications et les contrôles.
 - **Icônes des touches en gris.** Le blanc marque le Higher et le logo TOTEHM. Les explications se lisent en Space Mono,
   avec le texte principal bien contrasté et le texte secondaire en gris clair.

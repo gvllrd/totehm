@@ -67,7 +67,7 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 #bq-flip{margin-bottom:2px}
 /* Une couche ouverte reprend les commandes de l’accueil. */
 body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
-/* Le TOTEHM se déplie en trois papiers perforés. Les vues sont imprimées sur ces papiers. */
+/* Les papiers perforés encadrent la pile du Grind, avec Habit au premier plan. */
 #tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   --unfold:.58s cubic-bezier(.22,.72,.24,1);gap:var(--gap);margin-bottom:20px;isolation:isolate}
 #tz-papers:not(.is-split){--fold:.76}
@@ -91,11 +91,16 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-logo .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
 .bv-logo .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
 #tz-papers.is-split .bv-logo{opacity:0;scale:1.12}
-#bv-grind-views{position:absolute;inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
+#bv-grind-views{position:absolute;inset:12% 8%;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:2px;
   opacity:0;transform:scale(.54);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
 #tz-papers.is-split #bv-grind-views{opacity:1;transform:none;pointer-events:auto}
 #tz-papers.is-split #tz-totem{pointer-events:none}
-#tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 1px;font-size:clamp(10px,2.7vw,14px);letter-spacing:0}
+#tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 2px;font-size:clamp(9px,2.45vw,14px);letter-spacing:0}
+.bv-grind-view>span{max-width:100%;white-space:normal;line-height:1.04}
+#tz-papers [data-bv-view="objectives"]{margin-inline:3%;background:var(--blue)}
+#tz-papers [data-bv-view="repulsions"]{margin-inline:3%;background:var(--rep)}
+#tz-papers [data-bv-view="habits"]{position:relative;z-index:1;background:var(--navy);
+  box-shadow:0 3px 6px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.25)}
 #tz-papers button[aria-pressed="true"]>span{text-decoration:underline;text-underline-offset:3px}
 #tz-papers button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 @media(hover:hover){.bv-paper:has(>.bv-view:hover)::before{filter:brightness(1.13)}
@@ -131,7 +136,6 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .wm-totehm{font-family:'Space Mono',monospace;font-weight:700;font-style:normal;color:#fff;letter-spacing:.16em;margin-right:-.16em;text-transform:uppercase}
 @media(hover:hover){.btn-sig:hover{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}}
 .btn-sig:active{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}
-.wm-frame{background:var(--navy);padding:0 3px;margin:0 1px;color:#fff}
 .btn-coral{font-family:'Space Mono',monospace;font-weight:400;font-size:13px;letter-spacing:0;color:var(--coral);background:none;cursor:pointer;border:2px solid transparent;padding:0;line-height:1.5;text-decoration:none;display:inline-block;-webkit-tap-highlight-color:transparent;transition:color .15s ease;text-align:center}
 @media(hover:hover){.btn-coral:hover{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}}
 .btn-coral:active{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}
@@ -761,19 +765,11 @@ body[data-mode="totehmize"] :is(#bq-keys,#dc-note){visibility:hidden}
 body[data-mode="totehmize"] .hero{z-index:38;pointer-events:none}
 body[data-mode="totehmize"][data-tzv="name"] :is(#hi,#nm-field){pointer-events:auto}
 
-/* Le Totem Paper est suspendu au-dessus de Higher, hors du flux de l’accueil. */
+/* Les films de la méthode Stoner s'affichent à plat au-dessus de Higher. */
 #paper{position:absolute;bottom:calc(100% + 15px);left:50%;translate:-50% 0;
-  width:min(68vw,248px);height:min(248px,max(1px,calc(var(--tz-anchor-top,180px) - 25px)));perspective:460px;display:none}
+  width:min(68vw,248px);height:min(248px,max(1px,calc(var(--tz-anchor-top,180px) - 25px)));display:none}
 body.is-paper #paper{display:block}
 body.is-paper #bq-top{visibility:hidden}
-#paper-prompt{position:absolute;top:calc(100% + 2px);left:50%;translate:-50% 0;
-  width:max-content;max-width:85vw;text-align:center;color:#c6c6d0;
-  font:400 10px/1.35 'Space Mono',monospace;pointer-events:none}
-#paper-box{position:absolute;inset:0;transform-style:preserve-3d;
-  animation:paper-float 7.5s ease-in-out infinite}
-#paper-box::after{content:"";position:absolute;left:12%;right:12%;bottom:-13%;height:12%;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.72),rgba(0,0,0,0) 72%);
-  transform:translateZ(-14px);pointer-events:none}
 /* ⚠️ `opacity`, jamais `display:none` : une vidéo masquée par `display` repart de zéro au retour
    (mesuré sur stoner.html). Les deux voies restent dans la page, l'une sous l'autre. */
 #paper video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
@@ -782,12 +778,7 @@ body.is-paper #bq-top{visibility:hidden}
 #paper video.under{opacity:1;z-index:1;transition:none}
 #paper-tap{position:absolute;inset:0;z-index:3;background:none;border:0;padding:0;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
-@keyframes paper-float{
-  0%{transform:translateY(0) rotateX(7deg) rotateY(-5deg)}
-  50%{transform:translateY(-7px) rotateX(5deg) rotateY(4deg)}
-  100%{transform:translateY(0) rotateX(7deg) rotateY(-5deg)}}
-@media(prefers-reduced-motion:reduce){#paper-box{animation:none;transform:rotateX(7deg) rotateY(-5deg)}
-  #paper video{transition:none}}
+@media(prefers-reduced-motion:reduce){#paper video{transition:none}}
 
 /* Les vues reprennent les positions de streetwear.html. Le plan voyage autour de Higher. */
 #tz{--tz-content-top:calc(var(--tz-higher-top) + var(--tz-higher-height,74px) + 18px);
@@ -1433,37 +1424,6 @@ const PASSAGE=(()=>{
       <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
       <!-- Higher : le slogan VECTORISÉ (27/09 — aucune webfont) --><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
     </symbol>
-    <symbol id="higher-grind" viewBox="0 0 600 200">
-      <g mask="url(#hmask)">
-        <rect width="600" height="200" fill="#333366"/>
-        <rect x="34.6" y="108" width="364.4" height="48" fill="#2d4186"/>
-        <rect x="399" y="108" width="166.4" height="48" fill="#722f66"/>
-        <g fill="#ffffff" transform="translate(34.32, 144.42)">
-          <path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/>
-          <path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/>
-          <path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/>
-          <path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/>
-          <path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/>
-          <path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/>
-        </g>
-      </g>
-    </symbol>
-    <symbol id="higher-love" viewBox="0 0 600 200">
-      <g mask="url(#hmask)">
-        <rect width="600" height="200" fill="#333366"/>
-        <rect x="34.6" y="108" width="364.4" height="48" fill="#2d4186"/>
-        <rect x="399" y="108" width="166.4" height="48" fill="#722f66"/>
-        <g fill="#ffffff" transform="translate(34.32, 144.42)">
-          <path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/>
-          <path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0Z"/>
-          <path transform="translate(115.776,0) scale(0.144,-0.144)" fill="#639922" d="M241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/>
-          <path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/>
-          <path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/>
-          <path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/>
-          <path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/>
-        </g>
-      </g>
-    </symbol>
   </defs>
 </svg>
 
@@ -1479,7 +1439,7 @@ const PASSAGE=(()=>{
      pas de champ. Comme `#gate-asteroid` sur COM, c'est un objet qu'on prend —
      le clavier l'ouvre par Entrée ou Espace (`aria-label` + `tabindex`). -->
 <div id="higher-anchor">
-<div class="hi" id="hi" tabindex="0" aria-label="Higher — play the method, turn it over to open my board">
+<div class="hi" id="hi" tabindex="0" aria-label="Higher — play the Stoner Method, turn it over to open my board">
 <div class="slogan" id="slogan">
   <div class="hi-face hi-front">
     <svg viewBox="0 0 600 200" aria-hidden="true">
@@ -1504,13 +1464,10 @@ const PASSAGE=(()=>{
 <p class="tz-note" id="tz-nm-note" role="status"></p>
 </div>
 <div id="paper">
-  <div id="paper-box" aria-hidden="true">
-    <video id="pv1" playsinline muted preload="none"></video>
-    <video id="pv2" playsinline muted preload="none"></video>
-  </div>
+  <video id="pv1" playsinline muted preload="none" aria-hidden="true"></video>
+  <video id="pv2" playsinline muted preload="none" aria-hidden="true"></video>
   <button type="button" id="paper-tap" aria-label="Enter the New York space"></button>
 </div>
-<p id="paper-prompt" hidden>Tap on the slogan to play the logo</p>
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
 
@@ -3011,20 +2968,19 @@ const GREAT=(()=>{
 const PAPER=(()=>{
   const BASE='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/stoner-method/';
   const STEPS=[
-    ['step_0_know_yourself.mp4','slogan'],
-    ['step_1_repulsion.mp4','grind'],
-    ['step_2_breath.mp4','love'],
-    ['step_3_amplify_breath.mp4','grind'],
-    ['step_4_fully_aware.mp4','grind'],
-    ['step_5_determination.mp4','grind'],
-    ['step_6_make_it_Happen.mp4','slogan'],
-    ['step_7_step_by_step.mp4','slogan'],
-    ['step_8_love_the_process.mp4','love'],
-    ['step_9_express.mp4','slogan'],
-    ['step_10_Time.mp4','slogan']
+    'step_0_know_yourself.mp4',
+    'step_1_repulsion.mp4',
+    'step_2_breath.mp4',
+    'step_3_amplify_breath.mp4',
+    'step_4_fully_aware.mp4',
+    'step_5_determination.mp4',
+    'step_6_make_it_Happen.mp4',
+    'step_7_step_by_step.mp4',
+    'step_8_love_the_process.mp4',
+    'step_9_express.mp4',
+    'step_10_Time.mp4'
   ];
   const voies=[$('pv1'),$('pv2')];
-  const face=$('slogan').querySelector('.hi-front use');
   let vue=null, pas=-1, attente=null, occupe=false, lecture=0;
   /* La voie CACHÉE reçoit le film suivant et dit quand sa première donnée est là. */
   function preparer(i){
@@ -3040,7 +2996,7 @@ const PAPER=(()=>{
       const rate=()=>bout(null);
       v.addEventListener('loadeddata',charge); v.addEventListener('error',rate);
       arret.signal.addEventListener('abort',rate);
-      v.src=BASE+STEPS[i][0]; v.dataset.pas=String(i); v.load();
+      v.src=BASE+STEPS[i]; v.dataset.pas=String(i); v.load();
     });
     const demande={i,arret,pret}; attente=demande;
     pret.then(v2=>{ if(!v2&&attente===demande) attente=null; });
@@ -3071,8 +3027,6 @@ const PAPER=(()=>{
       if(enCours!==lecture) return;
       avant?.pause(); avant?.classList.replace('on','under');
       v.classList.add('on'); vue=v; pas=i; attente=null;
-      $('paper-prompt').hidden=i!==0;
-      face.setAttribute('href','#higher-'+STEPS[i][1]);
       if(avant){
         if(!MOUVEMENT_REDUIT.matches) await new Promise(r=>setTimeout(r,180));
         if(enCours!==lecture) return;
@@ -3088,8 +3042,6 @@ const PAPER=(()=>{
     for(const v of voies){ v.pause(); v.classList.remove('on','under'); v.removeAttribute('src'); v.load(); }
     vue=null; pas=-1; occupe=false;
     document.body.classList.remove('is-paper');
-    $('paper-prompt').hidden=true;
-    face.setAttribute('href','#higher-slogan');
   }
   $('paper-tap').onclick=()=>ssoVersDomaine(sb,'space','https://www.totehm.space/new-york');
   return { demarrer(){ if(pas!==0) aller(0); }, avancer(){ aller(pas+1); }, repos, actif:()=>pas>=0, pas:()=>pas,
@@ -4010,7 +3962,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-signature-river';
+const BUILD='2026-12-05-grind-stoner';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

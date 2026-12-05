@@ -45,17 +45,6 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .higher-inline-p{display:inline-block;width:42px;height:14px;vertical-align:middle;line-height:0;margin:0 2px}
 .higher-inline-p svg{display:block;width:100%;height:100%}
 
-/* ══ LA TOUCHE HIGHER · copié de tools/higher_key.css ══ */
-.higher-key-art{display:block;overflow:visible}
-.higher-key-base{transform:translateY(4px)}
-.higher-key-face{transition:transform .12s ease,filter .16s ease}
-.higher-key.is-press .higher-key-face,button.higher-key:active .higher-key-face{
-  transform:translateY(3px);filter:brightness(.94);transition-duration:.055s}
-@media(hover:hover){
-  .higher-key:hover:not(.is-press) .higher-key-face{filter:brightness(1.1)}
-}
-@media(prefers-reduced-motion:reduce){.higher-key-face{transition:none}}
-/* ══ fin higher_key ══ */
 #btn-slogan{display:grid;place-items:center;min-height:44px;width:min(40vw,170px);
   margin-top:24px;padding:0;border:0;background:none;cursor:pointer;line-height:0;touch-action:manipulation;
   -webkit-tap-highlight-color:transparent}
@@ -110,13 +99,6 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="higher-key-finish" x2="0" y2="1">
-      <stop stop-color="#fff" stop-opacity=".28"/>
-      <stop offset=".04" stop-color="#fff" stop-opacity=".12"/>
-      <stop offset=".36" stop-color="#fff" stop-opacity="0"/>
-      <stop offset=".58" stop-opacity="0"/>
-      <stop offset="1" stop-opacity=".28"/>
-    </linearGradient>
     <!-- HIGHER slogan blanc classique -->
     <symbol id="higher-slogan" viewBox="0 0 600 200">
       <defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
@@ -128,50 +110,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
       <!-- Higher : le slogan VECTORISÉ (27/09 — aucune webfont) --><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
     </symbol>
 
-    <!-- HIGHER GRIND : bandes surlignage bleu+violet, lettres blanches -->
-    <symbol id="higher-grind" viewBox="0 0 600 200">
-      <defs><mask id="gmask"><rect width="600" height="200" fill="white"/>
-        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
-        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
-        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
-      </mask></defs>
-      <g mask="url(#gmask)">
-        <rect width="600" height="200" fill="#333366"/>
-        <rect x="34.6" y="108" width="364.4" height="48" fill="#2d4186"/>
-        <rect x="399" y="108" width="166.4" height="48" fill="#722f66"/>
-        <g fill="#ffffff" transform="translate(34.32, 144.42)">
-          <path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/>
-          <path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/>
-          <path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/>
-          <path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/>
-          <path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/>
-          <path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/>
-        </g>
-      </g>
-    </symbol>
 
-    <!-- HIGHER LOVE : comme grind mais dot du i en vert #639922 -->
-    <symbol id="higher-love" viewBox="0 0 600 200">
-      <defs><mask id="lvmask"><rect width="600" height="200" fill="white"/>
-        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
-        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
-        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
-      </mask></defs>
-      <g mask="url(#lvmask)">
-        <rect width="600" height="200" fill="#333366"/>
-        <rect x="34.6" y="108" width="364.4" height="48" fill="#2d4186"/>
-        <rect x="399" y="108" width="166.4" height="48" fill="#722f66"/>
-        <g fill="#ffffff" transform="translate(34.32, 144.42)">
-          <path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/>
-          <path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0Z"/>
-          <path transform="translate(115.776,0) scale(0.144,-0.144)" fill="#639922" d="M241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/>
-          <path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/>
-          <path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/>
-          <path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/>
-          <path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/>
-        </g>
-      </g>
-    </symbol>
   </defs>
 </svg>
 
@@ -195,13 +134,8 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
           <button class="choice-btn" id="btn-low" type="button">Low</button>
           <button class="choice-btn" id="btn-high-blue" type="button">High</button>
         </div>
-        <button id="btn-slogan" class="higher-key" type="button" aria-label="Higher" hidden>
-          <svg class="higher-key-art" viewBox="0 0 600 200" aria-hidden="true">
-            <rect class="higher-key-base" width="600" height="200" fill="#202040" mask="url(#hmask)"/>
-            <g class="higher-key-face">
-              <use href="#higher-slogan"></use>
-              <rect width="600" height="200" fill="url(#higher-key-finish)" mask="url(#hmask)"/>
-            </g>
+        <button id="btn-slogan" type="button" aria-label="Higher" hidden>
+          <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use>
           </svg>
         </button>
       </div>
@@ -211,7 +145,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
       <div id="close-inner">
         <span class="box-totehm"><img src="/assets/img/totehm_logo.png" alt="TOTEHM"></span>
         <a id="go-totehm" class="totehm-link" href="https://www.totehm.com/">Write my <span class="lvh-totehm">Totehm</span></a>
-        <span class="box-higher"><svg viewBox="0 0 600 200" role="img" aria-label="Higher"><rect width="600" height="200" fill="#202040" mask="url(#hmask)"/><use href="#higher-slogan"></use><rect width="600" height="200" fill="url(#higher-key-finish)" mask="url(#hmask)"/></svg></span>
+        <span class="box-higher"><svg viewBox="0 0 600 200" role="img" aria-label="Higher"><use href="#higher-slogan"></use></svg></span>
         <a id="go-higher" class="totehm-link" href="https://www.totehm.space/new-york">Get Higher to get it</a>
         <a id="wa-btn" href="/" aria-label="By Wa">
           <span class="wa-label">By</span>
@@ -225,17 +159,17 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 <script type="module">
 const VIDEO_BASE = 'https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/stoner-method/';
 const STEPS = [
-  ['step_0_know_yourself.mp4', 'slogan'],
-  ['step_1_repulsion.mp4', 'grind'],
-  ['step_2_breath.mp4', 'love'],
-  ['step_3_amplify_breath.mp4', 'grind'],
-  ['step_4_fully_aware.mp4', 'grind'],
-  ['step_5_determination.mp4', 'grind'],
-  ['step_6_make_it_Happen.mp4', 'slogan'],
-  ['step_7_step_by_step.mp4', 'slogan'],
-  ['step_8_love_the_process.mp4', 'love'],
-  ['step_9_express.mp4', 'slogan'],
-  ['step_10_Time.mp4', 'slogan']
+  'step_0_know_yourself.mp4',
+  'step_1_repulsion.mp4',
+  'step_2_breath.mp4',
+  'step_3_amplify_breath.mp4',
+  'step_4_fully_aware.mp4',
+  'step_5_determination.mp4',
+  'step_6_make_it_Happen.mp4',
+  'step_7_step_by_step.mp4',
+  'step_8_love_the_process.mp4',
+  'step_9_express.mp4',
+  'step_10_Time.mp4'
 ];
 
 const el = id => document.getElementById(id);
@@ -278,7 +212,7 @@ function stage(index) {
     video.addEventListener('loadeddata', onLoad);
     video.addEventListener('error', onError);
     controller.signal.addEventListener('abort', onError);
-    video.src = VIDEO_BASE + STEPS[index][0];
+    video.src = VIDEO_BASE + STEPS[index];
     video.dataset.step = String(index);
     video.load();
   });
@@ -342,7 +276,6 @@ async function go(index) {
 
     higher.hidden = step === 0;
     for (const control of choiceControls) control.hidden = true;
-    higher.querySelector('use').setAttribute('href', '#higher-' + STEPS[step][1]);
     if (focusChoice) higher.focus({ preventScroll:true });
 
     if (previous) {
@@ -379,13 +312,6 @@ for (const video of videos) {
 for (const id of ['btn-low', 'zone-minus']) el(id).addEventListener('click', () => go(1));
 for (const id of ['btn-high-blue', 'zone-plus']) el(id).addEventListener('click', () => go(2));
 retry.addEventListener('click', () => go(retryStep));
-higher.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0) return;
-  higher.classList.add('is-press');
-});
-for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
-  higher.addEventListener(name, () => higher.classList.remove('is-press'));
-}
 higher.addEventListener('click', () => {
   if (busy) return;
   if (step + 1 < STEPS.length) {

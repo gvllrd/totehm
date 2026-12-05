@@ -1,7 +1,7 @@
 // higher.boutique — L'ATTERRISSAGE NEUTRE ET LE TOTEM PAPER (03/12/2026). Zéro réseau.
 // §2 : l'accueil n'a PLUS de mode — ni Decode, ni losange, ni film. Le slogan Higher, les trois touches
-// ▶ ▭ ⟲, le coin membre, les conditions, le sticker. §3 : le TOTEM PAPER, un petit papier suspendu qui
-// joue les onze films de la méthode Stoner, UNE voie à la fois, sans jamais de noir entre deux films.
+// ▶ ▭ ⟲, le coin membre, les conditions, le sticker. §3 : les onze films de la méthode Stoner
+// s’affichent au-dessus du badge Higher, sans jamais de noir entre deux films.
 // Puis les tuiles du sélecteur de source et le contact de MY ACCOUNT.
 // LANCER : node boutique_pochette.mjs /tmp
 import { launch, page, ok } from './harness.mjs';
@@ -60,12 +60,10 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   ok(propre.mode === 'neutre' && !propre.vieux.length && !propre.defile && !propre.retenu.length,
     '§2 · aucun mode à l’arrivée, plus rien de l’ancien accueil ' + JSON.stringify(propre));
   const higher=await pg.locator('#hi').boundingBox();
-  await pg.click('#bq-start');
+  await pg.locator('#hi').tap();
   await pg.waitForFunction(()=>window.__totehm_boutique().paper.step===0);
   const papier=await pg.locator('#paper').boundingBox();
-  const phrase=await pg.locator('#paper-prompt').boundingBox(), touches=await pg.locator('#bq-keys').boundingBox();
-  ok(papier.y>=0&&papier.y+papier.height<higher.y&&!(await pg.locator('#conn-bar').isVisible())
-    && phrase.y>=higher.y+higher.height&&phrase.y+phrase.height<=touches.y,
+  ok(papier.y>=0&&papier.y+papier.height<higher.y&&!(await pg.locator('#conn-bar').isVisible()),
     viewport.width+' × '+viewport.height+' · le film reste entier au-dessus de Higher');
   await ctx.close();
 }
@@ -91,11 +89,12 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
     bouton:document.getElementById('bq-start').textContent.trim(),
     voies:document.querySelectorAll('#paper video.on').length }));
   const film = await pg.locator('#paper').boundingBox();
-  const prompt = await pg.locator('#paper-prompt').boundingBox();
-  ok(un.texte === '' && un.bouton === 'Play dope branding' && un.voies === 1
-    && await pg.locator('#paper-prompt').textContent() === 'Tap on the slogan to play the logo'
-    && prompt.y >= anchor.y + anchor.height,
-    'Play dope branding lance le premier film et affiche sa seule phrase sous Higher');
+  ok(un.texte === '' && un.bouton === 'Play dope branding' && un.voies === 1,
+    'Play dope branding lance aussi le premier film');
+  ok(await pg.locator('#paper video.on').evaluate(video=>{
+    const player=getComputedStyle(video.parentElement), frame=getComputedStyle(video);
+    return player.transform==='none' && player.perspective==='none' && frame.objectFit==='contain' && frame.filter==='none';
+  }), 'l’image originale s’affiche de face, cadrée en entier');
   ok(film.width > 200 && film.height > 180 && film.y > 0 && film.y + film.height < anchor.y,
     'le lecteur du Totem Paper grandit au-dessus de Higher');
   ok(JSON.stringify(await pg.locator('#hi').boundingBox()) === JSON.stringify(anchor),
@@ -106,7 +105,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.screenshot({ path: OUT + '/paper_0.png' });
 
   /* Le slogan avance la méthode : on l'enchaîne jusqu'au bout, en guettant le NOIR entre deux films. */
-  const noirs = [];
+  const noirs = [], badges = [];
   for(let i = 1; i < 11; i++){
     await pg.evaluate(() => { window.__noir = 0; const v = [...document.querySelectorAll('#paper video')];
       const t0 = performance.now();
@@ -114,10 +113,10 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
         if(performance.now() - t0 < 500) requestAnimationFrame(f); })(); });
     await pg.click('#hi');
     await pg.waitForFunction(p => window.__totehm_boutique().paper.step === p, i, { timeout:15000 });
+    badges.push(await pg.locator('#slogan .hi-front use').getAttribute('href'));
     await pg.waitForTimeout(520);
     noirs.push(await pg.evaluate(() => window.__noir));
   }
-  ok(!(await pg.locator('#paper-prompt').isVisible()), 'la phrase reste réservée au premier film');
   const fin = await pg.evaluate(() => ({ step:window.__totehm_boutique().paper.step,
     face:document.querySelector('#slogan .hi-front use').getAttribute('href'),
     voies:[...document.querySelectorAll('#paper video')].filter(v => v.classList.contains('on')).length }));
@@ -127,7 +126,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
       'step_5_determination','step_6_make_it_Happen','step_7_step_by_step','step_8_love_the_process','step_9_express','step_10_Time']
       .map(n => n + '.mp4').join(','),
     '§3 · les films dans l’ORDRE EXACT de `STEPS` (' + FILMS.length + ')');
-  ok(fin.face === '#higher-slogan', 'le dernier film retrouve le slogan');
+  ok(badges.every(badge=>badge==='#higher-slogan'), 'chaque film garde le badge Higher d’origine');
   await pg.screenshot({ path: OUT + '/paper_10.png' });
 
   /* Un clic sur le film mène au SPACE, par le pont SSO. */
