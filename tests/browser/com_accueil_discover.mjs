@@ -70,7 +70,7 @@ try{
           &&glyphe.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
     });
   });
-  ok(touches.map(t=>t.mot).join('|')==='TOTEHM|Higher Telegram|Higher GPT'
+  ok(touches.map(t=>t.mot).join('|')==='TOTEHM|Higher My Telegram|Higher My GPT'
     &&touches[0].logo===4&&touches.slice(1).every(t=>t.marque)&&touches.every(t=>t.taille>=52&&t.dessous&&t.socle),
     'les trois touches ont le socle du TOTEHM, avec leur libellé sous l’icône');
   {const c=await pg.evaluate(()=>{const l=document.querySelector('#lvd .lvh-logo');
@@ -90,7 +90,7 @@ try{
       tient:touches.every((t,i)=>{
         const b=t.getBoundingClientRect(), avant=touches[i-1]?.getBoundingClientRect();
         return b.left>=rect.left&&b.right<=rect.right&&b.top>=rect.top&&b.bottom<=rect.bottom
-          &&t.scrollWidth<=t.clientWidth&&(!avant||avant.bottom<b.top);
+          &&t.scrollWidth<=t.clientWidth&&(!avant||avant.bottom<=b.top);   /* 05/12 : le papier de la boutique, rangées jointives (l'écart est DANS le papier) */
       }),
       papiers:[...root.querySelectorAll('.sfv-sq')].map(t=>t.getBoundingClientRect().toJSON())
     };
@@ -145,7 +145,7 @@ try{
   const telegram=await ecran(pg);
   ok(telegram.sousTitre==='Bring your Grind into your day. Get timely reminders of what you committed to and why.'
     &&telegram.science==='BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS & SPACED REINFORCEMENT'
-    &&telegram.cta==='SET UP HIGHER TELEGRAM','Higher Telegram affiche son texte et son bouton');
+    &&telegram.cta==='SET UP HIGHER MY TELEGRAM','Higher Telegram affiche son texte et son bouton');
   await pg.locator('#lvd-tab-telegram').press('ArrowRight');
   const focus=await pg.locator('#lvd-tab-chatgpt').evaluate(t=>({
     clavier:t.matches(':focus-visible'),
@@ -173,7 +173,7 @@ try{
   const chatgpt=await ecran(pg);
   ok(chatgpt.sousTitre==='Bring your TOTEHM into ChatGPT and turn what matters into a concrete next step.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'
-    &&chatgpt.cta==='CONNECT HIGHER GPT','Higher GPT affiche son texte et son bouton');
+    &&chatgpt.cta==='CONNECT HIGHER MY GPT','Higher GPT affiche son texte et son bouton');
   await pg.click('#lvd-tab-totehm');
   await pret(pg);
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
@@ -355,7 +355,7 @@ try{
   await pg.click('#lvd-tab-chatgpt'); portes.push((await ecran(pg)).cta);
   await pg.click('#lvd-tab-totehm');
   for(let k=0;k<4;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
-  ok(JSON.stringify(portes)===JSON.stringify(['SET UP HIGHER TELEGRAM','CONNECT HIGHER GPT','OPEN MY TOTEHM',
+  ok(JSON.stringify(portes)===JSON.stringify(['SET UP HIGHER MY TELEGRAM','CONNECT HIGHER MY GPT','OPEN MY TOTEHM',
      'Get Higher','FIND AN ECOSYSTEM','Enter Figher Club']),
      'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};

@@ -3776,6 +3776,30 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 @media(prefers-reduced-motion:reduce){
   .lsh-sf .sf-touch .sfv-sq::after,.lsh-sf .sf-touch .sf-key::before,.lsh-sf .sf-touch .sf-key>span{transition:none}
 }
+/* ══ LE DISCOVER PREND LE PAPIER DE HIGHER.BOUTIQUE · 05/12 (Wah) ═══════════════════════════════════════════
+   « le sélecteur des cinq vues au format papier, celui de la sélection de box pour la totémisation » : la source
+   est `#tz-papers` de `boutique/index.html`. Trois papiers perforés PLATS (ni socle ni dégradé), le libellé fin
+   (Space Mono 400, .04em) ; dans le Grind, trois rectangles de même hauteur, étroits, Habits surélevé ; au survol
+   fin, le papier s'incline à peine. Seulement dans le Discover (`.dc-sf`) : Refine garde sa manette. */
+#lvd .dc-sf .sf-touch .sfv-sq::before{display:none}
+#lvd .dc-sf .sf-touch .sfv-sq::after,#lvd .dc-sf .sf-touch.is-split .sfv-sq::after,
+#lvd .dc-sf .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none}
+#lvd .dc-sf .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
+#lvd .dc-sf .sf-touch .sf-key>span:not(.sf-lg){transform:none}
+#lvd .dc-sf .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(78%,92px);translate:-50% -50%;
+  grid-template-rows:repeat(3,24px);gap:0}
+#lvd .dc-sf .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04;padding:0 2px}
+#lvd .dc-sf .sf-touch .sfpile .sf-key::before{inset:1.5px 0;background-image:none;transform:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.16)}
+#lvd .dc-sf .sf-touch .sfpile [data-v=habits]{z-index:1}
+#lvd .dc-sf .sf-touch .sfpile [data-v=habits]::before{box-shadow:0 2px 0 #202040,0 4px 5px rgba(0,0,0,.62)}
+#lvd .dc-sf .sf-touch .sfpile .sf-key:is([aria-pressed="true"],:active,.is-press)::before{box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.16);filter:none}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #lvd .dc-sf .sf-touch .sfv-sq::after,#lvd .dc-sf .sf-touch .sfpile .sf-key::before,#lvd .dc-sf .sf-touch .sf-key>span{
+    transform-origin:30% 80%;transition:translate .2s ease,rotate .2s ease}
+  #lvd .dc-sf .sf-touch .sfv-sq:has(>.sf-key:hover)::after,#lvd .dc-sf .sf-touch .sfv-sq>.sf-key:hover>span,
+  #lvd .dc-sf .sf-touch .sfpile .sf-key:hover::before,#lvd .dc-sf .sf-touch .sfpile .sf-key:hover>span{translate:0 -1px;rotate:-.7deg;filter:none}
+}
 .lsh-sf .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 .lsh-sf .sfb,.lsh-pick .pk-b{cursor:pointer;width:min(92vw,420px)}
 .lsh-sf .sfb.is-on{filter:brightness(1.35);text-decoration:underline;text-underline-offset:3px}
@@ -4571,8 +4595,6 @@ body.no-tree #lv-ram{display:none}
 #lvd .lvh-power{background:#253973}
 #lvd .lvh-actions{bottom:92px;visibility:hidden}
 #lvd[data-actions-ready] .lvh-actions{visibility:visible}
-#lvd .lvh-terms{visibility:hidden}
-#lvd[data-actions-ready] .is-on .lvh-terms{visibility:visible}
 #lvd-cta.lvh-ticket{position:relative;min-height:44px;padding:10px 24px;border-radius:0;
   background:none;box-shadow:none;transform:none}
 #lvd .lvh-ticket-face{position:absolute;inset:0;width:100%;height:100%;fill:#242429;pointer-events:none;transition:fill .16s ease}
@@ -4608,13 +4630,12 @@ body.no-tree #lv-ram{display:none}
   #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]){--lvh-extra:44px}
   #lvd .lvh-actions,#lvd.is-last .lvh-actions{bottom:45px}
   #lvd .lvh-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas:"title art" "copy art" "science art" "terms art";
+    grid-template-areas:"title art" "copy art" "science art";
     align-content:center;justify-items:center;gap:7px 16px}
   #lvd .lvh-title{grid-area:title}
   #lvd .lvh-frame{grid-area:art;align-self:center}
   #lvd :is(.lvh-first,.lvh-copy):not([role="tabpanel"]){grid-area:copy}
   #lvd .lvh-science{grid-area:science}
-  #lvd .lvh-terms{grid-area:terms}
   #lvd .lvh-talk-card,#lvd .lvh-talk>.lvh-talk-science{width:min(350px,43vw)}
   #lvd .lvh-tabs .k2l{font-size:10px}
   #lvd .dc-sf .sfpile .sf-key{font-size:clamp(7px,1.8dvh,9px)}
@@ -5321,13 +5342,13 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
             <span class="k2k paper-key" aria-hidden="true"></span>
             <span class="k2l"><span class="lvh-totehm">ΤΟΤΕHΜ</span></span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher My Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
-            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>Telegram</span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>My Telegram</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
+          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher My GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Reflect on your TOTEHM. Choose your next move." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
             <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
-            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>GPT</span>
+            <span class="k2l"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>My GPT</span>
           </button>
         </div>
       </div>
@@ -5355,7 +5376,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <div class="lvh-what lvh-copy">
         <p class="dc-p">Connect with driven people, live spots, and shared habits in the real world right now.</p>
       </div>
-      <div class="dc-row lvh-terms"><a class="dc-lnk" href="/terms" target="_blank" rel="noopener">Simple terms of use</a></div></div>
+    </div>
   </div>
   <div class="dc-cta lvh-actions"><button class="dc-btn lvh-ticket" id="lvd-cta" type="button">
     <svg class="lvh-ticket-face" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M0 0H1V1H0Z"/></svg>
@@ -10689,7 +10710,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-telephone-deux-axes';
+const BUILD='2026-12-05-discover-papier';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17421,8 +17442,9 @@ function installerBoutonsPerfo(selecteur){
       const MOT_TOTEHM='<span class="lvh-totehm">TOTEHM</span>';
       const PORTES={
         totehm:{label:'OPEN MY TOTEHM', html:'OPEN MY '+MOT_TOTEHM},
-        telegram:{label:'SET UP HIGHER TELEGRAM', html:'SET UP '+BADGE+' TELEGRAM'},
-        gpt:{label:'CONNECT HIGHER GPT', html:'CONNECT '+BADGE+' GPT'},
+        /* 05/12 (Wah) : la touche dit « Higher My Telegram » / « Higher My GPT », et le bouton la REPREND au milieu. */
+        telegram:{label:'SET UP HIGHER MY TELEGRAM', html:'SET UP '+BADGE+' MY TELEGRAM'},
+        gpt:{label:'CONNECT HIGHER MY GPT', html:'CONNECT '+BADGE+' MY GPT'},
         eco:{label:'FIND AN ECOSYSTEM'},
         higher:{label:'Get Higher', html:'<span class="lvh-get" data-hover-art>Get</span> '+BADGE},
         club:{label:'Enter Figher Club', url:'https://www.figher.club/'}
