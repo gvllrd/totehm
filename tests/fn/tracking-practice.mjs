@@ -115,7 +115,7 @@ check(linkedPracticeText(nativeGraph,habit,'w',visionRefs[0]).startsWith('Why ·
 check(linkedPracticeText(nativeGraph,habit,'r',repRefs[0]).includes('\n\nInstead: '+habit),'An explicit Trigger read shows the linked replacement Habit');
 check(linkedPracticeText(nativeGraph,habit,'w',id(390))===null&&linkedPracticeText(nativeGraph,habit,'w',id(391))===null&&linkedPracticeText(nativeGraph,habit,'r',goalRefs[0])===null,'Even valid owned IDs require the exact current direct relation and category');
 const shiftedSnapshot=structuredClone(nativeSnapshot);shiftedSnapshot.objectives.find(x=>x.id===goalRefs[0]).target_at=null;
-check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0])===null,'30/11 · the ladder: an undated box is a vision, and a Habit never serves a vision directly — the old callback opens nothing');
+check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0])?.startsWith('Why · vision\n\n'),'05/12 · an undated box is a vision, and the Habit serves it directly — the same callback opens it as a vision');
 shiftedSnapshot.objectives.find(x=>x.id===goalRefs[0]).target_at='2028-03-01';
 check(linkedPracticeText(projectGraph(shiftedSnapshot),habit,'w',goalRefs[0]).startsWith('Why · Deadline: 2028-03-01\n\n'),'The same UUID callback opens it again once its deadline is restored');
 const maximalTextSnapshot={habits:[{t:habit}],objectives:[{id:id(399),text:'🌍'.repeat(33000),target_at:'2027-09-01'}],objective_habits:[{habit_text:habit,objective_id:id(399)}]};
@@ -217,7 +217,7 @@ await invokeLinked(reorderHarness,callbackData);
 check(sentLinked(reorderHarness).map(x=>x.payload.text).join('')===fullLinkedText,'Changing native order cannot retarget an existing exact box callback');
 const movedHarness=makeLinkedHarness(shiftedSnapshot);movedHarness.tables.objectives.find(x=>x.id===goalRefs[0]).target_at=null;
 await invokeLinked(movedHarness,callbackData);
-check(movedHarness.reads.length>0&&sentLinked(movedHarness).every(x=>!x.payload.text.includes('Why ·'))&&movedHarness.writes.length===0,'30/11 · a previously issued objective callback no longer opens a box that left the ladder (undated, served directly)');
+check(movedHarness.reads.length>0&&sentLinked(movedHarness).some(x=>x.payload.text.startsWith('Why · vision'))&&movedHarness.writes.length===0,'05/12 · a previously issued objective callback opens the same box as a vision once it loses its deadline (served directly), writing nothing');
 
 // A focus beyond a physical category cap is supplemented through the existing owner path.
 const physicalRefs=Array.from({length:405},(_,n)=>id(1000+n)),physicalRef=physicalRefs.at(-1),physicalSnapshot={habits:[{t:habit}],objectives:physicalRefs.map((ref,n)=>({id:ref,text:n===404?'EXACT SOURCE OUTSIDE FIRST 400':'Reason '+n,target_at:'2028-01-01',status:'active'})),objective_habits:[{habit_text:habit,objective_id:physicalRef}]};

@@ -10,10 +10,10 @@ assert.equal(memberTiming.items[0].rhythm_text,'three mornings per week');assert
 assert.equal(memberTiming.items[0].usual_place,undefined);assert(!JSON.stringify(memberTiming).includes('NOT AUTHORIZED'));
 assert.equal(graph.items.length,5);
 assert.equal(new Set(graph.items.map(x=>x.kind)).size,5);
-// 30/11 — L'ÉCHELLE : the creator's Habit serves its dated objective, which leads to its vision. An old direct
-// Habit -> vision link, a private box and the old story -> objective link add nothing.
-assert.equal(graph.edges.length,4);
-assert.deepEqual(new Set(graph.edges.filter(e=>e.relation==='serves').map(e=>e.to)),new Set(['objective:'+O]));
+// L'ÉCHELLE : the creator's Habit serves its dated objective, which leads to its vision, and since 05/12 it may
+// serve the vision directly too. A private box and the old story -> objective link add nothing.
+assert.equal(graph.edges.length,5);
+assert.deepEqual(new Set(graph.edges.filter(e=>e.relation==='serves').map(e=>e.to)),new Set(['objective:'+O,'vision:'+V]));
 assert(graph.edges.some(e=>e.relation==='leads_to'&&e.from==='objective:'+O&&e.to==='vision:'+V)&&!graph.edges.some(e=>e.relation==='informs'));
 assert.equal(graph.edges.some(e=>e.relation==='towards'),false);
 assert.equal(graph.items.find(x=>x.kind==='story').text,'Start small');

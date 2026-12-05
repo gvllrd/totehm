@@ -41,8 +41,8 @@ export type ContextItem = ElementRef & {
   rank_source?: "member_order" | "saved_order" | "importance" | "default";
   target_state?: "past_target" | "future_target";
 };
-// THE LADDER (Wah, 30/11): Vision <- leads_to <- dated Objective <- serves <- Habit <- instead <- Repulsion
-// <- learned_from <- MY STORY. A Habit never serves a Vision directly.
+// THE LADDER (Wah, 30/11 and 05/12): Vision <- leads_to <- dated Objective <- serves <- Habit <- instead <- Repulsion
+// <- learned_from <- MY STORY. A Habit serves a dated Objective OR a Vision directly (05/12).
 export type Relation = "serves" | "leads_to" | "instead" | "learned_from";
 export type ContextEdge = {
   from: string;
@@ -255,11 +255,12 @@ export function projectGraph(snapshot: GraphSnapshot): ContextGraph {
     if (previous) { if (!previous.provenance.includes(provenance)) previous.provenance.push(provenance); }
     else edges.set(id, { from: a, to: b, relation, provenance: [provenance] });
   };
-  // A Habit serves a DATED objective and a dated objective leads to its vision. Old direct Habit -> vision
-  // rows stay in the base but are not part of the ladder: like the TOTEHM page, they are not shown.
+  // A Habit serves a DATED objective or a VISION (05/12, Wah: « une habitude mène à une vision et pas forcément à
+  // un objectif »), and a dated objective leads to its vision. One stored box: its deadline names the kind.
   const objectiveRef = (value: unknown): ElementRef => ({ kind: "objective", ref: string(value) });
-  for (const habit of habits) edge({ kind: "habit", ref: string(habit.t) }, objectiveRef(habit.o), "serves", "totehms.habits.o");
-  for (const row of take(snapshot.objective_habits)) edge({ kind: "habit", ref: string(row.habit_text) }, objectiveRef(row.objective_id), "serves", "objective_habits");
+  const whyRef = (value: unknown): ElementRef => byKey.has(elementKey(objectiveRef(value))) ? objectiveRef(value) : { kind: "vision", ref: string(value) };
+  for (const habit of habits) edge({ kind: "habit", ref: string(habit.t) }, whyRef(habit.o), "serves", "totehms.habits.o");
+  for (const row of take(snapshot.objective_habits)) edge({ kind: "habit", ref: string(row.habit_text) }, whyRef(row.objective_id), "serves", "objective_habits");
   for (const row of take(snapshot.objective_visions)) edge(objectiveRef(row.objective_id), { kind: "vision", ref: string(row.vision_id) }, "leads_to", "objective_visions");
   const repRef = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) ? String(v) : string(v);
   for (const row of take(snapshot.repulsions)) edge({ kind: "repulsion", ref: repRef(row.id) }, { kind: "habit", ref: string(row.habit_text) }, "instead", "repulsions.habit_text");
@@ -268,9 +269,9 @@ export function projectGraph(snapshot: GraphSnapshot): ContextGraph {
   const list = [...edges.values()];
   const habitsFor = (item: ContextItem): ContextItem[] => {
     if (item.kind === "habit") return [item];
-    const direct = item.kind === "objective" ? list.filter((e) => e.relation === "serves" && e.to === item.key).map((e) => e.from)
+    const direct = item.kind === "objective" || item.kind === "vision" ? list.filter((e) => e.relation === "serves" && e.to === item.key).map((e) => e.from)
       : item.kind === "repulsion" ? list.filter((e) => e.relation === "instead" && e.from === item.key).map((e) => e.to) : [];
-    // A vision inherits through its objectives, exactly like the TOTEHM page (habsOfVision).
+    // A vision also inherits through its objectives, exactly like the TOTEHM page (habsOfVision).
     if (item.kind === "vision") {
       for (const e of list.filter((e) => e.relation === "leads_to" && e.to === item.key)) {
         for (const h of list.filter((h) => h.relation === "serves" && h.to === e.from)) direct.push(h.from);
@@ -366,7 +367,7 @@ export function projectContext(graph: ContextGraph, options: ContextOptions): Co
     if (!graph.truncated) for (const kind of ["objective", "repulsion", "vision", "habit"] as ElementKind[]) {
       for (const { item } of eligible.filter(r => r.item.kind === kind)) {
         const linked = kind === "objective" ? graph.edges.some(e => e.relation === "serves" && e.to === item.key)
-          : kind === "vision" ? graph.edges.some(e => e.relation === "leads_to" && e.to === item.key)
+          : kind === "vision" ? graph.edges.some(e => (e.relation === "leads_to" || e.relation === "serves") && e.to === item.key)
           : kind === "repulsion" ? graph.edges.some(e => e.relation === "instead" && e.from === item.key)
           : graph.edges.some(e => e.relation === "serves" && e.from === item.key);
         if (!linked) gaps.push({ element: { kind: item.kind, ref: item.ref },
