@@ -111,6 +111,10 @@ export async function clubSpots(db:Client,grant:string,options:Row){
   if(options.intentions)filters.intentions=options.intentions;
   if(options.mode)filters.mode=options.mode;
   if(options.habit_ref)filters[options.habit_match==='similar'?'akin':'habit']=options.habit_ref;
+  // 05/12 — Find a Spot: the rounded point the member shared at the click; the Club rounds it again (0.1°).
+  if(Number.isFinite(options.lat)&&Number.isFinite(options.lng)){
+    filters.scope='near';filters.lat=options.lat;filters.lng=options.lng;filters.radius_km=options.radius_km||25;
+  }
   const result=await ecosystemRead(db,grant,'spots',{
     p_period:options.period,p_pseudo:options.member||null,p_limit:options.limit||6,p_offset:options.offset||0,
     p_filters:filters,
