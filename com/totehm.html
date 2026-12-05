@@ -2711,6 +2711,8 @@ body.gate.entered #bigT{pointer-events:none}
      le wordmark se centre dessous, hors du rail (il commence vers x 26, le rail finit à 8). */
   :root{--t-axe:81px;--wm-h:66px}
   #box-filter{left:calc(50% - var(--k2-d) / 2);top:calc(max(10px,env(safe-area-inset-top)) + 50px)}
+  /* 05/12 (Wah) : le titre de la vue (MY HABITS, MY VISION, MY STORY…) passe SOUS le filtre, sur le même axe. */
+  #vnow{top:calc(max(10px,env(safe-area-inset-top)) + 100px)}
   #box-add{right:auto;left:calc(50% - var(--k2-d) / 2)}
   #wordmark{left:var(--t-axe);transform:translateX(-50%);
     bottom:calc(var(--joy-bottom) + (var(--joy-size) - var(--wm-h)) / 2)}
@@ -10715,7 +10717,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-touches-au-coin';
+const BUILD='2026-12-05-titre-sous-filtre';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
