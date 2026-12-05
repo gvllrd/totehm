@@ -123,7 +123,7 @@ body.v-cam.is-rec #cam-body,body.v-cam.is-count #cam-body{background:none}
 .v-say{font-family:var(--q);font-size:13px;color:#fff;margin-top:8px;line-height:1.45}
 .minis{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .mini{display:inline-flex;align-items:center;padding:3px 7px;font-family:var(--q);font-size:11px;line-height:1.4;color:#fff}
-.m-o{background:var(--blue)}.m-r{background:var(--rep)}
+.m-o{background:var(--blue)}.m-r{background:var(--rep)}.m-v{background:#2b3a73}
 .mg{display:block;margin-top:9px}
 .mg-l{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-bottom:4px;text-transform:uppercase}
 @media(max-width:700px){.habit .tick{width:2px}}
@@ -921,12 +921,13 @@ function contextHTML(h,options,prefix){
  const edit = !!(options && typeof options === 'object' && options.hide), hz = options === 'hz';
  return ['objectives','repulsions'].map(k => {
   const kk = k === 'objectives' ? 'o' : 'r';
-  const list = (h?.[k] || []).map((x,i) => ({ text:String(x.text || '').trim(), i })).filter(x => x.text); if(!list.length) return '';
+  /* 05/12 : une Habit sert aussi une VISION (`vision:true`, la même liste) — sa mini prend la couleur vision. */
+  const list = (h?.[k] || []).map((x,i) => ({ text:String(x.text || '').trim(), i, v:!!x.vision })).filter(x => x.text); if(!list.length) return '';
   return '<span class="mg"><span class="mg-l">' + (k === 'objectives' ? 'OBJECTIVES' : 'REPULSIONS') + '</span><span class="minis">' + list.map(x => {
    const off = edit && offIn(options.hide[kk], x.text);
    const attr = edit ? ' role="button" tabindex="0" data-box-el="' + kk + '" data-box-i="' + x.i + '" aria-pressed="' + !off + '"'
               : hz ? ' role="button" tabindex="0" data-hz="' + kk + '" data-hz-i="' + x.i + '"' : '';
-   return '<span class="mini m-' + kk + (off ? ' is-off' : '') + '"' + attr + '>' + esc(x.text) + '</span>';
+   return '<span class="mini m-' + (x.v ? 'v' : kk) + (off ? ' is-off' : '') + '"' + attr + '>' + esc(x.text) + '</span>';
   }).join('') + '</span></span>';
  }).join('');
 }

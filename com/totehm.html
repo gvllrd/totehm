@@ -7980,9 +7980,10 @@ function boxSpot(z){
   const hb=z.habit_box||{}, {habit,locale}=habitDuSpot(z);
   const h=boxTotehm('h',habit);
   if(locale) return h;
-  const txts=l=>(Array.isArray(l)?l:[]).map(x=>String(x&&x.text||'').trim()).filter(Boolean);
+  /* 05/12 : une Habit sert aussi une VISION (`vision:true`, même liste) — sa mini garde la couleur vision. */
+  const txts=l=>(Array.isArray(l)?l:[]).map(x=>({t:String(x&&x.text||'').trim(),v:!!(x&&x.vision)})).filter(x=>x.t);
   const g=(mot,k,l)=>l.length?'<span class="mg"><span class="mg-l">'+mot+'</span><span class="minis">'
-    +l.map(t=>'<span class="mini m-'+k+'">'+esc(t)+'</span>').join('')+'</span></span>':'';
+    +l.map(x=>'<span class="mini m-'+(x.v?'v':k)+'">'+esc(x.t)+'</span>').join('')+'</span></span>':'';
   const plus=g('why','o',txts(hb.objectives))+g('trigger','r',txts(hb.repulsions));
   if(!plus) return h;
   const t=document.createElement('template'); t.innerHTML=h;
@@ -10710,7 +10711,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-discover-papier';
+const BUILD='2026-12-05-vision-partout';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────

@@ -263,7 +263,7 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 .v-loc{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
 .minis{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .mini{display:inline-flex;align-items:center;padding:3px 7px;font-family:var(--q);font-size:11px;line-height:1.4;color:#fff}
-.mini.m-o{background:var(--blue)}.mini.m-r{background:var(--rep)}
+.mini.m-o{background:var(--blue)}.mini.m-r{background:var(--rep)}.mini.m-v{background:#2b3a73}
 .mg{display:block;margin-top:9px}
 .mg-l{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-bottom:4px;text-transform:uppercase}
 @media(max-width:700px){.habit .tick{width:2px}}
@@ -1707,9 +1707,10 @@ function placeHTML(s){
 function contextHTML(h){
  return ['objectives','repulsions'].map(k => {
   const kk = k === 'objectives' ? 'o' : 'r';
-  const list = (h?.[k] || []).map(x => String(x.text || '').trim()).filter(Boolean); if(!list.length) return '';
+  /* 05/12 : une Habit sert aussi une VISION (`vision:true`) — sa mini prend la couleur vision, comme sur COM. */
+  const list = (h?.[k] || []).map(x => ({ t:String(x.text || '').trim(), v:!!x.vision })).filter(x => x.t); if(!list.length) return '';
   return '<span class="mg"><span class="mg-l">' + (k === 'objectives' ? 'OBJECTIVES' : 'REPULSIONS') + '</span><span class="minis">'
-    + list.map(t => '<span class="mini m-' + kk + '">' + esc(t) + '</span>').join('') + '</span></span>';
+    + list.map(x => '<span class="mini m-' + (x.v ? 'v' : kk) + '">' + esc(x.t) + '</span>').join('') + '</span></span>';
  }).join('');
 }
 function habitInner(h, court){
