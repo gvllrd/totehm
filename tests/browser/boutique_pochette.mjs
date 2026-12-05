@@ -79,6 +79,8 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   ok(repos.paper.on === false && repos.paper.loaded === 0 && FILMS.length === 0,
     '§3 · AUCUN film avant le premier clic (' + FILMS.length + ' sur le réseau)');
   ok(repos.paper.films === 11, 'les onze films de la méthode');
+  ok(await pg.locator('#hi').evaluate(badge=>getComputedStyle(badge).cursor==='pointer'),
+    'le curseur indique que le badge Higher se clique');
 
   const anchor = await pg.locator('#hi').boundingBox();
   await pg.click('#bq-start');
@@ -105,7 +107,9 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.screenshot({ path: OUT + '/paper_0.png' });
 
   /* Le slogan avance la méthode : on l'enchaîne jusqu'au bout, en guettant le NOIR entre deux films. */
-  const noirs = [], badges = [];
+  const noirs = [];
+  const badge = pg.locator('#slogan .hi-front use');
+  const badges = [await badge.getAttribute('href')];
   for(let i = 1; i < 11; i++){
     await pg.evaluate(() => { window.__noir = 0; const v = [...document.querySelectorAll('#paper video')];
       const t0 = performance.now();
@@ -113,7 +117,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
         if(performance.now() - t0 < 500) requestAnimationFrame(f); })(); });
     await pg.click('#hi');
     await pg.waitForFunction(p => window.__totehm_boutique().paper.step === p, i, { timeout:15000 });
-    badges.push(await pg.locator('#slogan .hi-front use').getAttribute('href'));
+    badges.push(await badge.getAttribute('href'));
     await pg.waitForTimeout(520);
     noirs.push(await pg.evaluate(() => window.__noir));
   }
@@ -126,7 +130,8 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
       'step_5_determination','step_6_make_it_Happen','step_7_step_by_step','step_8_love_the_process','step_9_express','step_10_Time']
       .map(n => n + '.mp4').join(','),
     '§3 · les films dans l’ORDRE EXACT de `STEPS` (' + FILMS.length + ')');
-  ok(badges.every(badge=>badge==='#higher-slogan'), 'chaque film garde le badge Higher d’origine');
+  const sequence = ['slogan','grind','love','grind','grind','grind','slogan','slogan','love','slogan','slogan'];
+  ok(badges.every((art,i)=>art==='#higher-'+sequence[i]), 'les variantes Higher suivent les onze films de la méthode Stoner');
   await pg.screenshot({ path: OUT + '/paper_10.png' });
 
   /* Un clic sur le film mène au SPACE, par le pont SSO. */
@@ -138,12 +143,15 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
 
   await pg.click('#hi');
   await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 0);
+  await pg.click('#hi');
+  await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 1);
   await pg.click('#bq-select');
   await pg.waitForFunction(() => document.body.dataset.mode === 'search');
   await pg.waitForTimeout(300);
   const apres = await B(pg);
   ok(!apres.paper.on && apres.paper.loaded === 0 && await pg.evaluate(() => !document.getElementById('bq-start').hidden),
     '§3 · le mode prend la main : plus un film sur le réseau, le bouton revient ' + JSON.stringify(apres.paper));
+  ok(await badge.getAttribute('href')==='#higher-slogan','Decode ramène le badge Higher classique');
   await pg.waitForFunction(() => document.activeElement?.id === 'decode-q');
   await pg.click('#bq-select');
   await pg.waitForFunction(() => document.body.dataset.mode === 'neutre');
