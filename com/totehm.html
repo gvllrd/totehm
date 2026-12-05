@@ -2697,9 +2697,9 @@ body.gate.entered #bigT{pointer-events:none}
   :root{--rl:0px;--rw:8px;--rw0:8px;--croix-t:112px}
   #bigT{left:52px}
   /* LA TOUCHE CLASSEMENT AU COIN · 05/12 (Wah : « trop près du T.svg »). À 10 px du bord elle finissait à
-     x 50, le T commence à x 52 : 2 px. Au coin (2 px du bord, 4 px du haut) il reste 10 px. Le filtre suit sa colonne. */
-  #ordbtn{left:max(2px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top))}
-  #box-filter{left:max(2px,env(safe-area-inset-left));top:calc(max(4px,env(safe-area-inset-top)) + var(--k2-d) + var(--paper-key-gap))}
+     x 50, le T commence à x 52 : 2 px. Collée au bord (2 px) il reste 10 px. Elle garde la ligne de la croix
+     (`com_orders` : même hauteur que Close). Le filtre suit sa colonne. */
+  #ordbtn,#box-filter{left:max(2px,env(safe-area-inset-left))}
   #vname{top:142px}
   /* Rail fin et sourd — une trace, pas une bande. Il tient la colonne du
      regard sans peser. */
