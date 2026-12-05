@@ -2695,7 +2695,9 @@ body.gate.entered #bigT{pointer-events:none}
      seconde gagnait. C'est exactement comme ça qu'on perd la trace
      d'une mesure. Il n'en reste qu'une. */
   :root{--rl:0px;--rw:8px;--rw0:8px;--croix-t:112px}
-  #bigT{left:52px}
+  /* 05/12 (Wah) : le T grandit (58 → 72 px) sur l'axe du wordmark, 8 px après la touche classement (x 2–42). */
+  #bigT{left:calc(var(--t-axe) - 36px)}
+  #bigT svg{height:72px}
   /* LA TOUCHE CLASSEMENT AU COIN · 05/12 (Wah : « trop près du T.svg »). À 10 px du bord elle finissait à
      x 50, le T commence à x 52 : 2 px. Collée au bord (2 px) il reste 10 px. Elle garde la ligne de la croix
      (`com_orders` : même hauteur que Close). Le filtre suit sa colonne. */
@@ -2709,7 +2711,7 @@ body.gate.entered #bigT{pointer-events:none}
      EN HAUT, le filtre garde sa hauteur et passe sur l'axe du « + » (centré). Le T et le wordmark partagent
      UN axe vertical (`--t-axe` = le milieu du T, 52 + 29) : le T ne bouge pas (10 px de la touche classement),
      le wordmark se centre dessous, hors du rail (il commence vers x 26, le rail finit à 8). */
-  :root{--t-axe:81px;--wm-h:66px}
+  :root{--t-axe:86px;--wm-h:66px}
   #box-filter{left:calc(50% - var(--k2-d) / 2);top:calc(max(10px,env(safe-area-inset-top)) + 50px)}
   /* 05/12 (Wah) : le titre de la vue (MY HABITS, MY VISION, MY STORY…) passe SOUS le filtre, sur le même axe. */
   #vnow{top:calc(max(10px,env(safe-area-inset-top)) + 100px)}
@@ -7245,6 +7247,29 @@ function creerLocalisation(){
 }
 /* ══ fin LA POSITION DES SPOTS ══ */
 const localisationCarte=creerLocalisation(), localisationPrise=creerLocalisation();
+/* ══ FIND A SPOT WITH CHATGPT · 05/12 (Wah) ══════════════════════════════════════════════════════════════════
+   « Au clic, ne transmettre qu'une référence sécurisée de la box ; le MCP récupère le contexte. » La fenêtre
+   s'ouvre DANS le geste (sinon le navigateur la bloque après l'attente), la position se demande au clic (refusée :
+   ChatGPT demandera la ville ou le quartier), `chatgpt_spot_request` vérifie la Habit et arrondit le point (0,1°),
+   et ChatGPT ne reçoit que `sr_…` — ni le texte, ni une coordonnée. Pas encore relié : la page de connexion. */
+const localisationGPT=creerLocalisation();
+let gptSpotEnVol=false;
+async function spotAvecChatGPT(id){
+  const x=habOf(id)||(state.habits||[]).find(z=>String(z.id)===String(id)), k=x&&srv(x);
+  if(!k||gptSpotEnVol) return;
+  gptSpotEnVol=true;
+  const fen=window.open('','_blank');
+  try{ if(fen){ fen.opener=null; fen.document.title='ChatGPT'; } }catch(_){}
+  try{
+    const point=await localisationGPT({precis:true}).catch(()=>null);
+    const {data,error}=await sb.rpc('chatgpt_spot_request',{p_habit:k,p_lat:point?point.lat:null,p_lng:point?point.lng:null});
+    if(error) console.error('[chatgpt_spot_request]',error.message);
+    if(!data?.ok){ if(fen) fen.close(); if(lvDire) lvDire('ChatGPT is not reachable right now. Try again.'); return; }
+    if(!data.connected){ if(fen) fen.close(); location.assign('/chatgpt'); return; }
+    const url='https://chatgpt.com/?q='+encodeURIComponent('Use TOTEHM: Find a Spot for my Habit, request '+data.ref+'. Ask me only what is missing.');
+    if(fen&&!fen.closed) fen.location.href=url; else location.assign(url);
+  }finally{ gptSpotEnVol=false; }
+}
 
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
 function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
@@ -10717,7 +10742,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-titre-sous-filtre';
+const BUILD='2026-12-05-find-a-spot-t72';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -12029,7 +12054,9 @@ function vueHabitude(x,k){
   const minis = groupe('why',gO,pkO) + groupe('trigger · instead of',gR,pkR)
     + (ouverte&&!RO?fichiersHTML('h',x.id):'')
     + (ouverte&&spots.length?groupe(nSt>3?'I was there to practice it · 3 of '+nSt:'I was there to practice it',spots.map(z=>miniSpace(z,srv(x))).join('')):'')
-    + (ouverte&&!RO?'<button type="button" class="dash" data-spotnew="'+esc(String(x.id))+'">Add a spot</button>':'');
+    + (ouverte&&!RO?'<button type="button" class="dash" data-spotnew="'+esc(String(x.id))+'">Add a spot</button>':'')
+    /* 05/12 (Wah) — FIND A SPOT WITH CHATGPT : la box ne part pas, seule une référence opaque (`spotAvecChatGPT`). */
+    + (ouverte&&!RO?'<button type="button" class="dash" data-gptspot="'+esc(String(x.id))+'">Find a Spot with ChatGPT</button>':'');
   let haut='';
   if(ouverte&&pkOn('int','h',x.id))  haut=intPicker(x,'h');
   if(ouverte&&pkOn('freq','h',x.id)) haut=freqPicker(x);
@@ -12652,7 +12679,7 @@ function cable(box){
        qui les traite existait et n'était jamais atteint. */
     const el=e.target.closest('[data-fint],[data-ffq],[data-fclear],[data-fx],'
       +'[data-open],[data-x],[data-pk],[data-int],[data-mv],[data-go],'
-      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-emc],[data-from],[data-cpdate]');
+      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-emc],[data-from],[data-cpdate]');
     if(!el)return;
     const d=el.dataset;
     if(d.vobj){ e.stopPropagation(); if(RO) return; VOBJ.add(d.vobj); renderZone();
@@ -12692,6 +12719,7 @@ function cable(box){
     /* 29/10 (Wah) : un spot s'ouvre comme dans la vue de droite, au-dessus du Totehm (`VX`) — plus de figher.club ici. */
     if(d.space){ e.stopPropagation(); if(d.format==='spot') VX.spot(d.space,d.hab||''); else XO.ouvrir('space','spot='+encodeURIComponent(d.space)); return; }
     /* …et la prise de spot dans la vue de droite, CETTE Habit choisie. */
+    if(d.gptspot!==undefined){ e.stopPropagation(); if(!RO) spotAvecChatGPT(d.gptspot); return; }
     if(d.spotnew!==undefined){ e.stopPropagation(); if(RO) return; const h=habOf(d.spotnew)||(state.habits||[]).find(z=>String(z.id)===d.spotnew);
       const t=h?String(srv(h)||h.t||'').trim():''; if(!t) return;
       foldToGate(()=>{ if(lvAller) lvAller('d',()=>NSPOT.ouvrir(t)); }); return; }
@@ -14434,7 +14462,9 @@ const GPT=(()=>{
     modifier('tracking_settings_set',{p_changes:{share_chatgpt:v}},{share_tracking:v},
       v?'Your Telegram answers are shared with ChatGPT.':'Your Telegram answers are private.');
   };
-  const chapitre=n=>'Use TOTEHM. Write My Chapter for my last '+n+' days from my recorded choices, media, spot plans and any practice I have shared. First person, in the language of my words, with my labels verbatim. Distinguish plans and answers from things I did. Link an original when available.';
+  /* 05/12 (Wah) : la langue choisie, sinon la langue dominante de mes contenus, sinon celle du navigateur. */
+  const langueNav=()=>{ try{ return new Intl.DisplayNames(['en'],{type:'language'}).of((navigator.language||'en').split('-')[0])||'English'; }catch(_){ return 'English'; } };
+  const chapitre=n=>'Use TOTEHM. Write My Chapter for my last '+n+' days from my recorded choices, media, spot plans and any practice I have shared. First person, with my labels verbatim. Language: the one I choose in this conversation; otherwise the dominant language of my TOTEHM content; otherwise '+langueNav()+'. Distinguish plans and answers from things I did. Link an original when available.';
   $('mw-gpt').addEventListener('click',e=>{
     const b=e.target.closest('[data-ch]');if(!b)return;
     if(ouvrirChatGPT(chapitre(b.dataset.ch==='28'?28:7)))chapitres++;
