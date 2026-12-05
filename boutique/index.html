@@ -885,6 +885,8 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
   box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
 .tz-cl-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:-8px}
 .tz-cl-controls .tz-explain{grid-column:3;justify-self:end}
+#tz-discover-open{grid-column:1;grid-row:1;justify-self:start;justify-content:center;min-height:44px;min-width:44px}
+#tz-discover-open[hidden]{display:none}
 .tz-method{grid-column:2}
 .tz-method[hidden]{display:none}
 .tz-method .k2l{display:flex;gap:12px}
@@ -919,12 +921,14 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .tz-sz:disabled{opacity:.3;cursor:default}
 
 /* 5.1 · HAND PAINTING — la pièce DU MEMBRE, peinte à la main. Les NOMS des marques, jamais les logos. */
+#tz-hp-legal{margin-top:-6px;color:var(--g-mid);font-size:10px;line-height:1.55}
 .tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
 .tz-camera[hidden],.tz-field[hidden]{display:none}
 #tz-camera{--ticket-gris:rgba(255,255,255,.04);width:min(100%,300px);aspect-ratio:3;min-height:56px;padding:12px;
   outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;
-  color:rgba(255,255,255,.6);cursor:pointer;font:400 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+  color:#e0e0e0;cursor:pointer;font:700 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
   transition:color .15s}
+#tz-camera-hint{max-width:260px;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace}
 #tz-camera:disabled{opacity:.5;cursor:wait}
 @media(hover:hover){
   #tz-camera:hover:not(:disabled,:active){--ticket-gris:rgba(255,255,255,.1);color:#fff}
@@ -944,6 +948,30 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
   background:#15151b;color:#fff;font:400 16px/1.5 'Quantico',sans-serif;outline:none}
 .tz-field::placeholder{color:#a6a6b0}
 .tz-field:focus{background:#242429}
+
+/* DISCOVER HAND PAINTING — une pièce et son élément, dans le même cadre. */
+#tz-hp-discover{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:max(64px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+  max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  border:0;background:#000;color:#fff;overflow:auto;overscroll-behavior:contain}
+#tz-hp-discover[open]{display:grid;place-items:center;align-items:safe center}
+#tz-discover-close{--k2-d:44px}
+.hp-study{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,25vw,270px);align-items:center;
+  gap:clamp(12px,3vw,32px);width:min(100%,960px)}
+.hp-study img{width:100%;height:auto;max-height:68dvh;object-fit:contain;display:block}
+.hp-study-card{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;
+  aspect-ratio:1;padding:clamp(14px,2.4vw,23px);border:1px dotted #909090}
+.hp-study-card h2{font:700 clamp(16px,2vw,20px)/1.25 'Space Mono',monospace;letter-spacing:.09em}
+.hp-study-name{font:700 17px/1.3 Quantico,sans-serif}
+.hp-study-caption{color:var(--g-mid);font:400 11px/1.4 'Space Mono',monospace}
+@media(max-width:600px){
+  .hp-study{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;width:min(100%,440px)}
+  .hp-study img{max-height:38dvh}
+  .hp-study-card{width:min(100%,230px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #tz-hp-discover[open] .hp-study{animation:tz-reveal .24s ease both}
+}
 /* La FAQ en TIROIRS (§ 9) : une question par tiroir, UN SEUL ouvert à la fois. */
 .tz-faq{width:min(100%,460px);display:grid;gap:8px;margin:12px auto 0}
 .atelier-drawer{min-width:0;background:#22222b;text-align:center}
@@ -1555,6 +1583,10 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-cloth" data-pos="up" tabindex="-1" aria-label="The cloth or the piece">
       <div class="tz-cl-controls">
+        <button type="button" class="k2r is-start" id="tz-discover-open" aria-label="Discover Hand Painting"
+          aria-haspopup="dialog" aria-controls="tz-hp-discover">
+          <i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span>
+        </button>
         <button type="button" class="k2r is-select tz-method" id="tz-kind" aria-pressed="true"
           aria-label="Select Hand Painting or Streetwear" aria-controls="tz-sw tz-hp">
           <i class="k2k" aria-hidden="true"></i><span class="k2l"><span class="tz-label-sw">Streetwear</span><span class="tz-label-hp">Hand Painting</span></span>
@@ -1609,7 +1641,8 @@ const PASSAGE=(()=>{
         <div class="brand-names" id="tz-hp-brands">Hermès · Louis Vuitton · Gucci</div>
         <div class="brand-legal" id="tz-hp-legal">Independent. Not affiliated with these brands.</div>
         <div class="tz-camera" id="tz-camera-stage" hidden>
-          <button type="button" id="tz-camera">Take a photo</button>
+          <button type="button" id="tz-camera" aria-describedby="tz-camera-hint">Snap your piece</button>
+          <p id="tz-camera-hint">For Hermès, Louis Vuitton &amp; Gucci pieces only.</p>
           <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
           <img id="tz-camera-preview" alt="Photo of your piece" hidden>
           <p class="tz-note" id="tz-ph-note" role="status"></p>
@@ -1692,6 +1725,20 @@ const PASSAGE=(()=>{
   </div>
 </div>
 <button id="tz-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key side-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+
+<dialog id="tz-hp-discover" aria-labelledby="hp-study-title">
+  <button id="tz-discover-close" type="button" class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close Discover" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+  <figure class="hp-study">
+    <img src="/assets/discover/hand-painting.webp" width="1200" height="800" loading="lazy"
+      alt="Black leather bag with an embroidered Higher badge and a river painted in blue and pearl brushstrokes">
+    <figcaption class="hp-study-card">
+      <h2 id="hp-study-title">WORK OF ART</h2>
+      <p class="hp-study-name">Mira’s TOTEHM</p>
+      <div id="hp-study-element"></div>
+      <p class="hp-study-caption">Fictional concept study</p>
+    </figcaption>
+  </figure>
+</dialog>
 
 <!-- Lecteur de la route historique /greatness. -->
 <div id="bxd" role="dialog" aria-label="Think same but opposite" aria-modal="true" inert>
@@ -3075,6 +3122,7 @@ const TZ=(()=>{
   const el=$('tz'), roll=$('tz-roll'), element=$('tzv-element'), anchor=$('higher-anchor'), higher=$('hi');
   const accueil=higher.getAttribute('aria-label');
   const papier=$('tz-papers'), totem=$('tz-totem'), rapport=$('tz-report'), chantier=$('tz-chantier');
+  const discover=$('tz-hp-discover'), toucheDiscover=$('tz-discover-open');
   const CASE={center:[0,0],up:[0,-1],left:[-1,0],right:[1,0],name:[0,1],down:[0,2],out:[0,3]};
   const VUE={center:$('tzv-center'),up:$('tzv-cloth'),left:element,right:$('tzv-style'),name:$('tzv-name'),
              down:$('tzv-order'),out:$('tzv-done')};
@@ -3162,6 +3210,7 @@ const TZ=(()=>{
       v.setAttribute('aria-hidden',String(!actif));
     }
     const photo=hp()&&surPhoto, suivante=$('tz-cl-next');
+    toucheDiscover.hidden=!hp()||photo;
     $('tz-kind').hidden=photo;
     $('tz-hp-brands').hidden=photo;
     $('tz-hp-legal').hidden=photo;
@@ -3184,10 +3233,30 @@ const TZ=(()=>{
     $(b.getAttribute('aria-controls')).hidden=!open;
   });
 
-  const sansDialogue=()=>!GREAT.ouvert()&&!document.body.classList.contains('eco-modal')
+  const sansDialogue=()=>!discover.open&&!GREAT.ouvert()&&!document.body.classList.contains('eco-modal')
     &&!$('dc-full').classList.contains('show')&&!$('decode-fs').classList.contains('show');
   const accueilLibre=()=>MODE.get()==='neutre'&&!HB.mode&&!HB.ferme&&!HI.occupe()&&sansDialogue();
   const libre=()=>ouvert&&!EN_COURS&&!HI.occupe()&&!ENVOI&&sansDialogue();
+  $('hp-study-element').innerHTML=dcBox({view:'habits',is:['flow'],text:'I walk to the river before the city wakes.'});
+  toucheDiscover.onclick=()=>{
+    if(!libre()) return;
+    if(!history.state?.handPaintingDiscover){
+      try{ history.pushState({...history.state,handPaintingDiscover:true},''); }catch(_){}
+    }
+    discover.showModal();
+  };
+  function fermerDiscover(event){
+    event.preventDefault();
+    if(history.state?.handPaintingDiscover) history.back();
+    else discover.close();
+  }
+  $('tz-discover-close').onclick=fermerDiscover;
+  discover.addEventListener('cancel',fermerDiscover);
+  discover.addEventListener('close',()=>toucheDiscover.focus({preventScroll:true}));
+  addEventListener('popstate',({state})=>{
+    if(!state?.handPaintingDiscover){ if(discover.open) discover.close(); return; }
+    if(ici==='up'&&!toucheDiscover.hidden&&libre()) discover.showModal();
+  });
   function commencer(){
     if(!accueilLibre()) return;
     MODE.set('totehmize');
@@ -3589,13 +3658,14 @@ const TZ=(()=>{
   }
   for(const id of ['tz-city','tz-about']) $(id).addEventListener('input',()=>{ peindre(); garder(); });
   const appareil=$('tz-camera-file'), touchePhoto=$('tz-camera'), photoPiece=$('tz-camera-preview');
+  const invitationPhoto=touchePhoto.textContent;
   function montrerPhoto(url){
     if(apercu.startsWith('blob:')) URL.revokeObjectURL(apercu);
     apercu=url;
     if(url) photoPiece.src=url;
     else photoPiece.removeAttribute('src');
     photoPiece.hidden=!url;
-    touchePhoto.textContent=F.photo?'Retake photo':'Take a photo';
+    touchePhoto.textContent=F.photo?'Retake photo':invitationPhoto;
   }
   async function chargerApercu(){
     const chemin=F.photo;
@@ -3961,7 +4031,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-04-hand-photo';
+const BUILD='2026-12-05-hand-painting-discover';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

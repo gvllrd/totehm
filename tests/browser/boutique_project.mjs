@@ -133,7 +133,7 @@ try{
   await spg.goto(origin+'/luxury');
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
   ok((await D(spg)).tz.kind==='hand' && await spg.locator('#tz-camera').isVisible(),
-    'la route Luxury ouvre Hand Painting avec Take a photo immédiatement visible');
+    'la route Luxury ouvre Hand Painting avec Snap your piece immédiatement visible');
   await spg.waitForFunction(()=>{
     const r=document.getElementById('tz-kind').getBoundingClientRect();
     const higher=document.getElementById('higher-anchor').getBoundingClientRect();
@@ -141,6 +141,33 @@ try{
   });
   ok(await spg.locator('#tz-hp').evaluate(e=>e.firstElementChild.className==='brand-names'&&e.children[1].className==='brand-legal'),
     'le nom des marques et la mention d’indépendance ouvrent la vue Hand Painting');
+  const discover=spg.getByRole('button',{name:'Discover Hand Painting'});
+  const study=spg.getByRole('dialog',{name:'WORK OF ART'});
+  await discover.tap();
+  await study.waitFor();
+  await spg.waitForFunction(()=>document.querySelector('.hp-study img').naturalWidth>0);
+  ok(await study.getByText('Fictional concept study').isVisible() && await study.getByText('Mira’s TOTEHM').isVisible()
+    && await study.getByText('I walk to the river before the city wakes.').isVisible(),
+    'Discover réunit le sac, le nom fictif et l’élément du Totehm');
+  if(out) await spg.screenshot({path:out+'/higher_hand_painting_discover.png',animations:'disabled'});
+  await spg.keyboard.press('ArrowDown');
+  await spg.keyboard.press('Escape');
+  await study.waitFor({state:'hidden'});
+  ok(await discover.evaluate(button=>document.activeElement===button) && (await D(spg)).tz.ici==='up',
+    'Échap ferme Discover et restitue le focus sans changer de vue');
+  await discover.focus();
+  await spg.keyboard.press('Enter');
+  await study.getByRole('button',{name:'Close Discover'}).tap();
+  await study.waitFor({state:'hidden'});
+  await discover.tap();
+  await study.waitFor();
+  const url=spg.url();
+  await spg.goBack();
+  await study.waitFor({state:'hidden'});
+  ok(spg.url()===url && (await D(spg)).tz.ici==='up','le bouton précédent ferme Discover sur la même vue');
+  await spg.locator('#tz-kind').tap();
+  ok(await discover.isHidden(),'Streetwear présente le vêtement sans touche Discover');
+  await spg.locator('#tz-kind').tap();
   ok(!(await spg.locator('#tz-hp-why').isVisible()),'le processus reste dans le panneau d’aide');
   await spg.click('[aria-controls="tz-cl-info"]');
   ok(await spg.locator('#tz-cl-info #tz-hp-why').isVisible(),'la touche interrogation ouvre le processus Hand Painting');
@@ -166,8 +193,12 @@ try{
     }),
     'la touche photo reprend les 18 perforations du Higher avec un fond discret et un pointillé au repos');
   if(out) await spg.screenshot({path:out+'/higher_photo_first.png',animations:'disabled'});
+  const snap=spg.getByRole('button',{name:'Snap your piece'});
+  ok(await snap.getAttribute('aria-describedby')==='tz-camera-hint' &&
+    await spg.getByText('For Hermès, Louis Vuitton & Gucci pieces only.').isVisible(),
+    'la touche photo présente et annonce les trois maisons admises');
   const capture=spg.waitForEvent('filechooser');
-  await spg.getByRole('button',{name:'Take a photo'}).click();
+  await snap.click();
   await (await capture).setFiles(image);
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.photo);
   ok(await spg.locator('#tz-camera-preview').isVisible() && await spg.getByRole('button',{name:'Retake photo'}).isVisible(),
