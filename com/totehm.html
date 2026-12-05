@@ -2699,7 +2699,10 @@ body.gate.entered #bigT{pointer-events:none}
   /* LA TOUCHE CLASSEMENT AU COIN · 05/12 (Wah : « trop près du T.svg »). À 10 px du bord elle finissait à
      x 50, le T commence à x 52 : 2 px. Collée au bord (2 px) il reste 10 px. Elle garde la ligne de la croix
      (`com_orders` : même hauteur que Close). Le filtre suit sa colonne. */
-  #ordbtn{left:max(2px,env(safe-area-inset-left))}
+  /* 05/12 (Wah) : « vraiment dans l'extrémité du coin », la croix pareil à droite, le retournement aligné avec elles.
+     Au téléphone les touches du haut se posent à 2 px des bords (une seule rangée : classement · retournement · croix,
+     même hauteur, même écart) ; le filtre garde SA hauteur (y 60), sur l'axe du Plus. */
+  .face-controls{--paper-key-top:max(2px,env(safe-area-inset-top));--paper-key-edge:2px;--paper-key-gap:8px}
   /* ══ LE TÉLÉPHONE EN DEUX AXES · 05/12 (Wah) ══════════════════════════════════════════════════════════
      EN BAS, trois blocs côte à côte : TOTEHM · « + » · le manche. Le « + » au CENTRE, le wordmark agrandi
      (44 → 66 px) et centré sur la hauteur du manche, comme le « + ».
@@ -2707,7 +2710,7 @@ body.gate.entered #bigT{pointer-events:none}
      UN axe vertical (`--t-axe` = le milieu du T, 52 + 29) : le T ne bouge pas (10 px de la touche classement),
      le wordmark se centre dessous, hors du rail (il commence vers x 26, le rail finit à 8). */
   :root{--t-axe:81px;--wm-h:66px}
-  #box-filter{left:calc(50% - var(--k2-d) / 2)}
+  #box-filter{left:calc(50% - var(--k2-d) / 2);top:calc(max(10px,env(safe-area-inset-top)) + 50px)}
   #box-add{right:auto;left:calc(50% - var(--k2-d) / 2)}
   #wordmark{left:var(--t-axe);transform:translateX(-50%);
     bottom:calc(var(--joy-bottom) + (var(--joy-size) - var(--wm-h)) / 2)}
@@ -10712,7 +10715,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-higher-my';
+const BUILD='2026-12-05-touches-au-coin';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
