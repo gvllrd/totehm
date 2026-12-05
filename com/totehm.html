@@ -10677,7 +10677,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-03-logo-localisation';
+const BUILD='2026-12-05-vision-dans-la-habit';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -10720,18 +10720,20 @@ const objetDe=(k,id)=> k==='h'?habOf(id) : k==='t'?objectiveOf(id) : k==='r'?rep
    lot d'habitudes, chaque Habit a ses répulsions » — et MY STORY, c'est ce que l'on a compris des répulsions.
    Objectif et vision restent la MÊME box en base (`objectives`, `visions` = sa vue sans date) : `OBJECTIVES`
    tient les datées, `VIS` les autres, et la date fait passer la box d'une vue à l'autre (`deplacerWhy`) TANT
-   QUE L'ÉCHELLE TIENT. Une Habit sert un objectif DATÉ (`OBJ`) ; un objectif mène à sa vision (`t.visions`
-   et `v.os` : le MÊME lien `objective_visions`, tenu des deux côtés en mémoire). Une vision n'a plus de Habit
-   directe : son How, ce sont ses objectifs, et elle s'arrête là. Les mêmes règles vivent au serveur. */
+   QUE L'ÉCHELLE TIENT. Une Habit sert un objectif DATÉ ou une VISION (`OBJ`, Wah 05/12 : « une habitude mène à
+   une vision et pas forcément à un objectif ») ; un objectif mène à sa vision (`t.visions` et `v.os` : le MÊME
+   lien `objective_visions`, tenu des deux côtés en mémoire). Le How d'une vision : ses objectifs, puis les Habits
+   qui la servent en direct. Les mêmes règles vivent au serveur ; le GRIND et le Club restent aux objectifs datés. */
 const whyOf        =id=>objectiveOf(id)||visOf(id);
 const visionsOfObjective=t=>(t&&t.visions||[]).map(visOf).filter(Boolean);
 const objectivesOfVision=v=>(v&&v.os||[]).map(objectiveOf).filter(Boolean);
-/* Les Habits d'une vision passent par ses objectifs : c'est d'elles que la vision hérite ses couleurs. */
-const habsOfVision =v=>uniqBox(objectivesOfVision(v).reduce((a,t)=>a.concat(habsOfObjective(t)),[]));
-/* Une box qui porte des Habits ou mène à une vision garde sa date (`objective_set_target` le refuse aussi). */
-const objectifTenu =t=>habsOfObjective(t).length>0||visionsOfObjective(t).length>0;
+/* Les Habits d'une vision : celles de ses objectifs et les siennes en direct — d'elles la vision hérite ses couleurs. */
+const habsOfVision =v=>uniqBox(objectivesOfVision(v).reduce((a,t)=>a.concat(habsOfObjective(t)),habsOfObjective(v)));
+/* Une box qui mène à une vision garde sa date (`objective_set_target` le refuse aussi). Ses Habits, elles, ne la
+   retiennent plus (05/12) : sans date, la box passe en Vision et ses Habits la suivent. */
+const objectifTenu =t=>visionsOfObjective(t).length>0;
 const SANS_DATE='No deadline: it moves to Vision when you close it.';
-const GARDE_DATE='It has Habits or a vision: it keeps its deadline.';
+const GARDE_DATE='It leads to a vision: it keeps its deadline.';
 const GARDE_VISION='Objectives lead to it: it stays a vision.';
 const storiesOfRep  =r=>(r&&r.stories||[]).map(storyOf).filter(Boolean);
 const repsOfStory   =w=>REPULSIONS.filter(r=>(r.stories||[]).includes(String(w.id)));
@@ -10750,10 +10752,14 @@ let OBJ={};
 const objIdsOf  =x=>{const k=x?(x.t0!==undefined?x.t0:x.t):''; 
   return (k&&OBJ[k])?OBJ[k]:(x&&x.o?[String(x.o)]:[]);};
 const objectivesOfHab=x=>objIdsOf(x).map(objectiveOf).filter(Boolean);
+/* 05/12 — les visions qu'une Habit sert en direct : le même lien (`objective_habits`), une box sans date. */
+const visionsOfHab=x=>objIdsOf(x).filter(id=>!objectiveOf(id)).map(visOf).filter(v=>v&&!v.target_at);
 const habsOfObjective=t=>(state.habits||[]).filter(x=>objIdsOf(x).includes(String(t.id)));
 /* Le premier lien, celui qui voyage dans `habits` : on le tient à jour à
    chaque attache ou détache, sinon le bot lirait un objectif effacé. */
-function posePremier(x){ const l=objIdsOf(x); x.o = l.length?l[0]:null; save(); }
+/* 05/12 : un objectif DATÉ passe devant une vision — `habits.o` est ce que le bot et les satellites lisent. */
+function posePremier(x){ const l=objIdsOf(x), d=l.find(id=>{const t=objectiveOf(id);return t&&t.target_at;});
+  x.o = d||(l.length?l[0]:null); save(); }
 
 /* ── LE PAPIER, LES ONGLETS, LE LOGO ─────────────────────────────────
    Le wordmark vit HORS de #stage : c'est <body> qui porte la vue pour lui.
@@ -11919,8 +11925,8 @@ function renderZone(){
    C'est le format de la boîte répulsion, dans l'autre sens. */
 function vueHabitude(x,k){
   const ouverte = !!open && open.kind==='h' && String(open.id)===String(x.id);
-  /* 30/11 — L'ÉCHELLE : le WHY d'une Habit, ce sont ses objectifs DATÉS ; la vision est au-dessus d'eux. */
-  const ts=objectivesOfHab(x).filter(t=>t.target_at), rs=repsOfHabX(x), l=intIds(x);
+  /* L'ÉCHELLE : le WHY d'une Habit, ce sont ses objectifs DATÉS puis ses VISIONS (05/12). */
+  const ts=objectivesOfHab(x).filter(t=>t.target_at), vs=visionsOfHab(x), rs=repsOfHabX(x), l=intIds(x);
   /* CE QUI MANQUE RESPIRE. Une habitude sans intention ni rythme n'est pas
      encore une habitude : les deux réglages pulsent comme le T tant qu'ils
      sont vides, et s'arrêtent dès qu'ils sont posés. */
@@ -11950,8 +11956,9 @@ function vueHabitude(x,k){
      la boîte raconte, elle ne liste pas. */
   const gO = ouverte
     ? ts.map(t=>miniDel('o',t.id,t.text,'data-unlink="o:'+esc(String(x.id))+'|'+esc(String(t.id))+'"')).join('')
-      + plus('lien','o',x.id,'objective')
-    : ts.map(t=>mini('o',t.id,t.text)).join('');
+      + vs.map(v=>miniDel('v',v.id,v.t,'data-unlink="o:'+esc(String(x.id))+'|'+esc(String(v.id))+'"')).join('')
+      + plus('lien','o',x.id,'objective') + plus('lien','hv',x.id,'vision')
+    : ts.map(t=>mini('o',t.id,t.text)).join('') + vs.map(v=>mini('v',v.id,v.t)).join('');
   const gR = ouverte
     ? rs.map(r=>miniDel('r',r.id,r.text,'data-unlink="r:'+esc(String(x.id))+'|'+esc(String(r.id))+'"')).join('')
       + plus('lien','r',x.id,'repulsion')
@@ -11964,7 +11971,9 @@ function vueHabitude(x,k){
      qui fait dérailler. */
   /* Chaque lookup rejoint SON groupe — voir `groupe()`. */
   /* 30/11 — un why neuf est un OBJECTIF : il naît avec sa deadline (`lienObjectif`). */
-  const pkO = (ouverte&&pkOn('lien','o',x.id)) ? lienObjectif('o',x.id,ts.map(t=>String(t.id))) : '';
+  const pkO = (ouverte&&pkOn('lien','o',x.id)) ? lienObjectif('o',x.id,ts.map(t=>String(t.id)))
+    : (ouverte&&pkOn('lien','hv',x.id)) ? lienPicker('hv',x.id,vs.map(v=>String(v.id)),
+        VIS.filter(v=>!v.target_at).map(v=>({id:v.id,txt:v.t})),'a new vision','v') : '';
   const pkR = (ouverte&&pkOn('lien','r',x.id)) ? lienPicker('r',x.id,
       rs.map(r=>String(r.id)), REPULSIONS.map(r=>({id:r.id,txt:r.text})), 'a new repulsion','r') : '';
   /* ⚠️ 16/10 · PAS D'ICÔNE DANS UNE LISTE (Wah : « [Add a media] c'est mieux, et [Add a spot] pour le
@@ -12130,7 +12139,7 @@ function vueVision(v,k){
      sont SES OBJECTIFS, et elle s'arrête là : plus de « learn from » (« on reste aux objectifs » — les répulsions
      vivent avec les Habits). Une date posée ici en fait un objectif (`basculeWhy`), tant qu'aucun objectif n'y
      mène. */
-  const ts=objectivesOfVision(v);
+  const ts=objectivesOfVision(v), hs=habsOfObjective(v);   /* 05/12 : les Habits qui la servent en direct */
   const img = VISIMG.get(String(v.id))||null;
   const unit = (img ? '<img class="v-img" alt="" data-photo="'+esc(img)+'">' : '')
     /* 23/11 (Wah) : « avant d'afficher le sélecteur de date, un bouton préalable : Make it into an objective » —
@@ -12141,8 +12150,9 @@ function vueVision(v,k){
   const pkVO = (ouverte&&pkOn('lien','vo',v.id)) ? lienObjectif('vo',v.id,ts.map(t=>String(t.id))) : '';
   const minis = groupe('how', ouverte
     ? ts.map(t=>miniDel('o',t.id,t.text,'data-unlink="vo:'+esc(String(v.id))+'|'+esc(String(t.id))+'"')).join('')
+      + hs.map(x=>miniDel('h',x.id,x.t,'data-unlink="ho:'+esc(String(v.id))+'|'+esc(String(x.id))+'"')).join('')
       + (v.target_at?'':plus('lien','vo',v.id,'objective'))
-    : ts.map(t=>mini('o',t.id,t.text)).join(''), pkVO)
+    : ts.map(t=>mini('o',t.id,t.text)).join('') + hs.map(x=>mini('h',x.id,x.t)).join(''), pkVO)
     /* 20/10 — UN SEUL GESTE POUR ILLUSTRER UNE VISION : [Add a media] (le groupe `files`). Le bouton
        « image » (une pièce jointe de plus, l'image libre de `vision_image_set`) faisait doublon : il est
        parti. Une image déjà posée reste affichée dans la boîte. */
@@ -12483,10 +12493,14 @@ function attache(quoi,srcId,cibleId){
      vers `tmp-3` et le serveur répondrait « not yours ». */
   if(estProvisoire(srcId)||estProvisoire(cibleId)){
     dis('one second — still saving'); return; }
-  /* 30/11 — L'ÉCHELLE : une Habit sert un objectif DATÉ (le serveur refuse le reste, `objective_link`). */
+  /* L'ÉCHELLE : une Habit sert un objectif DATÉ… */
   if(quoi==='o'){ const x=habOf(srcId), t=objectiveOf(cibleId), k=srv(x); if(!x||!k||!t||!t.target_at)return;
     OBJ[k]=(OBJ[k]||[]).concat([String(t.id)]); posePremier(x);
     apres(sb.rpc('objective_link',{p_obj:t.id,p_habit:k})); }
+  /* 05/12 — …ou une VISION, en direct (le même lien, `objective_link` l'accepte). */
+  else if(quoi==='hv'){ const x=habOf(srcId), v=visOf(cibleId), k=srv(x); if(!x||!k||!v||v.target_at)return;
+    OBJ[k]=(OBJ[k]||[]).concat([String(v.id)]); posePremier(x);
+    apres(sb.rpc('objective_link',{p_obj:v.id,p_habit:k})); }
   else if(quoi==='h'){ const t=objectiveOf(srcId), x=habOf(cibleId), k=srv(x); if(!t||!x||!k||!t.target_at)return;
     OBJ[k]=(OBJ[k]||[]).concat([String(t.id)]); posePremier(x);
     apres(sb.rpc('objective_link',{p_obj:t.id,p_habit:k})); }
@@ -12547,11 +12561,11 @@ function detache(quoi,aId,bId){
 async function neufEtAttache(quoi,srcId,txt){
   /* 30/11 — une vision écrite depuis un objectif (« vision · the big why ») naît sans date : c'est sa nature. Un
      objectif écrit depuis une Habit ou une vision passe par sa deadline (`objectifNeuf`). */
-  if(quoi==='ov'){
+  if(quoi==='ov'||quoi==='hv'){   /* 05/12 : aussi depuis le why d'une Habit */
     const {data,error}=await sb.rpc('vision_create',{p_text:txt});
     if(error){console.error('[totehm] vision_create:',error.message);return;}
     VIS.unshift({id:String(data),t:txt,t0:txt,is:[],os:[]});
-    attache('ov',srcId,String(data));}
+    attache(quoi,srcId,String(data));}
   else if(quoi==='o'||quoi==='vo'){ pk=null; renderZone(); return; }
   else if(quoi==='r'||quoi==='wr'){
     /* ⚠️ `repulsion_set` NE SERT PLUS À CRÉER : elle lève sur un texte

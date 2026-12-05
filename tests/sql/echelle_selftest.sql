@@ -1,11 +1,11 @@
--- L'ÉCHELLE (30/11/2026) : vision ← objectif daté ← Habit. Fixtures annulées par l'exception finale.
+-- L'ÉCHELLE (30/11/2026, 05/12) : vision ← objectif daté ← Habit, et une Habit peut servir une vision. Fixtures annulées par l'exception finale.
 -- Attendu : « FAIL={} ».
 DO $t$
 declare
   ua uuid := gen_random_uuid();   -- l'échelle complète
   ub uuid := gen_random_uuid();   -- un autre membre
   uc uuid := gen_random_uuid();   -- une Habit et une vision seule : pas membre du Club
-  o1 uuid; o2 uuid; o3 uuid; o4 uuid; v1 uuid; v2 uuid; v3 uuid; v4 uuid; vb uuid;
+  o1 uuid; o2 uuid; o3 uuid; o4 uuid; o5 uuid; v1 uuid; v2 uuid; v3 uuid; v4 uuid; vb uuid;
   fails text[] := '{}'; ok boolean; t jsonb;
 begin
   insert into auth.users(id, email) values
@@ -47,13 +47,16 @@ begin
   begin perform public.objective_vision_link(o1, o1); fails := array_append(fails, 'vers_soi'); exception when invalid_parameter_value then null; end;
   begin perform public.objective_vision_link(o1, vb); fails := array_append(fails, 'vision_d_un_autre'); exception when invalid_parameter_value then null; end;
 
-  -- 3 · une Habit sert un objectif DATÉ, plus une vision
+  -- 3 · une Habit sert un objectif DATÉ ou une VISION (05/12) ; jamais la box d'un autre
   ok := public.objective_link(o1, 'Run the hill');
   if ok is not true or not exists (select 1 from public.objective_habits where user_id = ua and objective_id = o1 and habit_text = 'Run the hill') then
     fails := array_append(fails, 'habit_vers_objectif'); end if;
   ok := public.objective_link(v2, 'Run the hill');
-  if ok is not false or exists (select 1 from public.objective_habits where objective_id = v2) then
-    fails := array_append(fails, 'habit_vers_vision_refusee'); end if;
+  if ok is not true or not exists (select 1 from public.objective_habits where user_id = ua and objective_id = v2 and habit_text = 'Run the hill') then
+    fails := array_append(fails, 'habit_vers_vision'); end if;
+  if not coalesce((public.my_totehm()->'objs'->'Run the hill') ? v2::text, false) then
+    fails := array_append(fails, 'my_totehm_habit_rend_sa_vision'); end if;
+  if public.objective_link(vb, 'Run the hill') is not false then fails := array_append(fails, 'habit_vers_box_d_un_autre'); end if;
 
   -- 4 · la date ne fait changer de marche que si l'échelle tient
   if public.objective_set_target(o1, null) is not false
@@ -69,6 +72,10 @@ begin
     fails := array_append(fails, 'vision_libre_devient_objectif ' || coalesce(ok::text, 'null')); end if;
   if public.objective_set_target(o1, now() + interval '120 days') is not true then fails := array_append(fails, 'changer_de_date'); end if;
   if public.objective_set_target(vb, null) is not false then fails := array_append(fails, 'date_d_un_autre'); end if;
+  -- porter des Habits ne retient plus la date (05/12) : la box passe en Vision avec ses Habits
+  insert into public.objectives(user_id, text, target_at) values (ua, 'Hill sprints', now() + interval '40 days') returning id into o5;
+  perform public.objective_link(o5, 'Run the hill');
+  if public.objective_set_target(o5, null) is not true then fails := array_append(fails, 'habits_ne_retiennent_plus_la_date'); end if;
   -- un objectif qui ne mène qu'à une vision (sans Habit) garde aussi sa date
   update public.objectives set target_at = now() + interval '40 days' where id = o2;
   perform public.objective_vision_link(o2, v1);
@@ -111,6 +118,8 @@ begin
      or not has_function_privilege('authenticated', 'public.objective_vision_link(uuid,uuid)', 'EXECUTE')
      or has_function_privilege('anon', 'public.objective_set_target(uuid,timestamptz)', 'EXECUTE')
      or not has_function_privilege('authenticated', 'public.objective_set_target(uuid,timestamptz)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.objective_link(uuid,text)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.objective_link(uuid,text)', 'EXECUTE')
      or has_function_privilege('authenticated', 'public._figher(uuid)', 'EXECUTE') then fails := array_append(fails, 'grants'); end if;
 
   raise exception 'ECHELLE SELFTEST (rolled back) | FAIL=%', fails;

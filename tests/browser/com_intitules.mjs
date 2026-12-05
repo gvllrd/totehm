@@ -1,9 +1,10 @@
 // 12/11 — LES INTITULÉS DE LA STONER METHOD (Wah). Une box n'est pas une liste, c'est une PHRASE :
-//   HABIT      why (ses objectifs DATÉS) · trigger · instead of (ses répulsions) · I was there to practice it
+//   HABIT      why (ses objectifs DATÉS puis ses VISIONS, 05/12) · trigger · instead of (ses répulsions) · I was there to practice it
 //   OBJECTIVE  how (ses habits) · vision · the big why (sa vision)
 //   REPULSION  instead (ses habits) · why (ses leçons)
-//   VISION     how (SES OBJECTIFS) — elle s'arrête là, plus de « learn from »
-// 30/11 — L'ÉCHELLE (Wah) : vision ← objectif daté ← Habit ← répulsion ← story. Une Habit sert un objectif daté,
+//   VISION     how (SES OBJECTIFS, puis les Habits qui la servent en direct) — plus de « learn from »
+// 30/11 — L'ÉCHELLE (Wah) : vision ← objectif daté ← Habit ← répulsion ← story. Une Habit sert un objectif daté
+// ou une vision (05/12 : « une habitude mène à une vision et pas forcément à un objectif »),
 // un objectif daté mène à une vision ; un objectif neuf naît avec sa deadline ; une box ne change de marche (la
 // date décide de la vue, 19/11) que si rien ne s'y accroche.
 // Plus : « + totehmize » dans les cinq vues, [Add a media to visualize it], et la visibilité qui dit sa PORTÉE.
@@ -16,7 +17,7 @@ const trips = { signed_in:true,
   objectives:[{ id:'o1', text:'Marathon in May', target_at:'2027-05-01T00:00:00Z', days_left:163, habits:['Run the hill'], visions:['v1'] },
          { id:'o2', text:'Run 10k', target_at:'2027-02-01T00:00:00Z', days_left:64, habits:[], visions:[] },
          { id:'o9', text:'', target_at:null, days_left:null, habits:[], visions:[] }],
-  /* « Run the hill » → v1 : un ANCIEN lien direct Habit → vision (d'avant l'échelle) ; il reste en base, il ne se montre plus. */
+  /* « Run the hill » → v1 : un lien direct Habit → vision ; depuis le 05/12 il se montre dans le why. */
   objs:{ 'Run the hill':['o1','v1'] },
   repulsions:[{ id:'r1', text:'Scrolling at night', hs:['Run the hill'], habits:['Run the hill'] }],
   stories:[{ id:'w1', text:'Slow is smooth' }],
@@ -51,7 +52,7 @@ try{
    tables:{ profiles:[{ pseudo:'wah' }], totehms:[{ user_id:UID, habits:STEPS, vis:'private' }] },
    rpc:{ my_landing:land, my_totehm:trips, habit_spaces:{ ok:true, mine:true, habits:[] },
          my_box_audiences:{ ok:true, h:{}, t:{}, r:{}, w:{}, v:{} },
-         objective_create:() => 'o-n' + (++neufs), objective_link:true, objective_set_target:true } });
+         objective_create:() => 'o-n' + (++neufs), objective_link:true, objective_unlink:true, objective_set_target:true } });
  await ouvrir(pg);
  const dit = () => pg.evaluate(() => document.getElementById('dit')?.textContent || '');
  const why = () => pg.evaluate(() => window.__totehm_why ? window.__totehm_why() : null);
@@ -63,9 +64,23 @@ try{
  ok(h && h.vu.every(d => d !== 'none'), 'les intitulés SE VOIENT (ils étaient masqués depuis le 13/10) : ' + (h ? h.vu.join(',') : '—'));
  ok(h.mots.slice(0, 2).join(' | ') === 'why | trigger · instead of',
     'HABIT : « why » au-dessus des objectifs, « trigger · instead of » au-dessus des répulsions → ' + h.mots.join(' | '));
- ok(groupeDe(h, 'why') === 'Marathon in May',
-    '30/11 · HABIT : son why montre SES OBJECTIFS DATÉS, plus la vision (l\'ancien lien direct ne se montre plus) → ' + groupeDe(h, 'why'));
- ok(h.media.includes('+ objective') && !h.media.some(t => /vision/.test(t)), 'HABIT : « + objective », plus « + objective or vision » → ' + h.media.join(' | '));
+ ok(groupeDe(h, 'why') === 'Marathon in May,A studio by the sea',
+    '05/12 · HABIT : son why montre SES OBJECTIFS DATÉS puis SES VISIONS → ' + groupeDe(h, 'why'));
+ ok(await pg.evaluate(() => [...document.querySelectorAll('#habits .habit.open .mini')].some(m => m.classList.contains('m-v') && m.textContent.includes('A studio by the sea'))),
+    '05/12 · la vision du why est une mini box VISION (sa couleur), pas un objectif');
+ ok(h.media.includes('+ objective') && h.media.includes('+ vision'), 'HABIT : « + objective » et « + vision » → ' + h.media.join(' | '));
+ /* une vision existante s'attache au why, puis s'en détache */
+ await clic(pg, '#habits .habit.open [data-pk^="lien:hv:"]'); await pg.waitForTimeout(300);
+ const visOff = await pg.evaluate(() => [...document.querySelectorAll('#habits .habit.open [data-lien^="hv:"]')].map(b => b.textContent));
+ ok(visOff.join(',') === 'A quiet mind', '05/12 · « + vision » propose les visions pas encore liées → ' + visOff.join(','));
+ await clic(pg, '#habits .habit.open [data-lien^="hv:"]'); await pg.waitForTimeout(300);
+ ok(appels('objective_link').some(c => c.body.p_obj === 'v2' && c.body.p_habit === 'Run the hill')
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'why') === 'Marathon in May,A studio by the sea,A quiet mind',
+    '05/12 · le lien Habit → vision part au serveur (objective_link) et se voit dans le why');
+ await clic(pg, '#habits .habit.open [data-unlink$="|v2"]'); await pg.waitForTimeout(300);
+ ok(appels('objective_unlink').some(c => c.body.p_obj === 'v2' && c.body.p_habit === 'Run the hill')
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'why') === 'Marathon in May,A studio by the sea',
+    '05/12 · la croix le défait (objective_unlink)');
  ok(h.media.some(t => t === 'Add a media'), 'HABIT : [Add a media] (« visualize » est réservé à Vision et Objective, 22/11) → ' + h.media.join(' | '));
  ok(h.wear === 'habit:Run the hill', 'HABIT : « + totehmize » porte son TEXTE serveur → ' + h.wear);
  ok(h.baud.join(' · ') === 'private · subscribers' && h.portee === '' && !h.mots.includes('who sees this box'),
@@ -83,9 +98,9 @@ try{
  ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open .pk-say')?.textContent.includes('No deadline')),
     'OBJECTIVE daté : aucune ligne « No deadline »');
  ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open [data-nodate]')),
-    '30/11 · OBJECTIVE qui porte des Habits et une vision : pas de [no deadline]');
+    '30/11 · OBJECTIVE qui mène à une vision : pas de [no deadline]');
  await pg.locator('#habits .habit.open input[data-date="o1"]').fill(''); await pg.waitForTimeout(300);
- ok((await dit()) === 'It has Habits or a vision: it keeps its deadline.'
+ ok((await dit()) === 'It leads to a vision: it keeps its deadline.'
     && !appels('objective_set_target').some(c => c.body.p_obj === 'o1')
     && await pg.evaluate(() => document.querySelector('#habits .habit.open input[data-date="o1"]')?.value === '2027-05-01'),
     '30/11 · vider sa date est REFUSÉ, et une ligne dit pourquoi : « ' + (await dit()) + ' »');
@@ -122,7 +137,7 @@ try{
  const v = await lire(pg, '#habits .habit.open');
  ok(v.mots[0] === 'how' && !v.mots.includes('learn from'),
     '30/11 · VISION : « how » au-dessus de ses objectifs, plus de « learn from » → ' + v.mots.join(' | '));
- ok(groupeDe(v, 'how') === 'Marathon in May', 'VISION : son « how », ce sont SES OBJECTIFS (pas les Habits) → ' + groupeDe(v, 'how'));
+ ok(groupeDe(v, 'how') === 'Marathon in May,Run the hill', '05/12 · VISION : son « how », SES OBJECTIFS puis la Habit qui la sert en direct → ' + groupeDe(v, 'how'));
  ok(v.media.includes('+ objective') && !v.media.includes('+ habit'), 'VISION : « + objective », plus « + habit » → ' + v.media.join(' | '));
  ok(await pg.evaluate(() => !document.querySelector('#habits .habit.open [data-vobj]')),
     '30/11 · VISION vers laquelle mène un objectif : pas de [Make it into an objective]');
@@ -182,7 +197,7 @@ try{
  ok(offerts.join(',') === 'Run 10k', 'VISION : « + objective » ne propose que les objectifs DATÉS pas encore liés → ' + offerts.join(','));
  await clic(pg, '#habits .habit.open [data-lien="vo:v1|o2"]'); await pg.waitForTimeout(300);
  ok(appels('objective_vision_link').some(c => c.body.p_obj === 'o2' && c.body.p_vision === 'v1')
-    && groupeDe(await lire(pg, '#habits .habit.open'), 'how') === 'Marathon in May,Run 10k',
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'how') === 'Marathon in May,Run 10k,Run the hill',
     'la vision montre ses deux objectifs, et le lien part au serveur');
 
  /* ── 30/11 · un objectif NEUF depuis une Habit : le texte, PUIS la deadline ── */
@@ -200,7 +215,7 @@ try{
  ok(cree && cree.body.p_text === 'Run a trail race' && String(cree.body.p_target).startsWith('2027-03-01'),
     'l\'objectif naît DATÉ (objective_create avec sa deadline) → ' + JSON.stringify(cree && cree.body));
  ok(appels('objective_link').some(c => c.body.p_obj === 'o-n1' && c.body.p_habit === 'Run the hill')
-    && groupeDe(await lire(pg, '#habits .habit.open'), 'why') === 'Marathon in May,Run a trail race',
+    && groupeDe(await lire(pg, '#habits .habit.open'), 'why') === 'Marathon in May,Run a trail race,A studio by the sea',
     '…puis il s\'attache à la Habit, qui le montre dans son why');
  await pg.screenshot({ path:OUT + '/com_box_habit_objectif_neuf.png' });
 
