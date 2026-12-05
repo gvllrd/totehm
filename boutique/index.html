@@ -90,14 +90,15 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-logo .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
 #tz-papers.is-split .bv-logo{opacity:0;scale:1.12}
 #bv-grind-toggle[hidden]{display:none}
-#bv-grind-views{position:absolute;inset:4% 11%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));
+#bv-grind-views{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(78%,92px);
+  display:grid;grid-template-rows:repeat(3,24px);
   opacity:0;visibility:hidden;transform:scale(.8);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
 #tz-papers.is-grind-open #bv-grind-views{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #tz-papers.is-split #tz-totem{pointer-events:none}
 #tz-papers .bv-grind-view{position:relative;isolation:isolate;min-width:0;min-height:0;padding:0 2px;
   font-size:clamp(8px,2.15vw,10px);letter-spacing:0}
 .bv-grind-view>span{max-width:100%;white-space:normal;line-height:1.04}
-.bv-grind-view::before{content:"";position:absolute;inset:1px 0;z-index:-1;pointer-events:none;background:var(--paper);
+.bv-grind-view::before{content:"";position:absolute;inset:1.5px 0;z-index:-1;pointer-events:none;background:var(--paper);
   box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.16)}
 .bv-grind-view[data-bv-view="objectives"]{--paper:var(--blue)}
 .bv-grind-view[data-bv-view="repulsions"]{--paper:var(--rep)}
@@ -882,19 +883,22 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 #tz-hp-legal{margin-top:-6px;color:var(--g-mid);font-size:10px;line-height:1.55}
 .tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
 .tz-camera[hidden],.tz-field[hidden]{display:none}
-#tz-camera{--ticket-gris:rgba(255,255,255,.04);width:min(100%,300px);aspect-ratio:3;min-height:56px;padding:12px;
-  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;
-  color:#e0e0e0;cursor:pointer;font:700 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
-  transition:color .15s}
+/* La tuile d'ajout de la grille de gauche de COM, découpée par le masque du Higher. */
+#tz-camera{display:grid;place-items:center;width:min(100%,300px);padding:0;border:0;border-radius:0;
+  background:none;color:#e0e0e0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  font:700 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+#tz-camera-paper,#tz-camera-label{grid-area:1/1;pointer-events:none}
+#tz-camera-paper{display:block;width:100%;height:auto}
+#tz-camera-label{position:relative;padding-inline:12px}
+#tz-camera-preview[hidden],#tz-camera.has-photo .tz-camera-guide{display:none}
+#tz-camera.has-photo #tz-camera-label{grid-area:2/1;margin-top:8px}
 #tz-camera-hint{max-width:260px;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace}
 #tz-camera:disabled{opacity:.5;cursor:wait}
-#tz-camera:focus-visible{--ticket-gris:rgba(255,255,255,.14);color:#fff}
-#tz-camera:active:not(:disabled){--ticket-gris:rgba(255,255,255,.07);color:#fff}
+#tz-camera:focus-visible{outline:1px dashed #b6b6c4;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
   :is(#tz-camera-stage,#tz-city,#tz-about,#tz-cl-next[data-next="right"]):not([hidden]){animation:tz-reveal .24s ease both}
   @keyframes tz-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
-.tz-camera img{width:min(100%,300px);max-height:30dvh;object-fit:contain}
 .tz-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 .tz-chip{min-height:38px;padding:8px 13px;border:0;border-radius:0;background:none;color:#e4e4ed;
   cursor:pointer;font:400 10px/1.3 'Space Mono',monospace;letter-spacing:.1em}
@@ -1041,7 +1045,7 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 /* Le panneau et les touches de la boutique portent la même face que les prises du TOTEHM. */
 .bp-key.is-main.paper-ticket{background:none;box-shadow:none;border:0}
 .bp-key.paper-ticket{transition:transform .12s,color .14s}
-:is(#tz-camera,.tz-cta,.tz-sz,.tz-chip).paper-ticket:focus-visible{outline:2px solid #fff;outline-offset:3px}
+:is(.tz-cta,.tz-sz,.tz-chip).paper-ticket:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
 <style data-ecosystem-ui="2026-10-05">
 /* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
@@ -1493,10 +1497,19 @@ const PASSAGE=(()=>{
         <div class="brand-names" id="tz-hp-brands">Hermès · Louis Vuitton · Gucci</div>
         <div class="brand-legal" id="tz-hp-legal">Independent. Not affiliated with these brands.</div>
         <div class="tz-camera" id="tz-camera-stage" hidden>
-          <button type="button" id="tz-camera" aria-describedby="tz-camera-hint">Snap your piece</button>
+          <button type="button" id="tz-camera" aria-describedby="tz-camera-hint">
+            <svg id="tz-camera-paper" viewBox="0 0 600 200" aria-hidden="true">
+              <g mask="url(#hmask)">
+                <rect width="600" height="200" fill="#fff" fill-opacity=".075"/>
+                <image id="tz-camera-preview" width="600" height="200" preserveAspectRatio="xMidYMid meet" hidden=""/>
+                <rect class="tz-camera-guide" x="18" y="18" width="564" height="164" fill="none"
+                  stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/>
+              </g>
+            </svg>
+            <span id="tz-camera-label">Snap your piece</span>
+          </button>
           <p id="tz-camera-hint">For Hermès, Louis Vuitton &amp; Gucci pieces only.</p>
           <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
-          <img id="tz-camera-preview" alt="Photo of your piece" hidden>
           <p class="tz-note" id="tz-ph-note" role="status"></p>
         </div>
         <input class="tz-field" id="tz-city" maxlength="60" placeholder="Your city" aria-label="Your city" autocomplete="address-level2" hidden>
@@ -3525,14 +3538,15 @@ const TZ=(()=>{
   }
   for(const id of ['tz-city','tz-about']) $(id).addEventListener('input',()=>{ peindre(); garder(); });
   const appareil=$('tz-camera-file'), touchePhoto=$('tz-camera'), photoPiece=$('tz-camera-preview');
-  const invitationPhoto=touchePhoto.textContent;
+  const libellePhoto=$('tz-camera-label'), invitationPhoto=libellePhoto.textContent;
   function montrerPhoto(url){
     if(apercu.startsWith('blob:')) URL.revokeObjectURL(apercu);
     apercu=url;
-    if(url) photoPiece.src=url;
-    else photoPiece.removeAttribute('src');
-    photoPiece.hidden=!url;
-    touchePhoto.textContent=F.photo?'Retake photo':invitationPhoto;
+    if(url) photoPiece.setAttribute('href',url);
+    else photoPiece.removeAttribute('href');
+    photoPiece.toggleAttribute('hidden',!url);
+    touchePhoto.classList.toggle('has-photo',!!url);
+    libellePhoto.textContent=F.photo?'Retake photo':invitationPhoto;
   }
   async function chargerApercu(){
     const chemin=F.photo;
@@ -3899,7 +3913,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-grind-buvard';
+const BUILD='2026-12-05-photo-perforee';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
@@ -4656,7 +4670,7 @@ function installerBoutonsPerfo(selecteur){
   }).observe(document.body,{childList:true,subtree:true});
 }
 /* ══ fin paper_ticket.js ══ */
-installerBoutonsPerfo('#tz-camera, .tz-cta, .tz-sz, .tz-chip, .bp-key.is-main');
+installerBoutonsPerfo('.tz-cta, .tz-sz, .tz-chip, .bp-key.is-main');
 </script>
 </body>
 </html>

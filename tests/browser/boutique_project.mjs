@@ -191,12 +191,14 @@ try{
     'la prise de photo ouvre la caméra arrière directement, sans champs de marque et de produit');
   const ville=spg.locator('#tz-city'), description=spg.locator('#tz-about');
   const versStyle=spg.locator('#tz-cl-next');
-  await spg.waitForFunction(()=>getComputedStyle(document.getElementById('tz-camera'),'::before').clipPath.startsWith('path(evenodd,'));
   ok(!(await ville.isVisible()) && !(await description.isVisible()) && !(await versStyle.isVisible()) &&
     await spg.locator('#tz-camera').evaluate(b=>{
-      const face=getComputedStyle(b,'::before');
-      return face.clipPath.match(/Z/g)?.length===19&&b.clientWidth===3*b.clientHeight&&
-        face.backgroundColor==='rgba(255, 255, 255, 0.04)'&&getComputedStyle(b).outlineStyle==='dashed';
+      const paper=b.querySelector('svg'), mask=paper.querySelector('g').getAttribute('mask');
+      const guide=paper.querySelector('.tz-camera-guide');
+      return mask==='url(#hmask)' && mask===document.querySelector('#hi .hi-light').getAttribute('mask') &&
+        paper.getAttribute('viewBox')===document.querySelector('#hi svg').getAttribute('viewBox') &&
+        parseFloat(paper.querySelector('g>rect').getAttribute('fill-opacity'))<.1 &&
+        getComputedStyle(guide).strokeDasharray!=='none' && getComputedStyle(guide).display!=='none';
     }),
     'la touche photo reprend les 18 perforations du Higher avec un fond discret et un pointillé au repos');
   if(out) await spg.screenshot({path:out+'/higher_photo_first.png',animations:'disabled'});
@@ -208,8 +210,10 @@ try{
   await snap.click();
   await (await capture).setFiles(image);
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.photo);
-  ok(await spg.locator('#tz-camera-preview').isVisible() && await spg.getByRole('button',{name:'Retake photo'}).isVisible(),
-    'la photo apparaît et la même touche peut la reprendre');
+  ok(await spg.locator('#tz-camera-preview').isVisible() && await spg.getByRole('button',{name:'Retake photo'}).isVisible() &&
+    !(await spg.locator('.tz-camera-guide').isVisible()) && await spg.locator('#tz-camera-preview').evaluate(image=>
+      image.closest('g').getAttribute('mask')==='url(#hmask)' && image.getAttribute('preserveAspectRatio')==='xMidYMid meet'),
+    'la photo entière apparaît dans le Higher perforé et la même touche peut la reprendre');
   ok(await ville.isVisible() && !(await description.isVisible()) && !(await versStyle.isVisible()),
     'après la photo, seule la ville se dévoile');
   await ville.fill('Lisbon');
@@ -225,7 +229,7 @@ try{
   await signer(spg);
   await reviewSettled(spg);
   ok(await spg.locator('#tz-review-mode').textContent()==='Hand Painting' &&
-    await spg.locator('#tz-review-cloth img').getAttribute('src')===await spg.locator('#tz-camera-preview').getAttribute('src') &&
+    await spg.locator('#tz-review-cloth img').getAttribute('src')===await spg.locator('#tz-camera-preview').getAttribute('href') &&
     /Lisbon/.test(await spg.locator('#tz-review-cloth').textContent()) &&
     /Ink Realism.*Budget.*5,000/.test(await spg.locator('#tz-review-style').textContent()),
     'Hand Painting affiche la photo prise, la ville, le style et le budget choisi');
