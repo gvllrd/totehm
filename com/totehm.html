@@ -2699,7 +2699,19 @@ body.gate.entered #bigT{pointer-events:none}
   /* LA TOUCHE CLASSEMENT AU COIN · 05/12 (Wah : « trop près du T.svg »). À 10 px du bord elle finissait à
      x 50, le T commence à x 52 : 2 px. Collée au bord (2 px) il reste 10 px. Elle garde la ligne de la croix
      (`com_orders` : même hauteur que Close). Le filtre suit sa colonne. */
-  #ordbtn,#box-filter{left:max(2px,env(safe-area-inset-left))}
+  #ordbtn{left:max(2px,env(safe-area-inset-left))}
+  /* ══ LE TÉLÉPHONE EN DEUX AXES · 05/12 (Wah) ══════════════════════════════════════════════════════════
+     EN BAS, trois blocs côte à côte : TOTEHM · « + » · le manche. Le « + » au CENTRE, le wordmark agrandi
+     (44 → 66 px) et centré sur la hauteur du manche, comme le « + ».
+     EN HAUT, le filtre garde sa hauteur et passe sur l'axe du « + » (centré). Le T et le wordmark partagent
+     UN axe vertical (`--t-axe` = le milieu du T, 52 + 29) : le T ne bouge pas (10 px de la touche classement),
+     le wordmark se centre dessous, hors du rail (il commence vers x 26, le rail finit à 8). */
+  :root{--t-axe:81px;--wm-h:66px}
+  #box-filter{left:calc(50% - var(--k2-d) / 2)}
+  #box-add{right:auto;left:calc(50% - var(--k2-d) / 2)}
+  #wordmark{left:var(--t-axe);transform:translateX(-50%);
+    bottom:calc(var(--joy-bottom) + (var(--joy-size) - var(--wm-h)) / 2)}
+  #wordmark svg{height:var(--wm-h)}
   #vname{top:142px}
   /* Rail fin et sourd — une trace, pas une bande. Il tient la colonne du
      regard sans peser. */
@@ -10677,7 +10689,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-vision-dans-la-habit';
+const BUILD='2026-12-05-telephone-deux-axes';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
