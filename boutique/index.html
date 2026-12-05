@@ -66,7 +66,7 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
 /* Une couche ouverte reprend les commandes de l’accueil. */
 body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms){visibility:hidden}
 /* Les papiers perforés encadrent la pile du Grind, avec Habit au premier plan. */
-#tz-papers{--gap:clamp(10px,3.5vw,16px);width:min(100%,460px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+#tz-papers{--gap:clamp(8px,2.8vw,14px);width:min(92%,420px);flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   --unfold:.58s cubic-bezier(.22,.72,.24,1);gap:var(--gap);margin-bottom:20px;isolation:isolate}
 #tz-papers:not(.is-split){--fold:.76}
 .bv-paper{position:relative;min-width:0;aspect-ratio:1;isolation:isolate;
@@ -90,20 +90,25 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-logo .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
 #tz-papers.is-split .bv-logo{opacity:0;scale:1.12}
 #bv-grind-toggle[hidden]{display:none}
-#bv-grind-views{position:absolute;inset:7% 9%;display:grid;grid-template-rows:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1fr);gap:2px;
+#bv-grind-views{position:absolute;inset:4% 11%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));
   opacity:0;visibility:hidden;transform:scale(.8);pointer-events:none;transition:opacity var(--unfold),transform var(--unfold)}
 #tz-papers.is-grind-open #bv-grind-views{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #tz-papers.is-split #tz-totem{pointer-events:none}
-#tz-papers .bv-grind-view{min-width:0;min-height:0;padding:0 2px;font-size:clamp(8px,2.15vw,10px);letter-spacing:0}
+#tz-papers .bv-grind-view{position:relative;isolation:isolate;min-width:0;min-height:0;padding:0 2px;
+  font-size:clamp(8px,2.15vw,10px);letter-spacing:0}
 .bv-grind-view>span{max-width:100%;white-space:normal;line-height:1.04}
-#tz-papers [data-bv-view="objectives"]{grid-template-rows:minmax(0,1fr) auto;gap:1px}
-.bv-objective-mark{display:grid;place-items:center;height:100%;aspect-ratio:1;background:var(--blue);
-  font:700 clamp(14px,4vw,25px)/1 'Space Mono',monospace}
-#tz-papers :is([data-bv-view="habits"],[data-bv-view="repulsions"]){grid-template-columns:auto minmax(0,1fr);gap:1px}
-.bv-grind-mark{font:400 clamp(10px,3vw,16px)/1 'Space Mono',monospace}
-#tz-papers [data-bv-view="repulsions"]{margin-inline:6%;background:var(--rep)}
-#tz-papers [data-bv-view="habits"]{position:relative;z-index:1;background:var(--navy);
-  box-shadow:0 2px 0 #202040,0 4px 6px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.22)}
+.bv-grind-view::before{content:"";position:absolute;inset:1px 0;z-index:-1;pointer-events:none;background:var(--paper);
+  box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.16)}
+.bv-grind-view[data-bv-view="objectives"]{--paper:var(--blue)}
+.bv-grind-view[data-bv-view="repulsions"]{--paper:var(--rep)}
+.bv-grind-view[data-bv-view="habits"]{--paper:var(--navy);z-index:1}
+.bv-grind-view[data-bv-view="habits"]::before{box-shadow:0 2px 0 #202040,0 4px 5px rgba(0,0,0,.62)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(.bv-paper,.bv-grind-view)::before,#tz-papers button>span{translate:var(--paper-shift,none);rotate:var(--paper-tilt,none);
+    transform-origin:30% 80%;transition:translate .2s ease,rotate .2s ease}
+  #tz-papers .bv-logo{transition:opacity .38s ease,scale var(--unfold),translate .2s ease,rotate .2s ease}
+  .bv-paper:has(>.bv-view:hover),.bv-grind-view:hover{--paper-shift:0 -1px;--paper-tilt:-.7deg}
+}
 #tz-papers button:focus-visible{outline:1px dashed #b6b6c4;outline-offset:-4px}
 @media(prefers-reduced-motion:reduce){#tz-papers :is(.bv-paper,.bv-logo),#bv-grind-views{transition:none}}
 .bv-bx{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .18s ease}
@@ -1414,9 +1419,9 @@ const PASSAGE=(()=>{
           </button>
           <button id="bv-grind-toggle" class="bv-view" type="button" aria-expanded="false" aria-controls="bv-grind-views" hidden><span>My Grind</span></button>
           <div id="bv-grind-views" role="group" aria-label="Grind views" aria-hidden="true" inert>
-            <button class="bv-grind-view" type="button" data-bv-view="objectives" aria-controls="tz-boxes" aria-pressed="false"><span class="bv-objective-mark" aria-hidden="true">+</span><span>My objectives</span></button>
-            <button class="bv-grind-view" type="button" data-bv-view="habits" aria-controls="tz-boxes" aria-pressed="false"><span class="bv-grind-mark" aria-hidden="true">∿</span><span>My habits</span></button>
-            <button class="bv-grind-view" type="button" data-bv-view="repulsions" aria-controls="tz-boxes" aria-pressed="false"><span class="bv-grind-mark" aria-hidden="true">−</span><span>My repulsions</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="objectives" aria-controls="tz-boxes" aria-pressed="false"><span>My objectives</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="habits" aria-controls="tz-boxes" aria-pressed="false"><span>My habits</span></button>
+            <button class="bv-grind-view" type="button" data-bv-view="repulsions" aria-controls="tz-boxes" aria-pressed="false"><span>My repulsions</span></button>
           </div>
         </div>
         <div class="bv-paper bv-vision" aria-hidden="true" inert>
@@ -3894,7 +3899,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-strates-grind';
+const BUILD='2026-12-05-grind-buvard';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

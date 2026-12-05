@@ -53,15 +53,14 @@ try{
     });
   }), 'les cinq vues sont inscrites sur les trois papiers perforés');
   ok(await pg.locator('#bv-grind-views').evaluate(pile=>{
-    const [objective,habit,repulsion]=[...pile.children].map(element=>({style:getComputedStyle(element),width:element.offsetWidth}));
-    const square=pile.querySelector('.bv-objective-mark');
-    const mark=square.getBoundingClientRect();
-    return getComputedStyle(square).backgroundColor==='rgb(54, 73, 140)' && square.textContent==='+' &&
-      Math.abs(mark.width-mark.height)<1 && pile.querySelector('[data-bv-view="repulsions"] .bv-grind-mark').textContent==='−' &&
-      habit.style.backgroundColor==='rgb(51, 51, 102)' &&
-      repulsion.style.backgroundColor==='rgb(116, 49, 105)' && objective.width>mark.width && habit.width>mark.width && habit.width>repulsion.width &&
-      habit.style.zIndex==='1' && habit.style.boxShadow!=='none' && objective.style.boxShadow==='none' && repulsion.style.boxShadow==='none';
-  }), 'les trois couleurs TOTEHM forment une pile compacte, avec Habit au premier plan');
+    const buttons=[...pile.children];
+    const [objective,habit,repulsion]=buttons.map(button=>getComputedStyle(button,'::before'));
+    return objective.backgroundColor==='rgb(54, 73, 140)' && habit.backgroundColor==='rgb(51, 51, 102)' &&
+      repulsion.backgroundColor==='rgb(116, 49, 105)' &&
+      buttons.map(button=>button.textContent.trim()).join('|')==='My objectives|My habits|My repulsions' &&
+      Math.abs(parseFloat(objective.height)-parseFloat(habit.height))<.1 && Math.abs(parseFloat(repulsion.height)-parseFloat(habit.height))<.1 &&
+      getComputedStyle(buttons[1]).zIndex==='1' && habit.boxShadow!=='none' && habit.boxShadow!==objective.boxShadow;
+  }), 'les trois rectangles TOTEHM ont la même hauteur, avec Habits surélevé');
   const views=pg.locator('#tz-papers [data-bv-view]');
   ok(await views.evaluateAll(nodes=>nodes.every(node=>{
     const type=getComputedStyle(node);
@@ -69,13 +68,14 @@ try{
   })), 'les cinq libellés sont petits et fins en Space Mono');
   const story=pg.locator('#bv-story');
   const paperStyle=view=>view.evaluate(button=>{
-    const label=getComputedStyle(button.lastElementChild), paper=getComputedStyle(button.parentElement,'::before');
+    const label=getComputedStyle(button.firstElementChild);
+    const paper=getComputedStyle(button.classList.contains('bv-grind-view')?button:button.parentElement,'::before');
     const control=getComputedStyle(button);
-    return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor,control.outlineStyle,control.backgroundColor];
+    return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor,paper.boxShadow,control.outlineStyle,control.backgroundColor];
   });
   const rested=await paperStyle(story);
   await story.hover();
-  ok(JSON.stringify(await paperStyle(story))===JSON.stringify(rested),'le survol ne change pas la vue ni son papier');
+  ok(JSON.stringify(await paperStyle(story))===JSON.stringify(rested),'le survol conserve les couleurs et les ombres du papier');
   await capture(pg, 'papiers');
   const habits=pg.locator('[data-bv-view="habits"]');
   const habitRepos=await paperStyle(habits);
