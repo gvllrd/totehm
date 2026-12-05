@@ -363,7 +363,7 @@ nav{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;ma
    13 px, `letter-spacing .02em`, coral, centré, une seule ligne. Recopié ici au
    caractère près — et la pièce fait la MÊME largeur, pour que le nom et le
    « dope N » du verso coïncident exactement. */
-.dc-joint .go .t,.dc-joint .go b{position:relative;z-index:2;font-family:'Quantico',sans-serif;
+.dc-joint .go .t,.dc-joint .go b,.hp-study-signature span{position:relative;z-index:2;font-family:'Quantico',sans-serif;
   font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--coral);text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-joint .go b{color:#fff}
@@ -937,7 +937,14 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 #tz-discover-close{--k2-d:44px}
 .hp-study{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,25vw,270px);align-items:center;
   gap:clamp(12px,3vw,32px);width:min(100%,960px)}
-.hp-study img{width:100%;height:auto;max-height:68dvh;object-fit:contain;display:block}
+.hp-study-piece{position:relative;justify-self:center;width:min(100%,102dvh);container-type:inline-size}
+.hp-study-piece img{display:block;width:100%;height:auto}
+/* Les deux faces du Higher sont posées sur le cuir avec leurs tracés natifs. */
+.hp-study-brand,.hp-study-signature{position:absolute;aspect-ratio:3;translate:-50% -50%}
+.hp-study-brand{width:17%;left:49%;top:35.5%}
+.hp-study-signature{width:14%;left:66%;top:86%;display:grid;place-items:center}
+.hp-study-signature svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hp-study-signature span{font-size:clamp(9px,2.8cqi,13px)}
 .hp-study-card{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;
   aspect-ratio:1;padding:clamp(14px,2.4vw,23px);border:1px dotted #909090}
 .hp-study-card h2{font:700 clamp(16px,2vw,20px)/1.25 'Space Mono',monospace;letter-spacing:.09em}
@@ -945,7 +952,7 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .hp-study-caption{color:var(--g-mid);font:400 11px/1.4 'Space Mono',monospace}
 @media(max-width:600px){
   .hp-study{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;width:min(100%,440px)}
-  .hp-study img{max-height:38dvh}
+  .hp-study-piece{width:min(100%,57dvh)}
   .hp-study-card{width:min(100%,230px)}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -1697,8 +1704,15 @@ const PASSAGE=(()=>{
 <dialog id="tz-hp-discover" aria-labelledby="hp-study-title">
   <button id="tz-discover-close" type="button" class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close Discover" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <figure class="hp-study">
-    <img src="/assets/discover/hand-painting.webp" width="1200" height="800" loading="lazy"
-      alt="Black leather bag with an embroidered Higher badge and a river painted in blue and pearl brushstrokes">
+    <div class="hp-study-piece">
+      <img src="/assets/discover/hand-painting.webp?v=2" width="1200" height="800" loading="lazy"
+        alt="Black leather bag with a Higher badge and a river painted in blue and pearl brushstrokes">
+      <svg class="hp-study-brand" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"/></svg>
+      <div class="hp-study-signature">
+        <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg>
+        <span>0.river</span>
+      </div>
+    </div>
     <figcaption class="hp-study-card">
       <h2 id="hp-study-title">WORK OF ART</h2>
       <p class="hp-study-name">Mira’s TOTEHM</p>
@@ -3996,7 +4010,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-papiers';
+const BUILD='2026-12-05-signature-river';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

@@ -149,6 +149,13 @@ try{
   ok(await study.getByText('Fictional concept study').isVisible() && await study.getByText('Mira’s TOTEHM').isVisible()
     && await study.getByText('I walk to the river before the city wakes.').isVisible(),
     'Discover réunit le sac, le nom fictif et l’élément du Totehm');
+  ok(await study.locator('.hp-study-piece').evaluate(piece=>{
+    const face=piece.querySelector('.hp-study-brand'), verso=piece.querySelector('.hp-study-signature');
+    const name=verso.querySelector('span');
+    return face.querySelector('use').getAttribute('href')==='#higher-slogan' &&
+      verso.querySelector('use').getAttribute('href')==='#higher-dos' && verso.offsetWidth<face.getBoundingClientRect().width &&
+      name.textContent==='0.river' && getComputedStyle(name).color===getComputedStyle(document.getElementById('sl-name')).color;
+  }), 'le sac porte le Higher original et son petit verso Decode avec 0.river en corail');
   if(out) await spg.screenshot({path:out+'/higher_hand_painting_discover.png',animations:'disabled'});
   await spg.keyboard.press('ArrowDown');
   await spg.keyboard.press('Escape');
