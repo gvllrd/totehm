@@ -1088,14 +1088,14 @@ function spWhy(step){
   const box=document.createElement('div');box.className='sp-personal-why';
   const title=document.createElement('strong');title.textContent='WHY FOR YOU';
   const content=document.createElement('p');content.textContent=SP_WHY_CACHE.get(step)||'Relating this step to your intention…';
-  box.append(title,content);neuroContent.appendChild(box);
+  box.append(title,content);neuroContent.prepend(box);
   if(SP_WHY_CACHE.has(step)||SP_WHY_WAIT.has(step))return;
   SP_WHY_WAIT.add(step);
   spCall({action:'why',step}).then(x=>{
     const t=typeof x.text==='string'?x.text.trim():'';
     if(t)SP_WHY_CACHE.set(step,t);
-    if(box.isConnected&&currentStep===step)content.textContent=t||'The original WHY above remains the reference.';
-  }).catch(()=>{if(box.isConnected&&currentStep===step)content.textContent='The original WHY above remains the reference.';})
+    if(currentStep===step){const visible=neuroContent.querySelector('.sp-personal-why p');if(visible)visible.textContent=t||'Personalization unavailable; the original WHY remains below.';}
+  }).catch(()=>{if(currentStep===step){const visible=neuroContent.querySelector('.sp-personal-why p');if(visible)visible.textContent='Personalization unavailable; the original WHY remains below.';}})
     .finally(()=>SP_WHY_WAIT.delete(step));
 }
 const SP_STRATA=[['vision','VISION','#36498c'],['objective','OBJECTIVE','#36498c'],['habit','HABIT','#333366'],['repulsion','REPULSION','#743169'],['wisdom','WISDOM','#743169']];
