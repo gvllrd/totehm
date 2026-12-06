@@ -31,30 +31,40 @@ await pg.click('#tz-totem'); await pg.waitForTimeout(700);
 await pg.click('#bv-grind-toggle'); await pg.waitForTimeout(400);
 await pg.click('[data-bv-view="habits"]');
 await pg.waitForSelector('#tz-boxes .bv-bx');
-// 1 · Le + vit au BOUT de la liste, même rempli — la touche ronde de totehm.com, son mot dessous.
-const bout = await pg.evaluate(() => { const k = [...document.getElementById('tz-boxes').children];
-  return { dernier: k.at(-1).className, avant: k.at(-2)?.className, touche: !!k.at(-1).querySelector('button.k2[data-bv-plus] svg path'),
-    mot: k.at(-1).textContent.trim() }; });
-ok(/bv-add/.test(bout.dernier) && /bv-bx/.test(bout.avant) && bout.touche && bout.mot === 'Add a habit',
-  'le + de totehm.com ferme la liste des Habits, même quand elle est remplie ' + JSON.stringify(bout));
-// 2 · Tapé, il devient une BOX vierge au rendu natif, cerclée de pointillés, prête à écrire.
-await pg.click('#tz-boxes [data-bv-plus].k2');
-const neuve = await pg.evaluate(() => { const b = document.querySelector('#tz-boxes .bv-new'), cs = getComputedStyle(b);
+// 1 · Le + vit au BOUT de la liste, même rempli — la touche du TOTEHM déployé de totehm.com, à la couleur de la vue.
+const bout = await pg.evaluate(() => { const k = [...document.getElementById('tz-boxes').children], b = k.at(-1).querySelector('button[data-bv-plus]');
+  return { dernier: k.at(-1).className, avant: k.at(-2)?.className, capuchon: b?.classList.contains('bq-paper-key'),
+    couleur: b?.style.getPropertyValue('--key-color'), plus: !!b?.querySelector('svg path'), mot: k.at(-1).textContent.trim(), label: b?.getAttribute('aria-label') }; });
+ok(/bv-add/.test(bout.dernier) && /bv-bx/.test(bout.avant) && bout.capuchon && bout.couleur === '#333366' && bout.plus && bout.mot === '' && bout.label === 'Add a habit',
+  'le + du TOTEHM déployé (capuchon en relief, arête navy des Habits, rien d\'écrit dessous) ferme la liste ' + JSON.stringify(bout));
+if(OUT){ await pg.locator('#tz-boxes .bv-add').scrollIntoViewIfNeeded(); await pg.screenshot({ path: OUT + '/add_box_plus.png' }); }
+// 2 · Tapé, il ouvre une COUCHE plein écran, la box neuve EN HAUT : le clavier monte dessous.
+await pg.click('#tz-boxes [data-bv-plus]');
+await pg.waitForFunction(() => document.getElementById('bv-write').open);
+const neuve = await pg.evaluate(() => { const b = document.getElementById('bv-write-box'), r = b.getBoundingClientRect(), cs = getComputedStyle(b);
   return { natif: b.classList.contains('dc-bx'), skin: b.style.getPropertyValue('--skin'), pointilles: cs.outlineStyle,
-    focus: document.activeElement?.id }; });
-ok(neuve.natif && neuve.skin === '#333366' && neuve.pointilles === 'dashed' && neuve.focus === 'bv-new-t',
-  'le + devient une box Habit vierge (navy), en pointillés, le curseur dedans ' + JSON.stringify(neuve));
+    focus: document.activeElement?.id, haut: Math.round(r.top), bas: Math.round(r.bottom), ecran: innerHeight, kicker: document.getElementById('bv-write-k').textContent }; });
+ok(neuve.natif && neuve.skin === '#333366' && neuve.pointilles === 'dashed' && neuve.focus === 'bv-new-t' && neuve.kicker === 'my habits'
+   && neuve.bas < neuve.ecran * 0.4,
+  'la box Habit vierge s\'ouvre au-dessus de tout, dans le tiers haut de l\'écran (le clavier ne la cache pas) ' + JSON.stringify(neuve));
+await pg.waitForTimeout(400);
 if(OUT) await pg.screenshot({ path: OUT + '/add_box_writing.png' });
-await pg.click('[data-bv-save]');
+await pg.click('#bv-write-go');
 ok(/Write your box first/.test(await pg.textContent('#bv-new-n')) && !APPELS.length, 'vide, rien ne part');
-// 3 · Écrite, elle part dans le TOTEHM et devient LE CHOIX à totémiser.
+// 3 · LE PIÈGE DU TÉLÉPHONE : une touche Entrée PENDANT la frappe ne valide rien (« Boit d », 06/12).
+await pg.fill('#bv-new-t', 'Cold shower at da');
+await pg.evaluate(() => document.getElementById('bv-new-t').dispatchEvent(new KeyboardEvent('keydown', { key:'Enter', keyCode:229, isComposing:true, bubbles:true })));
+await pg.evaluate(() => document.getElementById('bv-new-t').dispatchEvent(new KeyboardEvent('keydown', { key:'Enter', bubbles:true })));
+await pg.waitForTimeout(200);
+ok(!APPELS.length && (await pg.evaluate(() => document.getElementById('bv-write').open)), 'une touche Entrée seule n\'envoie jamais une box à moitié écrite');
+// …le retour à la ligne, lui, arrive une fois le mot fini : la box part entière.
 await pg.fill('#bv-new-t', 'Cold shower at dawn');
-await pg.keyboard.press('Enter');
+await pg.press('#bv-new-t', 'Enter');
 await pg.waitForFunction(() => window.__totehm_boutique().tz.element === 'habit');
-const apres = await pg.evaluate(() => [...document.querySelectorAll('#tz-boxes .bv-bx')].map(b => b.dataset.tzRef));
-ok(APPELS[0][0] === 'habit_create' && APPELS[0][1].p_text === 'Cold shower at dawn',
-  'la Habit part par habit_create, le compte vient de la session ' + JSON.stringify(APPELS[0]));
-ok((await D()).project === 'box', 'la box écrite devient aussitôt le choix à totémiser ' + JSON.stringify(apres));
+ok(APPELS[0][0] === 'habit_create' && APPELS[0][1].p_text === 'Cold shower at dawn' && APPELS.length === 1,
+  'la Habit part ENTIÈRE, une seule fois, par habit_create ' + JSON.stringify(APPELS));
+ok((await D()).project === 'box' && !(await pg.evaluate(() => document.getElementById('bv-write').open)),
+  'la couche se referme et la box écrite devient aussitôt le choix à totémiser');
 // 4 · Un objectif exige sa deadline (sinon c'est une vision) ; une vision n'en a pas.
 await pg.evaluate(() => window.__test_reset = 1);
 const { pg: p2, log: l2 } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
@@ -68,16 +78,18 @@ await p2.click('#tz-totem'); await p2.waitForTimeout(700);
 await p2.click('#bv-grind-toggle'); await p2.waitForTimeout(400);
 await p2.click('[data-bv-view="objectives"]');
 await p2.waitForSelector('#tz-boxes .bv-add');
-ok(!(await p2.$('#tz-boxes .bv-bx')) && /Add an objective/.test(await p2.textContent('#tz-boxes')),
+ok(!(await p2.$('#tz-boxes .bv-bx')) && (await p2.getAttribute('#tz-boxes [data-bv-plus]', 'aria-label')) === 'Add an objective'
+   && (await p2.evaluate(() => document.querySelector('#tz-boxes [data-bv-plus]').style.getPropertyValue('--key-color'))) === '#36498c',
   'une vue VIDE montre quand même son + : le premier objectif s\'écrit ici');
-await p2.click('#tz-boxes [data-bv-plus].k2');
+await p2.click('#tz-boxes [data-bv-plus]');
+await p2.waitForFunction(() => document.getElementById('bv-write').open);
 await p2.fill('#bv-new-t', 'Marathon in May');
-await p2.click('[data-bv-save]');
+await p2.click('#bv-write-go');
 ok(/deadline/.test(await p2.textContent('#bv-new-n')) && !APPELS.some(a => a[0] === 'objective_create'),
   'sans deadline, un objectif ne part pas — la page dit que ce serait une vision');
 const dans90 = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
 await p2.fill('#bv-new-d', dans90);
-await p2.click('[data-bv-save]');
+await p2.click('#bv-write-go');
 await p2.waitForFunction(() => window.__totehm_boutique().tz.element === 'objective');
 const o = APPELS.find(a => a[0] === 'objective_create');
 ok(o && o[1].p_text === 'Marathon in May' && o[1].p_target.startsWith(dans90), 'l\'objectif part avec SA deadline ' + JSON.stringify(o));

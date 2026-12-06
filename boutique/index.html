@@ -119,18 +119,25 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 /* 06/12 (Wah) : « à la fin de la liste de box, un plus — le plus de totehm.com ». La touche ronde de la manette
    (`#box-add` de totehm.com : `.k2`, le + dessiné), son mot dessous ; tapée, elle devient une BOX vierge au
    rendu natif (la couleur de la vue), cerclée de pointillés tant qu'elle n'est pas écrite. */
-.bv-add{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 4px}
-.bv-add-l{font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92;cursor:pointer}
-.bv-new{grid-column:1/-1;outline:1px dashed rgba(255,255,255,.55);outline-offset:-5px}
-.bv-new textarea{display:block;width:100%;min-height:48px;resize:none;border:0;padding:0;background:transparent;color:#fff;
-  font:400 15px/1.5 'Quantico',sans-serif;outline:none}
+.bv-add{grid-column:1/-1;display:flex;justify-content:center;padding:12px 0 8px}
+/* LA BOX QUI S'ÉCRIT — une couche plein écran ancrée EN HAUT : au téléphone, le clavier monte dessous. */
+#bv-write{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;
+  padding:max(64px,calc(env(safe-area-inset-top) + 54px)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));
+  background:#000;color:#fff;overflow:auto;overscroll-behavior:contain}
+#bv-write[open]{display:flex;flex-direction:column;align-items:center;gap:12px}
+#bv-write::backdrop{background:#000}
+#bv-write-k{font:400 9px/1 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8a8a92}
+.bv-new{width:min(100%,520px);outline:1px dashed rgba(255,255,255,.55);outline-offset:-5px}
+.bv-new textarea{display:block;width:100%;min-height:72px;resize:none;border:0;padding:0;background:transparent;color:#fff;
+  font:400 16px/1.5 'Quantico',sans-serif;outline:none}
 .bv-new textarea::placeholder{color:rgba(255,255,255,.55)}
 .bv-new label{display:flex;align-items:center;gap:8px;margin-top:6px;font:400 9px/1 'Space Mono',monospace;letter-spacing:.16em;
   text-transform:uppercase;color:rgba(255,255,255,.74)}
-.bv-new input[type=date]{font:400 12px 'Space Mono',monospace;color:#fff;background:rgba(0,0,0,.25);border:0;border-radius:6px;
+.bv-new label[hidden]{display:none}
+.bv-new input[type=date]{font:400 13px 'Space Mono',monospace;color:#fff;background:rgba(0,0,0,.25);border:0;border-radius:6px;
   padding:5px 7px;color-scheme:dark}
-.bv-new-a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px}
-.bv-new-n{grid-column:1/-1;margin:0;text-align:center}
+.bv-new-n{margin:0;text-align:center}
+@media(prefers-reduced-motion:no-preference){#bv-write[open] .bv-new{animation:tz-reveal .24s ease both}}
 /* GREATNESS : un film et le lien vers totehm.space. */
 #bxd{position:fixed;inset:0;z-index:9000;background:#000;opacity:0;visibility:hidden;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto;
@@ -1610,6 +1617,14 @@ const PASSAGE=(()=>{
 </div>
 <button id="tz-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key side-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 
+<dialog id="bv-write" aria-labelledby="bv-write-k">
+  <button id="bv-write-x" type="button" class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+  <div id="bv-write-k"></div>
+  <div class="dc-bx bv-new" id="bv-write-box"><textarea id="bv-new-t" maxlength="300" rows="3" enterkeyhint="done" autocapitalize="sentences"></textarea>
+    <label id="bv-write-date" hidden>Deadline <input type="date" id="bv-new-d"></label></div>
+  <button type="button" class="btn-sig" id="bv-write-go">Add it</button>
+  <p class="tz-note bv-new-n" id="bv-new-n" role="status"></p>
+</dialog>
 <dialog id="tz-hp-discover" aria-labelledby="hp-study-title">
   <button id="tz-discover-close" type="button" class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close Discover" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   <figure class="hp-study">
@@ -3119,7 +3134,7 @@ const TZ=(()=>{
     $(b.getAttribute('aria-controls')).hidden=!open;
   });
 
-  const sansDialogue=()=>!discover.open&&!GREAT.ouvert()&&!document.body.classList.contains('eco-modal')
+  const sansDialogue=()=>!discover.open&&!$('bv-write').open&&!GREAT.ouvert()&&!document.body.classList.contains('eco-modal')
     &&!$('dc-full').classList.contains('show')&&!$('decode-fs').classList.contains('show');
   const accueilLibre=()=>MODE.get()==='neutre'&&!HB.mode&&!HB.ferme&&!HI.occupe()&&sansDialogue();
   const libre=()=>ouvert&&!EN_COURS&&!HI.occupe()&&!ENVOI&&sansDialogue();
@@ -3236,7 +3251,7 @@ const TZ=(()=>{
     repulsions:{mot:'Add a repulsion',ph:'What pulls you back?',rpc:'repulsion_create'},
     visions:{mot:'Add a vision',ph:'Where are you heading?',rpc:'vision_create'},
     stories:{mot:'Add a story',ph:'What did you learn?',rpc:'story_create'}};
-  let ecriture='', enregistre=false;
+  let enregistre=false;
   function peindreSelecteur(){
     const stratesVisibles=deploye&&grindOuvert;
     papier.classList.toggle('is-split',deploye);
@@ -3275,7 +3290,7 @@ const TZ=(()=>{
   };
   papier.addEventListener('click',e=>{
     const t=e.target.closest('[data-bv-view]'); if(!t) return;
-    vue=t.dataset.bvView; ecriture='';
+    vue=t.dataset.bvView;
     peindreSelecteur(); peindreBoites();
     if(!boites) chargerTotehm();
   });
@@ -3306,53 +3321,77 @@ const TZ=(()=>{
       if(k!==vue) continue;
       boites[k].forEach(o=>html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin
         +'" data-tz-kind="'+kind+'" data-tz-ref="'+esc(o.ref)+'">'+corpsBox(o)+'</div>'));
-      const a=AJOUT[k];
-      if(ecriture===k) html.push('<div class="dc-bx bv-new" style="--skin:'+skin+'"><textarea id="bv-new-t" maxlength="300" rows="2"'
-        +' aria-label="'+a.mot+'" placeholder="'+a.ph+'"></textarea>'
-        +(k==='objectives'?'<label>Deadline <input type="date" id="bv-new-d" min="'+new Date().toISOString().slice(0,10)+'"></label>':'')
-        +'</div><div class="bv-new-a"><button type="button" class="k2 k2-x is-s" data-bv-cancel aria-label="Cancel">'
-        +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
-        +'<button type="button" class="btn-sig" data-bv-save>Add it</button></div><p class="tz-note bv-new-n" id="bv-new-n" role="status"></p>');
-      else html.push('<div class="bv-add"><button type="button" class="k2 is-navy k2-f" data-bv-plus aria-label="'+a.mot+'">'
-        +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>'
-        +'<span class="bv-add-l" data-bv-plus>'+a.mot+'</span></div>');
+      /* La touche + du TOTEHM déployé de totehm.com (`#box-add`) : le capuchon en relief, son arête à la couleur
+         de la VUE (habits navy · objectives, vision bleu · repulsions, story rouge-violet), rien d'écrit dessous. */
+      html.push('<div class="bv-add"><button type="button" class="k2 bq-paper-key" data-bv-plus style="--key-color:'+skin
+        +'" aria-label="'+AJOUT[k].mot+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button></div>');
     }
     hote.innerHTML=html.join('');
-    if(ecriture===vue) $('bv-new-t')?.focus({preventScroll:true});
   }
-  /* LE + DE TOTEHM.COM — une box écrite ICI va dans le TOTEHM du membre (les fonctions de totehm.com, le compte
-     vient de la session), puis devient le CHOIX : on totémise ce qu'on vient d'écrire, sans quitter la boutique. */
+  /* LE + DE TOTEHM.COM — comme sur totehm.com, la box neuve s'ouvre AU-DESSUS de tout (une couche plein écran,
+     ancrée en haut) : au téléphone, le clavier monte SOUS elle et on voit ce qu'on écrit. C'est une box TEXTE —
+     le reste (rythme, intentions, liens) se complète sur totehm.com. Écrite, elle part dans le TOTEHM du membre
+     (les fonctions de totehm.com, le compte vient de la session) et devient le CHOIX à totémiser.
+     ⚠️ JAMAIS « Entrée = valider » au `keydown` : au téléphone, le clavier envoie Entrée PENDANT la frappe d'un mot
+     (composition) et la box partait coupée — « Boit d », mesuré le 06/12. On valide quand un RETOUR À LA LIGNE
+     arrive dans le texte (`input`, donc après la composition), ou au bouton. */
+  const ecrire=$('bv-write'), ecrit=$('bv-new-t');
+  let ecrireVue='', compose=false;
+  const noteEcrire=(m,cls)=>{ const e=$('bv-new-n'); e.className='tz-note bv-new-n'+(cls?' '+cls:''); e.textContent=m||''; };
+  function ouvrirEcriture(){
+    const a=AJOUT[vue], v=LISTE.find(x=>x[0]===vue);
+    if(!a||!v||enregistre) return;
+    ecrireVue=vue;
+    $('bv-write-k').textContent=v[2];
+    $('bv-write-box').style.setProperty('--skin',v[3]);
+    ecrit.value=''; ecrit.placeholder=a.ph; ecrit.setAttribute('aria-label',a.mot);
+    const jour=new Date().toISOString().slice(0,10);
+    $('bv-write-date').hidden=vue!=='objectives'; $('bv-new-d').value=''; $('bv-new-d').min=jour;
+    $('bv-write-go').disabled=false; noteEcrire('');
+    if(!history.state?.bvWrite){ try{ history.pushState({...history.state,bvWrite:true},''); }catch(_){} }
+    ecrire.showModal();
+    ecrit.focus({preventScroll:true});
+  }
+  function fermerEcriture(e){
+    e?.preventDefault?.();
+    if(history.state?.bvWrite) history.back(); else if(ecrire.open) ecrire.close();
+  }
+  addEventListener('popstate',({state})=>{ if(!state?.bvWrite&&ecrire.open) ecrire.close(); });
+  ecrire.addEventListener('cancel',fermerEcriture);
+  ecrire.addEventListener('close',()=>{ ecrireVue=''; });
+  $('bv-write-x').onclick=fermerEcriture;
+  $('bv-write-go').onclick=()=>ajouterBox();
+  ecrit.addEventListener('compositionstart',()=>{ compose=true; });
+  ecrit.addEventListener('compositionend',()=>{ compose=false; });
+  ecrit.addEventListener('input',()=>{
+    if(!/[\r\n]/.test(ecrit.value)) return;
+    ecrit.value=ecrit.value.replace(/[\r\n]+/g,' ').replace(/\s+$/,'');
+    if(!compose) ajouterBox();
+  });
   async function ajouterBox(){
     if(enregistre) return;
-    const k=vue, a=AJOUT[k], txt=($('bv-new-t')?.value||'').trim(), n=m=>{ const e=$('bv-new-n'); if(e){ e.className='tz-note bv-new-n no'; e.textContent=m; } };
+    const k=ecrireVue, a=AJOUT[k], txt=ecrit.value.replace(/\s+/g,' ').trim();
     if(!a) return;
-    if(!txt){ n('Write your box first.'); return; }
+    if(!txt){ noteEcrire('Write your box first.','no'); ecrit.focus({preventScroll:true}); return; }
     const args={p_text:txt};
     if(k==='objectives'){
-      const d=$('bv-new-d')?.value;
-      if(!d){ n('An objective has a deadline. Without one, it is a vision.'); return; }
-      if(d<new Date().toISOString().slice(0,10)){ n('Pick a deadline ahead of today.'); return; }
+      const d=$('bv-new-d').value;
+      if(!d){ noteEcrire('An objective has a deadline. Without one, it is a vision.','no'); $('bv-new-d').focus(); return; }
+      if(d<new Date().toISOString().slice(0,10)){ noteEcrire('Pick a deadline ahead of today.','no'); return; }
       args.p_target=new Date(d+'T23:59:00').toISOString();
     }
-    enregistre=true; $('bv-new-n').className='tz-note bv-new-n'; $('bv-new-n').textContent='Saving…';
+    enregistre=true; $('bv-write-go').disabled=true; noteEcrire('Saving…');
     const {data,error}=await sb.rpc(a.rpc,args);
-    enregistre=false;
-    if(error){ console.error('['+a.rpc+']',error.message); n('Not saved. Try again.'); return; }
-    if(data?.error){ n(data.error==='empty'?'Write your box first.':data.error==='too_many'?'Your TOTEHM is full of habits.':'Not saved. Try again.'); return; }
+    enregistre=false; $('bv-write-go').disabled=false;
+    if(error){ console.error('['+a.rpc+']',error.message); noteEcrire('Not saved. Try again.','no'); return; }
+    if(data?.error){ noteEcrire(data.error==='empty'?'Write your box first.':data.error==='too_many'?'Your TOTEHM is full of habits.':'Not saved. Try again.','no'); return; }
     const ref=String(k==='habits'?data.ref:data);
-    ecriture=''; await lireTotehm();
+    fermerEcriture();
+    await lireTotehm();
     const nouvelle=[...$('tz-boxes').querySelectorAll('[data-tz-ref]')].find(x=>x.dataset.tzRef===ref);
     if(nouvelle) choisirBox(nouvelle);
   }
-  $('tz-boxes').addEventListener('click',e=>{
-    if(e.target.closest('[data-bv-plus]')){ ecriture=vue; peindreBoites(); return; }
-    if(e.target.closest('[data-bv-cancel]')){ ecriture=''; peindreBoites(); return; }
-    if(e.target.closest('[data-bv-save]')) ajouterBox();
-  });
-  $('tz-boxes').addEventListener('keydown',e=>{
-    if(e.target.id==='bv-new-t'&&e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); ajouterBox(); }
-    if(e.target.closest('.bv-new,.bv-new-a')&&e.key==='Escape'){ e.preventDefault(); ecriture=''; peindreBoites(); }
-  });
+  $('tz-boxes').addEventListener('click',e=>{ if(e.target.closest('[data-bv-plus]')) ouvrirEcriture(); });
   /* UNE BOX TAPÉE EST LE CHOIX : le chantier de `HIGHER_PROJECT` ouvre l'ÉLÉMENT PRÉCIS — ses
      mini-boxes et ses photos. Rien de neuf : c'est le chantier de `tools/boutique_project.js`. */
   function choisirBox(t){
