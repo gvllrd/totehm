@@ -4595,6 +4595,11 @@ body:not(.member) #lv-search-k{display:none}
   font-size:11px;letter-spacing:0;text-transform:none;color:#b8b8bf}
 #lvd .lvh-tabs [aria-selected="true"] .k2k{--joy-vue:#333366}
 #lvd .lvh-tabs [aria-selected="true"] :is(.k2k,.k2l){color:#fff}
+/* 05/12 (Wah) : les trois libellés s'entrechoquaient (−3 px à 360 px) et le [Higher] y était trop petit. Le badge
+   passe AU-DESSUS, plus grand (48 px au lieu de 35), « my strategy · my Telegram · my GPT » en dessous : une colonne
+   par touche, plus aucun chevauchement. */
+#lvd .lvh-tabs .k2l{flex-direction:column;gap:3px;line-height:1.1;white-space:nowrap;min-height:30px}
+#lvd .lvh-tabs .k2l>.dc-hi{font-size:15px;vertical-align:0}
 #lvd .lvh-totehm{letter-spacing:0px!important;white-space:nowrap}
 #lvd .lvh-negative,#lvd .lvh-power{padding:.02em .22em;color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #lvd .lvh-negative{background:#642959}
@@ -10742,7 +10747,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-05-find-a-spot-t72';
+const BUILD='2026-12-06-onglets-higher';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
