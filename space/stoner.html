@@ -267,8 +267,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 #sp-entry-status,#sp-reason{font:400 11px/1.45 'Space Mono',monospace;color:#c4c4cf;min-height:15px;text-align:center}
 #sp-confirm:not([hidden]){display:flex;flex-direction:column;gap:10px;background:#101015;border:1px solid #363642;padding:12px;width:min(420px,100%)}
 #sp-accept{border:0;background:#743169;color:#fff;cursor:pointer;padding:12px;font:400 11px 'Space Mono',monospace}
-.sp-personal-why{border-top:1px solid #383844;margin-top:20px;padding-top:15px;font:400 15px/1.65 'Space Mono',monospace;color:#ddd}
-.sp-personal-why strong{display:block;color:#c9b4cd;font-size:11px;margin-bottom:10px}
+.sp-why-error{font:400 11px/1.5 'Space Mono',monospace;color:#c9b4cd;margin:0 0 14px}
 #sp-strata{width:100%;margin-top:25px}
 .sp-strata-heading{font:700 14px 'Space Mono',monospace;color:#fff}
 .sp-strata-intro,#sp-strata-status{font:400 11px/1.6 'Space Mono',monospace;color:#aaa;margin:10px 0}
@@ -814,8 +813,9 @@ function buildTechnique(step){
   fillHead(head,currentStep,step);
   writeStonerContent(head);
   btnSlogan.innerHTML='<svg viewBox="0 0 600 200"><use href="#'+SLOGAN_ID[sloganFor(currentStep,step)]+'"></use></svg>';
-  showNeuro(neuroFor(currentStep));
-  spWhy(currentStep);
+  // There is one WHY per step: the personalized version replaces the reference text.
+  if(currentStep>=1 && currentStep<=10 && (SP_STATE.problem||SP_STATE.goal))spWhy(currentStep);
+  else showNeuro(neuroFor(currentStep));
 }
 
 /* ══ LA HAUTEUR RÉSERVÉE ═════════════════════════════════════════════════
@@ -1034,6 +1034,7 @@ SLOTS.forEach(v=>{
 const SP_STATE={path:'low',problem:'',goal:'',repulsion:''};
 const SP_WHY_CACHE=new Map();
 const SP_WHY_WAIT=new Set();
+let SP_WHY_VERSION=0;
 let spEntryBusy=false;
 const spProblem=document.getElementById('sp-problem');
 const spGoal=document.getElementById('sp-goal');
@@ -1062,8 +1063,10 @@ async function goMethod(mode){
   const goal=spGoal.value.trim().slice(0,500);
   if(!problem&&!goal){spStatus.textContent='Enter a problem or an intention to begin.';spProblem.focus();return;}
   if(mode==='low'&&!problem){spStatus.textContent='For LOW, name what you want to repel.';spProblem.focus();return;}
+  SP_WHY_VERSION++;
+  SP_WHY_CACHE.clear();SP_WHY_WAIT.clear();
   SP_STATE.path=mode==='high'?'high':'low';
-  SP_STATE.problem=problem;SP_STATE.goal=goal;
+  SP_STATE.problem=problem;SP_STATE.goal=goal;SP_STATE.repulsion='';
   if(mode==='high'){SP_STATE.repulsion='';spConfirm.hidden=true;spStatus.textContent='';await spStart('high');return;}
   spEntryBusy=true;spConfirm.hidden=true;spStatus.textContent='Finding your repulsion…';
   try{
@@ -1083,20 +1086,44 @@ document.getElementById('sp-accept').addEventListener('click',()=>{
   SP_STATE.repulsion=v;spConfirm.hidden=true;spStatus.textContent='';spStart('low');
 });
 spProblem.addEventListener('input',()=>{spConfirm.hidden=true;});
+// A single, complete WHY is rendered in the original neuro panel.
+// Model output is always treated as text, never executable HTML.
+function spRenderWhy(text){
+  const block=document.createElement('div');block.className='neuro-block';
+  const paragraphs=text.trim().split(/\\n\\s*\\n/).map(p=>p.trim()).filter(Boolean);
+  for(const value of paragraphs){
+    const p=document.createElement('p');p.className='nb-p';p.textContent=value;
+    block.appendChild(p);
+  }
+  neuroContent.replaceChildren(block);
+  neuroContent.scrollTop=0;
+}
 function spWhy(step){
-  if(step<1||step>10||!(SP_STATE.problem||SP_STATE.goal))return;
-  const box=document.createElement('div');box.className='sp-personal-why';
-  const title=document.createElement('strong');title.textContent='WHY FOR YOU';
-  const content=document.createElement('p');content.textContent=SP_WHY_CACHE.get(step)||'Relating this step to your intention…';
-  box.append(title,content);neuroContent.prepend(box);
-  if(SP_WHY_CACHE.has(step)||SP_WHY_WAIT.has(step))return;
+  if(step<1||step>10||!(SP_STATE.problem||SP_STATE.goal)){
+    showNeuro(neuroFor(step));return;
+  }
+  const cached=SP_WHY_CACHE.get(step);
+  if(cached){spRenderWhy(cached);return;}
+  spRenderWhy('Personalizing this WHY to your situation…');
+  if(SP_WHY_WAIT.has(step))return;
+  const version=SP_WHY_VERSION;
   SP_WHY_WAIT.add(step);
-  spCall({action:'why',step}).then(x=>{
-    const t=typeof x.text==='string'?x.text.trim():'';
-    if(t)SP_WHY_CACHE.set(step,t);
-    if(currentStep===step){const visible=neuroContent.querySelector('.sp-personal-why p');if(visible)visible.textContent=t||'Personalization unavailable; the original WHY remains below.';}
-  }).catch(()=>{if(currentStep===step){const visible=neuroContent.querySelector('.sp-personal-why p');if(visible)visible.textContent='Personalization unavailable; the original WHY remains below.';}})
-    .finally(()=>SP_WHY_WAIT.delete(step));
+  spCall({action:'why',step}).then(result=>{
+    if(version!==SP_WHY_VERSION)return;
+    const text=typeof result.text==='string'?result.text.trim():'';
+    if(!text)throw Error('empty_personal_why');
+    SP_WHY_CACHE.set(step,text);
+    if(currentStep===step)spRenderWhy(text);
+  }).catch(()=>{
+    if(version!==SP_WHY_VERSION||currentStep!==step)return;
+    // The author's text is a fallback only, never a second WHY beneath the adaptation.
+    showNeuro(neuroFor(step));
+    const notice=document.createElement('p');notice.className='sp-why-error';
+    notice.textContent='Personalization unavailable — original WHY shown.';
+    neuroContent.prepend(notice);
+  }).finally(()=>{
+    if(version===SP_WHY_VERSION)SP_WHY_WAIT.delete(step);
+  });
 }
 const SP_STRATA=[['vision','VISION','#36498c'],['objective','OBJECTIVE','#36498c'],['habit','HABIT','#333366'],['repulsion','REPULSION','#743169'],['wisdom','WISDOM','#743169']];
 async function spStrata(){
