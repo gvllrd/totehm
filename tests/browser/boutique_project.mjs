@@ -204,8 +204,9 @@ try{
   if(out) await spg.screenshot({path:out+'/higher_photo_first.png',animations:'disabled'});
   const snap=spg.getByRole('button',{name:'Snap your piece'});
   ok(await snap.getAttribute('aria-describedby')==='tz-camera-hint' &&
-    await spg.getByText('For Hermès, Louis Vuitton & Gucci pieces only.').isVisible(),
-    'la touche photo présente et annonce les trois maisons admises');
+    await spg.getByText('Hermès, Louis Vuitton & Gucci only. Clothing, bags or accessories. No other brand can be totehmized.').isVisible() &&
+    await spg.locator('#tz-camera-hint .tz-warn').isVisible(),
+    'la touche photo avertit, icône à l\'appui, que seules les trois maisons se totehmizent, vêtements, sacs ou accessoires');
   const capture=spg.waitForEvent('filechooser');
   await snap.click();
   await (await capture).setFiles(image);

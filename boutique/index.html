@@ -893,7 +893,8 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 /* La touche garde toujours le Higher perforé ; la photo prise s'affiche au-dessus, à son format d'origine, sans masque ni cadre. */
 #tz-camera-preview{display:block;width:auto;max-width:min(100%,300px);height:auto;max-height:36vh;max-height:36svh}
 #tz-camera-preview[hidden]{display:none}
-#tz-camera-hint{max-width:260px;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace}
+#tz-camera-hint{display:flex;align-items:flex-start;gap:8px;max-width:280px;margin:0;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace;text-align:left}
+#tz-camera-hint .tz-warn{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:#e0e0e0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #tz-camera:disabled{opacity:.5;cursor:wait}
 #tz-camera:focus-visible{outline:1px dashed #b6b6c4;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
@@ -1509,7 +1510,7 @@ const PASSAGE=(()=>{
             </svg>
             <span id="tz-camera-label">Snap your piece</span>
           </button>
-          <p id="tz-camera-hint">For Hermès, Louis Vuitton &amp; Gucci pieces only.</p>
+          <p id="tz-camera-hint"><svg class="tz-warn" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 15 14H1Z"/><path d="M8 6.5v3.5M8 12h.01"/></svg><span>Hermès, Louis Vuitton &amp; Gucci only. Clothing, bags or accessories. No other brand can be totehmized.</span></p>
           <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
           <p class="tz-note" id="tz-ph-note" role="status"></p>
         </div>
