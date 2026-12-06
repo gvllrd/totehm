@@ -40,7 +40,15 @@ async function reviewSettled(pg){
 async function signer(pg){
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='right'&&window.__totehm_boutique().tz.styles>0);
   await pg.click('#tz-styles .tz-style:not([disabled])');
-  if((await D(pg)).tz.kind==='hand') await pg.click('#tz-bg .tz-chip:nth-child(2)');
+  if((await D(pg)).tz.kind==='hand'){
+    /* 06/12 (Wah) : « la sélection d'un budget est obligatoire » — la touche reste, et DIT ce qui manque. */
+    await pg.locator('[data-next="name"]').dispatchEvent('click');
+    await pg.waitForTimeout(150);
+    const reste=await pg.evaluate(()=>({ici:window.__totehm_boutique().tz.ici,dit:document.getElementById('tz-st-note').textContent,
+      marque:document.getElementById('tz-budget').classList.contains('is-missing')}));
+    ok(reste.ici==='right'&&/budget/.test(reste.dit)&&reste.marque,'sans budget, Hand Painting ne passe pas au nom et le dit '+JSON.stringify(reste));
+    await pg.click('#tz-bg .tz-chip:nth-child(2)');
+  }
   await pg.click('[data-next="name"]');
   await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
   await pg.fill('#nm-q','softlight');

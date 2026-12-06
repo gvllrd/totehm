@@ -156,7 +156,14 @@ const browser = await launch();
   ok(await image.evaluate(i=>+getComputedStyle(i).opacity<.55), 'les photos de la box sont visibles et assombries');
   ok((await D(pg)).tz.slots===0, 'le récapitulatif est réservé au paiement');
   await pg.click('#tz-chantier [data-bp="continue"]');
-  for(let n=0;n<2;n++) await geste(pg,'PageDown');
+  /* 06/12 : on n'avance plus sans style (ni sans nom) — le chemin passe donc par eux, comme un membre. */
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='right'&&window.__totehm_boutique().tz.styles>0);
+  await pg.click('#tz-styles .tz-style:not([disabled])');
+  await geste(pg,'PageDown');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='name');
+  await pg.fill('#nm-q','hillrunner');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
+  await geste(pg,'PageDown');
   const recap=await formatBox(pg.locator('#tz-report [data-slot="box"] .dc-bx'));
   ok(JSON.stringify(recap)===JSON.stringify(avant),'la box du récapitulatif reprend le rendu natif du sélecteur');
   await pg.click('#tz-report [data-slot="box"]');
@@ -240,8 +247,26 @@ const browser = await launch();
   await pg.locator('#tz-styles .tz-swatch').first().locator('.k2-z').click();
   await pg.click('[aria-controls="tz-st-why"]');
   ok(await pg.locator('#tz-st-why').isVisible(),'la touche du style explique la direction artistique');
+  // 06/12 (Wah) : la touche avant le choix ne reste pas muette (un doigt la touche ; Playwright refuse aria-disabled).
+  await pg.locator('[data-next="name"]').dispatchEvent('click');
+  await pg.waitForTimeout(150);
+  ok((await D(pg)).tz.ici==='right' && /Choose your style/.test(await pg.textContent('#tz-st-note')),
+    'sans style, la touche suivante dit ce qui manque et reste sur le style');
   await pg.click('#tz-styles .tz-style:not([disabled])');
   await pg.waitForFunction(() => window.__totehm_boutique().tz.style);
+  // 06/12 (Wah) : « on a du mal à voir quand c'est sélectionné » — le style choisi reste SEUL, au centre, marqué.
+  await pg.waitForFunction(() => document.getElementById('tz-styles').classList.contains('is-chosen'));
+  const pli = await pg.evaluate(() => { const vis = [...document.querySelectorAll('#tz-styles .tz-swatch')].filter(n => n.offsetParent);
+    const p = vis[0]?.getBoundingClientRect(), h = document.getElementById('tz-styles').getBoundingClientRect();
+    return { visibles: vis.length, badge: !!vis[0]?.querySelector('.tz-st-ok')?.offsetParent,
+      centre: p ? Math.abs((p.left + p.width / 2) - (h.left + h.width / 2)) < 3 : false }; });
+  ok(pli.visibles === 1 && pli.badge && pli.centre, 'le style choisi reste seul, centré, marqué « Your style » ' + JSON.stringify(pli));
+  await pg.click('#tz-styles .tz-swatch.is-pick .tz-style');
+  await pg.waitForFunction(() => !document.getElementById('tz-styles').classList.contains('is-chosen'));
+  ok((await pg.evaluate(() => [...document.querySelectorAll('#tz-styles .tz-swatch')].filter(n => n.offsetParent).length)) === 2
+     && !!(await D(pg)).tz.style, 'retaper le style choisi rouvre la grille, sans perdre le choix');
+  await pg.click('#tz-styles .tz-swatch.is-pick .tz-style');
+  await pg.waitForFunction(() => document.getElementById('tz-styles').classList.contains('is-chosen'));
   await pg.click('[data-next="name"]');
   await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
   ok((await D(pg)).tz.ici==='name' && await pg.locator('#slogan').evaluate(n=>n.classList.contains('is-back')),

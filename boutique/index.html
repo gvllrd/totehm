@@ -538,7 +538,25 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
   font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b8b8c2;
   transition:background .15s ease,color .15s ease}
 .hb-row .hb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
-.hb-vide{background:#000;padding:16px;font:400 10px/1.5 'Space Mono',monospace;color:#d2d2da;text-align:left}
+.hb-vide{background:#000;padding:16px;font:400 10px/1.5 'Space Mono',monospace;color:#d2d2da;text-align:left;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+/* 06/12 (Wah) : « gros boulot au niveau de l'espace membre, avec un TOTEHM et sans TOTEHM ». En tête, UNE phrase qui dit
+   où l'on en est et UN geste pour avancer : se connecter · écrire sa première box · totémiser. Puis les onglets. */
+#hb-hero{width:min(94vw,420px);flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:2px 0 6px}
+#hb-hero:empty{display:none}
+.hb-lead{margin:0;font:400 clamp(16px,4.6vw,19px)/1.4 'Quantico',sans-serif;color:#fff}
+.hb-say{margin:0;max-width:360px;font:400 11px/1.7 'Space Mono',monospace;color:#d2d2da}
+.hb-views{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.hb-views span{background:var(--c);color:#fff;padding:5px 8px;font:400 9px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.38)}
+.hb-acc span{text-transform:none;letter-spacing:.04em}
+.hb-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+:is(.hb-cta,.hb-vide) button{display:inline-block;background:#1f1f24;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;
+  font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#d8d8e0;transition:background .15s ease,color .15s ease}
+:is(.hb-cta,.hb-vide) button.is-main{background:#fff;color:#000}
+@media(hover:hover){:is(.hb-cta,.hb-vide) button:hover{background:#34343a;color:#fff}:is(.hb-cta,.hb-vide) button.is-main:hover{background:#e6e6ee;color:#000}}
+.hb-acc{display:flex;flex-direction:column;gap:2px}
+/* Sans compte, rien à montrer dans MES pièces, MES projets, MON compte : seuls Dope news et Contact restent. */
+#hb[data-signed="0"] #hb-tabs button:not(.hb-t2){display:none}
 @media(prefers-reduced-motion:reduce){.hb-after,#hb.is-pret .hb-after{transition:none}}
 #bq-top{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));z-index:85}
 @media(max-width:520px){
@@ -857,7 +875,7 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .tz-step button.k2{flex:none}
 .k2.bq-paper-key.tz-advance{align-self:center}
 .k2.bq-paper-key.tz-advance[hidden]{display:none}
-.k2.bq-paper-key.tz-advance:disabled{opacity:.35;cursor:default}
+.k2.bq-paper-key.tz-advance:disabled,.k2.bq-paper-key.tz-advance[aria-disabled="true"]{opacity:.35;cursor:default}
 .k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
 .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
 .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
@@ -1015,6 +1033,22 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .tz-style .tz-st-l{font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
   justify-self:center;background:#171620;padding:3px 7px}
 .tz-style[aria-pressed="true"] .tz-paint{filter:brightness(1.24);transform:scale(1.045) rotate(-1deg)}
+/* 06/12 (Wah) : « on a du mal à voir quand c'est sélectionné ». Choisi, le style RESTE SEUL, au centre, plus grand,
+   marqué « Your style » ; les autres se replient. Un tap sur lui rouvre la grille. */
+.tz-swatch{transition:opacity .22s ease,transform .22s ease}
+#tz-styles.is-folding .tz-swatch:not(.is-pick){opacity:0;transform:scale(.92)}
+#tz-styles.is-chosen{grid-template-columns:minmax(0,1fr)!important;justify-items:center}
+#tz-styles.is-chosen .tz-swatch:not(.is-pick){display:none}
+#tz-styles.is-chosen .tz-swatch.is-pick .tz-style{width:min(100%,440px)}
+.tz-st-ok{display:none;justify-self:center;font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+  color:#000;background:#fff;padding:4px 9px}
+.tz-swatch.is-pick .tz-st-ok{display:inline-block}
+.tz-swatch.is-pick .tz-st-l{display:none}
+.tz-st-again{display:none;font:400 9px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#8a8a92}
+#tz-styles.is-chosen .tz-swatch.is-pick .tz-st-again{display:block}
+@media(prefers-reduced-motion:no-preference){#tz-styles.is-opening .tz-swatch:not(.is-pick){animation:tz-reveal .26s ease both}}
+#tz-budget .tz-bg-l{margin:0 0 8px;font:400 9px/1.4 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#b8b8c2;text-align:center}
+#tz-budget.is-missing .tz-bg-l{color:#fff}
 .tz-style:disabled{opacity:.45;cursor:default}
 .tz-style:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .tz-swatch>.tz-panel{width:100%}
@@ -1439,7 +1473,7 @@ const PASSAGE=(()=>{
       <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-el-why" hidden><p>Unfold your TOTEHM and choose the element your artwork will express. Open My Grind for your objectives, habits and repulsions. The boxes, media and spots linked to that element can add details from your world.</p></div>
+      <div class="tz-panel" id="tz-el-why" hidden><p>Every piece starts with you. Unfold your TOTEHM and pick the box that moves you most — a habit you live by, an objective you chase, a vision you hold. My Grind opens your objectives, habits and repulsions.</p><p>Its words, its colours and the photos linked to it become the soul of your artwork. Nothing here yet? Tap + and write your first box: one is enough.</p></div>
       <div id="tz-papers" role="group" aria-label="My TOTEHM views">
         <div class="bv-paper bv-story" aria-hidden="true" inert>
           <button id="bv-story" class="bv-view" type="button" data-bv-view="stories" aria-controls="tz-boxes" aria-pressed="false"><span>My story</span></button>
@@ -1477,32 +1511,32 @@ const PASSAGE=(()=>{
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-cl-info" hidden>
-        <p><span id="tz-piece-title">Choose your own cloth or accessory</span>. The piece gives your artwork a surface. Choose a made-to-order Streetwear garment, or show us the object you own for Hand Painting.</p>
+        <p><span id="tz-piece-title">Choose your own cloth or accessory</span>. This is the canvas your story will live on. Pick a made-to-order Streetwear garment, or bring a piece you already love for Hand Painting.</p>
         <div id="tz-hp-why">
-          <h3>Hand Painting process</h3>
-          <p>Take a photo of your piece here. A local artist uses your TOTEHM element as the starting point for the artwork and paints directly on the piece.</p>
+          <h3>How Hand Painting works</h3>
+          <p>Snap your piece. An artist from your city takes your TOTEHM element and paints it, by hand, right onto it. One of one — yours.</p>
           <div class="tz-faq" id="tz-faq">
             <details class="atelier-drawer" name="tzfaq"><summary>Totehmize my piece</summary>
-              <p>Your TOTEHM element inspires the artwork. We accept any garment or accessory from Hermès, Louis Vuitton or Gucci. An artist in your city paints the piece by hand after we study its material.</p></details>
+              <p>Your TOTEHM element becomes the artwork. Bring a garment or an accessory from Hermès, Louis Vuitton or Gucci: we study its material, then an artist in your city paints it by hand.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>Pigments that outlive us</summary>
-              <p>Only the finest paints and primers, ultra-high-end, matched to the exact leather, canvas or textile of a high-end piece. A Totehm is an object made to last, and to be passed from one generation to the next.</p></details>
+              <p>Only the finest paints and primers, matched to the exact leather, canvas or textile of your piece. A Totehm is made to last — and to be passed on, from one generation to the next.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>Thirty days, or refunded</summary>
-              <p>We give ourselves one month to find and secure the right artist — local, through a partner gallery — for your budget and your taste. If the project cannot be done, the deposit is refunded <span class="pin">in full</span>. Once the artist is secured, the work is in the gallery within two weeks.</p></details>
+              <p>We give ourselves one month to secure the right artist for your budget and your taste — local, through a partner gallery. Once your artist is on board, your work is at the gallery within two weeks. And if the project cannot go ahead, your deposit comes back <span class="pin">in full</span>.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We read the material</summary>
-              <p>Nothing is painted before your piece is studied. Your photo is read automatically, then by us: the material, its texture, its grain, its coating. Leather takes the work differently from coated canvas, and some finishes refuse it altogether. The primer and the paint are then chosen for that piece alone. That answer comes first, and it costs you nothing: if the piece cannot be painted, the deposit is refunded in full.</p></details>
+              <p>Your piece is studied before the first brushstroke. Your photo is read automatically, then by us: material, texture, grain, coating. Leather, coated canvas and textile each get their own primer and paint, chosen for your piece alone. This answer comes first — and if your piece is not suited to paint, you are refunded in full.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We find your artist, where you are</summary>
-              <p>Ask from Los Angeles, and the artist is from Los Angeles. It is written into the TOTEHM DNA. The mise en relation goes through a partner art gallery — the official and unavoidable intermediary — and we draw on the largest private network of galleries and artists there is. Your city, your budget and the style you chose decide who we go after: the higher the budget, the more prestigious the names we allow ourselves to approach. We give ourselves 30 days; past that, without an artist, you are refunded in full.</p></details>
+              <p>Ask from Los Angeles, and your artist is from Los Angeles — it is written into the TOTEHM DNA. We connect you through a partner art gallery, drawing on a private network of galleries and artists. Your city, your budget and your style guide who we approach: a bigger budget opens the door to more prestigious names. Thirty days to secure your artist — or a full refund.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>We prepare the piece</summary>
-              <p>The step nobody sees, and the only one that decides whether the work lasts: degreasing, a light abrasion of the factory finish, hardware and linings masked, then an adhesion primer mixed for that exact material. A paint laid on an unprepared surface looks perfect for a week and cracks at the first fold.</p></details>
+              <p>The step nobody sees, and the one that makes the work last: the surface is cleaned, the factory finish gently opened, hardware and linings protected, then an adhesion primer mixed for that exact material goes on. A perfect base for a work that stays.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>The artist paints it by hand</summary>
-              <p>Leather-grade pigments — made to bend with the material, never a hardware-store paint — laid in thin layers, each one dried before the next. Your element becomes the artwork. Nothing is printed, nothing is a transfer, nothing is a sticker. The artist has two weeks to finish and to drop the work at the partner gallery.</p></details>
+              <p>Leather-grade pigments that move with the material, laid in thin layers, each one dried before the next. Your element becomes the artwork — painted by hand, stroke by stroke. The artist has two weeks to finish and to bring the work to the partner gallery.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>It holds</summary>
-              <p>The paint is heat-set, then sealed with a flexible top-coat — matte or satin, your call — that takes water, UV and the folds of a piece you actually wear.</p></details>
+              <p>The paint is heat-set, then sealed with a flexible top-coat — matte or satin, your call — ready for rain, sun and every fold of a piece you actually wear.</p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>A gallery, or an artist?</summary>
-              <p>We take one partner gallery per city, and we mandate local artists through it. Everything we offer — the split, the exclusivity, how a commission runs — is written here:</p>
+              <p>We partner with one gallery per city, and commission local artists through it. Everything we offer — the split, the exclusivity, how a commission runs — is right here:</p>
               <p><a href="/atelier">higher.boutique/atelier</a></p></details>
             <details class="atelier-drawer" name="tzfaq"><summary>The deposit</summary>
-              <p><span id="tz-how-price">770 €</span> deposits the project: it pays for the study of your material, the tests on it and the search for your artist. If no artist is secured within 30 days, or if the piece cannot take the work, you are refunded in full. If it can, we tell you the price of the artwork before anything is painted, and the deposit counts towards it.</p></details>
+              <p><span id="tz-how-price">770 €</span> starts your project: the study of your material, the tests on it and the search for your artist. You see the price of the artwork before anything is painted, and your deposit counts towards it. If no artist is secured within 30 days, or if your piece is not suited to paint, you are refunded in full.</p></details>
           </div>
         </div>
       </div>
@@ -1553,21 +1587,22 @@ const PASSAGE=(()=>{
       <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a style?" aria-expanded="false" aria-controls="tz-st-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-st-why" hidden><p>Style sets the visual direction of your original artwork. Choose the textures, marks and colours you want your element to take on. For Hand Painting, select your budget for the artwork below the styles.</p></div>
+      <div class="tz-panel" id="tz-st-why" hidden><p>Your style is the voice of your piece. Each one is a curated world of marks, textures and colours — pick the one that feels like you, and tap the magnifier to dive in.</p><p id="tz-st-why-hp">For Hand Painting, choose your artwork budget below: it sets the level of the artist we bring to you.</p></div>
       <div id="tz-styles" role="group" aria-label="Curated styles"></div>
       <div class="tz-hp" id="tz-budget">
-        <div class="tz-chips" id="tz-bg" role="radiogroup" aria-label="Budget"></div>
+        <p class="tz-bg-l" id="tz-bg-l">Your artwork budget</p>
+        <div class="tz-chips" id="tz-bg" role="radiogroup" aria-labelledby="tz-bg-l" aria-required="true"></div>
       </div>
       <p class="tz-note" id="tz-st-note" role="status"></p>
-      <button type="button" class="k2 bq-paper-key tz-advance" data-next="name" aria-label="Continue to the name" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
+      <button type="button" class="k2 bq-paper-key tz-advance" data-next="name" aria-label="Continue to the name" aria-disabled="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
     </section>
 
     <section class="tzv" id="tzv-name" data-pos="name" tabindex="-1" aria-label="Name the piece">
       <div class="tz-step">
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
-      <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature. Someone who sees your piece can use it in Decode to discover the element behind it.</p></div>
-      <button type="button" class="k2 bq-paper-key tz-advance" data-next="down" aria-label="Review my piece" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
+      <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature, printed on your piece. Anyone who spots it in the street can type it into Decode and discover the story behind it — free, anywhere.</p></div>
+      <button type="button" class="k2 bq-paper-key tz-advance" data-next="down" aria-label="Review my piece" aria-disabled="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
     </section>
 
     <section class="tzv" id="tzv-order" data-pos="down" tabindex="-1" aria-label="Review and order">
@@ -1575,8 +1610,8 @@ const PASSAGE=(()=>{
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-od-why" hidden>
-        <p id="tz-od-street" hidden>Payment starts work on your artwork and made-to-order garment.</p>
-        <p id="tz-od-hand">The deposit covers the study of your piece and the search for a local artist. You receive a full refund if we cannot secure an artist within 30 days or if your piece cannot be painted.</p>
+        <p id="tz-od-street" hidden>Your payment sets everything in motion: your artwork is created, your garment is made to order, then it travels to you.</p>
+        <p id="tz-od-hand">Your deposit starts the journey: we study your piece and bring in your local artist. Full refund if we cannot secure an artist within 30 days, or if your piece is not suited to paint.</p>
       </div>
       <div id="tz-report" role="group" aria-label="My choices">
         <div class="tz-slot" data-slot="box" hidden>
@@ -1662,6 +1697,7 @@ const PASSAGE=(()=>{
   <div id="hb-ui">
     <div id="hb-nom" aria-live="polite"></div>
     <div class="note dim hb-after" id="hb-note" role="status"></div>
+    <section id="hb-hero" class="hb-after" aria-live="polite"></section>
     <nav id="hb-tabs" class="hb-after" role="tablist" aria-label="My Higher">
       <button type="button" role="tab" data-hb-tab="cloths" class="is-on" aria-selected="true">My Totehm Streetwear Cloths</button>
       <button type="button" role="tab" data-hb-tab="luxury" aria-selected="false">My Totehmizations</button>
@@ -2621,6 +2657,8 @@ $('hb').addEventListener('click',e=>{
   const d=e.target.closest('[data-hb-decode]');
   if(d){ decode(d.dataset.hbDecode); return; }
   if(e.target.closest('[data-hb-connect]')){ ECO_AUTH.login(false,'/'); return; }
+  const go=e.target.closest('[data-hb-go]');
+  if(go){ hbAller(go.dataset.hbGo); return; }
   if(e.target.closest('[data-hb-com]')){ ssoVersDomaine(sb,'com','https://www.totehm.com/totehm'); return; }
   if(e.target.closest('[data-hb-out]')){ ECO_AUTH.logout().then(()=>location.reload()); return; }
   if(e.target.closest('[data-hb-news]')){ nouvelles(); }
@@ -2670,7 +2708,40 @@ const HB_ETAT={making:'in the making',production:'in production',shipped:'shippe
 const HB_LUX={quoted:'deposited',paid:'paid',requested:'studied',declined:'refunded',cancelled:'cancelled'};
 const hbVide=t=>'<div class="hb-vide">'+esc(t)+'</div>';
 const hbClothName=name=>'<div class="hb-cloth-name">'+HIGHER_SVG+'<b>'+esc(name)+'</b></div>';
-const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<br><button type="button" data-hb-connect="1">connect with my totehm</button></div>';
+const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<button type="button" class="is-main" data-hb-connect="1">CONNECT WITH MY TOTEHM</button></div>';
+const HB_VUES=[['stories','story','stories','#743169'],['objectives','objective','objectives','#36498c'],['habits','habit','habits','#333366'],
+  ['repulsions','repulsion','repulsions','#743169'],['visions','vision','visions','#36498c']];
+/* Combien de boxes dans chaque vue — des COMPTES, jamais un texte. Sans lecture possible : null (on ne dit rien de faux). */
+async function hbBoxes(){
+  const {data,error}=await sb.rpc('my_totehm');
+  if(error){ console.error('[my_totehm]',error.message); return null; }
+  const t=data||{}, n={};
+  n.habits=(t.habits||[]).filter(h=>String(h?.t||'').trim()).length;
+  for(const k of ['stories','objectives','repulsions','visions']) n[k]=(t[k]||[]).filter(x=>String(x?.text||'').trim()).length;
+  return n;
+}
+function hbHero(etat,n){
+  const h=$('hb-hero');
+  if(etat==='out'){ h.innerHTML='<p class="hb-lead">Wear what drives you.</p>'
+    +'<p class="hb-say">Connect with your TOTEHM to turn your boxes into pieces, follow each one from the studio to your door, and decode them anywhere.</p>'
+    +'<div class="hb-cta"><button type="button" class="is-main" data-hb-connect="1">CONNECT WITH MY TOTEHM</button></div>'; return; }
+  const total=n?Object.values(n).reduce((a,b)=>a+b,0):null;
+  if(total===0){ h.innerHTML='<p class="hb-lead">Your TOTEHM starts with one box.</p>'
+    +'<p class="hb-say">Write what you live by, what you chase, what you overcome. One box is enough to make your first piece.</p>'
+    +'<div class="hb-cta"><button type="button" class="is-main" data-hb-go="write">Write my first box</button>'
+    +'<button type="button" data-hb-com="1">Open my TOTEHM</button></div>'; return; }
+  const puces=n?HB_VUES.filter(([k])=>n[k]).map(([k,un,plusieurs,c])=>'<span style="--c:'+c+'">'+n[k]+' '+(n[k]>1?plusieurs:un)+'</span>').join(''):'';
+  h.innerHTML='<p class="hb-lead">Your TOTEHM is ready to be worn.</p>'
+    +(puces?'<div class="hb-views" aria-label="My TOTEHM">'+puces+'</div>':'')
+    +'<div class="hb-cta"><button type="button" class="is-main" data-hb-go="streetwear">Totehmize a box</button>'
+    +'<button type="button" data-hb-go="hand">Hand-paint a piece</button></div>';
+}
+/* Un geste du tableau qui ouvre l'atelier : le tableau se referme, le losange s'ouvre sur le choix de l'élément. */
+async function hbAller(quoi){
+  await hbFermer();
+  if(quoi==='hand'||quoi==='streetwear') TZ.poserKind(quoi==='hand'?'hand':'streetwear');
+  MODE.set('totehmize'); TZ.allerElement();
+}
 /* 28/11 — DOPE NEWS et CONTACT, chacun son ONGLET depuis le 03/12 (§ 7). Les titres sont des LIGNES grises (`span`) : le corail est le nom
    du membre, rien d'autre. */
 const hbNews=signe=>'<div class="hb-row"><span>dope news</span>'
@@ -2690,28 +2761,41 @@ async function hbTableau(){
     $('hb-cloths').innerHTML=hbVide('unavailable, try again'); return; }
   const d=data||{};
   hbNom(String(d.pseudo||'').trim());
+  HB_PANNEAU.dataset.signed=d.signed_in?'1':'0';
   if(!d.signed_in){
+    hbHero('out');
     $('hb-cloths').innerHTML=hbConnect; $('hb-luxury').innerHTML=hbConnect;
     $('hb-account').innerHTML=hbConnect;
-    $('hb-news').innerHTML=hbNews(false); $('hb-contact-p').innerHTML=hbContact(''); return;
+    $('hb-news').innerHTML=hbNews(false); $('hb-contact-p').innerHTML=hbContact('');
+    if(!['news','contact'].includes(HB_PANNEAU.dataset.tab)) hbTab('news');
+    return;
   }
+  const comptes=hbBoxes(), email=(await sb.auth.getSession()).data.session?.user?.email||'';
+  if(seq!==HB.seq)return;
   const cl=Array.isArray(d.cloths)?d.cloths:[];
   $('hb-cloths').innerHTML=cl.length?cl.map(c=>'<div class="hb-row">'+(c.name?hbClothName(c.name):'')
     +'<span>'+[c.garment,c.size,c.at,c.test?'test':''].filter(Boolean).map(esc).join(' · ')+'</span>'
     +'<span>'+esc(HB_ETAT[c.stage]||c.stage||'')+'</span>'
     +(c.tracking?'<a href="'+esc(c.tracking)+'" target="_blank" rel="noopener">track it</a>':'')
     +'<button type="button" data-hb-decode="'+esc(c.name||'')+'">decode it</button></div>').join('')
-    :hbVide('No cloth yet. A box of your TOTEHM becomes one.');
+    :'<div class="hb-vide">No cloth yet — your first one is a box away. Pick a box, a style, a name: we make it, you wear it.'
+      +'<button type="button" class="is-main" data-hb-go="streetwear">Totehmize a box</button></div>';
   const lx=Array.isArray(d.luxury)?d.luxury:[];
   $('hb-luxury').innerHTML=lx.length?lx.map(q=>'<div class="hb-row">'+(q.name?hbClothName(q.name):'<b>'+esc(q.brand||'')+'</b>')
     +'<span>'+[q.brand,q.piece,q.at].filter(Boolean).map(esc).join(' · ')+'</span>'
     +'<span>'+esc(HB_LUX[q.status]||q.status||'')+'</span></div>').join('')
-    :hbVide('No hand-painted project yet.');
-  $('hb-account').innerHTML='<div class="hb-row"><div class="hb-acts"><button type="button" data-hb-com="1">my totehm</button>'
+    :'<div class="hb-vide">Your Hermès, Louis Vuitton or Gucci piece, painted by hand by an artist from your city. One of one.'
+      +'<button type="button" class="is-main" data-hb-go="hand">Start a Hand Painting</button></div>';
+  /* Le nom ne se voit qu'EN TÊTE du verso (règle de MY ACCOUNT) : ici, l'adresse du compte seule. */
+  $('hb-account').innerHTML='<div class="hb-row">'+(email?'<div class="hb-acc"><span>'+esc(email)+'</span></div>':'')
+    +'<div class="hb-acts"><button type="button" data-hb-com="1">my totehm</button>'
     +'<button type="button" data-hb-out="1">sign out</button>'
     +'<a href="/terms_of_sale" target="_blank" rel="noopener">simple terms of sale</a></div></div>';
   $('hb-news').innerHTML=hbNews(true);
-  $('hb-contact-p').innerHTML=hbContact((await sb.auth.getSession()).data.session?.user?.email||'');
+  $('hb-contact-p').innerHTML=hbContact(email);
+  const n=await comptes;
+  if(seq!==HB.seq)return;
+  hbHero('in',n);
 }
 $('decode-back').onclick=()=>{$('decode-fs').classList.remove('show');if(new URLSearchParams(location.search).has('decode'))history.replaceState(null,'','/');};
 /* Le câblage de la page d'un Cloth : le dope, et une photo qu'on ouvre en entier.
@@ -3122,10 +3206,14 @@ const TZ=(()=>{
     suivante.dataset.next=apresPiece();
     suivante.setAttribute('aria-label',suivante.dataset.next==='right'?'Continue to style':'Choose a Totehm element');
     suivante.disabled=hp()?!pret('up'):!choixCloth();
-    for(const b of suites){ if(b!==suivante) b.disabled=!pret(b.closest('.tzv').dataset.pos); }
+    /* Style et nom : la touche reste TAPABLE même incomplète — elle dit alors ce qui manque, au lieu de rester muette. */
+    for(const b of suites){ if(b!==suivante){ b.disabled=false; b.setAttribute('aria-disabled',String(!pret(b.closest('.tzv').dataset.pos))); } }
     if(ici==='down') peindreRapport();
   }
-  for(const b of suites) b.onclick=()=>placer(b.dataset.next);
+  for(const b of suites) b.onclick=()=>{
+    if(b.getAttribute('aria-disabled')==='true'){ manque(); return; }
+    placer(b.dataset.next);
+  };
   el.addEventListener('click',e=>{
     const b=e.target.closest('.tz-explain');
     if(!b) return;
@@ -3169,11 +3257,22 @@ const TZ=(()=>{
     if(d>0){
       if(ici==='up') return hp()?(aPiece()?apresPiece():'left'):(choixCloth()?apresPiece():null);
       if(ici==='left') return !pret('left')?null:pret('up')?'right':hp()?'photo':'up';
+      if((ici==='right'||ici==='name')&&!pret(ici)) return null;
     }
     return PARCOURS[PARCOURS.indexOf(ici)+d];
   }
+  /* 06/12 (Wah) : « la sélection d'un budget est obligatoire ». Un geste vers l'avant sans ce qu'il faut dit CE QUI MANQUE. */
+  function manque(){
+    if(ici==='right'){
+      const sansStyle=!(F.style||F.styleRef), sansBudget=hp()&&!F.budget;
+      $('tz-budget').classList.toggle('is-missing',!sansStyle&&sansBudget);
+      mot('tz-st-note','no',sansStyle?(hp()?'Choose your style, then your artwork budget.':'Choose your style.'):'Choose your artwork budget to continue.');
+    }
+    if(ici==='name'&&!F.nameOk) mot('tz-nm-note','no','Sign your piece with a name first.');
+  }
   function aller(d){
     const v=ici==='out'?null:voisin(d);
+    if(!v&&d>0&&libre()&&(ici==='right'||ici==='name')){ manque(); return; }
     if(!v||!libre()) return;
     if(v==='center'&&depuisAccueil) MODE.set('neutre');
     else placer(v);
@@ -3495,7 +3594,7 @@ const TZ=(()=>{
     $('tz-piece-title').textContent=hp()?'Choose your own cloth or accessory':'Choose a cloth support';
     $('tz-sw').hidden=hp(); $('tz-hp').hidden=!hp();
     $('tz-hp-why').hidden=!hp();
-    $('tz-budget').hidden=!hp();
+    $('tz-budget').hidden=!hp(); $('tz-st-why-hp').hidden=!hp();
     F.style=null; F.styleRef=null; styles=[]; stylesLus=false; styleSeq++; stylesEnCours=null; $('tz-styles').replaceChildren();
     if(ouvert){
       if(ici==='up') entrerCloth();
@@ -3639,6 +3738,7 @@ const TZ=(()=>{
     h.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
       F.budget=Number(b.dataset.b);
       h.querySelectorAll('[data-b]').forEach(c=>{ const on=c===b; c.classList.toggle('is-on',on); c.setAttribute('aria-checked',String(on)); });
+      $('tz-budget').classList.remove('is-missing'); mot('tz-st-note','','');
       peindre(); garder();
     });
   }
@@ -3715,16 +3815,35 @@ const TZ=(()=>{
     if(!styles.length){ h.innerHTML='<div class="tz-note">styles coming soon</div>'; return; }
     h.innerHTML=styles.map(s=>{
       const reste=styleReste(s), on=F.style?.id===s.id, id=esc(s.id);
-      return '<div class="tz-swatch"><button type="button" class="tz-style" data-id="'+id+'" data-shape="'+formeStyle(s)
+      return '<div class="tz-swatch'+(on?' is-pick':'')+'"><button type="button" class="tz-style" data-id="'+id+'" data-shape="'+formeStyle(s)
         +'" aria-pressed="'+on+'"'+(reste>0?'':' disabled')+'>'
         +'<span class="tz-paint" aria-hidden="true">'+(s.image_url?'<img loading="lazy" src="'+esc(s.image_url)+'" alt="">':'')+'</span>'
         +'<span class="tz-st-n">'+esc(s.name||'')+'</span>'
-        +'<span class="tz-st-l">'+(reste<=0?'sold out':s.remaining_capacity==null?'open':reste+' left')+'</span></button>'
+        +'<span class="tz-st-l">'+(reste<=0?'sold out':s.remaining_capacity==null?'open':reste+' left')+'</span>'
+        +'<span class="tz-st-ok">✓ Your style</span></button>'
+        +'<span class="tz-st-again">tap your style to see them all</span>'
         +'<button type="button" class="k2 k2-z bq-paper-key" data-zoom="'+id+'" aria-label="Details for '+esc(s.name||'this style')
         +'" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 L14 14"/></svg></button>'
-        +'<div class="tz-panel" hidden><p>'+esc(s.description||'This style guides the marks, colours and composition of your piece.')+'</p></div></div>';
+        +'<div class="tz-panel" hidden><p>'+esc(s.description||'A curated world of marks, colours and composition, ready to carry your story.')+'</p></div></div>';
     }).join('');
+    h.classList.toggle('is-chosen',!!F.style); h.classList.remove('is-folding','is-opening');
     peindre();
+  }
+  /* CHOISIR = replier la grille sur le style choisi ; le retaper = la rouvrir (le choix reste posé). */
+  let pliStyle=0;
+  function plierStyles(b){
+    const h=$('tz-styles'), sw=b.closest('.tz-swatch');
+    h.querySelectorAll('.tz-swatch').forEach(x=>x.classList.toggle('is-pick',x===sw));
+    h.querySelectorAll('.tz-style').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    h.classList.remove('is-opening','is-chosen'); h.classList.add('is-folding');
+    const n=++pliStyle;
+    setTimeout(()=>{ if(n!==pliStyle) return; h.classList.remove('is-folding'); h.classList.add('is-chosen');
+      sw.scrollIntoView({block:'center',behavior:MOUVEMENT_REDUIT.matches?'instant':'smooth'}); },MOUVEMENT_REDUIT.matches?0:220);
+  }
+  function ouvrirStyles(){
+    const h=$('tz-styles'); ++pliStyle;
+    h.classList.remove('is-chosen','is-folding'); h.classList.add('is-opening');
+    setTimeout(()=>h.classList.remove('is-opening'),320);
   }
   $('tz-styles').addEventListener('click',e=>{
     const loupe=e.target.closest('[data-zoom]');
@@ -3736,8 +3855,9 @@ const TZ=(()=>{
     }
     const b=e.target.closest('.tz-style'); if(!b) return;
     const s=styles.find(x=>String(x.id)===b.dataset.id); if(!s||styleReste(s)<=0) return;
-    F.style=s;
-    $('tz-styles').querySelectorAll('.tz-style').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    if($('tz-styles').classList.contains('is-chosen')&&F.style?.id===s.id){ ouvrirStyles(); return; }
+    F.style=s; mot('tz-st-note','','');
+    plierStyles(b);
     peindre(); garder();
   });
 
