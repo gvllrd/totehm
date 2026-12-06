@@ -3338,9 +3338,7 @@ const TZ=(()=>{
     const {data,error}=await sb.rpc(a.rpc,args);
     enregistre=false;
     if(error){ console.error('['+a.rpc+']',error.message); n('Not saved. Try again.'); return; }
-    if(data?.error==='no_name'){ n('A habit lives in a named TOTEHM. Choose your TOTEHM name first.');
-      const e=$('bv-new-n'); e.insertAdjacentHTML('beforeend','<br><button type="button" class="btn-sig" data-tz-com="1">choose it on totehm.com</button>'); return; }
-    if(data?.error){ n(data.error==='too_many'?'Your TOTEHM is full of habits.':'Write your box first.'); return; }
+    if(data?.error){ n(data.error==='empty'?'Write your box first.':data.error==='too_many'?'Your TOTEHM is full of habits.':'Not saved. Try again.'); return; }
     const ref=String(k==='habits'?data.ref:data);
     ecriture=''; await lireTotehm();
     const nouvelle=[...$('tz-boxes').querySelectorAll('[data-tz-ref]')].find(x=>x.dataset.tzRef===ref);

@@ -6,12 +6,11 @@ const OUT = process.argv[2] || '';
 const T = { habits:[{ t:'Run the hill', i:'fight' }], objectives:[], repulsions:[{ id:'r1', text:'Scrolling at night', is:['focus'] }],
   stories:[], visions:[] };
 const APPELS = [];
-let SANS_NOM = false;
 const rpc = {
   my_totehm: () => JSON.parse(JSON.stringify(T)),
   totehm_complete: { complete:true, any:true }, my_streetwear_test_mode:false, my_media_shots:[], my_spot_shots:[], sso_epoch:1,
   luxury_access: { ok:true }, my_box_matter: b => ({ text: b.p_ref, view:'habits', palette:['#E24B4A'], matter:{}, extra:{} }), my_box_shots: [],
-  habit_create: b => { APPELS.push(['habit_create', b]); if(SANS_NOM) return { error:'no_name' };
+  habit_create: b => { APPELS.push(['habit_create', b]);
     if(!T.habits.some(h => h.t === b.p_text)) T.habits.push({ t: b.p_text }); return { ok:true, ref: b.p_text }; },
   objective_create: b => { APPELS.push(['objective_create', b]); T.objectives.push({ id:'o9', text: b.p_text, is:[] }); return 'o9'; },
   vision_create: b => { APPELS.push(['vision_create', b]); T.visions.push({ id:'v9', text: b.p_text, is:[] }); return 'v9'; },
@@ -82,24 +81,6 @@ await p2.click('[data-bv-save]');
 await p2.waitForFunction(() => window.__totehm_boutique().tz.element === 'objective');
 const o = APPELS.find(a => a[0] === 'objective_create');
 ok(o && o[1].p_text === 'Marathon in May' && o[1].p_target.startsWith(dans90), 'l\'objectif part avec SA deadline ' + JSON.stringify(o));
-// 5 · Sans nom de TOTEHM, une Habit ne naît pas : la page le dit et mène au nom.
-SANS_NOM = true;
-const { pg: p3, log: l3 } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
-await p3.goto('https://www.higher.boutique/?mode=totehmize');
-await p3.waitForFunction(() => window.__totehm_boutique?.().tz.on);
-await p3.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key:'PageDown', bubbles:true })));
-await p3.waitForTimeout(650);
-await p3.click('#tz-kind'); await p3.click('#tz-cl-sizes .tz-sz:not([disabled])'); await p3.click('#tz-cl-next');
-await p3.waitForFunction(() => window.__totehm_boutique().tz.ici === 'left');
-await p3.click('#tz-totem'); await p3.waitForTimeout(700);
-await p3.click('#bv-grind-toggle'); await p3.waitForTimeout(400);
-await p3.click('[data-bv-view="habits"]');
-await p3.click('#tz-boxes [data-bv-plus].k2');
-await p3.fill('#bv-new-t', 'Read ten pages');
-await p3.click('[data-bv-save]');
-await p3.waitForFunction(() => /TOTEHM name/.test(document.getElementById('bv-new-n')?.textContent || ''));
-ok(!!(await p3.$('#bv-new-n [data-tz-com]')) && (await p3.inputValue('#bv-new-t')) === 'Read ten pages',
-  'sans nom, la Habit reste écrite et la page mène au choix du nom');
-for(const L of [log, l2, l3]) L.errors = L.errors.filter(x => !/404|Failed to load|net::/.test(x));
-ok(![...log.errors, ...l2.errors, ...l3.errors].length, 'aucune erreur ' + [...log.errors, ...l2.errors, ...l3.errors].join(' | '));
+for(const L of [log, l2]) L.errors = L.errors.filter(x => !/404|Failed to load|net::/.test(x));
+ok(![...log.errors, ...l2.errors].length, 'aucune erreur ' + [...log.errors, ...l2.errors].join(' | '));
 await browser.close();

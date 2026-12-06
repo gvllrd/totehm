@@ -108,6 +108,14 @@ div:not(:has(> :not(br,wbr))):hover,
 <form id="f-code" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
   <input class="in" id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
 </form>
+<!-- 06/12 (Wah) : « le nom du totem, c'est à l'inscription sur totehm.com ». Un compte NEUF qui vient d'un domaine
+     (la boutique, le club) choisissait son code puis repartait SANS nom : la porte le demande désormais, comme
+     totehm.com (`#mw-pseudo` : 3 à 24 caractères, `pseudo_available`, `profiles`). Le nom d'une PIÈCE se choisit
+     plus tard, dans la boutique : ce n'est pas le même nom. -->
+<form id="f-name" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <input class="in" id="pseudo" maxlength="24" placeholder="your Totehm" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+  <button class="btn" type="submit">Claim my TOTEHM</button>
+</form>
 <div class="note" id="note"></div>
 </main>
 <a class="lnk hide" id="back" href="#">Back without signing in</a>
@@ -187,7 +195,7 @@ window.TOTEHM_OTP = (() => {
 })();
 /* ══ fin LE CODE À SIX CHIFFRES ══ */
 const $ = id => document.getElementById(id);
-const BUILD='2026-10-05-spaces-boxes';
+const BUILD='2026-12-06-auth-name';
 
 /* ⚠️ LA TABLE FIXE — un nom, une origine, et rien d'autre ne passe. */
 const CLIENTS = {
@@ -205,6 +213,55 @@ let STEP = 'boot';
 window.__totehm_auth = () => ({ build: BUILD, client: C ? client : null, valid: ok, silent, step: STEP });
 
 /* Chez lui, avec ce que l'on a à lui dire — dans le FRAGMENT. */
+/* LE NOM DU TOTEHM — un compte sans nom ne repart pas : il le choisit ici, une fois. Une lecture impossible ne
+   bloque JAMAIS la porte (le serveur revérifie tout). */
+async function suite(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ ask(); return; }
+  const { data, error } = await sb.from('profiles').select('id').eq('id', session.user.id).maybeSingle();
+  if(error) console.error('[auth] profile', error.message);
+  if(error || data){ issue(); return; }
+  if(silent){ home('sso_error=login_required'); return; }
+  nommer();
+}
+function nommer(){
+  STEP = 'name';
+  $('h').textContent = 'NAME MY TOTEHM';
+  $('to').textContent = 'the name of your TOTEHM · the name on a piece comes later';
+  $('f-mail').classList.add('hide'); $('f-code').classList.add('hide'); $('f-name').classList.remove('hide');
+  $('back').classList.remove('hide');
+  $('note').className = 'note'; $('note').textContent = '';
+  setTimeout(() => $('pseudo').focus(), 60);
+}
+let nomTimer = null, nomEnCours = false;
+$('pseudo').addEventListener('input', () => {
+  const v = $('pseudo').value.trim(), n = $('note');
+  clearTimeout(nomTimer);
+  if(v.length < 3){ n.className = 'note'; n.textContent = v ? 'at least 3 characters' : ''; return; }
+  n.className = 'note'; n.textContent = 'checking…';
+  nomTimer = setTimeout(async () => {
+    const { data, error } = await sb.rpc('pseudo_available', { p: v });
+    if(v !== $('pseudo').value.trim()) return;                 /* une réponse tardive n'écrase rien */
+    if(error){ console.error('[pseudo_available]', error.message); n.className = 'note'; n.textContent = 'try again'; return; }
+    n.className = 'note ' + (data === true ? 'ok' : 'no'); n.textContent = data === true ? 'available' : 'already taken';
+  }, 420);
+});
+$('f-name').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(nomEnCours) return;
+  const v = $('pseudo').value.trim(), n = $('note');
+  if(v.length < 3 || v.length > 24){ n.className = 'note no'; n.textContent = '3 to 24 characters'; return; }
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ ask(); return; }
+  nomEnCours = true; n.className = 'note'; n.textContent = '…';
+  const { error } = await sb.from('profiles').insert({ id: session.user.id, pseudo: v });
+  nomEnCours = false;
+  if(error){ if(error.code !== '23505') console.error('[profiles]', error.message);
+    n.className = 'note no'; n.textContent = error.code === '23505' ? 'already taken' : 'try again'; return; }
+  $('f-name').classList.add('hide'); $('to').innerHTML = 'to continue to <b>' + C.name + '</b>';
+  issue();
+});
+
 const home = extra => { STEP = 'leaving'; location.replace(C.origin + ret + '#' + extra + '&state=' + state); };
 
 async function issue(){
@@ -268,7 +325,7 @@ $('code').addEventListener('input', async () => {
     return;
   }
   $('f-code').classList.add('hide');
-  issue();
+  suite();
 });
 $('back').onclick = e => { e.preventDefault(); home('sso_error=cancelled'); };
 
@@ -279,7 +336,7 @@ if(!ok){
 }else{
   $('to').innerHTML = 'to continue to <b>' + C.name + '</b>';
   const { data:{ session } } = await sb.auth.getSession();
-  if(session) issue();
+  if(session) suite();
   else if(silent) home('sso_error=login_required');
   else ask();
 }
