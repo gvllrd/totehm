@@ -3,6 +3,16 @@
 // nom ; la porte le demande désormais avant de le rendre, et ne demande rien à un membre déjà nommé.
 // LANCER : node auth_nom.mjs /tmp
 import { launch, page, ok } from './harness.mjs';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+// 0 · LA CSP DE /auth SUIT SON SCRIPT (06/12 : un script changé sans son empreinte a BLOQUÉ toute connexion —
+//     le harnais ne sert pas les en-têtes de vercel.json, ce test-ci le vérifie donc à part).
+{
+  const html = readFileSync(new URL('../../com/auth.html', import.meta.url), 'utf8');
+  const csp = readFileSync(new URL('../../com/vercel.json', import.meta.url), 'utf8');
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => 'sha256-' + createHash('sha256').update(m[1]).digest('base64'));
+  ok(scripts.length > 0 && scripts.every(h => csp.includes("'" + h + "'")), 'la CSP de /auth autorise l\'empreinte EXACTE de son script ' + scripts.join(' '));
+}
 const OUT = process.argv[2] || '';
 const Q = '?client=boutique&challenge=' + 'a'.repeat(43) + '&state=' + 'b'.repeat(24) + '&return=%2F';
 const browser = await launch();
