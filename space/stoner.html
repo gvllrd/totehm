@@ -117,7 +117,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .nb-src{font-family:var(--futura-light);font-weight:300;font-size:12.5px;color:#b5b5c2;font-style:italic;line-height:1.45;margin:10px 0 0;letter-spacing:.01em}
 
 
-#btn-slogan{border:none;background:none;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;line-height:0;width:clamp(76px,8vw,112px);min-height:44px;margin-top:6px}
+#btn-slogan{border:none;background:none;padding:12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;line-height:0;width:clamp(145px,17vw,230px);min-height:64px;margin-top:6px}
 #btn-slogan svg{display:block;width:100%;height:auto}
 
 #step0-intro{position:relative;width:100%;max-width:650px}
@@ -147,7 +147,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
   padding:0.02em 0.18em;margin:18px 0 10px;line-height:1;
   border-image-source:none;
   border-image-slice:6 fill;border-image-repeat:round;border-width:6px;border-style:solid;border-radius:10px}
-.fg-buy .higher-inline{display:inline-flex;align-items:center;width:58px;line-height:0}
+.fg-buy .higher-inline{display:inline-flex;align-items:center;width:clamp(86px,11vw,128px);line-height:0}
 .fg-buy .higher-inline svg{display:block;width:100%;height:auto;fill:currentColor}
 .fg-price{font-weight:400;opacity:.85;margin-left:4px}
 .pt-view{display:none;flex-direction:column;align-items:center;gap:14px}
@@ -1090,7 +1090,7 @@ spProblem.addEventListener('input',()=>{spConfirm.hidden=true;});
 // Model output is always treated as text, never executable HTML.
 function spRenderWhy(text){
   const block=document.createElement('div');block.className='neuro-block';
-  const paragraphs=text.trim().split(/\\n\\s*\\n/).map(p=>p.trim()).filter(Boolean);
+  const paragraphs=text.trim().split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
   for(const value of paragraphs){
     const p=document.createElement('p');p.className='nb-p';p.textContent=value;
     block.appendChild(p);
