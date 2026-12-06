@@ -258,6 +258,26 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 .tw.is-plat .tw-p{transform:none}
 @media(prefers-reduced-motion:reduce){.tw-p{transform:rotateY(180deg)}.tw.is-plat .tw-p{transform:none}}
 /* ══ fin LE MOT TOTEHM ══ */
+
+/* Personal guidance uses Space Mono; branded artwork remains unchanged. */
+#personal-entry{display:grid;grid-template-columns:1fr 1fr;gap:15px;width:100%;margin:12px 0}
+#personal-entry label,#sp-confirm label{display:flex;flex-direction:column;gap:7px;font:400 11px/1.45 'Space Mono',monospace;color:#acacb5;text-align:left}
+#personal-entry textarea,#sp-confirm input{width:100%;background:#16161b;border:1px solid #42424d;color:#fff;padding:9px;outline:none;font:400 12px/1.6 'Space Mono',monospace;border-radius:0}
+#personal-entry textarea:focus,#sp-confirm input:focus{border-color:#aaa}
+#sp-entry-status,#sp-reason{font:400 11px/1.45 'Space Mono',monospace;color:#c4c4cf;min-height:15px;text-align:center}
+#sp-confirm:not([hidden]){display:flex;flex-direction:column;gap:10px;background:#101015;border:1px solid #363642;padding:12px;width:min(420px,100%)}
+#sp-accept{border:0;background:#743169;color:#fff;cursor:pointer;padding:12px;font:400 11px 'Space Mono',monospace}
+.sp-personal-why{border-top:1px solid #383844;margin-top:20px;padding-top:15px;font:400 15px/1.65 'Space Mono',monospace;color:#ddd}
+.sp-personal-why strong{display:block;color:#c9b4cd;font-size:11px;margin-bottom:10px}
+#sp-strata{width:100%;margin-top:25px}
+.sp-strata-heading{font:700 14px 'Space Mono',monospace;color:#fff}
+.sp-strata-intro,#sp-strata-status{font:400 11px/1.6 'Space Mono',monospace;color:#aaa;margin:10px 0}
+.sp-stratum{background:#13131b;border-left:3px solid var(--stripe);padding:12px;margin:12px 0;text-align:left}
+.sp-stratum label{display:block;font:700 11px 'Space Mono',monospace;color:var(--stripe);margin-bottom:8px}
+.sp-stratum textarea{display:block;width:100%;min-height:64px;background:#222229;border:1px solid #434350;color:#fff;padding:9px;font:400 12px/1.5 'Space Mono',monospace}
+.sp-stratum button{margin-top:9px;background:#272732;color:#eee;border:1px solid #555;padding:7px 12px;cursor:pointer;font:400 11px 'Space Mono',monospace}
+.sp-stratum button.confirmed{border-color:#78a08a;color:#bcdec5}
+@media(max-width:760px){#personal-entry{grid-template-columns:1fr}}
 </style>
 <style>
 .payment-confirmation{position:fixed;inset:0;z-index:210;background:#000;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;color:#ddd;font:13px/1.5 'Space Mono',monospace}
@@ -343,12 +363,22 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
 
     <div id="step0-ui">
       <div id="step0-text">Wassup? <span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span> Self-knowledge</div>
+      <div id="personal-entry">
+        <label>WHAT'S THE PROBLEM?<textarea id="sp-problem" maxlength="500" rows="2" placeholder="What do you want to repel?"></textarea></label>
+        <label>WHAT DO YOU WANT?<textarea id="sp-goal" maxlength="500" rows="2" placeholder="What do you want to attract?"></textarea></label>
+      </div>
       <div class="choice-row">
         <button class="choice-btn" id="btn-low">Low</button>
         <button class="choice-btn" id="btn-high-blue">High</button>
       </div>
+      <p id="sp-entry-status" role="status" aria-live="polite"></p>
+      <div id="sp-confirm" hidden>
+        <label for="sp-repulsion">PROPOSED REPULSION — EDIT BEFORE CONFIRMING</label>
+        <input id="sp-repulsion" maxlength="90"/>
+        <p id="sp-reason"></p>
+        <button type="button" id="sp-accept">CONFIRM &amp; BEGIN</button>
+      </div>
     </div>
-
     <div id="technique">
       <div class="tech-head" id="tech-head"><div class="tech-text" id="tech-text"></div></div>
       <button id="btn-slogan" type="button" aria-label="Higher"><svg viewBox="0 0 600 200"><use href="#higher-slogan"></use></svg></button>
@@ -364,11 +394,17 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
       <span class="wa-label">By</span>
       <span class="wa-sig"><svg viewBox="0 0 592 480" xmlns="http://www.w3.org/2000/svg" fill="#ffffff"><path d="M251.16 9.34C193.94 62.03 171.52 84.45 151.99 106.59 131.36 129.98 107.56 160.24 91.6 181.42 80.32 196.41 64.09 210.86 63.96 220.76 63.96 226.54 68.22 232.45 73.58 234.65 81.97 238.09 101.23 229.84 114.57 226.81 127.5 223.79 142.08 218.83 152.81 216.63 160.52 215.12 167.53 211.95 172.62 213.74 177.16 215.26 182.39 219.25 182.93 224.61 184.17 235.61 165.74 256.38 150.47 279.49 122 322.41 37.27 428.46 18.7 458.17 12.93 467.38 11.82 474.12 8.8 477.15 7.42 478.52 6.18 479.21 4.81 479.07 3.3 478.94 0.96 477.29 0.41 475.91-0.14 474.67-0.14 473.57 1.1 471.51 8.11 458.86 81.15 402.32 125.99 365.6 176.75 324.06 226.95 283.2 290.22 235.48 373.44 172.62 559.54 31.9 584.16 24.34 587.33 23.38 588.7 23.65 589.94 24.48 591.18 25.3 591.73 27.36 591.73 28.6 591.73 29.7 591.32 30.8 590.63 31.49 589.67 32.32 587.6 33.14 586.36 33 585.27 33 584.3 32.45 583.61 31.63 582.79 30.66 582.1 28.6 582.24 27.36 582.38 26.27 582.93 25.3 583.75 24.61 584.71 23.93 586.91 23.38 588.15 23.51 589.12 23.79 590.08 24.48 590.77 25.3 591.32 25.99 591.87 27.09 591.87 28.19 591.73 29.43 591.45 30.12 589.8 32.18 574.54 50.06 379.36 180.32 296.27 243.04 233 290.63 182.8 331.48 132.18 372.89 87.61 409.47 19.8 471.23 7.97 477.97 6.32 478.94 5.91 479.21 4.81 479.07 3.57 479.07 1.64 477.97.96 477.01.27 476.05 0 475.09.13 473.57.68 469.58 4.67 462.57 11 452.39 29.98 421.58 114.57 316.63 142.22 274.54 156.66 252.67 177.02 229.01 172.48 222.82 167.94 216.63 133.97 233 116.09 236.3 100.27 239.19 81.29 246.75 70.97 242.49 63.41 239.19 56.53 230.66 56.11 222.41 55.43 210.17 72.21 192.42 84.18 175.37 99.99 152.67 124.2 123.51 144.97 99.99 164.78 77.57 187.34 55.01 205.63 37.41 219.8 23.65 237.95 5.77 244.7 2.19 246.76 1.09 247.86.82 249.1 1.09 250.2 1.23 251.3 2.05 251.85 3.02 252.54 3.84 252.81 5.22 252.67 6.32 252.67 7.28 251.16 9.34 251.16 9.34Z"/></svg></span>
     </a>
+    <section id="sp-strata" hidden>
+      <p class="sp-strata-heading">YOUR PERSONAL TOTEHM</p>
+      <p class="sp-strata-intro">Edit and validate each proposal. Nothing is saved to your account in this preview.</p>
+      <p id="sp-strata-status" role="status" aria-live="polite"></p>
+      <div id="sp-strata-list"></div>
+    </section>
   </div>
 </div>
   </main>
   <aside id="neuro-panel" aria-label="Neurological reasons">
-    <button id="neuro-toggle" type="button" aria-expanded="true" aria-controls="neuro-content">Neurological reasons</button>
+    <button id="neuro-toggle" type="button" aria-expanded="true" aria-controls="neuro-content">WHY</button>
     <div id="neuro-content" role="region" aria-label="Current step explanation" tabindex="0"></div>
   </aside>
 </div>
@@ -406,6 +442,7 @@ import {finishStonerWriting,writeStonerContent} from './stoner-typewriter.mjs';
 const SB_URL  = 'https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
 const GATE_FN = SB_URL + '/functions/v1/stoner-gate';
+const SP_FN = SB_URL + '/functions/v1/stoner-personalize';
 const DEEP_FROM = 0;          // tout est derrière le mur
 const WALL = '/get_higher?paper=1';
 const PRICE_LABEL = '17 \u20AC';
@@ -778,6 +815,7 @@ function buildTechnique(step){
   writeStonerContent(head);
   btnSlogan.innerHTML='<svg viewBox="0 0 600 200"><use href="#'+SLOGAN_ID[sloganFor(currentStep,step)]+'"></use></svg>';
   showNeuro(neuroFor(currentStep));
+  spWhy(currentStep);
 }
 
 /* ══ LA HAUTEUR RÉSERVÉE ═════════════════════════════════════════════════
@@ -993,14 +1031,92 @@ SLOTS.forEach(v=>{
   });
 });
 
-async function goMethod(mode){
-  MODE = (mode === 'high') ? 'high' : 'low';
-  saveEntryMode(MODE);
-  if(!ACCESS){
-    await checkAccess();
-    if(!ACCESS){ showPorte(); return; }
-  }
+const SP_STATE={path:'low',problem:'',goal:'',repulsion:''};
+const SP_WHY_CACHE=new Map();
+const SP_WHY_WAIT=new Set();
+let spEntryBusy=false;
+const spProblem=document.getElementById('sp-problem');
+const spGoal=document.getElementById('sp-goal');
+const spStatus=document.getElementById('sp-entry-status');
+const spConfirm=document.getElementById('sp-confirm');
+const spRepulsion=document.getElementById('sp-repulsion');
+async function spCall(payload){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token)throw Error('sign_in_required');
+  const r=await fetch(SP_FN,{method:'POST',signal:AbortSignal.timeout(45000),
+    headers:{'authorization':'Bearer '+session.access_token,'apikey':SB_ANON,'content-type':'application/json'},
+    body:JSON.stringify({...SP_STATE,...payload})});
+  if(!r.ok)throw Error('llm_unavailable');
+  const data=await r.json();
+  if(data.safety==='needs_support')throw Error('needs_support');
+  return data;
+}
+async function spStart(mode){
+  MODE=mode;saveEntryMode(MODE);
+  if(!ACCESS){await checkAccess();if(!ACCESS){showPorte();return;}}
   go(START_STEP[MODE]);
+}
+async function goMethod(mode){
+  if(spEntryBusy)return;
+  const problem=spProblem.value.trim().slice(0,500);
+  const goal=spGoal.value.trim().slice(0,500);
+  if(!problem&&!goal){spStatus.textContent='Enter a problem or an intention to begin.';spProblem.focus();return;}
+  if(mode==='low'&&!problem){spStatus.textContent='For LOW, name what you want to repel.';spProblem.focus();return;}
+  SP_STATE.path=mode==='high'?'high':'low';
+  SP_STATE.problem=problem;SP_STATE.goal=goal;
+  if(mode==='high'){SP_STATE.repulsion='';spConfirm.hidden=true;spStatus.textContent='';await spStart('high');return;}
+  spEntryBusy=true;spConfirm.hidden=true;spStatus.textContent='Finding your repulsion…';
+  try{
+    const result=await spCall({action:'repulsion'});
+    spRepulsion.value=String(result.repulsion||problem).slice(0,90);
+    document.getElementById('sp-reason').textContent=result.reason||'Edit this suggestion before confirming.';
+  }catch(e){
+    spRepulsion.value=problem.slice(0,90);
+    document.getElementById('sp-reason').textContent='Suggestion unavailable. You can enter your own repulsion.';
+  }finally{
+    spEntryBusy=false;spConfirm.hidden=false;spStatus.textContent='Confirm your repulsion to begin LOW.';spRepulsion.focus();
+  }
+}
+document.getElementById('sp-accept').addEventListener('click',()=>{
+  const v=spRepulsion.value.trim().slice(0,90);
+  if(!v){spStatus.textContent='A repulsion is required for LOW.';return;}
+  SP_STATE.repulsion=v;spConfirm.hidden=true;spStatus.textContent='';spStart('low');
+});
+spProblem.addEventListener('input',()=>{spConfirm.hidden=true;});
+function spWhy(step){
+  if(step<1||step>10||!(SP_STATE.problem||SP_STATE.goal))return;
+  const box=document.createElement('div');box.className='sp-personal-why';
+  const title=document.createElement('strong');title.textContent='WHY FOR YOU';
+  const content=document.createElement('p');content.textContent=SP_WHY_CACHE.get(step)||'Relating this step to your intention…';
+  box.append(title,content);neuroContent.appendChild(box);
+  if(SP_WHY_CACHE.has(step)||SP_WHY_WAIT.has(step))return;
+  SP_WHY_WAIT.add(step);
+  spCall({action:'why',step}).then(x=>{
+    const t=typeof x.text==='string'?x.text.trim():'';
+    if(t)SP_WHY_CACHE.set(step,t);
+    if(box.isConnected&&currentStep===step)content.textContent=t||'The original WHY above remains the reference.';
+  }).catch(()=>{if(box.isConnected&&currentStep===step)content.textContent='The original WHY above remains the reference.';})
+    .finally(()=>SP_WHY_WAIT.delete(step));
+}
+const SP_STRATA=[['vision','VISION','#36498c'],['objective','OBJECTIVE','#36498c'],['habit','HABIT','#333366'],['repulsion','REPULSION','#743169'],['wisdom','WISDOM','#743169']];
+async function spStrata(){
+  const pane=document.getElementById('sp-strata'),list=document.getElementById('sp-strata-list');
+  const note=document.getElementById('sp-strata-status');pane.hidden=false;list.replaceChildren();
+  note.textContent='Preparing five proposals…';
+  let data={};
+  try{data=await spCall({action:'strata'});note.textContent='Review each proposal. No account changes are made.';}
+  catch(e){note.textContent='Suggestions unavailable. You can still enter your own elements.';}
+  for(const [key,title,color] of SP_STRATA){
+    const item=document.createElement('div');item.className='sp-stratum';item.style.setProperty('--stripe',color);
+    const label=document.createElement('label');label.textContent=title;
+    const input=document.createElement('textarea');input.maxLength=380;
+    input.value=typeof data[key]==='string'?data[key]:key==='repulsion'?SP_STATE.repulsion:'';
+    input.placeholder='Your choice…';
+    const accept=document.createElement('button');accept.type='button';accept.textContent='VALIDATE';
+    accept.onclick=()=>{accept.classList.add('confirmed');accept.textContent='VALIDATED FOR THIS SESSION';};
+    input.addEventListener('input',()=>{accept.classList.remove('confirmed');accept.textContent='VALIDATE';});
+    item.append(label,input,accept);list.appendChild(item);
+  }
 }
 
 /* Le mode déclaré est le seul signal de segmentation gratuit.
@@ -1023,6 +1139,7 @@ function goClose(){
   player.scrollTop=0;
   vid.pause();
   showNeuro(NEURO_CLOSE);
+  if(SP_STATE.problem||SP_STATE.goal)spStrata();
 }
 /* FREE GATE */
 const freeGate=document.getElementById('free-gate');
