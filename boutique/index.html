@@ -116,6 +116,21 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .bv-bx:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .bv-vide{grid-column:1/-1;font:400 10px/1.6 'Space Mono',monospace;color:#b8b8c2;text-align:center;padding:24px 8px}
 .bv-vide button{margin-top:10px}
+/* 06/12 (Wah) : « à la fin de la liste de box, un plus — le plus de totehm.com ». La touche ronde de la manette
+   (`#box-add` de totehm.com : `.k2`, le + dessiné), son mot dessous ; tapée, elle devient une BOX vierge au
+   rendu natif (la couleur de la vue), cerclée de pointillés tant qu'elle n'est pas écrite. */
+.bv-add{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 4px}
+.bv-add-l{font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92;cursor:pointer}
+.bv-new{grid-column:1/-1;outline:1px dashed rgba(255,255,255,.55);outline-offset:-5px}
+.bv-new textarea{display:block;width:100%;min-height:48px;resize:none;border:0;padding:0;background:transparent;color:#fff;
+  font:400 15px/1.5 'Quantico',sans-serif;outline:none}
+.bv-new textarea::placeholder{color:rgba(255,255,255,.55)}
+.bv-new label{display:flex;align-items:center;gap:8px;margin-top:6px;font:400 9px/1 'Space Mono',monospace;letter-spacing:.16em;
+  text-transform:uppercase;color:rgba(255,255,255,.74)}
+.bv-new input[type=date]{font:400 12px 'Space Mono',monospace;color:#fff;background:rgba(0,0,0,.25);border:0;border-radius:6px;
+  padding:5px 7px;color-scheme:dark}
+.bv-new-a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px}
+.bv-new-n{grid-column:1/-1;margin:0;text-align:center}
 /* GREATNESS : un film et le lien vers totehm.space. */
 #bxd{position:fixed;inset:0;z-index:9000;background:#000;opacity:0;visibility:hidden;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto;
@@ -3216,6 +3231,12 @@ const TZ=(()=>{
   const cotes=[$('bv-story').parentElement,$('bv-vision').parentElement];
   const touches=[...papier.querySelectorAll('[data-bv-view]')];
   let boites=null, vue='', deploye=false, grindOuvert=false, lectureTotehm=null;
+  const AJOUT={habits:{mot:'Add a habit',ph:'What do you do again and again?',rpc:'habit_create'},
+    objectives:{mot:'Add an objective',ph:'What will you reach?',rpc:'objective_create'},
+    repulsions:{mot:'Add a repulsion',ph:'What pulls you back?',rpc:'repulsion_create'},
+    visions:{mot:'Add a vision',ph:'Where are you heading?',rpc:'vision_create'},
+    stories:{mot:'Add a story',ph:'What did you learn?',rpc:'story_create'}};
+  let ecriture='', enregistre=false;
   function peindreSelecteur(){
     const stratesVisibles=deploye&&grindOuvert;
     papier.classList.toggle('is-split',deploye);
@@ -3254,7 +3275,7 @@ const TZ=(()=>{
   };
   papier.addEventListener('click',e=>{
     const t=e.target.closest('[data-bv-view]'); if(!t) return;
-    vue=t.dataset.bvView;
+    vue=t.dataset.bvView; ecriture='';
     peindreSelecteur(); peindreBoites();
     if(!boites) chargerTotehm();
   });
@@ -3275,21 +3296,65 @@ const TZ=(()=>{
   function peindreBoites(){
     const hote=$('tz-boxes');
     if(!deploye||!boites){ hote.replaceChildren(); return; }
-    if(!Object.values(boites).some(l=>l.length)){
-      hote.innerHTML='<div class="bv-vide">Your TOTEHM is empty. One box is enough.'
-        +'<br><button type="button" class="btn-sig" data-tz-com="1">write it on totehm.com</button></div>';
+    if(!vue){
+      hote.innerHTML=Object.values(boites).some(l=>l.length)?''
+        :'<div class="bv-vide">Your TOTEHM is empty. Open a view and add your first box. One box is enough.</div>';
       return;
     }
-    if(!vue){ hote.replaceChildren(); return; }
     const html=[];
     for(const [k,kind,,skin] of LISTE){
       if(k!==vue) continue;
-      const l=boites[k]; if(!l.length) continue;
-      l.forEach(o=>html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin
+      boites[k].forEach(o=>html.push('<div class="dc-bx bv-bx" role="button" tabindex="0" style="--skin:'+skin
         +'" data-tz-kind="'+kind+'" data-tz-ref="'+esc(o.ref)+'">'+corpsBox(o)+'</div>'));
+      const a=AJOUT[k];
+      if(ecriture===k) html.push('<div class="dc-bx bv-new" style="--skin:'+skin+'"><textarea id="bv-new-t" maxlength="300" rows="2"'
+        +' aria-label="'+a.mot+'" placeholder="'+a.ph+'"></textarea>'
+        +(k==='objectives'?'<label>Deadline <input type="date" id="bv-new-d" min="'+new Date().toISOString().slice(0,10)+'"></label>':'')
+        +'</div><div class="bv-new-a"><button type="button" class="k2 k2-x is-s" data-bv-cancel aria-label="Cancel">'
+        +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
+        +'<button type="button" class="btn-sig" data-bv-save>Add it</button></div><p class="tz-note bv-new-n" id="bv-new-n" role="status"></p>');
+      else html.push('<div class="bv-add"><button type="button" class="k2 is-navy k2-f" data-bv-plus aria-label="'+a.mot+'">'
+        +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>'
+        +'<span class="bv-add-l" data-bv-plus>'+a.mot+'</span></div>');
     }
-    hote.innerHTML=html.length?html.join(''):'<div class="bv-vide">No box in this view yet.</div>';
+    hote.innerHTML=html.join('');
+    if(ecriture===vue) $('bv-new-t')?.focus({preventScroll:true});
   }
+  /* LE + DE TOTEHM.COM — une box écrite ICI va dans le TOTEHM du membre (les fonctions de totehm.com, le compte
+     vient de la session), puis devient le CHOIX : on totémise ce qu'on vient d'écrire, sans quitter la boutique. */
+  async function ajouterBox(){
+    if(enregistre) return;
+    const k=vue, a=AJOUT[k], txt=($('bv-new-t')?.value||'').trim(), n=m=>{ const e=$('bv-new-n'); if(e){ e.className='tz-note bv-new-n no'; e.textContent=m; } };
+    if(!a) return;
+    if(!txt){ n('Write your box first.'); return; }
+    const args={p_text:txt};
+    if(k==='objectives'){
+      const d=$('bv-new-d')?.value;
+      if(!d){ n('An objective has a deadline. Without one, it is a vision.'); return; }
+      if(d<new Date().toISOString().slice(0,10)){ n('Pick a deadline ahead of today.'); return; }
+      args.p_target=new Date(d+'T23:59:00').toISOString();
+    }
+    enregistre=true; $('bv-new-n').className='tz-note bv-new-n'; $('bv-new-n').textContent='Saving…';
+    const {data,error}=await sb.rpc(a.rpc,args);
+    enregistre=false;
+    if(error){ console.error('['+a.rpc+']',error.message); n('Not saved. Try again.'); return; }
+    if(data?.error==='no_name'){ n('A habit lives in a named TOTEHM. Choose your TOTEHM name first.');
+      const e=$('bv-new-n'); e.insertAdjacentHTML('beforeend','<br><button type="button" class="btn-sig" data-tz-com="1">choose it on totehm.com</button>'); return; }
+    if(data?.error){ n(data.error==='too_many'?'Your TOTEHM is full of habits.':'Write your box first.'); return; }
+    const ref=String(k==='habits'?data.ref:data);
+    ecriture=''; await lireTotehm();
+    const nouvelle=[...$('tz-boxes').querySelectorAll('[data-tz-ref]')].find(x=>x.dataset.tzRef===ref);
+    if(nouvelle) choisirBox(nouvelle);
+  }
+  $('tz-boxes').addEventListener('click',e=>{
+    if(e.target.closest('[data-bv-plus]')){ ecriture=vue; peindreBoites(); return; }
+    if(e.target.closest('[data-bv-cancel]')){ ecriture=''; peindreBoites(); return; }
+    if(e.target.closest('[data-bv-save]')) ajouterBox();
+  });
+  $('tz-boxes').addEventListener('keydown',e=>{
+    if(e.target.id==='bv-new-t'&&e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); ajouterBox(); }
+    if(e.target.closest('.bv-new,.bv-new-a')&&e.key==='Escape'){ e.preventDefault(); ecriture=''; peindreBoites(); }
+  });
   /* UNE BOX TAPÉE EST LE CHOIX : le chantier de `HIGHER_PROJECT` ouvre l'ÉLÉMENT PRÉCIS — ses
      mini-boxes et ses photos. Rien de neuf : c'est le chantier de `tools/boutique_project.js`. */
   function choisirBox(t){
