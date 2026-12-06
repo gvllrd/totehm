@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const PROJECT = Deno.env.get("SUPABASE_URL") || "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const MODEL = Deno.env.get("STONER_LLM_MODEL") || "gpt-6.2-sol";
+const MODEL = "gpt-4.1-mini"; // Verified Responses API + JSON mode; do not override with stale env config.
 const ALLOWED = new Set(["https://www.totehm.space","https://totehm.space"]);
 import { CANONICAL_WHY } from "./canonical.ts";
 // The original WHY texts are permanent editorial material; LLM output is complementary.
@@ -52,9 +52,19 @@ Deno.serve(async (req:Request)=>{
     const response=await fetch("https://api.openai.com/v1/responses",{
       method:"POST",signal:AbortSignal.timeout(40000),
       headers:{"authorization":"Bearer "+key,"content-type":"application/json"},
-      body:JSON.stringify({model:MODEL,store:false,reasoning:{effort:"medium"},max_output_tokens:2000,text:{format:{type:"json_object"}},instructions:prompt+task,input:context})
+      body:JSON.stringify({model:MODEL,store:false,max_output_tokens:2000,text:{format:{type:"json_object"}},instructions:prompt+task,input:context})
     });
-    if(!response.ok){console.error("stoner llm upstream status",response.status);return json({error:"llm_unavailable"},503,origin)}
+    if(!response.ok){
+      // Log only upstream error identifiers, never user entries, prompts, or API keys.
+      let code="unknown",param="";
+      try{
+        const failure=await response.json();
+        code=String(failure?.error?.code||failure?.error?.type||"unknown").slice(0,70);
+        param=String(failure?.error?.param||"").slice(0,70);
+      }catch{}
+      console.error("stoner llm upstream",response.status,"code",code,"param",param);
+      return json({error:"llm_unavailable"},503,origin);
+    }
     const raw=await response.json();
     const answer=raw?.output_text||raw?.output?.flatMap((m:{content?:{type?:string,text?:string}[]})=>(m.content||[]).filter(p=>p.type==="output_text").map(p=>p.text||"")).join("")||"";
     let output:Record<string,unknown>;
