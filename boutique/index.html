@@ -890,8 +890,9 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 #tz-camera-paper,#tz-camera-label{grid-area:1/1;pointer-events:none}
 #tz-camera-paper{display:block;width:100%;height:auto}
 #tz-camera-label{position:relative;padding-inline:12px}
-#tz-camera-preview[hidden],#tz-camera.has-photo .tz-camera-guide{display:none}
-#tz-camera.has-photo #tz-camera-label{grid-area:2/1;margin-top:8px}
+/* La touche garde toujours le Higher perforé ; la photo prise s'affiche au-dessus, à son format d'origine, sans masque ni cadre. */
+#tz-camera-preview{display:block;width:auto;max-width:min(100%,300px);height:auto;max-height:60vh}
+#tz-camera-preview[hidden]{display:none}
 #tz-camera-hint{max-width:260px;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace}
 #tz-camera:disabled{opacity:.5;cursor:wait}
 #tz-camera:focus-visible{outline:1px dashed #b6b6c4;outline-offset:3px}
@@ -1497,11 +1498,11 @@ const PASSAGE=(()=>{
         <div class="brand-names" id="tz-hp-brands">Hermès · Louis Vuitton · Gucci</div>
         <div class="brand-legal" id="tz-hp-legal">Independent. Not affiliated with these brands.</div>
         <div class="tz-camera" id="tz-camera-stage" hidden>
+          <img id="tz-camera-preview" alt="Your piece" hidden>
           <button type="button" id="tz-camera" aria-describedby="tz-camera-hint">
             <svg id="tz-camera-paper" viewBox="0 0 600 200" aria-hidden="true">
               <g mask="url(#hmask)">
                 <rect width="600" height="200" fill="#fff" fill-opacity=".075"/>
-                <image id="tz-camera-preview" width="600" height="200" preserveAspectRatio="xMidYMid meet" hidden=""/>
                 <rect class="tz-camera-guide" x="18" y="18" width="564" height="164" fill="none"
                   stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/>
               </g>
@@ -3542,9 +3543,9 @@ const TZ=(()=>{
   function montrerPhoto(url){
     if(apercu.startsWith('blob:')) URL.revokeObjectURL(apercu);
     apercu=url;
-    if(url) photoPiece.setAttribute('href',url);
-    else photoPiece.removeAttribute('href');
-    photoPiece.toggleAttribute('hidden',!url);
+    if(url) photoPiece.src=url;
+    else photoPiece.removeAttribute('src');
+    photoPiece.hidden=!url;
     touchePhoto.classList.toggle('has-photo',!!url);
     libellePhoto.textContent=F.photo?'Retake photo':invitationPhoto;
   }

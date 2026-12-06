@@ -211,9 +211,11 @@ try{
   await (await capture).setFiles(image);
   await spg.waitForFunction(()=>window.__totehm_boutique().tz.photo);
   ok(await spg.locator('#tz-camera-preview').isVisible() && await spg.getByRole('button',{name:'Retake photo'}).isVisible() &&
-    !(await spg.locator('.tz-camera-guide').isVisible()) && await spg.locator('#tz-camera-preview').evaluate(image=>
-      image.closest('g').getAttribute('mask')==='url(#hmask)' && image.getAttribute('preserveAspectRatio')==='xMidYMid meet'),
-    'la photo entière apparaît dans le Higher perforé et la même touche peut la reprendre');
+    await spg.locator('#tz-camera-paper').isVisible() && await spg.locator('#tz-camera-preview').evaluate(image=>
+      image.tagName==='IMG' && !image.closest('svg,button') && image.complete && image.naturalWidth>0 &&
+      Math.abs(image.clientWidth/image.clientHeight-image.naturalWidth/image.naturalHeight)<.02),
+    'la photo apparaît à son format d\'origine, hors de la touche, et la touche perforée reste là pour la reprendre');
+  if(out) await spg.screenshot({path:out+'/higher_photo_taken.png',animations:'disabled'});
   ok(await ville.isVisible() && !(await description.isVisible()) && !(await versStyle.isVisible()),
     'après la photo, seule la ville se dévoile');
   await ville.fill('Lisbon');
@@ -229,7 +231,7 @@ try{
   await signer(spg);
   await reviewSettled(spg);
   ok(await spg.locator('#tz-review-mode').textContent()==='Hand Painting' &&
-    await spg.locator('#tz-review-cloth img').getAttribute('src')===await spg.locator('#tz-camera-preview').getAttribute('href') &&
+    await spg.locator('#tz-review-cloth img').getAttribute('src')===await spg.locator('#tz-camera-preview').getAttribute('src') &&
     /Lisbon/.test(await spg.locator('#tz-review-cloth').textContent()) &&
     /Ink Realism.*Budget.*5,000/.test(await spg.locator('#tz-review-style').textContent()),
     'Hand Painting affiche la photo prise, la ville, le style et le budget choisi');
