@@ -113,6 +113,16 @@ details > *{margin-top:9px}
 .pc .f{grid-column:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pc .f .w{grid-column:1/-1}
 .pc .f textarea.field{min-height:64px}
+.pc .ph{grid-column:1/3;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pc .ph figure{position:relative;flex:none;width:72px}
+.pc .ph figure img{display:block;width:72px;height:72px;border-radius:8px;object-fit:cover;background:var(--s3)}
+.pc .ph figure.is-first img{box-shadow:0 0 0 1px #fff}
+.pc .ph figcaption{display:flex;justify-content:space-between;margin-top:3px}
+.pc .ph figcaption button{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lo);background:none;border:none;padding:2px;cursor:pointer}
+.pc .ph figcaption button.is-armed{color:#fff;background:var(--rep);border-radius:4px}
+.pc .ph label.add{flex:none;width:72px;height:72px;border-radius:8px;border:1px dashed var(--s4);display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);cursor:pointer}
+.pc .ph label.add input{display:none}
 .btn.del{background:none;color:var(--lo);padding-left:6px;padding-right:6px}
 .btn.del.is-armed{color:#fff;background:var(--rep)}
 .pc .f label{display:flex;flex-direction:column;gap:3px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo)}
@@ -562,7 +572,9 @@ function paintShelf(){
       <div class="f">
         <label class="w">Name<input class="field" data-k="title" maxlength="120" value="${esc(p.title || '')}"></label>
         <label class="w">Description<textarea class="field" data-k="details" maxlength="4000">${esc(p.details || '')}</textarea></label>
-        <label class="w">Photo link<input class="field" data-k="img" type="url" inputmode="url" placeholder="https://…" value="${esc(p.image_url || '')}"></label>
+        <label class="w">Photos · the first one leads, swipe down in the shop for the others</label>
+        <div class="ph w" data-folder="${esc(p.folder || '')}"></div>
+        <label class="w">Or a photo link<input class="field" data-k="img" type="url" inputmode="url" placeholder="https://…" value="${esc(p.image_url || '')}"></label>
         <label>Units<input class="field" data-k="units" type="number" inputmode="numeric" min="${esc(p.claimed || 0)}" step="1" value="${esc(p.max_pieces ?? 0)}"></label>
         <label>Price €<input class="field" data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(p.price ?? 0)}"></label>
         <label>Order<input class="field" data-k="pos" type="number" inputmode="numeric" min="0" max="999" step="1" value="${esc(p.position ?? 0)}"></label>
@@ -575,8 +587,66 @@ function paintShelf(){
       </div>
     </div>`;
   }).join('');
+  peindreToutesPhotos();
 }
+/* LES PHOTOS — le dossier de la pièce, rangé par nom : la vue Cloth les fait défiler de haut en bas. */
+const BK = 'totehm-cloth-support';
+async function photosDe(folder){
+  if(!folder) return [];
+  const { data, error } = await sb.storage.from(BK).list(folder, { sortBy:{ column:'name', order:'asc' } });
+  if(error){ console.error('[cloth photos]', error.message); return []; }
+  return (Array.isArray(data) ? data : []).filter(f => /\.(png|jpe?g|webp)$/i.test(f.name || '')).map(f => f.name);
+}
+async function peindrePhotos(box){
+  const folder = box.dataset.folder, seq = (box._seq = (box._seq || 0) + 1);
+  if(!folder){ box.innerHTML = '<p class="say">Save the piece once to open its photo folder.</p>'; return; }
+  const noms = await photosDe(folder);
+  if(seq !== box._seq) return;
+  box.innerHTML = noms.map((n, i) => `<figure class="${i ? '' : 'is-first'}" data-n="${esc(n)}">
+      <img src="${esc(sb.storage.from(BK).getPublicUrl(folder + '/' + n).data.publicUrl)}" alt="" loading="lazy">
+      <figcaption>${i ? '<button type="button" data-ph="first">First</button>' : '<button type="button" disabled>First</button>'}<button type="button" data-ph="del">Remove</button></figcaption>
+    </figure>`).join('')
+    + '<label class="add">+ Photos<input type="file" accept="image/png,image/jpeg,image/webp" multiple data-ph="add"></label>';
+}
+function peindreToutesPhotos(){ document.querySelectorAll('#shelf .ph').forEach(peindrePhotos); }
+const extDe = f => (/\.(png|jpe?g|webp)$/i.exec(f.name || '') || [, ({ 'image/png':'png', 'image/webp':'webp' })[f.type] || 'jpg'])[1].toLowerCase();
+$('shelf').addEventListener('change', async ev => {
+  const inp = ev.target.closest('[data-ph="add"]'); if(!inp) return;
+  const box = inp.closest('.ph'), c = inp.closest('.pc'), note = c.querySelector('.note'), folder = box.dataset.folder;
+  const files = [...inp.files].filter(f => /^image\/(png|jpeg|webp)$/.test(f.type));
+  if(!files.length) return;
+  note.className = 'note'; note.textContent = 'sending ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '…';
+  let ko = 0;
+  for(const [i, f] of files.entries()){
+    const nom = folder + '/' + (Date.now() + i) + '-' + Math.random().toString(36).slice(2, 7) + '.' + extDe(f);
+    const { error } = await sb.storage.from(BK).upload(nom, f, { contentType: f.type, upsert:false, cacheControl:'31536000' });
+    if(error){ ko++; console.error('[cloth photo upload]', error.message); }
+  }
+  note.className = 'note ' + (ko ? 'no' : 'ok'); note.textContent = ko ? ko + ' photo(s) refused — try again' : 'photos added';
+  await peindrePhotos(box); loadShelf();
+});
+
 $('shelf').addEventListener('click', async ev => {
+  const ph = ev.target.closest('[data-ph]');
+  if(ph && ph.dataset.ph !== 'add'){
+    const box = ph.closest('.ph'), fig = ph.closest('figure'), folder = box.dataset.folder, n = fig.dataset.n;
+    const note = ph.closest('.pc').querySelector('.note');
+    if(ph.dataset.ph === 'first'){
+      /* La première = le nom le plus petit : « 000- » puis un nombre qui DÉCROÎT avec le temps (la dernière choisie passe devant). */
+      const neuf = '000-' + (9999999999999 - Date.now()) + '.' + n.split('.').pop();
+      const { error } = await sb.storage.from(BK).move(folder + '/' + n, folder + '/' + neuf);
+      if(error){ console.error('[cloth photo first]', error.message); note.className = 'note no'; note.textContent = 'unavailable — try again'; return; }
+      await peindrePhotos(box); return;
+    }
+    if(!ph.classList.contains('is-armed')){
+      ph.classList.add('is-armed'); ph.textContent = 'Sure?';
+      setTimeout(() => { if(ph.isConnected){ ph.classList.remove('is-armed'); ph.textContent = 'Remove'; } }, 4000);
+      return;
+    }
+    const { error } = await sb.storage.from(BK).remove([folder + '/' + n]);
+    if(error){ console.error('[cloth photo remove]', error.message); note.className = 'note no'; note.textContent = 'unavailable — try again'; return; }
+    await peindrePhotos(box); loadShelf(); return;
+  }
   const d = ev.target.closest('[data-k="del"]');
   if(d){
     const c = d.closest('.pc'), note = c.querySelector('.note');

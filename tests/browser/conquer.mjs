@@ -31,9 +31,23 @@ let ADDED = null, MARKED = null, SAVED = null, SENT = null, SHELF_SET = null, SH
 const SHELF = [
   { id:'g1', title:'Higher Champion Sweatshirt', details:'Heavy cotton.', image_url:'https://cdn.test/sweat.png', price:170, currency:'€',
     max_pieces:177, claimed:3, position:1, active:true, printful:true, sizes:['L','M','S'], printful_retail:52, orders:3 },
-  { id:'g2', title:'Unisex Hoodie', details:null, image_url:null, price:0, currency:'€',
+  { id:'g2', title:'Unisex Hoodie', details:null, image_url:null, price:0, currency:'€', folder:'unisex-hoodie-9',
     max_pieces:0, claimed:0, position:0, active:false, printful:true, sizes:['M','L'], printful_retail:41.5, orders:0 },
 ];
+/* Le seau des photos d'une pièce, en mémoire : list · upload · move · remove, comme l'API Storage. */
+const SEAU = new Map([['unisex-hoodie-9/1765000000000-aaaaa.jpg', 1], ['unisex-hoodie-9/1765000000001-bbbbb.jpg', 1]]);
+const STORE = '/storage/v1/object/';
+const network = (url, req) => {
+  const p = url.pathname, m = req.method(); if(!p.startsWith(STORE)) return null;
+  const j = () => { try{ return JSON.parse(req.postData() || '{}'); }catch(_){ return {}; } };
+  const rep = b => ({ status:200, contentType:'application/json', body: JSON.stringify(b) });
+  if(p === STORE + 'list/totehm-cloth-support'){ const pre = j().prefix.replace(/\/$/, '') + '/';
+    return rep([...SEAU.keys()].filter(k => k.startsWith(pre)).map(k => ({ name: k.slice(pre.length) })).sort((a, b) => a.name < b.name ? -1 : 1)); }
+  if(p === STORE + 'move'){ const b = j(); SEAU.delete(b.sourceKey); SEAU.set(b.destinationKey, 1); return rep({ message:'ok' }); }
+  if(p === STORE + 'totehm-cloth-support' && m === 'DELETE'){ for(const k of j().prefixes) SEAU.delete(k); return rep([]); }
+  if(p.startsWith(STORE + 'totehm-cloth-support/') && m === 'POST'){ SEAU.set(decodeURIComponent(p.slice((STORE + 'totehm-cloth-support/').length)), 1); return rep({ Key:'x' }); }
+  return null;
+};
 const rpc = {
   cloth_shelf: () => ({ pieces: SHELF }),
   cloth_shelf_set: b => { SHELF_SET = b; if(b.p_active && !(b.p_price > 0)) return { error:'no_price' };
@@ -98,7 +112,7 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
 
 // ══ /conquer — LE COCKPIT ═════════════════════════════════════════════
 {
-  const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions });
+  const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, network });
   await pg.goto('https://www.higher.boutique/conquer');
   await pg.waitForFunction(() => window.__totehm_conquer && window.__totehm_conquer().admin);
   const d = await pg.evaluate(() => window.__totehm_conquer());
@@ -170,6 +184,22 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   await pg.click(neuve + ' [data-k="save"]');
   await pg.waitForFunction(s => /price/.test(document.querySelector(s + ' .note').textContent), neuve);
   ok(SHELF_SET && SHELF_SET.p_active === true && !SHELF[1].active, 'sans prix, le serveur refuse la mise en vente et la page le dit');
+  // LES PHOTOS — ce que la vue Cloth fait défiler de haut en bas (06/12).
+  const ph = neuve + ' .ph';
+  await pg.waitForFunction(s => document.querySelectorAll(s + ' figure').length === 2, ph);
+  await pg.setInputFiles(ph + ' [data-ph="add"]', [{ name:'dos.png', mimeType:'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') },
+    { name:'face.jpg', mimeType:'image/jpeg', buffer: Buffer.from('ffd8ffe0', 'hex') }]);
+  await pg.waitForFunction(s => document.querySelectorAll(s + ' figure').length === 4, ph);
+  ok([...SEAU.keys()].filter(k => k.startsWith('unisex-hoodie-9/')).length === 4 && [...SEAU.keys()].some(k => /\.png$/.test(k)),
+    'des photos s\'envoient d\'un geste dans le dossier de la pièce');
+  await pg.click(ph + ' figure:nth-child(4) [data-ph="first"]');
+  await pg.waitForFunction(s => document.querySelector(s + ' figure.is-first')?.dataset.n.startsWith('000-'), ph);
+  ok(true, 'une photo choisie passe EN PREMIER : c\'est elle que la boutique montre d\'abord');
+  await pg.click(ph + ' figure:nth-child(2) [data-ph="del"]');
+  ok((await pg.$$(ph + ' figure')).length === 4 && [...SEAU.keys()].length === 4, 'retirer une photo demande un second geste');
+  await pg.click(ph + ' figure:nth-child(2) [data-ph="del"]');
+  await pg.waitForFunction(s => document.querySelectorAll(s + ' figure').length === 3, ph);
+  ok([...SEAU.keys()].length === 3, 'au second geste, la photo quitte le dossier');
   await pg.fill(neuve + ' [data-k="title"]', 'Higher Hoodie');
   await pg.fill(neuve + ' [data-k="img"]', 'https://cdn.test/hoodie.png');
   await pg.fill(neuve + ' [data-k="units"]', '40');

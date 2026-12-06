@@ -871,6 +871,9 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .tz-dots i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.22);
   transition:background-color .25s ease}
 .tz-dots i.is-on{background:#fff}
+/* 06/12 (Wah) : les vêtements défilent de gauche à droite (points dessous), leurs photos de haut en bas (points
+   DEBOUT, au bord droit de l'image) — le sens des points dit le sens du geste. */
+#tz-a-dots{position:absolute;right:10px;top:50%;transform:translateY(-50%);flex-direction:column;z-index:2;pointer-events:none}
 #tz-cl-title{font:700 13px/1.4 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;
   color:#fff;text-align:center}
 .tz-sizes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -1486,9 +1489,8 @@ const PASSAGE=(()=>{
         <!-- 05/10 : la collection du moment, au format des marques — un NOM, jamais un logo. -->
         <div class="brand-names" id="collab">Totehm x Champion 2026</div>
         <div id="sw-col-sold"></div>
-        <div id="tz-viewer" aria-label="The collection"><div id="tz-track"></div></div>
+        <div id="tz-viewer" aria-label="The collection"><div id="tz-track"></div><div class="tz-dots" id="tz-a-dots" aria-hidden="true"></div></div>
         <div class="tz-dots" id="tz-m-dots" aria-hidden="true"></div>
-        <div class="tz-dots" id="tz-a-dots" aria-hidden="true"></div>
         <div id="tz-cl-title"></div>
         <div id="tz-cl-facts"></div>
         <div class="tz-sizes" id="tz-cl-sizes" role="radiogroup" aria-label="Size"></div>
