@@ -26,8 +26,21 @@ const BOARD = {
   templates: [{ slug:'gallery_first', subject:'One gallery per city — {{city}}', body:'Hello,\n\nWe are opening {{city}} with one partner gallery. We would like it to be {{name}}.\n\nWah' },
               { slug:'hotel_first', subject:'Something your guests cannot buy — {{city}}', body:'Hello,\n\nFor {{name}} in {{city}}.\n\nWah' }],
 };
-let ADDED = null, MARKED = null, SAVED = null, SENT = null;
+let ADDED = null, MARKED = null, SAVED = null, SENT = null, SHELF_SET = null, SHELF_DEL = [];
+/* LE RAYON (06/12) — une pièce vendue, une pièce neuve arrivée de Printful hors vente. */
+const SHELF = [
+  { id:'g1', title:'Higher Champion Sweatshirt', details:'Heavy cotton.', image_url:'https://cdn.test/sweat.png', price:170, currency:'€',
+    max_pieces:177, claimed:3, position:1, active:true, printful:true, sizes:['L','M','S'], printful_retail:52, orders:3 },
+  { id:'g2', title:'Unisex Hoodie', details:null, image_url:null, price:0, currency:'€',
+    max_pieces:0, claimed:0, position:0, active:false, printful:true, sizes:['M','L'], printful_retail:41.5, orders:0 },
+];
 const rpc = {
+  cloth_shelf: () => ({ pieces: SHELF }),
+  cloth_shelf_set: b => { SHELF_SET = b; if(b.p_active && !(b.p_price > 0)) return { error:'no_price' };
+    Object.assign(SHELF.find(p => p.id === b.p_id), { title:b.p_title, image_url:b.p_image_url, max_pieces:b.p_max_pieces,
+      price:b.p_price, position:b.p_position, active:b.p_active }); return { ok:true }; },
+  cloth_shelf_delete: b => { SHELF_DEL.push(b.p_id); if(b.p_id === 'g1') return { error:'has_orders' };
+    SHELF.splice(SHELF.findIndex(p => p.id === b.p_id), 1); return { ok:true }; },
   outreach_board: () => BOARD,
   outreach_add: b => { ADDED = b.p_rows; return { ok:true, added: b.p_rows.length }; },
   outreach_application_mark: b => { MARKED = b; return { ok:true }; },
@@ -146,6 +159,38 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   await pg.waitForFunction(() => /saved/.test(document.querySelector('#words-n').textContent));
   ok(SAVED && SAVED.p_slug === 'gallery_first' && SAVED.p_subject === 'One gallery in {{city}}',
     'les mots partent en base, pas dans le code');
+  // ══ LE RAYON — tout ce que Wah tapait dans Supabase, ici (06/12) ══
+  await pg.waitForFunction(() => window.__totehm_conquer().shelf === 2);
+  const rayon = await pg.evaluate(() => [...document.querySelectorAll('#shelf .pc')].map(c => ({
+    nom: c.querySelector('[data-k="title"]').value, on: c.classList.contains('is-on'), tags: c.querySelector('.m').textContent })));
+  ok(rayon[0].on && /3 sold · 174 left/.test(rayon[0].tags) && !rayon[1].on && /Off sale/.test(rayon[1].tags) && /Printful 41.5/.test(rayon[1].tags),
+    'le rayon montre chaque pièce, vendues, restantes, en vente ou non ' + JSON.stringify(rayon.map(r => r.tags)));
+  const neuve = '#shelf .pc[data-id="g2"]';
+  await pg.check(neuve + ' [data-k="on"]');
+  await pg.click(neuve + ' [data-k="save"]');
+  await pg.waitForFunction(s => /price/.test(document.querySelector(s + ' .note').textContent), neuve);
+  ok(SHELF_SET && SHELF_SET.p_active === true && !SHELF[1].active, 'sans prix, le serveur refuse la mise en vente et la page le dit');
+  await pg.fill(neuve + ' [data-k="title"]', 'Higher Hoodie');
+  await pg.fill(neuve + ' [data-k="img"]', 'https://cdn.test/hoodie.png');
+  await pg.fill(neuve + ' [data-k="units"]', '40');
+  await pg.fill(neuve + ' [data-k="price"]', '120');
+  await pg.fill(neuve + ' [data-k="pos"]', '2');
+  await pg.check(neuve + ' [data-k="on"]');
+  await pg.click(neuve + ' [data-k="save"]');
+  await pg.waitForFunction(s => /saved/.test(document.querySelector(s + ' .note')?.textContent || ''), neuve);
+  ok(SHELF_SET.p_title === 'Higher Hoodie' && SHELF_SET.p_image_url === 'https://cdn.test/hoodie.png' && SHELF_SET.p_max_pieces === 40
+     && SHELF_SET.p_price === 120 && SHELF_SET.p_position === 2 && SHELF_SET.p_active === true
+     && await pg.evaluate(s => document.querySelector(s).classList.contains('is-on'), neuve),
+    'nom, photo, unités, prix, ordre et mise en vente partent en UN geste ' + JSON.stringify(SHELF_SET));
+  await pg.click('#shelf .pc[data-id="g1"] [data-k="del"]');
+  ok(!SHELF_DEL.length, 'supprimer demande un second geste : le premier n\'efface rien');
+  await pg.click('#shelf .pc[data-id="g1"] [data-k="del"]');
+  await pg.waitForFunction(() => /orders/.test(document.querySelector('#shelf .pc[data-id="g1"] .note').textContent));
+  ok(SHELF_DEL[0] === 'g1' && SHELF.length === 2, 'une pièce qui a des commandes ne se supprime pas, la page dit pourquoi');
+  await pg.click(neuve + ' [data-k="del"]');
+  await pg.click(neuve + ' [data-k="del"]');
+  await pg.waitForFunction(() => window.__totehm_conquer().shelf === 1);
+  ok(SHELF_DEL[1] === 'g2' && !(await pg.$(neuve)), 'une pièce sans commande se supprime en deux gestes');
   await pg.screenshot({ path: OUT + '/conquer.png', fullPage: true });
   log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
   ok(!log.errors.length, 'conquer : aucune erreur ' + log.errors.join(' | '));

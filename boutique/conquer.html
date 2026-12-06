@@ -103,6 +103,24 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:' +';color:var(--lo)}
 details[open] summary::after{content:' −'}
 details > *{margin-top:9px}
+/* LE RAYON — une pièce Printful arrive hors vente ; ici on pose unités, prix, ordre, et on la met en vente. */
+.pc{background:var(--s2);border-radius:var(--r);padding:11px 12px;display:grid;grid-template-columns:64px 1fr;gap:6px 12px}
+.pc.is-on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.pc img,.pc .noimg{grid-row:1/3;width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--s3)}
+.pc .n{font-family:var(--q);font-size:13px;color:#fff;line-height:1.3}
+.pc .m{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pc.is-on .tag.st{color:#fff;background:var(--s4)}
+.pc .f{grid-column:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pc .f .w{grid-column:1/-1}
+.pc .f textarea.field{min-height:64px}
+.btn.del{background:none;color:var(--lo);padding-left:6px;padding-right:6px}
+.btn.del.is-armed{color:#fff;background:var(--rep)}
+.pc .f label{display:flex;flex-direction:column;gap:3px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo)}
+.pc .f .field{padding:8px 9px}
+.pc .a{grid-column:1/3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pc .a .note{flex:1 1 100%}
+.sw{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);cursor:pointer;margin-right:auto}
+.sw input{width:16px;height:16px;accent-color:#fff}
 #gate{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:40px;text-align:center}
 </style>
 </head>
@@ -123,6 +141,11 @@ details > *{margin-top:9px}
   </div>
 
   <div id="board" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <h2>The shelf</h2>
+    <p class="say">Every Printful piece lands here off sale. Set its name, photo, units and price, then put it on sale. Sizes come from Printful.</p>
+    <div id="shelf" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="note" id="shelf-n"></div>
+
     <div id="hero"><b>0</b><span>cities conquered</span></div>
     <div class="score" id="score"></div>
 
@@ -332,14 +355,15 @@ ssoVerifierSortie(sb);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVerifierSortie(sb); });
 
 /* ══ LE COCKPIT ═══════════════════════════════════════════════════════ */
-const BUILD = '2026-11-12-conquer';
-let ME = null, B = null, BUSY = false;
+const BUILD = '2026-12-06-conquer-shelf';
+let ME = null, B = null, BUSY = false, SHELF = null;
 
 window.__totehm_conquer = () => ({ build: BUILD, signed_in: !!ME, admin: !!B && !B.error,
   cities: (B?.cities || []).length, won: (B?.cities || []).filter(c => c.conquered).length,
   file: (B?.file || []).length, due: B?.due_followup ?? 0,
   apps: (B?.applications || []).length, busy: BUSY,
-  score: B?.score || null });
+  score: B?.score || null,
+  shelf: (SHELF || []).length, on_sale: (SHELF || []).filter(p => p.active).length });
 
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const dit = (id, txt, cls) => { const n = $(id); n.className = 'note ' + (cls || ''); n.textContent = txt; };
@@ -371,6 +395,7 @@ async function load(){
     dit('gate-n', 'this account is not an administrator', 'no'); return; }
   $('gate').classList.add('hide'); $('board').classList.remove('hide');
   paint();
+  if(!SHELF) loadShelf();
 }
 
 function paint(){
@@ -504,6 +529,86 @@ $('b-words').onclick = async () => {
   dit('words-n', 'saved', 'ok');
   await load();
 };
+
+/* ══ LE RAYON ═══════════════════════════════════════════════════════ */
+const MOTS = { no_price:'set a price first', no_units:'set more units than already sold', no_sizes:'Printful sent no size yet',
+  no_image:'add a photo first', bad_image:'photo: an https:// link', bad_title:'a name, 120 characters at most', bad_details:'description: 4000 characters at most',
+  has_orders:'this piece has orders — take it off sale instead',
+  below_sold:'fewer units than already sold', bad_units:'units: a whole number', bad_price:'price: euros, two decimals at most',
+  bad_position:'order: 0 to 999', not_found:'this piece is gone', forbidden:'not an administrator' };
+let SSEQ = 0;
+async function loadShelf(){
+  const seq = ++SSEQ;
+  const { data, error } = await sb.rpc('cloth_shelf');
+  if(seq !== SSEQ) return;
+  if(error){ console.error('[cloth_shelf]', error.message); dit('shelf-n', 'shelf unavailable — try again', 'no'); return; }
+  if(data?.error){ dit('shelf-n', MOTS[data.error] || data.error, 'no'); return; }
+  SHELF = data?.pieces || [];
+  paintShelf();
+}
+function paintShelf(){
+  const box = $('shelf');
+  if(!SHELF.length){ box.innerHTML = '<p class="say">No piece yet. Add one in Printful: it appears here.</p>'; return; }
+  box.innerHTML = SHELF.map(p => {
+    const left = Math.max(0, (p.max_pieces || 0) - (p.claimed || 0));
+    const hint = p.printful_retail ? `Printful ${esc(p.printful_retail)} €` : '';
+    return `<div class="pc${p.active ? ' is-on' : ''}" data-id="${esc(p.id)}">
+      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : '<div class="noimg"></div>'}
+      <div class="n">${esc(p.title || 'Untitled')}</div>
+      <div class="m"><span class="tag st">${p.active ? 'On sale' : 'Off sale'}</span>
+        <span class="tag">${esc(p.claimed || 0)} sold · ${esc(left)} left</span>
+        ${(p.sizes || []).length ? `<span class="tag">${esc(p.sizes.join(' '))}</span>` : '<span class="tag">no size</span>'}
+        ${hint ? `<span class="tag">${hint}</span>` : ''}</div>
+      <div class="f">
+        <label class="w">Name<input class="field" data-k="title" maxlength="120" value="${esc(p.title || '')}"></label>
+        <label class="w">Description<textarea class="field" data-k="details" maxlength="4000">${esc(p.details || '')}</textarea></label>
+        <label class="w">Photo link<input class="field" data-k="img" type="url" inputmode="url" placeholder="https://…" value="${esc(p.image_url || '')}"></label>
+        <label>Units<input class="field" data-k="units" type="number" inputmode="numeric" min="${esc(p.claimed || 0)}" step="1" value="${esc(p.max_pieces ?? 0)}"></label>
+        <label>Price €<input class="field" data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(p.price ?? 0)}"></label>
+        <label>Order<input class="field" data-k="pos" type="number" inputmode="numeric" min="0" max="999" step="1" value="${esc(p.position ?? 0)}"></label>
+      </div>
+      <div class="a">
+        <label class="sw"><input type="checkbox" data-k="on"${p.active ? ' checked' : ''}>On sale</label>
+        <button class="btn sm go" type="button" data-k="save">Save</button>
+        <button class="btn sm del" type="button" data-k="del">${p.orders ? 'Has orders' : 'Delete'}</button>
+        <div class="note"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('shelf').addEventListener('click', async ev => {
+  const d = ev.target.closest('[data-k="del"]');
+  if(d){
+    const c = d.closest('.pc'), note = c.querySelector('.note');
+    /* DEUX gestes : le premier arme et dit ce qui part, le second supprime. */
+    if(!d.classList.contains('is-armed')){
+      d.classList.add('is-armed'); d.textContent = 'Tap again to delete';
+      note.className = 'note'; note.textContent = 'gone from the shop — delete it in Printful too, or it comes back';
+      setTimeout(() => { if(d.isConnected){ d.classList.remove('is-armed'); d.textContent = 'Delete'; } }, 4000);
+      return;
+    }
+    d.disabled = true;
+    const { data, error } = await sb.rpc('cloth_shelf_delete', { p_id: c.dataset.id });
+    d.disabled = false; d.classList.remove('is-armed'); d.textContent = 'Delete';
+    if(error){ console.error('[cloth_shelf_delete]', error.message); note.className = 'note no'; note.textContent = 'unavailable — try again'; return; }
+    if(data?.error){ note.className = 'note no'; note.textContent = MOTS[data.error] || data.error; return; }
+    await loadShelf(); dit('shelf-n', 'deleted', 'ok');
+    return;
+  }
+  const b = ev.target.closest('[data-k="save"]'); if(!b) return;
+  const c = b.closest('.pc'), note = c.querySelector('.note'), v = k => c.querySelector(`[data-k="${k}"]`);
+  const units = Number(v('units').value), price = Number(v('price').value), pos = Number(v('pos').value);
+  if(!Number.isInteger(units) || !Number.isFinite(price) || !Number.isInteger(pos)){ note.className = 'note no'; note.textContent = 'numbers only'; return; }
+  b.disabled = true; note.className = 'note'; note.textContent = '…';
+  const { data, error } = await sb.rpc('cloth_shelf_set', { p_id: c.dataset.id, p_title: v('title').value, p_details: v('details').value,
+    p_image_url: v('img').value, p_max_pieces: units, p_price: price, p_position: pos, p_active: v('on').checked });
+  b.disabled = false;
+  if(error){ console.error('[cloth_shelf_set]', error.message); note.className = 'note no'; note.textContent = 'unavailable — try again'; return; }
+  if(data?.error){ note.className = 'note no'; note.textContent = MOTS[data.error] || data.error; return; }
+  await loadShelf();
+  const again = [...$('shelf').querySelectorAll('.pc')].find(n => n.dataset.id === c.dataset.id);
+  if(again){ const n = again.querySelector('.note'); n.className = 'note ok'; n.textContent = 'saved'; }
+});
 
 $('pick-city').onchange = load;
 $('signin').onclick = () => ssoLogin(false, '/conquer');
