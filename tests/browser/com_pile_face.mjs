@@ -108,12 +108,16 @@ try{
   ok(!e.gate&&!e.verso&&!w.gate&&!w.folding,'Échap sur le verso retourné : retour au recto déployé, sans l\'atterrissage');
   ok(w.fantome===0,'Échap sur le verso retourné : aucun fantôme du verso sur le recto ('+w.fantome+' image)');
 
-  /* 4. Le wordmark du recto (mes réglages) retourne aussi la pièce. */
+  /* 4. 06/12 (Wah) : le T et le TOTEHM sont des éléments graphiques, un clic dessus ne fait RIEN. La touche de
+     retournement, elle, retourne la pièce. */
   await guetter(pg);
-  await pg.click('#wordmark');
+  await pg.click('#wordmark'); await pg.click('#bigT',{force:true}); await pg.waitForTimeout(900);
+  e=await etat(pg);
+  ok(!e.gate&&!e.verso,'ordinateur · un clic sur le TOTEHM ou sur le T ne fait rien');
+  await pg.click('#fold-flip');
   await pg.waitForFunction(()=>window.__totehm_piece().verso&&!window.__totehm_piece().tourne,null,{timeout:4000}).catch(()=>{});
   w=await vu(pg); e=await etat(pg);
-  ok(!e.gate&&e.verso&&!w.gate&&!w.folding,'ordinateur · le wordmark du recto ouvre mes réglages en retournant la pièce');
+  ok(!e.gate&&e.verso&&!w.gate&&!w.folding,'ordinateur · la touche de retournement ouvre mes réglages en retournant la pièce');
   await pg.click('#srch-x');
   await pg.waitForFunction(()=>window.__totehm_piece().recto&&!window.__totehm_piece().tourne,null,{timeout:4000}).catch(()=>{});
   e=await etat(pg); ok(!e.gate&&!e.verso,'la croix du verso retourné : retour au recto');
