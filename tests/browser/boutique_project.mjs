@@ -215,6 +215,9 @@ try{
       image.tagName==='IMG' && !image.closest('svg,button') && image.complete && image.naturalWidth>0 &&
       Math.abs(image.clientWidth/image.clientHeight-image.naturalWidth/image.naturalHeight)<.02),
     'la photo apparaît à son format d\'origine, hors de la touche, et la touche perforée reste là pour la reprendre');
+  ok(await spg.evaluate(()=>{ const p=document.getElementById('tz-camera-preview').getBoundingClientRect();
+      return p.height<=innerHeight*.37 && document.getElementById('tz-camera').getBoundingClientRect().bottom<=innerHeight; }),
+    'la photo tient dans l\'écran avec la touche perforée sous elle');
   if(out) await spg.screenshot({path:out+'/higher_photo_taken.png',animations:'disabled'});
   ok(await ville.isVisible() && !(await description.isVisible()) && !(await versStyle.isVisible()),
     'après la photo, seule la ville se dévoile');
