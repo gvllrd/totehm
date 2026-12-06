@@ -138,14 +138,11 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 #rdr-map-note:empty{display:none}
 #radar-tools{display:contents}
 #radar-tools:not(.is-placed)>*{visibility:hidden}
-#cmp,#rdr-here,#rdr-down,#rdr-zoom{position:absolute;z-index:5;translate:-50% 0}
+#cmp,#rdr-here,#rdr-down{position:absolute;z-index:5;translate:-50% 0}
 #cmp{font-size:8px;line-height:1.6;text-align:center;white-space:nowrap;min-height:42px}
 #rdr-here{--k2-d:43px}
 #rdr-here>img{pointer-events:none}
 #rdr-down{min-height:37px;white-space:nowrap;text-align:center}
-#rdr-zoom{display:flex;align-items:center;gap:5px}
-#rdr-zoom button{min-width:36px;min-height:36px;font-size:14px;line-height:1;text-align:center}
-#rdr-span{min-width:62px;padding:5px 8px;text-align:center;white-space:nowrap;font:400 9px/1.4 var(--mono);letter-spacing:.07em;color:var(--lo)}
 /* 23/11 : la grille descend sous la ligne de `#rdr-say` (« nothing near me yet… ») — le « + » ne la frôle plus */
 #rdr-g-f{padding:calc(124px + var(--top)) 12px calc(104px + var(--bot))}
 .empty{position:absolute;left:0;right:0;top:46%;padding:0 28px;text-align:center;font-size:10px;line-height:1.7;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
@@ -1054,7 +1051,6 @@ div:not(:has(> :not(br,wbr))):hover,
 #rdr-locate:hover,
 #rdr-loc-note:hover,
 #rdr-map-credit:hover,
-#rdr-span:hover,
 .empty:hover,
 .tl-kin:hover,
 .tl-time:hover,
@@ -1190,11 +1186,6 @@ body:has(.mc.is-in) #club-disc:hover,
       <button id="rdr-here" class="k2" type="button" data-hover-art aria-label="My position">
         <img src="/favicon.svg" width="20" height="20" alt="">
       </button>
-      <div id="rdr-zoom" role="group" aria-label="Radar range">
-        <button id="rdr-out" class="chip" type="button" aria-label="See further">&minus;</button>
-        <span id="rdr-span" role="status" aria-live="polite"></span>
-        <button id="rdr-in" class="chip" type="button" aria-label="See closer">+</button>
-      </div>
     </div>
     <div id="rdr-plus" hidden><button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot"><b aria-hidden="true">+</b><span>Spot</span></button></div>
   </div>
@@ -2037,7 +2028,6 @@ function porteeSet(z){
   RAD.z = z; RAD.range = radarRange();
   clearTimeout(porteeT);
   porteeT = setTimeout(() => { try{ localStorage.setItem('figher_portee', String(RAD.z)); }catch(_){} }, 400);
-  const b = $('rdr-span'); if(b) b.textContent = fmtDist(RAD.range);
   radarOn();
 }
 const portee = f => porteeSet(RAD.z * f);
@@ -2106,20 +2096,17 @@ function draw(t){
   const yOutils=RAD.compact?RAD.cy+12:RAD.cy+RAD.rpx+32;
   const ecartOutils=RAD.compact?57:ecart;
   const yListe=RAD.compact?RAD.cy+68:yOutils;
-  const yZoom=RAD.compact?RAD.cy-39:RAD.cy-RAD.rpx-68;
   const rHit=RAD.rpx+32;
-  const layout=[cxOutils,yOutils,ecartOutils,yListe,yZoom,RAD.cx,RAD.cy,rHit].map(n=>n.toFixed(1)).join('|');
+  const layout=[cxOutils,yOutils,ecartOutils,yListe,RAD.cx,RAD.cy,rHit].map(n=>n.toFixed(1)).join('|');
   if(tools._layout!==layout){
     tools._layout=layout; tools.classList.add('is-placed');
     const placer=(id,x,y)=>Object.assign($(id).style,{left:x+'px',top:y+'px'});
     placer('cmp',cxOutils-ecartOutils,yOutils);
     placer('rdr-here',cxOutils+ecartOutils,yOutils);
     placer('rdr-down',cxOutils,yListe);
-    placer('rdr-zoom',cxOutils,yZoom);
     placer('rdr-position',RAD.cx,RAD.cy);
     Object.assign(zone.style,{left:(RAD.cx-rHit)+'px',top:(RAD.cy-rHit)+'px',width:2*rHit+'px',height:2*rHit+'px'});
   }
-  { const b = $('rdr-span'); if(b){ const t = fmtDist(RAD.range); if(b.textContent !== t) b.textContent = t; } }
   paintCmp();
   const x = $('canvas').getContext('2d'), { dpr, cx, cy, rpx } = RAD;
   x.setTransform(dpr, 0, 0, dpr, 0, 0); if(RAD.dirty) x.clearRect(...RAD.dirty);
@@ -2231,7 +2218,7 @@ $('rdr-here').onclick=()=>releverPosition(true);
     if(d < RAD.rpx - 18 || d > RAD.rpx + 35) return;
     if(e.button!==0||RAD.turn) return;
     RAD.turn={id:e.pointerId,a:Math.atan2(q.x-RAD.cx,RAD.cy-q.y),h:RAD.head,debut:q,bouge:false};
-    cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation();
+    cv.setPointerCapture(e.pointerId); e.stopPropagation();
   });
   cv.addEventListener('pointermove', e => {
     if(!RAD.turn || e.pointerId !== RAD.turn.id) return;
@@ -2253,16 +2240,20 @@ $('rdr-here').onclick=()=>releverPosition(true);
     if(best) best.vitrine ? CD.ouvrir() : ouvrirDetail(best);
   });
 }
-/* ══ LA PORTÉE SE RÈGLE · 12/11 ══════════════════════════════════════════════════════════════════════
-   Deux boutons (× 1,6 par tap), deux doigts sur le disque, la molette sur l'ordinateur. L'anneau garde SA
-   priorité : son `pointerdown` s'arrête net (`stopImmediatePropagation`), donc tourner n'est jamais zoomer. */
+/* ══ ZOOM DIRECT SUR LE RADAR ══════════════════════════════════════════════════════════════════════════
+   Deux doigts sur le disque (pinch), molette ou trackpad dessus. Hors du disque, le défilement reste normal.
+   La rotation de l'anneau reste possible à un doigt ; un deuxième doigt donne priorité au zoom. */
 { const cv = $('radar-zone'), pz = new Map();
   const ici = e => { const r = $('canvas').getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
   const dedans = q => Math.hypot(q.x - RAD.cx, q.y - RAD.cy) <= RAD.rpx + 12;
   cv.addEventListener('pointerdown', e => {
     if(!dedans(ici(e))) return;
     pz.set(e.pointerId, { x:e.clientX, y:e.clientY });
-    if(pz.size === 2){ const [a, b] = [...pz.values()]; RAD.pinch = { d:Math.hypot(a.x - b.x, a.y - b.y) || 1, z:RAD.z }; }
+    if(pz.size === 2){
+      const [a, b] = [...pz.values()];
+      RAD.pinch = { d:Math.hypot(a.x - b.x, a.y - b.y) || 1, z:RAD.z };
+      RAD.turn = null; suppressClickUntil = Date.now() + 400;
+    }
   });
   cv.addEventListener('pointermove', e => {
     if(!pz.has(e.pointerId)) return;
@@ -2280,8 +2271,6 @@ $('rdr-here').onclick=()=>releverPosition(true);
     e.preventDefault(); e.stopPropagation();
     portee(Math.exp(e.deltaY * .0015));
   }, { passive:false });
-  $('rdr-out').onclick = () => portee(1.6);
-  $('rdr-in').onclick = () => portee(1 / 1.6);
 }
 addEventListener('resize', () => radarOn());
 $('v-radar').addEventListener('scroll', () => {
