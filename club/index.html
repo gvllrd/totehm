@@ -1082,15 +1082,10 @@ body:has(.mc.is-in) #club-disc:hover,
 <button id="club-disc" class="chip" type="button">Discover the Club</button>
 <div class="dc is-overlay has-cta has-x" id="cd" role="dialog" aria-modal="true" aria-label="Discover FIGHER CLUB" hidden>
   <div class="dc-stage">
-    <div class="dc-s"><h2 class="dc-h">Meet in reality.</h2><p class="dc-p">FIGHER CLUB: the spots of every member.</p></div>
-    <div class="dc-s"><h2 class="dc-h" data-tw>A spot is your TOTEHM Habit in action.</h2><p class="dc-p">Exact place. Exact time.
-Right people. Your conditions.</p></div>
-    <div class="dc-s"><h2 class="dc-h">Find habits like yours.</h2><p class="dc-p">Pick one of your Habits:
-the Radar shows spots with a similar Habit —
-and says why.</p></div>
-    <div class="dc-s"><h2 class="dc-h">See the strategy behind the gesture.</h2><p class="dc-p">Every spot shows its Habit box,
-its objectives and its repulsions.
-Never its media.</p></div>
+    <div class="dc-s"><h2 class="dc-h">Meet in reality.<br>With the right people.<br>At the right time.<br>In the right place.</h2><p class="dc-p">Find your people. Share the same Grind.</p></div>
+    <div class="dc-s"><h2 class="dc-h" data-tw>Find the spots that match your Grind.</h2><p class="dc-p">Your Habit becomes an action at a real place and time. Meet people or practise quietly — on your terms.</p></div>
+    <div class="dc-s"><h2 class="dc-h">Same Grind. Real connection.</h2><p class="dc-p">Your Grind is what you practise, what you aim for, what you overcome — and the vision you build. Find people moving in a similar direction.</p></div>
+    <div class="dc-s"><h2 class="dc-h">More than a place to go.</h2><p class="dc-p">Each Spot connects a Habit to a place and a moment. See its objectives, repulsions and vision: the intention behind the action.</p></div>
     <div class="dc-s"><h2 class="dc-h">Radar and Grid.</h2><p class="dc-p">See what is happening around you.
 Explore the whole Club.</p></div>
     <div class="dc-s"><h2 class="dc-h">Post a spot from here.</h2><p class="dc-p">Now or later. Here or elsewhere.
@@ -4373,6 +4368,8 @@ async function boot(){
   }
   paintMember(); peindreMode(); peindreBarre();
   DEMARRE = true;
+  // Visitors discover the human promise first; signed-in members go straight to the Radar.
+  if(!me && !historiqueSpot() && !new URLSearchParams(location.search).get("spot")) CD.ouvrir();
   await CLUBSP.lire();
   /* Un lien partagé ouvre ce spot, même s'il est absent de la grille. */
   const id=historiqueSpot()||new URLSearchParams(location.search).get('spot');
