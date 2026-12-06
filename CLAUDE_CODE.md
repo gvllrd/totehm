@@ -21,3 +21,8 @@ au `.env`, et qu'un Code node lit `$env.SB_KEY`.
 `TOTEHM_MASTER.md`, en tête : « Domaines et accès : remplacés le 21/10/2026 par CLAUDE.md, La vision ».
 ## 3 · Redéployer trois fonctions (la vision dans le Why + Find a Spot with ChatGPT, 05/12) — le cloud n'a pas de jeton Supabase
     cd backend && supabase functions deploy bot-reply bot-tick chatgpt-connector --project-ref abujjbkbbiumxrokozph --no-verify-jwt --use-api
+## 4 · Clé Stripe live expirée côté Supabase (mesuré le 06/12, `health` : `api_key_expired`, 401)
+Les fonctions Edge lisent `STRIPE_SECRET_KEY` dans les Secrets Supabase, pas dans le `.env` de la VM. Sur la VM, avec la clé live du `.env` :
+    export K=<clé sk_live du .env>; curl -s -u "$K:" https://api.stripe.com/v1/balance | grep -o '"livemode": *[a-z]*'      (attendu : true)
+    supabase secrets set STRIPE_SECRET_KEY="$K" --project-ref abujjbkbbiumxrokozph; unset K
+Si le curl répond `api_key_expired` : nouvelle clé dans Stripe (Higher, live, Developers › API keys), puis le `.env` de la VM et la commande ci-dessus.
