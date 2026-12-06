@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const PROJECT = Deno.env.get("SUPABASE_URL") || "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const MODEL = Deno.env.get("STONER_LLM_MODEL") || "gpt-5.4-mini";
+const MODEL = Deno.env.get("STONER_LLM_MODEL") || "gpt-6.2-sol";
 const ALLOWED = new Set(["https://www.totehm.space","https://totehm.space"]);
 const BASIS: Record<number,string> = {
   1:"Identify the repulsion as a cue, a stepping stone to practise a different response. Do not describe breathing.",
@@ -58,7 +58,7 @@ Deno.serve(async (req:Request)=>{
     const response=await fetch("https://api.openai.com/v1/chat/completions",{
       method:"POST",signal:AbortSignal.timeout(22000),
       headers:{"authorization":"Bearer "+key,"content-type":"application/json"},
-      body:JSON.stringify({model:MODEL,temperature:0.3,response_format:{type:"json_object"},max_completion_tokens:650,messages:[{role:"system",content:prompt+task},{role:"user",content:context}]})
+      body:JSON.stringify({model:MODEL,reasoning_effort:"medium",response_format:{type:"json_object"},max_completion_tokens:2000,messages:[{role:"system",content:prompt+task},{role:"user",content:context}]})
     });
     if(!response.ok){console.error("stoner llm upstream status",response.status);return json({error:"llm_unavailable"},503,origin)}
     const raw=await response.json();
