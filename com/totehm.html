@@ -2327,6 +2327,10 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 :is(.face-controls>.k2,#rdr-locate,.side-close):focus-visible::before,
 .k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
 /* ══ fin paper_keys ══ */
+/* 06/12 (Wah) : « la touche Close du Discover n'est pas la bonne touche ». Toute touche qui ferme une fenêtre
+   prend le capuchon de la touche de référence, celle du TOTEHM déployé (et de higher.boutique) : l'arête navy
+   de 4 px qui la fait sortir du fond, au lieu d'un noir sur noir qui l'aplatissait. */
+.side-close{--joy-vue:var(--navy,#333366)}
 #recto-controls :is(.k2,#joy){pointer-events:auto}
 #verso-controls>.k2{pointer-events:none}
 #srch.is-open #verso-controls>.k2{pointer-events:auto}
@@ -4229,13 +4233,31 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 @media(prefers-reduced-motion:reduce){.take-stage.is-entering{animation:none}.cap-b{transition:none}}
 /* ══ fin LES ÉTAPES DE PRISE ══ */
 #cap-in:not(.is-inline):has(>#cap-row:not([hidden])){
-  margin-top:max(56px,calc(env(safe-area-inset-top) + 48px),22dvh);background:none
+  margin-top:max(56px,calc(env(safe-area-inset-top) + 48px),calc(46dvh - 150px));background:none
 }
-#cap-row{justify-content:center;gap:clamp(8px,3vw,16px)}
-#cap-row .k2r{width:clamp(64px,18vw,84px);min-height:60px;justify-content:center;
-  --k2r-w:40px;--k2r-h:40px;touch-action:manipulation}
-#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed}
-#cap-row .paper-key>svg{stroke:currentColor}
+/* 06/12 (Wah) : « augmenter la taille des trois touches, adaptées à l'écran du téléphone, positionnées comme les
+   touches d'une manette PlayStation » + une quatrième, « un genre de Discover, très simple ». LE LOSANGE :
+   DISCOVER en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, le centre vide. Capuchons navy, comme la croix. */
+#cap-row{--capk-d:clamp(56px,16vw,68px);--capk-c:clamp(84px,24vw,104px);
+  display:grid;grid-template-columns:repeat(3,var(--capk-c));grid-template-rows:repeat(3,auto);
+  justify-content:center;align-items:center;gap:0}
+#cap-row>.cap-aide-k{grid-area:1/2}
+#cap-row>[data-capk="photo"]{grid-area:2/1}
+#cap-row>[data-capk="video"]{grid-area:2/3}
+#cap-row>[data-capk="file"]{grid-area:3/2}
+#cap-row .k2r{width:var(--capk-c);min-height:0;justify-content:center;gap:7px;
+  --k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
+#cap-row .cap-aide-k>.paper-key{--joy-vue:var(--blue)}
+#cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
+#cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
+#cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
+#cap-aide{width:min(100%,340px);align-self:center;margin:2px 0 0;padding:12px 14px;background:#0d0d14;
+  border-bottom:2px solid var(--blue);color:#c9c9d6;text-align:left;font:400 11px/1.55 'Space Mono',monospace}
+#cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
+#cap-aide p{margin:0}
+#cap-aide p+p{margin-top:6px}
+#cap-aide b{color:#fff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 #cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
 #prise{position:fixed;inset:0;z-index:245;background:rgba(0,0,0,.92);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:14px;padding:60px 14px 24px;overflow-y:auto}
@@ -6849,6 +6871,27 @@ function creerCapture(autorisee){
 }
 /* ══ fin LA CAPTURE DE MÉDIA ══ */
 const CAP=creerCapture(()=>!!me&&!RO);
+/* 06/12 (Wah) : la quatrième touche du losange, « un genre de Discover, très simple » : deux lignes qui disent quoi
+   prendre ici. Le texte suit l'endroit où la feuille est montée : la prise rapide, une box, un spot. */
+(()=>{
+  const inn=$('cap-in'), k=inn&&inn.querySelector('[data-capaide]'), aide=$('cap-aide'), cap=$('cap');
+  if(!k||!aide) return;
+  const TEXTES={
+    prise:[['A Spot','where you practise, shared with the Figher Club.'],['An illustration','a media that illustrates a box of your TOTEHM.'],['','Take it first, choose after.']],
+    box:[['A media','a photo, a video or a file that illustrates this box of your TOTEHM.']],
+    spot:[['A Spot','a photo or a short video of where you practise, for the Figher Club.']]
+  };
+  const ou=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
+  const montrer=v=>{
+    k.setAttribute('aria-expanded',v?'true':'false'); aide.hidden=!v;
+    if(v) aide.innerHTML=TEXTES[ou()].map(([t,d])=>'<p>'+(t?'<b>'+esc(t)+'</b> · ':'')+esc(d)+'</p>').join('');
+  };
+  k.addEventListener('click',e=>{ e.stopPropagation(); montrer(aide.hidden); });
+  inn.addEventListener('click',e=>{ if(e.target.closest('[data-capk]')) montrer(false); });
+  if(cap) new MutationObserver(()=>{ if(!cap.classList.contains('is-on')&&!inn.classList.contains('is-inline')) montrer(false); })
+    .observe(cap,{attributes:true,attributeFilter:['class']});
+  window.__totehm_cap_aide=()=>({ouvert:!aide.hidden,ou:ou(),texte:aide.textContent});
+})();
 
 /* ══ LA VIGNETTE D'UNE VIDÉO DU TOTEHM (seau `element-media`) · 20/10/2026 ══════════════════════════════
    Wah : « la vignette de la vidéo ne s'affiche pas bien … l'affichage des médias doit être optimal ». Un
@@ -10747,7 +10790,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-06-onglets-higher';
+const BUILD='2026-12-06-losange-prise';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17532,7 +17575,11 @@ function installerBoutonsPerfo(selecteur){
               x.arc(px,py,10+3*Math.sin((RM()?0:tps)/500),0,Math.PI*2); x.stroke(); }
             x.globalAlpha=1;
           }
-          x.fillStyle='#fff'; x.shadowColor='#fff'; x.shadowBlur=8; x.beginPath(); x.arc(cx,cy,4,0,Math.PI*2); x.fill(); x.shadowBlur=0;
+          /* 06/12 (Wah) : le curseur du membre est celui de figher.club, son favicon (assets/figher-club.svg) :
+             un disque navy, un point blanc au centre — 20 px, comme sur le radar et la carte du Club. */
+          x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=6; x.fillStyle='#333366';
+          x.beginPath(); x.arc(cx,cy,9.375,0,Math.PI*2); x.fill(); x.shadowBlur=0;
+          x.fillStyle='#fff'; x.beginPath(); x.arc(cx,cy,3.125,0,Math.PI*2); x.fill();
           for(let deg=0;deg<360;deg+=5){
             const an=deg*DEG, outer=rpx+12, inner=outer-(deg%45===0?10:deg%15===0?6:3);
             x.strokeStyle=deg%45===0?'rgba(255,255,255,.65)':'rgba(255,255,255,.25)';
@@ -18323,6 +18370,10 @@ function installerBoutonsPerfo(selecteur){
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
+      <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="Discover · what to take here">
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.5" focusable="false"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></span>
+        <span class="k2l">DISCOVER</span>
+      </button>
       <button type="button" class="k2r" data-capk="photo">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></span>
         <span class="k2l">PHOTO</span>
@@ -18336,6 +18387,7 @@ function installerBoutonsPerfo(selecteur){
         <span class="k2l">IMPORT</span>
       </button>
     </div>
+    <div id="cap-aide" role="region" aria-label="Discover" hidden></div>
     <button id="cap-back" type="button" class="take-secondary" hidden>Change mode</button>
     <div class="lv-note" id="cap-note" role="status" aria-live="polite"></div>
   </div>

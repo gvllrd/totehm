@@ -90,7 +90,21 @@ try{
       socles:touches.filter(t=>getComputedStyle(t,'::before').boxShadow===ombre&&ombre!=='none').length};
   });
   ok(capture.centre<=1&&capture.hauteur>.22&&capture.hauteur<.38&&capture.socles===3,
-    'prise rapide · trois touches en relief, centrées dans la partie haute');
+    'prise rapide · trois touches en relief (le capuchon navy de la croix), centrées dans la partie haute');
+  /* 06/12 (Wah) : les touches en LOSANGE, comme une manette PlayStation, plus grandes ; la quatrième est un petit Discover. */
+  const losange=await pg.evaluate(()=>{const c=k=>{const b=document.querySelector('#cap-row '+k+' .paper-key').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,d:b.width};};
+    return {h:c('[data-capaide]'),g:c('[data-capk="photo"]'),d:c('[data-capk="video"]'),b:c('[data-capk="file"]'),
+      mots:[...document.querySelectorAll('#cap-row .k2l')].map(e=>e.textContent).join('|')};});
+  const L=losange;
+  ok(L.mots==='DISCOVER|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
+     &&L.g.x<L.h.x&&L.h.x<L.d.x&&Math.abs((L.g.x+L.d.x)/2-L.h.x)<1&&L.h.d>=56,
+    'prise rapide · le losange : DISCOVER en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
+  await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
+  const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
+  ok(aide.ouvert&&aide.ou==='prise'&&/A Spot/.test(aide.texte)&&/An illustration/.test(aide.texte)&&/box of your TOTEHM/.test(aide.texte),
+    'prise rapide · [DISCOVER] dit en deux lignes quoi prendre : un Spot ou une illustration d’une box');
+  await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
+  ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(700);
   ok(!(await pg.evaluate(()=>document.getElementById('cap').classList.contains('is-on'))),'ÉCHAP referme la prise');
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
