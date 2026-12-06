@@ -59,7 +59,9 @@ try{
   restituerOrdre();
   await pg.waitForFunction(()=>document.querySelectorAll('#lv-sh-f [data-order-id]')[1]?.dataset.orderId==='em:3');
   const fiche=pg.locator('#tlv .tlv-s:not([inert])');
-  await fiche.getByText('Manage media',{exact:true}).click();
+  /* 06/12 : plus de tiroir Manage media — la touche ronde Delete de la vue de droite, directement */
+  ok(await fiche.getByText('Manage media',{exact:true}).count()===0&&await fiche.locator('.spot-key[data-tlv="del"] .paper-key').count()===1,
+    nom+' · la visionneuse porte la touche Delete de la vue de droite, sans tiroir');
   await fiche.getByRole('button',{name:'delete',exact:true}).click();
   await fiche.getByRole('button',{name:'delete?',exact:true}).click();
   await fiche.getByText('Couldn’t remove this media. Try again.',{exact:true}).waitFor();

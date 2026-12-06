@@ -2712,7 +2712,9 @@ body.gate.entered #bigT{pointer-events:none}
   /* 05/12 (Wah) : « vraiment dans l'extrémité du coin », la croix pareil à droite, le retournement aligné avec elles.
      Au téléphone les touches du haut se posent à 2 px des bords (une seule rangée : classement · retournement · croix,
      même hauteur, même écart) ; le filtre garde SA hauteur (y 60), sur l'axe du Plus. */
-  .face-controls{--paper-key-top:max(2px,env(safe-area-inset-top));--paper-key-edge:2px;--paper-key-gap:8px}
+  /* 06/12 (Wah) : « encore plus dans le coin », la croix et le retournement alignés dessus : 0 px des bords
+     (le capuchon garde 1 px d'air, son `inset`). Le T reste sur l'axe du TOTEHM, centré sur « TOT ». */
+  .face-controls{--paper-key-top:max(0px,env(safe-area-inset-top));--paper-key-edge:0px;--paper-key-gap:8px}
   /* ══ LE TÉLÉPHONE EN DEUX AXES · 05/12 (Wah) ══════════════════════════════════════════════════════════
      EN BAS, trois blocs côte à côte : TOTEHM · « + » · le manche. Le « + » au CENTRE, le wordmark agrandi
      (44 → 66 px) et centré sur la hauteur du manche, comme le « + ».
@@ -3623,6 +3625,17 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 .tlv-l{font:700 8.5px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .tlv-l i{font-style:normal}
 .tlv-x{position:absolute;z-index:3;top:calc(max(10px,env(safe-area-inset-top)) + 4px);right:10px}
+/* 06/12 (Wah) : SUR CHAQUE MÉDIA OUVERT, une touche SELECT (celle de l'atterrissage), en haut au centre : deux états,
+   le média SEUL — « le cadeau, sans rien » — ou TOUTES les infos (les touches, la box spatio-temporelle, la box).
+   Le choix vaut pour les deux visionneuses (vue de gauche `#tlv`, vue de droite `#rdr-sh`) et se garde. Dans le fil
+   des spots, la touche vit dans un dock collant de hauteur nulle : elle voyage avec le fil sans décaler l'aimant. */
+.media-sel{position:absolute;z-index:23;left:50%;transform:translateX(-50%);top:calc(max(6px,env(safe-area-inset-top)) + 32px)}
+.media-sel .k2l{color:#e4e4ed;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.media-sel-dock{position:sticky;top:0;height:0;z-index:23}
+:is(#tlv .tlv-b,#rdr-sh .ssp-info){transition:opacity .22s ease,visibility 0s linear 0s}
+body.media-nu :is(#tlv .tlv-b,#rdr-sh .ssp-info){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+@media(prefers-reduced-motion:reduce){:is(#tlv .tlv-b,#rdr-sh .ssp-info){transition:none!important}}
+.tlv-acts.spot-actions:has(>.spot-key){padding-bottom:0}
 /* 25/10 — retirer un média (Wah : « il faut pouvoir supprimer les media dans la vue de gauche et de droite ») : DEUX
    gestes — le premier arme (`is-sur`, « delete? », 3 s), le second retire. Rien ne part sur un tap égaré. */
 /* 14/11 (Wah) : « le bouton [Delete] de la vue de droite spot est le bon » — un seul format pour les deux
@@ -5287,6 +5300,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <!-- 14/11 — [delete] n'est plus ici : il vit dans la rangée d'actions de CHAQUE média, au-dessus de
              sa box, au format de la vue de droite (`remplir`). -->
         <button type="button" data-hover-art class="tlv-x k2 k2-x side-close" data-tlv="x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+        <button type="button" class="k2r is-select media-sel" data-hover-art data-media-sel aria-pressed="true" aria-label="Details shown · show the media alone"><i class="k2k" aria-hidden="true"></i><span class="k2l">Info</span></button>
       </div>
     </section>
 
@@ -5299,7 +5313,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <a id="rdr-map-credit" class="lv-act" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
       <p id="rdr-map-note" class="lv-act" role="status"></p>
       <div id="rdr-g" class="lv-act"><div id="rdr-g-f"></div></div>
-      <div id="rdr-sh" class="lv-act"><div id="rdr-sh-f"></div></div>
+      <div id="rdr-sh" class="lv-act"><div class="media-sel-dock"><button type="button" class="k2r is-select media-sel" data-hover-art data-media-sel aria-pressed="true" aria-label="Details shown · show the media alone"><i class="k2k" aria-hidden="true"></i><span class="k2l">Info</span></button></div><div id="rdr-sh-f"></div></div>
       <button type="button" id="rdr-x" data-hover-art class="lv-act k2 k2-x side-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
       <button type="button" id="rdr-grab" class="lv-act" aria-label="Lower the spot"><i aria-hidden="true"></i></button>
       <div id="rdr-flt" class="lsh-flt lv-act" role="group" aria-label="Spot controls">
@@ -9055,8 +9069,10 @@ function creerFeed(conf){
        dans la vue de gauche les boutons [Delete] dans la grid media (actuellement en haut à gauche) ». Il
        vit donc dans la MÊME rangée noire qu'un spot (`.ssp-row` + `.ssp-acts`), juste au-dessus de la box,
        et plus en bouton flottant dans un coin. Le niveau de la box se règle dans la box (16/11), pas ici. */
+    /* 06/12 (Wah) : « supprimer ce tiroir horrible Manage media et reprendre la touche Delete de la vue de droite » :
+       la MÊME touche ronde (icône rouge-violet, armée « delete? »), à la MÊME place du losange, au-dessus de la box. */
     if(b&&!b.firstChild) b.innerHTML=(retirable(x)
-        ?'<details class="card-more"><summary>Manage media</summary><span class="ssp-acts"><button type="button" data-tlv="del">delete</button></span></details><p class="tlv-note lv-note" role="status"></p>':'')
+        ?'<div class="ssp-acts spot-actions tlv-acts">'+toucheSpot('del',x.cle,'delete').replace('<button type="button" ','<button type="button" data-tlv="del" ')+'</div><p class="tlv-note lv-note" role="status"></p>':'')
       +loupeVue(boxDe(x,false));
     const m=sec.querySelector('.tlv-m'); if(!m) return;
     let el=m.firstChild;
@@ -9151,6 +9167,8 @@ function creerFeed(conf){
     r.addEventListener('click',async e=>{
       if(e.target.closest('[data-tlv="x"]')){ fermerV(); return; }
       const del=e.target.closest('[data-tlv="del"]');
+      /* la touche porte aussi `data-del` (sa couleur, sa place) : le fil des spots ne doit pas la reprendre */
+      if(del) e.stopPropagation();
       if(del){ if(del.disabled||!arme(del)) return;
         /* le bouton vit dans SA section : on retire CE média, pas « celui qui est vu » */
         const sec=del.closest('.tlv-s'), i=+sec.dataset.j, liste=VU.liste, note=sec.querySelector('.tlv-note');
@@ -9556,6 +9574,18 @@ function creerFeed(conf){
                    box:SF.box?SF.box.txt:'', on:[...SF.on], n:sfCount()}),
           etat:()=>Object.assign({},etat)};
 }
+/* 06/12 (Wah) : la touche SELECT d'un média ouvert — le média seul ou toutes les infos. */
+(()=>{
+  const CLE='totehm_media_nu';
+  let nu=false; try{ nu=localStorage.getItem(CLE)==='1'; }catch(_){}
+  const peindre=()=>{ document.body.classList.toggle('media-nu',nu);
+    document.querySelectorAll('[data-media-sel]').forEach(b=>{ b.setAttribute('aria-pressed',String(!nu));
+      b.setAttribute('aria-label',nu?'Media alone · show the details':'Details shown · show the media alone'); }); };
+  peindre();
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-media-sel]'); if(!b) return;
+    e.stopPropagation(); nu=!nu; try{ localStorage.setItem(CLE,nu?'1':'0'); }catch(_){} peindre(); },true);
+  window.__totehm_media_nu=()=>nu;
+})();
 const SH =creerFeed({sc:'lv-sh',  bx:'lv-sh-f',  say:'lv-sh-say', rail:'lv-sh-flt', src:'media', vide:'no media yet',
                      pick:'lv-sh-pick', panneau:'lv-sh-sf', grille:true});
 const SHS=creerFeed({sc:'rdr-sh', bx:'rdr-sh-f', say:'rdr-say',   rail:'rdr-flt',   src:'spots', vide:'no spot yet',
@@ -10796,7 +10826,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-06-touches-spot-logo';
+const BUILD='2026-12-06-select-media';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
