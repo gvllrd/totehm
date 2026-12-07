@@ -53,17 +53,14 @@ h1{font-family:var(--q);font-weight:700;font-size:30px;letter-spacing:.04em;text
 h2{font-family:var(--q);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:8px}
 .say{font-size:15px;line-height:1.75;color:var(--lo)}
 .say.mid{text-align:center;max-width:46ch;margin:0 auto}
-/* 07/12 (Wah) : « la police est trop petite » et « on devrait utiliser des surligneurs » — le texte grandit
-   (15 px), et ce qui décide un oui se SURLIGNE au navy du papier TOTEHM, en blanc. */
-.pin{color:#fff;background:#333366;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 07/12 (Wah) : « la police est trop petite » — le texte grandit (15 px) ; ce qui décide un oui reste en blanc. */
+.pin{color:#fff}
 .sep{height:1px;background:rgba(255,255,255,.12);margin:10px 0}
 /* LES CHIFFRES — ce qui décide un oui, en gros et sans phrase autour. */
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .num{background:var(--s2);border-radius:var(--r);padding:12px 10px;text-align:center}
 .num b{display:block;font-family:var(--q);font-weight:700;font-size:24px;color:#fff;letter-spacing:.02em;line-height:1.15}
 .num span{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo);margin-top:5px}
-.card{background:var(--s2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
-.card h2{margin:0}
 ul{list-style:none;display:flex;flex-direction:column;gap:7px}
 li{font-size:14.5px;line-height:1.75;color:var(--lo);padding-left:14px;position:relative}
 li::before{content:'·';position:absolute;left:3px;color:#fff}
@@ -91,11 +88,16 @@ textarea.field{resize:vertical;min-height:90px;font-family:var(--mono);font-size
 .note.ok{color:var(--ok)}.note.no{color:#fff}
 .legal{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:center;line-height:1.9}
 .pot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-details{background:var(--s2);border-radius:var(--r);padding:12px 14px}
-summary{font-family:var(--q);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;cursor:pointer;list-style:none}
+/* 07/12 (Wah) : « des box tiroirs ». Galerie, artiste, déroulé, accord : quatre tiroirs, UN SEUL ouvert (`name`),
+   comme la FAQ Hand Painting. Restent ouverts : le titre, les six chiffres, et la porte. */
+details{background:var(--s2);border-radius:var(--r);padding:0 16px;transition:background .15s}
+details[open]{background:var(--s3);padding-bottom:16px}
+summary{font-family:var(--q);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;cursor:pointer;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+details ul,details ol{margin-top:6px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:' +';color:var(--lo)}
-details[open] summary::after{content:' −'}
+summary::after{content:'+';color:var(--lo);font-size:18px;font-weight:400}
+details[open] summary::after{content:'−'}
 details .say{margin-top:10px}
 details .say + .say{margin-top:7px}
 </style>
@@ -119,8 +121,8 @@ details .say + .say{margin-top:7px}
     <div class="num"><b>2 weeks</b><span>to paint it</span></div>
   </div>
 
-  <div class="card">
-    <h2>For a gallery</h2>
+  <details name="atelier">
+    <summary>For a gallery</summary>
     <ul>
       <li><span class="pin">Paid commissions, not projects.</span> The client pays a 770 € deposit before anything starts. Nobody is asked to work on a maybe.</li>
       <li><span class="pin">The artist is one of yours.</span> We bring the brief and the budget; you choose the name that fits it.</li>
@@ -128,10 +130,10 @@ details .say + .say{margin-top:7px}
       <li><span class="pin">One gallery per city</span>, six months of exclusivity, renewed as long as pieces are made.</li>
       <li>We handle the client, the brief, the material study, the payment and the after-sale. You bring the artist and the address.</li>
     </ul>
-  </div>
+  </details>
 
-  <div class="card">
-    <h2>For an artist</h2>
+  <details name="atelier">
+    <summary>For an artist</summary>
     <ul>
       <li><span class="pin">55 % of the artwork</span>, paid through the gallery, on a piece that already has a buyer.</li>
       <li><span class="pin">A brief with a story.</span> Every commission comes from one element of the owner's life — a habit, a vision, a story they wrote. You are not decorating a bag, you are painting someone.</li>
@@ -139,9 +141,10 @@ details .say + .say{margin-top:7px}
       <li>Two weeks per piece, from the day the brief is signed.</li>
       <li>Your name travels with the work, on the piece's certificate.</li>
     </ul>
-  </div>
+  </details>
 
-  <h2>How a commission runs</h2>
+  <details name="atelier">
+    <summary>How a commission runs</summary>
   <ol>
     <li>An owner deposits a project and pays <span class="pin">770 €</span>. Photo or video of the piece, the exact product, their city, their budget, and the element of their life to paint.</li>
     <li>The material is read automatically, then by us. If the piece cannot take the work, the deposit is refunded in full and nothing else happens.</li>
@@ -150,8 +153,9 @@ details .say + .say{margin-top:7px}
     <li>Two weeks later the work is back at the gallery, photographed and certified.</li>
     <li>The owner collects it. The artist and the gallery are paid on the artwork, the deposit counts towards it.</li>
   </ol>
+  </details>
 
-  <details>
+  <details name="atelier">
     <summary>The agreement, in one page</summary>
     <p class="say">We sign one page, by email, and it says exactly this:</p>
     <p class="say">· <span class="pin">The gallery</span> is the sole intermediary for TOTEHM in its city for <span class="pin">six months</span>, renewed tacitly as long as at least one piece is made per period.</p>
@@ -191,7 +195,7 @@ details .say + .say{margin-top:7px}
    le droit d'appeler cette fonction. Tout est revalidé par le serveur. */
 const FN = 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/atelier';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-const BUILD = '2026-12-07-atelier-lisible';
+const BUILD = '2026-12-07-atelier-tiroirs';
 const $ = id => document.getElementById(id);
 let KIND = 'gallery', BUSY = false, SENT = false;
 
@@ -213,6 +217,9 @@ function porte(k){
   $('f-city-why').textContent = MOTS[k].city;
 }
 document.querySelectorAll('.door').forEach(b => b.onclick = () => porte(b.dataset.k));
+/* Les tiroirs : un seul ouvert (l'attribut `name` le fait déjà dans les navigateurs récents). */
+const TIROIRS = [...document.querySelectorAll('details[name="atelier"]')];
+TIROIRS.forEach(d => d.addEventListener('toggle', () => { if(d.open) TIROIRS.forEach(o => { if(o !== d) o.open = false; }); }));
 
 const dit = (txt, cls) => { const n = $('note'); n.className = 'note ' + (cls || ''); n.textContent = txt; };
 
