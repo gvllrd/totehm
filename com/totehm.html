@@ -1152,7 +1152,7 @@ body.v-visions{--paper:#2b3a73}
 .k2-f{color:#333366}
 .k2-z{color:#d8d8e0}
 .k2-q{color:#36498c}
-.k2-q>svg>path{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.k2-q>svg>path{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 /* NAVY — dans le TOTEHM déployé (Wah, 26/11). Le corps prend le navy de la marque ; la croix reste rouge-violet,
    et le retournement passe au BLANC (navy sur navy ne se verrait pas). */
 .k2.is-navy{background:radial-gradient(circle at 50% 32%,#3a3a6e 0 36%,#262650 64%,#15152e 100%);
@@ -4269,7 +4269,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
 #cap-row .cap-aide-k>.paper-key{--joy-vue:var(--blue)}
 #cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
-#cap-row .cap-aide-k>.paper-key>svg{stroke:#b0b0ba;width:calc(var(--capk-d) * .64);height:calc(var(--capk-d) * .64)}
+#cap-row .cap-aide-k>.paper-key>svg{width:calc(var(--capk-d) * .56);height:calc(var(--capk-d) * .56)}
 #cap-row .cap-aide-k[aria-expanded="true"]>.paper-key>svg{stroke:#fff}
 #cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
 #cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
@@ -4534,6 +4534,7 @@ body:not(.member) #lv-search-k{display:none}
 /* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
 @supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
 #lvd{--lvh-art-size:clamp(216px,32dvh,280px);--dc-ill-h:var(--lvh-art-size);--dc-ins-b:152px;--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;
+  --lvh-paper-size:clamp(112px,17dvh,152px);--lvh-section-gap:clamp(16px,2.7dvh,26px);--lvh-copy-gap:clamp(14px,2.4dvh,21px);
   --lvh-size:min(var(--lvh-s),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
 #lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
@@ -4563,6 +4564,7 @@ body:not(.member) #lv-search-k{display:none}
 #lvd .lvh-f,#lvd .lvh-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
+#lvd[data-scene="higher"] .lvh-f{--lvh-size:var(--lvh-paper-size)}
 #lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
@@ -4610,37 +4612,38 @@ body:not(.member) #lv-search-k{display:none}
 }
 #lvd .lvh-gp-turn.is-user{background:#36363c;border-radius:6px}
 /* Le verso du dashboard dans le carré perforé du TOTEHM. */
-#lvd .lvh-pap{position:relative;width:var(--lvh-size);height:var(--lvh-size);flex:none;background:var(--perfo) 0 0/100% 100% no-repeat}
-#lvd .lvh-vs{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:5px}
-#lvd .lvh-q{width:100%;text-align:center;font:400 calc(var(--lvh-size) * .23)/1.15 Quantico,sans-serif;
+#lvd .lvh-pap{position:relative;width:var(--lvh-paper-size);height:var(--lvh-paper-size);flex:none;background:var(--perfo) 0 0/100% 100% no-repeat}
+#lvd .lvh-vs{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:7px}
+#lvd .lvh-q{width:100%;text-align:center;font:700 calc(var(--lvh-paper-size) * .23)/1.15 Quantico,sans-serif;
   letter-spacing:.04em;color:#fbd5ca;min-height:1.15em;text-transform:uppercase}
 #lvd .lvh-q i{font-style:normal}
 #lvd .lvh-q::after{content:'';display:inline-block;width:.06em;height:.9em;background:#fbd5ca;vertical-align:-.08em;margin-left:.07em;opacity:0}
 #lvd .lvh-b.is-frappe .lvh-q::after{animation:dc-car 1s step-end infinite}
-#lvd .lvh-r{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:100%;opacity:0;transition:opacity .4s ease}
-#lvd .lvh-r .vs-month{flex-direction:row;align-items:baseline;gap:3px}
-#lvd .lvh-r .vs-month b{font-size:calc(var(--lvh-size) * .19)}
-#lvd .lvh-r .vs-month i,#lvd .lvh-stop{font:400 calc(var(--lvh-size) * .10)/1.2 'Space Mono',monospace;
-  letter-spacing:0;text-transform:none;color:#b8b8c2;white-space:nowrap}
+#lvd .lvh-r{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;width:100%;opacity:0;transition:opacity .4s ease;
+  font:400 calc(var(--lvh-paper-size) * .113)/1.2 'Space Mono',monospace;color:#b8b8c2}
+#lvd .lvh-r .vs-month{flex-direction:row;align-items:baseline;gap:.3em}
+#lvd .lvh-r .vs-month :is(b,i){font:inherit;letter-spacing:0;text-transform:none}
+#lvd .lvh-r .vs-month b{font-weight:700;color:#fff}
 #lvd .lvh-b.is-res .lvh-r{opacity:1}
 #lvd .lvh-rd{transform:scale(.72)}
 #lvd[data-scene="club"] .lvh-rd{opacity:1;transform:none}
 #lvd .lvh-what{opacity:0;visibility:hidden;transition:opacity .28s ease}
 #lvd[data-etape="2"] .is-on .lvh-what{opacity:1;visibility:visible}
 #lvd:focus{outline:none}
-#lvd .lvh-screen{gap:10px}
+#lvd .lvh-screen{gap:var(--lvh-section-gap)}
 #lvd .lvh-title{text-wrap:balance}
+#lvd .lvh-heading{display:grid;justify-items:center;gap:6px}
 #lvd .lvh-art{width:100%;margin:0;display:grid;justify-items:center;gap:6px}
 #lvd .lvh-frame{height:calc(var(--lvh-size) + 4px)}
+#lvd :is([data-scene="higher"],[data-scene="inspiration"]) .lvh-frame{height:calc(var(--lvh-paper-size) + 4px)}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
-#lvd .lvh-first,#lvd .lvh-copy{display:grid;justify-items:center;gap:12px}
+#lvd .lvh-first,#lvd .lvh-copy{display:grid;justify-items:center;gap:var(--lvh-copy-gap)}
 #lvd .lvh-first-copy{display:grid;justify-items:center}
 #lvd .lvh-first-copy [role="tabpanel"]{grid-area:1/1}
 #lvd .lvh-first-copy [aria-hidden="true"]{visibility:hidden}
 #lvd .lvh-science{font-size:10px;line-height:1.4;color:#aaaab1;text-align:center}
 #lvd :is(.lvh-talk,.lvh-science)[aria-hidden="true"]{display:none}
-#lvd .lvh-training{gap:5px}
-#lvd .lvh-subtitle{margin:0;font:400 clamp(15px,2.1vw,19px)/1.2 Quantico,sans-serif;color:#fff}
+#lvd .lvh-subtitle{margin:0;font:400 clamp(15px,4.2vw,21px)/1.2 Quantico,sans-serif;color:#fff}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
   width:min(100%,360px);--k2r-w:60px;--k2r-h:60px;opacity:0;visibility:hidden;transition:opacity .24s ease}
 #lvd[data-tabs-ready] .is-on .lvh-tabs{opacity:1;visibility:visible}
@@ -4658,7 +4661,9 @@ body:not(.member) #lv-search-k{display:none}
 #lvd .lvh-tabs .k2l{flex-direction:column;gap:3px;line-height:1.1;white-space:nowrap;min-height:30px}
 #lvd .lvh-tab-badge{display:block;width:48px;height:16px}
 #lvd .lvh-totehm{letter-spacing:0px!important;white-space:nowrap}
-#lvd .lvh-negative,#lvd .lvh-power{padding:.02em .22em;color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#lvd :is(.lvh-negative,.lvh-power){display:inline-grid;padding:.02em .22em;color:#fff;white-space:nowrap}
+#lvd :is(.lvh-negative,.lvh-power)>span,#lvd :is(.lvh-negative,.lvh-power)::after{grid-area:1/1}
+#lvd :is(.lvh-negative,.lvh-power)::after{content:attr(data-largeur);visibility:hidden}
 #lvd .lvh-negative{background:#642959}
 #lvd .lvh-power{background:#253973}
 #lvd .lvh-actions{bottom:92px;visibility:hidden}
@@ -4669,16 +4674,16 @@ body:not(.member) #lv-search-k{display:none}
 @media(hover:hover){#lvd-cta:hover{filter:brightness(1.25)}}
 #lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3}
 @media(max-height:760px){
-  #lvd{--dc-ins-t:66px;--dc-ins-b:164px;--lvh-art-size:clamp(199px,32dvh,240px)}
-  #lvd .lvh-screen{gap:6px}
-  #lvd .lvh-first{gap:7px}
+  #lvd{--dc-ins-t:66px;--dc-ins-b:164px;--lvh-art-size:clamp(199px,32dvh,240px);
+    --lvh-paper-size:clamp(108px,18dvh,128px);--lvh-section-gap:13px;--lvh-copy-gap:12px}
   #lvd .lvh-talk{margin-bottom:0}
   #lvd .lvh-talk-card{gap:2px;padding-block:5px}
   #lvd .lvh-tabs{--k2r-w:52px;--k2r-h:52px}
   #lvd .lvh-key-logo{inset:8px}
 }
 @media(max-height:660px){
-  #lvd{--dc-ins-t:52px;--dc-ins-b:130px;--lvh-art-size:clamp(176px,33dvh,205px)}
+  #lvd{--dc-ins-t:52px;--dc-ins-b:130px;--lvh-art-size:clamp(176px,33dvh,205px);
+    --lvh-paper-size:clamp(96px,18dvh,118px);--lvh-section-gap:8px;--lvh-copy-gap:9px}
   #lvd .lvh-actions{bottom:67px}
   #lvd .lvh-tabs{--k2r-w:46px;--k2r-h:46px}
   #lvd .lvh-key-logo{inset:7px}
@@ -4687,14 +4692,19 @@ body:not(.member) #lv-search-k{display:none}
   #lvd{--dc-ins-b:157px}
   #lvd .lvh-actions{bottom:84px}
 }
+@media(max-width:360px) and (max-height:620px){
+  #lvd{--dc-ins-b:142px}
+  #lvd .lvh-tg .lvh-talk-card{grid-template-columns:max-content minmax(0,1fr);column-gap:8px;align-items:center}
+  #lvd .lvh-tg :is(.lvh-tg-from,.lvh-tg-why,.lvh-tg-actions){grid-column:1/-1}
+}
 @media(max-height:500px) and (min-width:600px){
-  #lvd{--dc-ins-t:46px;--dc-ins-b:106px;--lvh-art-size:clamp(132px,43dvh,195px);
+  #lvd{--dc-ins-t:46px;--dc-ins-b:106px;--lvh-art-size:clamp(132px,43dvh,195px);--lvh-paper-size:clamp(86px,26dvh,120px);
     --lvh-size:min(var(--lvh-s),22dvh,calc((50vw - var(--dc-ins-x) - 24px - 2 * var(--lvh-gap)) / 3))}
   #lvd .lvh-actions,#lvd.is-last .lvh-actions{bottom:45px}
   #lvd .lvh-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-areas:"title art" "copy art";
-    align-content:center;justify-items:center;gap:7px 16px}
-  #lvd .lvh-title{grid-area:title}
+    align-content:center;justify-items:center;gap:10px 24px}
+  #lvd .lvh-screen>:is(.lvh-heading,.lvh-title){grid-area:title}
   #lvd .lvh-art{grid-area:art;align-self:center}
   #lvd :is(.lvh-first,.lvh-copy):not([role="tabpanel"]){grid-area:copy}
   #lvd .lvh-cta-badge{width:144px}
@@ -5460,13 +5470,15 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="higher" data-cta="higher">
-      <h2 class="dc-tw lvh-title">Train your brain for greatness.</h2>
+      <div class="lvh-heading">
+        <h2 class="dc-tw lvh-title">Train your brain for greatness.</h2>
+        <p class="lvh-what lvh-subtitle">Turn <span class="lvh-negative" data-largeur="weakness"><span>negative</span></span> into <span class="lvh-power" data-largeur="confidence"><span>power</span></span>.</p>
+      </div>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
         <figcaption class="dc-fine lvh-what lvh-science">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</figcaption>
       </figure>
-      <div class="lvh-what lvh-copy lvh-training">
-        <p class="lvh-subtitle">Turn <span class="lvh-negative">negative</span> into <span class="lvh-power">power</span>.</p>
+      <div class="lvh-what lvh-copy">
         <p class="dc-p">The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.</p>
       </div>
     </div>
@@ -17487,6 +17499,9 @@ function installerBoutonsPerfo(selecteur){
       const ecrans=[...el.querySelectorAll('.dc-s')];
       const listeApercus=el.querySelector('.lvh-tabs'), apercus=[...listeApercus.querySelectorAll('[role="tab"]')];
       const libelle=cta.querySelector('.lvh-cta-label');
+      const contrastes=[['negative','power'],['weakness','strength'],['fear','courage'],['doubt','confidence']];
+      const termes=el.querySelectorAll('.lvh-subtitle :is(.lvh-negative,.lvh-power)>span');
+      let contrasteTimer=0;
       let dc=null, ouvert=false, origine=null, t=0, illus=false, apercuActif=apercus[0];
       /* ⚠️ 27/11 (Wah) : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ». L'objet n'imite donc
          plus le logo : il EST le logo. On CLONE `#gate-logo` et on le pose dans le panneau central natif, à la place
@@ -17537,7 +17552,7 @@ function installerBoutonsPerfo(selecteur){
         totehm:{label:'my strategy'},
         telegram:{label:'my Telegram'},
         gpt:{label:'my GPT'},
-        eco:{label:'my ecosystem'},
+        eco:{label:'my inspiration'},
         higher:{label:'my mind'},
         club:{label:'my meetups', url:'https://www.figher.club/'}
       };
@@ -17608,6 +17623,20 @@ function installerBoutonsPerfo(selecteur){
         if(dc) dc.rafraichir(true); }
       let ouvertureTimer=0, versoTimer=0, sceneActive='';
       const mouvementReduit=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function alternerContrastes(){
+        let paire=0;
+        termes.forEach((terme,i)=>{ terme.textContent=contrastes[0][i]; });
+        if(mouvementReduit()) return;
+        contrasteTimer=setInterval(()=>{
+          if(document.hidden||mouvementReduit()) return;
+          paire=(paire+1)%contrastes.length;
+          termes.forEach((terme,i)=>{
+            terme.textContent=contrastes[paire][i];
+            terme.animate?.([{opacity:0,transform:'translateY(.12em)'},{opacity:1,transform:'none'}],
+              {duration:260,easing:'ease-out'});
+          });
+        },3600);
+      }
       function caler(){
         const source=$('gate-logo'), centre=$('lvd-sf')?.querySelector('.sfv-g');
         if(!source || !centre || !source.offsetWidth) return;
@@ -17743,9 +17772,10 @@ function installerBoutonsPerfo(selecteur){
       }
       function etapeRecit(etape){
         masquerActions();
+        clearInterval(contrasteTimer);
         if(!ouvert || etape!==2) return;
         caler();
-        if(el.dataset.scene==='higher') video(true);
+        if(el.dataset.scene==='higher'){ video(true); alternerContrastes(); }
         const reveler=()=>{
           el.dataset.tabsReady='';
           el.dataset.actionsReady='';
@@ -17787,6 +17817,7 @@ function installerBoutonsPerfo(selecteur){
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
         ouvert=false; masquerActions(); dc.activer(false); RADAR.off(); video(false);
+        clearInterval(contrasteTimer);
         clearTimeout(ouvertureTimer);
         clearTimeout(versoTimer);
         el.classList.remove('is-open'); body.classList.remove('is-dc');
@@ -18365,7 +18396,7 @@ function installerBoutonsPerfo(selecteur){
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
       <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
-        <span class="k2k paper-key k2-q" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></span>
+        <span class="k2k paper-key k2-q" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></span>
         <span class="k2l">WHAT FOR?</span>
       </button>
       <button type="button" class="k2r" data-capk="photo">

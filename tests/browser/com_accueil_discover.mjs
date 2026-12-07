@@ -226,7 +226,7 @@ try{
     ['higher','lvh-pp','Train your brain for greatness.','Higher my mind',
       'The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.',
       'BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION & EEG FOCUS RESEARCH'],
-    ['inspiration','lvh-pp','Learn from people who’ve achieved greatness.','Higher my ecosystem',
+    ['inspiration','lvh-pp','Learn from people who’ve achieved greatness.','Higher my inspiration',
       "Step inside a creator's TOTEHM and experience high-level habits and frameworks in action.",
       'ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING & DELIBERATE PRACTICE'],
     ['club','lvh-rd','Bring your greatness to life.','Higher my meetups',
@@ -241,26 +241,37 @@ try{
       await pg.waitForFunction(()=>+getComputedStyle(document.getElementById('lvd-vid')).opacity>.98);
       const stoner=await pg.evaluate(()=>{
         const neg=document.querySelector('#lvd .dc-s.is-on .lvh-negative'), power=document.querySelector('#lvd .dc-s.is-on .lvh-power');
-        return {sousTitre:neg.closest('.lvh-subtitle')?.textContent, negative:getComputedStyle(neg).color, power:getComputedStyle(power).color,
+        const sousTitre=neg.closest('.lvh-subtitle'), titre=sousTitre.previousElementSibling;
+        return {sousTitre:sousTitre.textContent,sousLeTitre:titre?.classList.contains('lvh-title')
+          &&Math.abs(sousTitre.getBoundingClientRect().top-titre.getBoundingClientRect().bottom-6)<1,
+          negative:getComputedStyle(neg).color, power:getComputedStyle(power).color,
           negFond:getComputedStyle(neg).backgroundColor, powFond:getComputedStyle(power).backgroundColor};
       });
-      ok(stoner.sousTitre==='Turn negative into power.'&&stoner.negative==='rgb(255, 255, 255)'&&stoner.negFond==='rgb(100, 41, 89)'
+      ok(stoner.sousTitre==='Turn negative into power.'&&stoner.sousLeTitre&&stoner.negative==='rgb(255, 255, 255)'&&stoner.negFond==='rgb(100, 41, 89)'
         &&stoner.power==='rgb(255, 255, 255)'&&stoner.powFond==='rgb(37, 57, 115)',
-        'Stoner : negative et power sont blancs sur leurs blocs → '+JSON.stringify(stoner));
+        'Stoner : le sous-titre à deux blocs est directement sous le titre → '+JSON.stringify(stoner));
+      await pg.waitForFunction(()=>document.querySelector('#lvd .lvh-subtitle').textContent==='Turn weakness into strength.');
+      ok(true,'Stoner : weakness et strength remplacent les deux termes ensemble');
     }
     if(x.scene==='inspiration'){
       await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-r')).opacity>.95);
       const offre=await pg.evaluate(()=>{
         const papier=document.querySelector('#lvd .lvh-pap'), nom=papier.querySelector('.lvh-q');
         const {width,height,left,right}=papier.getBoundingClientRect(), prix=papier.querySelector('.vs-month b');
+        const periode=papier.querySelector('.vs-month i'), stop=papier.querySelector('.lvh-stop');
+        const sNom=getComputedStyle(nom), sPrix=getComputedStyle(prix), sPeriode=getComputedStyle(periode);
         return {carre:Math.abs(width-height)<1, nom:nom.textContent, casse:getComputedStyle(nom).textTransform,
-          corail:getComputedStyle(nom).color, montant:prix.textContent, tailleNom:parseFloat(getComputedStyle(nom).fontSize),
-          taillePrix:parseFloat(getComputedStyle(prix).fontSize), periode:papier.querySelector('.vs-month i').textContent,
+          corail:sNom.color, policeNom:sNom.fontFamily, grasNom:sNom.fontWeight, montant:prix.textContent,
+          grasPrix:sPrix.fontWeight, grasPeriode:sPeriode.fontWeight, periode:periode.textContent,
+          taillePrix:sPrix.fontSize, taillePeriode:sPeriode.fontSize, tailleStop:getComputedStyle(stop).fontSize,
+          memePolice:sPrix.fontFamily===sPeriode.fontFamily,
           tient:prix.parentElement.getBoundingClientRect().left>=left&&prix.parentElement.getBoundingClientRect().right<=right};
       });
       ok(offre.carre&&offre.nom==='kai'&&offre.casse==='uppercase'&&offre.corail==='rgb(251, 213, 202)'&&offre.tient
-        &&offre.montant==='555€'&&offre.periode==='/ year'&&offre.tailleNom>=23&&offre.taillePrix>=20,
-        'Inspiration reprend le verso du dashboard après la frappe du nom → '+JSON.stringify(offre));
+        &&offre.policeNom.includes('Quantico')&&offre.grasNom==='700'&&offre.montant==='555€'&&offre.periode==='/ year'
+        &&offre.memePolice&&offre.taillePrix===offre.taillePeriode&&offre.taillePrix===offre.tailleStop
+        &&offre.grasPrix==='700'&&offre.grasPeriode==='400',
+        'Inspiration : Kai en Quantico corail gras, le montant en gras à la taille du reste du prix → '+JSON.stringify(offre));
     }
     await pg.waitForFunction(()=>!document.querySelector('#lvd .dc-s.is-on').getAnimations().length);
     const note=await legende(pg,['.sfv-g','.lvh-vid','.lvh-pap','.dc-radar'][k]);
@@ -401,7 +412,7 @@ try{
   await pg.click('#lvd-tab-totehm');
   for(let k=0;k<4;k++){ if(k) await avance(pg,1); portes.push((await ecran(pg)).cta); }
   ok(JSON.stringify(portes)===JSON.stringify(['Higher my Telegram','Higher my GPT','Higher my strategy',
-     'Higher my mind','Higher my ecosystem','Higher my meetups']),
+     'Higher my mind','Higher my inspiration','Higher my meetups']),
      'le menu suit le nouveau récit → '+JSON.stringify(portes));
   const cal2=await pg.evaluate(()=>{const r=n=>{const q=n.getBoundingClientRect();return [Math.round(q.x),Math.round(q.y),Math.round(q.width)];};
     return {a:r(document.getElementById('gate-asteroid')),d:r(document.querySelector('#lvd .lvh-pp .sfv-g'))};});

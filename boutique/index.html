@@ -651,7 +651,7 @@ body:has(#hb.is-on[data-mode="board"]) #slogan{visibility:hidden}
 .k2-f{color:#333366}
 .k2-z{color:#d8d8e0}
 .k2-q{color:#36498c}
-.k2-q>svg>path{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.k2-q>svg>path{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 /* NAVY — dans le TOTEHM déployé (Wah, 26/11). Le corps prend le navy de la marque ; la croix reste rouge-violet,
    et le retournement passe au BLANC (navy sur navy ne se verrait pas). */
 .k2.is-navy{background:radial-gradient(circle at 50% 32%,#3a3a6e 0 36%,#262650 64%,#15152e 100%);
@@ -1474,7 +1474,7 @@ const PASSAGE=(()=>{
     <section class="tzv" id="tzv-center" data-pos="center" tabindex="-1" aria-label="Totehmize"></section>
     <section class="tzv" id="tzv-element" data-pos="left" tabindex="-1" aria-label="Choose an element of my TOTEHM">
       <div class="tz-step">
-        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-el-why" hidden><p>Every piece starts with you. Unfold your TOTEHM and pick the box that moves you most — a habit you live by, an objective you chase, a vision you hold. My Grind opens your objectives, habits and repulsions.</p><p>Its words, its colours and the photos linked to it become the soul of your artwork. Nothing here yet? Tap + and write your first box: one is enough.</p></div>
       <div id="tz-papers" role="group" aria-label="My TOTEHM views">
@@ -1511,7 +1511,7 @@ const PASSAGE=(()=>{
           aria-label="Select Hand Painting or Streetwear" aria-controls="tz-sw tz-hp">
           <i class="k2k" aria-hidden="true"></i><span class="k2l"><span class="tz-label-sw">Streetwear</span><span class="tz-label-hp">Hand Painting</span></span>
         </button>
-        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-cl-info" hidden>
         <p><span id="tz-piece-title">Choose your own cloth or accessory</span>. This is the canvas your story will live on. Pick a made-to-order Streetwear garment, or bring a piece you already love for Hand Painting.</p>
@@ -1589,7 +1589,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-style" data-pos="right" tabindex="-1" aria-label="The artistic style">
       <div class="tz-step">
-        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a style?" aria-expanded="false" aria-controls="tz-st-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a style?" aria-expanded="false" aria-controls="tz-st-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-st-why" hidden><p>Your style is the voice of your piece. Each one is a curated world of marks, textures and colours — pick the one that feels like you, and tap the magnifier to dive in.</p><p id="tz-st-why-hp">For Hand Painting, choose your artwork budget below: it sets the level of the artist we bring to you.</p></div>
       <div id="tz-styles" role="group" aria-label="Curated styles"></div>
@@ -1603,7 +1603,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-name" data-pos="name" tabindex="-1" aria-label="Name the piece">
       <div class="tz-step">
-        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="tz-nm-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-nm-why" hidden><p>The name is your signature, printed on your piece. Anyone who spots it in the street can type it into Decode and discover the story behind it — free, anywhere.</p></div>
       <button type="button" class="k2 bq-paper-key tz-advance" data-next="down" aria-label="Review my piece" aria-disabled="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
@@ -1611,7 +1611,7 @@ const PASSAGE=(()=>{
 
     <section class="tzv" id="tzv-order" data-pos="down" tabindex="-1" aria-label="Review and order">
       <div class="tz-step">
-        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after payment?" aria-expanded="false" aria-controls="tz-od-why"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
       </div>
       <div class="tz-panel" id="tz-od-why" hidden>
         <p id="tz-od-street" hidden>Your payment sets everything in motion: your artwork is created, your garment is made to order, then it travels to you.</p>

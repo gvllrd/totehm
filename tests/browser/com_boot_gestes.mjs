@@ -120,9 +120,9 @@ try{
     return {largeur:svg.getBoundingClientRect().width,trace:chemin.getAttribute('d'),epaisseur:cs.strokeWidth,
       trait:cs.stroke,extremite:cs.strokeLinecap};
   });
-  ok(question.largeur>=34&&question.trace==='M5 5V3.5H11V7.5H8V10M8 12.5H8.01'&&question.epaisseur==='1.5px'
-    &&question.trait==='rgb(176, 176, 186)'&&question.extremite==='square',
-    'prise rapide · le point d’interrogation commun a des angles droits et un trait fin');
+  ok(question.largeur>=31&&question.trace.includes('A2.25 2.25')&&question.epaisseur==='1.75px'
+    &&question.trait==='rgb(228, 228, 237)'&&question.extremite==='round',
+    'prise rapide · le point d’interrogation a les courbes et le contraste des autres glyphes');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
   ok(await pg.locator('[data-capaide] svg').evaluate(svg=>getComputedStyle(svg).stroke)==='rgb(255, 255, 255)',
     'prise rapide · le point d’interrogation devient blanc à l’ouverture');
