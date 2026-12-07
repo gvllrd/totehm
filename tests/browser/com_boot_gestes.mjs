@@ -96,13 +96,13 @@ try{
     return {h:c('[data-capaide]'),g:c('[data-capk="photo"]'),d:c('[data-capk="video"]'),b:c('[data-capk="file"]'),
       mots:[...document.querySelectorAll('#cap-row .k2l')].map(e=>e.textContent).join('|')};});
   const L=losange;
-  ok(L.mots==='DISCOVER|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
+  ok(L.mots==='WHAT FOR?|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
      &&L.g.x<L.h.x&&L.h.x<L.d.x&&Math.abs((L.g.x+L.d.x)/2-L.h.x)<1&&L.h.d>=56,
-    'prise rapide · le losange : DISCOVER en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
+    'prise rapide · le losange : WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
   const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
-  ok(aide.ouvert&&aide.ou==='prise'&&/A Spot/.test(aide.texte)&&/An illustration/.test(aide.texte)&&/box of your TOTEHM/.test(aide.texte),
-    'prise rapide · [DISCOVER] dit en deux lignes quoi prendre : un Spot ou une illustration d’une box');
+  ok(aide.ouvert&&aide.ou==='prise'&&/publish a Spot/.test(aide.texte)&&/element of your TOTEHM/.test(aide.texte)&&/Habit in action/.test(aide.texte)&&!/\bbox\b/i.test(aide.texte),
+    'prise rapide · [WHAT FOR?] explique les deux usages et définit un Spot');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(700);

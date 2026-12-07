@@ -4254,7 +4254,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 }
 /* 06/12 (Wah) : « augmenter la taille des trois touches, adaptées à l'écran du téléphone, positionnées comme les
    touches d'une manette PlayStation » + une quatrième, « un genre de Discover, très simple ». LE LOSANGE :
-   DISCOVER en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, le centre vide. Capuchons navy, comme la croix. */
+   WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, le centre vide. Capuchons navy, comme la croix. */
 #cap-row{--capk-d:clamp(56px,16vw,68px);--capk-c:clamp(84px,24vw,104px);
   display:grid;grid-template-columns:repeat(3,var(--capk-c));grid-template-rows:repeat(3,auto);
   justify-content:center;align-items:center;gap:0}
@@ -4269,8 +4269,8 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
 #cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
 #cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
-#cap-aide{width:min(100%,340px);align-self:center;margin:2px 0 0;padding:12px 14px;background:#0d0d14;
-  border-bottom:2px solid var(--blue);color:#c9c9d6;text-align:left;font:400 11px/1.55 'Space Mono',monospace}
+#cap-aide{width:min(100%,340px);align-self:center;margin:2px 0 0;padding:12px 14px;background:none;
+  border:0;color:#e4e4ed;text-align:left;font:400 11px/1.55 'Space Mono',monospace}
 #cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
 #cap-aide p{margin:0}
 #cap-aide p+p{margin-top:6px}
@@ -6911,9 +6911,9 @@ const CAP=creerCapture(()=>!!me&&!RO);
   const inn=$('cap-in'), k=inn&&inn.querySelector('[data-capaide]'), aide=$('cap-aide'), cap=$('cap');
   if(!k||!aide) return;
   const TEXTES={
-    prise:[['A Spot','where you practise, shared with the Figher Club.'],['An illustration','a media that illustrates a box of your TOTEHM.'],['','Take it first, choose after.']],
-    box:[['A media','a photo, a video or a file that illustrates this box of your TOTEHM.']],
-    spot:[['A Spot','a photo or a short video of where you practise, for the Figher Club.']]
+    prise:[['','Take a photo, record a video or import a file to illustrate an element of your TOTEHM or publish a Spot.'],['','A Spot is a Habit in action, in a specific place and time, where members can meet and practise together.']],
+    box:[['','Take a photo, record a video or import a file to illustrate this element of your TOTEHM.']],
+    spot:[['','Add a photo or video to your Spot. A Spot is a Habit in action, in a specific place and time, where members can meet and practise together.']]
   };
   const ou=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
   const montrer=v=>{
@@ -18422,9 +18422,9 @@ function installerBoutonsPerfo(selecteur){
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
-      <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="Discover · what to take here">
+      <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.5" focusable="false"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></span>
-        <span class="k2l">DISCOVER</span>
+        <span class="k2l">WHAT FOR?</span>
       </button>
       <button type="button" class="k2r" data-capk="photo">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></span>
@@ -18439,7 +18439,7 @@ function installerBoutonsPerfo(selecteur){
         <span class="k2l">IMPORT</span>
       </button>
     </div>
-    <div id="cap-aide" role="region" aria-label="Discover" hidden></div>
+    <div id="cap-aide" role="region" aria-label="What for?" hidden></div>
     <button id="cap-back" type="button" class="take-secondary" hidden>Change mode</button>
     <div class="lv-note" id="cap-note" role="status" aria-live="polite"></div>
   </div>
