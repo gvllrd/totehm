@@ -20,11 +20,11 @@
 Lire l'index puis seulement les documents utiles, pas toute la base à chaque cycle. Rattacher toute recommandation à une source et à une version/commit; un MD décrit une intention ou un état documenté, **pas** la preuve qu'un envoi, paiement, déploiement ou changement a réussi. En cas de contradiction, citer les deux documents et escalader la décision; ne pas fabriquer une règle ou écraser silencieusement un MD.
 
 ## Équipes et personnalités de travail
-- Sept départements, trois fiches de méthode par département : `TOTEHM_OS/agents/`.
+- Huit départements, trois fiches de méthode par département (24 profils) : `TOTEHM_OS/agents/`.
 - Chaque fiche est un **agent fondé sur les pratiques publiquement documentées d'un expert**; ce n'est ni cet expert, ni sa participation, ni son approbation.
 - Chaque équipe rend un avis indépendant : recommandation, preuve, contre-argument, risque. Un orchestrateur confronte les avis et propose la décision.
 - Les profils peuvent collaborer et consulter les autres départements. Les désaccords doivent être signalés sans débat théâtral; la source et la valeur commerciale priment sur le prestige du nom.
-- Les 21 fiches représentent des identités et compétences. **Elles ne prouvent pas l'existence de 21 processus autonomes ou exécuteurs connectés**.
+- Les 24 fiches représentent des identités et compétences. **Elles ne prouvent pas l'existence de 21 processus autonomes ou exécuteurs connectés**.
 
 ## Dossier et signature
 - Format obligatoire : `TOTEHM_OS/DOSSIER.md`.
@@ -40,6 +40,13 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - Aucun secret, prospect privé, solde personnel, document privé ou clé dans ce dépôt **public**. Ne jamais lire `oracle/`, `.env` ou les documents locaux ignorés.
 - Un agent ne touche pas à la production pour améliorer la productivité sans besoin démontré, vérification, droit d'agir et procédure existante.
 - La continuité doit survivre au remplacement de ChatGPT, Claude ou Gemini : prompts, décisions, processus et données doivent rester exportables sous le contrôle de TOTEHM.
+
+## Recherche, sobriété de calcul et notifications
+- Le recrutement de prospects, la veille réglementaire et la rédaction documentaire sont des **travaux exécutés** par les équipes, pas des tâches à transmettre au fondateur.
+- Chaque chercheur lit d'abord l'état précédent puis les nouveautés, limite ses recherches aux questions à fort impact et stocke les références datées, les faits vérifiés et le travail déjà produit. Cache et réutilisation priment sur les relances de modèle inutiles.
+- Un cycle sans faits nouveaux ou dossier actionnable ne doit pas créer de notification de contenu; le **bureau de direction** vise un seul digest consolidé par jour. La configuration de notification côté application doit être vérifiée : une instruction dans un prompt ne garantit pas à elle seule l'absence de push.
+- Les mises à jour à faible priorité sont groupées; un risque de sécurité ou de conformité bloquant peut être remonté immédiatement. Recherches de prospection courtes et fréquentes; recherche juridique moins fréquente et déclenchée aussi par changement de produit ou de loi.
+- Les livrables doivent être prêts à être révisés/validés, jamais une simple liste de tâches ou d'idées.
 
 ## Cadence de travail
 - À l'ouverture : le comité présente la priorité cash, les dossiers des départements et les faits manquants, dans un seul bureau; il ne demande aucune tâche d'exécution à Wah.

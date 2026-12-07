@@ -1,6 +1,6 @@
 # Dossier de décision — protocole du bureau fondateur
 
-> Un dossier est un artefact complet **prêt à décider**, non une tâche manuelle pour Wah. Une proposition n'est jamais un événement exécuté.
+> Un dossier est un **travail déjà réalisé et complet prêt à réviser/signature** (texte final, pièces et preuves), non une tâche manuelle ni un plan abstrait pour Wah. Une proposition n'est jamais un événement exécuté.
 
 ## Structure obligatoire
 - **ID stable et version** : `DOS-<domaine>-<identifiant>`, révision, auteur/équipe et date de vérification.
@@ -24,3 +24,6 @@ Objet, corps texte, HTML visualisable, expéditeur réel, destinataires exacts, 
 - **Technology/Product** : blocage technique commercial constaté, correctif minimal testable, ou « aucun développement nécessaire »;
 - **Opérations/Finance** : statut des envois et paiements vérifiés, écart vers l'objectif, sources et inconnues.
 Consolider en un seul dossier de synthèse avec sous-dossiers distincts. Si une équipe n'a pas de faits nouveaux, l'indiquer sans inventer de travail. Ne jamais promettre un versement bancaire sans connexion à la source.
+
+## Dossier juridique
+Une CGV, politique ou notice doit être proposée en **texte intégral** ou en modifications exactes (article ancien → article proposé), avec textes officiels datés, champ d'application territorial, pays d'établissement vérifié, parcours effectif, mentions manquantes, risque et degré de confiance. Le fondateur juge la proposition et la marque; un juriste qualifié vérifie les sujets à risque avant publication. Ne pas soumettre une liste de recherches comme dossier final.
