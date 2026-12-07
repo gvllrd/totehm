@@ -555,7 +555,7 @@ async function sessionChange(){
   const n=++seq;offerEnabled=null;
   const {data:{session}}=await sb.auth.getSession();if(n!==seq)return;
   me=session?.user||null;paintName(null);
-  $('member').classList.toggle('is-in',!!me);$('member').textContent=me?'My TOTEHM':'CONNECT WITH MY TOTEHM';
+  $('member').classList.toggle('is-in',!!me);$('member').textContent=me?'My TOTEHM':'CONNECT';
   document.querySelectorAll('[data-setup]').forEach(a=>a.textContent='Set my price');
   const uid=me?.id;
   if(me){

@@ -1729,7 +1729,7 @@ const PASSAGE=(()=>{
 
 <!-- 28/11 : le coin membre tient son coin dans un en-tête FIXE (comme /luxury) — connecté, le bloc commun pose
      `position:relative` sur la pièce. -->
-<header id="bq-top"><button id="conn-bar" class="mc" type="button" aria-label="member space"><span class="dot"></span>CONNECT WITH MY TOTEHM</button></header>
+<header id="bq-top"><button id="conn-bar" class="mc" type="button" aria-label="member space"><span class="dot"></span>CONNECT</button></header>
 <!-- 23/10 : plus de fenêtre membre ici. L'espace membre vit sur totehm.com ;
      cette page ne fait que CONNECTER (PKCE vers totehm.com/auth) et, connecté,
      montrer le nom qui ramène chez soi. -->
@@ -4186,7 +4186,7 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
     }
     if(seq!==mbSeq) return;
     if(HB.mode!=='board') hbNom(pseudo);
-    $('conn-bar').textContent=me?(pseudo||'My TOTEHM'):'CONNECT WITH MY TOTEHM';
+    $('conn-bar').textContent=me?(pseudo||'My TOTEHM'):'CONNECT';
     $('conn-bar').dataset.in=me?'1':'0';
     $('conn-bar').classList.toggle('is-in',!!me);
     /* 28/11 : toute la pochette le sait — sans compte, DECODE se lit sous la flèche du bas. */
@@ -4265,9 +4265,9 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;
-        leaf.textContent = 'CONNECT WITH MY TOTEHM'; b.classList.add('eco-connect');
-      } else if (text !== 'CONNECT WITH MY TOTEHM') b.classList.remove('eco-connect');
-      if (b.textContent.trim() === 'CONNECT WITH MY TOTEHM') b.classList.add('eco-connect');
+        leaf.textContent = leaf.id ? 'CONNECT' : 'CONNECT WITH MY TOTEHM'; b.classList.add('eco-connect');
+      } else if (!/^CONNECT( WITH MY TOTEHM)?$/.test(text)) b.classList.remove('eco-connect');
+      if (/^CONNECT( WITH MY TOTEHM)?$/.test(b.textContent.trim())) b.classList.add('eco-connect');
       b.classList.add('eco-text-btn');
     });
     if (document.body.dataset.ecoAuth === 'central') {

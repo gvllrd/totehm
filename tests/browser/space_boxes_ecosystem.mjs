@@ -53,7 +53,7 @@ try{
       else{await sample.pg.locator('#conn-bar,#conn').first().click();connect=sample.pg.locator('[data-eco-connect]:visible,[data-signin]:visible,#mw-login:visible,#btn-send:visible,#pt-send:visible').first();}
     }
     await connect.waitFor();
-    ok((await connect.textContent()).trim()==='CONNECT WITH MY TOTEHM',dir+' login uses the canonical label');
+    ok(/^CONNECT( WITH MY TOTEHM)?$/.test((await connect.textContent()).trim()),dir+' login uses the canonical label (CONNECT en haut, 07/12)');
     const size=await connect.evaluate(e=>{const s=getComputedStyle(e),r=document.createRange();r.selectNodeContents(e);return{w:e.getBoundingClientRect().width,text:r.getBoundingClientRect().width,pad:parseFloat(s.paddingLeft)+parseFloat(s.paddingRight)};});ok(size.w<=size.text+size.pad+3&&size.pad<30,dir+' login background fits the text');
     await connect.click();await sample.pg.waitForURL(/www\.totehm\.com\/auth/);
     const next=new URL(sample.pg.url());ok(next.searchParams.has('state')&&next.searchParams.has('challenge')&&next.searchParams.get('client')===dir,dir+' uses COM SSO with state and PKCE');

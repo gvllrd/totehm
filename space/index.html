@@ -74,7 +74,7 @@
 <script>if(new URLSearchParams(location.search).get('arrival')==='origin')document.body.classList.add('is-origin-transit','in-origins-vessel');</script>
 <a class="skip" href="#gallery">Skip to the artworks</a>
 <header>
-<div class="member"><button id="member" class="mc" type="button"><span id="member-txt">CONNECT WITH MY TOTEHM</span></button></div>
+<div class="member"><button id="member" class="mc" type="button"><span id="member-txt">CONNECT</span></button></div>
 <nav class="market-nav" aria-label="Art market"><a href="/market">Market</a><a href="/market?tab=mine">My collection</a></nav>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="higher-slogan" viewBox="0 0 600 200">
@@ -337,9 +337,9 @@ async function paintMember(){
   const revision=++memberRevision,uid=me?.id;
   member.classList.toggle('is-in',!!me);
   member.dataset.in=me?'1':'0';
-  const fallback=me?'My TOTEHM':'CONNECT WITH MY TOTEHM';
+  const fallback=me?'My TOTEHM':'CONNECT';
   memberText.textContent=fallback;
-  member.setAttribute('aria-label',me?'Open my TOTEHM on totehm.com':'Connect with my TOTEHM');
+  member.setAttribute('aria-label',me?'Open my TOTEHM on totehm.com':'Connect');
   if(!uid)return;
   try{
     const {data,error}=await sb.from('profiles').select('pseudo').eq('id',uid).maybeSingle();

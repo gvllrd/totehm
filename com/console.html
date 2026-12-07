@@ -243,7 +243,7 @@ h2 .st:hover,
 </style>
 </head>
 <body>
-<button id="member" class="mc" type="button" aria-label="Member menu"><span id="member-txt">CONNECT WITH MY TOTEHM</span></button>
+<button id="member" class="mc" type="button" aria-label="Member menu"><span id="member-txt">CONNECT</span></button>
 
 <main>
   <section id="signin" class="hide">
@@ -443,7 +443,7 @@ window.__totehm_console = () => ({ build: BUILD, signed_in: !!me, loaded: !!C, v
 /* ══ LE COIN MEMBRE ═════════════════════════════════════════════════ */
 function paintCoin(){
   $('member').classList.toggle('is-in', !!me);
-  $('member-txt').textContent = me ? (C?.pseudo || 'My TOTEHM') : 'CONNECT WITH MY TOTEHM';
+  $('member-txt').textContent = me ? (C?.pseudo || 'My TOTEHM') : 'CONNECT';
 }
 /* 14/11 (Wah : « il y avait un menu dans totehm.com, je n'en veux pas ») : le coin MÈNE à son TOTEHM (connecté),
    ou ramène à la connexion de cette page. Sortir et les conditions vivent au verso du TOTEHM. */

@@ -40,8 +40,8 @@ try{
     { const {pg,ctx,log}=await page(browser,{dir:d,origin:C[d],session:false,rpc:rpc('wahigher')});
       await pg.goto(C[d]+p,{waitUntil:'domcontentloaded'}); await pg.waitForTimeout(1800);
       const m=await mesure(pg);
-      ok(m&&m.bg==='rgb(37, 37, 41)'&&m.rad==='10px'&&m.color!==CORAL&&/Space Mono/.test(m.font)&&/CONNECT WITH MY TOTEHM/.test(m.txt),
-        ici+' · déconnecté : CONNECT WITH MY TOTEHM en bouton normal, gris, jamais coral ('+(m&&m.bg)+', '+(m&&m.color)+')');
+      ok(m&&m.bg==='rgb(37, 37, 41)'&&m.rad==='10px'&&m.color!==CORAL&&/Space Mono/.test(m.font)&&/^CONNECT$/.test(m.txt.trim()),
+        ici+' · déconnecté : CONNECT (Wah, 07/12) en bouton normal, gris, jamais coral ('+(m&&m.bg)+', '+(m&&m.color)+')');
       ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,ici+' · aucune erreur (déconnecté)');
       await ctx.close(); }
     { const {pg,ctx,log}=await page(browser,{dir:d,origin:C[d],rpc:rpc('wahigher'),tables:{profiles:[{pseudo:'wahigher'}]}});

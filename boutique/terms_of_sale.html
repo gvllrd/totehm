@@ -492,9 +492,9 @@ button,a.btn-sig,.btn-sig,.btn-coral,.btn-back,a.btn,.btn,.eco-text-btn{white-sp
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;
-        leaf.textContent = 'CONNECT WITH MY TOTEHM'; b.classList.add('eco-connect');
-      } else if (text !== 'CONNECT WITH MY TOTEHM') b.classList.remove('eco-connect');
-      if (b.textContent.trim() === 'CONNECT WITH MY TOTEHM') b.classList.add('eco-connect');
+        leaf.textContent = leaf.id ? 'CONNECT' : 'CONNECT WITH MY TOTEHM'; b.classList.add('eco-connect');
+      } else if (!/^CONNECT( WITH MY TOTEHM)?$/.test(text)) b.classList.remove('eco-connect');
+      if (/^CONNECT( WITH MY TOTEHM)?$/.test(b.textContent.trim())) b.classList.add('eco-connect');
       b.classList.add('eco-text-btn');
     });
     if (document.body.dataset.ecoAuth === 'central') {

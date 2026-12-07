@@ -9,7 +9,7 @@ try{for(const session of [false,true]){const f=await page(browser,{dir:'space',o
    await f.pg.waitForFunction(()=>document.querySelectorAll('.mc.is-in>.mcp').length===1);
    const entry=await f.pg.locator('.mc').evaluate(el=>({pieces:el.querySelectorAll(':scope>.mcp').length,rawText:[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).length,labelHidden:getComputedStyle(el.querySelector('#member-txt')).display==='none',letters:[...el.querySelectorAll('.mcp-b .tn-l')].some(l=>parseFloat(getComputedStyle(l).fontSize)>0&&getComputedStyle(l).color!=='rgba(0, 0, 0, 0)')}));
    check(entry.pieces===1&&entry.rawText===0&&entry.labelHidden&&entry.letters,'Only one native member piece is drawn, with no label behind it on '+path);
-  }else check(await f.pg.locator('.mc').evaluate(el=>!el.querySelector('.mcp')&&el.innerText.trim()==='CONNECT WITH MY TOTEHM'),'Only the central connection button is visible on '+path);
+  }else check(await f.pg.locator('.mc').evaluate(el=>!el.querySelector('.mcp')&&el.innerText.trim()==='CONNECT'),'Only the central connection button is visible on '+path);
  }
  check(!f.log.errors.filter(e=>e.startsWith('pageerror:')).length,'No authentication script error on '+path+' ('+session+')');results.push({path,session});
  }

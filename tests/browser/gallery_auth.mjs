@@ -59,7 +59,7 @@ async function fixture({signedIn=false,callback=false,wrongState=false,deferProf
 try{
  {
   const {ctx,pg,log}=await fixture();
-  await pg.goto(SPACE+'/?campaign=auth');await pg.waitForFunction(()=>document.querySelector('#member')?.textContent==='CONNECT WITH MY TOTEHM');
+  await pg.goto(SPACE+'/?campaign=auth');await pg.waitForFunction(()=>document.querySelector('#member')?.textContent==='CONNECT');
   check(await pg.locator('#member-menu').count()===0,'Space has one identity entry and no local member menu');
   await pg.click('#member');await pg.waitForURL(COM+'/auth?**');
   const u=new URL(pg.url());
@@ -76,7 +76,7 @@ try{
  for(const cityPath of ['/new-york','/lisbon-space']){
   const {ctx,pg,log}=await fixture();
   await pg.goto(SPACE+cityPath+'?campaign=city-auth');
-  await pg.waitForFunction(()=>document.querySelector('#member')?.textContent==='CONNECT WITH MY TOTEHM');
+  await pg.waitForFunction(()=>document.querySelector('#member')?.textContent==='CONNECT');
   await pg.click('#member');await pg.waitForURL(COM+'/auth?**');
   const outgoing=new URL(pg.url());
   check(outgoing.searchParams.get('client')==='space'&&outgoing.searchParams.get('return')===cityPath+'?campaign=city-auth',cityPath+' anonymous login returns to the same city through COM');
@@ -102,7 +102,7 @@ try{
   await pg.waitForFunction(()=>document.querySelector('#member')?.firstChild?.textContent===('wah'),null,{timeout:wrongState?500:10000}).catch(error=>{if(!wrongState)throw error;});
   if(wrongState){
    check(log.redeem.length===0&&log.mint.length===0,'mismatched callback state cannot redeem or mint a session');
-   check(await pg.textContent('#member')==='CONNECT WITH MY TOTEHM','rejected callback keeps the visitor disconnected');
+   check(await pg.textContent('#member')==='CONNECT','rejected callback keeps the visitor disconnected');
   }else{
    check(log.redeem.length===1&&log.redeem[0].body.code===CODE&&log.redeem[0].body.verifier===VERIFIER,'valid callback redeems once with the local verifier');
    check(!log.redeem[0].url.includes('sso=')&&!log.redeem[0].url.includes('state='),'callback secrets leave the address before redemption');
@@ -117,10 +117,10 @@ try{
   // Use another real Supabase client on the same origin: its signout broadcasts to Space.
   const peer=await ctx.newPage();await peer.goto(SPACE+'/auth-test-empty');
   await peer.evaluate(async({SB})=>{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const client=createClient(SB,'synthetic-anon');await client.auth.signOut({scope:'local'});},{SB});
-  await pg.waitForFunction(()=>document.querySelector('#member')?.textContent==='CONNECT WITH MY TOTEHM');
+  await pg.waitForFunction(()=>document.querySelector('#member')?.textContent==='CONNECT');
   check(!await pg.locator('#member').evaluate(e=>e.classList.contains('is-in')),'cross-tab signout returns the identity entry to its disconnected state');
   releaseProfile();await pg.waitForTimeout(200);
-  check(await pg.textContent('#member')==='CONNECT WITH MY TOTEHM','late profile responses cannot restore a signed-out identity');
+  check(await pg.textContent('#member')==='CONNECT','late profile responses cannot restore a signed-out identity');
   check(!log.errors.length,'cross-tab identity changes have no JavaScript exceptions');await ctx.close();
  }
  fs.writeFileSync(path.join(OUT,'results.json'),JSON.stringify({passed:checks,checks:results},null,2));
