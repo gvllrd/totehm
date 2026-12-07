@@ -24,7 +24,7 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - Chaque fiche est un **agent fondé sur les pratiques publiquement documentées d'un expert**; ce n'est ni cet expert, ni sa participation, ni son approbation.
 - Chaque équipe rend un avis indépendant : recommandation, preuve, contre-argument, risque. Un orchestrateur confronte les avis et propose la décision.
 - Les profils peuvent collaborer et consulter les autres départements. Les désaccords doivent être signalés sans débat théâtral; la source et la valeur commerciale priment sur le prestige du nom.
-- Les 24 fiches représentent des identités et compétences. **Elles ne prouvent pas l'existence de 21 processus autonomes ou exécuteurs connectés**.
+- Les 24 fiches représentent des identités et compétences. **Elles ne prouvent pas l'existence de 24 processus autonomes ou exécuteurs connectés**.
 
 ## Dossier et signature
 - Format obligatoire : `TOTEHM_OS/DOSSIER.md`.
@@ -40,6 +40,12 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - Aucun secret, prospect privé, solde personnel, document privé ou clé dans ce dépôt **public**. Ne jamais lire `oracle/`, `.env` ou les documents locaux ignorés.
 - Un agent ne touche pas à la production pour améliorer la productivité sans besoin démontré, vérification, droit d'agir et procédure existante.
 - La continuité doit survivre au remplacement de ChatGPT, Claude ou Gemini : prompts, décisions, processus et données doivent rester exportables sous le contrôle de TOTEHM.
+
+## Accueil de toute intelligence artificielle
+- **Tous les modèles sont interchangeables au niveau du référentiel** : Claude, Codex, Gemini, ChatGPT et tout outil futur lisent le même protocole `TOTEHM_OS/AI_ONBOARDING.md`; `CLAUDE.md`, `AGENTS.md` et `GEMINI.md` ne sont que des points d'entrée natifs.
+- Une IA nouvellement connectée doit reconnaître sa mission, son équipe, les règles de marque et les MD produit; vérifier les SHA, les droits, les sources et les tâches ouvertes; valider un test avant d'être considérée comme exécutante.
+- **Brancher une IA ne suffit pas à la rendre autonome, experte ou autorisée à agir** : la connexion au dépôt, l'accès aux données, les outils, une orchestration, la mémoire persistante et une validation humaine adaptée restent indispensables.
+- Aucune duplication des règles entre fournisseurs; documenter les conflits et les limitations réelles.
 
 ## Recherche, sobriété de calcul et notifications
 - Le recrutement de prospects, la veille réglementaire et la rédaction documentaire sont des **travaux exécutés** par les équipes, pas des tâches à transmettre au fondateur.
