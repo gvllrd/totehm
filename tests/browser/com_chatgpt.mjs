@@ -66,19 +66,20 @@ try{
     await pg.click('#lvd-tab-chatgpt');
     const porte=await pg.evaluate(()=>{const b=document.getElementById('lvd-cta');
       const recit=document.getElementById('lvd');
-      return {i:+recit.dataset.i,preview:recit.dataset.preview,aria:b.getAttribute('aria-label'),label:b.textContent.trim()};});
-    ok(porte.i===0&&porte.preview==='chatgpt'&&porte.aria==='MY CHATGPT'&&porte.label===porte.aria,
-      sample.name+' · the Higher GPT preview carries [MY CHATGPT] inside the first screen → '+JSON.stringify(porte));
+      return {i:+recit.dataset.i,preview:recit.dataset.preview,aria:b.getAttribute('aria-label'),
+        badge:b.querySelector('use')?.getAttribute('href')};});
+    ok(porte.i===0&&porte.preview==='chatgpt'&&porte.aria==='Higher my GPT'&&porte.badge==='#higher-badge',
+      sample.name+' · the Higher GPT preview carries [Higher my GPT] inside the first screen → '+JSON.stringify(porte));
     await pg.screenshot({path:OUT+'/'+sample.name+'.png'});
     await pg.click('#lvd-cta');
     if(sample.guest){
       /* un INVITÉ n'a pas de TOTEHM : comme toutes les portes du récit, celle-ci mène d'abord à l'inscription */
       await pg.waitForTimeout(1600);
       const g=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,porte:document.body.classList.contains('is-door'),url:location.pathname}));
-      ok(!g.ouvert&&g.url!=='/chatgpt',sample.name+' · without a TOTEHM, [MY CHATGPT] yields to sign-in → '+JSON.stringify(g));
+      ok(!g.ouvert&&g.url!=='/chatgpt',sample.name+' · without a TOTEHM, [Higher my GPT] yields to sign-in → '+JSON.stringify(g));
     }else{
       await pg.waitForURL(origin+'/chatgpt',{timeout:9000});
-      ok(await pg.locator('#panel').count()===1,sample.name+' · [MY CHATGPT] opens the connection page');
+      ok(await pg.locator('#panel').count()===1,sample.name+' · [Higher my GPT] opens the connection page');
     }
     await ctx.close();
   }
