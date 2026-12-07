@@ -800,6 +800,10 @@ body[data-mode="totehmize"][data-tzv="name"] :is(#hi,#nm-field){pointer-events:a
   width:min(68vw,248px);height:min(248px,max(1px,calc(var(--tz-anchor-top,180px) - 25px)));display:none}
 body.is-paper #paper{display:block}
 body.is-paper #bq-top{visibility:hidden}
+/* La phrase d'accroche : sous Higher, pendant le premier film seulement (Wah, 04/12 puis 07/12). */
+#paper-prompt{position:absolute;top:calc(100% + 2px);left:50%;translate:-50% 0;margin:0;
+  width:max-content;max-width:85vw;text-align:center;color:#c6c6d0;
+  font:400 10px/1.35 'Space Mono',monospace;pointer-events:none}
 /* ⚠️ `opacity`, jamais `display:none` : une vidéo masquée par `display` repart de zéro au retour
    (mesuré sur stoner.html). Les deux voies restent dans la page, l'une sous l'autre. */
 #paper video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
@@ -1455,6 +1459,7 @@ const PASSAGE=(()=>{
   <video id="pv2" playsinline muted preload="none" aria-hidden="true"></video>
   <button type="button" id="paper-tap" aria-label="Enter the New York space"></button>
 </div>
+<p id="paper-prompt" hidden>Tap on the slogan to play the logo</p>
 </div>
 <div class="note dim" id="dc-note" role="status"></div>
 
@@ -3084,6 +3089,7 @@ const PAPER=(()=>{
       avant?.pause(); avant?.classList.replace('on','under');
       v.classList.add('on'); vue=v; pas=i; attente=null;
       badge.setAttribute('href','#higher-'+STEPS[i][1]);
+      $('paper-prompt').hidden=i!==0;
       if(avant){
         if(!MOUVEMENT_REDUIT.matches) await new Promise(r=>setTimeout(r,180));
         if(enCours!==lecture) return;
@@ -3099,6 +3105,7 @@ const PAPER=(()=>{
     for(const v of voies){ v.pause(); v.classList.remove('on','under'); v.removeAttribute('src'); v.load(); }
     vue=null; pas=-1; occupe=false;
     document.body.classList.remove('is-paper');
+    $('paper-prompt').hidden=true;
     badge.setAttribute('href','#higher-slogan');
   }
   $('paper-tap').onclick=()=>ssoVersDomaine(sb,'space','https://www.totehm.space/new-york');
@@ -4143,7 +4150,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-07-ville-pourquoi';
+const BUILD='2026-12-07-accroche-logo';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

@@ -7,7 +7,7 @@ Des vêtements totehmisés : **n'importe quelle box** d'un membre, un style dét
 
 ## L’accueil et le losange
 
-- **Higher** lance et fait avancer les onze films de la méthode Stoner. Le badge reste une pièce de papier et prend la variante Classic, Grind ou Love prévue pour chaque film sur totehm.space. La touche Play lance la même lecture. Les films s’affichent à plat et en entier, avec le seul film suivant préchargé. Un clic sur la vidéo ouvre New York par le pont SSO.
+- **Higher** lance et fait avancer les onze films de la méthode Stoner. Le badge reste une pièce de papier et prend la variante Classic, Grind ou Love prévue pour chaque film sur totehm.space. La touche Play lance la même lecture. Pendant le premier film seulement, la phrase « Tap on the slogan to play the logo » s’affiche sous Higher (`#paper-prompt`). Les films s’affichent à plat et en entier, avec le seul film suivant préchargé. Un clic sur la vidéo ouvre New York par le pont SSO.
 - **Selection** ouvre le Decode sur le verso de Higher, puis remet le slogan à l’endroit. La touche ⟲ ouvre le tableau de bord.
 - **Le premier scroll** fait remonter Higher en haut et ouvre directement le choix du Totehm. Ensuite, le plan voyage dans l’ordre de `streetwear.html` historique. ↑ élément · ← pièce · → style · ↓ nom · paiement sous le losange. La croix et Échap ramènent à l’accueil. Les touches « ? » expliquent l’étape en cours, dont les titres sont masqués dans le parcours.
 - **Touches**. L’accueil reprend les touches Play et Select de totehm.com. Le Higher garde ses deux faces de papier perforé. Au survol, couleurs et formes restent au repos. Dans l’atelier, Select alterne entre Streetwear et Hand Painting. Hand Painting est actif par défaut, et son processus se lit sous la touche « ? ».

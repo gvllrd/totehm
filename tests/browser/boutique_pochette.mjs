@@ -91,8 +91,11 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
     bouton:document.getElementById('bq-start').textContent.trim(),
     voies:document.querySelectorAll('#paper video.on').length }));
   const film = await pg.locator('#paper').boundingBox();
-  ok(un.texte === '' && un.bouton === 'Play dope branding' && un.voies === 1,
-    'Play dope branding lance aussi le premier film');
+  const prompt = await pg.locator('#paper-prompt').boundingBox();
+  ok(un.texte === '' && un.bouton === 'Play dope branding' && un.voies === 1
+    && await pg.locator('#paper-prompt').textContent() === 'Tap on the slogan to play the logo'
+    && prompt && prompt.y >= anchor.y + anchor.height,
+    'Play dope branding lance le premier film et affiche sa phrase sous Higher');
   ok(await pg.locator('#paper video.on').evaluate(video=>{
     const player=getComputedStyle(video.parentElement), frame=getComputedStyle(video);
     return player.transform==='none' && player.perspective==='none' && frame.objectFit==='contain' && frame.filter==='none';
@@ -145,6 +148,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 0);
   await pg.click('#hi');
   await pg.waitForFunction(() => window.__totehm_boutique().paper.step === 1);
+  ok(await pg.locator('#paper-prompt').isHidden(), 'la phrase d’accroche ne vit que pendant le premier film');
   await pg.click('#bq-select');
   await pg.waitForFunction(() => document.body.dataset.mode === 'search');
   await pg.waitForTimeout(300);
