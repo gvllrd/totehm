@@ -40,57 +40,59 @@
   --ease:cubic-bezier(.2,.9,.25,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#000;color:var(--mid);font-family:var(--mono);font-size:12px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html,body{background:#000;color:var(--mid);font-family:var(--mono);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 a{color:inherit;text-decoration:none}
 .hide{display:none!important}
 #top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;
   padding:calc(10px + var(--top)) 12px 10px;background:linear-gradient(#000 60%,rgba(0,0,0,0))}
-.btn-back{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;padding:2px;cursor:pointer}
+.btn-back{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;padding:2px;cursor:pointer}
 main{max-width:620px;margin:0 auto;padding:72px 16px calc(60px + var(--bot));display:flex;flex-direction:column;gap:16px}
-.kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--lo);text-align:center}
-h1{font-family:var(--q);font-weight:700;font-size:26px;letter-spacing:.04em;text-transform:uppercase;color:#fff;line-height:1.15;text-align:center}
-h2{font-family:var(--q);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:8px}
-.say{font-size:12.5px;line-height:1.8;color:var(--lo)}
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--lo);text-align:center}
+h1{font-family:var(--q);font-weight:700;font-size:30px;letter-spacing:.04em;text-transform:uppercase;color:#fff;line-height:1.15;text-align:center}
+h2{font-family:var(--q);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:8px}
+.say{font-size:15px;line-height:1.75;color:var(--lo)}
 .say.mid{text-align:center;max-width:46ch;margin:0 auto}
-.pin{color:#fff}
+/* 07/12 (Wah) : « la police est trop petite » et « on devrait utiliser des surligneurs » — le texte grandit
+   (15 px), et ce qui décide un oui se SURLIGNE au navy du papier TOTEHM, en blanc. */
+.pin{color:#fff;background:#333366;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sep{height:1px;background:rgba(255,255,255,.12);margin:10px 0}
 /* LES CHIFFRES — ce qui décide un oui, en gros et sans phrase autour. */
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .num{background:var(--s2);border-radius:var(--r);padding:12px 10px;text-align:center}
-.num b{display:block;font-family:var(--q);font-weight:700;font-size:21px;color:#fff;letter-spacing:.02em;line-height:1.15}
-.num span{display:block;font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo);margin-top:5px}
+.num b{display:block;font-family:var(--q);font-weight:700;font-size:24px;color:#fff;letter-spacing:.02em;line-height:1.15}
+.num span{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo);margin-top:5px}
 .card{background:var(--s2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
 .card h2{margin:0}
 ul{list-style:none;display:flex;flex-direction:column;gap:7px}
-li{font-size:12px;line-height:1.7;color:var(--lo);padding-left:14px;position:relative}
+li{font-size:14.5px;line-height:1.75;color:var(--lo);padding-left:14px;position:relative}
 li::before{content:'·';position:absolute;left:3px;color:#fff}
 ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
 ol li{padding-left:28px;counter-increment:s}
-ol li::before{content:counter(s);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;
-  background:var(--s3);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+ol li::before{content:counter(s);position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;
+  background:var(--s3);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
 /* LE FORMULAIRE — le gris de figher.club, rien d'autre. */
 .doors{display:flex;gap:8px}
-.door{flex:1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);background:var(--s2);
+.door{flex:1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);background:var(--s2);
   border:0;border-radius:var(--r);padding:11px 8px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 .door.is-on{color:#fff;background:var(--s3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.field{font-family:var(--q);font-size:13px;color:#fff;background:var(--s2);border:none;border-radius:var(--r);
+.field{font-family:var(--q);font-size:16px;color:#fff;background:var(--s2);border:none;border-radius:var(--r);
   padding:11px 12px;width:100%;outline:none}
 .field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .field::placeholder{color:var(--dim)}
 /* 07/12 (Wah) : sous la ville, une phrase discrète et VISIBLE dit pourquoi on la demande (galerie ou artiste). */
-.why{font-size:10px;line-height:1.55;color:var(--lo);margin-top:-3px;padding:0 2px}
-textarea.field{resize:vertical;min-height:80px;font-family:var(--mono);font-size:12px;line-height:1.6}
-.btn{font-family:var(--q);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+.why{font-size:12px;line-height:1.55;color:var(--lo);margin-top:-3px;padding:0 2px}
+textarea.field{resize:vertical;min-height:90px;font-family:var(--mono);font-size:16px;line-height:1.6}
+.btn{font-family:var(--q);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#fff;
   background:rgba(255,255,255,.1);border:none;border-radius:var(--r);padding:12px 18px;cursor:pointer;
   transition:background .15s,color .15s}
 .btn:disabled{color:var(--dim);background:var(--s2);cursor:default}
-.note{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);min-height:15px}
+.note{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);min-height:15px}
 .note.ok{color:var(--ok)}.note.no{color:#fff}
-.legal{font-size:8.6px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:center;line-height:1.9}
+.legal{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:center;line-height:1.9}
 .pot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 details{background:var(--s2);border-radius:var(--r);padding:12px 14px}
-summary{font-family:var(--q);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;cursor:pointer;list-style:none}
+summary{font-family:var(--q);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:' +';color:var(--lo)}
 details[open] summary::after{content:' −'}
@@ -189,7 +191,7 @@ details .say + .say{margin-top:7px}
    le droit d'appeler cette fonction. Tout est revalidé par le serveur. */
 const FN = 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/atelier';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-const BUILD = '2026-12-07-atelier-ville';
+const BUILD = '2026-12-07-atelier-lisible';
 const $ = id => document.getElementById(id);
 let KIND = 'gallery', BUSY = false, SENT = false;
 
