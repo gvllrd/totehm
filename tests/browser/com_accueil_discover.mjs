@@ -194,6 +194,7 @@ try{
     face:getComputedStyle(t.querySelector('.k2k'),'::before').filter
   }));
   ok(focus.clavier&&focus.contour==='none'&&focus.face!=='none','le clavier éclaire la touche GPT sans contour');
+  await pret(pg);
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity>.98);
   await pg.waitForFunction(()=>[...document.querySelectorAll('#lvd-sf .sfv-s,#lvd-sf .sfv-v')]
     .every(e=>+getComputedStyle(e).opacity>.98));
