@@ -55,7 +55,8 @@ try{
 
   await pg.keyboard.press('PageDown');
   await pg.click('#tz-totem');
-  await pg.click('.bv-grind-habits');
+  await pg.click('#bv-grind-toggle');            // le Grind s'ouvre en trois vues (objectives · habits · repulsions)
+  await pg.click('#bv-grind-views [data-bv-view="habits"]');
   await pg.waitForFunction(()=>document.querySelectorAll('#tz-boxes .bv-bx').length>12);
   await pg.mouse.move(195,680);
   await pg.mouse.wheel(0,120);

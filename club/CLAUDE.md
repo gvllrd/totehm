@@ -54,7 +54,7 @@ Serveur : `club_spots`, `spot_get`, `spot_rules`, `space_habits`, `spot_create_a
 
 ## Écarts connus
 
-- Le projet Vercel Club est lié à `main` mais invisible du connecteur Vercel : un déploiement refusé repart au push suivant (son `ignoreCommand` compare au dernier déploiement RÉUSSI). Vérifier www et l’apex par l’ETag de la page (= md5 du fichier de `main`).
+- Le projet Vercel `club` (compte `gvllrds-projects`, comme les trois autres) est lié à `main` mais invisible du connecteur Vercel ; ses déploiements se lisent sur GitHub (`gh api repos/gvllrd/totehm/deployments`, environnement « Production – club ») : un déploiement refusé repart au push suivant (son `ignoreCommand` compare au dernier déploiement RÉUSSI). Vérifier www et l’apex par l’ETag de la page (= md5 du fichier de `main`).
 - `create.html` garde l’ancien questionnaire des liens TotehmBot.
 
 Tests : `club_spots.mjs`, `club_discover.mjs`, `club_v2.mjs`, `com_spot.mjs`. Diagnostic : `__totehm_club()`.
