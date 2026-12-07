@@ -30,7 +30,19 @@ try{
  }
  x=await open({query:'?request_id=../../oauth'});check(await x.pg.getByRole('heading',{name:'START AGAIN FROM CHATGPT'}).isVisible(),'malformed opaque id rejected');check(!x.calls.some(c=>c.a==='request'),'malformed id never requested');await x.pg.context().close();
  x=await open({connected:true});check(await x.pg.getByRole('heading',{name:'YOUR TOTEHM IS CONNECTED'}).isVisible(),'backend-confirmed connection');await x.pg.getByRole('button',{name:'DISCONNECT',exact:true}).click();await x.pg.waitForFunction(()=>!window.__totehm_chatgpt().connected&&!window.__totehm_chatgpt().busy);check(x.calls.find(c=>c.a==='revoke').auth,'revocation authenticated');await x.pg.context().close();
- x=await open({arrive:true,session:false});{const d=await x.pg.evaluate(()=>window.__totehm_chatgpt().discover);check(d.n===5&&d.i===0&&await x.pg.locator('.dc-s.is-on .dc-h').textContent()==='Your ChatGPT. Your world.','a visitor first DISCOVERS: 5 screens, the intro first');await x.pg.keyboard.press('ArrowDown');await x.pg.waitForTimeout(800);check((await x.pg.evaluate(()=>window.__totehm_chatgpt().discover)).i===1,'↓ goes to the next idea');}await x.pg.context().close();
+ x=await open({arrive:true,session:false});{
+  await x.pg.waitForSelector('#dc[data-etape="2"]');
+  const d=await x.pg.evaluate(()=>window.__totehm_chatgpt().discover);
+  check(d.n===5&&d.i===0&&await x.pg.locator('.dc-s.is-on h1').textContent()==='Know what to do next.','a visitor discovers the five screens from the beginning');
+  check(await x.pg.getByRole('link',{name:'Close and return to TOTEHM'}).getAttribute('href')==='/totehm'
+    &&await x.pg.getByRole('link',{name:/← MY TOTEHM/i}).count()===0,'the controller cross is the return to TOTEHM');
+  await x.pg.keyboard.press('ArrowDown');
+  await x.pg.waitForSelector('#dc[data-i="1"][data-etape="2"]');
+  check(await x.pg.locator('.dc-s.is-on .gpt-grind span').allTextContents().then(labels=>labels.join('|'))==='Objectives|Habits|Repulsions','the Grind shows its three parts');
+  await x.pg.getByRole('button',{name:'Higher my GPT'}).click();
+  check((await x.pg.evaluate(()=>window.__totehm_chatgpt().discover)).i===4
+    &&await x.pg.getByLabel('EMAIL',{exact:true}).isVisible(),'Higher my GPT opens the connection directly');
+ }await x.pg.context().close();
  x=await open({arrive:true,query:'?request_id='+rid});{const d=await x.pg.evaluate(()=>window.__totehm_chatgpt().discover);check(d.i===d.n-1&&await x.pg.getByRole('heading',{name:'CONNECT TO CHATGPT'}).isVisible(),'a request from ChatGPT lands straight on the connection, never on the intro');}await x.pg.context().close();
  console.log(JSON.stringify({checks:count,passed:count}));
 }finally{await browser.close();}

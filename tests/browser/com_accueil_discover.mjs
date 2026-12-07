@@ -230,7 +230,7 @@ try{
       "Step inside a creator's TOTEHM and experience high-level habits and frameworks in action.",
       'ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING & DELIBERATE PRACTICE'],
     ['club','lvh-rd','Bring your greatness to life.','Higher my meetups',
-      'A Higher Spot is a time and place to practice a habit and meet people who share your mindset or whose Grind speaks to you. Create one or find your next spot.',
+      'A Totehm Spot is a time and place to practise a Habit with people who share your mindset or whose Grind speaks to you. Create one or find your next spot.',
       'DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING & COLLECTIVE MOMENTUM']
   ];
   const vu=[];

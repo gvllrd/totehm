@@ -6,13 +6,23 @@
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>TOTEHM — My ChatGPT</title>
+<title>Higher GPT | TOTEHM</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--navy:#333366;--muted:#b8b8c2}*{box-sizing:border-box}html{background:#000;color:#fff;font-family:'Space Mono',monospace}body{margin:0;min-height:100dvh}button,input{font:inherit}a{color:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}button:focus-visible,a:focus-visible{outline:none;filter:brightness(1.6);color:#fff;text-decoration:underline;text-underline-offset:3px}input:focus-visible{outline:2px solid #fff;outline-offset:5px}[hidden]{display:none!important}.sprite{position:absolute;width:0;height:0;overflow:hidden}header{padding:max(24px,env(safe-area-inset-top)) max(22px,5vw) 0}header a{font-size:11px;letter-spacing:.14em;text-decoration:none;color:var(--muted)}header a:hover{color:#fff}main{width:min(100% - 44px,650px);margin:clamp(36px,7vh,88px) auto 40px}.identity{position:relative;min-height:160px;display:flex;flex-direction:column;justify-content:center;align-items:center;isolation:isolate}.wires{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.62}.higher{width:180px;height:60px;display:block}h1{font-size:clamp(20px,5vw,29px);line-height:1.25;margin:14px 0 0;letter-spacing:-.04em}h1 span{font-weight:400}.promise{text-align:center;font-size:11px;line-height:1.8;color:var(--muted);margin:18px auto 35px;max-width:390px}.panel{background:radial-gradient(circle at left 25%,#000 5px,transparent 5.5px),radial-gradient(circle at left 50%,#000 5px,transparent 5.5px),radial-gradient(circle at left 75%,#000 5px,transparent 5.5px),radial-gradient(circle at right 25%,#000 5px,transparent 5.5px),radial-gradient(circle at right 50%,#000 5px,transparent 5.5px),radial-gradient(circle at right 75%,#000 5px,transparent 5.5px),var(--navy);padding:clamp(24px,6vw,42px);position:relative;min-height:180px}.panel:before,.panel:after{content:'';position:absolute;left:-5px;right:-5px;height:10px;background:radial-gradient(circle at 25% 50%,#000 5px,transparent 5.5px),radial-gradient(circle at 50% 50%,#000 5px,transparent 5.5px),radial-gradient(circle at 75% 50%,#000 5px,transparent 5.5px)}.panel:before{top:-5px}.panel:after{bottom:-5px}.panel h2{font-size:16px;line-height:1.45;text-transform:uppercase;margin:0 0 14px}.panel p,.panel li{font-size:11px;line-height:1.9}.panel p{margin:10px 0 18px}.panel .subtle{color:#d0d0db;font-size:10px}.button{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:10px;background:#24243e;color:#ddd;padding:13px 17px;min-height:44px;font-size:11px;text-decoration:none;transition:background .2s,color .2s}.button:hover:not(:disabled){background:#484870;color:#fff}.button.primary{background:#666687;color:#fff}.button.primary:hover:not(:disabled){background:#8181a1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}.field{display:block;margin:18px 0 12px}.field span{display:block;font-size:10px;color:#d0d0db;margin-bottom:8px}.field input{width:100%;border:0;border-bottom:1px solid #9191ac;background:transparent;border-radius:0;padding:12px 0;color:#fff;font-family:Quantico,sans-serif;font-size:18px}.field input::placeholder{color:#b8b8cf}.scope-list{padding-left:17px;margin:20px 0}.scope-list li{padding:4px 0}.setup-list{padding-left:18px}.setup-list li{margin-bottom:9px}.server{display:flex;gap:9px;align-items:stretch;margin:18px 0}.server code{background:#22224a;padding:13px 12px;flex:1;min-width:0;font:10px/1.7 'Space Mono',monospace;overflow-wrap:anywhere}.notice{font-size:10px;line-height:1.8;color:var(--muted);min-height:18px;margin:17px 0;text-align:center}.notice:empty{margin:0}.account{font:13px/1.6 Quantico,sans-serif;overflow-wrap:anywhere}.connected{display:flex;gap:8px;align-items:center}.connected:before{content:'';width:6px;height:6px;background:#639922;border-radius:50%}footer{text-align:center;padding:0 20px max(24px,env(safe-area-inset-bottom));color:var(--muted);font-size:9px}footer a{text-underline-offset:4px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:360px){main{width:calc(100% - 30px)}.panel{padding:25px 20px}.server{flex-wrap:wrap}.server code{flex-basis:100%}}
+:root{color-scheme:dark;--navy:#333366;--muted:#b8b8c2}
+*{box-sizing:border-box}
+html{background:#000;color:#fff;font-family:'Space Mono',monospace}
+body{margin:0;min-height:100dvh}
+button,input{font:inherit}
+a{color:inherit}
+button,a,input{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.48}
+[hidden]{display:none!important}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
 /* ══ DISCOVER · 15/11 — copié de tools/discover.css ; réglages propres à cette page ══ */
 /* ══ DISCOVER — copié de tools/discover.css dans chaque page (jamais importé) ══
    Wah (15/11) : « une page doit respecter la règle du 60 / 30 / 10. Les textes de découverte, tout ce qui est
@@ -178,9 +188,202 @@
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}
 /* ══ fin DISCOVER ══ */
-header{position:fixed;top:0;left:0;z-index:30}
-.dc .identity{min-height:0;width:min(86vw,420px);margin:0 auto}
-.dc .panel{width:min(100%,440px);margin:0 auto;text-align:left}
+/* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
+   Wah (25/11) : « tous les CLOSE / FERMER / DELETE doivent avoir une forme bouton comme la touche croix de la manette
+   PS2, c'est-à-dire une croix rouge-violet sur un fond gris-noir, légèrement 3D : il faut que l'on sente que c'est
+   une touche. » La manette est l'objet de référence de toute l'interface : on navigue au MANCHE (BRAND.md), on ferme
+   et on zoome à la TOUCHE. Une seule nomenclature, ici ; on la change ICI puis `python3 tools/recopier.py`.
+     `.k2`    une touche RONDE (close, zoom, retournement) — gris-noir bombé, une arête claire en haut, une ombre
+              courte. Le GLYPHE porte la couleur, jamais le fond.
+     `.k2-x`  la croix, rouge-violet `#743169`   ·   `.k2-z` la loupe, blanche   ·   `.k2-f` le retournement, navy
+     `.k2-q`  le POINT D'INTERROGATION, bleu `#36498c` (03/12) : les explications d'une vue — la FAQ en
+              tiroirs du Hand Painting, le détail d'un vêtement. Une question se DEMANDE, elle ne se
+              déroule pas : c'est pourquoi elle n'est pas un Discover.
+     `.k2.is-s` la même touche en PLUS PETIT   ·   `.is-navy` en NAVY (le TOTEHM déployé)
+     `.k2r`   une touche et son intitulé DESSOUS, en Space Mono : SELECT et MODE sont des RECTANGLES à ANGLES
+              DROITS (Wah : « le Mine c'est un rectangle sans arrondis »), START est un TRIANGLE (« le play, c'est
+              un triangle ») — la touche EST la forme, rien n'est imprimé dessus.
+     `.k2j`   LE MANCHE : le dôme de la manette, le blanc RÉDUIT, et AUCUN noir autour (ni cerclage, ni puits, ni
+              ombre portée). Dans le TOTEHM déployé il prend la couleur de la vue et porte les trois points.
+   **LA PORTÉE** (Wah, 26/11) : « les boutons PS2, c'est pour le FRONT des 5 vues ; après, quand on rentre dans les
+   détails, ils s'enlèvent. » Donc : l'atterrissage, le TOTEHM déployé et ce qui ferme une VUE portent la touche ;
+   un panneau de détail (la prise rapide, le questionnaire d'un spot, un filtre, une box) garde ses boutons à lui.
+   **ON SENT L'APPUI**, au doigt comme à la souris : `tools/ps2.js` pose `is-press` au `pointerdown` (le `:active`
+   d'un navigateur de téléphone n'est pas fiable), la touche s'enfonce et son ombre disparaît.
+   60 / 30 / 10 : la touche est noire (ou navy), le glyphe seul est coloré. */
+.k2{display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:var(--k2-d,34px);height:var(--k2-d,34px);padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle at 50% 32%,#34343b 0 36%,#1d1d22 64%,#121216 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.8),0 2px 0 #08080a,0 4px 7px rgba(0,0,0,.55);
+  color:#d8d8e0;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,filter .2s ease}
+.k2>svg{width:calc(var(--k2-d,34px) * .44);height:calc(var(--k2-d,34px) * .44);display:block;fill:none;
+  stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k2:active,.k2.is-press{transform:translateY(3px) scale(.96);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
+.k2:focus-visible{outline:none;filter:brightness(1.65)}
+.k2[disabled]{opacity:.45;cursor:default}
+.k2.is-s{--k2-d:22px}
+.k2.is-s>svg{stroke-width:2.4}
+.k2-x{color:#743169}
+.k2-f{color:#333366}
+.k2-z{color:#d8d8e0}
+.k2-q{color:#36498c}
+.k2-q>svg>path{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+/* NAVY — dans le TOTEHM déployé (Wah, 26/11). Le corps prend le navy de la marque ; la croix reste rouge-violet,
+   et le retournement passe au BLANC (navy sur navy ne se verrait pas). */
+.k2.is-navy{background:radial-gradient(circle at 50% 32%,#3a3a6e 0 36%,#262650 64%,#15152e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
+.k2.is-navy:active,.k2.is-navy.is-press{box-shadow:inset 0 2px 4px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0)}
+.k2.is-navy.k2-f{color:#fff}
+@media(hover:hover){.k2:hover{filter:brightness(1.25)}}
+/* L'INTITULÉ SOUS LA TOUCHE — comme sur la manette : le mot est imprimé SOUS le bouton, petit, espacé, gris. */
+.k2r{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:none;border:0;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.k2r .k2k{position:relative;display:block;width:var(--k2r-w,28px);height:var(--k2r-h,18px);
+  background:linear-gradient(#34343c 0 38%,#1d1d22 72%,#121216 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.8),0 2px 0 #08080a,0 4px 7px rgba(0,0,0,.55);
+  transition:transform .12s ease,box-shadow .12s ease,filter .2s ease}
+.k2r .k2l{font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92;
+  white-space:nowrap;transition:color .2s ease}
+.k2r:active .k2k,.k2r.is-press .k2k{transform:translateY(3px) scaleY(.82);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
+.k2r.is-press .k2l{color:#fff}
+.k2r:focus-visible{outline:none}
+.k2r:focus-visible .k2k{filter:brightness(1.65)}
+.k2r:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
+.k2r[aria-pressed="false"] .k2l{opacity:.5}
+.k2r.is-off{opacity:.55}
+.k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
+@media(hover:hover){.k2r:hover .k2k{filter:brightness(1.25)}.k2r:hover .k2l{color:#fff}}
+/* START EST un triangle (le play de la manette) : la même matière, taillée — donc une ombre PORTÉE, qui suit la
+   découpe, au lieu d'une ombre de boîte qui dessinerait un rectangle autour. MODE garde sa diode. */
+.k2r.is-start .k2k{--k2r-w:24px;--k2r-h:22px;clip-path:polygon(0 0,100% 50%,0 100%);box-shadow:none;
+  background:linear-gradient(#3a3a42 0 30%,#1d1d22 72%,#121216 100%);
+  filter:drop-shadow(0 2px 0 #08080a) drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.k2r.is-start:active .k2k,.k2r.is-start.is-press .k2k{transform:translateY(3px) scale(.92);
+  box-shadow:none;filter:brightness(.78) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.k2r.is-mode .k2k::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;
+  background:rgba(255,255,255,.18);transition:background .2s ease,box-shadow .2s ease}
+.k2r.is-mode[aria-pressed="true"] .k2k::after{background:#fff;box-shadow:0 0 5px rgba(255,255,255,.75)}
+/* ══ LE MANCHE · le dôme de la manette ══ Wah (25/11) : « je veux le joystick très simple, rond uniforme très inspiré
+   par le joystick de la manette PS2, plus gros et imposant que celui actuellement et plus simple. Minimalisme. »
+   26/11 : « en réduisant un peu le blanc si possible mais en tentant de garder au maximum les éléments de la manette
+   PS2 » · « pas de noir autour du joystick ». Donc : le dôme, dont le haut capte la lumière et le bas rentre dans
+   l'ombre — et RIEN autour : ni cerclage, ni puits, ni ombre portée, ni socle carré. Sa couleur vient de `--k2j-c`
+   (la vue, dans le TOTEHM déployé, où il porte aussi les trois points de la marque). Tenu, il s'enfonce. */
+.k2j{position:relative;width:var(--k2j-d,64px);height:var(--k2j-d,64px);flex:none;touch-action:none;cursor:grab;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.k2j:active{cursor:grabbing}
+.k2j .k2j-c{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--k2j-c,#2e2e36) 93%,#fff) 0 8%,var(--k2j-c,#2e2e36) 54%,color-mix(in srgb,var(--k2j-c,#2e2e36) 72%,#000) 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),background-color .42s ease}
+.k2j.tenu .k2j-c,.k2j:active .k2j-c{box-shadow:inset 0 -2px 4px rgba(0,0,0,.6),inset 0 3px 5px rgba(0,0,0,.4)}
+.k2j.tenu .k2j-c{transition:none}
+/* LES TROIS POINTS VERTICAUX DE LA MARQUE, dans le capuchon (bleu · navy · rouge-violet) : la racine de l'arbre. */
+.k2j .k2j-p{position:absolute;inset:0;pointer-events:none;
+  transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),opacity .3s ease}
+.k2j.tenu .k2j-p{transition:opacity .3s ease}
+.k2j .k2j-p i{--d:calc(var(--k2j-d,64px) * .13);position:absolute;left:50%;display:block;width:var(--d);height:var(--d);
+  margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;background:var(--c,#fff);
+  box-shadow:0 1px 2px rgba(0,0,0,.6);transition:opacity .25s ease,transform .25s ease}
+.k2j .k2j-p .o{top:24%}.k2j .k2j-p .h{top:50%}.k2j .k2j-p .r{top:76%}
+.k2j .k2j-p i.is-current{opacity:0;transform:scale(.4)}
+.k2j.is-side .k2j-p{opacity:0}
+@media(prefers-reduced-motion:reduce){.k2,.k2r .k2k,.k2j .k2j-c,.k2j .k2j-p,.k2j .k2j-p i{transition:none}}
+/* ══ fin ps2 ══ */
+/* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
+   La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
+.side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
+  background:none;box-shadow:none;transform:none;filter:none}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+  background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
+  box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
+.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
+  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
+:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg,
+.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
+:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before,
+.k2r[aria-selected="true"]>.paper-key::before{
+  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
+@media(hover:hover){
+  :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+}
+:is(.face-controls>.k2,#rdr-locate,.side-close):focus-visible::before,
+.k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
+/* ══ fin paper_keys ══ */
+
+.gpt-discover{--dc-ins-t:max(66px,calc(env(safe-area-inset-top) + 52px));--dc-ill-h:clamp(108px,15dvh,132px)}
+.gpt-discover.is-last{--dc-ins-b:86px}
+.gpt-close.k2{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:3;--joy-vue:var(--navy)}
+.gpt-title{font:400 clamp(24px,4vw,36px)/1.16 Quantico,sans-serif;letter-spacing:0;text-transform:none;text-wrap:balance}
+.gpt-figure{display:grid;justify-items:center;gap:6px;margin:0;width:min(100%,420px)}
+.gpt-figure>figcaption{text-align:center}
+.gpt-paper{display:grid;place-items:center;isolation:isolate;width:100%;height:var(--dc-ill-h);position:relative}
+.gpt-paper img{display:block;width:min(112px,70%);height:auto;max-height:100%;object-fit:contain}
+.gpt-wires{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.72}
+.gpt-grind{display:grid;gap:4px;width:min(92%,236px);margin-inline:auto}
+.gpt-grind span{display:block;background:#191923;border-inline-start:3px solid var(--unit);padding:7px 12px;
+  font:400 16px/1.2 Quantico,sans-serif;color:#eeeef6}
+.gpt-grind span:nth-child(1){--unit:#36498c}
+.gpt-grind span:nth-child(2){--unit:var(--navy)}
+.gpt-grind span:nth-child(3){--unit:#743169}
+.gpt-chapter{width:min(92%,236px);margin-inline:auto;background:#111119;border-block:1px solid var(--navy);padding:14px 16px;
+  color:#fff;text-align:center;font:400 19px/1.2 Quantico,sans-serif}
+.gpt-periods{display:flex;justify-content:center;gap:18px;margin-top:12px;color:#c4c4d2;font:400 12px/1.4 'Space Mono',monospace}
+.gpt-radar{position:relative;display:grid;place-items:center;width:106px;aspect-ratio:1;margin-inline:auto;border:1px solid #33334e;
+  border-radius:50%;box-shadow:0 0 0 14px #151521}
+.gpt-radar img{width:53px;height:53px}
+.gpt-radar i{position:absolute;right:9px;top:17px;width:7px;height:7px;border-radius:50%;background:#76ab49;
+  box-shadow:0 0 0 4px #76ab4933}
+.gpt-launch{visibility:hidden}
+.gpt-discover[data-etape="2"] .gpt-launch{visibility:visible}
+.gpt-discover.is-last .gpt-launch{display:none}
+.gpt-link{display:inline-flex;justify-content:center;align-items:center;gap:.4em;min-height:52px;padding:4px 0;border:0;
+  background:none;color:#fff;font:700 clamp(16px,5.1vw,28px)/1.1 Quantico,sans-serif}
+.gpt-link svg{display:block;width:clamp(112px,41vw,186px);height:auto;aspect-ratio:3}
+.gpt-link:hover,.gpt-link:focus-visible{filter:brightness(1.25)}
+.gpt-link:focus-visible,.button:focus-visible,.field input:focus-visible{outline:2px solid #b5b5e3;outline-offset:3px}
+.gpt-setup .gpt-access{margin:0;padding:0 8px;color:var(--muted);text-align:center;font-size:11px;line-height:1.55}
+.panel{width:min(100%,520px);margin-inline:auto;padding:clamp(16px,4vw,28px);background:#111119;
+  border-block:1px solid var(--navy);text-align:center}
+.panel h2{margin:0 0 12px;color:#fff;font:400 clamp(20px,3.8vw,28px)/1.2 Quantico,sans-serif;text-wrap:balance}
+.panel p,.panel li{font-size:clamp(12px,1.3vw,14px);line-height:1.65}
+.panel p{margin:10px 0;color:#e3e3ed}
+.panel .subtle{color:var(--muted);font-size:11px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border:0;border-radius:6px;
+  background:#23232f;color:#e4e4ed;box-shadow:0 3px 0 #07070b;text-align:center;text-decoration:none;
+  font:700 11px/1.35 'Space Mono',monospace;letter-spacing:.04em}
+.button.primary{background:#303056;color:#fff;box-shadow:0 3px 0 var(--navy)}
+.button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.button:hover:not(:disabled){filter:brightness(1.24)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 5px}
+.field{display:block;text-align:left;margin:16px 0}
+.field span{display:block;margin:0 0 7px;color:var(--muted);font-size:11px}
+.field input{width:100%;padding:10px 12px;border:1px solid #41415d;border-radius:4px;background:#09090e;
+  color:#fff;font:400 17px/1.35 Quantico,sans-serif}
+.field input::placeholder{color:#9898ac}
+.scope-list{padding-left:20px;margin:14px 0;text-align:left}
+.scope-list li{padding:3px 0}
+.server{display:flex;align-items:stretch;gap:8px;margin:16px 0}
+.server code{display:grid;align-content:center;flex:1;min-width:0;padding:8px;background:#1b1b2b;
+  color:#fff;font:11px/1.5 'Space Mono',monospace;overflow-wrap:anywhere}
+.notice{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.notice:empty{display:none}
+.account{margin-bottom:10px;color:#fbd5ca;font:400 16px/1.4 Quantico,sans-serif;overflow-wrap:anywhere}
+.connected{display:flex;align-items:center;justify-content:center;gap:8px}
+.connected::before{content:'';width:6px;height:6px;background:#76ab49;border-radius:50%}
+@media(max-height:700px){.gpt-discover{--dc-ill-h:clamp(94px,18dvh,128px)}}
+@media(max-height:620px){.gpt-discover.is-last{--dc-ins-b:68px}.gpt-title{font-size:clamp(20px,3vw,28px)}}
+@media(max-height:440px){.gpt-discover.is-last{--dc-ins-b:38px}.gpt-figure{display:none}}
 
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
    ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
@@ -227,13 +430,6 @@ header{position:fixed;top:0;left:0;z-index:30}
 :is(
 :is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
 div:not(:has(> :not(br,wbr))):hover,
-header a:hover,
-.promise:hover,
-.panel .subtle:hover,
-.button:hover,
-.field span:hover,
-.notice:hover,
-footer:hover,
 .dc:hover,
 .dc-p:hover,
 .dc-ac:hover,
@@ -246,6 +442,22 @@ footer:hover,
 .dc-who:hover,
 .dc-x:hover,
 .dc-next:hover,
+.dc-lead:hover,
+.k2:hover,
+.k2-x:hover,
+.k2-f:hover,
+.k2-z:hover,
+.k2-q:hover,
+.k2r .k2l:hover,
+.gpt-grind span:hover,
+.gpt-periods:hover,
+.gpt-setup .gpt-access:hover,
+.panel p:hover,
+.panel .subtle:hover,
+.button:hover,
+.field span:hover,
+.notice:hover,
+.account:hover,
 .tw .tn-l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .field input:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
@@ -254,37 +466,70 @@ footer:hover,
 </head>
 <body>
 <svg class="sprite" aria-hidden="true"><defs><symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol></defs></svg>
-<header><a href="/totehm">← MY TOTEHM</a></header>
-<main class="dc" id="dc">
-  <!-- 15/11 (Wah : « une idée par écran, à la manière de play_lisbon_street?discover=1 ») : l'explication se découvre ;
-       la connexion (le panneau, qui change d'état) est le DERNIER écran. Une demande de ChatGPT arrive droit dessus. -->
+<main class="dc gpt-discover has-cta has-x is-compact-art" id="dc">
+  <a class="k2 k2-x side-close gpt-close" href="/totehm" aria-label="Close and return to TOTEHM" data-hover-art>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg>
+  </a>
   <div class="dc-stage" id="offer">
-    <div class="dc-s"><div class="identity">
-        <svg class="wires" viewBox="0 0 650 160" preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <path d="M0 11H160L235 72" stroke="#E24B4A"/><path d="M0 37H143L223 84" stroke="#e48b31"/><path d="M0 65H126L220 96" stroke="#fcbe21"/><path d="M650 10H490L415 72" stroke="#378ADD"/><path d="M650 38H506L427 84" stroke="#1D9E75"/><path d="M650 66H523L430 96" stroke="#7F77DD"/><path d="M325 0V40" stroke="#639922"/>
-    </svg>
-        <svg class="higher" viewBox="0 0 600 200" role="img" aria-label="Higher"><use href="#higher-badge"/></svg>
-      </div>
-      <h1 class="dc-h">Your ChatGPT. Your world.</h1></div>
-    <div class="dc-s"><h2 class="dc-h" data-tw>YOUR TOTEHM IN CHATGPT</h2>
-      <p class="dc-p">Ask ChatGPT what to do next.</p>
-      <p class="dc-fine">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p></div>
-    <div class="dc-s"><h2 class="dc-h">It knows your grind.</h2>
-      <p class="dc-p">Your habits, goals, repulsions,
-visions and story — and the links
-you’ve built between them.</p>
-      <p class="dc-fine">GROUNDED IN GOAL-DIRECTED CONTROL, IMPLEMENTATION INTENTIONS &amp; HABIT FORMATION</p></div>
-    <div class="dc-s"><h2 class="dc-h">Borrow from others.</h2>
-      <p class="dc-p">Ask for inspiration from the members
-you subscribe to, or find a Figher Club
-spot you can access.</p>
-      <p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p></div>
-    <div class="dc-s is-libre"><h2 class="dc-h">Connected when you need it.</h2>
+    <section class="dc-s">
+      <h1 class="dc-h dc-tw gpt-title">Know what to do next.</h1>
+      <figure class="gpt-figure">
+        <div class="dc-ill">
+          <div class="gpt-paper">
+            <svg class="gpt-wires" viewBox="0 0 340 156" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M0 56H91L128 78" stroke="#E24B4A"/><path d="M0 76H80L128 92" stroke="#E48B31"/>
+              <path d="M0 97H86L128 105" stroke="#FCBE21"/><path d="M340 56H249L212 78" stroke="#378ADD"/>
+              <path d="M340 76H260L212 92" stroke="#1D9E75"/><path d="M340 97H254L212 105" stroke="#7F77DD"/>
+              <path d="M170 8V48" stroke="#D4537E"/>
+            </svg>
+            <img src="/favicon.svg?v=2" width="112" height="112" alt="">
+          </div>
+        </div>
+        <figcaption class="dc-fine">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</figcaption>
+      </figure>
+      <p class="dc-p">Bring your TOTEHM into the ChatGPT you already use. Ask, “What can I do in 20 minutes to move my main objective forward?”</p>
+    </section>
+    <section class="dc-s">
+      <h2 class="dc-h dc-tw gpt-title">Put your Grind to work.</h2>
+      <figure class="gpt-figure">
+        <div class="dc-ill">
+          <div class="gpt-grind"><span>Objectives</span><span>Habits</span><span>Repulsions</span></div>
+        </div>
+        <figcaption class="dc-fine">GROUNDED IN GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</figcaption>
+      </figure>
+      <p class="dc-p">See which Habit moves an objective forward and what tends to get in the way. Your Vision and Story give ChatGPT the bigger picture.</p>
+    </section>
+    <section class="dc-s">
+      <h2 class="dc-h dc-tw gpt-title">Review your practice.</h2>
+      <figure class="gpt-figure">
+        <div class="dc-ill">
+          <div class="gpt-chapter">My Chapter<div class="gpt-periods"><span>7 days</span><span>28 days</span></div></div>
+        </div>
+      </figure>
+      <p class="dc-p">Ask for My Chapter to review 7 or 28 days of TOTEHM activity and spots, then decide what to adjust. Habit check-ins are included when you choose to share them.</p>
+    </section>
+    <section class="dc-s">
+      <h2 class="dc-h dc-tw gpt-title">Find a Totehm Spot that fits.</h2>
+      <figure class="gpt-figure">
+        <div class="dc-ill">
+          <div class="gpt-radar" aria-hidden="true"><img src="/assets/figher-club.svg" width="53" height="53" alt=""><i></i></div>
+        </div>
+      </figure>
+      <p class="dc-p">Start from a Habit to find places to practise and Club spots you can access. Ask for ideas from the creators you subscribe to and adapt them to your own Grind.</p>
+    </section>
+    <section class="dc-s is-libre gpt-setup">
       <div class="dc-libre" data-dc-libre>
-        <section class="panel" id="panel" aria-label="Connect my TOTEHM"><h2>Opening the connection…</h2></section>
+        <section class="panel" id="panel" aria-label="Connect my TOTEHM" tabindex="-1"><h2>Opening the connection…</h2></section>
         <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        <p class="gpt-access">Free, read-only connection. App availability depends on your ChatGPT account.</p>
         <a class="dc-lnk" href="/terms">Simple terms of use</a>
-      </div></div>
+      </div>
+    </section>
+  </div>
+  <div class="dc-cta gpt-launch">
+    <button class="gpt-link" id="gpt-connect" type="button" aria-label="Higher my GPT">
+      <svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg><span>my GPT</span>
+    </button>
   </div>
 </main>
 <script>
@@ -507,10 +752,14 @@ window.TOTEHM_OTP = (() => {
 /* ══ fin LE CODE À SIX CHIFFRES ══ */
 
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const BUILD='2026-11-19-nomenclature-discover';
+const BUILD='2026-12-07-higher-gpt-discover';
 const sb=createClient('https://abujjbkbbiumxrokozph.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us');
 const $=id=>document.getElementById(id), panel=$('panel');
-const DC=window.TOTEHM_DISCOVER.monter($('dc'));
+const DC=window.TOTEHM_DISCOVER.monter($('dc'),{texteDabord:true});
+$('gpt-connect').onclick=()=>{
+ DC.derniere();
+ panel.focus({preventScroll:true});
+};
 const params=new URLSearchParams(location.search), requestId=params.get('request_id');
 let status=null, request=null, session=null, connection=null, busy=false, email='', codeSent=false, errorState='';
 const notice=t=>{$('notice').textContent=t||'';};
@@ -570,11 +819,11 @@ function setup(){
  if(connection?.connected===true){heading('YOUR TOTEHM IS CONNECTED');const s=el('p','Connected to ChatGPT','connected');panel.append(s);text(connection.ecosystem_connected===true?'Your TOTEHM, shared boxes from your subscriptions and accessible Club spots are available when relevant.':'Your personal TOTEHM is connected. Reconnect TOTEHM in ChatGPT to authorize your subscriptions and Club spots.');const go=el('a','OPEN CHATGPT','button primary');go.href='https://chatgpt.com/';go.rel='noopener noreferrer';const practice=el('a','PRACTICE SHARING','button');practice.href='/totehm#settings';actions(go,practice,button('DISCONNECT',revoke));text('Live context is retrieved on demand, without automatically writing to ChatGPT’s saved memory. Disconnecting stops future access; it does not erase conversation history.','subtle');return;}
  heading('CONNECT FROM CHATGPT');text('In ChatGPT, open Settings → Apps. If “Create app” is available, add TOTEHM with this address.');
  const url=serverURL();if(url){const row=el('div',null,'server');row.append(el('code',url));row.append(button('COPY',async()=>{try{await navigator.clipboard.writeText(url);notice('Address copied.');}catch{notice('Select the address above to copy it.');}}));panel.append(row);}
- text('Choose OAuth, then connect with your TOTEHM. App availability depends on your ChatGPT account.','subtle');const go=el('a','OPEN CHATGPT','button primary');go.href='https://chatgpt.com/';go.rel='noopener noreferrer';actions(go,button('CHECK CONNECTION',refresh));
+ text('Choose OAuth, then connect with your TOTEHM.','subtle');const go=el('a','OPEN CHATGPT','button primary');go.href='https://chatgpt.com/';go.rel='noopener noreferrer';actions(go,button('CHECK CONNECTION',refresh));
 }
 function render(){
  if(errorState){heading('START AGAIN FROM CHATGPT');text(errorState);return;}
- if(!status?.ready){heading('THE CONNECTION IS GETTING READY');text('Your TOTEHM is here. The ChatGPT connection is not available yet.');actions(button('TRY AGAIN',refresh),Object.assign(el('a','MY TOTEHM','button'),{href:'/totehm'}));return;}
+ if(!status?.ready){heading('THE CONNECTION IS GETTING READY');text('Your TOTEHM is here. The ChatGPT connection is not available yet.');actions(button('TRY AGAIN',refresh,true));return;}
  if(requestId){if(!request){heading('Opening the connection…');return;}if(!session)signIn();else consent();return;}
  if(!session){signIn();return;}setup();
 }
