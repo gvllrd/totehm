@@ -78,6 +78,8 @@ ol li::before{content:counter(s);position:absolute;left:0;top:0;width:19px;heigh
   padding:11px 12px;width:100%;outline:none}
 .field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .field::placeholder{color:var(--dim)}
+/* 07/12 (Wah) : sous la ville, une phrase discrète et VISIBLE dit pourquoi on la demande (galerie ou artiste). */
+.why{font-size:10px;line-height:1.55;color:var(--lo);margin-top:-3px;padding:0 2px}
 textarea.field{resize:vertical;min-height:80px;font-family:var(--mono);font-size:12px;line-height:1.6}
 .btn{font-family:var(--q);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;
   background:rgba(255,255,255,.1);border:none;border-radius:var(--r);padding:12px 18px;cursor:pointer;
@@ -167,7 +169,8 @@ details .say + .say{margin-top:7px}
     <button class="door" id="d-artist" type="button" data-k="artist" role="radio" aria-checked="false">I am an artist</button>
   </div>
   <input class="field" id="f-name" maxlength="120" placeholder="Gallery name" autocomplete="organization">
-  <input class="field" id="f-city" maxlength="80" placeholder="City" autocomplete="address-level2">
+  <input class="field" id="f-city" maxlength="80" placeholder="City" autocomplete="address-level2" aria-describedby="f-city-why">
+  <p class="why" id="f-city-why">One gallery per city: the owners of your city come to you.</p>
   <input class="field" id="f-email" maxlength="160" type="email" placeholder="Email" autocomplete="email" inputmode="email">
   <input class="field" id="f-link" maxlength="300" placeholder="Website or Instagram" inputmode="url">
   <textarea class="field" id="f-word" maxlength="600" placeholder="A word about your artists — or about your work"></textarea>
@@ -186,7 +189,7 @@ details .say + .say{margin-top:7px}
    le droit d'appeler cette fonction. Tout est revalidé par le serveur. */
 const FN = 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/atelier';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-const BUILD = '2026-11-12-atelier';
+const BUILD = '2026-12-07-atelier-ville';
 const $ = id => document.getElementById(id);
 let KIND = 'gallery', BUSY = false, SENT = false;
 
@@ -196,8 +199,8 @@ window.__totehm_atelier = () => ({ build: BUILD, kind: KIND, sent: SENT, busy: B
 
 /* DEUX PORTES, UN SEUL FORMULAIRE : seuls les mots changent. */
 const MOTS = {
-  gallery: { name:'Gallery name', word:'A word about your artists', go:'Send' },
-  artist:  { name:'Your name',    word:'A word about your work',    go:'Send' },
+  gallery: { name:'Gallery name', word:'A word about your artists', go:'Send', city:'One gallery per city: the owners of your city come to you.' },
+  artist:  { name:'Your name',    word:'A word about your work',    go:'Send', city:'So we find you, through the partner gallery of your city.' },
 };
 function porte(k){
   KIND = k;
@@ -205,6 +208,7 @@ function porte(k){
     b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
   $('f-name').placeholder = MOTS[k].name;
   $('f-word').placeholder = MOTS[k].word;
+  $('f-city-why').textContent = MOTS[k].city;
 }
 document.querySelectorAll('.door').forEach(b => b.onclick = () => porte(b.dataset.k));
 

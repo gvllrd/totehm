@@ -952,6 +952,9 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
   background:#15151b;color:#fff;font:400 16px/1.5 'Quantico',sans-serif;outline:none}
 .tz-field::placeholder{color:#a6a6b0}
 .tz-field:focus{background:#242429}
+/* 07/12 (Wah) : sous la ville, une phrase discrète et VISIBLE dit pourquoi on la demande. Elle suit son champ. */
+.tz-why{width:min(100%,300px);margin:-4px 0 0;padding:0 6px;font:400 10px/1.55 'Space Mono',monospace;color:#9a9aa4;text-align:center}
+.tz-field[hidden]+.tz-why{display:none}
 
 /* DISCOVER HAND PAINTING — une pièce et son élément, dans le même cadre. */
 #tz-hp-discover{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
@@ -1573,6 +1576,7 @@ const PASSAGE=(()=>{
           <p class="tz-note" id="tz-ph-note" role="status"></p>
         </div>
         <input class="tz-field" id="tz-city" maxlength="60" placeholder="Your city" aria-label="Your city" autocomplete="address-level2" hidden>
+        <p class="tz-why" id="tz-city-why">So we find your artist in your city, through a partner gallery.</p>
         <input class="tz-field" id="tz-about" maxlength="280" placeholder="About your piece (optional)" aria-label="About your piece (optional)" hidden>
         <div id="tz-nothp" hidden>
           <p class="tz-blind">The hand-painted totehmization is for TotehmPaper owners.</p>
@@ -4139,7 +4143,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-05-photo-perforee';
+const BUILD='2026-12-07-ville-pourquoi';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

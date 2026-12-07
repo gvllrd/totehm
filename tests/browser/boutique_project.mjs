@@ -230,6 +230,10 @@ try{
   if(out) await spg.screenshot({path:out+'/higher_photo_taken.png',animations:'disabled'});
   ok(await ville.isVisible() && !(await description.isVisible()) && !(await versStyle.isVisible()),
     'après la photo, seule la ville se dévoile');
+  ok(await spg.locator('#tz-city-why').isVisible() &&
+    /we find your artist in your city, through a partner gallery/.test(await spg.textContent('#tz-city-why')),
+    'sous la ville, une phrase discrète dit pourquoi : on y trouve l\'artiste, par une galerie partenaire (Wah, 07/12)');
+  if(out) await spg.screenshot({path:out+'/higher_city_why.png',animations:'disabled'});
   await ville.fill('Lisbon');
   ok(await description.isVisible() && await versStyle.isEnabled() &&
     await versStyle.evaluate(e=>e.querySelector('path').getAttribute('transform')==='rotate(-90 8 8)' && getComputedStyle(e).getPropertyValue('--key-color').trim()==='#333366'),
