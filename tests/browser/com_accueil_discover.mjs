@@ -42,6 +42,21 @@ try{
       touches:[...document.querySelectorAll('#lv-keys .k2r')].filter(vu).map(b=>b.querySelector('.k2l').textContent.trim())};});
   ok(!c.titre&&c.touchesRondes===0&&c.touches.join('|')==='Greatness',
      'sans compte sur mobile : Greatness → '+c.touches.join(' | '));
+  ok(!await pg.locator('#lv-account').isVisible(),'sans compte, la connexion attend un geste de navigation');
+  const manche=await pg.locator('#lvj-box').boundingBox(), x=manche.x+manche.width/2, y=manche.y+manche.height/2;
+  const toucher=await ctx.newCDPSession(pg);
+  await toucher.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await toucher.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+24,y}]});
+  await pg.waitForSelector('#lvjoy.vers-d');
+  ok(!await pg.locator('body.is-door').count(),'le manche suit le doigt avant d’ouvrir la connexion');
+  await toucher.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await pg.waitForSelector('body.is-door');
+  ok((await pg.evaluate(()=>window.__totehm_lv())).vue==='c','tirer vers Spots ouvre la connexion au relâchement');
+  await pg.locator('#mw-email').press('Escape');
+  await pg.keyboard.press('ArrowLeft');
+  await pg.waitForSelector('body.is-door');
+  await pg.locator('#mw-email').press('Escape');
+  await pg.waitForSelector('body:not(.is-door)');
   /* le SCROLL ouvre le Discover, et l'inertie du même geste ne le fait pas défiler */
   {const cdp=await ctx.newCDPSession(pg);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:600}]});
@@ -357,6 +372,11 @@ try{
   /* 26/11 (Wah) : « le tree ne doit pas être affiché par défaut » — il part ÉTEINT, la touche MODE l'allume. */
   ok(a.vue&&a.off&&a.aff==='none'&&!b2.off&&b2.aff!=='none'&&b2.garde==='1',
      'TREE MODE : l\'arbre part éteint ; sur ordinateur, la touche Tree l\'allume, et le choix est gardé → '+JSON.stringify({a,b:b2}));
+  await pg.click('#lv-great');
+  await pg.click('#lvd-tab-chatgpt');
+  await pret(pg);
+  const note=await legende(pg,'.sfv-g');
+  ok(note.ecart>=4&&note.ecart<=12&&note.decalage<=1,'ordinateur : la référence GPT est sous le sélecteur');
   await ctx.close();}
 
  /* ── 2 · MEMBRE : ↑ ouvre le récit (ce n'est plus une vue), et les portes deviennent SES fonctionnalités ── */

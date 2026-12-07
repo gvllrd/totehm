@@ -339,6 +339,13 @@ body.is-nspot #rdr-plus,body.is-sf #rdr-plus,body.is-detail #rdr-plus{display:no
 #spass button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* ══ fin L'INVITATION AU SPOT ══ */
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
+/* Le point NOW garde un cœur fixe. Seul son halo s'étend pendant que le spot est en cours. */
+.tl-time[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
+  border-radius:50%;background:#efefff;box-shadow:0 0 0 2px #a5a5d170;vertical-align:.12em}
+@media(prefers-reduced-motion:no-preference){
+  .tl-time[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
+}
+@keyframes spot-live-halo{from{box-shadow:0 0 0 1px #a5a5d1b3}to{box-shadow:0 0 0 7px #a5a5d100}}
 /* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
    `.paper-key`, tools/paper_keys.css), AU-DESSUS du bloc noir (le lieu et le moment), qui se colle sur la box Habit,
    « disposées comme les touches d'une PlayStation » : le LOSANGE, calé à droite. △ en haut SHARE (vert, Love
@@ -1585,8 +1592,6 @@ const dayOf = d => { const n = new Date(), y = new Date(n); y.setDate(n.getDate(
   if(d.toDateString() === y.toDateString()) return 'yesterday';
   return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' }); };
 const fmtDur = m => !m ? '' : m < 60 ? m + ' min' : Math.floor(m/60) + ' h' + (m % 60 ? ' ' + pad(m % 60) : '');
-/* L'état se RECALCULE à chaque dessin : un spot passe à I WAS THERE sous les yeux. */
-const spotState = s => s.starts_at && new Date(s.starts_at).getTime() > Date.now() ? 'will' : s.ends_at ? (Date.now() < new Date(s.ends_at).getTime() ? 'am' : 'was') : s.state;
 
 /* ══ LA SPHÈRE — seulement pour les points que j'ai le droit de voir ══ */
 const EARTH_R = 6371e3, DEG = Math.PI/180;
@@ -1988,6 +1993,7 @@ const CMP = { on:false, src:null, target:0, last:0, timer:0,
 const centre = () => POS || RAD.centre;
 const radarVisible=()=>!document.hidden&&MODE.get()==='radar'&&$('v-radar').scrollTop<RAD.H
   &&!document.body.matches('.is-nspot,.is-sf,.is-detail,.is-dc');
+const radarReduit=matchMedia('(prefers-reduced-motion: reduce)');
 function radarSize(){
   const c = $('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   const w=c.clientWidth, h=c.clientHeight;
@@ -2117,27 +2123,18 @@ function draw(t){
   for(let k = 1; k <= 4; k++){ x.beginPath(); x.arc(cx, cy, rpx * k / 4, 0, Math.PI * 2); x.stroke(); }
   x.font = '9px "Space Mono", monospace'; x.fillStyle = 'rgba(255,255,255,.28)'; x.textAlign = 'left';
   if(centre()) for(let k = 2; k <= 4; k += 2) x.fillText(fmtDist(RAD.range * k / 4), cx + 4, cy - rpx * k / 4 + 11);
-  const a = ((t || 0) / 14000 % 1) * Math.PI * 2 - Math.PI / 2;
+  const phase=radarReduit.matches?null:t;
+  const a = ((phase ?? 3500) / 14000 % 1) * Math.PI * 2 - Math.PI / 2;
   const sw = x.createConicGradient ? x.createConicGradient(a - .55, cx, cy) : null;
   if(sw){ sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(.0875, 'rgba(255,255,255,.07)'); sw.addColorStop(.0876, 'rgba(255,255,255,0)');
     x.fillStyle = sw; x.beginPath(); x.arc(cx, cy, rpx, 0, Math.PI * 2); x.fill(); }
-  const c = centre(); RAD.pts = [];
+  const c = centre(), maintenant=Date.now(); RAD.pts = [];
   if(c) for(const { z, p } of RAD.lieux){
     const d = hav(c, p), b = (bearing(c, p) - RAD.head) * DEG, dehors = d > RAD.range;
-    const r = Math.min(1, d / RAD.range) * rpx, px = cx + Math.sin(b) * r, py = cy - Math.cos(b) * r, ici = spotState(z) === 'am';
-    /* 12/11 (Wah) : le point PREND TOUTES ses intentions, mélangées comme des pigments (`melange`). */
-    /* 23/11 (Wah) : « des POINTS LUMINEUX reprenant les couleurs des intentions, comme avant » — un rond qui rayonne
-       de sa couleur mélangée ; PLEIN = point exact, ANNEAU = la ville. */
-    const col = melange(z.intentions || []), s = ici ? 4.2 : 3.6;
-    x.globalAlpha = dehors ? .4 : ici ? 1 : .8;
-    x.shadowColor = col; x.shadowBlur = dehors ? 6 : ici ? 16 : 11;
-    x.beginPath(); x.arc(px, py, s, 0, Math.PI * 2);
-    if(p.plein){ x.fillStyle = col; x.fill(); x.fill(); }
-    else { x.strokeStyle = col; x.lineWidth = 1.6; x.stroke(); }
-    x.shadowBlur = 0;
-    if(ici){ x.strokeStyle = col; x.globalAlpha = .35; x.lineWidth = 1; x.beginPath();
-      x.arc(px, py, 10 + 3 * Math.sin((t || 0) / 500), 0, Math.PI * 2); x.stroke(); }
-    x.globalAlpha = 1; RAD.pts.push({ z, px, py });
+    const r = Math.min(1, d / RAD.range) * rpx, px = cx + Math.sin(b) * r, py = cy - Math.cos(b) * r;
+    const col=melange(z.intentions||z.habit_box?.ints||[]);
+    dessinerPointSpot(x,px,py,col,{plein:p.plein,etat:spotState(z,maintenant),t:phase,opacite:dehors ? .4 : 1});
+    RAD.pts.push({ z, px, py });
   }
   x.globalAlpha = 1;
   for(let deg = 0; deg < 360; deg += 5){
@@ -2282,14 +2279,69 @@ $('v-radar').addEventListener('scroll', () => {
 $('rdr-down').onclick = () => $('rdr-list').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start' });
 
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
-function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,groupesOuverts=()=>true}){
+function bornesSpot(z){
+  const debut=Date.parse(z.starts_at), fin=Date.parse(z.ends_at), duree=Number(z.duration_min);
+  return [debut,Number.isFinite(fin)?fin:duree>0?debut+duree*60000:NaN];
+}
+function spotState(z,maintenant=Date.now()){
+  const [debut,fin]=bornesSpot(z);
+  if(debut>maintenant) return 'will';
+  if(Number.isFinite(fin)) return maintenant<fin?'am':'was';
+  return z.state;
+}
+const SPOT_TEMPS={am:'Now',will:'Future',was:'Past'};
+function prochaineBorneSpots(spots,maintenant){
+  let delai=Infinity;
+  for(const z of spots) for(const borne of bornesSpot(z)){
+    if(borne>maintenant) delai=Math.min(delai,borne-maintenant);
+  }
+  return delai;
+}
+function suivreTempsGrille(conteneur,spots){
+  const etiquettes=[...conteneur.querySelectorAll('[data-i] .tl-time')];
+  let reveil;
+  function actualiser(){
+    const maintenant=Date.now();
+    etiquettes.forEach((n,i)=>{
+      const etat=spotState(spots[i],maintenant)||'';
+      if(n.dataset.time===etat) return;
+      n.dataset.time=etat;
+      n.textContent=SPOT_TEMPS[etat]||'Spot';
+    });
+    const delai=prochaineBorneSpots(spots,maintenant);
+    if(Number.isFinite(delai)) reveil=setTimeout(actualiser,Math.min(delai,2147483647));
+  }
+  actualiser();
+  return ()=>clearTimeout(reveil);
+}
+function dessinerHaloSpot(ctx,x,y,couleur,rayon,t,opacite=1){
+  const phase=t==null ? .28 : t%2200/2200;
+  ctx.save();
+  ctx.globalAlpha=opacite*.62*(1-phase);
+  ctx.strokeStyle=couleur; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(x,y,rayon+3+phase*8,0,2*Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function dessinerPointSpot(ctx,x,y,couleur,{plein,etat,t,opacite=1}){
+  const live=etat==='am', rayon=live?4.8:3.6;
+  if(live) dessinerHaloSpot(ctx,x,y,couleur,rayon,t,opacite);
+  ctx.save();
+  ctx.globalAlpha=opacite*(live ? 1 : etat==='was' ? .48 : .82);
+  ctx.shadowColor=couleur; ctx.shadowBlur=live?16:etat==='was'?5:10;
+  ctx.beginPath(); ctx.arc(x,y,rayon,0,2*Math.PI);
+  if(plein){ ctx.fillStyle=couleur; ctx.fill(); }
+  else{ ctx.strokeStyle=couleur; ctx.lineWidth=1.5; ctx.stroke(); }
+  ctx.restore();
+}
+function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,position,positionApprochee=null,
+  groupesOuverts=()=>true, animationVisible=()=>true}){
   const $=id=>document.getElementById(id);
   const D=Math.PI/180, TERRE_KM=6371, ZOOM_VILLE=TERRE_KM/14, ZOOM_MAX=4096, ZOOM_PLAN=6;
   const SEUIL_GLISSE=6, DELAI_TUILE=15000;
   const etat={on:false, terres:0, points:0, groupes:0, repartis:0, villes:0, sans:0, zoom:1, centre:false, position:false};
   let terre=null, terreP=null, lon0=8, lat0=28, k=1, tenu=null, pinch=null, pts=[], lieux=[], seq=0, rq=0, pique=null, epingle=null;
   let geoSeq=0, geoAttente=false, ici=null, dernierTap=null, trajet=null, roue=null, zoomDoigt=null, repartition=null;
-  let relanceTuiles=0;
+  let relanceTuiles=0, rafraichirPoints=0;
   const ptrs=new Map(), tuiles=new Map();
   const cv=()=>$('rdr-map'), fond=$('rdr-base'), loc=$('rdr-locate'), note=$('rdr-loc-note'), credit=$('rdr-map-credit'), noteCarte=$('rdr-map-note');
   const logoPosition=loc.querySelector('img');
@@ -2551,8 +2603,46 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     else{ ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.stroke(); }
     ctx.shadowBlur=0;
   }
+  /* Le battement n'anime que le calque des points, pas les tuiles ni la caméra. */
+  function dessinerPoints(t,ctx,g,w,h,position){
+    if(!etat.on) return;
+    ctx.clearRect(0,0,w,h);
+    const maintenant=Date.now(), visible=!document.hidden&&animationVisible(), mouvement=visible&&!reduit.matches;
+    let liveEnVue=false;
+    if(position&&!logoPosition?.naturalWidth) pointLumineux(ctx,...position,'#fff',4,11);
+    for(const {lieu,x,y,enfants} of pts){
+      const live=enfants.find(p=>spotState(p.lieu.z,maintenant)==='am');
+      const z=live?.lieu.z||lieu.z, col=couleur(z.intentions||z.habit_box?.ints||[]), n=enfants.length;
+      liveEnVue ||= Boolean(live);
+      if(n===1){
+        dessinerPointSpot(ctx,x,y,col,{plein:lieu.p.plein,etat:spotState(z,maintenant),t:mouvement?t:null});
+        continue;
+      }
+      const rayon=Math.max(11,5+String(n).length*3);
+      if(live) dessinerHaloSpot(ctx,x,y,col,rayon,mouvement?t:null);
+      ctx.fillStyle='#101010'; ctx.beginPath(); ctx.arc(x,y,rayon,0,2*Math.PI); ctx.fill();
+      ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.shadowColor=col; ctx.shadowBlur=live?14:10; ctx.stroke(); ctx.shadowBlur=0;
+      ctx.fillStyle='#fff'; ctx.font='700 10px "Space Mono", monospace';
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(n),x,y);
+    }
+    if(position&&logoPosition?.naturalWidth){
+      const [x,y]=position;
+      ctx.drawImage(logoPosition,x-10,y-10,20,20);
+    }
+    if(epingle){
+      const [x,y,devant]=projeter(epingle,g);
+      if(g.mix===1||devant>=0){
+        ctx.beginPath(); ctx.arc(x,y,7,0,2*Math.PI); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+        pointLumineux(ctx,x,y,'#fff',2,0);
+      }
+    }
+    if(!visible) return;
+    const delai=mouvement&&liveEnVue?66:prochaineBorneSpots(pts.flatMap(p=>p.enfants.map(e=>e.lieu.z)),maintenant);
+    if(Number.isFinite(delai)) rafraichirPoints=setTimeout(()=>dessinerPoints(performance.now(),ctx,g,w,h,position),Math.min(delai,2147483647));
+  }
   function dessiner(t){
     rq=0; if(!etat.on) return;
+    clearTimeout(rafraichirPoints);
     const c=cv(), d=Math.min(2,devicePixelRatio||1), w=c.clientWidth, h=c.clientHeight;
     if(!w||!h) return;
     for(const el of [c,fond]){
@@ -2561,7 +2651,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     }
     const geo0=geo(); poserTouche(geo0,w,h); avancer(t,geo0);
     const g=camera(geo0), ctx=c.getContext('2d'), base=fond.getContext('2d');
-    for(const x of [ctx,base]){ x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); }
+    ctx.setTransform(d,0,0,d,0,0); base.setTransform(d,0,0,d,0,0); base.clearRect(0,0,w,h);
     const tuilesEnVue=g.mix===1?dessinerTuiles(base,g,w,h,t):null;
     if(!tuilesEnVue?.couvre){
       base.globalCompositeOperation='destination-over'; dessinerTerre(base,g,w,h); base.globalCompositeOperation='source-over';
@@ -2572,12 +2662,11 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       if(noteCarte.textContent!==texte) noteCarte.textContent=texte;
     }
     etat.position=false;
-    let positionLogo;
+    let position;
     if(ici){
       const [x,y,devant]=projeter(ici,g);
       if((g.mix===1||devant>=0)&&x>=0&&x<=w&&y>=0&&y<=h){
-        if(logoPosition?.naturalWidth) positionLogo=[x,y];
-        else pointLumineux(ctx,x,y,'#fff',4,11);
+        position=[x,y];
         etat.position=true;
       }
     }
@@ -2586,30 +2675,12 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     for(const groupe of regrouper(g,w,h)){
       const choisis=repartition&&groupe.enfants.filter(p=>repartition.ids.has(p.lieu.cle));
       if(!choisis?.length||groupe.enfants.length===1){ pts.push(groupe); continue; }
-      if(choisis.length>1){ anime=ecarter(ctx,pts,groupe,choisis,t,w,h)||anime; repartis+=choisis.length; }
+      if(choisis.length>1){ anime=ecarter(base,pts,groupe,choisis,t,w,h)||anime; repartis+=choisis.length; }
       else pts.push({...choisis[0],enfants:choisis});
       const autres=groupe.enfants.filter(p=>!repartition.ids.has(p.lieu.cle));
       if(autres.length) pts.push({...autres[0],enfants:autres});
     }
-    for(const {lieu,x,y,enfants} of pts){
-      const z=lieu.z, col=couleur(z.intentions||((z.habit_box||{}).ints)||[]), n=enfants.length;
-      if(n===1){ pointLumineux(ctx,x,y,col,z.state==='am'?5.5:4,z.state==='am'?16:11,lieu.p.plein); continue; }
-      ctx.fillStyle='#101010'; ctx.beginPath(); ctx.arc(x,y,Math.max(11,5+String(n).length*3),0,2*Math.PI); ctx.fill();
-      ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.shadowColor=col; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
-      ctx.fillStyle='#fff'; ctx.font='700 10px "Space Mono", monospace';
-      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(n),x,y);
-    }
-    if(positionLogo){
-      const [x,y]=positionLogo;
-      ctx.drawImage(logoPosition,x-10,y-10,20,20);
-    }
-    if(epingle){
-      const [x,y,devant]=projeter(epingle,g);
-      if(g.mix===1||devant>=0){
-        ctx.beginPath(); ctx.arc(x,y,7,0,2*Math.PI); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
-        pointLumineux(ctx,x,y,'#fff',2,0);
-      }
-    }
+    dessinerPoints(t,ctx,g,w,h,position);
     etat.points=pts.reduce((n,p)=>n+p.enfants.length,0);
     etat.groupes=pts.filter(p=>p.enfants.length>1).length;
     etat.repartis=repartis; etat.zoom=Math.round(k*100)/100;
@@ -2790,6 +2861,8 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
     viserZoom((roue?.k??k)*Math.exp(-borner(pixels,-240,240)*.005),x,y);
   },{passive:false});
   window.addEventListener('resize',kick);
+  document.addEventListener('visibilitychange',kick);
+  reduit.addEventListener('change',kick);
   window.addEventListener('offline',kick);
   window.addEventListener('online',()=>{
     for(const [cle,t] of tuiles) if(t.echec!=null) tuiles.delete(cle);
@@ -2808,6 +2881,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       etat.on=false; interrompre(); relacherGeste();
       if(rq){ cancelAnimationFrame(rq); rq=0; }
       clearTimeout(relanceTuiles); relanceTuiles=0;
+      clearTimeout(rafraichirPoints);
       credit.hidden=true;
       if(noteCarte) noteCarte.textContent='';
     },
@@ -2836,9 +2910,9 @@ const CARTE=creerCarteSpots({
 });
 const GRID = (() => {
   const etat = { tuiles:0 };
-  let io = null, L = [];
+  let io = null, L = [], arreterTemps;
   function tuile(z, i){
-    const halo = melange(z.intentions || z.habit_box?.ints || []), temps = spotState(z);
+    const halo = melange(z.intentions || z.habit_box?.ints || []), temps = spotState(z)||'';
     const clip = z.clip && z.clip.id ? String(z.clip.id) : '';
     const media = clip ? '<img alt="" data-bunny="' + esc(clip) + '" data-spot="' + esc(String(z.id)) + '">'
       : z.photo ? '<img alt="" data-moment="' + esc(String(z.photo)) + '">'
@@ -2846,7 +2920,7 @@ const GRID = (() => {
     return '<article class="tl" style="--spot-intent:' + halo + '" data-cle="' + esc(String(z.id)) + '" data-i="' + i + '" tabindex="0" role="button" aria-label="'
       + esc(z.habit || 'spot') + '"><div class="tl-ph">' + media + ((clip || z.video) ? '<span class="tl-v" aria-hidden="true"></span>' : '') + '</div>'
       + '<div class="tl-meta"><span class="tl-time" data-time="'+esc(temps)+'">'
-      + ({am:'Now',will:'Future',was:'Past'}[temps]||'Spot')+'</span>'
+      + (SPOT_TEMPS[temps]||'Spot')+'</span>'
       + (kinMot(z) ? '<span class="tl-kin">' + esc(kinMot(z)) + '</span>' : '') + '</div>'
       + '<div class="tl-bx">' + boxSpot(z, true) + '</div></article>';
   }
@@ -2865,6 +2939,7 @@ const GRID = (() => {
     const plus = me ? '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot"><span aria-hidden="true">+</span></button>' : '';
     b.innerHTML = '<div class="tlg">' + plus + L.map(tuile).join('') + '</div>'
       + (!L.length && CLUBSP.err === 'signin' ? '<p class="empty" style="position:static;margin-top:30vh">' + VIDE_CONNECT + '</p>' : '');
+    arreterTemps?.(); arreterTemps=suivreTempsGrille(b,L);
     if(io){ io.disconnect(); io = null; }
     const s = $('v-grid'); if(!s) return;
     io = new IntersectionObserver(es => es.forEach(en => {
@@ -2887,7 +2962,8 @@ const GRID = (() => {
     });
   }
   return { peindre, maj(){ if(MODE.get() === 'grid') peindre(); },
-    vider(){ L = []; const b = $('rdr-g-f'); if(b) b.innerHTML = ''; if(io){ io.disconnect(); io = null; } },
+    arreterTemps:()=>arreterTemps?.(),
+    vider(){ arreterTemps?.(); L = []; const b = $('rdr-g-f'); if(b) b.innerHTML = ''; if(io){ io.disconnect(); io = null; } },
     etat:()=>Object.assign({}, etat) };
 })();
 
@@ -4363,7 +4439,7 @@ function peindreMode(){
   sel.setAttribute('aria-pressed',String(grille));
   sel.setAttribute('aria-label',grille?'Radar view':'Grid view');
   if(grille) GRID.peindre();
-  else{ radarOn(); LISTE.peindre(); }
+  else{ GRID.arreterTemps(); radarOn(); LISTE.peindre(); }
   if(grille) syncPositionRadar();
   document.body.classList.toggle('is-scrolled',!grille&&$('v-radar').scrollTop>40);
 }

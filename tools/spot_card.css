@@ -1,4 +1,11 @@
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
+/* Le point NOW garde un cœur fixe. Seul son halo s'étend pendant que le spot est en cours. */
+.tl-time[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
+  border-radius:50%;background:#efefff;box-shadow:0 0 0 2px #a5a5d170;vertical-align:.12em}
+@media(prefers-reduced-motion:no-preference){
+  .tl-time[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
+}
+@keyframes spot-live-halo{from{box-shadow:0 0 0 1px #a5a5d1b3}to{box-shadow:0 0 0 7px #a5a5d100}}
 /* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
    `.paper-key`, tools/paper_keys.css), AU-DESSUS du bloc noir (le lieu et le moment), qui se colle sur la box Habit,
    « disposées comme les touches d'une PlayStation » : le LOSANGE, calé à droite. △ en haut SHARE (vert, Love
