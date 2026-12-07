@@ -80,6 +80,8 @@ const porte = async ({ nomme, silent = false }) => {
     'deux parts : en haut CONNECT WITH MY TOTEHM et le domaine, sous un filet l\'email avec sa ligne ' + JSON.stringify(vu));
   ok(vu.send === 'Send code' && vu.perfo && vu.ratio === 3, '[Send code] = le papier gris perforé, au format du Higher (3:1)');
   ok(vu.navy === 'rgba(0, 0, 0, 0)', 'le domaine n\'est plus surligné en navy');
+  ok(await pg.textContent('#to') === 'on TOTEHM.COM, then back to HIGHER.BOUTIQUE',
+    'la ligne dit où l\'on entre — totehm.com, une fois — et où l\'on revient (Wah, 07/12)');
   if(OUT) await pg.screenshot({ path: OUT + '/auth_porte_email.png' });
   await pg.fill('#email', 'wah@example.test'); await pg.press('#email', 'Enter');
   await pg.waitForFunction(() => window.__totehm_auth?.().step === 'code');

@@ -277,8 +277,13 @@ function installerBoutonsPerfo(selecteur){
 }
 /* ══ fin paper_ticket.js ══ */
 const $ = id => document.getElementById(id);
-const BUILD='2026-12-07-auth-porte';
+const BUILD='2026-12-07-auth-totehm-com';
 installerBoutonsPerfo('.btn.perf');
+/* 07/12 (Wah) : « l'utilisateur est invité à se connecter via son TOTEHM sur totehm.com, puis il revient à sa boutique,
+   connecté ». La ligne sous le titre le DIT : on entre ICI, sur totehm.com, une fois, puis retour au domaine. */
+function ou(){ const t = $('to'); t.textContent = 'on ';
+  const a = document.createElement('b'); a.textContent = 'TOTEHM.COM'; const b = document.createElement('b'); b.textContent = C.name;
+  t.append(a, ', then back to ', b); }
 /* La part du BAS — comment on entre — n'apparaît qu'avec ce qu'elle a à dire ; sa ligne dit l'étape. */
 function porte(ligne){
   $('door').classList.remove('hide');
@@ -348,7 +353,7 @@ $('f-name').addEventListener('submit', async e => {
   nomEnCours = false;
   if(error){ if(error.code !== '23505') console.error('[profiles]', error.message);
     n.className = 'note no'; n.textContent = error.code === '23505' ? 'already taken' : 'try again'; return; }
-  $('f-name').classList.add('hide'); $('to').innerHTML = 'to continue to <b>' + C.name + '</b>';
+  $('f-name').classList.add('hide'); ou();
   issue();
 });
 
@@ -457,7 +462,7 @@ if(!ok){
   $('h').textContent = 'Invalid request';
   $('to').innerHTML = 'This sign-in link is not valid. <a class="lnk" href="/totehm">Open my TOTEHM</a>';
 }else{
-  $('to').innerHTML = 'to continue to <b>' + C.name + '</b>';
+  ou();
   const { data:{ session } } = await sb.auth.getSession();
   if(session) suite();
   else if(silent) home('sso_error=login_required');
