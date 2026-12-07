@@ -12,9 +12,9 @@ ligne une minute plus tard (Vercel).
 | — | `backend/` | le serveur : la base Supabase, les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
 
 ```
-                 ↑ HIGHER MY CHATGPT (gratuit)
+                 ↑ CAPTURE (photo, vidéo, import)
   ← MES MÉDIAS   ● MON TOTEHM   → MES SPOTS      (← ● → = l'écosystème d'un membre, ouvert par l'abonnement)
-                 ↓ GET HIGHER (le TotehmPaper)
+                 ↓ ECOSYSTEMS
 ```
 
 Un tap sur **●** déploie le TOTEHM : HABITS · OBJECTIVES · REPULSIONS · VISIONS · MY STORY. Chaque box est une PHRASE

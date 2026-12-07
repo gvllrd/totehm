@@ -57,8 +57,8 @@ try{
        (Go Higher). Le panneau `#lv-b` dort en attendant le ménage : plus aucun geste n'y mène, donc on ne le teste plus. */
     /* 25/11 (Wah) : connecté, ↑ ouvre la PRISE RAPIDE ; le récit s'ouvre par la touche [GREATNESS]. */
     await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1200);
-    const prise=await pg.evaluate(()=>document.getElementById('cap').classList.contains('is-on'));
-    await pg.keyboard.press('Escape');await pg.waitForTimeout(500);
+    const prise=await pg.evaluate(()=>window.__totehm_lv().vue==='h'&&!!document.querySelector('#lv-h #cap-in.is-inline'));
+    await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(700);
     await pg.click('#lv-great');await pg.waitForTimeout(1300);
     const recit=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
     ok(prise&&recit.ouvert&&recit.vue==='c',sample.name+' · ↑ opens the quick capture, [GREATNESS] opens the story, no view travel → '+JSON.stringify(recit));

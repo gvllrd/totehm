@@ -2904,7 +2904,6 @@ body.is-xo{overflow:hidden}
 #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - max(76px,13dvh)))}
 /* ── LA BOUCHE n'existe que là-haut : opacité seule, sa boîte ne bouge pas (`BOUCHE.geo()` la mesure). ── */
 #gate-mouth{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
-body.lv-h:not(.is-door):not(.entered) #gate-mouth{opacity:1;visibility:visible;transition:opacity .35s ease}
 #lv{position:fixed;inset:0;z-index:5;pointer-events:none}
 body:not(.gate) #lv,body.entered #lv{display:none}
 /* ⚠️ 14/11 (Wah) : « quand je fais un [sign in] dans totehm.com, je veux que ce soit EN BAS DU TOTEHM, SANS
@@ -2952,12 +2951,14 @@ body.lv-c #lv-c,body.lv-h #lv-h,body.lv-b #lv-b,body.lv-g #lv-g,body.lv-d #lv-d{
 /* ⚠️ 20/10 sexies — LES VUES DE CÔTÉ SONT LA TRANSFORMATION DU CENTRE (Wah : « on doit voir en transition, de part et
    d'autre, les 7 traits d'intention, et évidemment le Totehm »). Le contenu de ← et → n'entre donc qu'APRÈS le
    voyage : d'abord le papier qui se cale en haut et les sept traits qui se plient (`RAM.morph`), puis la vue. */
-body.lv-g #lv-g,body.lv-d #lv-d{transition:opacity .4s ease .62s,transform .5s var(--gate-ease) .55s}
+body.lv-g #lv-g,body.lv-d #lv-d,body.lv-h #lv-h{transition:opacity .4s ease .62s,transform .5s var(--gate-ease) .55s}
 /* ← MES SHORTS prend tout l'écran : le processeur et le badge s'effacent. Le NOM, lui, ne bouge jamais.
    → LES SPOTS (20/10 sexies) : le papier est docké en haut, la carte ou la grille prennent l'écran. */
 body.lv-g #lv-proc,body.lv-g #lv-slogan{opacity:0}
 /* → LES SPOTS : le papier est docké en haut comme à gauche ; le processeur et le badge s'effacent. */
 body.lv-d #lv-proc,body.lv-d #lv-slogan{opacity:0}
+body.lv-h #lv-proc,body.lv-h #lv-slogan{opacity:0}
+body.lv-h #gate-enter{visibility:hidden;pointer-events:none}
 .lv-pane .lv-act{pointer-events:auto}
 .lv-mono{font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;color:#9a9aa2;text-align:center}
 .lv-h2{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
@@ -3051,7 +3052,7 @@ body.lv-h #lv-socket{opacity:0}
    Aucun flou, aucune image, aucun rAF : deux tracés et un `stroke-dashoffset`. ── */
 #lv-ram{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;
   transform-origin:var(--asx,50%) var(--asy,50%);transition:opacity .5s ease,transform .7s cubic-bezier(.15,.65,.3,1)}
-body.gate.lv-c #lv-ram,body.gate.lv-h #lv-ram{opacity:1}
+body.gate.lv-c #lv-ram{opacity:1}
 /* ← et → (20/10 sexies) : le réseau est là PENDANT la transformation (`ram-morph`), puis il cède la place à la vue —
    la grille garde ses boîtes, la Terre ses spots (20/10 septies : plus aucun méridien dessiné sur le globe). */
 body.gate.ram-morph:not(.entered) #lv-ram{opacity:1;transition:opacity .2s ease}
@@ -3160,8 +3161,6 @@ body.gate.lv-c:not(.entered):not(.is-aspire):not(.folding):not(.ram-morph) #gate
 #lv-sell{position:absolute;left:50%;top:var(--sell-top,calc(49% + var(--tn-h) / 2));transform:translateX(-50%);width:min(92vw,560px);
   text-align:center;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;
   background:rgba(0,0,0,.78);border-radius:10px;padding:14px 16px;transition:opacity .45s ease}
-body.gate.lv-h:not(.entered):not(.is-door) #lv-sell{opacity:1}
-@media(hover:hover) and (pointer:fine){body.gate.lv-h:not(.entered):not(.is-door) #lv-sell p{pointer-events:auto}}
 .lvs-hook{margin:0;font:700 13px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff}
 .lvs-sci{margin:0;font:400 11.5px/1.65 'Space Mono',monospace;color:#9a9aa2}
 .lvs-sci b{font-weight:700;color:#fbd5ca}
@@ -4283,12 +4282,21 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-aide p+p{margin-top:6px}
 #cap-aide b{color:#fff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 #cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
-#prise{position:fixed;inset:0;z-index:245;background:rgba(0,0,0,.92);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:14px;padding:60px 14px 24px;overflow-y:auto}
+#lv-h-capture{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
+  width:min(100%,460px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;
+  justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
+#lv-h-media{display:grid;justify-items:center;width:100%}
+#lv-h-media:empty{display:none}
+#prise{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:32px 14px 14px}
 #prise[hidden]{display:none}
+#prise-x{position:absolute;top:0;right:14px}
 #prise-q{margin:0;font:700 12px/1.6 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff}
 #prise-r{display:flex;gap:8px;width:min(92vw,420px)}
 #prise-preview{display:flex;justify-content:center;width:min(92vw,420px)}
+@media(max-height:520px){
+  #lv-h #cap-row{--capk-d:clamp(28px,calc((100dvh - var(--lvj-h) - 140px) / 3),56px)}
+  #lv-h #cap-row .k2r{gap:4px}
+}
 @media(hover:hover){.cap-b:hover,#cap-x:hover{color:#fff}}
 @media (prefers-reduced-motion: reduce){#cap,#cap-in,.lsh img,.lsh video,.tl-ph img,.tl-ph video,.ssp-m img,.ssp-m video,.tlv-m img,.tlv-m video,.tl-bx,.tl{transition:none!important}
   #lv-sh{scroll-behavior:auto}.tb-attente{animation:none}}
@@ -5275,7 +5283,20 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <div id="mb-lock" aria-live="polite"></div>
     </div>
 
-    <section class="lv-pane" id="lv-h" aria-label="Get Higher"></section>
+    <section class="lv-pane" id="lv-h" aria-label="Quick capture" inert>
+      <div id="lv-h-capture" class="lv-act">
+        <div id="lv-h-media"></div>
+        <div id="prise" role="group" aria-labelledby="prise-q" hidden>
+          <div id="prise-preview"></div>
+          <p id="prise-q">Use this capture</p>
+          <div id="prise-r">
+            <button type="button" class="cap-b" data-pr="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>A SPOT</button>
+            <button type="button" class="cap-b" data-pr="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>AN ILLUSTRATION</button>
+          </div>
+          <button type="button" id="prise-x" class="k2 k2-x side-close" data-hover-art data-pr="x" aria-label="Discard this capture"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+        </div>
+      </div>
+    </section>
 
     <!-- ↓ : présentation gratuite de la connexion ChatGPT ; l'offre du membre reste distincte. -->
     <section class="lv-pane" id="lv-b" aria-label="Higher my ChatGPT">
@@ -6951,8 +6972,10 @@ const CAP=creerCapture(()=>!!me&&!RO);
   };
   k.addEventListener('click',e=>{ e.stopPropagation(); montrer(aide.hidden); });
   inn.addEventListener('click',e=>{ if(e.target.closest('[data-capk]')) montrer(false); });
-  if(cap) new MutationObserver(()=>{ if(!cap.classList.contains('is-on')&&!inn.classList.contains('is-inline')) montrer(false); })
-    .observe(cap,{attributes:true,attributeFilter:['class']});
+  if(cap){
+    const observer=new MutationObserver(()=>{ if(!cap.classList.contains('is-on')&&!inn.classList.contains('is-inline')) montrer(false); });
+    for(const n of [cap,inn]) observer.observe(n,{attributes:true,attributeFilter:['class']});
+  }
   window.__totehm_cap_aide=()=>({ouvert:!aide.hidden,ou:ou(),texte:aide.textContent});
 })();
 
@@ -9716,26 +9739,23 @@ const SHS=creerFeed({sc:'rdr-sh', bx:'rdr-sh-f', say:'rdr-say',   rail:'rdr-flt'
                      pick:'rdr-pick', panneau:'rdr-sf', boxes:'habits'});
 window.__totehm_sh=()=>Object.assign({},SH.etat(),{capture:CAP.etat(), places:BADGE.etat()});
 
-/* ══ LA PRISE RAPIDE · 25/11/2026 ══════════════════════════════════════════════════════════════════════
-   Wah : « quand l'utilisateur est connecté, la vue d'en haut — quand il scrolle — permet de prendre une photo,
-   une vidéo ou d'attacher un fichier (une action rapide) ; ensuite ça demande si c'est un spot ou une illustration
-   du TOTEHM, avec le questionnaire qui suit. » Le fichier est pris, puis son aperçu précède le choix de destination.
-   Les parcours reprennent à l'Habit pour un spot et à la box pour une illustration. */
+/* ══ LA PRISE RAPIDE ══ Le losange et l'aperçu vivent dans la vue du haut.
+   Le choix de destination passe par le centre avant de rejoindre le formulaire à gauche ou à droite. */
 const PRISE=(()=>{
-  const p=$('prise'); const diagP={ouvertures:0, spots:0, illustrations:0};
-  if(!p) return {ouvrir:()=>false, fermer(){}, ouverte:()=>false, etat:()=>diagP};
+  const p=$('prise'), hote=$('lv-h-media'), diagP={ouvertures:0, spots:0, illustrations:0};
   const spot=p.querySelector('[data-pr="spot"]'), ill=p.querySelector('[data-pr="ill"]'), preview=$('prise-preview');
-  let m=null, retour=null;
-  function fermer(){
-    if(p.hidden) return;
-    p.hidden=true; document.body.classList.remove('is-prise');
+  let m=null;
+  function viderApercu(){
+    p.hidden=true;
     if(m) URL.revokeObjectURL(m.url);
     m=null; preview.replaceChildren();
-    if(retour?.isConnected) retour.focus({preventScroll:true});
-    retour=null;
+  }
+  function fermer(){
+    if(CAP.dans(hote)) CAP.fermer();
+    viderApercu();
   }
   function demander(f,nom){
-    if(!me||RO) return {ok:false};
+    if(!me||RO||$('lv-h').inert) return {ok:false};
     const r=fichierPrise(f,nom);
     if(!r.ok) return r;
     m=r;
@@ -9743,34 +9763,36 @@ const PRISE=(()=>{
     preview.innerHTML=apercuPrise(m.url,m.mime,m.nom);
     return {ok:true};
   }
-  function ouvrir(){
-    if(!me||RO||!p.hidden) return false; diagP.ouvertures++;
-    retour=document.activeElement;
-    CAP.ouvrir({tout:true, prendre:demander, fini:()=>{
-      p.hidden=false; document.body.classList.add('is-prise');
+  function monter(){
+    CAP.ouvrir({hote,tout:true,prendre:demander,fini:()=>{
+      if($('lv-h').inert) return;
+      p.hidden=false;
       (spot.hidden?ill:spot).focus({preventScroll:true});
     }});
-    return true;
+  }
+  function ouvrir(){
+    if(!me||RO) return;
+    diagP.ouvertures++;
+    monter();
   }
   p.addEventListener('click',e=>{
     const b=e.target.closest('[data-pr]'); if(!b||b.hidden) return;
     const c=b.dataset.pr, pris=m;
-    fermer();
-    if(c==='x'||!pris) return;
-    if(c==='spot'){ diagP.spots++; if(lvAller) lvAller('d',()=>NSPOT.prise(pris.f)); return; }
-    diagP.illustrations++; if(lvAller) lvAller('g',()=>SH.prise(pris));
-  });
-  window.addEventListener('keydown',e=>{
-    if(p.hidden) return;
-    if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); }
-    if(e.key==='Tab'){
-      const touches=[...p.querySelectorAll('button:not([hidden]),video[controls],audio[controls]')];
-      const i=touches.indexOf(document.activeElement);
-      const j=e.shiftKey?(i<=0?touches.length-1:i-1):(i+1)%touches.length;
-      e.preventDefault(); touches[j]?.focus();
+    if(c==='x'){
+      viderApercu(); monter();
+      hote.querySelector('[data-capk]')?.focus({preventScroll:true});
+      return;
     }
-  },{capture:true});
-  return {ouvrir, fermer, ouverte:()=>!p.hidden, etat:()=>Object.assign({ouverte:!p.hidden, fichier:!!m}, diagP)};
+    if(!pris||!lvAller) return;
+    if(c==='spot'){
+      diagP.spots++;
+      lvAller('c',()=>lvAller('d',()=>NSPOT.prise(pris.f)));
+    }else{
+      diagP.illustrations++;
+      lvAller('c',()=>lvAller('g',()=>SH.prise(pris)));
+    }
+  });
+  return {ouvrir,fermer,etat:()=>Object.assign({ouverte:!p.hidden,fichier:!!m},diagP)};
 })();
 window.__totehm_prise=()=>PRISE.etat();
 
@@ -16423,8 +16445,7 @@ window.addEventListener('pageshow',e=>{
 
   /* ══ LE PROCESSEUR · 15/10/2026 ═══════════════════════════════════════════
      Le TOTEHM relie le système personnel aux médias, aux Spots et à la présentation de la connexion ChatGPT.
-       h  GET HIGHER   en haut : la bouche du 12/10 (lot A), telle quelle ; le papier monte se poser sur la langue
-                       pendant qu'elle s'ouvre, « Get [Higher] » l'avale, puis higher.boutique par le pont
+       h  QUICK CAPTURE en haut : le même papier se cale en haut comme à gauche et à droite, avec la capture en ligne.
        c  MY TOTEHM    le processeur dans son socle, les ramifications de mes intentions (`RAM`) ;
                        Mine · Others (la galaxie, `GX`) ; retourné, le papier ouvre MES RÉGLAGES (`ouvrirVerso`)
        b  CHATGPT      en bas : le papier devient profil ; pitch gratuit, sans conversation locale
@@ -16438,17 +16459,12 @@ window.addEventListener('pageshow',e=>{
          → d · LES SPOTS    (20/10 sexies) MAP · GRID, le polaroid par-dessus (`SPOTS`)
        Les deux n'existent que pour un membre (il n'y a pas « mes shorts » sans Totehm) et jamais dans la
        galaxie, où l'horizontale fait tourner les étoiles : `voisin()` les éteint, les chevrons suivent. */
-    /* ⚠️ 24/11 (Wah) — ↑ EST LE DISCOVER, PAS UNE VUE : « connecté ou pas on passe dans le discover qui par sa
-       simplicité peut faire office de MENU en redirigeant vers d'autres fonctionnalités » ; « Higher GPT est dans le
-       dashboard de toute façon » (le verso, Go Higher). Le geste naturel — glisser vers le haut, la molette — ouvre
-       donc le RÉCIT (`x` → `DISC.ouvrir()`), comme ↓ ouvre Ecosystems : une direction, une action, et le centre ne
-       bouge pas. On n'y VOYAGE pas, donc rien ne se replie : refermer le Discover, c'est déjà être au centre.
-       La vue `b` et son panneau `#rf` (Higher my ChatGPT) dorment, comme la vue `h` : à retirer au ménage. */
+    /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
     /* ⚠️ 23/11 (Wah) — LA VUE ↓ GET HIGHER EST RETIRÉE ; ↓ = ECOSYSTEMS (la creator economy : chercher un écosystème,
        retrouver mes abonnements). Ce n'est pas une vue de plus : le TOTEHM se RETOURNE sur son verso en mode recherche
        (`e` → `ecosystemes()`), au fil du geste (molette, trackpad, doigt : `ECO`), d'un coup au clavier et au manche. */
-    const VOISINS={c:{h:'x',b:'e',g:'g',d:'d'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
-    const NOMS={c:'My TOTEHM', e:'Ecosystems', x:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
+    const VOISINS={c:{h:'h',b:'e',g:'g',d:'d'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
+    const NOMS={c:'My TOTEHM', e:'Ecosystems', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
           sock=$('lv-socket'), BG=$('gl-bg');
     const W=()=>innerWidth, H=()=>innerHeight;
@@ -16478,7 +16494,6 @@ window.addEventListener('pageshow',e=>{
     body.classList.add('lv-c');
 
     /* ── LE SLOGAN : « Get [Higher] » sous la langue ; la vue ChatGPT porte son propre CTA. ── */
-    const larg=sel=>{ const e=slo.querySelector(sel); return e?e.offsetWidth:0; };
     function placer(el,x,y,w){
       const k=(w||96)/96;
       el.style.transform='translate('+(x-48).toFixed(1)+'px,'+(y-16).toFixed(1)+'px) scale('+k.toFixed(3)+')';
@@ -16488,15 +16503,12 @@ window.addEventListener('pageshow',e=>{
     function sloganPour(v0){
       /* Mes shorts et mes spots gardent la pose du CENTRE : le badge se range au coin du socle (en shorts,
          la CSS l'efface — le feed prend tout l'écran). Un seul [Higher], une seule grammaire. */
-      const v=(v0==='g'||v0==='d')?'c':v0;
+      const v=(v0==='g'||v0==='d'||v0==='h')?'c':v0;
       ['c','h','b'].forEach(k=>slo.classList.toggle('is-'+k,k===v));
       /* 23/11 : plus de titre au centre — au centre, le badge se range toujours au coin du socle. */
       slo.classList.add('is-pose');
-      slo.tabIndex=v==='h'?0:-1;
-      if(v==='h'){
-        const l=PAPIER.cibleLangue(), y=l?l.bas+28:H()*.42;
-        placer(slo, W()/2+(larg('.lvs-get')-larg('.lvs-post'))/2, y, 96);
-      } else if(v==='b'){
+      slo.tabIndex=-1;
+      if(v==='b'){
         /* Le MÊME badge glisse au centre du GPT ; seul le PNG derrière lui tourne. */
         const p=profil();
         placer(slo,p.x,p.y,p.d*.94);
@@ -16545,8 +16557,9 @@ window.addEventListener('pageshow',e=>{
     }
     function poser(v){
       ['c','h','b','g','d'].forEach(k=>body.classList.toggle('lv-'+k,k===v));
-      /* Le papier est DOCKÉ en haut : un tap le ramène au centre et le déploie (23/11). */
-      body.classList.toggle('papier-haut',v==='g'||v==='d');
+      $('lv-h').inert=v!=='h';
+      /* Dans les vues latérales, un tap sur le papier le ramène au centre et le déploie. */
+      body.classList.toggle('papier-haut',v==='h'||v==='g'||v==='d');
       sloganPour(v); peindreNav();
       /* Le réseau se TRANSFORME vers la vue (20/10 sexies : « les 4 vues adjacentes sont le résultat de la transformation
          de la vue centrale ») : circuit → cerveau en haut, → rail à gauche, → méridiens autour du monde à droite. */
@@ -16567,8 +16580,7 @@ window.addEventListener('pageshow',e=>{
       const st=sock.style, c=PAPIER.chez()||{x:W()/2,y:H()*.4}, sk=sock.offsetWidth||143;
       let x=0, y=0, s=1;
       if(v==='b'){ const p=profil(); x=p.x-c.x; y=p.y-c.y; s=(p.d+18)/sk; }
-      else if(v==='h'){ y=16; s=.9; }
-      else if(v==='g'||v==='d'){ const t=cibleHaut(); x=t.x-c.x; y=t.y-c.y; s=.3; }
+      else if(v==='h'||v==='g'||v==='d'){ const t=cibleHaut(); x=t.x-c.x; y=t.y-c.y; s=.3; }
       st.setProperty('--skx',x.toFixed(1)+'px'); st.setProperty('--sky',y.toFixed(1)+'px'); st.setProperty('--sks',s.toFixed(4));
     }
 
@@ -16661,20 +16673,13 @@ window.addEventListener('pageshow',e=>{
     }
     /* ── ALLER : une vue voisine, ou le centre ── */
     function aller(v,then){
-      /* ↑ : le récit, qui sert de menu — aucune vue ne s'ouvre. ⚠️ JAMAIS DANS LE TOTEHM DÉPLOYÉ (Wah, 24/11) :
-         il n'appartient qu'à L'ATTERRISSAGE, au centre, papier posé. Déployé, retourné, en voyage ou en recherche,
-         le geste est REFUSÉ comme un autre — les cinq vues du TOTEHM déployé sont les siennes, pas celles-ci. */
-      if(v==='x'){
-        if(vue!=='c'||open||moving||sOpen||sMoving||bouge||!libreMb()) return void refus('recit:'+quiOccupe());
-        if(body.classList.contains('is-door')||!body.classList.contains('gate')) return void refus('recit:porte');
-        /* 25/11 (Wah) : CONNECTÉ, le haut est la PRISE RAPIDE — le récit, lui, vit sur la touche GREATNESS. */
-        return void (inscrit() ? PRISE.ouvrir() : DISC.ouvrir()); }
       if(v==='e') return void ecosystemes();
       if(v===vue){ if(then) then(); return; }
       if(bouge||open||moving||sMoving||sOpen) return void refus('aller:'+(open?'ouvert':sOpen?'verso':quiOccupe()));
       if(body.classList.contains('is-door')||!body.classList.contains('gate')) return void refus('aller:porte');
       if(v!=='c'&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
-      if((v==='g'||v==='d')&&!inscrit()) return void refus('aller:sans-totehm');   /* « mes » médias, « mes » spots : il faut un Totehm */
+      if((v==='g'||v==='d'||v==='h')&&!inscrit()) return void refus('aller:sans-totehm');
+      if(v==='h'&&RO) return void refus('aller:lecture');
       if(!libreMb()) return void refus('aller:recherche');                          /* la recherche MEMBERS se termine d'abord */
       if(PAPIER.occupe()&&!PAPIER.vue()) return void refus('aller:papier-'+PAPIER.quoi());
       diag.allers++;
@@ -16683,6 +16688,7 @@ window.addEventListener('pageshow',e=>{
       if(v==='b'&&!moi) OFFRE.ouvrir(MB.nom||MB.verrou);
       bouge=true; const de=vue; vue=v; vers=v;
       const fini=garde(()=>{ bouge=false; vers=null; peindreNav(); sloganPour(vue);
+        if(de==='h') PRISE.fermer();
         /* arrivé au CENTRE : la file est vidée — on ne traverse jamais le milieu (14/11) */
         if(v==='c'){ attente=null; clearTimeout(guetT); }
         if(then) then(); reprendre(); },900);
@@ -16691,17 +16697,12 @@ window.addEventListener('pageshow',e=>{
         if(de==='g') SH.fermer(); else if(de==='d') SPOTS.fermer();
         if(v==='g') SH.ouvrir(); else if(v==='d') SPOTS.ouvrir();
         poser(v); socle(v);
+        if(v==='h') PRISE.ouvrir();
         let parti;
-        /* ← et → : le papier SORT du centre et se cale en haut (19/10 quater) pendant que les sept traits se
-           transforment (20/10 sexies) ; au centre, il rentre chez lui. */
-        if(v==='c'||v==='g'||v==='d'){
+        /* En haut et sur les côtés, le papier quitte le centre pour la même position. */
+        if(v==='c'||v==='g'||v==='d'||v==='h'){
           if(de==='b') tourner(-1,760);
-          const cible=(v==='g'||v==='d')?cibleHaut():null;
-          parti=PAPIER.glisser(cible,{ms:de==='b'?720:640,bouche:de==='h'&&cible?[0,0]:null,fin:fini});
-        } else if(v==='h'){
-          if(de==='c') posHaut();
-          const l=PAPIER.cibleLangue();
-          parti=PAPIER.glisser(l?{x:l.x,y:l.y,s:l.s}:{x:W()/2,y:H()*.26,s:.5},{ms:760,bouche:l?[1,1]:null,fin:fini});
+          parti=PAPIER.glisser(v==='c'?null:cibleHaut(),{ms:de==='b'?720:640,fin:fini});
         } else {
           tourner(1);
           parti=PAPIER.glisser(cibleProfil(),{ms:820,fin:fini});
@@ -16882,17 +16883,6 @@ window.addEventListener('pageshow',e=>{
     /* ── GET HIGHER : posé sur la langue, il est avalé (la suite du 03/10), puis la boutique par le pont ;
        `?from=com` : la langue a déjà eu lieu ici, la boutique ne la rejoue pas. ── */
     const GET_HIGHER='https://www.higher.boutique/get_higher?from=com';
-    function getHigher(){
-      if(vue!=='h'||bouge) return;
-      if(!PAPIER.avalerIci()) ssoVersDomaine(sb,'boutique',GET_HIGHER);
-    }
-    PAPIER.surLangue=()=>{
-      ssoVersDomaine(sb,'boutique',GET_HIGHER);
-      /* La navigation n'a pas lieu (bloquée, annulée) : tout revient au centre. */
-      setTimeout(()=>{ if(document.visibilityState==='visible'){ PAPIER.remettre(); reset(); } },12000);
-    };
-    slo.addEventListener('click',()=>{ if(vue==='h') getHigher(); });
-    { const b=$('gate-mouth'); if(b) b.addEventListener('click',()=>{ if(vue==='h') getHigher(); }); }
     /* Retourner le papier : chez moi, mes réglages ; chez un membre, SON verso (18/11) — son offre ou mon année chez lui,
        et la saisie pour chercher un autre écosystème. */
     PAPIER.surVerso=()=>{ if(vue!=='c') return; if(mode==='mine') ouvrirVerso(); else if(MB.nom) chercherIci(MB.nom); };
@@ -16909,7 +16899,7 @@ window.addEventListener('pageshow',e=>{
     /* L'espace membre (hors de ce module) ouvre ou ferme mes réglages par ici. */
     lvReglages={ouvrir:()=>versMine(()=>ouvrirVerso()), fermer:f=>{ if(sOpen) fermerVerso(f); else f(); }};
     function reset(){
-      bouge=false; vue='c'; calme(); SH.fermer(); SPOTS.fermer();
+      bouge=false; vue='c'; calme(); SH.fermer(); SPOTS.fermer(); PRISE.fermer();
       poser('c'); socle('c');
     }
     window.addEventListener('pageshow',e=>{ if(e.persisted){ PAPIER.remettre(); reset(); } });
@@ -16922,7 +16912,7 @@ window.addEventListener('pageshow',e=>{
       posHaut(); sloganPour(vue); socle(vue);
       RAM.peindre(vue);          /* le réseau est en pixels : il se refait */
       if(vue==='b') PAPIER.glisser(cibleProfil(),{ms:1});
-      else if(vue==='h'){ const l=PAPIER.cibleLangue(); if(l) PAPIER.glisser({x:l.x,y:l.y,s:l.s},{ms:1,bouche:[1,1]}); }
+      else if(vue==='h') PAPIER.glisser(cibleHaut(),{ms:1});
     });
 
     /* ── LES GESTES : flèches ↑ ↓ et Échap, trackpad et molette, doigt, deux chevrons — sur tout l'atterrissage,
@@ -16931,8 +16921,7 @@ window.addEventListener('pageshow',e=>{
     const libre=()=>body.classList.contains('gate')&&(!body.classList.contains('entered')||body.classList.contains('folding'))&&!body.classList.contains('is-door')
       &&!sOpen&&!sMoving&&!$('member-window').classList.contains('show')&&!body.classList.contains('is-xo')
       &&!body.matches('.is-tlv,.is-nspot,.is-media-take')
-      &&!body.classList.contains('is-dc')                                               /* 16/11 : le Discover tient ses propres gestes */
-      &&!body.classList.contains('is-prise');                                           /* 25/11 : la prise rapide aussi */
+      &&!body.classList.contains('is-dc');                                              /* le Discover tient ses propres gestes */
     /* 18/11 (Wah : « l'utilisateur a tendance à scroller ; sans compte, autant y mettre le Discover » · « le scroll dans tous les
        cas engage le Discover ») : SANS COMPTE (la porte et [Discover] à l'écran), au centre, TOUT SCROLL VERTICAL — molette, pavé,
        doigt, dans les deux sens — ouvre le Discover. Le visiteur n'a pas de croix (`voisin`) ; un membre la garde telle quelle. */
@@ -16943,7 +16932,7 @@ window.addEventListener('pageshow',e=>{
     const discoverDepuisPorte=()=>{ try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(_){}
       fermerPorte(); DISC.ouvrir(true); };
     const saisie=t=>!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable));
-    const LISTES='#chatgpt-pitch,#lv-sh,#rdr-g,#rdr-sh,.lsh-sf';
+    const LISTES='#chatgpt-pitch,#lv-sh,#rdr-g,#rdr-sh,#lv-h-capture,.lsh-sf';
     const filDefile=(t,dy)=>{ if(!t||!t.closest||!t.closest(LISTES)) return false;
       const el=t.closest(LISTES); if(el.scrollHeight<=el.clientHeight+2) return false;
       return dy>0 ? el.scrollTop+el.clientHeight<el.scrollHeight-1 : el.scrollTop>1; };
@@ -17022,7 +17011,8 @@ window.addEventListener('pageshow',e=>{
           if(MB.nom){ e.preventDefault(); chercherIci(MB.nom); return; } }
         const d=e.key==='ArrowLeft'?'g':'d'; if(voisin(d)||visiteurAuCentre()){ e.preventDefault(); demander(d); } else sansVoisin(d);
         return; }
-      if(e.key==='Escape'){ if(vue!=='c'){ e.preventDefault(); aller('c'); }
+      if(e.key==='Escape'){ if(vue==='h') return;
+        if(vue!=='c'){ e.preventDefault(); aller('c'); }
         else if(mode==='members'){ e.preventDefault(); choisirMode('mine'); } }
     },{capture:true});
     /* Le trackpad et la molette (la règle de SPACE, 12/10 ; un MANCHE depuis le 22/10) : `deltaX > 0` (deux doigts vers
@@ -17464,7 +17454,7 @@ window.addEventListener('pageshow',e=>{
         return {ouvert, left:ouvert?c.x-w/2-6:c.x, right:ouvert?c.x+w/2+6:c.x, top:y-4, bottom:y+h+4, width:ouvert?w+12:0, height:h+8};
       }
       function peindre(v,o){
-        if(!svg) return;
+        if(!svg||v==='h') return;
         o=o||{};
         const vu=(v==='h'||v==='g'||v==='d'||v==='b')?v:'c', n=compte(), c=o.papier||PAPIER.chez()||{x:W()/2,y:H()*.55,w:110}, S=boite(c,o), J=manche();
         if(vu==='c')sloganPour('c');
@@ -18406,7 +18396,8 @@ function installerBoutonsPerfo(selecteur){
   /* ⚠️ 23/11 (Wah : « quand on appuie sur le petit Totehm tout en haut dans la vue de gauche et de droite, ça ne doit PAS
      afficher le filtre — seulement réservé au bouton [Refine] — mais ça DOIT ouvrir le TOTEHM au même titre que la page
      centrale ; le Totehm doit être accessible presque partout ») : docké en haut, un tap le ramène au centre et le DÉPLOIE. */
-  const dock=()=>{ if(!body.classList.contains('papier-haut')) return false;
+  const dock=()=>{ if(body.classList.contains('lv-h')) return true;
+                   if(!body.classList.contains('papier-haut')) return false;
                    enter(); return true; };   /* `enter` revient lui-même au centre (`LV.aller('c')`) avant de déployer */
   /* ⚠️ LE DOCK D'ABORD : déplacé en haut, le papier est « occupé » en permanence — tester `occupe()`
      avant lui, c'est ne jamais ouvrir le choix d'une Box. */
@@ -18521,20 +18512,6 @@ function installerBoutonsPerfo(selecteur){
   <input id="cap-f-photo" type="file" accept="image/*" capture="environment" hidden>
   <input id="cap-f-video" type="file" accept="video/*" capture="environment" hidden>
   <input id="cap-f-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,application/pdf,audio/mpeg,audio/mp4,audio/webm,audio/ogg,text/plain" hidden>
-</div>
-<!-- ══ LA PRISE RAPIDE · 25/11/2026 ══ Wah : « quand l'utilisateur est connecté, la vue d'en haut — quand il
-     scrolle — permet de prendre une photo, ou une vidéo, ou d'attacher un fichier (c'est une action rapide) ;
-     ensuite ça demande si c'est un spot ou une illustration du TOTEHM, avec le questionnaire qui suit. »
-     Le fichier est PRIS d'abord, la question vient après : deux touches, et le questionnaire natif prend la suite
-     (→ `NSPOT` pour un spot, ← le choix de la box pour une illustration). -->
-<div id="prise" role="dialog" aria-modal="true" aria-label="A spot or an illustration" hidden>
-  <div id="prise-preview"></div>
-  <p id="prise-q">Use this capture</p>
-  <div id="prise-r">
-    <button type="button" class="cap-b" data-pr="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>A SPOT</button>
-    <button type="button" class="cap-b" data-pr="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>AN ILLUSTRATION</button>
-  </div>
-  <button type="button" id="prise-x" class="k2 k2-x side-close" data-hover-art data-pr="x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 <!-- 12/10 : SPACE et le Club, servis par totehm.com, posés par-dessus le Totehm (`XO`). -->
 <!-- 29/10 — VX : les visionneuses ← et → viennent ici, au-dessus du TOTEHM déployé ([Visualize it], une mini-box spot). -->

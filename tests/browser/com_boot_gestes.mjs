@@ -77,10 +77,27 @@ try{
   const centre=async()=>pg.$eval('#gate-asteroid',e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,h:r.height};});
   /* a · le doigt part SUR le papier (au centre) */
   let p=await centre();
+  const avant=p, mancheAvant=await pg.locator('#lvjoy').boundingBox();
+  await pg.evaluate(()=>{
+    window.courseCapture=[];
+    function mesurer(){
+      const r=document.getElementById('gate-asteroid').getBoundingClientRect();
+      window.courseCapture.push([r.top+r.height/2,r.height]);
+      if(window.courseCapture.length<120&&!document.body.classList.contains('lv-h')) requestAnimationFrame(mesurer);
+      else if(window.__totehm_lv().bouge) requestAnimationFrame(mesurer);
+    }
+    requestAnimationFrame(mesurer);
+  });
   const a1=await glisse(p.x,p.y+20,p.x,p.y-140);
-  /* 25/11 (Wah) : ↑ n'est plus un voyage — CONNECTÉ, le geste du scroll ouvre la PRISE RAPIDE, et le centre ne bouge pas. */
-  const r1=await pg.evaluate(()=>({ouvert:window.__totehm_prise().ouvertures>0,cap:document.getElementById('cap').classList.contains('is-on'),vue:window.__totehm_lv().vue}));
-  ok(a1==='c'&&r1.ouvert&&r1.cap&&r1.vue==='c','25/11 · un glissé VERS LE HAUT qui part sur le papier ouvre la PRISE RAPIDE, sans quitter le centre → '+JSON.stringify(r1));
+  const haut=await centre(), mancheHaut=await pg.locator('#lvjoy').boundingBox();
+  const r1=await pg.evaluate(()=>({cap:!!document.querySelector('#lv-h #cap-in.is-inline'),
+    couche:document.getElementById('cap').classList.contains('is-on'),
+    directions:[...document.querySelectorAll('#lvjoy button:not(.is-mort)')].map(e=>e.id),
+    course:window.courseCapture}));
+  const intermediaires=r1.course.filter(([y,h])=>y>haut.y+8&&y<avant.y-8&&h>haut.h+5&&h<avant.h-5);
+  ok(a1==='h'&&r1.cap&&!r1.couche&&haut.y<avant.y-100&&haut.h<avant.h&&intermediaires.length>=5
+    &&r1.directions.join()==='lvn-dn'&&mancheHaut.y===mancheAvant.y,
+    'la vue du haut docke le papier en continu et garde seulement la direction basse');
   const capture=await pg.locator('#cap-row').evaluate(rang=>{
     const touches=[...rang.querySelectorAll('.paper-key')];
     const premier=touches[0].getBoundingClientRect(), dernier=touches.at(-1).getBoundingClientRect();
@@ -89,7 +106,7 @@ try{
       hauteur:((premier.top+premier.bottom)/2)/innerHeight,
       socles:touches.filter(t=>getComputedStyle(t,'::before').boxShadow===ombre&&ombre!=='none').length};
   });
-  ok(capture.centre<=1&&capture.hauteur>.22&&capture.hauteur<.38&&capture.socles===3,
+  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.54&&capture.socles===3,
     'prise rapide · trois touches en relief (le capuchon navy de la croix), centrées dans la partie haute');
   /* 06/12 (Wah) : les touches en LOSANGE, comme une manette PlayStation, plus grandes ; la quatrième est un petit Discover. */
   const losange=await pg.evaluate(()=>{const c=k=>{const b=document.querySelector('#cap-row '+k+' .paper-key').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,d:b.width};};
@@ -105,14 +122,18 @@ try{
     'prise rapide · [WHAT FOR?] explique les deux usages et définit un Spot');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');
-  await pg.keyboard.press('Escape'); await pg.waitForTimeout(700);
-  ok(!(await pg.evaluate(()=>document.getElementById('cap').classList.contains('is-on'))),'ÉCHAP referme la prise');
+  await pg.keyboard.press('Escape');
+  ok((await lv(pg)).vue==='h','Échap laisse la vue du haut en place');
+  await pg.click('#lvn-dn'); await vers(pg,'c');
+  const retour=await centre();
+  ok(Math.abs(retour.y-avant.y)<1&&Math.abs(retour.h-avant.h)<1&&!await pg.locator('#cap-row').isVisible(),
+    'la direction basse ramène le papier à sa position et sa taille initiales');
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
   const capturer=async fichier=>{
     const {x,y}=await centre();
     await glisse(x,y+20,x,y-140);
     const fc=pg.waitForEvent('filechooser',{timeout:5000});
-    await pg.click('#cap [data-capk="file"]');
+    await pg.click('#lv-h [data-capk="file"]');
     await (await fc).setFiles(fichier);
     await pg.locator('#prise').waitFor();
   };
@@ -189,9 +210,14 @@ try{
   if(delai===200){
     await tire(-22,0);await vers(pg,'g');const g=(await lv(pg)).vue;await tire(22,0);await vers(pg,'c');
     await tire(0,-22);await pg.waitForTimeout(1200);
-    const h=await pg.evaluate(()=>({ouvert:document.getElementById('cap').classList.contains('is-on'),vue:window.__totehm_lv().vue}));
-    if(h.ouvert){ await pg.keyboard.press('Escape'); await pg.waitForTimeout(700); }
-    ok(g==='g'&&h.ouvert&&h.vue==='c','25/11 · la manette à la souris est un manche : tirée à gauche → mes médias, vers le haut → LA PRISE RAPIDE ('+g+', '+JSON.stringify(h)+')');
+    const h=await pg.evaluate(()=>({ouvert:!!document.querySelector('#lv-h #cap-in.is-inline'),vue:window.__totehm_lv().vue}));
+    ok(g==='g'&&h.ouvert&&h.vue==='h','la manette à la souris suit les vues médias et capture → '+JSON.stringify(h));
+    for(const [mode,label] of [['photo','Take the photo'],['video','Record']]){
+      await pg.click('#lv-h [data-capk="'+mode+'"]');
+      await pg.locator('#lv-h #cap-shot[aria-label="'+label+'"]').waitFor();
+      await pg.click('#lv-h #cap-back');
+    }
+    await tire(0,22);await vers(pg,'c');
   }
   await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:6000}).catch(()=>{});await pg.waitForTimeout(500);
   const a0=(await lv(pg)).enAttente;

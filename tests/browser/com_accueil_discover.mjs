@@ -195,6 +195,8 @@ try{
   }));
   ok(focus.clavier&&focus.contour==='none'&&focus.face!=='none','le clavier éclaire la touche GPT sans contour');
   await pg.waitForFunction(()=>+getComputedStyle(document.querySelector('#lvd .lvh-gp')).opacity>.98);
+  await pg.waitForFunction(()=>[...document.querySelectorAll('#lvd-sf .sfv-s,#lvd-sf .sfv-v')]
+    .every(e=>+getComputedStyle(e).opacity>.98));
   const gpt=await pg.evaluate(()=>{
     const h=document.getElementById('lvd'), sf=document.getElementById('lvd-sf'), carte=h.querySelector('.lvh-gp .lvh-talk-card');
     const r=carte.getBoundingClientRect(), titre=h.querySelector('.dc-s.is-on .dc-tw');
@@ -379,15 +381,15 @@ try{
   ok(note.ecart>=4&&note.ecart<=12&&note.decalage<=1,'ordinateur : la référence GPT est sous le sélecteur');
   await ctx.close();}
 
- /* ── 2 · MEMBRE : ↑ ouvre le récit (ce n'est plus une vue), et les portes deviennent SES fonctionnalités ── */
+ /* ── 2 · MEMBRE : ↑ ouvre la capture. Greatness donne accès au récit et à ses portes. ── */
  {const{pg,ctx,log}=await page(browser,{dir:'com',origin,tables,rpc:{my_landing:LAND,figher_access:{signed_in:true,member:true}},viewport:{width:390,height:844},hasTouch:true});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1700);
   /* 25/11 (Wah) : CONNECTÉ, ↑ ouvre la PRISE RAPIDE (photo · vidéo · fichier) ; le récit, lui, est sur [GREATNESS]. */
   await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1200);
-  let pr=await pg.evaluate(()=>({n:window.__totehm_prise().ouvertures,cap:document.getElementById('cap').classList.contains('is-on'),
+  let pr=await pg.evaluate(()=>({n:window.__totehm_prise().ouvertures,cap:!!document.querySelector('#lv-h #cap-in.is-inline'),
     disc:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
-  ok(pr.n===1&&pr.cap&&!pr.disc&&pr.vue==='c','25/11 · membre : ↑ ouvre la PRISE RAPIDE, aucune vue ne s\'ouvre → '+JSON.stringify(pr));
-  await pg.keyboard.press('Escape');await pg.waitForTimeout(500);
+  ok(pr.n===1&&pr.cap&&!pr.disc&&pr.vue==='h','membre : ↑ mène à la vue de capture → '+JSON.stringify(pr));
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(700);
   await pg.click('#lv-great');await pg.waitForTimeout(1400);
   let a=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue,bouge:window.__totehm_lv().bouge}));
   ok(a.ouvert&&a.vue==='c'&&!a.bouge,'25/11 · [GREATNESS] OUVRE LE RÉCIT : aucune vue ne s\'ouvre, le centre ne bouge pas → '+JSON.stringify(a));
@@ -409,7 +411,7 @@ try{
   /* la molette (le geste naturel) ouvre la PRISE chez un membre ; la porte du récit reste [GREATNESS] */
   await pg.mouse.move(195,420);await pg.mouse.wheel(0,120);await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>window.__totehm_prise().ouvertures===2),'la molette vers le bas pousse le manche vers le HAUT : la prise rapide s\'ouvre');
-  await pg.keyboard.press('Escape');await pg.waitForTimeout(500);
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(700);
   await pg.click('#lv-great');await pg.waitForTimeout(1400);
   ok((await D(pg)).ouvert,'[GREATNESS] rouvre le récit');
   await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
