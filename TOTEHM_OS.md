@@ -48,6 +48,10 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - Les mises à jour à faible priorité sont groupées; un risque de sécurité ou de conformité bloquant peut être remonté immédiatement. Recherches de prospection courtes et fréquentes; recherche juridique moins fréquente et déclenchée aussi par changement de produit ou de loi.
 - Les livrables doivent être prêts à être révisés/validés, jamais une simple liste de tâches ou d'idées.
 
+## Synchronisation quotidienne des connaissances
+- Suivre le protocole `TOTEHM_OS/DAILY_SYNC.md` : un relevé de changements GitHub + vérification ciblée des pages live, puis un résumé commun pour les huit départements; **pas huit lectures complètes du dépôt**.
+- Chaque équipe reçoit le même état de référence et ne réexamine en profondeur que les changements qui affectent son domaine. Un MD reste une instruction, jamais une preuve de mise en ligne.
+
 ## Cadence de travail
 - À l'ouverture : le comité présente la priorité cash, les dossiers des départements et les faits manquants, dans un seul bureau; il ne demande aucune tâche d'exécution à Wah.
 - Les chasseurs créateurs et galeries recherchent et documentent; l'équipe éditoriale contrôle et livre les textes à signer.

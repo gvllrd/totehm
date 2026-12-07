@@ -1,0 +1,40 @@
+# TOTEHM OS — Synchronisation quotidienne et économique du contexte
+
+> Procédure pour la revue des projets par les huit départements. Un **cycle commun** réduit le coût en tokens et les notifications; il n'affirme pas que huit agents indépendants sont connectés.
+
+## 1. Lire l'état récent, pas tout le projet
+- À chaque cycle quotidien, vérifier l'identifiant du dernier commit de `gvllrd/totehm:main` et la dernière version de la branche de gouvernance `totehm-os/foundation-20261207` (PR #59 tant qu'elle n'est pas fusionnée).
+- Comparer ces identifiants au dernier point de contrôle disponible dans le registre opérationnel partagé. Si aucun point de contrôle n'existe, établir un **premier état initial** en le signalant.
+- Demander la liste des fichiers réellement modifiés depuis ce point. Lire `CLAUDE.md`, `AGENTS.md`, `BRAND.md`, `README.md` s'ils ont changé ou si une règle est nécessaire, puis seulement les `<produit>/CLAUDE.md` et documents touchés pertinents.
+- Consulter la version complète d'un MD si l'agent découvre une contradiction ou une règle ambiguë; ne pas prétendre connaître un document qu'il n'a pas consulté.
+- Conserver le point de contrôle (SHA, horodatage, domaines modifiés, sources, lacunes, conclusion) dans une mémoire **persistante et autorisée** telle que le registre de travail, pas dans une simple réponse éphémère. Si l'écriture n'est pas possible, intégrer les SHA au compte-rendu et signaler l'absence de sauvegarde.
+
+## 2. Vérifier la réalité des sites concernés
+- Le code sur GitHub n'est **pas** une preuve de production. Pour toute fonctionnalité ou offre déterminante modifiée, inspecter la page publique pertinente de `totehm.com`, `figher.club`, `higher.boutique` ou `totehm.space`, et, lorsque disponibles, les tests ou informations de déploiement. Noter URL, heure, ce qui est vérifié et ce qui ne l'est pas.
+- Ne pas télécharger ni relire les quatre sites entiers chaque jour. Priorité aux parcours qui peuvent bloquer achat, abonnement, découverte ou prospect.
+- Ne jamais tester un paiement réel, changer un prix, accéder à des comptes privés, envoyer un email, modifier la production ou extraire des données utilisateurs sans autorisation et moyen approprié.
+
+## 3. Distribution du delta aux départements
+| Équipe | Ce qu'elle doit vérifier au quotidien | Recherche approfondie |
+|---|---|---|
+| Direction | Nouveaux risques / opportunités pour le cash-flow et le temps fondateur | Seulement pour arbitrage réel |
+| Commercial | Promesse, tarifs et parcours vendables, nouveaux prospects et réponses | Recherche web ciblée selon pipeline |
+| Marketing | Segment, bénéfice réel, messages, acquisition et apprentissage | Seulement si test justifié |
+| Création | Évolution du branding et textes approuvés; `BRAND.md` | Quand un document doit être produit |
+| Produit | Parcours client et nouvelles frictions | Si modification ou retour vérifié |
+| Technologie | Changements de code, dépendances, déploiements, intégrations et sécurité | Si bug ou livrable technique utile |
+| Opérations / Finance | État du pipeline, envois, événements Stripe et rapprochements autorisés | Si événement nouveau, alerte ou écart |
+| Juridique | Changement d'offre, CGV, confidentialité, canal de prospection et pays | Veille réglementaire ciblée une fois par semaine, ou tout de suite si changement critique |
+
+Chaque équipe peut consulter les MD des autres départements qui l'aident. Elle indique **changement / inchangé / non vérifié**; « inchangé » n'est acceptable que si la vérification correspondante a été réellement faite.
+
+## 4. Production concrète
+- En parallèle du relevé, choisir une seule priorité vers un encaissement réel et achever **au moins un travail substantiel**, à présenter sous forme de dossier de décision conforme à `TOTEHM_OS/DOSSIER.md` : prospection réellement recherchée et argumentaire complet, version intégrale de texte de vente, correction documentée, ou dossier légal complet et sourcé. Aucun simple plan ni feuille de tâches.
+- Les équipes confrontent leurs avis; le comité arbitre et assemble **un seul dossier de synthèse pour le fondateur**. La décision artistique et toute validation externe appartiennent au fondateur.
+- La réponse quotidienne inclut la situation financière seulement depuis des sources vérifiées, les SHA, ce qui a changé, les dossiers prêts, les blocages et, si nécessaire, **une seule décision à signer**.
+- Sans nouveau dossier ni événement utile, ne pas envoyer de notification « rien à signaler » si la plateforme permet une suppression réelle. Une instruction de prompt seule ne garantit pas la désactivation des notifications des tâches.
+- Limiter l'investigation initiale à l'indispensable, réutiliser résultats et sources déjà vérifiés, éviter toute veille juridique ou recherche web exhaustive sans raison commerciale. En cas de tâche complexe, conserver les étapes et reprendre au cycle suivant sans déclarer un résultat non fini comme terminé.
+
+## 5. Indépendance
+- À terme, n8n collecte les changements GitHub et orchestre les agents; une base Supabase privée stocke le dernier commit lu, le relevé, les dossiers et leurs états; Telegram n'affiche qu'une sélection quotidienne et les signatures nécessaires.
+- Tant que ce workflow n'est pas déployé et testé, la revue est exécutée par la **seule automatisation ChatGPT active**; les 24 profils sont des méthodes IA, pas 24 collaborateurs autonomes. Aucun message Telegram n'est présumé envoyé.
