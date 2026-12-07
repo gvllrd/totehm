@@ -84,6 +84,12 @@ h1{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;letter-spac
 .lbl{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lo)}
 .lbl:empty{display:none}
 .lbl b{color:#fff;font-weight:400;text-transform:none;letter-spacing:.04em}
+/* 07/12 (Wah) : « en haut simplement CONNECT, puis deux possibilités : avec son TOTEHM, ou par son email et un code ».
+   Deux portes côte à côte ; la choisie s'éclaire. WITH MY TOTEHM = son NOM (le code part à l'email de ce TOTEHM). */
+.ways{display:flex;gap:8px;width:100%}
+.way{flex:1;font-family:'Space Mono',monospace;font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);
+  background:#16161b;border:0;border-radius:0;padding:13px 6px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.way.is-on{color:#fff;background:#202027;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .alt{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--dim);font-size:10px}
 /* La touche d'envoi : le papier gris perforé de totehm.com et de la boutique (`tools/paper_ticket.*`), au format du Higher. */
 .card .btn.perf{width:min(100%,222px);aspect-ratio:3/1;height:auto;padding:0 14px;letter-spacing:.16em}
@@ -116,6 +122,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .note.no:hover,
 .note.ok:hover,
 .lbl:hover,
+.way:hover,
 .alt:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
@@ -129,18 +136,23 @@ div:not(:has(> :not(br,wbr))):hover,
 <div class="logo" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></div>
 <main class="card">
 <header class="who">
-<h1 id="h">CONNECT WITH MY TOTEHM</h1>
+<h1 id="h">CONNECT</h1>
 <div class="to" id="to"></div>
 </header>
 <section class="door hide" id="door">
+<div class="ways hide" id="ways" role="radiogroup" aria-label="Connect">
+  <button class="way is-on" id="w-totehm" type="button" role="radio" aria-checked="true" data-way="totehm">With my TOTEHM</button>
+  <button class="way" id="w-email" type="button" role="radio" aria-checked="false" data-way="email">With my email</button>
+</div>
 <p class="lbl" id="lbl"></p>
 <form id="f-mail" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
-  <input class="in" id="email" type="email" placeholder="your@email" autocomplete="email" enterkeyhint="send" required>
+  <input class="in" id="tname" maxlength="24" placeholder="my TOTEHM" aria-label="My TOTEHM name" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+  <input class="in hide" id="email" type="email" placeholder="your@email" aria-label="My email" autocomplete="email" enterkeyhint="send">
   <button class="btn perf" id="send" type="submit">Send code</button>
 </form>
 <form id="f-code" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
   <input class="in" id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
-  <div class="alt"><button class="lnk" id="resend" type="button">Resend code</button><span aria-hidden="true">·</span><button class="lnk" id="change" type="button">Change email</button></div>
+  <div class="alt"><button class="lnk" id="resend" type="button">Resend code</button><span aria-hidden="true">·</span><button class="lnk" id="change" type="button">Change</button></div>
 </form>
 <!-- 06/12 (Wah) : « le nom du totem, c'est à l'inscription sur totehm.com ». Un compte NEUF qui vient d'un domaine
      (la boutique, le club) choisissait son code puis repartait SANS nom : la porte le demande désormais, comme
@@ -277,7 +289,7 @@ function installerBoutonsPerfo(selecteur){
 }
 /* ══ fin paper_ticket.js ══ */
 const $ = id => document.getElementById(id);
-const BUILD='2026-12-07-auth-totehm-com';
+const BUILD='2026-12-07-auth-deux-portes';
 installerBoutonsPerfo('.btn.perf');
 /* 07/12 (Wah) : « l'utilisateur est invité à se connecter via son TOTEHM sur totehm.com, puis il revient à sa boutique,
    connecté ». La ligne sous le titre le DIT : on entre ICI, sur totehm.com, une fois, puis retour au domaine. */
@@ -288,7 +300,9 @@ function ou(){ const t = $('to'); t.textContent = 'on ';
 function porte(ligne){
   $('door').classList.remove('hide');
   const l = $('lbl'); l.textContent = '';
-  if(ligne && ligne.mail){ l.append('the code sent to '); const b = document.createElement('b'); b.textContent = ligne.mail; l.append(b); }
+  $('ways').classList.add('hide');
+  if(ligne && (ligne.mail || ligne.nom)){ l.append(ligne.nom ? 'the code sent to the email of ' : 'the code sent to ');
+    const b = document.createElement('b'); b.textContent = ligne.nom || ligne.mail; l.append(b); }
   else if(ligne) l.textContent = ligne;
 }
 
@@ -380,19 +394,50 @@ async function issue(){
 /* 07/12 : un code déjà en route (l'onglet rechargé au retour de la boîte mail — iOS le fait) reprend À L'ÉTAPE DU
    CODE : retaper l'email aurait envoyé un second code. [Change email] repart de l'email. */
 function ask(){
-  $('h').textContent = 'CONNECT WITH MY TOTEHM';
+  $('h').textContent = 'CONNECT';
   $('back').classList.remove('hide');
   $('note').className = 'note'; $('note').textContent = '';
-  const enRoute = TOTEHM_OTP.attendu();
+  const parNom = nomRetenu(), enRoute = TOTEHM_OTP.attendu();
+  if(parNom){ etapeCode(parNom, true); return; }
   if(enRoute){ etapeCode(enRoute); return; }
   etapeMail('');
 }
+/* LES DEUX PORTES — WITH MY TOTEHM (le nom, par `sso-name` : l'email reste au serveur) · WITH MY EMAIL. */
+let VOIE = 'totehm', nom = '', nomEnVol = false, nomReussi = '';
+const NOM_CLE = 'totehm_otp_name_v1';
+function nomRetenu(){
+  try{ const o = JSON.parse(localStorage.getItem(NOM_CLE) || 'null');
+    if(o && o.n && Date.now() - (+o.t || 0) < 30 * 60e3) return String(o.n); }catch(_){}
+  return '';
+}
+function retenirNom(n){ try{ n ? localStorage.setItem(NOM_CLE, JSON.stringify({ n, t: Date.now() })) : localStorage.removeItem(NOM_CLE); }catch(_){} }
+function voie(v){
+  VOIE = v;
+  document.querySelectorAll('.way').forEach(b => { const on = b.dataset.way === v;
+    b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  $('tname').classList.toggle('hide', v !== 'totehm'); $('email').classList.toggle('hide', v !== 'email');
+  $('note').className = 'note'; $('note').textContent = '';
+  setTimeout(() => $(v === 'totehm' ? 'tname' : 'email').focus(), 60);
+}
+document.querySelectorAll('.way').forEach(b => b.onclick = () => voie(b.dataset.way));
+const MOTS_NOM = { unknown:'no TOTEHM by this name', no_email:'this TOTEHM has no email yet — use with my email',
+  later:'too many tries — wait a few minutes', name:'your TOTEHM name, 3 to 24 characters', unavailable:'try again in a minute' };
+async function nomAppel(corps){
+  try{
+    const r = await fetch(SB_URL + '/functions/v1/sso-name', { method:'POST',
+      headers:{ 'apikey':SB_ANON, 'authorization':'Bearer ' + SB_ANON, 'content-type':'application/json' }, body: JSON.stringify(corps) });
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok && !j.error) j.error = 'unavailable';
+    if(j.error) console.error('[sso-name]', r.status, j.error);
+    return j;
+  }catch(e){ console.error('[sso-name]', e && e.message || e); return { error:'unavailable' }; }
+}
 function etapeMail(v){
-  STEP = 'email'; mail = '';
-  porte('with my email');
+  STEP = 'email'; mail = ''; nom = '';
+  porte(''); $('ways').classList.remove('hide');
   $('f-code').classList.add('hide'); $('f-mail').classList.remove('hide');
-  if(v) $('email').value = v;
-  setTimeout(() => $('email').focus(), 60);
+  if(v && v.includes('@')){ $('email').value = v; voie('email'); }
+  else{ if(v) $('tname').value = v; voie(v ? 'totehm' : VOIE); }
 }
 
 let mail = '';
@@ -400,9 +445,9 @@ let mail = '';
    partout, `tools/otp_signin.js` retient l'email en vol (un onglet rechargé reprend à l'étape du code)
    et n'autorise QU'UN essai à la fois (le remplissage automatique lève plusieurs `input`, et le code est
    à usage unique : le deuxième appel criait « wrong code » après une connexion réussie). */
-function etapeCode(v){
-  mail = v; STEP = 'code';
-  porte({ mail: v });
+function etapeCode(v, parNom){
+  mail = parNom ? '' : v; nom = parNom ? v : ''; STEP = 'code';
+  porte(parNom ? { nom: v } : { mail: v });
   $('f-mail').classList.add('hide'); $('f-code').classList.remove('hide');
   setTimeout(() => $('code').focus(), 60);
 }
@@ -410,6 +455,18 @@ $('f-mail').addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('email').value.trim(), b = $('send');
   if(b.disabled) return;
+  if(VOIE === 'totehm'){
+    const n = $('tname').value.trim();
+    if(n.length < 3){ $('note').className = 'note no'; $('note').textContent = MOTS_NOM.name; return; }
+    $('note').className = 'note'; $('note').textContent = 'sending…';
+    b.disabled = true;
+    const r = await nomAppel({ action:'send', name:n });
+    b.disabled = false;
+    if(!r.ok){ $('note').className = 'note no'; $('note').textContent = MOTS_NOM[r.error] || MOTS_NOM.unavailable; return; }
+    nomReussi = ''; retenirNom(n); etapeCode(n, true);
+    $('note').className = 'note ok'; $('note').textContent = 'check the inbox of this TOTEHM';
+    return;
+  }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ $('note').className = 'note no'; $('note').textContent = 'invalid email'; return; }
   $('note').className = 'note'; $('note').textContent = 'sending…';
   b.disabled = true;
@@ -423,6 +480,14 @@ let renvoi = false;
 $('resend').onclick = async () => {
   const m = mail || TOTEHM_OTP.attendu();
   if(renvoi) return;
+  if(nom){
+    renvoi = true; $('note').className = 'note'; $('note').textContent = 'sending…'; $('code').value = '';
+    const r = await nomAppel({ action:'send', name:nom });
+    renvoi = false; nomReussi = '';
+    $('note').className = 'note ' + (r.ok ? 'ok' : 'no');
+    $('note').textContent = r.ok ? 'a new code is on its way' : (MOTS_NOM[r.error] || MOTS_NOM.unavailable);
+    $('code').focus(); return;
+  }
   if(!m){ etapeMail(''); return; }
   renvoi = true; $('note').className = 'note'; $('note').textContent = 'sending…'; $('code').value = '';
   const err = await TOTEHM_OTP.envoyer(sb, m);
@@ -432,6 +497,7 @@ $('resend').onclick = async () => {
   $('code').focus();
 };
 $('change').onclick = () => {
+  if(nom){ const n = nom; retenirNom(''); $('code').value = ''; $('note').className = 'note'; $('note').textContent = ''; etapeMail(n); return; }
   const m = mail; TOTEHM_OTP.oublier(); $('code').value = '';
   $('note').className = 'note'; $('note').textContent = '';
   etapeMail(m);
@@ -441,6 +507,22 @@ $('code').addEventListener('input', async () => {
   const c = $('code'), t = TOTEHM_OTP.chiffres(c.value);
   if(t !== c.value) c.value = t;
   if(t.length !== 6) return;
+  if(nom){
+    if(nomEnVol || t === nomReussi) return;                    /* le remplissage automatique lève plusieurs `input` */
+    nomEnVol = true; $('note').className = 'note'; $('note').textContent = 'verifying…';
+    const r = await nomAppel({ action:'verify', name:nom, code:t });
+    if(r.access_token && r.refresh_token){
+      const { error } = await sb.auth.setSession({ access_token:r.access_token, refresh_token:r.refresh_token });
+      nomEnVol = false;
+      if(error){ console.error('[auth] setSession', error.message); $('note').className = 'note no'; $('note').textContent = 'try again'; return; }
+      nomReussi = t; retenirNom('');
+      $('f-code').classList.add('hide'); suite(); return;
+    }
+    nomEnVol = false;
+    $('note').className = 'note no';
+    $('note').textContent = r.error === 'later' ? MOTS_NOM.later : 'wrong code — or ask for a new one';
+    c.value = ''; return;
+  }
   $('note').className = 'note'; $('note').textContent = 'verifying…';
   const r = await TOTEHM_OTP.verifier(sb, t, mail);
   if(r.why === 'busy' || r.why === 'short') return;
