@@ -52,10 +52,10 @@ try{
   await toucher.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await pg.waitForSelector('body.is-door');
   ok((await pg.evaluate(()=>window.__totehm_lv())).vue==='c','tirer vers Spots ouvre la connexion au relâchement');
-  await pg.locator('#mw-email').press('Escape');
+  await pg.locator('#mw-tname').press('Escape');
   await pg.keyboard.press('ArrowLeft');
   await pg.waitForSelector('body.is-door');
-  await pg.locator('#mw-email').press('Escape');
+  await pg.locator('#mw-tname').press('Escape');
   await pg.waitForSelector('body:not(.is-door)');
   /* le SCROLL ouvre le Discover, et l'inertie du même geste ne le fait pas défiler */
   {const cdp=await ctx.newCDPSession(pg);

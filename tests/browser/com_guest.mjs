@@ -26,7 +26,7 @@ try{
   const {pg,log}=await page(browser,{dir:'com',origin,session:false,network,tables:{profiles:()=>A.named?[{pseudo:'wah'}]:[]},viewport:{width:390,height:844}});
   await pg.goto(origin+'/totehm#in');await pg.waitForFunction(()=>document.body.classList.contains('is-door'));await pg.waitForTimeout(500);
   ok(await pg.isHidden('#mw-guest'),'no START WITHOUT EMAIL while the project keeps anonymous sign-in closed');
-  await pg.fill('#mw-email','wah@example.test');await pg.press('#mw-email','Enter');await pg.waitForSelector('#mw-code:not(.hide)');
+  await pg.click('#mw-ways [data-way="email"]');await pg.fill('#mw-email','wah@example.test');await pg.press('#mw-email','Enter');await pg.waitForSelector('#mw-code:not(.hide)');
   await pg.fill('#mw-code','123456');await pg.$eval('#mw-code',e=>e.dispatchEvent(new Event('input',{bubbles:true})));
   await pg.waitForTimeout(250);
   const during=await pg.evaluate(()=>({mail:document.querySelector('#mw-email').value,code:document.querySelector('#mw-code').value,

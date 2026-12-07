@@ -241,6 +241,79 @@ window.TOTEHM_OTP = (() => {
   return { envoyer, verifier, attendu, oublier, chiffres, occupe:() => enCours };
 })();
 /* ══ fin LE CODE À SIX CHIFFRES ══ */
+/* ══ ENTRER AVEC SON TOTEHM — copié de tools/otp_name.js dans chaque page (jamais importé) ══
+   Wah (07/12) : « deux types de connexion, sur les quatre sites : avec son email, ou CONNECT WITH MY TOTEHM ».
+   WITH MY TOTEHM = on tape le NOM de son TOTEHM. La fonction `sso-name` (serveur) trouve le compte, envoie le code
+   à SON email — que la page ne voit jamais —, puis vérifie le code et rend la session. Les bornes (envois, codes
+   faux) sont au serveur. Le code par le nom ouvre la MÊME session qu'un code par l'email (`setSession`) : la suite
+   de la page ne change pas.
+
+   Ce bloc ne connaît ni la page ni son balisage : il rend un verdict, la page écrit les mots (`MOTS`).
+     TOTEHM_OTP_NOM.envoyer(sb, nom)        → {ok} · {why:'name'|'unknown'|'no_email'|'later'|'unavailable'}
+     TOTEHM_OTP_NOM.verifier(sb, nom, code) → {ok} · {ok, deja} · {why:'short'|'busy'|'name'|'wrong'|'later'|'unavailable'}
+     TOTEHM_OTP_NOM.attendu()               → le nom d'un code en vol (30 min), ou '' — pour reprendre l'étape du code
+     TOTEHM_OTP_NOM.oublier()               → on repart du nom
+   Comme pour l'email : un seul essai à la fois (le remplissage automatique d'un code lève plusieurs `input`), et le
+   code qui a MARCHÉ rejoué rend `{ok, deja}`. `localStorage` peut lever : tout est en try/catch. */
+window.TOTEHM_OTP_NOM = (() => {
+  const CLE = 'totehm_otp_name_v1', VIE = 30 * 60e3;
+  const MOTS = {
+    name: 'your TOTEHM name, 3 to 24 characters',
+    unknown: 'no TOTEHM by this name — new here? use your email',
+    no_email: 'this TOTEHM has no email yet — use your email',
+    later: 'too many tries — wait a few minutes',
+    wrong: 'wrong code — or ask for a new one',
+    unavailable: 'connection unavailable — try again',
+  };
+  let enCours = false, reussi = '';
+  function retenir(n){ try{ localStorage.setItem(CLE, JSON.stringify({ n:String(n || ''), t:Date.now() })); }catch(_){} }
+  function attendu(){
+    try{
+      const o = JSON.parse(localStorage.getItem(CLE) || 'null');
+      if(o && o.n && Date.now() - (+o.t || 0) < VIE) return String(o.n);
+    }catch(_){}
+    return '';
+  }
+  function oublier(){ try{ localStorage.removeItem(CLE); }catch(_){} }
+  /* Un refus du serveur arrive en erreur HTTP : son corps dit pourquoi ; sans corps lisible, c'est le réseau. */
+  async function appel(sb, corps){
+    try{
+      const { data, error } = await sb.functions.invoke('sso-name', { body: corps });
+      if(!error) return data || {};
+      let j = null;
+      try{ j = await error.context.json(); }catch(_){}
+      if(j && j.error) return j;
+      console.error('[sso-name]', error.message || error);
+    }catch(e){ console.error('[sso-name]', e && e.message || e); }
+    return { error:'unavailable' };
+  }
+  async function envoyer(sb, nom){
+    const n = String(nom || '').trim();
+    if(n.length < 3 || n.length > 24) return { why:'name' };
+    const r = await appel(sb, { action:'send', name:n });
+    if(r.ok){ reussi = ''; retenir(n); return { ok:true }; }
+    return { why: MOTS[r.error] ? r.error : 'unavailable' };
+  }
+  async function verifier(sb, nom, code){
+    const t = String(code == null ? '' : code).replace(/\D/g, '').slice(0, 6);
+    if(t.length !== 6) return { why:'short' };
+    if(t === reussi) return { ok:true, deja:true };          /* le même code rejoué par un second `input` */
+    if(enCours) return { why:'busy' };
+    const n = String(nom || '').trim() || attendu();
+    if(!n) return { why:'name' };
+    enCours = true;
+    try{
+      const r = await appel(sb, { action:'verify', name:n, code:t });
+      if(!(r.access_token && r.refresh_token)) return { why: r.error === 'later' || r.error === 'unavailable' ? r.error : 'wrong' };
+      const { error } = await sb.auth.setSession({ access_token:r.access_token, refresh_token:r.refresh_token });
+      if(error){ console.error('[sso-name] session', error.message); return { why:'unavailable' }; }
+      reussi = t; oublier();
+      return { ok:true };
+    }finally{ enCours = false; }
+  }
+  return { envoyer, verifier, attendu, oublier, MOTS, occupe:() => enCours };
+})();
+/* ══ fin ENTRER AVEC SON TOTEHM ══ */
 /* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
 function cheminBouton(w,h){
   // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
@@ -289,7 +362,7 @@ function installerBoutonsPerfo(selecteur){
 }
 /* ══ fin paper_ticket.js ══ */
 const $ = id => document.getElementById(id);
-const BUILD='2026-12-07-auth-deux-portes';
+const BUILD='2026-12-07-auth-bloc-nom';
 installerBoutonsPerfo('.btn.perf');
 /* 07/12 (Wah) : « l'utilisateur est invité à se connecter via son TOTEHM sur totehm.com, puis il revient à sa boutique,
    connecté ». La ligne sous le titre le DIT : on entre ICI, sur totehm.com, une fois, puis retour au domaine. */
@@ -397,20 +470,13 @@ function ask(){
   $('h').textContent = 'CONNECT';
   $('back').classList.remove('hide');
   $('note').className = 'note'; $('note').textContent = '';
-  const parNom = nomRetenu(), enRoute = TOTEHM_OTP.attendu();
+  const parNom = TOTEHM_OTP_NOM.attendu(), enRoute = TOTEHM_OTP.attendu();
   if(parNom){ etapeCode(parNom, true); return; }
   if(enRoute){ etapeCode(enRoute); return; }
   etapeMail('');
 }
 /* LES DEUX PORTES — WITH MY TOTEHM (le nom, par `sso-name` : l'email reste au serveur) · WITH MY EMAIL. */
-let VOIE = 'totehm', nom = '', nomEnVol = false, nomReussi = '';
-const NOM_CLE = 'totehm_otp_name_v1';
-function nomRetenu(){
-  try{ const o = JSON.parse(localStorage.getItem(NOM_CLE) || 'null');
-    if(o && o.n && Date.now() - (+o.t || 0) < 30 * 60e3) return String(o.n); }catch(_){}
-  return '';
-}
-function retenirNom(n){ try{ n ? localStorage.setItem(NOM_CLE, JSON.stringify({ n, t: Date.now() })) : localStorage.removeItem(NOM_CLE); }catch(_){} }
+let VOIE = 'totehm', nom = '';
 function voie(v){
   VOIE = v;
   document.querySelectorAll('.way').forEach(b => { const on = b.dataset.way === v;
@@ -420,18 +486,6 @@ function voie(v){
   setTimeout(() => $(v === 'totehm' ? 'tname' : 'email').focus(), 60);
 }
 document.querySelectorAll('.way').forEach(b => b.onclick = () => voie(b.dataset.way));
-const MOTS_NOM = { unknown:'no TOTEHM by this name', no_email:'this TOTEHM has no email yet — use with my email',
-  later:'too many tries — wait a few minutes', name:'your TOTEHM name, 3 to 24 characters', unavailable:'try again in a minute' };
-async function nomAppel(corps){
-  try{
-    const r = await fetch(SB_URL + '/functions/v1/sso-name', { method:'POST',
-      headers:{ 'apikey':SB_ANON, 'authorization':'Bearer ' + SB_ANON, 'content-type':'application/json' }, body: JSON.stringify(corps) });
-    const j = await r.json().catch(() => ({}));
-    if(!r.ok && !j.error) j.error = 'unavailable';
-    if(j.error) console.error('[sso-name]', r.status, j.error);
-    return j;
-  }catch(e){ console.error('[sso-name]', e && e.message || e); return { error:'unavailable' }; }
-}
 function etapeMail(v){
   STEP = 'email'; mail = ''; nom = '';
   porte(''); $('ways').classList.remove('hide');
@@ -453,17 +507,19 @@ function etapeCode(v, parNom){
 }
 $('f-mail').addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('email').value.trim(), b = $('send');
+  const b = $('send');
   if(b.disabled) return;
+  if(VOIE === 'totehm' && $('tname').value.includes('@')){ $('email').value = $('tname').value.trim(); voie('email'); }   /* un email tapé dans le nom : il part par l'email */
+  const v = $('email').value.trim();
   if(VOIE === 'totehm'){
     const n = $('tname').value.trim();
-    if(n.length < 3){ $('note').className = 'note no'; $('note').textContent = MOTS_NOM.name; return; }
+    if(n.length < 3){ $('note').className = 'note no'; $('note').textContent = TOTEHM_OTP_NOM.MOTS.name; return; }
     $('note').className = 'note'; $('note').textContent = 'sending…';
     b.disabled = true;
-    const r = await nomAppel({ action:'send', name:n });
+    const r = await TOTEHM_OTP_NOM.envoyer(sb, n);
     b.disabled = false;
-    if(!r.ok){ $('note').className = 'note no'; $('note').textContent = MOTS_NOM[r.error] || MOTS_NOM.unavailable; return; }
-    nomReussi = ''; retenirNom(n); etapeCode(n, true);
+    if(!r.ok){ $('note').className = 'note no'; $('note').textContent = TOTEHM_OTP_NOM.MOTS[r.why]; return; }
+    etapeCode(n, true);
     $('note').className = 'note ok'; $('note').textContent = 'check the inbox of this TOTEHM';
     return;
   }
@@ -482,10 +538,10 @@ $('resend').onclick = async () => {
   if(renvoi) return;
   if(nom){
     renvoi = true; $('note').className = 'note'; $('note').textContent = 'sending…'; $('code').value = '';
-    const r = await nomAppel({ action:'send', name:nom });
-    renvoi = false; nomReussi = '';
+    const r = await TOTEHM_OTP_NOM.envoyer(sb, nom);
+    renvoi = false;
     $('note').className = 'note ' + (r.ok ? 'ok' : 'no');
-    $('note').textContent = r.ok ? 'a new code is on its way' : (MOTS_NOM[r.error] || MOTS_NOM.unavailable);
+    $('note').textContent = r.ok ? 'a new code is on its way' : TOTEHM_OTP_NOM.MOTS[r.why];
     $('code').focus(); return;
   }
   if(!m){ etapeMail(''); return; }
@@ -497,7 +553,7 @@ $('resend').onclick = async () => {
   $('code').focus();
 };
 $('change').onclick = () => {
-  if(nom){ const n = nom; retenirNom(''); $('code').value = ''; $('note').className = 'note'; $('note').textContent = ''; etapeMail(n); return; }
+  if(nom){ const n = nom; TOTEHM_OTP_NOM.oublier(); $('code').value = ''; $('note').className = 'note'; $('note').textContent = ''; etapeMail(n); return; }
   const m = mail; TOTEHM_OTP.oublier(); $('code').value = '';
   $('note').className = 'note'; $('note').textContent = '';
   etapeMail(m);
@@ -508,20 +564,14 @@ $('code').addEventListener('input', async () => {
   if(t !== c.value) c.value = t;
   if(t.length !== 6) return;
   if(nom){
-    if(nomEnVol || t === nomReussi) return;                    /* le remplissage automatique lève plusieurs `input` */
-    nomEnVol = true; $('note').className = 'note'; $('note').textContent = 'verifying…';
-    const r = await nomAppel({ action:'verify', name:nom, code:t });
-    if(r.access_token && r.refresh_token){
-      const { error } = await sb.auth.setSession({ access_token:r.access_token, refresh_token:r.refresh_token });
-      nomEnVol = false;
-      if(error){ console.error('[auth] setSession', error.message); $('note').className = 'note no'; $('note').textContent = 'try again'; return; }
-      nomReussi = t; retenirNom('');
-      $('f-code').classList.add('hide'); suite(); return;
-    }
-    nomEnVol = false;
-    $('note').className = 'note no';
-    $('note').textContent = r.error === 'later' ? MOTS_NOM.later : 'wrong code — or ask for a new one';
-    c.value = ''; return;
+    if(TOTEHM_OTP_NOM.occupe()) return;                             /* le remplissage automatique lève plusieurs `input` */
+    $('note').className = 'note'; $('note').textContent = 'verifying…';
+    const r = await TOTEHM_OTP_NOM.verifier(sb, nom, t);
+    if(r.why === 'busy' || r.why === 'short') return;
+    if(!r.ok){ $('note').className = 'note no'; $('note').textContent = TOTEHM_OTP_NOM.MOTS[r.why] || TOTEHM_OTP_NOM.MOTS.wrong; c.value = '';
+      if(r.why === 'name') etapeMail(''); return; }
+    if(r.deja) return;
+    $('f-code').classList.add('hide'); suite(); return;
   }
   $('note').className = 'note'; $('note').textContent = 'verifying…';
   const r = await TOTEHM_OTP.verifier(sb, t, mail);

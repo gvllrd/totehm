@@ -2167,6 +2167,11 @@ body.gate.entered #gate-door{opacity:0;visibility:hidden}
 #mw-email-form{display:flex;align-items:stretch;gap:6px}
 #mw-email-form .mw-input{flex:1;min-width:0}
 #mw-send-code{flex:none;padding-inline:8px;letter-spacing:.06em}
+/* Les deux façons d'entrer : côte à côte, la choisie s'éclaire (comme totehm.com/auth). */
+.mw-ways{display:flex;gap:6px;width:100%;margin-bottom:2px}
+.mw-way{flex:1;border:0;border-radius:10px;padding:8px 4px;background:#16161b;color:rgba(255,255,255,.55);cursor:pointer;
+  font:700 9.5px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .15s,color .15s,box-shadow .15s}
+.mw-way.is-on{color:#fff;background:#24242a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 /* 11/10 — sans email : un compte invité Supabase (anonyme), le Totehm vit dans le nuage
    sous CET appareil ; « save it with my email » le rattache au même compte. */
 .mw-guest-start{border:0;border-radius:10px;padding:9px 14px;background:#1f1f24;color:#cfcfd6;cursor:pointer;
@@ -4736,6 +4741,22 @@ body:not(.member) #lv-search-k{display:none}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 #rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 /* ══ fin spot_choices.css ══ */
+
+/* 07/12/2026 - COM : les intitulés SOUS les touches ne blanchissent
+   ni au survol, ni au focus, ni à l'appui, ni à la sélection.
+   Le relief de la touche, les couleurs des glyphes et le focus de la
+   touche restent intacts. Hors du bloc généré par hover.py. */
+.k2r .k2l{--com-key-label:#8a8a92}
+.media-sel .k2l,.spot-key.k2r .k2l,#cap-row .k2l{--com-key-label:#e4e4ed}
+.spot-key.k2r.is-sur .k2l{--com-key-label:#d698bb}
+#lvd .lvh-tabs .k2l{--com-key-label:#b8b8bf}
+.k2r .k2l,.k2r .k2l span{
+  color:var(--com-key-label,#8a8a92)!important;
+  text-decoration:none!important
+}
+#rdr-mode .k2l span{color:#8a8a92!important}
+#rdr-m-sel[aria-pressed="false"] .rdr-map-label,
+#rdr-m-sel[aria-pressed="true"] .rdr-grid-label{font-weight:700}
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -4773,6 +4794,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .k2-x:hover,
 .k2-f:hover,
 .k2-z:hover,
+.k2-q:hover,
 .k2r .k2l:hover,
 .loupe:hover,
 .v-sub .copie.is-done:hover,
@@ -4839,6 +4861,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .ast-say:hover,
 .ast-say.is-name:hover,
 .tn-l:hover,
+.mw-way:hover,
 .mw-guest-start:hover,
 #lv-guest:hover,
 .door-q:hover,
@@ -4931,11 +4954,11 @@ div:not(:has(> :not(br,wbr))):hover,
 .vs-acts .vs-acc:hover,
 .vs-foot .mw-terms:hover,
 #srch-res .srch-sub:hover,
-.tl-time:hover,
 .tl-file:hover,
 .tlv-file:hover,
 .tlv-note:hover,
 .tlv-l:hover,
+.media-sel .k2l:hover,
 #spass .sp-k:hover,
 #spass .sp-n:hover,
 #spass .sp-p:hover,
@@ -4970,6 +4993,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #rdr-mode .k2l span:hover,
 #rdr-pique:hover,
 #rdr-map-credit:hover,
+#rdr-map-note:hover,
 .mf-x:hover,
 .cap-b:hover,
 .take-rail button.is-done:hover,
@@ -4979,6 +5003,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .take-preview figcaption:hover,
 .take-summary .ns-tag:hover,
 #cap-row .paper-key:hover,
+#cap-aide:hover,
 #cap-row .k2l:hover,
 .tw .tn-l:hover,
 .dc:hover,
@@ -5002,8 +5027,11 @@ div:not(:has(> :not(br,wbr))):hover,
 #lvd .lvh-tg-actions .k2k:hover,
 #lvd .lvh-gp-turn:hover,
 #lvd .lvh-q:hover,
+#lvd .lvh-r:hover,
+#lvd .lvh-science:hover,
 #lvd .lvh-tabs .k2k:hover,
-#lvd .lvh-tabs .k2l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+#lvd .lvh-tabs .k2l:hover,
+.k2r .k2l span:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .h-text:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .habit.open .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
 #habits .in.nw:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
@@ -5017,22 +5045,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .vs-in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
-
-/* 07/12/2026 - COM : les intitulés SOUS les touches ne blanchissent
-   ni au survol, ni au focus, ni à l'appui, ni à la sélection.
-   Le relief de la touche, les couleurs des glyphes et le focus de la
-   touche restent intacts. Hors du bloc généré par hover.py. */
-.k2r .k2l{--com-key-label:#8a8a92}
-.media-sel .k2l,.spot-key.k2r .k2l,#cap-row .k2l{--com-key-label:#e4e4ed}
-.spot-key.k2r.is-sur .k2l{--com-key-label:#d698bb}
-#lvd .lvh-tabs .k2l{--com-key-label:#b8b8bf}
-.k2r .k2l,.k2r .k2l span{
-  color:var(--com-key-label,#8a8a92)!important;
-  text-decoration:none!important
-}
-#rdr-mode .k2l span{color:#8a8a92!important}
-#rdr-m-sel[aria-pressed="false"] .rdr-map-label,
-#rdr-m-sel[aria-pressed="true"] .rdr-grid-label{font-weight:700}
 </style>
 </head>
 <body class="gate">
@@ -5112,6 +5124,79 @@ window.TOTEHM_OTP = (() => {
   return { envoyer, verifier, attendu, oublier, chiffres, occupe:() => enCours };
 })();
 /* ══ fin LE CODE À SIX CHIFFRES ══ */
+/* ══ ENTRER AVEC SON TOTEHM — copié de tools/otp_name.js dans chaque page (jamais importé) ══
+   Wah (07/12) : « deux types de connexion, sur les quatre sites : avec son email, ou CONNECT WITH MY TOTEHM ».
+   WITH MY TOTEHM = on tape le NOM de son TOTEHM. La fonction `sso-name` (serveur) trouve le compte, envoie le code
+   à SON email — que la page ne voit jamais —, puis vérifie le code et rend la session. Les bornes (envois, codes
+   faux) sont au serveur. Le code par le nom ouvre la MÊME session qu'un code par l'email (`setSession`) : la suite
+   de la page ne change pas.
+
+   Ce bloc ne connaît ni la page ni son balisage : il rend un verdict, la page écrit les mots (`MOTS`).
+     TOTEHM_OTP_NOM.envoyer(sb, nom)        → {ok} · {why:'name'|'unknown'|'no_email'|'later'|'unavailable'}
+     TOTEHM_OTP_NOM.verifier(sb, nom, code) → {ok} · {ok, deja} · {why:'short'|'busy'|'name'|'wrong'|'later'|'unavailable'}
+     TOTEHM_OTP_NOM.attendu()               → le nom d'un code en vol (30 min), ou '' — pour reprendre l'étape du code
+     TOTEHM_OTP_NOM.oublier()               → on repart du nom
+   Comme pour l'email : un seul essai à la fois (le remplissage automatique d'un code lève plusieurs `input`), et le
+   code qui a MARCHÉ rejoué rend `{ok, deja}`. `localStorage` peut lever : tout est en try/catch. */
+window.TOTEHM_OTP_NOM = (() => {
+  const CLE = 'totehm_otp_name_v1', VIE = 30 * 60e3;
+  const MOTS = {
+    name: 'your TOTEHM name, 3 to 24 characters',
+    unknown: 'no TOTEHM by this name — new here? use your email',
+    no_email: 'this TOTEHM has no email yet — use your email',
+    later: 'too many tries — wait a few minutes',
+    wrong: 'wrong code — or ask for a new one',
+    unavailable: 'connection unavailable — try again',
+  };
+  let enCours = false, reussi = '';
+  function retenir(n){ try{ localStorage.setItem(CLE, JSON.stringify({ n:String(n || ''), t:Date.now() })); }catch(_){} }
+  function attendu(){
+    try{
+      const o = JSON.parse(localStorage.getItem(CLE) || 'null');
+      if(o && o.n && Date.now() - (+o.t || 0) < VIE) return String(o.n);
+    }catch(_){}
+    return '';
+  }
+  function oublier(){ try{ localStorage.removeItem(CLE); }catch(_){} }
+  /* Un refus du serveur arrive en erreur HTTP : son corps dit pourquoi ; sans corps lisible, c'est le réseau. */
+  async function appel(sb, corps){
+    try{
+      const { data, error } = await sb.functions.invoke('sso-name', { body: corps });
+      if(!error) return data || {};
+      let j = null;
+      try{ j = await error.context.json(); }catch(_){}
+      if(j && j.error) return j;
+      console.error('[sso-name]', error.message || error);
+    }catch(e){ console.error('[sso-name]', e && e.message || e); }
+    return { error:'unavailable' };
+  }
+  async function envoyer(sb, nom){
+    const n = String(nom || '').trim();
+    if(n.length < 3 || n.length > 24) return { why:'name' };
+    const r = await appel(sb, { action:'send', name:n });
+    if(r.ok){ reussi = ''; retenir(n); return { ok:true }; }
+    return { why: MOTS[r.error] ? r.error : 'unavailable' };
+  }
+  async function verifier(sb, nom, code){
+    const t = String(code == null ? '' : code).replace(/\D/g, '').slice(0, 6);
+    if(t.length !== 6) return { why:'short' };
+    if(t === reussi) return { ok:true, deja:true };          /* le même code rejoué par un second `input` */
+    if(enCours) return { why:'busy' };
+    const n = String(nom || '').trim() || attendu();
+    if(!n) return { why:'name' };
+    enCours = true;
+    try{
+      const r = await appel(sb, { action:'verify', name:n, code:t });
+      if(!(r.access_token && r.refresh_token)) return { why: r.error === 'later' || r.error === 'unavailable' ? r.error : 'wrong' };
+      const { error } = await sb.auth.setSession({ access_token:r.access_token, refresh_token:r.refresh_token });
+      if(error){ console.error('[sso-name] session', error.message); return { why:'unavailable' }; }
+      reussi = t; oublier();
+      return { ok:true };
+    }finally{ enCours = false; }
+  }
+  return { envoyer, verifier, attendu, oublier, MOTS, occupe:() => enCours };
+})();
+/* ══ fin ENTRER AVEC SON TOTEHM ══ */
 /* 21/10 — UNE SESSION GARDÉE DANS CE NAVIGATEUR S'ANNONCE AVANT LE PREMIER RENDU : tant qu'elle n'est pas lue
    (`sessionLoad`), rien de « hors connexion » ne s'affiche (`ses-attente`). Un booléen, jamais une valeur lue. */
 try{var t=localStorage.getItem('sb-abujjbkbbiumxrokozph-auth-token');if(t&&JSON.parse(t).refresh_token)document.body.classList.add('ses-attente');}catch(e){}
@@ -5195,10 +5280,18 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
        champs sont ceux de l'ancienne fenêtre membre, déplacés (mêmes
        nœuds, mêmes écouteurs). -->
   <div id="gate-door">
-    <div class="door-q" id="door-q">Sign in with your email</div>
+    <div class="door-q" id="door-q">Sign in with your TOTEHM</div>
     <div id="mw-out-state">
+      <!-- 07/12 (Wah) : deux façons d'entrer, sur les quatre sites — avec son TOTEHM (son NOM : le code part à l'email
+           de ce TOTEHM, que la page ne voit jamais, `tools/otp_name.js` → `sso-name`) ou avec son email. Comme
+           totehm.com/auth, la porte des trois autres domaines. -->
+      <div class="mw-ways" id="mw-ways" role="radiogroup" aria-label="Sign in">
+        <button class="mw-way is-on" type="button" role="radio" aria-checked="true" data-way="totehm">With my TOTEHM</button>
+        <button class="mw-way" type="button" role="radio" aria-checked="false" data-way="email">With my email</button>
+      </div>
       <form id="mw-email-form">
-        <input class="mw-input" id="mw-email" type="email" placeholder="your email" aria-label="Email" autocomplete="email" enterkeyhint="send" required>
+        <input class="mw-input" id="mw-tname" maxlength="24" placeholder="my TOTEHM" aria-label="My TOTEHM name" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <input class="mw-input hide" id="mw-email" type="email" placeholder="your email" aria-label="Email" autocomplete="email" enterkeyhint="send">
         <button class="mw-guest-start" id="mw-send-code" type="submit">Send code</button>
       </form>
       <input class="mw-input hide" id="mw-code" inputmode="numeric" placeholder="6-digit code" aria-label="Verification code" autocomplete="one-time-code">
@@ -10983,7 +11076,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-06-select-media';
+const BUILD='2026-12-07-porte-deux-voies';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -14411,12 +14504,15 @@ const LA_PORTE={voulu:false, then:null, reste:null};
 /* La question du moment et SON champ : une seule table pour les deux,
    sinon le titre dit « le code » pendant que le curseur attend l'email. */
 function champPorte(){
-  return !me ? ($('mw-code').classList.contains('hide')?$('mw-email'):$('mw-code'))
+  return !me ? ($('mw-code').classList.contains('hide')?($('mw-email').classList.contains('hide')?$('mw-tname'):$('mw-email')):$('mw-code'))
     : profilIndisponible?$('mw-retry-profile'):$('mw-pseudo');
 }
 function peindrePorte(){
   const q=$('door-q'); if(!q) return;
-  q.textContent= !me ? ($('mw-code').classList.contains('hide')?'Sign in with your email':'The code from your email')
+  const nomCode=$('mw-code').dataset.nom||'';
+  q.textContent= !me ? ($('mw-code').classList.contains('hide')
+                   ? ($('mw-email').classList.contains('hide')?'Sign in with your TOTEHM':'Sign in with your email')
+                   : (nomCode?'The code from the email of '+nomCode:'The code from your email'))
                : !myProfile&&!guest() ? (profilIndisponible?'Connection unavailable':'Name your Totehm') : '';
   peindreInvite();
   /* ⚠️ LA QUESTION CHANGE, LE CURSEUR SUIT. Le code vérifié, son champ
@@ -14622,7 +14718,17 @@ $('mw-close').onclick=()=>{clearTimeout(mwNameTimer);closeMember();};
 
 let mwEmail='', mwSending=false, mwVerifying=false;
 const mwSendCode=$('mw-send-code');
+function mwVoie(v,focus=true){
+  document.querySelectorAll('#mw-ways .mw-way').forEach(b=>{ const on=b.dataset.way===v;
+    b.classList.toggle('is-on',on); b.setAttribute('aria-checked',String(on)); });
+  $('mw-tname').classList.toggle('hide',v!=='totehm'); $('mw-email').classList.toggle('hide',v!=='email');
+  const n=$('mw-note'); n.className='mw-note dim'; n.textContent='';
+  peindrePorte();
+  if(focus) setTimeout(()=>{ try{ $(v==='totehm'?'mw-tname':'mw-email').focus({preventScroll:true}); }catch(_){} },40);
+}
+document.querySelectorAll('#mw-ways .mw-way').forEach(b=>b.onclick=()=>{ if(!mwSending&&!mwVerifying) mwVoie(b.dataset.way); });
 function mwCodeStep(){
+  $('mw-ways').classList.add('hide');
   $('mw-code').classList.remove('hide');
   mwSendCode.textContent='Resend code';
   peindrePorte();
@@ -14630,7 +14736,26 @@ function mwCodeStep(){
 $('mw-email-form').addEventListener('submit',async e=>{
   e.preventDefault();
   if(me||mwSending||mwVerifying) return;
-  const email=$('mw-email'), code=$('mw-code'), v=email.value.trim(), note=$('mw-note');
+  const email=$('mw-email'), code=$('mw-code'), note=$('mw-note'), tn=$('mw-tname');
+  if(email.classList.contains('hide')){
+    const n=tn.value.trim();
+    if(n.includes('@')){ email.value=n; mwVoie('email',false); }
+    else{
+      if(n.length<3||n.length>24){note.className='mw-note no';note.textContent=TOTEHM_OTP_NOM.MOTS.name;return;}
+      mwSending=true; mwSendCode.disabled=true; tn.disabled=true; code.disabled=true;
+      peindreInvite();
+      note.className='mw-note dim';note.textContent='sending…';
+      let r;
+      try{ r=await TOTEHM_OTP_NOM.envoyer(sb,n); }
+      finally{ mwSending=false; mwSendCode.disabled=false; tn.disabled=false; code.disabled=false; }
+      if(!r.ok){ note.className='mw-note no'; note.textContent=TOTEHM_OTP_NOM.MOTS[r.why]; peindrePorte(); return; }
+      mwEmail=''; code.dataset.nom=n; code.value='';
+      note.className='mw-note ok';note.textContent='code sent — check the inbox of this TOTEHM';
+      mwCodeStep();
+      return;
+    }
+  }
+  const v=email.value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){note.className='mw-note no';note.textContent='invalid email';return;}
   mwSending=true; mwSendCode.disabled=true; email.disabled=true; code.disabled=true;
   peindreInvite();
@@ -14649,14 +14774,18 @@ $('mw-email-form').addEventListener('submit',async e=>{
     peindrePorte();
     return;
   }
-  mwEmail=v; code.value='';
+  mwEmail=v; code.value=''; delete code.dataset.nom;
   note.className='mw-note ok';note.textContent='code sent — check your email';
   mwCodeStep();
 });
 /* Un code demandé AVANT un rechargement : la porte reprend à l'étape du code. */
 function mwReprendre(){
-  if(me||mwEmail) return;
+  if(me||mwEmail||$('mw-code').dataset.nom) return;
+  const nm=TOTEHM_OTP_NOM.attendu();
+  if(nm){ const tn=$('mw-tname'); if(tn&&!tn.value) tn.value=nm; mwVoie('totehm',false); $('mw-code').dataset.nom=nm; mwCodeStep();
+    const nt=$('mw-note'); if(nt&&!nt.textContent){ nt.className='mw-note dim'; nt.textContent='enter the code sent to the email of '+nm; } return; }
   const a=TOTEHM_OTP.attendu(); if(!a) return;
+  mwVoie('email',false);
   mwEmail=a; const e=$('mw-email'); if(e&&!e.value) e.value=a;
   mwCodeStep();
   const n=$('mw-note'); if(n&&!n.textContent){ n.className='mw-note dim'; n.textContent='enter the code sent to your email'; }
@@ -14671,27 +14800,31 @@ $('mw-code').addEventListener('input',async()=>{
   const c=$('mw-code'), t=c.value.replace(/\D/g,'').slice(0,6), note=$('mw-note');
   if(t!==c.value) c.value=t;
   if(t.length!==6||mwSending||mwVerifying)return;
-  mwVerifying=true; c.disabled=true; $('mw-email').disabled=true; mwSendCode.disabled=true;
+  mwVerifying=true; c.disabled=true; $('mw-email').disabled=true; $('mw-tname').disabled=true; mwSendCode.disabled=true;
   document.body.classList.add('is-verifying');
   note.className='mw-note dim';note.textContent='verifying…';
   /* 14/11 — UN SEUL ESSAI À LA FOIS, MÊME SI LE REMPLISSAGE AUTOMATIQUE LÈVE PLUSIEURS `input` : le code
      est à usage unique, donc le deuxième appel disait « wrong code » juste après une connexion réussie.
      `TOTEHM_OTP` rend `busy` (on ignore) ou `deja` (le même code, déjà accepté). */
-  const r=await TOTEHM_OTP.verifier(sb,t,mwEmail).catch(()=>({why:'network'}));
-  if(!r.ok){ mwVerifying=false; c.disabled=false; $('mw-email').disabled=false; document.body.classList.remove('is-verifying');
+  const nomCode=c.dataset.nom||'';
+  const r=nomCode ? await TOTEHM_OTP_NOM.verifier(sb,nomCode,t).catch(()=>({why:'unavailable'}))
+                  : await TOTEHM_OTP.verifier(sb,t,mwEmail).catch(()=>({why:'network'}));
+  if(!r.ok){ mwVerifying=false; c.disabled=false; $('mw-email').disabled=false; $('mw-tname').disabled=false; document.body.classList.remove('is-verifying');
     mwSendCode.disabled=false;
     if(r.why==='busy'||r.why==='short') return;
     note.className='mw-note no';
-    note.textContent=r.why==='expired'?'code expired — resend the code':r.why==='email'?'enter your email again'
+    note.textContent=nomCode ? (TOTEHM_OTP_NOM.MOTS[r.why]||TOTEHM_OTP_NOM.MOTS.wrong)
+                    : r.why==='expired'?'code expired — resend the code':r.why==='email'?'enter your email again'
                     :r.why==='network'?'could not verify the code — try again':'wrong code';
-    if(r.why==='email'){ try{ $('mw-email').focus(); }catch(_){} } else try{ c.select(); }catch(_){}
+    if(r.why==='email'||r.why==='name'){ try{ $(nomCode?'mw-tname':'mw-email').focus(); }catch(_){} } else try{ c.select(); }catch(_){}
     return; }
   note.className='mw-note ok';note.textContent='opening my TOTEHM…';
   try{ await sessionChange(); await sesWait(); }
   finally{
-    mwVerifying=false; c.disabled=false; $('mw-email').disabled=false; document.body.classList.remove('is-verifying');
+    mwVerifying=false; c.disabled=false; $('mw-email').disabled=false; $('mw-tname').disabled=false; document.body.classList.remove('is-verifying');
     mwSendCode.disabled=false;
-    if(me){ mwEmail=''; c.value=''; $('mw-email').value=''; c.classList.add('hide'); mwSendCode.textContent='Send code'; note.textContent=''; }
+    if(me){ mwEmail=''; c.value=''; delete c.dataset.nom; $('mw-email').value=''; $('mw-tname').value=''; $('mw-ways').classList.remove('hide');
+      c.classList.add('hide'); mwSendCode.textContent='Send code'; note.textContent=''; }
     peindrePorte();
   }
 });
@@ -14752,7 +14885,7 @@ fetch('https://abujjbkbbiumxrokozph.supabase.co/auth/v1/settings',{headers:{apik
   .then(r=>r.ok?r.json():null).then(d=>{ ANON_OK=!!(d&&d.external&&d.external.anonymous_users); peindreInvite(); })
   .catch(e=>console.error('[guest] settings',e&&e.message||e));
 function peindreInvite(){
-  const on=ANON_OK&&!me&&!$('mw-email').disabled&&$('mw-code').classList.contains('hide');
+  const on=ANON_OK&&!me&&!$('mw-email').disabled&&!$('mw-tname').disabled&&$('mw-code').classList.contains('hide');
   $('mw-guest').classList.toggle('hide',!on); $('mw-guest-hint').classList.toggle('hide',!on);
 }
 $('mw-guest').onclick=async()=>{

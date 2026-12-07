@@ -44,6 +44,7 @@ try{
   await pg.goto(origin+'/totehm');
   await pg.click('#lvn-up');
   const address=pg.getByRole('textbox',{name:'Email',exact:true}), code=pg.getByRole('textbox',{name:'Verification code'});
+  await pg.getByRole('radio',{name:'With my email'}).click();   /* 07/12 : deux portes, celle du TOTEHM d'abord */
   await address.fill(email);
   if(mobile){
    await pg.getByRole('button',{name:'Send code',exact:true}).tap();

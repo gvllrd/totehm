@@ -47,7 +47,7 @@ try{
   ok(mi.ouverte&&mi.porte.op<.35,nom+' · le tronc s\'écarte D\'ABORD : la porte n\'apparaît qu\'ensuite (opacité '+mi.porte.op+')');
   await pg.waitForTimeout(1100);
   const o=await etat(pg);
-  ok(o.ouverte&&o.porte.vis==='visible'&&o.porte.op===1&&o.porte.tronc&&o.focus==='mw-email',nom+' · la porte est ouverte, le champ email a le curseur');
+  ok(o.ouverte&&o.porte.vis==='visible'&&o.porte.op===1&&o.porte.tronc&&o.focus==='mw-tname',nom+' · la porte est ouverte, le champ de la porte choisie (le TOTEHM) a le curseur');
   ok(o.porte.t>o.papierBas+30&&o.porte.b<o.manche-30,nom+' · la porte est DANS le tronc, entre le papier et la manette → '+JSON.stringify({papier:o.papierBas,porte:[o.porte.t,o.porte.b],manche:o.manche}));
   ok(o.dedans===0&&o.gauche&&o.droite,nom+' · le tronc s\'ouvre AUTOUR d\'elle : aucun trait à moins de 4 px, des traits de chaque côté → '+JSON.stringify({dedans:o.dedans,g:o.gauche,d:o.droite}));
   ok(o.respirations===1&&o.morphs===r.morphs&&o.rameaux===r.rameaux&&o.pastilles===r.pastilles&&!o.pousse,
@@ -120,7 +120,7 @@ try{
   await pg.waitForTimeout(1500);
   await pg.click('#gate-enter');await pg.waitForTimeout(1200);
   const o=await etat(pg);
-  ok(!o.image&&o.ouverte&&!o.porte.tronc&&o.porte.t<o.papierBas+60&&o.porte.b<vp.height*.6&&o.focus==='mw-email',
+  ok(!o.image&&o.ouverte&&!o.porte.tronc&&o.porte.t<o.papierBas+60&&o.porte.b<vp.height*.6&&o.focus==='mw-tname',
      vp.width+'×'+vp.height+' · téléphone : plus d\'image, la porte reste sous le papier, au-dessus du clavier → '+JSON.stringify({papier:o.papierBas,porte:[o.porte.t,o.porte.b]}));
   ok(!erreurs(log).length,'téléphone · aucune erreur '+erreurs(log).join(' | '));
   await pg.context().close();

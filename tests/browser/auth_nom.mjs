@@ -136,4 +136,14 @@ const FAUX_JWT = ['{"alg":"HS256","typ":"JWT"}', JSON.stringify({ sub:'11111111-
   await pg.waitForURL(u => u.origin === 'https://www.higher.boutique', { timeout: 8000, waitUntil:'commit' });
   ok(MINTS.length === 1 && /#sso=c{64}&state=b{24}$/.test(pg.url()), 'le bon code : session ouverte sur totehm.com, retour connecté à la boutique');
 }
+// 6 · un email tapé dans WITH MY TOTEHM part par l'email (comme sur totehm.com), sans appeler `sso-name`.
+{
+  const NOMS = [];
+  const { pg } = await page(browser, { dir:'com', origin:'https://www.totehm.com', session:false, functions:{ 'sso-name': b => { NOMS.push(b); return { ok:true }; } } });
+  await pg.goto('https://www.totehm.com/auth' + Q);
+  await pg.waitForFunction(() => window.__totehm_auth?.().step === 'email');
+  await pg.fill('#tname', 'wah@example.test'); await pg.press('#tname', 'Enter');
+  await pg.waitForFunction(() => window.__totehm_auth?.().step === 'code');
+  ok(!NOMS.length && await pg.textContent('#lbl') === 'the code sent to wah@example.test', 'un email tapé dans WITH MY TOTEHM part par l\'email, sans détour');
+}
 await browser.close();

@@ -57,7 +57,7 @@ try{
  {const x=await sample({session:false});await x.pg.goto(url());await x.pg.waitForSelector('body.is-door');
   check(await x.pg.evaluate(()=>window.__totehm_practice().state==='pending'&&document.body.classList.contains('gate')),'A forged SDK identity leaves the site login gate intact');
   check(!x.log.rpc.some(r=>r.name==='tracking_practice_for_me'||r.name==='my_totehm'),'No source or own account tree is read without a site session');
-  await x.pg.locator('#mw-email').fill('wah@example.test');await x.pg.locator('#mw-email').press('Enter');
+  await x.pg.locator('#mw-ways [data-way="email"]').click();await x.pg.locator('#mw-email').fill('wah@example.test');await x.pg.locator('#mw-email').press('Enter');
   await x.pg.locator('#mw-code').fill('123456');await opened(x.pg);
   check(await x.pg.locator('#habits .habit.open .v-name').textContent()===habit,'The pending source survives native email login in the same mini-app');
   check(x.log.rpc.filter(r=>r.name==='tracking_practice_for_me').length===1,'Login resolves the original intention only once');await x.ctx.close();}
