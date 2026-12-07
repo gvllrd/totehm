@@ -43,7 +43,7 @@ le déploiement de production de chaque projet. `backend/` n'est servi par
 personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbiumxrokozph`), un webhook Stripe, les emails sur `higher.boutique` (Resend envoie, ImprovMX reçoit : `backend/CLAUDE.md`, ligne « emails »).
 - Produits indépendants = fichiers indépendants : un bloc commun se COPIE depuis `tools/`, jamais importé (`python3 tools/recopier.py` recopie et vérifie ; `tests/node/blocs_copies.mjs` tient com et club).
 - Chaque page porte `BUILD` et un diagnostic `__totehm_*()` (booléens et compteurs, jamais une donnée de membre).
-- Un push ne reconstruit QUE les sites dont le dossier a changé depuis leur dernier déploiement réussi (`ignoreCommand` de chaque `vercel.json` ; sans repère sûr, il reconstruit). Le plan Vercel gratuit plafonne à 100 déploiements par jour (atteint le 06/12).
+- Un push ne reconstruit QUE les sites dont le dossier a changé depuis leur dernier déploiement réussi (`ignoreCommand` de chaque `vercel.json` ; sans repère sûr, il reconstruit). Le plan Vercel gratuit plafonne à 100 déploiements par 24 h glissantes ; un déploiement refusé (402) n'est jamais repris : on le relance (`create_deployment`, `deploymentId` + `withLatestCommit`) dès qu'une place se libère. Une page servie se vérifie par son ETag (= md5 du fichier), sans la lire.
 - Aucun `.md` n'est servi (`.vercelignore`).
 
 ## Les règles absolues
