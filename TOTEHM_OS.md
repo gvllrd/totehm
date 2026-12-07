@@ -28,6 +28,8 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 
 ## Dossier et signature
 - Format obligatoire : `TOTEHM_OS/DOSSIER.md`.
+- **Interface décisionnelle obligatoire** : pour chaque proposition, commencer par une carte **WHY → HOW → WHAT / SIGNATURE** : pourquoi maintenant, comment l'équipe exécute concrètement après accord, et quel résultat/document/version/périmètre exacts le fondateur signe. Trois explications ultra-courtes, un aperçu visuel authentique du livrable, puis `Approuver`, `Retoucher`, `Refuser` si les contrôles d'approbation sont réellement connectés.
+- Le recto de la carte est minimaliste et compréhensible sans jargon; les preuves, textes intégrals, lois, métriques et objections restent accessibles en détails avant tout accord. Ne jamais simplifier au point de masquer une condition essentielle ou le coût. Illustration utile uniquement (email réel, maquette, avant/après, graphique vérifié, document annoté), jamais image décorative inventée.
 - Un dossier = une décision précise, versionnée, avec propriétaires, sources, preuves, coûts/risques et conséquence concrète de l'approbation.
 - Le fondateur voit l'**email entier** avant tout envoi : objet, destinataires exacts, expéditeur, version HTML + texte, CTA, preuves et conformité.
 - **Aucun envoi par silence, signature vague, validation esthétique ou accord d'un autre agent.** Un envoi exige une approbation vérifiable de la version ET des destinataires exacts, plus la permission technique et légale; une modification ultérieure impose une nouvelle approbation.

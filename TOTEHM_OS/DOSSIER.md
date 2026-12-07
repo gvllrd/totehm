@@ -1,29 +1,50 @@
-# Dossier de décision — protocole du bureau fondateur
+# Dossier de décision — bureau du fondateur
 
-> Un dossier est un **travail déjà réalisé et complet prêt à réviser/signature** (texte final, pièces et preuves), non une tâche manuelle ni un plan abstrait pour Wah. Une proposition n'est jamais un événement exécuté.
+> Livrable **déjà préparé**, prêt à être consulté et signé, pas une tâche à accomplir. **Une décision = une carte minimaliste et visuelle + un dossier complet consultable.** L'approbation exige un contrôle authentifié; une maquette n'est jamais un consentement.
 
-## Structure obligatoire
-- **ID stable et version** : `DOS-<domaine>-<identifiant>`, révision, auteur/équipe et date de vérification.
-- **Question à trancher** : une phrase; périmètre exact et statut (`proposed`, `needs_revision`, `approved`, `rejected`, `executed`, `verified`, `failed`).
-- **Pourquoi maintenant** : effet attendu vers le premier encaissement, preuve de demande, délai et alternative de ne rien faire.
-- **Faits et sources** : URLs/MD/commit, dates des faits, chiffres vérifiés et hypothèses étiquetées.
-- **Avis spécialisés** : au moins commercial, marketing, creative si message, tech si automatisation, finance si tarif; inclure un contre-argument réel.
-- **Livrable prêt** : document entier, script, prototype, email HTML + texte, liste précise ou plan exécutable; aucun placeholder dit prêt.
-- **Plan d'exécution par les bots** : opérateur, outil connecté et autorisé, entrée/sortie, coût, validation nécessaire, garde-fous, idempotence, erreur/reprise, mesure de succès.
-- **Impact** : estimations distinctes des montants encaissés, marge, commission, temps fondateur économisé et risques.
-- **Décision demandée** : `Approuver exactement cette version/périmètre`, `Retoucher`, `Refuser`; préciser ce que chaque choix déclenche et ce qu'il ne déclenche PAS.
-- **Preuve après décision** : événement audit, réponse d'API, URL de brouillon, identifiant d'envoi, confirmation paiement ou blocage constaté.
+## Recto : la carte de décision, strictement WHY → HOW → WHAT
 
-## Campagne externe : contrôles renforcés
-Objet, corps texte, HTML visualisable, expéditeur réel, destinataires exacts, source de chaque contact, cible et territoire, finalité, consentement ou base juridique vérifiée, exclusion des refus/oppositions, lien de désinscription si requis, coût et CTA vérifié. Une version modifiée, un nouveau destinataire ou un canal différent = nouvelle validation. Pas d'envoi automatique en phase de conception.
+`[Équipe] [Titre du travail] [Statut vrai : prêt / brouillon / bloqué]`
 
-## Bureau du matin
-- **Direction** : décision principale et 2 alternatives avec désaccords;
-- **Sales/Marketing** : offre à tester, cible réelle, shortlist, message complet quand disponible;
-- **Creative** : contrôle BRAND.md, aperçus prêts à relire;
-- **Technology/Product** : blocage technique commercial constaté, correctif minimal testable, ou « aucun développement nécessaire »;
-- **Opérations/Finance** : statut des envois et paiements vérifiés, écart vers l'objectif, sources et inconnues.
-Consolider en un seul dossier de synthèse avec sous-dossiers distincts. Si une équipe n'a pas de faits nouveaux, l'indiquer sans inventer de travail. Ne jamais promettre un versement bancaire sans connexion à la source.
+### WHY — Pourquoi ?
+En une phrase compréhensible : problème observé, bénéfice concret ou risque à éviter. Indiquer le **fait principal** et sa source; ne pas donner une hypothèse pour une certitude.
 
-## Dossier juridique
-Une CGV, politique ou notice doit être proposée en **texte intégral** ou en modifications exactes (article ancien → article proposé), avec textes officiels datés, champ d'application territorial, pays d'établissement vérifié, parcours effectif, mentions manquantes, risque et degré de confiance. Le fondateur juge la proposition et la marque; un juriste qualifié vérifie les sujets à risque avant publication. Ne pas soumettre une liste de recherches comme dossier final.
+### HOW — Comment ?
+En une phrase ou 2 étapes maximum : ce que les équipes ont **déjà produit** et ce qu'elles exécuteront **après autorisation**. Préciser l'opérateur, le canal et un éventuel blocage. Pas de liste de tâches à faire par le fondateur.
+
+### WHAT — Ce que je signe
+L'**objet exact de l'approbation** : nom du document / campagne / changement, version, portée, coût éventuel, destinataires ou URL concernés, action qui sera autorisée. Le livrable intégral est accessible et consultable **avant** de signer. Si non prêt, pas de signature proposée.
+
+**Aperçu central** — Montrer une *preuve visuelle utile* et fidèle : rendu exact d'un email, miniature du design, extrait des clauses modifiées, schéma avant/après, preuve de transaction ou petit graphique sourcé. Une image n'est pas obligatoire si elle n'ajoute pas de sens; aucun visuel décoratif, inventé, hors marque ou contenant des données privées non autorisées.
+
+**Un risque clé visible** — afficher le principal risque ou une condition nécessaire en une ligne (notamment droit, coût, limite d'accès, conformité), plus détail si requis. Ne jamais cacher une condition matérielle pour raccourcir la carte.
+
+**Choix** : `APPROUVER` · `RETOUCHER` · `REFUSER`.
+- `APPROUVER` : signature / autorisation **exactement** de cette version et de ce périmètre, puis exécution seulement via outils autorisés, preuve d'exécution conservée. Une approbation interne n'est pas automatiquement une signature électronique juridiquement qualifiée.
+- `RETOUCHER` : l'agent prépare une nouvelle version; l'ancienne autorisation ne s'applique pas.
+- `REFUSER` : classer, sans exécution ni relance insistante.
+- Boutons affichés uniquement s'ils sont effectivement reliés à une authentification et à un registre d'approbation. Sinon, présenter des décisions à prendre sans simuler des boutons fonctionnels.
+
+**Longueur du recto** : viser 45–75 mots explicatifs (hors nom du dossier, version et portée indispensable). Utiliser le français simple, conserver les étiquettes **WHY / HOW / WHAT**. Un pictogramme discret par section peut aider, mais jamais de bruit visuel, de badges décoratifs ou de couleurs de marque hors des éléments TOTEHM officiels. Un dossier = une décision; un seul récapitulatif quotidien.
+
+## Verso : dossier complet, obligatoire et consultable
+- **Traçabilité** : ID stable `DOS-<domaine>-<identifiant>`, version, date, propriétaire, statut `draft|ready_for_review|approved|rejected|executed|verified|blocked`, chemins/commit GitHub et approbateur.
+- **Livrable intégral** : document final, texte et HTML complets d'email, prototype, texte de contrat, diff exact ou résultat technique testé; aucun champ manquant ne peut être annoncé comme « prêt ».
+- **Sources et vérifications** : URLs, dates des faits et lois, produit et parcours réel, preuves de résultat; distinguer constat, estimation et hypothèse.
+- **Avis interdisciplinaires** : motivation, option écartée et risque contradictoire véritable; détails non obligatoires sur le recto.
+- **Exécution conditionnelle** : opérateur, déclencheur, outil connecté, entrée/sortie, coûts, périmètre, droits, idempotence, conformité, échecs/reprises et retour arrière.
+- **Impact** : coûts et bénéfices estimés; revenus, paiements et décaissements exclusivement depuis des sources réellement vérifiées, sans confusion entre volume de ventes, commission et revenu net.
+- **Audit après décision** : ID d'approbation, horodatage, version et portée signées, événement d'exécution, ID d'envoi/écriture/paiement ou erreur confirmée. `approved` n'est pas `sent` ni `verified`.
+
+## Formats visuels utiles par équipe
+- **Commercial / Marketing** : aperçu de l'email entier + destinataires et CTA; lien vers version complète prête.
+- **Création / Produit** : capture ou maquette authentique et comparaison avant / après, règles de `BRAND.md` préservées.
+- **Juridique** : document complet et quelques clauses `ancien → proposé`, source juridique, pays, réserve de revue par un professionnel si nécessaire. N'afficher « prêt à publier » qu'après vérifications adéquates.
+- **Technologie** : petit schéma de fonctionnement avant / après, tests réussis et plan de retour arrière.
+- **Finance / Opérations** : une métrique principale réellement vérifiée, coûts/risques, source du chiffre.
+
+## Contrôles avant toute campagne externe
+Doivent être consultables avant signature : objet, expéditeur réel, destinataires exacts, source et canal de chaque contact, base légale vérifiée, opposition/refus, désinscription lorsque requise, HTML et texte exacts, liens, coûts et version. Changer destinataire, texte, tarif ou canal exige **nouvelle approbation**. Ne pas envoyer au stade d'étude ou de conception.
+
+## Bureau quotidien
+Le comité regroupe les avis des huit équipes, mais affiche **au maximum une décision prioritaire à la fois**, avec le recto WHY / HOW / WHAT, le visuel correspondant et l'accès au dossier complet. Un travail non finalisé apparaît en cours dans le suivi interne, pas comme un dossier prêt à signer. Si rien d'utile n'est achevé, le comité ne fabrique pas un dossier ou une notification.
