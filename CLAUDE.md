@@ -18,7 +18,7 @@
 | **Wah** | la vision, les tests sur téléphone, le « oui » avant : un prix live, un remboursement, l'endpoint webhook Stripe |
 
 Wah fait le minimum (sauf OAuth, 2FA, décision produit). Une demande = un lot complet, sans plan à valider.
-Push sur `main` = mise en ligne ; jamais réécrire l'historique.
+Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; un commit qui ne touche que des `.md` ne part jamais seul ; avant de pousser, compter les déploiements des 24 h (`list_deployments`, `since`) : à 90 ou plus, on attend (`send_later`). Codex suit la même règle.
 
 ## La vision (Wah, 21/10/2026)
 
@@ -43,7 +43,7 @@ le déploiement de production de chaque projet. `backend/` n'est servi par
 personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbiumxrokozph`), un webhook Stripe, les emails sur `higher.boutique` (Resend envoie, ImprovMX reçoit : `backend/CLAUDE.md`, ligne « emails »).
 - Produits indépendants = fichiers indépendants : un bloc commun se COPIE depuis `tools/`, jamais importé (`python3 tools/recopier.py` recopie et vérifie ; `tests/node/blocs_copies.mjs` tient com et club).
 - Chaque page porte `BUILD` et un diagnostic `__totehm_*()` (booléens et compteurs, jamais une donnée de membre).
-- Un push ne reconstruit QUE les sites dont le dossier a changé depuis leur dernier déploiement réussi (`ignoreCommand` de chaque `vercel.json` ; sans repère sûr, il reconstruit). Le plan Vercel gratuit plafonne à 100 déploiements par 24 h glissantes ; un déploiement refusé (402) n'est jamais repris : on le relance (`create_deployment`, `deploymentId` + `withLatestCommit`) dès qu'une place se libère. Une page servie se vérifie par son ETag (= md5 du fichier), sans la lire.
+- Un push ne reconstruit QUE les sites dont le dossier a changé depuis leur dernier déploiement réussi (`ignoreCommand` de chaque `vercel.json` ; sans repère sûr, il reconstruit), mais il CRÉE un déploiement par site, annulé compris : le plafond gratuit (100 par 24 h glissantes, projets com · boutique · space — club n'est pas dans ce compte ; mesuré le 07/12 : 95 en 24 h, dont 27 annulés) les compte tous. Sauter un site intact sans le créer exige des workspaces npm : pas pour nous. Un déploiement refusé (402) n'est jamais repris : on le relance (`create_deployment`, `deploymentId` + `withLatestCommit`) dès qu'une place se libère. Une page servie se vérifie par son ETag (= md5 du fichier), sans la lire.
 - Aucun `.md` n'est servi (`.vercelignore`).
 
 ## Les règles absolues
