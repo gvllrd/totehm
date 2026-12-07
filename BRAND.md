@@ -3,11 +3,9 @@
 > À lire avant toute copy, tout nom, toute interface. Au PRÉSENT : une décision de Wah se réécrit ici, à sa place.
 
 ## Règle n° 1 — les boxes sont la marque
-
 **Règle n° 1 — les boxes sont un invariant de marque.** Toute représentation visuelle d’un élément du TOTEHM, dans le TOTEHM ou ailleurs dans l’écosystème, conserve strictement sa box native : forme, couleur de catégorie, typographie, proportions, traits d’intention et états. Réutiliser le rendu de référence ; aucun composant, carte, badge ou style local ne le réinterprète. Une évolution se fait à la source puis se répercute partout, jamais sur un seul écran. La couleur dit le TYPE : Habit navy `#333366`, Objective/Vision bleu `#36498c`, Repulsion/MY STORY violet `#743169` ; le trait dit l’INTENTION. Cette règle vaut pour les dashboards, médias, spots, sélecteurs, aperçus, historiques, satellites et futurs écrans.
 
 ## L'idée
-
 > TOTEHM is a connected ecosystem of independent products: an experience that changes how you perceive, a system
 > that changes how you build yourself, and a brand that changes how your story becomes physical.
 
@@ -21,7 +19,6 @@ Chaque produit se comprend et se désire seul ; les liens approfondissent, ils n
 | totehm.space | *I want to experience this.* |
 
 ## Le TOTEHM
-
 La stratégie d'un membre, en un objet. Cinq objets, jamais un sixième : HABITS · OBJECTIVES · REPULSIONS · VISIONS ·
 MY STORY. Chacun porte une ou plusieurs des sept intentions :
 
@@ -36,7 +33,6 @@ MY STORY. Chacun porte une ou plusieurs des sept intentions :
 | Love | `#639922` | Contemplate life through connection & beauty. | SPIRIT |
 
 ## Les 5 vues de totehm.com
-
 ↑ **Capture**. Le papier monte en réduisant et les touches WHAT FOR?, PHOTO, VIDEO et IMPORT apparaissent en losange. Le joystick garde sa place. ↓ revient au centre · ← **mes médias** (en y allant, les sept traits encadrent l'écran ; une grille, chaque image perforée des douze trous du logo ; un tap sur le TOTEHM et MY WISDOM · MY GRIND · MY VISION naissent de lui, en carrés perforés de leur couleur ;
 **LE GRIND** = l'ensemble des box HABITS du TOTEHM, chacune avec ses objectifs et ses répulsions ; MY GRIND = OBJECTIVES · HABITS · REPULSIONS empilés ; le « + » d'un média fait naître le même TOTEHM, la box choisie reste seule et la capture vient dessous) ·
 Les traits décoratifs des intentions sont réservés à l’ordinateur : aucun arbre, réseau, cadre ou trait du profil sur mobile, dans aucune vue ni transition.
@@ -54,7 +50,6 @@ On navigue comme avec un MANCHE : le geste va où il pousse (vers le haut, la vu
 PRIVATE · MY SUBSCRIBERS · FIGHER CLUB (un membre : une habit, un objectif, une répulsion), jamais « everyone ». Un spot porte TOUJOURS son point exact : c'est « qui le voit » qui garde la vie privée, et « together » (silent · social) dit si on peut se parler. Un média se prend à gauche, un spot à droite : depuis une box du TOTEHM ([Add a media], [Add a spot]), on y est emmené, la box choisie. Ouvert, le TOTEHM dit sa vue en haut, au centre ; dans une box, ses médias précèdent ses spots.
 
 ## Le ton
-
 **underground · street · neurological · minimalist · rebellious · provocative · artistic · culturally intelligent ·
 useful.** Quelque chose qu'on découvre, pas qu'une entreprise annonce. Jamais une app de productivité, de
 développement personnel, un réseau social classique, une marque streetwear classique.
@@ -68,7 +63,6 @@ développement personnel, un réseau social classique, une marque streetwear cla
 - Un pitch vrai : jamais un chiffre non mesuré, jamais de fausse rareté, jamais « Harvard ».
 
 ## Ce qu'on voit
-
 - **60 / 30 / 10** sur chaque page : 60 % noir PUR `#000` (jamais un gris sombre) · 30 % l'objet — navy `#333366`,
   bleu clair `#36498c`, rouge-violet `#743169` (les panneaux un ton en arrière : `#22224a` · `#263362` · `#51224a`) ·
   10 % les sept intentions, en trait ou en point, jamais une surface. Exception : le TOTEHM déployé, où le navy domine.
@@ -82,14 +76,12 @@ développement personnel, un réseau social classique, une marque streetwear cla
 - **Continuité** : rien ne se coupe entre deux vues, deux pages, deux couches — l'objet se transforme, jamais un écran figé.
 
 ## L'espace
-
 TOTEHM.SPACE se visite sur ordinateur. Deux lieux au sommet d’une Terre engloutie, océan, Voie lactée et lune. À Lisbonne, un salon à ciel ouvert sur une calçada à vagues avec caravelle. Fauteuil de cuir brun, table basse de pierre ancienne, deux coffrets THP premium et manette 3D. Feu de bois et crépitement devant le ciel ouvert.
 La soucoupe tourne et projette un écran de cinéma suspendu. L’écran affiche « [Higher] the Lisbon Streets ». Il grandit au clic, les 22 signes surgissent et le Discover débute. La manette posée sur la table grandit vers les mêmes touches en 3D. Aucun film ne s’ouvre sans le droit THP/Stoner. Le coffret grandit vers son examen plein écran.
 New York garde le château et sa statue submergée. Sa soucoupe en rotation projette les six Think same but opposite. Le même rendu de première page se transforme sans saut vers le Discover. Chaque vaisseau conduit par un trou noir uni vers Origin puis revient à sa ville de départ.
 Origins présente un seul livre noir sur son socle cérémoniel, au bout du couloir vitré sans traits. Les sept filaments néon restent dans la couverture commune à la 3D et au lecteur. Les premières images des vingt films habitent les deux faces des pages tournantes. Les formes natives, perforations et proportions de TOTEHM et Higher restent intactes.
 
 ## Les vêtements
-
 Un vêtement part d’une **box du TOTEHM** ou d’une **photo**. Les photos s’affichent dans la sélection média de Higher et la box garde son texte en Quantico. Le style artistique donne forme à la pièce, identifiée par un nom unique `0.Nom`
 (collection 2026-27), retrouvé par Decode. **DEUX PIÈCES, DEUX MODES, JAMAIS DÉFORMÉES.** Le **[Higher]** (600 × 200,
 ratio 3, **18 trous**) : recto = le slogan, la marque ; **verso = le NOM D'UN CLOTH**, Quantico coral. Le **[TOTEHM]**

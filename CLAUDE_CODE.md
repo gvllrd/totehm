@@ -18,7 +18,7 @@ Elles répondent 410 en production depuis le 16/11 et ont quitté le dépôt (au
 Vérifier que les onze clés des Code nodes et `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` du `docker-compose.yml` correspondent
 au `.env`, et qu'un Code node lit `$env.SB_KEY`.
     node tests/n8n/streetwear/offline.mjs                                   (attendu : 80 succès, zéro blocage)
-`TOTEHM_MASTER.md`, en tête : « Domaines et accès : remplacés le 21/10/2026 par CLAUDE.md, La vision ».
+Dans `TOTEHM_MASTER.md` (ta machine, hors dépôt), écrire en tête : « Domaines et accès : remplacés le 21/10/2026 par CLAUDE.md, La vision ».
 ## 3 · Redéployer trois fonctions (la vision dans le Why + Find a Spot with ChatGPT, 05/12) — le cloud n'a pas de jeton Supabase
     cd backend && supabase functions deploy bot-reply bot-tick chatgpt-connector --project-ref abujjbkbbiumxrokozph --no-verify-jwt --use-api
 ## 4 · Clé Stripe live expirée côté Supabase (mesuré le 06/12, `health` : `api_key_expired`, 401)

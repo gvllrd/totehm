@@ -18,7 +18,7 @@
 | **Wah** | la vision, les tests sur téléphone, le « oui » avant : un prix live, un remboursement, l'endpoint webhook Stripe |
 
 Wah fait le minimum (sauf OAuth, 2FA, décision produit). Une demande = un lot complet, sans plan à valider.
-Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; un commit qui ne touche que des `.md` ne part jamais seul ; avant de pousser, compter les déploiements des 24 h (`list_deployments`, `since`) : à 90 ou plus, on attend (`send_later`). Codex suit la même règle.
+Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; un commit qui ne touche que des `.md` ne part jamais seul ; avant de pousser, compter les déploiements des 24 h (`list_deployments`, `since`) : à 90 ou plus, on attend (`send_later`). Codex : un push par lot, après `git pull`.
 
 ## La vision (Wah, 21/10/2026)
 
@@ -88,7 +88,7 @@ personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbi
 
 ## Les documents — anti-chaos
 
-`README.md` (la carte, pour Wah) · `CLAUDE.md` (ici) · `<dossier>/CLAUDE.md` · `BRAND.md` · `CLAUDE_CODE.md`. C'est tout.
+`README.md` (la carte, pour Wah) · `CLAUDE.md` (ici) · `<dossier>/CLAUDE.md` (+ `backend/n8n/README.md`, la VM) · `BRAND.md` · `CLAUDE_CODE.md` · `AGENTS.md` (Codex : l'ordre de lecture de CES fichiers, aucune règle à lui — ces règles valent pour Codex). C'est tout.
 1. Un document dit le PRÉSENT. Un lot qui change une règle RÉÉCRIT la ligne, à sa place. Jamais de section datée,
    jamais de « mise à jour du … », jamais de journal.
 2. L'histoire va dans le message du commit (ce qui change, pourquoi, la mesure en production).
