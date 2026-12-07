@@ -116,10 +116,22 @@ try{
   ok(L.mots==='WHAT FOR?|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
      &&L.g.x<L.h.x&&L.h.x<L.d.x&&Math.abs((L.g.x+L.d.x)/2-L.h.x)<1&&L.h.d>=56,
     'prise rapide · le losange : WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
+  const question=await pg.locator('[data-capaide] svg').evaluate(svg=>({
+    largeur:svg.getBoundingClientRect().width,trait:getComputedStyle(svg.querySelector('path')).stroke,
+    point:getComputedStyle(svg.querySelector('circle')).fill
+  }));
+  ok(question.largeur>=34&&question.trait==='rgb(255, 255, 255)'&&question.point===question.trait,
+    'prise rapide · le point d’interrogation est grand et blanc');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
   const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
-  ok(aide.ouvert&&aide.ou==='prise'&&/publish a Spot/.test(aide.texte)&&/element of your TOTEHM/.test(aide.texte)&&/Habit in action/.test(aide.texte)&&!/\bbox\b/i.test(aide.texte),
-    'prise rapide · [WHAT FOR?] explique les deux usages et définit un Spot');
+  const styleAide=await pg.locator('#cap-aide').evaluate(e=>{
+    const cs=getComputedStyle(e);
+    return {alignement:cs.textAlign,police:cs.fontFamily,taille:parseFloat(cs.fontSize)};
+  });
+  ok(aide.ouvert&&aide.ou==='prise'&&/publish a Spot/.test(aide.texte)&&/element of your TOTEHM/.test(aide.texte)&&/Habit in action/.test(aide.texte)
+    &&/members or your SUBSCRIBERS can meet and practise together/.test(aide.texte)&&!/\bbox\b/i.test(aide.texte)
+    &&styleAide.alignement==='center'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=14,
+    'prise rapide · [WHAT FOR?] explique les deux usages et comment pratiquer avec ses abonnés, en texte centré');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');
   await pg.keyboard.press('Escape');

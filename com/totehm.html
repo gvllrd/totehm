@@ -4271,16 +4271,17 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-row .k2r{width:var(--capk-c);min-height:0;justify-content:center;gap:7px;
   --k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
 #cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
-#cap-row .cap-aide-k>.paper-key{--joy-vue:var(--blue)}
+#cap-row .cap-aide-k>.paper-key{color:#fff;--joy-vue:var(--blue)}
 #cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
+#cap-row .cap-aide-k>.paper-key>svg{width:calc(var(--capk-d) * .64);height:calc(var(--capk-d) * .64)}
 #cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
 #cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
-#cap-aide{width:min(100%,340px);align-self:center;margin:2px 0 0;padding:12px 14px;background:none;
-  border:0;color:#e4e4ed;text-align:left;font:400 11px/1.55 'Space Mono',monospace}
+#cap-aide{width:min(100%,420px);align-self:center;margin:2px 0 0;padding:12px 16px;
+  color:#e4e4ed;text-align:center;font:400 clamp(14px,1.5vw,16px)/1.65 'Space Mono',monospace}
 #cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
-#cap-aide p{margin:0}
-#cap-aide p+p{margin-top:6px}
-#cap-aide b{color:#fff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#cap-aide p{margin:0;text-wrap:pretty}
+#cap-aide p+p{margin-top:10px}
+#cap-aide strong{color:#fff}
 #cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
 #lv-h-capture{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
   width:min(100%,460px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;
@@ -6960,15 +6961,16 @@ const CAP=creerCapture(()=>!!me&&!RO);
 (()=>{
   const inn=$('cap-in'), k=inn&&inn.querySelector('[data-capaide]'), aide=$('cap-aide'), cap=$('cap');
   if(!k||!aide) return;
+  const definition='A Spot is a Habit in action. It’s a time and place where members or your <strong>SUBSCRIBERS</strong> can meet and practise together.';
   const TEXTES={
-    prise:[['','Take a photo, record a video or import a file to illustrate an element of your TOTEHM or publish a Spot.'],['','A Spot is a Habit in action, in a specific place and time, where members can meet and practise together.']],
-    box:[['','Take a photo, record a video or import a file to illustrate this element of your TOTEHM.']],
-    spot:[['','Add a photo or video to your Spot. A Spot is a Habit in action, in a specific place and time, where members can meet and practise together.']]
+    prise:['Take a photo, record a video or import a file to illustrate an element of your TOTEHM or publish a Spot.',definition],
+    box:['Take a photo, record a video or import a file to illustrate this element of your TOTEHM.'],
+    spot:['Add a photo or video to your Spot.',definition]
   };
   const ou=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
   const montrer=v=>{
     k.setAttribute('aria-expanded',v?'true':'false'); aide.hidden=!v;
-    if(v) aide.innerHTML=TEXTES[ou()].map(([t,d])=>'<p>'+(t?'<b>'+esc(t)+'</b> · ':'')+esc(d)+'</p>').join('');
+    if(v) aide.innerHTML=TEXTES[ou()].map(texte=>'<p>'+texte+'</p>').join('');
   };
   k.addEventListener('click',e=>{ e.stopPropagation(); montrer(aide.hidden); });
   inn.addEventListener('click',e=>{ if(e.target.closest('[data-capk]')) montrer(false); });
@@ -13573,52 +13575,11 @@ function closeMember(){ $('member-window').classList.remove('show'); if(lvReglag
    d'écouteur, plus de classe `liftoff`, plus d'overlay #stoner : la méthode
    Stoner a son domaine, ce fichier n'a pas à l'héberger. */
 
-function scrollEdges(){
-  const sc=$('fv-inner');
-  return {top:sc.scrollTop<=1, bottom:sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1};
-}
-/* ══ ARRIVER AU BOUT NE FAIT RIEN · 17/09/2026 ══════════════════════
-   ⚠️ C'EST LA CORRECTION DE « je change de vue à mon insu ».
-
-   Descendre au bout de la liste, c'est ce qu'on fait pour atteindre
-   [+ Add a …]. Le geste normal et le geste de navigation étaient donc le
-   MÊME GESTE, à l'élan près. Monter le seuil n'y change rien : on se
-   trompe juste un peu plus fort.
-
-   Ce compteur note QUAND la liste a touché son bord. Tout ce qui arrive
-   dans les 420 ms suivantes appartient au geste qui nous a amenés là :
-   ça défile, ça ne navigue pas. Il faut s'arrêter, puis repartir.
-   Deux gestes au lieu d'un geste plus long. */
-const REPOS=420;
-let bordDepuis=0, bordQuel='';
-(function(){
-  const sc=$('fv-inner'); if(!sc)return;
-  sc.addEventListener('scroll',()=>{
-    const b=scrollEdges();
-    const q = b.bottom?'b' : b.top?'h' : '';
-    if(q!==bordQuel){ bordQuel=q; bordDepuis = q?Date.now():0; }
-  },{passive:true});
-})();
-/* Vrai seulement si la liste est au bord DEPUIS assez longtemps pour que
-   l'élan qui l'y a menée soit retombé. Une liste qui tient dans l'écran
-   n'a pas d'élan : elle est au repos par construction. */
-function bordCalme(sens){
-  const b=scrollEdges();
-  if(!(sens==='b'?b.bottom:b.top))return false;
-  const sc=$('fv-inner');
-  if(sc.scrollHeight<=sc.clientHeight+2)return true;
-  return bordDepuis>0 && (Date.now()-bordDepuis)>REPOS;
-}
-/* Molette désactivée pour la navigation : évite les débats inversion naturelle/classique.
-   La nav se fait par : (1) tap sur le wordmark / #sn-home  (2) swipe. */
-let y0=0,axis=null,t0el=null,x0=0,bordAuDepart={h:false,b:false};
-/* ⚠️ ON NOTE SI LE DOIGT A COMMENCÉ AU BORD. Un doigt qui part du milieu
-   de la liste et finit au bord est en train de DÉFILER ; il ne navigue
-   pas, même s'il termine sa course en butée.
-   25/10 : coordonnées `client`, pas `screen` (un écran tactile simulé laisse `screenY` à 0 : rien n'était mesurable). */
+let y0=0,axis=null,t0el=null,x0=0,dansListeAuDepart=false;
+/* Un geste vertical commencé dans la liste lui appartient jusqu'au relâchement. */
 window.addEventListener('touchstart',(e)=>{x0=e.changedTouches[0].clientX;y0=e.changedTouches[0].clientY;
   axis=null;t0el=e.target;
-  bordAuDepart = {h:bordCalme('h'), b:bordCalme('b')};},{passive:true});
+  dansListeAuDepart=!!t0el?.closest?.('#fv-inner');},{passive:true});
 window.addEventListener('touchmove',(e)=>{if(axis)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>8||Math.abs(dy)>8)axis=Math.abs(dx)>Math.abs(dy)?'h':'v';},{passive:true});
 window.addEventListener('touchend',(e)=>{
   /* On ne bloque QUE ce qui capture vraiment le geste : les fenêtres
@@ -13671,95 +13632,30 @@ window.addEventListener('touchend',(e)=>{
     versVoisin(dx<0?'g':'d');
     return;
   }
-  /* ══ LE VERTICAL SE PREND AU BOUT DE LA LISTE · 16/09/2026 ═════════
-     ⚠️ CE N'EST PAS UN BALAYAGE LIBRE, ET C'EST TOUTE LA DIFFÉRENCE.
-     Un geste vertical libre entrerait en concurrence avec le défilement
-     de la liste — c'est exactement ce qui avait « buggé le filtre » et
-     fait retirer le vertical la première fois.
-     Ici il ne se déclenche QUE lorsque la liste ne peut plus défiler.
-     ⚠️ 25/10 — DANS LA LISTE, LE GESTE SUIT LE DÉFILEMENT (Wah : « les scroll des listes sur l'axe vertical, c'est
-     inversé… les mouvements joystick marchent seulement en dehors des listes ») : au bout de mes habitudes, je
-     continue de descendre et j'arrive aux répulsions (en dessous) ; en haut, je continue de monter et j'arrive aux
-     objectifs (au-dessus). HORS de la liste, le geste reste un MANCHE (22/10) : vers le haut, la vue du haut. */
-  /* 110 px, et le doigt devait DÉJÀ être au bord quand il s'est posé.
-     Trois conditions au lieu d'une : la liste en butée, la butée
-     ancienne, et une traction franche. */
-  const dansListe=!!(t0el&&t0el.closest&&t0el.closest('#fv-inner'));
-  if(!dansListe){ if(Math.abs(dy)>=60) versVoisin(dy<0?'h':'b'); return; }
-  if(Math.abs(dy)<110)return;
-  if(dy<0 && bordAuDepart.b && bordCalme('b'))      versVoisin('b');
-  else if(dy>0 && bordAuDepart.h && bordCalme('h')) versVoisin('h');
+  if(!dansListeAuDepart&&Math.abs(dy)>=60) versVoisin(dy<0?'h':'b');
 },{passive:true});
-/* ══ LE TRACKPAD FAIT CE QUE FAIT LE POUCE · 09/09/2026 ══════════════
-   La molette VERTICALE ne pilote toujours rien — c'est la règle qui a
-   réglé « le filtre manque de fluidité », et elle tient. Mais un trackpad
-   glisse aussi HORIZONTALEMENT, et ce geste-là n'est en concurrence avec
-   rien : la liste ne défile pas en X.
-   Deux verrous pour ne pas déclencher sur un scroll un peu oblique :
-   l'horizontale doit dominer nettement (1,6×), et il faut ACCUMULER
-   jusqu'à un seuil — un trackpad envoie trente petits événements pour un
-   seul geste, et sans accumulateur on traverserait les trois vues d'un
-   coup. Le compteur se vide après 220 ms d'immobilité : deux gestes
-   séparés ne s'additionnent pas. */
+/* Le trackpad laisse la liste défiler verticalement, même en butée. */
 (function(){
   let acc=0, t=0, accV=0, tV=0, froid=0, neuf=false;
-  /* ══ LE VERTICAL À LA MOLETTE, AU BORD SEULEMENT · 16/09/2026 ═══════
-     Même règle qu'au doigt : tant que la liste peut défiler, la molette
-     la fait défiler et rien d'autre. Au bord, et au bord seulement, elle
-     fait passer à la vue d'à côté.
-     `froid` est un délai de garde : une molette à inertie envoie des
-     événements pendant une seconde après le geste, et sans lui on
-     traverserait deux vues d'un coup. */
   addEventListener('wheel',e=>{
     if(document.body.classList.contains('gate'))return;
     /* Même raison qu'au doigt : le pavé a sa propre molette. */
     if(e.target&&e.target.closest&&e.target.closest('#joy'))return;
     if(Math.abs(e.deltaY) > Math.abs(e.deltaX)*1.6){
       if(navBlocked())return;
-      /* ⚠️ 25/10 — PENDANT LE VERROU, L'INERTIE LE PROLONGE ET L'HORLOGE DU TROU AVANCE. On sortait sans toucher
-         `tV` : à la fin du verrou, l'inertie encore en cours lisait un « trou » de 900 ms, donc un geste neuf,
-         donc une seconde vue d'un seul geste (mesuré : objectifs → habitudes → répulsions). */
-      { const n=Date.now(); if(n<froid){ froid=Math.max(froid,n+260); accV=0; tV=n; return; } }
-      const versLeBas=e.deltaY>0;
-      /* 25/10 — dans la liste, le geste suit le défilement ; hors de la liste, c'est un manche (voir le doigt). */
-      const dansListe=!!(e.target&&e.target.closest&&e.target.closest('#fv-inner'));
-      /* ⚠️ `bordCalme` ET PAS `scrollEdges` : il faut que la liste soit
-         en butée depuis un instant, pas seulement à l'instant même. */
-      /* ⚠️ L'HORLOGE SE MET À JOUR À CHAQUE ÉVÉNEMENT, AVANT TOUT TEST.
-         Je ne la touchais qu'APRÈS le contrôle du bord : tant qu'on
-         défilait au milieu, `tV` restait figé, et au moment où la liste
-         arrivait en butée l'écart calculé valait toute la durée du
-         défilement — donc « nouveau geste », donc navigation. C'était le
-         bug, dans le correctif du bug. Un compteur de silence qui ne
-         compte que quand on l'écoute ne mesure rien. */
-      const nowV=Date.now(); const ecart=nowV-tV; tV=nowV;
-      /* ⚠️ 07/10 — LE TRACKPAD CHANGE DE VUE EN HAUT ET EN BAS AUSSI (Wah :
-         « ça marche pour la gauche et la droite mais pas pour le haut et le
-         bas »). Les trois verrous (liste en butée depuis 420 ms, nouveau
-         geste, 260 px) rendaient le geste introuvable. Il en reste deux,
-         ceux de l'horizontale : la liste ne peut plus défiler dans ce sens,
-         et c'est un NOUVEAU geste (le trou de 200 ms) de 130 px. */
-      const b0=scrollEdges();
-      if(dansListe&&!(versLeBas?b0.bottom:b0.top)){accV=0;neuf=false;return;}
-      /* ⚠️ ET SURTOUT : IL FAUT QUE LA MOLETTE SE SOIT ARRÊTÉE.
-         Un trackpad à inertie envoie des événements pendant une seconde
-         et demie après que le doigt a quitté la surface — bien au-delà
-         de n'importe quel délai de garde. Tant qu'on lit la SOMME, une
-         lancée un peu franche finit toujours par dépasser le seuil.
-         Ce qui distingue un geste d'un autre, ce n'est pas la force :
-         c'est le TROU. Des événements d'inertie arrivent toutes les 16
-         ms ; un trou de 200 ms veut dire que la main est repartie.
-         C'est la seule mesure qui sépare « je descends ma liste » de
-         « je veux la vue d'à côté ». */
+      const nowV=Date.now(), ecart=nowV-tV;
+      tV=nowV;
+      /* L'inertie prolonge le verrou et compte dans la durée du geste. */
+      if(nowV<froid){ froid=Math.max(froid,nowV+260); accV=0; return; }
+      if(e.target?.closest?.('#fv-inner')){ accV=0; neuf=false; return; }
+      /* Hors liste, seul un nouveau geste commande la vue. */
       if(ecart>200){ accV=0; neuf=true; }
       if(!neuf)return;
       accV+=e.deltaY;
       /* 130 px accumulés, comme l'horizontale : une traction, pas une fin de course. */
       if(Math.abs(accV)<130)return;
-      /* Dans la liste : plus bas que le bas → la vue du dessous. Hors de la liste : deux doigts vers le haut → celle du haut. */
-      const cible=dansListe ? (versLeBas?'b':'h') : (versLeBas?'h':'b');
       accV=0; neuf=false; froid=Date.now()+900;
-      versVoisin(cible);
+      versVoisin(e.deltaY>0?'h':'b');
       return;
     }
     if(Math.abs(e.deltaX) < Math.abs(e.deltaY)*1.25) return;
@@ -13814,12 +13710,7 @@ const navRight=()=>{ if(navBlocked())return; versVoisin('d'); };
                       sinon il revient au centre. C'est le geste d'une
                       vraie manette : on sent la butée, on voit la
                       destination s'allumer avant de lâcher.
-   3. LA MOLETTE     — sur le pavé, elle navigue directement, sans la
-                      condition « au bord de la liste ». Cette condition
-                      existe parce que sur la LISTE le geste de
-                      navigation et le geste de défilement sont le même
-                      (règle du 17/09) ; sur le pavé il n'y a rien à
-                      faire défiler, donc rien à départager.
+   3. LA MOLETTE     — sur le pavé, elle commande la manette.
 
    ⚠️ POINTER EVENTS, ET `touch-action:none` SUR LE SOCLE. Règle du
    projet : dès qu'un geste porte une fonction produit, on coupe le
@@ -13891,10 +13782,7 @@ const navRight=()=>{ if(navBlocked())return; versVoisin('d'); };
   bx.addEventListener('pointerup',lache);
   bx.addEventListener('pointercancel',()=>{ id=null; centre(); });
 
-  /* ⚠️ LA MOLETTE SUR LE PAVÉ NE PASSE PAS PAR `bordCalme`. Sur la
-     liste, il faut distinguer « je défile » de « je change de vue » —
-     c'est le même geste. Ici il n'y a pas de liste : le seul sens
-     possible d'une molette sur une manette, c'est de la bouger.
+  /* La molette sur le pavé commande directement la manette.
      ⚠️ 25/10 — UN DÉLAI FIXE NE SUFFIT PAS (Wah : « le joystick ne marche pas bien pour l'axe vertical ») : l'inertie
      d'un trackpad dure plus d'une seconde, et le délai de 520 ms la laissait relancer un second voyage — mesuré :
      objectifs → habitudes → répulsions d'un seul geste. C'est donc LA RÈGLE DE L'ATTERRISSAGE (`trackpad`) :
@@ -18488,7 +18376,7 @@ function installerBoutonsPerfo(selecteur){
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
       <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
-        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.5" focusable="false"><path d="M5.7 5.8a2.4 2.4 0 1 1 3.2 2.3c-.6.3-.9.8-.9 1.4v.4M8 12.6h.01"/></svg></span>
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5a3 3 0 1 1 4.4 2.65C8.5 8.15 8 8.8 8 9.5" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12.6" r="1" fill="currentColor" stroke="none"/></svg></span>
         <span class="k2l">WHAT FOR?</span>
       </button>
       <button type="button" class="k2r" data-capk="photo">

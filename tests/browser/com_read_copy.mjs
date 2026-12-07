@@ -14,6 +14,26 @@ const rpc={figher_access:{signed_in:true,member:true},   /* 18/11 : la recherche
   totehm_copy_box:b=>b.p_kind==='h'?{ok:true,created:2,reused:0,total:2,kinds:{h:1,r:1}}
     :b.p_kind==='t'&&!(b.p_deadlines&&b.p_deadlines.o1)?{ok:false,why:'deadline',need:[{key:'o1',text:'Build a practice'}]}
     :{ok:true,created:0,reused:3,total:3,kinds:{t:1,h:1,r:1}}};
+const lignes=(creer)=>Array.from({length:30},(_,i)=>creer(i+1));
+const rpcListes={...rpc,totehm_read:{...source,
+  habits:lignes(i=>({t:'Practice '+i,is:['focus']})),
+  objectives:lignes(i=>({id:'o'+i,text:'Reach goal '+i,target_at:'2027-01-01',is:['focus']})),
+  repulsions:lignes(i=>({id:i,text:'Avoid distraction '+i,is:['focus']}))}};
+const vueRecto=pg=>pg.$eval('#joy',e=>(e.className.match(/v-(\w+)/)||[])[1]);
+async function listeDefile(pg,geste,attendue){
+  const liste=pg.locator('#fv-inner');
+  await liste.evaluate(e=>{e.scrollTop=0;});
+  await geste(1);
+  const descend=await liste.evaluate(e=>e.scrollTop>0);
+  const bords=[];
+  for(const sens of [-1,1]){
+    const position=await liste.evaluate((e,s)=>{e.scrollTop=s>0?e.scrollHeight:0;return e.scrollTop;},sens);
+    await pg.waitForTimeout(500);
+    await geste(sens);
+    bords.push(position===await liste.evaluate(e=>e.scrollTop)&&await vueRecto(pg)===attendue);
+  }
+  ok(descend&&bords.every(Boolean),attendue+' · le défilement fonctionne et reste dans la liste à ses deux extrémités');
+}
 try{
  /* ── 1 · 14/11 : L'ÉCOSYSTÈME D'UN MEMBRE S'HABITE PAR SON ATTERRISSAGE ──
     Wah : « ce que l'on recherche ce n'est pas le TOTEHM mais l'ÉCOSYSTÈME, et l'écosystème est visible via
@@ -35,7 +55,7 @@ try{
   await pg.waitForFunction(()=>document.body.classList.contains('lv-membre'),null,{timeout:9000}).catch(()=>{});await pg.waitForTimeout(1200);
   const e=await pg.evaluate(()=>({who:document.getElementById('lv-m-who').textContent,ro:document.body.classList.contains('ro'),
     gate:document.body.classList.contains('gate'),actions:[...document.querySelectorAll('#lv-keys .k2r')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label'))}));
-  ok(e.who==='studio'&&e.ro&&e.gate&&e.actions.join('|')==='Tree|Discover your greatness'&&await pg.isVisible('#lv-m-sel')&&/[?&]ro=studio/.test(pg.url()),
+  ok(e.who==='studio'&&e.ro&&e.gate&&e.actions.join('|')==='Search a TOTEHM|Discover your greatness'&&await pg.isVisible('#lv-m-sel')&&/[?&]ro=studio/.test(pg.url()),
      '`?ro=studio` : son atterrissage en lecture, avec retour à Mine → '+e.actions.join(' | '));
   ok(log.rpc.filter(x=>x.name==='totehm_read').length===1&&log.rpc.some(x=>x.name==='member_media'&&x.body.p_pseudo==='studio'),'une lecture de son Totehm, une de ses médias (`member_media`)');
   await pg.screenshot({path:OUT+'/members_search.png'});
@@ -98,27 +118,29 @@ try{
   ok(mx<0&&Math.abs(mz)<0.5,'24/10 · le trackpad pousse le manche vers sa vue, puis il revient au centre ('+mx+' → '+mz+')');
   ok(!erreurs(log).length&&!log.rpc.some(x=>/rename|_create|_set|_delete|totehm_save/.test(x.name)),'lecture : aucune écriture sur le Totehm lu, aucune erreur');await pg.context().close();
  }
- /* ── 3 ter · 25/10 (Wah : « les scroll des listes sur l'axe vertical, c'est inversé ») : au DOIGT, dans la liste, le geste suit le
-    défilement ; la manette reste un manche ── */
- {const {pg,ctx}=await page(browser,{dir:'com',origin,rpc,tables:{profiles:[{pseudo:'wah'}]},viewport:{width:390,height:844},hasTouch:true});
+ /* ── 3 ter · Au doigt : défilement dans la liste, navigation avec le manche ── */
+ {const {pg,ctx}=await page(browser,{dir:'com',origin,rpc:rpcListes,tables:{profiles:[{pseudo:'wah'}]},viewport:{width:390,height:844},hasTouch:true});
   await pg.goto(origin+'/totehm?ro=studio#in');await pg.waitForSelector('body.ro:not(.gate)');await pg.waitForTimeout(900);
   const mobile=await pg.evaluate(()=>{const joy=document.querySelector('#joy'),r=joy.getBoundingClientRect(),liste=document.querySelector('#fv-inner').getBoundingClientRect();
     return {droite:innerWidth-r.right,bas:innerHeight-r.bottom,gap:parseFloat(getComputedStyle(joy).gap),marge:r.top-liste.bottom};});
   ok(mobile.droite===8&&mobile.bas===8&&mobile.gap===8&&mobile.marge===10,'téléphone : manette compacte dans le coin, liste dégagée → '+JSON.stringify(mobile));
   const cdp=await ctx.newCDPSession(pg);
-  const vue=()=>pg.$eval('#joy',e=>(e.className.match(/v-(\w+)/)||[])[1]);
-  const glisse=async(sel,dy)=>{const p=await pg.$eval(sel,e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});const a=await vue();
+  const glisse=async(sel,dy)=>{const p=await pg.$eval(sel,e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});const a=await vueRecto(pg);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x,y:p.y}]});
     for(let i=1;i<=8;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:p.x,y:p.y+dy*i/8}]});await pg.waitForTimeout(16);}
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pg.waitForTimeout(900);return a+'>'+await vue();};
-  const liste=[await glisse('#fv-inner',-160),await glisse('#fv-inner',160),await glisse('#fv-inner',160),await glisse('#fv-inner',-160)];
-  ok(liste.join(' | ')==='habits>repulsions | repulsions>habits | habits>objectives | objectives>habits','25/10 · au doigt, dans la liste : plus bas que le bas → les répulsions, plus haut que le haut → les objectifs → '+liste.join(' | '));
-  const manche=[await glisse('#joy-box',-30),await glisse('#joy-box',30),await glisse('#joy-box',30),await glisse('#joy-box',-30)];
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pg.waitForTimeout(900);return a+'>'+await vueRecto(pg);};
+  const defiler=sens=>glisse('#fv-inner',-160*sens);
+  await listeDefile(pg,defiler,'habits');
+  const manche=[await glisse('#joy-box',-30)];
+  await listeDefile(pg,defiler,'objectives');
+  manche.push(await glisse('#joy-box',30),await glisse('#joy-box',30));
+  await listeDefile(pg,defiler,'repulsions');
+  manche.push(await glisse('#joy-box',-30));
   ok(manche.join(' | ')==='habits>objectives | objectives>habits | habits>repulsions | repulsions>habits','25/10 · au doigt, la manette reste un manche (tirée vers le haut → la vue du haut) → '+manche.join(' | '));
   await ctx.close();
  }
  /* ── 3 bis · 26/11 (Wah : « le joystick dans le TOTEHM en bas à DROITE ») : sur ordinateur, la manette vit DANS le carré, calée dans son coin bas droit, hors des perforations ── */
- {const {pg}=await page(browser,{dir:'com',origin,rpc,tables:{profiles:[{pseudo:'wah'}]},viewport:{width:1280,height:800}});
+ {const {pg}=await page(browser,{dir:'com',origin,rpc:rpcListes,tables:{profiles:[{pseudo:'wah'}]},viewport:{width:1280,height:800}});
   await pg.goto(origin+'/totehm?ro=studio#in');await pg.waitForSelector('body.ro:not(.gate)');await pg.waitForTimeout(600);
   const m=await pg.evaluate(()=>{const s=document.querySelector('#stage').getBoundingClientRect(),j=document.querySelector('#joy').getBoundingClientRect();
     /* Les cases vides de la grille ne dessinent rien. On mesure le manche et les quatre touches. */
@@ -134,21 +156,25 @@ try{
      '26/11 · ordinateur 1280×800 : la manette DANS le carré, dans son coin bas droit, hors des perforations '+JSON.stringify(m));
   /* 25/10 (Wah : « le joystick ne marche pas bien pour l'axe vertical ») : un geste de trackpad ET son inertie (≈ 1 s)
      faisaient sauter deux vues. 8 événements « doigt » de 30 px, puis 40 d'inertie qui décroissent. */
-  const vue=()=>pg.$eval('#joy',e=>(e.className.match(/v-(\w+)/)||[])[1]);
-  const geste=async(sur,signe)=>{const p=sur==='dehors'?[60,400]:await pg.$eval(sur==='joy'?'#joy-box':'#fv-inner',e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});
-    /* 12/11 — la liste est PLUS HAUTE depuis que les intitulés se voient : on la pose d'abord sur son bord,
-       puisque la règle qu'on mesure est « plus bas que le BAS → la vue du dessous », pas « 280 px suffisent ». */
-    if(sur==='liste'){await pg.evaluate(d=>{const e=document.querySelector('#fv-inner');if(e)e.scrollTop=d>0?e.scrollHeight:0;},signe);await pg.waitForTimeout(120);}
-    await pg.mouse.move(p[0],p[1]);const vus=[await vue()];
+  const geste=async(sur,signe)=>{const p=sur==='dehors'?[60,400]:await pg.$eval('#joy-box',e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});
+    await pg.mouse.move(p[0],p[1]);const vus=[await vueRecto(pg)];
     for(let i=0;i<48;i++){await pg.mouse.wheel(0,signe*(i<8?30:Math.max(1,Math.round(30*Math.pow(.93,i-8)))));await pg.waitForTimeout(16);
-      const v=await vue();if(v!==vus[vus.length-1])vus.push(v);}
+      const v=await vueRecto(pg);if(v!==vus[vus.length-1])vus.push(v);}
     await pg.waitForTimeout(700);return vus.join('>');};
-  const parcours={};for(const sur of ['joy','dehors','liste']){parcours[sur]=[];for(const s of [1,-1,-1,1])parcours[sur].push(await geste(sur,s));}
+  const parcours={};for(const sur of ['joy','dehors']){parcours[sur]=[];for(const s of [1,-1,-1,1])parcours[sur].push(await geste(sur,s));}
   const manche='habits>objectives | objectives>habits | habits>repulsions | repulsions>habits';
   ok(parcours.joy.join(' | ')===manche&&parcours.dehors.join(' | ')===manche,'25/10 · au trackpad, un geste (inertie comprise) = UNE vue ; sur la manette et hors de la liste, un manche (deux doigts vers le haut → la vue du haut) → '+parcours.joy.join(' | ')+' // '+parcours.dehors.join(' | '));
-  /* 25/10 (Wah : « les scroll des listes sur l'axe vertical, c'est inversé ») : DANS la liste, le geste suit le défilement —
-     plus bas que le bas des habitudes → les répulsions, plus haut que le haut → les objectifs. */
-  ok(parcours.liste.join(' | ')==='habits>repulsions | repulsions>habits | habits>objectives | objectives>habits','25/10 · dans la liste, le geste suit le défilement → '+parcours.liste.join(' | '));
+  const defiler=async sens=>{
+    await pg.locator('#fv-inner').hover();
+    await pg.mouse.wheel(0,300*sens);
+    await pg.waitForTimeout(250);
+  };
+  await listeDefile(pg,defiler,'habits');
+  await geste('joy',1);
+  await listeDefile(pg,defiler,'objectives');
+  await geste('joy',-1);
+  await geste('joy',-1);
+  await listeDefile(pg,defiler,'repulsions');
   await pg.context().close();
  }
  /* ── 4 · l'espace membre (07/10) : plein écran, c'est l'utilisateur ; les boutons de higher.boutique ── */
@@ -204,7 +230,7 @@ try{
   await pg.click('#rdr-m-sel');await pg.waitForTimeout(1200);
   await pg.locator('#rdr-g .tl[data-cle="sp:sx1"]').click();await pg.waitForTimeout(900);
   const k=await pg.evaluate(()=>{const c=document.querySelector('#rdr-sh .ssp-s.is-ici')||document.querySelector('#rdr-sh .ssp-s');
-    return {take:!!(c&&c.querySelector('.ssp-acts [data-take]')), mot:c?.querySelector('.ssp-acts [data-take] .spot-key-label')?.textContent||''};});
+    return {take:!!(c&&c.querySelector('.ssp-acts [data-take]')), mot:c?.querySelector('.ssp-acts [data-take] .k2l')?.textContent||''};});
   ok(k.take&&k.mot==='take','01/12 · le spot d\'un créateur, point exact montré : la touche TAKE → '+JSON.stringify(k));
   await pg.locator('#rdr-sh .ssp-acts [data-take]').first().click();
   await pg.waitForFunction(()=>window.__totehm_nspot&&window.__totehm_nspot().ouvert,null,{timeout:12000}).catch(()=>{});
