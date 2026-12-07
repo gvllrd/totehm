@@ -1,7 +1,7 @@
 # CLAUDE.md — construire TOTEHM
 
 > Lu à chaque session, ≤ 100 lignes, au PRÉSENT. Un domaine : `<dossier>/CLAUDE.md`. La marque : `BRAND.md`.
-> La carte des fichiers : `README.md`. L'histoire : `git log` (rien d'autre).
+> La carte des fichiers : `README.md`. La gouvernance des agents : `TOTEHM_OS.md`. L'histoire : `git log` (rien d'autre).
 
 ## Règle n° 1 — les boxes sont la marque
 

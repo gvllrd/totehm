@@ -49,7 +49,7 @@ Un spot a ses trois niveaux (private · my subscribers · figher club) et ne mon
 
 ## Les documents
 
-`CLAUDE.md` = les règles pour construire · `BRAND.md` = la marque · `CLAUDE_CODE.md` = les tâches de ton terminal ·
+`CLAUDE.md` = les règles pour construire · `TOTEHM_OS.md` = la gouvernance des équipes IA · `BRAND.md` = la marque · `CLAUDE_CODE.md` = les tâches de ton terminal ·
 `<dossier>/CLAUDE.md` = l'état d'un site · `AGENTS.md` = ce que Codex lit, dans quel ordre. L'histoire : `git log`.
 
 ## Sur ta machine seulement (exprès : le dépôt est public)
