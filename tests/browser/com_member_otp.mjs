@@ -42,7 +42,7 @@ try{
   });
   pg.setDefaultTimeout(8000);
   await pg.goto(origin+'/totehm');
-  await pg.getByRole('button',{name:'Sign in',exact:true}).click();
+  await pg.click('#lvn-up');
   const address=pg.getByRole('textbox',{name:'Email',exact:true}), code=pg.getByRole('textbox',{name:'Verification code'});
   await address.fill(email);
   if(mobile){
@@ -63,7 +63,7 @@ try{
    await pg.waitForFunction(()=>document.getElementById('mw-note').textContent.includes('check your email'));
   }else{
    await pg.reload();
-   await pg.getByRole('button',{name:'Sign in',exact:true}).click();
+   await pg.click('#lvn-up');
    await code.waitFor();
    assert.equal(await address.inputValue(),email);
   }
@@ -79,12 +79,19 @@ try{
    await relire.click();
   }
   await pg.waitForSelector('body.member');
+  await pg.waitForFunction(()=>window.__totehm_lv().vue==='h'&&!window.__totehm_lv().bouge);
+  await pg.click('#lvn-dn');
+  await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
+  assert.equal(await pg.getByRole('button',{name:'My account',exact:true}).count(),0);
+  await pg.click('#gate-enter');
+  await pg.waitForFunction(()=>window.__totehm_piece().recto&&!document.body.classList.contains('gate'));
+  await pg.click('#fold-flip');
   await pg.waitForSelector('#srch.is-open.is-pret #member-window.show');
   await pg.getByRole('button',{name:'Sign out',exact:true}).waitFor();
-  await pg.click('#srch-x');
-  await pg.getByRole('button',{name:'My account',exact:true}).click();
-  await pg.waitForSelector('#srch.is-open.is-pret #member-window.show');
-  await pg.click('#srch-x');
+  await pg.click('#srch-flip');
+  await pg.waitForFunction(()=>window.__totehm_piece().recto&&!window.__totehm_piece().tourne);
+  await pg.click('#fold-x');
+  await pg.waitForSelector('body.gate:not(.folding)');
   await pg.click('#lvn-lf');
   await pg.waitForSelector('#lv-sh .tl[data-i="0"]');
   await pg.click('#lvn-rt');

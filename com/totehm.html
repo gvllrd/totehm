@@ -1152,7 +1152,7 @@ body.v-visions{--paper:#2b3a73}
 .k2-f{color:#333366}
 .k2-z{color:#d8d8e0}
 .k2-q{color:#36498c}
-.k2-q>svg{stroke-width:2.2}
+.k2-q>svg>path{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
 /* NAVY — dans le TOTEHM déployé (Wah, 26/11). Le corps prend le navy de la marque ; la croix reste rouge-violet,
    et le retournement passe au BLANC (navy sur navy ne se verrait pas). */
 .k2.is-navy{background:radial-gradient(circle at 50% 32%,#3a3a6e 0 36%,#262650 64%,#15152e 100%);
@@ -2913,10 +2913,6 @@ body:not(.gate) #lv,body.entered #lv{display:none}
 body.is-door #lv-c-acts,body.is-door #lv-slogan,body.is-door #lv-sell{
   visibility:hidden;pointer-events:none}
 body.is-door #lv{pointer-events:none}
-#lv-account{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));
-  border:0;background:none;color:#b8b8c2;padding:6px;cursor:pointer;
-  font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
-body:not(.member) #lv-account,body.ses-attente #lv-account,body.is-door #lv-account{display:none}
 /* ⚠️ 23/10 — LE REPLI EST LE DÉPLOIEMENT À L'ENVERS : au départ, l'atterrissage (légende, MINE/MEMBERS, badge, manette)
    disparaît d'un coup ; au retour il ne revient qu'une fois le papier posé (fin de `folding`), en fondu — jamais par-dessus
    le papier encore grand. Les traits et la boîte (`#lv-ram`, `#lv-proc`) sont hors de `#lv` : ils rentrent avec lui. */
@@ -2946,7 +2942,7 @@ body.gate.folding.is-pose:not(.is-aspire) #lv-ram{opacity:1;transition:opacity .
   transition:opacity .4s ease,transform .55s var(--gate-ease),visibility 0s linear .55s}
 #lv-h{transform:translateY(22px)}#lv-b{transform:translateY(-22px)}
 #lv-g{transform:translateX(-22px)}#lv-d{transform:translateX(22px)}
-body.lv-c #lv-c,body.lv-h #lv-h,body.lv-b #lv-b,body.lv-g #lv-g,body.lv-d #lv-d{opacity:1;visibility:visible;transform:none;
+body.lv-h #lv-h,body.lv-b #lv-b,body.lv-g #lv-g,body.lv-d #lv-d{opacity:1;visibility:visible;transform:none;
   transition:opacity .45s ease .16s,transform .6s var(--gate-ease) .1s}
 /* ⚠️ 20/10 sexies — LES VUES DE CÔTÉ SONT LA TRANSFORMATION DU CENTRE (Wah : « on doit voir en transition, de part et
    d'autre, les 7 traits d'intention, et évidemment le Totehm »). Le contenu de ← et → n'entre donc qu'APRÈS le
@@ -4271,9 +4267,10 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-row .k2r{width:var(--capk-c);min-height:0;justify-content:center;gap:7px;
   --k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
 #cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
-#cap-row .cap-aide-k>.paper-key{color:#fff;--joy-vue:var(--blue)}
+#cap-row .cap-aide-k>.paper-key{--joy-vue:var(--blue)}
 #cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
-#cap-row .cap-aide-k>.paper-key>svg{width:calc(var(--capk-d) * .64);height:calc(var(--capk-d) * .64)}
+#cap-row .cap-aide-k>.paper-key>svg{stroke:#b0b0ba;width:calc(var(--capk-d) * .64);height:calc(var(--capk-d) * .64)}
+#cap-row .cap-aide-k[aria-expanded="true"]>.paper-key>svg{stroke:#fff}
 #cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
 #cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
 #cap-aide{width:min(100%,420px);align-self:center;margin:2px 0 0;padding:12px 16px;
@@ -4859,7 +4856,6 @@ div:not(:has(> :not(br,wbr))):hover,
 #set-name:hover,
 .tracking-caption:hover,
 .tracking-form label:hover,
-#lv-account:hover,
 .lv-mono:hover,
 .lv-btn:hover,
 .lv-note:hover,
@@ -5260,10 +5256,6 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
        Mine (le processeur dans son socle) et Members (20/10 sexies : le papier grandit, se retourne, on tape un nom). Plus de manette, plus de
        gauche ni de droite : le doigt, le trackpad, la molette, les flèches et deux chevrons discrets. -->
   <div id="lv">
-    <section class="lv-pane" id="lv-c" aria-label="My TOTEHM">
-      <button type="button" id="lv-account" class="lv-act">My account</button>
-    </section>
-
     <!-- ══ 20/10 sexies · MEMBERS ══ Wah : « quand on cherche un Totehm, on oublie la galaxie : on agrandit le TOTEHM et
          son socle processor tout en retournant le totehm en mode verso, avec l'invitation directe à entrer un
          identifiant ». La saisie vit SUR le dos du papier agrandi (`MB`), ancrée en haut (le clavier mange le bas). -->
@@ -6961,11 +6953,11 @@ const CAP=creerCapture(()=>!!me&&!RO);
 (()=>{
   const inn=$('cap-in'), k=inn&&inn.querySelector('[data-capaide]'), aide=$('cap-aide'), cap=$('cap');
   if(!k||!aide) return;
-  const definition='A Spot is a Habit in action. It’s a time and place where members or your <strong>SUBSCRIBERS</strong> can meet and practise together.';
+  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
   const TEXTES={
-    prise:['Take a photo, record a video or import a file to illustrate an element of your TOTEHM or publish a Spot.',definition],
-    box:['Take a photo, record a video or import a file to illustrate this element of your TOTEHM.'],
-    spot:['Add a photo or video to your Spot.',definition]
+    prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
+    box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
+    spot:['Add a photo or video to your <strong>Totehm Spot</strong>.',pratique]
   };
   const ou=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
   const montrer=v=>{
@@ -18064,9 +18056,6 @@ function installerBoutonsPerfo(selecteur){
     function ouvrirDepuisAccueil(){
       quandLibre(()=>{ if(libre()&&vue==='c'&&!occupe()) enter(); });
     }
-    $('lv-account').onclick=()=>quandLibre(()=>{
-      if(libre()&&vue==='c'&&!occupe()&&inscrit()) ouvrirCompte();
-    });
     /* ── LES DONNÉES : `my_landing()`, une réponse tardive ne gagne jamais ── */
     let landSeq=0;
     lvPeindre=()=>{ peindreCarte(); connPaint(); paintMe(); RAM.peindre(vue); peindreNav(); };
@@ -18376,7 +18365,7 @@ function installerBoutonsPerfo(selecteur){
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
       <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
-        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5a3 3 0 1 1 4.4 2.65C8.5 8.15 8 8.8 8 9.5" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12.6" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="k2k paper-key k2-q" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5V3.5H11V7.5H8V10M8 12.5H8.01"/></svg></span>
         <span class="k2l">WHAT FOR?</span>
       </button>
       <button type="button" class="k2r" data-capk="photo">

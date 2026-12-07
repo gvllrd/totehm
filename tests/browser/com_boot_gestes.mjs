@@ -23,10 +23,8 @@ const dort=ms=>new Promise(r=>setTimeout(r,ms));
 /* Le profil répond tard (la base lointaine d'un téléphone) : c'est la fenêtre où la page hésitait. */
 const lent=ms=>async url=>{ if(url.pathname==='/rest/v1/profiles') await dort(ms); return null; };
 /* Ce que montre l'atterrissage, échantillonné à chaque image jusqu'à ce que le membre soit peint. */
-const film=pg=>pg.evaluate(()=>new Promise(res=>{const t0=performance.now(), vu={connexionAvantSession:0, porte:0, attente:0, membre:null};
-  const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+const film=pg=>pg.evaluate(()=>new Promise(res=>{const t0=performance.now(), vu={porte:0, attente:0, membre:null};
   (function pas(){ const b=document.body;
-    if(b.classList.contains('ses-attente')&&vis(document.getElementById('lv-account'))) vu.connexionAvantSession++;
     if(b.classList.contains('is-door')) vu.porte++;
     if(b.classList.contains('ses-attente')) vu.attente++;
     if(vu.membre===null&&b.classList.contains('member')) vu.membre=Math.round(performance.now()-t0);
@@ -38,11 +36,12 @@ try{
   const{pg,ctx,log}=await page(browser,{dir:'com',origin,tables,rpc:{my_landing:LAND},network:lent(1800),viewport:{width:390,height:664},hasTouch:true});
   await ctx.addInitScript(([u])=>{ localStorage.setItem('totehm_habits_v1',JSON.stringify({habits:[{t:'Run the hill',is:['fight']}],vis:'private',uid:u,pseudo:'wahigher'})); },[UID]);
   await pg.goto(origin+'/totehm',{waitUntil:'commit'}); const v=await film(pg);
-  ok(v.connexionAvantSession===0&&v.porte===0,'membre connu : le lien de connexion attend la session → '+JSON.stringify(v));
+  ok(v.porte===0,'membre connu : la porte reste fermée pendant la lecture de la session → '+JSON.stringify(v));
   ok(v.membre!==null&&v.membre<1800,'membre connu : peint AVANT la réponse du profil (1,8 s) → '+v.membre+' ms');
   await pg.waitForTimeout(2200);
   const f=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),m:document.body.classList.contains('member'),papier:!!document.getElementById('gate-enter').getClientRects().length}));
-  ok(!f.att&&f.m&&f.papier,'la base a répondu : le papier est visible → '+JSON.stringify(f));
+  ok(!f.att&&f.m&&f.papier&&await pg.locator('#lv-account').count()===0,
+    'la base a répondu : le papier est visible et l’accueil est sans touche My account → '+JSON.stringify(f));
   ok(!erreurs(log).length&&!log.rpc.some(x=>/_set|_save|_create|_delete|rename/.test(x.name)),'membre connu : aucune erreur, aucune écriture '+erreurs(log).join(' | '));
   await ctx.close();}
  {/* b · une session SANS cache (premier passage sur ce téléphone) : on attend la base, sans vendre ni ouvrir la porte */
@@ -53,7 +52,7 @@ try{
   await pg.evaluate(()=>document.getElementById('gate-enter').click());           /* un tap sur le papier, trop tôt */
   const r=await v;
   const porte=await pg.evaluate(()=>document.body.classList.contains('is-door'));
-  ok(r.connexionAvantSession===0&&r.porte===0&&r.attente>0,'session sans cache : le lien de connexion attend la réponse → '+JSON.stringify(r));
+  ok(r.porte===0&&r.attente>0,'session sans cache : la porte reste fermée pendant la réponse → '+JSON.stringify(r));
   ok(!porte,'un tap pendant la lecture n\'ouvre PAS la porte d\'inscription');
   await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:8000}).catch(()=>{});
   ok(await pg.evaluate(()=>!document.body.classList.contains('gate')),'… et le Totehm s\'ouvre dès que la session est lue (le tap n\'est pas perdu)');
@@ -116,20 +115,24 @@ try{
   ok(L.mots==='WHAT FOR?|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
      &&L.g.x<L.h.x&&L.h.x<L.d.x&&Math.abs((L.g.x+L.d.x)/2-L.h.x)<1&&L.h.d>=56,
     'prise rapide · le losange : WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
-  const question=await pg.locator('[data-capaide] svg').evaluate(svg=>({
-    largeur:svg.getBoundingClientRect().width,trait:getComputedStyle(svg.querySelector('path')).stroke,
-    point:getComputedStyle(svg.querySelector('circle')).fill
-  }));
-  ok(question.largeur>=34&&question.trait==='rgb(255, 255, 255)'&&question.point===question.trait,
-    'prise rapide · le point d’interrogation est grand et blanc');
+  const question=await pg.locator('[data-capaide] svg').evaluate(svg=>{
+    const chemin=svg.querySelector('path'), cs=getComputedStyle(chemin);
+    return {largeur:svg.getBoundingClientRect().width,trace:chemin.getAttribute('d'),epaisseur:cs.strokeWidth,
+      trait:cs.stroke,extremite:cs.strokeLinecap};
+  });
+  ok(question.largeur>=34&&question.trace==='M5 5V3.5H11V7.5H8V10M8 12.5H8.01'&&question.epaisseur==='1.5px'
+    &&question.trait==='rgb(176, 176, 186)'&&question.extremite==='square',
+    'prise rapide · le point d’interrogation commun a des angles droits et un trait fin');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
+  ok(await pg.locator('[data-capaide] svg').evaluate(svg=>getComputedStyle(svg).stroke)==='rgb(255, 255, 255)',
+    'prise rapide · le point d’interrogation devient blanc à l’ouverture');
   const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
   const styleAide=await pg.locator('#cap-aide').evaluate(e=>{
     const cs=getComputedStyle(e);
     return {alignement:cs.textAlign,police:cs.fontFamily,taille:parseFloat(cs.fontSize)};
   });
-  ok(aide.ouvert&&aide.ou==='prise'&&/publish a Spot/.test(aide.texte)&&/element of your TOTEHM/.test(aide.texte)&&/Habit in action/.test(aide.texte)
-    &&/members or your SUBSCRIBERS can meet and practise together/.test(aide.texte)&&!/\bbox\b/i.test(aide.texte)
+  ok(aide.ouvert&&aide.ou==='prise'&&/element of your TOTEHM with a photo, video or file/.test(aide.texte)
+    &&/Create a Totehm Spot. Set a time and place to practise a Habit with other members or your SUBSCRIBERS/.test(aide.texte)
     &&styleAide.alignement==='center'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=14,
     'prise rapide · [WHAT FOR?] explique les deux usages et comment pratiquer avec ses abonnés, en texte centré');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
