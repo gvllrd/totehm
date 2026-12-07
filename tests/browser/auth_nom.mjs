@@ -60,4 +60,43 @@ const porte = async ({ nomme, silent = false }) => {
   await pg.waitForURL(u => u.origin === 'https://www.higher.boutique', { timeout: 8000, waitUntil:'commit' });
   ok(/sso_error=login_required/.test(pg.url()) && !MINTS.length, 'en silence, un compte sans nom revient « à connecter » : le bouton le ramènera ici');
 }
+// 4 · 07/12 (Wah) : « CONNECT WITH MY TOTEHM et l'envoi du code, il faut bien les dissocier » — deux parts, la touche
+//     perforée, plus de surlignage navy ; un code en route se reprend, il ne se redemande pas.
+{
+  const r = await page(browser, { dir:'com', origin:'https://www.totehm.com', session:false });
+  const { pg, log } = r;
+  await pg.goto('https://www.totehm.com/auth' + Q);
+  await pg.waitForFunction(() => window.__totehm_auth?.().step === 'email');
+  await pg.waitForFunction(() => /path\(evenodd/.test(document.getElementById('send').style.getPropertyValue('--ticket-decoupe')));
+  const vu = await pg.evaluate(() => {
+    const g = id => document.getElementById(id), box = el => el.getBoundingClientRect();
+    const send = g('send'), b = document.querySelector('#to b'), door = g('door');
+    return { lbl: g('lbl').textContent, send: send.textContent, perfo: send.classList.contains('paper-ticket'),
+      ratio: Math.round(box(send).width / box(send).height * 10) / 10,
+      navy: getComputedStyle(b).backgroundColor, ecart: Math.round(box(door).top - box(g('to')).bottom),
+      filet: getComputedStyle(door).borderTopWidth, dansLaPorte: door.contains(g('f-mail')) && !door.contains(g('h')) };
+  });
+  ok(vu.lbl === 'with my email' && vu.dansLaPorte && vu.ecart >= 20 && vu.filet === '1px',
+    'deux parts : en haut CONNECT WITH MY TOTEHM et le domaine, sous un filet l\'email avec sa ligne ' + JSON.stringify(vu));
+  ok(vu.send === 'Send code' && vu.perfo && vu.ratio === 3, '[Send code] = le papier gris perforé, au format du Higher (3:1)');
+  ok(vu.navy === 'rgba(0, 0, 0, 0)', 'le domaine n\'est plus surligné en navy');
+  if(OUT) await pg.screenshot({ path: OUT + '/auth_porte_email.png' });
+  await pg.fill('#email', 'wah@example.test'); await pg.press('#email', 'Enter');
+  await pg.waitForFunction(() => window.__totehm_auth?.().step === 'code');
+  const code = await pg.evaluate(() => ({ lbl: document.getElementById('lbl').textContent,
+    alt: ['resend', 'change'].every(id => document.getElementById(id).offsetParent) }));
+  ok(code.lbl === 'the code sent to wah@example.test' && code.alt, 'l\'étape du code dit où il est parti, avec [Resend code] · [Change email] ' + JSON.stringify(code));
+  if(OUT) await pg.screenshot({ path: OUT + '/auth_porte_code.png' });
+  await pg.click('#resend'); await pg.waitForFunction(() => /new code/.test(document.getElementById('note').textContent));
+  ok(true, '[Resend code] renvoie un code');
+  await pg.reload(); await pg.waitForFunction(() => window.__totehm_auth?.().step);
+  await pg.waitForTimeout(150);
+  ok(await pg.evaluate(() => window.__totehm_auth().step === 'code' && /wah@example\.test/.test(document.getElementById('lbl').textContent)),
+    'un onglet rechargé (retour de la boîte mail) reprend À L\'ÉTAPE DU CODE, sans redemander l\'email');
+  await pg.click('#change');
+  ok(await pg.evaluate(() => window.__totehm_auth().step === 'email' && document.getElementById('email').value === 'wah@example.test'),
+    '[Change email] repart de l\'email, déjà écrit');
+  log.errors = log.errors.filter(x => !/404|Failed to load|net::/.test(x));
+  ok(!log.errors.length, 'aucune erreur ' + log.errors.join(' | '));
+}
 await browser.close();

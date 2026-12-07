@@ -48,7 +48,8 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #t svg{height:34px;width:auto;fill:#fff;display:block}
 h1{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#fff}
 .to{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo)}
-.to b{color:#fff;font-weight:400;font-family:'Quantico',sans-serif;background:var(--navy);padding:3px 8px}
+/* 07/12 (Wah) : plus de surlignage navy sur le domaine — il s'écrit en blanc, comme un mot du titre. */
+.to b{color:#fff;font-weight:700}
 .in{font-family:'Quantico',sans-serif;font-size:15px;color:#fff;background:#1c1c22;outline:none;border:none;border-radius:10px;padding:11px 14px;
   text-align:center;caret-color:#fff;width:100%;max-width:300px;-webkit-appearance:none;appearance:none}
 .in:focus{background:#26262e}
@@ -76,6 +77,32 @@ h1{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;letter-spac
 .card .in{background:#16161b;max-width:none}
 .card .in:focus{background:#202027}
 .card form{gap:10px}
+/* 07/12 (Wah) : « CONNECT WITH MY TOTEHM et l'envoi du code, il faut bien les dissocier ». DEUX parts : en haut OÙ l'on va
+   (le titre, le domaine) ; sous un filet, COMMENT on entre (l'email, puis le code), sa ligne au-dessus du champ. */
+.who{display:flex;flex-direction:column;align-items:center;gap:6px}
+.door{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px;padding-top:24px;border-top:1px solid #26262b}
+.lbl{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lo)}
+.lbl:empty{display:none}
+.lbl b{color:#fff;font-weight:400;text-transform:none;letter-spacing:.04em}
+.alt{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--dim);font-size:10px}
+/* La touche d'envoi : le papier gris perforé de totehm.com et de la boutique (`tools/paper_ticket.*`), au format du Higher. */
+.card .btn.perf{width:min(100%,222px);aspect-ratio:3/1;height:auto;padding:0 14px;letter-spacing:.16em}
+.btn.perf:disabled{opacity:.5;cursor:wait}
+/* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
+/* La face des boutons du Discover remplace les filets et le relief colorés. */
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
+  background:none;border:0;border-radius:0;box-shadow:none}
+:is(.paper-ticket,:is(#lv,#detail) .spot-key>.paper-ticket)::before{content:'';position:absolute;inset:0;z-index:-1;
+  border-radius:0;background:var(--ticket-gris,#242429);clip-path:var(--ticket-decoupe,none);
+  box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
+:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
+.spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
+@media(hover:hover){
+  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-gris:#303037}
+}
+:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
+@media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
+/* ══ fin paper_ticket.css ══ */
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -87,7 +114,9 @@ div:not(:has(> :not(br,wbr))):hover,
 .lnk:hover,
 .note:hover,
 .note.no:hover,
-.note.ok:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+.note.ok:hover,
+.lbl:hover,
+.alt:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
@@ -99,14 +128,19 @@ div:not(:has(> :not(br,wbr))):hover,
 </defs></svg>
 <div class="logo" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></div>
 <main class="card">
+<header class="who">
 <h1 id="h">CONNECT WITH MY TOTEHM</h1>
 <div class="to" id="to"></div>
-<form id="f-mail" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
-  <input class="in" id="email" type="email" placeholder="your@email" autocomplete="email" required>
-  <button class="btn" type="submit">Send the code</button>
+</header>
+<section class="door hide" id="door">
+<p class="lbl" id="lbl"></p>
+<form id="f-mail" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+  <input class="in" id="email" type="email" placeholder="your@email" autocomplete="email" enterkeyhint="send" required>
+  <button class="btn perf" id="send" type="submit">Send code</button>
 </form>
-<form id="f-code" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+<form id="f-code" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
   <input class="in" id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+  <div class="alt"><button class="lnk" id="resend" type="button">Resend code</button><span aria-hidden="true">·</span><button class="lnk" id="change" type="button">Change email</button></div>
 </form>
 <!-- 06/12 (Wah) : « le nom du totem, c'est à l'inscription sur totehm.com ». Un compte NEUF qui vient d'un domaine
      (la boutique, le club) choisissait son code puis repartait SANS nom : la porte le demande désormais, comme
@@ -114,9 +148,10 @@ div:not(:has(> :not(br,wbr))):hover,
      plus tard, dans la boutique : ce n'est pas le même nom. -->
 <form id="f-name" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
   <input class="in" id="pseudo" maxlength="24" placeholder="your Totehm" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-  <button class="btn" type="submit">Claim my TOTEHM</button>
+  <button class="btn perf" type="submit">Claim my TOTEHM</button>
 </form>
 <div class="note" id="note"></div>
+</section>
 </main>
 <a class="lnk hide" id="back" href="#">Back without signing in</a>
 
@@ -194,8 +229,63 @@ window.TOTEHM_OTP = (() => {
   return { envoyer, verifier, attendu, oublier, chiffres, occupe:() => enCours };
 })();
 /* ══ fin LE CODE À SIX CHIFFRES ══ */
+/* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
+function cheminBouton(w,h){
+  // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
+  const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+  const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+  const depart=(w-(colonnes-1)*pas)/2;
+  const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+  const chemins=['M0 0H'+w+'V'+h+'H0Z'];
+  for(let i=0;i<colonnes;i++){
+    const x=depart+i*pas;
+    chemins.push(trou(x,0),trou(x,h));
+  }
+  for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
+  return chemins.join(' ');
+}
+
+function installerBoutonsPerfo(selecteur){
+  const tracer=el=>{
+    const w=el.clientWidth, h=el.clientHeight;
+    if(w&&h) el.style.setProperty('--ticket-decoupe','path(evenodd, "'+cheminBouton(w,h)+'")');
+  };
+  const tailles=typeof ResizeObserver==='function'
+    ? new ResizeObserver(l=>l.forEach(({target})=>tracer(target)))
+    : null;
+  const ajouter=el=>{
+    el.classList.add('paper-ticket');
+    if(tailles) tailles.observe(el);
+    else tracer(el);
+  };
+  const parcourir=(el,sel,f)=>{
+    if(el.nodeType!==1) return;
+    if(el.matches(sel)) f(el);
+    el.querySelectorAll(sel).forEach(f);
+  };
+  parcourir(document.body,selecteur,ajouter);
+  new MutationObserver(l=>{
+    for(const m of l){
+      for(const el of m.removedNodes){
+        if(!el.isConnected&&tailles) parcourir(el,'.paper-ticket',b=>tailles.unobserve(b));
+      }
+      for(const el of m.addedNodes){
+        if(el.isConnected) parcourir(el,selecteur,ajouter);
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+/* ══ fin paper_ticket.js ══ */
 const $ = id => document.getElementById(id);
-const BUILD='2026-12-06-auth-name';
+const BUILD='2026-12-07-auth-porte';
+installerBoutonsPerfo('.btn.perf');
+/* La part du BAS — comment on entre — n'apparaît qu'avec ce qu'elle a à dire ; sa ligne dit l'étape. */
+function porte(ligne){
+  $('door').classList.remove('hide');
+  const l = $('lbl'); l.textContent = '';
+  if(ligne && ligne.mail){ l.append('the code sent to '); const b = document.createElement('b'); b.textContent = ligne.mail; l.append(b); }
+  else if(ligne) l.textContent = ligne;
+}
 
 /* ⚠️ LA TABLE FIXE — un nom, une origine, et rien d'autre ne passe. */
 const CLIENTS = {
@@ -229,7 +319,7 @@ function nommer(){
   $('h').textContent = 'NAME MY TOTEHM';
   $('to').textContent = 'the name of your TOTEHM · the name on a piece comes later';
   $('f-mail').classList.add('hide'); $('f-code').classList.add('hide'); $('f-name').classList.remove('hide');
-  $('back').classList.remove('hide');
+  porte(''); $('back').classList.remove('hide');
   $('note').className = 'note'; $('note').textContent = '';
   setTimeout(() => $('pseudo').focus(), 60);
 }
@@ -266,6 +356,7 @@ const home = extra => { STEP = 'leaving'; location.replace(C.origin + ret + '#' 
 
 async function issue(){
   STEP = 'minting';
+  porte('');
   $('note').className = 'note'; $('note').textContent = 'opening ' + C.name.toLowerCase() + '…';
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){ ask(); return; }
@@ -281,11 +372,21 @@ async function issue(){
   $('back').classList.remove('hide');
 }
 
+/* 07/12 : un code déjà en route (l'onglet rechargé au retour de la boîte mail — iOS le fait) reprend À L'ÉTAPE DU
+   CODE : retaper l'email aurait envoyé un second code. [Change email] repart de l'email. */
 function ask(){
-  STEP = 'email';
   $('h').textContent = 'CONNECT WITH MY TOTEHM';
-  $('f-mail').classList.remove('hide'); $('back').classList.remove('hide');
-  $('note').textContent = '';
+  $('back').classList.remove('hide');
+  $('note').className = 'note'; $('note').textContent = '';
+  const enRoute = TOTEHM_OTP.attendu();
+  if(enRoute){ etapeCode(enRoute); return; }
+  etapeMail('');
+}
+function etapeMail(v){
+  STEP = 'email'; mail = '';
+  porte('with my email');
+  $('f-code').classList.add('hide'); $('f-mail').classList.remove('hide');
+  if(v) $('email').value = v;
   setTimeout(() => $('email').focus(), 60);
 }
 
@@ -296,18 +397,40 @@ let mail = '';
    à usage unique : le deuxième appel criait « wrong code » après une connexion réussie). */
 function etapeCode(v){
   mail = v; STEP = 'code';
+  porte({ mail: v });
   $('f-mail').classList.add('hide'); $('f-code').classList.remove('hide');
   setTimeout(() => $('code').focus(), 60);
 }
 $('f-mail').addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('email').value.trim();
+  const v = $('email').value.trim(), b = $('send');
+  if(b.disabled) return;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ $('note').className = 'note no'; $('note').textContent = 'invalid email'; return; }
   $('note').className = 'note'; $('note').textContent = 'sending…';
-  if(await TOTEHM_OTP.envoyer(sb, v)){ $('note').className = 'note no'; $('note').textContent = 'try again in a minute'; return; }
+  b.disabled = true;
+  const err = await TOTEHM_OTP.envoyer(sb, v);
+  b.disabled = false;
+  if(err){ $('note').className = 'note no'; $('note').textContent = 'try again in a minute'; return; }
   etapeCode(v);
-  $('note').className = 'note ok'; $('note').textContent = 'code sent to ' + v;
+  $('note').className = 'note ok'; $('note').textContent = 'check your inbox';
 });
+let renvoi = false;
+$('resend').onclick = async () => {
+  const m = mail || TOTEHM_OTP.attendu();
+  if(renvoi) return;
+  if(!m){ etapeMail(''); return; }
+  renvoi = true; $('note').className = 'note'; $('note').textContent = 'sending…'; $('code').value = '';
+  const err = await TOTEHM_OTP.envoyer(sb, m);
+  renvoi = false;
+  $('note').className = 'note ' + (err ? 'no' : 'ok');
+  $('note').textContent = err ? 'try again in a minute' : 'a new code is on its way';
+  $('code').focus();
+};
+$('change').onclick = () => {
+  const m = mail; TOTEHM_OTP.oublier(); $('code').value = '';
+  $('note').className = 'note'; $('note').textContent = '';
+  etapeMail(m);
+};
 $('f-code').addEventListener('submit', e => e.preventDefault());
 $('code').addEventListener('input', async () => {
   const c = $('code'), t = TOTEHM_OTP.chiffres(c.value);
@@ -321,7 +444,7 @@ $('code').addEventListener('input', async () => {
     $('note').textContent = r.why === 'expired' ? 'code expired — ask for a new one'
       : r.why === 'email' ? 'enter your email again' : 'wrong code';
     c.value = '';
-    if(r.why === 'email'){ STEP = 'mail'; $('f-code').classList.add('hide'); $('f-mail').classList.remove('hide'); }
+    if(r.why === 'email') etapeMail('');
     return;
   }
   $('f-code').classList.add('hide');
