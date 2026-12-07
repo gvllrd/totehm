@@ -2914,7 +2914,7 @@ body:not(.gate) #lv,body.entered #lv{display:none}
 body.is-door #lv-c-acts,body.is-door #lv-slogan,body.is-door #lv-sell{
   visibility:hidden;pointer-events:none}
 body.is-door #lv{pointer-events:none}
-#lv-account{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
+#lv-account{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));
   border:0;background:none;color:#b8b8c2;padding:6px;cursor:pointer;
   font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 body.ses-attente #lv-account,body.is-door #lv-account{visibility:hidden;pointer-events:none}
@@ -5000,6 +5000,22 @@ div:not(:has(> :not(br,wbr))):hover,
 .vs-in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
+
+/* 07/12/2026 - COM : les intitulés SOUS les touches ne blanchissent
+   ni au survol, ni au focus, ni à l'appui, ni à la sélection.
+   Le relief de la touche, les couleurs des glyphes et le focus de la
+   touche restent intacts. Hors du bloc généré par hover.py. */
+.k2r .k2l{--com-key-label:#8a8a92}
+.media-sel .k2l,.spot-key.k2r .k2l,#cap-row .k2l{--com-key-label:#e4e4ed}
+.spot-key.k2r.is-sur .k2l{--com-key-label:#d698bb}
+#lvd .lvh-tabs .k2l{--com-key-label:#b8b8bf}
+.k2r .k2l,.k2r .k2l span{
+  color:var(--com-key-label,#8a8a92)!important;
+  text-decoration:none!important
+}
+#rdr-mode .k2l span{color:#8a8a92!important}
+#rdr-m-sel[aria-pressed="false"] .rdr-map-label,
+#rdr-m-sel[aria-pressed="true"] .rdr-grid-label{font-weight:700}
 </style>
 </head>
 <body class="gate">
