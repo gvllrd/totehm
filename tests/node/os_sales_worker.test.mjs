@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { run, validateResearch } from "./worker.mjs";
+import { run, validateResearch } from "../../backend/n8n/workers/os_sales_worker.mjs";
 const result = {
   title:"Commercial research pilot",why:"A researched opportunity for the Creator Economy",
   how:"Review sourced prospects and prepare a versioned approval dossier",
