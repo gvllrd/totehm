@@ -167,6 +167,7 @@ try{
   });
   ok(typoInfo.lettre==='i'&&typoInfo.police.includes('Montserrat')
     &&typoInfo.style==='italic'&&typoInfo.graisse==='900','la touche i reprend Montserrat Black italique');
+  await toucheInfo(pg).focus();
   await toucheInfo(pg).hover();
   await pg.mouse.down();
   await pg.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.getElementById('lvd-info-key')).transform).m42>=2.95);
