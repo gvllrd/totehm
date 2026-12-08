@@ -7,6 +7,7 @@
 
 1. `git pull` — Claude pousse aussi sur `main`.
 2. `CLAUDE.md` (racine), en entier : la vision, les règles absolues, le vocabulaire, quand un lot est fini.
+2 bis. `TOTEHM_OS/AI_ONBOARDING.md` puis `TOTEHM_OS.md` et le MD de l'équipe/du profil lié au travail : même référentiel pour Claude, Gemini, ChatGPT et Codex; accès croisé aux MD utiles.
 3. Le `CLAUDE.md` de CHAQUE dossier que tu touches : `com/` · `club/` · `boutique/` · `space/` · `backend/`
    (n8n : `backend/n8n/README.md`).
 4. `BRAND.md` dès que la tâche touche à ce qui SE VOIT (boxes, couleurs, polices, mots à l'écran).
