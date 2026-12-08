@@ -36,6 +36,11 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - Les agents peuvent préparer des brouillons et mener les recherches autorisées, pas usurper un accord.
 - Les états d'exécution (préparé, approuvé, exécuté, prouvé, échoué) sont distincts. Une action `approuvée` n'est jamais présumée `envoyée`.
 
+## Signature et automatisation complète
+- **La signature n'est pas la fin du dossier : elle doit être l'entrée d'un workflow** décrit dans [`TOTEHM_OS/APPROVAL_EXECUTION.md`](TOTEHM_OS/APPROVAL_EXECUTION.md), avec précontrôles, ordre immuable, exécution idempotente, preuve de résultat et statut rapporté au fondateur.
+- L'utilisateur ne fait **aucune action opérationnelle après avoir signé**; les équipes et les connecteurs autorisés exécutent ou remontent un blocage précis. Le fondement technique de cette règle reste **à implémenter et tester** avant tout envoi, mise en ligne ou paiement réel.
+- Le WHAT signé inclut l'action exacte à réaliser, sa version, les destinataires/cibles, les permissions et le plafond de coût. Toute modification substantielle impose une nouvelle signature. Une validation dans un chat sans dispositif d'approbation authentifié n'est pas un ordre exécutable.
+
 ## Exécution, sécurité et indépendance
 - GitHub contient les règles versionnées; Supabase conserve les données d'opération et journal des décisions; n8n exécute les workflows; Telegram peut afficher les dossiers et boutons **seulement après intégration et tests**.
 - Les workflows doivent être rejouables sans doublons, enregistrer ID/version, déclencheur, compte, consentement/opposition, erreurs, essais et confirmation effective. Exiger idempotence, audit, permissions minimales et plan de retour arrière.
