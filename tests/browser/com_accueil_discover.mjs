@@ -28,8 +28,22 @@ const pret=pg=>pg.waitForSelector('#lvd[data-actions-ready]');
 const avance=async(pg,k)=>{for(let j=0;j<k;j++){await pg.keyboard.press('ArrowDown');await pret(pg);}};
 const toucheInfo=pg=>pg.getByRole('button',{name:'More information'});
 const panneauInfo=pg=>pg.locator('#lvd-info');
+const verifierPositionInfo=async pg=>{
+  const position=await toucheInfo(pg).evaluate(b=>{
+    const titre=b.closest('.dc-s.is-on .lvh-title').querySelector('.dc-tw');
+    const ligne=document.createRange();
+    ligne.selectNodeContents(titre);
+    const fin=[...ligne.getClientRects()].at(-1), touche=b.getBoundingClientRect();
+    const centre=touche.top+touche.height/2;
+    return {ecart:touche.left-fin.right, alignee:centre>=fin.top&&centre<=fin.bottom};
+  });
+  ok(position.alignee&&position.ecart>=0&&position.ecart<=16,
+    'le i suit le point final sur la même ligne → '+JSON.stringify(position));
+};
+
 const verifierInfo=async(pg, mode)=>{
   const touche=toucheInfo(pg), panneau=panneauInfo(pg);
+  await verifierPositionInfo(pg);
   ok(!await panneau.isVisible()&&await touche.getAttribute('aria-expanded')==='false',
     mode+' : les deux textes sont masqués au départ');
   await touche.click();
@@ -153,6 +167,13 @@ try{
   });
   ok(typoInfo.lettre==='i'&&typoInfo.police.includes('Montserrat')
     &&typoInfo.style==='italic'&&typoInfo.graisse==='900','la touche i reprend Montserrat Black italique');
+  await toucheInfo(pg).hover();
+  await pg.mouse.down();
+  await pg.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.getElementById('lvd-info-key')).transform).m42>=2.95);
+  ok(await toucheInfo(pg).evaluate(b=>b.classList.contains('k2')&&b.classList.contains('is-press')),
+    'la touche i s’enfonce comme les autres touches PS2');
+  await pg.mouse.up();
+  await toucheInfo(pg).click();
   await toucheInfo(pg).press('Enter');
   ok(await panneauInfo(pg).isVisible(),'Entrée ouvre les infos');
   await pg.keyboard.press('Escape');
@@ -380,6 +401,7 @@ try{
         &&action.left>=0&&action.right<=innerWidth&&label.right<=action.right;
     },viewport.width>viewport.height);
     ok(tient,viewport.width+'×'+viewport.height+' : le récit tient dans l’écran '+(i+1));
+    await verifierPositionInfo(pg);
     await toucheInfo(pg).click();
     const panneauTient=await panneauInfo(pg).evaluate(p=>{
       const r=p.getBoundingClientRect();

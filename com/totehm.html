@@ -4640,7 +4640,7 @@ body:not(.member) #lv-search-k{display:none}
 #lvd[data-etape="2"] .is-on .lvh-what{opacity:1;visibility:visible}
 #lvd:focus{outline:none}
 #lvd .lvh-screen{gap:var(--lvh-section-gap)}
-#lvd .lvh-title{text-wrap:balance}
+#lvd .lvh-title{margin:0;font:inherit;text-wrap:balance}
 #lvd .lvh-heading{display:grid;justify-items:center;gap:6px}
 #lvd .lvh-art{width:100%;margin:0;display:grid;justify-items:center;gap:6px}
 #lvd .lvh-frame{height:calc(var(--lvh-size) + 4px)}
@@ -4648,13 +4648,12 @@ body:not(.member) #lv-search-k{display:none}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-first{display:grid;justify-items:center}
 #lvd .lvh-talk[aria-hidden="true"]{display:none}
-#lvd-info-key{position:absolute;top:12px;left:12px;z-index:3;display:grid;place-items:center;
-  width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;
-  color:#b8b8bf;font:italic 900 24px/1 'Montserrat',sans-serif;cursor:pointer;visibility:hidden}
+#lvd-info-key{--k2-d:28px;margin-inline-start:.35em;vertical-align:middle;visibility:hidden;
+  font:italic 900 17px/1 'Montserrat',sans-serif;touch-action:manipulation}
 #lvd[data-actions-ready] #lvd-info-key{visibility:visible}
-#lvd-info-key:is(:hover,:focus-visible,[aria-expanded="true"]){color:#fff;background:#242429}
-#lvd-info{position:absolute;z-index:3;top:62px;left:12px;width:min(380px,calc(100% - 24px));
-  max-height:calc(100% - 74px);overflow:auto;overscroll-behavior:contain;
+#lvd-info-key[aria-expanded="true"]{color:#fff}
+#lvd-info{position:absolute;z-index:3;width:min(380px,calc(100% - 24px));
+  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;
   padding:16px;border:1px solid #45454b;border-radius:10px;background:#000;text-align:left}
 #lvd-info .lvh-science{margin:0 0 8px;font-size:10px;line-height:1.4;color:#aaaab1}
 #lvd .lvh-subtitle{margin:0;font:400 clamp(15px,4.2vw,21px)/1.2 Quantico,sans-serif;color:#fff}
@@ -5519,7 +5518,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <div class="dc-stage">
     <div class="dc-s lvh-screen" data-scene="totehm">
-      <h2 class="dc-tw lvh-title">Architect your greatness.</h2>
+      <h2 class="lvh-title"><span class="dc-tw">Architect your greatness.</span><span id="lvd-info-anchor">&#8288;<button class="k2" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span aria-hidden="true">i</span></button></span></h2>
       <figure class="lvh-art">
         <div class="lvh-talk lvh-what lvh-tg" data-talk="telegram" aria-hidden="true"><div class="lvh-talk-card">
           <span class="lvh-tg-from"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg> my Telegram · Example</span>
@@ -5557,7 +5556,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     </div>
     <div class="dc-s lvh-screen" data-scene="higher" data-cta="higher">
       <div class="lvh-heading">
-        <h2 class="dc-tw lvh-title">Train your brain for greatness.</h2>
+        <h2 class="lvh-title"><span class="dc-tw">Train your brain for greatness.</span></h2>
         <p class="lvh-what lvh-subtitle">Turn <span class="lvh-negative" data-largeur="weakness"><span>negative</span></span> into <span class="lvh-power" data-largeur="confidence"><span>power</span></span>.</p>
       </div>
       <figure class="lvh-art">
@@ -5565,19 +5564,18 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       </figure>
     </div>
     <div class="dc-s lvh-screen" data-scene="inspiration" data-cta="eco">
-      <h2 class="dc-tw lvh-title">Learn from people who’ve achieved greatness.</h2>
+      <h2 class="lvh-title"><span class="dc-tw">Learn from people who’ve achieved greatness.</span></h2>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       </figure>
     </div>
     <div class="dc-s lvh-screen" data-scene="club" data-cta="club">
-      <h2 class="dc-tw lvh-title">Bring your greatness to life.</h2>
+      <h2 class="lvh-title"><span class="dc-tw">Bring your greatness to life.</span></h2>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       </figure>
     </div>
   </div>
-  <button id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span aria-hidden="true">i</span></button>
   <div id="lvd-info" hidden data-dc-libre>
     <div id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm" data-info="totehm">
       <p class="dc-fine lvh-science">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
@@ -11092,7 +11090,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-08-discover-info';
+const BUILD='2026-12-08-discover-info-ps2';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17658,11 +17656,21 @@ function installerBoutonsPerfo(selecteur){
       const ecrans=[...el.querySelectorAll('.dc-s')];
       const listeApercus=el.querySelector('.lvh-tabs'), apercus=[...listeApercus.querySelectorAll('[role="tab"]')];
       const libelle=cta.querySelector('.lvh-cta-label');
-      const info=$('lvd-info'), toucheInfo=$('lvd-info-key');
+      const info=$('lvd-info'), toucheInfo=$('lvd-info-key'), ancreInfo=$('lvd-info-anchor');
       const fichesInfo=[...info.querySelectorAll('[data-info]')];
+      function placerInfo(){
+        if(info.hidden) return;
+        const cadre=el.getBoundingClientRect(), touche=toucheInfo.getBoundingClientRect();
+        const marge=12, largeur=info.offsetWidth, hauteur=info.offsetHeight;
+        const gauche=touche.left-cadre.left+(touche.width-largeur)/2;
+        const dessous=touche.bottom-cadre.top+8, dessus=touche.top-cadre.top-hauteur-8;
+        info.style.left=Math.max(marge,Math.min(gauche,cadre.width-largeur-marge))+'px';
+        info.style.top=Math.max(marge,Math.min(dessous+hauteur<=cadre.height-marge?dessous:dessus,cadre.height-hauteur-marge))+'px';
+      }
       function afficherInfo(visible){
         info.hidden=!visible;
         toucheInfo.setAttribute('aria-expanded',String(visible));
+        placerInfo();
       }
       toucheInfo.addEventListener('click',()=>afficherInfo(info.hidden));
       el.addEventListener('click',e=>{
@@ -17952,6 +17960,7 @@ function installerBoutonsPerfo(selecteur){
           el.dataset.tabsReady='';
           el.dataset.actionsReady='';
           cta.inert=false;
+          placerInfo();
         };
         if(mouvementReduit()) reveler();
         else actionsTimer=setTimeout(reveler,280);
@@ -17960,6 +17969,8 @@ function installerBoutonsPerfo(selecteur){
         const e=ecrans[i], strategie=e.dataset.scene==='totehm';
         const cle=strategie?apercuActif.dataset.porte:e.dataset.cta, por=PORTES[cle];
         conter(e.dataset.scene,strategie?apercuActif.dataset.preview:'');
+        const titre=e.querySelector('.lvh-title');
+        if(ancreInfo.parentElement!==titre) titre.append(ancreInfo);
         caler();
         libelle.textContent=por.label;
         cta.dataset.va=cle;
@@ -17996,7 +18007,9 @@ function installerBoutonsPerfo(selecteur){
         t=setTimeout(()=>{ if(!ouvert) el.hidden=true; },380);
         try{ if(origine&&origine.focus) origine.focus({preventScroll:true}); }catch(_){} origine=null;
         if(then) setTimeout(then,220); }
-      window.addEventListener('resize',()=>{ if(ouvert) requestAnimationFrame(caler); });
+      window.addEventListener('resize',()=>{
+        if(ouvert) requestAnimationFrame(()=>{ caler(); placerInfo(); });
+      });
       $('lvd-x').addEventListener('click',()=>fermer());
       cta.addEventListener('click',()=>{ const va=cta.dataset.va, por=PORTES[va]; if(!por) return; diagD.portes++;
         if(por.url) return void location.assign(por.url);     /* un autre domaine de l'écosystème : on y va */
