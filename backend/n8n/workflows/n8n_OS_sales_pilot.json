@@ -1,0 +1,203 @@
+{
+  "name": "TOTEHM OS — Sales Research (configure before activation)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none"
+  },
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "Daily research",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "note",
+      "name": "Security and setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        30
+      ],
+      "parameters": {
+        "content": "TOTEHM OS commercial research pilot (disabled until credentials and provider are configured). The n8n HTTP nodes must use a SERVER-ONLY credential containing authorization and apikey, never a public token. Configure an AI research gateway that returns the documented JSON contract. This workflow NEVER sends emails. Source: TOTEHM_OS/SALES_BOT.md",
+        "width": 620,
+        "height": 210
+      }
+    },
+    {
+      "id": "claim",
+      "name": "Claim sales research job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://abujjbkbbiumxrokozph.supabase.co/rest/v1/rpc/os_sales_claim",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"p_worker\":\"n8n-sales-worker\"}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hasJob",
+      "name": "Job available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "job-not-null",
+              "leftValue": "={{$json.id}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai",
+      "name": "Provider-neutral research gateway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        950,
+        230
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://CONFIGURE-YOUR-AI-GATEWAY.example/api/research",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({contract_version:\"totehm-os-sales-v1\",job:$json,require_sources:true,no_email_sending:true})}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "name": "Save founder dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1190,
+        230
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://abujjbkbbiumxrokozph.supabase.co/rest/v1/rpc/os_sales_finish",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({p_job:$(\"Claim sales research job\").first().json.id,p_worker:\"n8n-sales-worker\",p_result:$json,p_provider:\"external-ai\"})}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily research": {
+      "main": [
+        [
+          {
+            "node": "Claim sales research job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim sales research job": {
+      "main": [
+        [
+          {
+            "node": "Job available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job available?": {
+      "main": [
+        [
+          {
+            "node": "Provider-neutral research gateway",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Provider-neutral research gateway": {
+      "main": [
+        [
+          {
+            "node": "Save founder dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
