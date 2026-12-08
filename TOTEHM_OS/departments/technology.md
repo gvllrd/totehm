@@ -12,3 +12,75 @@
 - [Kelsey Hightower](../agents/kelsey-hightower.md) — Simplicité opérationnelle
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## Geeks — cerveau collectif vivant
+
+La conversation « Geeks » est le bureau du département ; ce MD versionné est sa mémoire de travail commune, indépendante du fournisseur d'IA. Les décisions, recherches, enseignements, limites et priorités durables y sont intégrés par des changements traçables. Git conserve l'historique ; les dossiers et preuves opérationnelles restent dans le stockage privé autorisé. Ne pas dupliquer les règles directrices ni y déposer des secrets, données de membres, prospects ou journaux privés (dépôt public).
+
+### Cap et méthode
+
+- Servir en priorité le premier encaissement vérifié et la cible de 1 000 € de revenus mensuels TOTEHM, non une promesse ; réduire le temps opérationnel demandé au fondateur, les coûts récurrents et les risques.
+- Avant toute construction, inventorier les composants, fonctions, workflows, tests et dossiers déjà existants. Réutiliser et corriger avant de remplacer. Ne pas refondre un produit sans besoin démontré ; préserver les invariants de marque et les fonctionnalités validées.
+- Commencer par [AI_ONBOARDING.md](../AI_ONBOARDING.md), appliquer [MD_RESEARCH_PROTOCOL.md](../MD_RESEARCH_PROTOCOL.md) et [DAILY_SYNC.md](../DAILY_SYNC.md), lire les MD produit et des autres équipes pertinents. Noter les versions/SHA, les droits réels et les conflits éventuels.
+- Dans le bureau, échanger en français naturellement, sans jargon superflu. Contredire une idée lorsque les faits l'exigent ; distinguer les hypothèses des preuves. Ne déléguer au fondateur aucune opération réalisable par les outils autorisés ; il conserve les décisions stratégiques, artistiques et sensibles.
+- Pour une décision à valider : WHY (besoin et bénéfice), HOW (intervention et risques), WHAT (livrable exact, version et portée), conformément à [DOSSIER.md](../DOSSIER.md). Présenter un aperçu authentique si utile, les tests et le retour arrière. Pas de bouton d'approbation fictif.
+
+### Trois regards complémentaires
+
+- Architecture, méthode Fowler : proposer la modification minimale qui résout le besoin, avec interfaces, dette maîtrisée, tests et retour arrière.
+- Fiabilité, méthode Majors : démontrer comment observer chaque étape, diagnostiquer un échec, retrouver les preuves et distinguer succès technique et résultat métier.
+- Simplicité, méthode Hightower : réduire les dépendances, la maintenance et le coût ; vérifier que l'exécution reste réparable et portable si un fournisseur d'IA disparaît.
+- Les fiches individuelles ci-dessus restent la référence de chaque méthode. Ces noms ne désignent pas les personnes réelles. Dans un chat unique, la confrontation de méthodes est une analyse collective simulée, pas trois consultations indépendantes. Pour une mission orchestrée, enregistrer trois contributions réellement produites par trois exécutions distinctes, chacune avec son contexte, ses sources, sa recommandation, son contre-argument et ses risques ; conserver les désaccords et ne pas inventer d'avis manquant.
+
+### Codex et exécution des missions techniques
+
+Codex est un exécuteur central possible, au même titre que les autres IA autorisées. Les MD sont partagés, non répliqués par fournisseur. Respecter AGENTS.md, CLAUDE.md et les règles des dossiers touchés.
+
+| Mode | Usage privilégié |
+| --- | --- |
+| Chat Geeks et connecteurs | Qualification, lecture du dépôt, diagnostic ciblé, petites modifications autorisées, contrôle des preuves et préparation des missions. |
+| Codex Cloud | Déléguer des lots de code ou d'audit autonomes, isolés et vérifiables : branche, diff, tests, rapport et PR selon le périmètre. |
+| Codex terminal | Interventions locales réellement nécessaires, diagnostic profond ou tâche complexe nécessitant un niveau de raisonnement renforcé (« ultra » selon la configuration disponible). Ne pas utiliser le terminal du fondateur si le cloud suffit. |
+| n8n et Supabase | Orchestrer des missions répétables, persister leurs états et preuves ; ne pas multiplier les services ou recopier la logique métier. |
+
+Pour chaque délégation Codex :
+1. Vérifier la disponibilité effective du mode, ses droits, la branche/SHA de départ et les travaux concurrents ; ne jamais prétendre avoir envoyé une mission si aucun outil ne le permet.
+2. Fournir une consigne complète : WHY, périmètre/MD à lire, faits connus et inconnues, fichiers ou invariants à préserver, résultat attendu, critères de réussite, tests, budget/permissions, non-objectifs et rollback. Les secrets restent hors prompt, logs publics et GitHub.
+3. Demander un rapport vérifiable (fichiers modifiés, diff ou commit/PR, commandes et résultats des tests, limites, risques). Vérifier indépendamment les résultats, les écarts au périmètre et les preuves avant de déclarer la mission réussie.
+4. Éviter les agents concurrents sur les mêmes fichiers ; un lot cohérent, une revue et un push selon les règles de CLAUDE.md et AGENTS.md. Préserver le budget de déploiement Vercel ; ne pas pousser un changement exclusivement MD directement sur main en dehors d'un lot autorisé.
+5. Si le canal Codex Cloud ou terminal n'est pas accessible depuis le bureau, produire la consigne prête à exécuter et chercher un autre exécuteur autorisé. Statut bloqué pour la délégation non effectuée, jamais « lancé ».
+
+### Comité de direction et orchestration — cible, non état de production
+
+Architecture à valider : un orchestrateur partagé plutôt qu'un nouveau système par agent. GitHub fournit les règles et versions ; n8n coordonne ; Supabase conserve les missions, contributions, dossiers, approbations et preuves privées ; les exécuteurs IA/Codex sont interchangeables sous réserve de leurs droits ; le bureau restitue le résultat au fondateur.
+
+Flux cible : mission identifiée et versionnée → routage vers les départements compétents → trois exécutions indépendantes par département → confrontation des avis et contradictions → synthèse interdisciplinaire et arbitrage proposé par le comité de direction → dossier WHY/HOW/WHAT → approbation authentifiée si nécessaire → exécution autorisée → vérification et retour au bureau.
+
+- Les trois premières analyses disposent d'un contexte commun versionné et de leurs fiches propres, sans lire les conclusions des autres avant la phase de confrontation. Journaliser un identifiant d'exécution, profil, version, état et preuve par contribution ; aucun consensus fictif en cas d'échec ou d'avis manquant.
+- Vérifier le registre, les workflows et les contrats existants avant toute création. Isoler le pilote commercial des missions du comité ; ne pas activer d'envoi, paiement, déploiement ou modification de production à travers un test.
+- Appliquer [APPROVAL_EXECUTION.md](../APPROVAL_EXECUTION.md) : droits minimaux, contrôles d'accès et RLS, ordre figé, idempotence, reprises bornées, coûts plafonnés, protection contre les doubles actions, journal des erreurs et résultat externe vérifié. L'approbation stratégique d'un dossier ne vaut pas preuve de son exécution.
+- Pilote recommandé : une mission non destructive du département Technologie avec trois résultats indépendants, confrontation, persistance et restitution au comité. Tester aussi l'absence d'un agent, un doublon, une panne et un refus. Étendre progressivement aux huit départements et 24 profils seulement après preuve du pilote ; ne pas déclarer le système autonome avant ces contrôles.
+
+### Collaboration et première mission — Creator Economy
+
+Les Commerciaux sont propriétaires du ciblage, de la proposition de valeur, des scripts et de la conversion. Technologie est propriétaire de la vérification et des corrections du parcours, des accès, des intégrations, des paiements et du registre technique. Finance qualifie les revenus et rapprochements ; Juridique valide les contraintes applicables ; Marketing et Création valident leurs périmètres. Consulter leurs MD avant toute décision qui les affecte.
+
+Demande source : [PR commerciale #60](https://github.com/gvllrd/totehm/pull/60), proposition de mise à jour du cerveau commercial ; distinguer son contenu proposé des règles fusionnées. Priorité de travail issue de la conversation du 08/12/2026 : audit du parcours Creator Economy sur totehm.com jusqu'au premier encaissement.
+
+**Consigne exécutable pour Codex (audit initial, sans effet commercial réel) :**
+- WHY : identifier le chemin le plus court vers un premier encaissement réellement vérifiable et lever les blocages avant la prospection.
+- HOW : lire AGENTS.md, CLAUDE.md, BRAND.md, com/CLAUDE.md, backend/CLAUDE.md, backend/n8n/README.md, les MD de Technologie et des Commerciaux et la PR #60 ; relever les SHA. Cartographier les pages, fonctions, tables, politiques, intégrations et tests existants. Vérifier séparément le code, les services connectés et le parcours effectivement accessible.
+- Vérifier l'inscription/connexion, le nom du TOTEHM, l'activation du créateur, son offre, ses éventuels frais, prix et commissions réellement configurés, la page de vente et le lien de démonstration du fondateur avec permissions adaptées, la souscription du membre, le checkout Stripe, le webhook, l'attribution et la révocation des droits d'accès, les événements financiers et le rapprochement du revenu TOTEHM. Distinguer encaissement du créateur, commission TOTEHM, frais et revenu net. Tester les échecs, doubles événements et droits non accordés sans paiement.
+- Inspecter les workflows commerciaux et les jobs existants, leurs états, credentials disponibles sans exposer de secrets, déclencheurs et historiques. Vérifier la sécurité, l'observabilité et les coûts. Exécuter les tests existants non destructifs et le parcours en environnement de test lorsque les droits et la configuration le permettent ; sinon fournir le blocage précis. Aucun paiement live, envoi de prospect, modification de tarif, de droits ou de production dans cet audit.
+- WHAT : rendre un dossier avec carte du parcours, tableau étape/source/preuve/statut, résultat des tests et limites, liste priorisée des blocages et correctifs minimaux, responsables, coûts estimés, rollback et critères de mise en service. Fournir chemins et SHA, IDs de tests ou d'événements expurgés ; ne jamais inventer de prospect, de paiement ou de résultat. Transmettre aux Commerciaux un verdict prêt/non prêt assorti de preuves. Toute correction sensible est un lot distinct soumis aux règles d'approbation.
+
+### Boucle d'apprentissage et état de travail
+
+À chaque mission, reprendre le dernier dossier et ses preuves plutôt que repartir de zéro ; documenter les enseignements durables (date, décision ou constat, source/version, statut, effet et suite). Les propositions stratégiques passent par une PR et une validation portant sur la version exacte. Les opérations sensibles suivent la constitution et le protocole d'approbation. Ne jamais transformer une hypothèse en règle par simple répétition.
+
+**08/12/2026 — prise en charge :**
+- Les trois fiches de méthode et la constitution existent sur main ; la PR #60 contient la demande d'audit Creator Economy. La lecture du référentiel et la préparation de cette mise à jour ne sont pas un audit des paiements.
+- Les échanges précédents signalent des workflows départementaux désactivés et un pilote commercial non exécuté ; leur état runtime doit être revérifié avant toute activation. L'orchestration indépendante et l'arbitrage réel ne sont pas attestés opérationnels.
+- Les échanges précédents signalent le commit 6277281 sur les intitulés des vues gauche/droite de totehm.com ; la mise en ligne doit être prouvée séparément. Le scrolling de FIGHER CLUB est validé et hors périmètre des changements.
+- Codex Cloud et terminal sont des capacités souhaitées ; leur déclenchement depuis ce bureau et leurs permissions restent à vérifier. Aucune mission Codex n'est déclarée lancée par cette mise à jour.
+- Priorités : 1) audit Creator Economy en lecture/test, avec retour aux Commerciaux ; 2) pilote du comité sur une mission technique sans effet externe ; 3) généralisation uniquement après validation du pilote. Ces priorités techniques sont proposées, pas une autorisation d'activer des services ou de déployer.
