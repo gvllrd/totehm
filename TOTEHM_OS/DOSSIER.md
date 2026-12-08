@@ -27,6 +27,9 @@ L'**objet exact de l'approbation** : nom du document / campagne / changement, ve
 
 **Longueur du recto** : viser 45–75 mots explicatifs (hors nom du dossier, version et portée indispensable). Utiliser le français simple, conserver les étiquettes **WHY / HOW / WHAT**. Un pictogramme discret par section peut aider, mais jamais de bruit visuel, de badges décoratifs ou de couleurs de marque hors des éléments TOTEHM officiels. Un dossier = une décision; un seul récapitulatif quotidien.
 
+## Après la signature : exécution sans tâche pour le fondateur
+Le protocole de référence est [`APPROVAL_EXECUTION.md`](APPROVAL_EXECUTION.md) : une **signature authentifiée et scoped** émet un ordre d'exécution figé; les équipes et outils connectés réalisent automatiquement les étapes autorisées, vérifient les résultats et reportent leur statut. Le fondateur n'a jamais à copier le texte, envoyer les mails, publier la page ou relancer un workflow lui-même. Si les accès, la conformité, la version ou les tests manquent, le dossier reste bloqué; **ne jamais simuler une exécution**. Une version modifiée demande une nouvelle signature.
+
 ## Verso : dossier complet, obligatoire et consultable
 - **Traçabilité** : ID stable `DOS-<domaine>-<identifiant>`, version, date, propriétaire, statut `draft|ready_for_review|approved|rejected|executed|verified|blocked`, chemins/commit GitHub et approbateur.
 - **Livrable intégral** : document final, texte et HTML complets d'email, prototype, texte de contrat, diff exact ou résultat technique testé; aucun champ manquant ne peut être annoncé comme « prêt ».
