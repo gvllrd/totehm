@@ -29,7 +29,7 @@
 <meta name="theme-color" content="#000000">
 <title>TOTEHM — My Totehm</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,900&family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* POLICES — BASE (01/10) : Space Mono et Quantico, rien d'autre ; un bouton hérite. */
 html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family:inherit}
@@ -3592,8 +3592,12 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 .tb-attente{animation:tb-respire 1.6s ease-in-out infinite}
 @keyframes tb-respire{0%,100%{opacity:.75}50%{opacity:.45}}
 /* La tuile « + » : une place vide (le pointillé est permis à une place vide). */
-.tl-add{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);
-  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff;font:400 30px/1 'Space Mono',monospace}
+.tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.04);
+  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
+.tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
+.tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
+#rdr-g .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
+#lv-sh .tl-add-title{font-size:clamp(11px,1.5vw,16px)}
 @media(hover:hover){.tl-add:hover{background:rgba(255,255,255,.1)}}
 #lv-sh .tl-add{-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
 #lv-sh .tl-add:focus-visible{background:rgba(255,255,255,.14)}
@@ -5464,7 +5468,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <!-- 27/10 : prendre un spot ICI (NOW · LATER, pas à pas), le « + » de la MAP, et la pose d'un point sur le globe -->
       <div id="rdr-new" class="lsh-sf lv-act" role="dialog" aria-label="Add a spot" hidden></div>
       <div id="rdr-plus" class="tlg" hidden>
-        <button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot"><span aria-hidden="true">+</span></button>
+        <button type="button" class="tl tl-add" data-nspot="" aria-label="Add a Spot to Grind"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Spot<br>to Grind</span></button>
       </div>
       <div id="rdr-mode" class="lv-act">
         <button type="button" id="rdr-m-sel" class="k2r is-select" data-hover-art aria-label="Grid view" aria-pressed="false" aria-controls="rdr-map rdr-g">
@@ -8373,7 +8377,7 @@ const SPGRID=(()=>{
     etat.tuiles=L.length;
     /* 23/11 (Wah) : « quand je sélectionne une box dans le Refine de la vue de droite, pas besoin de la ré-afficher en
        dessous : tu la laisses DANS le Refine, comme les autres paramètres » — le « + » d'un spot en tête, puis les spots. */
-    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot"><span aria-hidden="true">+</span></button>':'';
+    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a Spot to Grind"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Spot<br>to Grind</span></button>':'';
     b.innerHTML='<div class="tlg">'+plus+L.map(tuile).join('')+'</div>';
     arreterTemps?.(); arreterTemps=suivreTempsGrille(b,L);
     if(io){ io.disconnect(); io=null; }
@@ -9264,7 +9268,7 @@ function creerFeed(conf){
     etat.total=tout.length; etat.items=L.length; etat.videos=L.filter(x=>x.vid).length;
     etat.filtre=[SF.type,SF.vue,[...sfIntsActives()].join('·'),SF.box?'box':''].filter(Boolean).join('+');
     etat.n=sfCount(); etat.box=SF.box?SF.box.txt:''; etat.panneau=sfOuvert();
-    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-add="" aria-label="Add a media"><span aria-hidden="true">+</span></button>':'';
+    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-add="" aria-label="Add a Vision to Visualize"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Vision<br>to Visualize</span></button>':'';
     /* LA BOX CHOISIE EST REMISE EN TÊTE DES RÉSULTATS (Wah), telle qu'elle est dans le Totehm. */
     const tete=SF.box?'<div class="tl-sel" data-f-sel="1">'+boxTotehm(SF.box.bk,objetBox(SF.box.bk,SF.box.id),{})+'</div>':'';
     b.innerHTML='<div class="tlg">'+plus+tete+L.map(tuile).join('')+'</div>';
