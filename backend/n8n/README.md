@@ -125,8 +125,13 @@ verso », posé depuis la session cloud et NON publié : on l'exécute à la mai
 (n8n, MCP) ou avec la clé de service. `mockups` rend, pour une pièce (`cloth_id`)
 ou une démo (`demo_id`), le RECTO — l'aperçu Printful du produit, broderie Higher
 comprise, que le générateur de maquettes du Champion S149 ne sait pas dessiner —
-et le VERSO — le générateur, dos, avec le fichier composé. `generate` fait 1 à 3
-œuvres de démo par la recette exacte de B (OpenAI), composées hors commande par
-`compose-artwork` (`demo:true`, une à la fois : deux ensemble dépassent les 2 s de
-calcul d'une fonction). `assets` relit en base64 un aperçu de style ou un fichier
-de démo. ⚠️ Un nœud Code n'envoie pas d'octets bruts : un Buffer part en JSON.
+et le VERSO — le générateur, dos, avec le fichier composé ; avec `catalog`, il pose
+l'œuvre sur un produit générique du catalogue (face et dos). `generate` fait 1 à 3
+œuvres de démo par le prompt exact de B, sur une box d'un TOTEHM ou un EXEMPLE sans
+compte (texte, mini-boxes, et une photo d'exemple faite dans la même exécution,
+lue par le même modèle de vision et la même consigne que B), composées hors
+commande par `compose-artwork` (`demo:true`, une à la fois : deux ensemble
+dépassent les 2 s de calcul d'une fonction). `photo` fait une photo d'exemple,
+`catalog` lit le catalogue Printful, `assets` relit en base64 le seau public
+`higher_boutique` ou un fichier de démo. ⚠️ Un nœud Code n'envoie pas d'octets
+bruts (un Buffer part en JSON) et un gabarit avale les barres obliques inverses.
