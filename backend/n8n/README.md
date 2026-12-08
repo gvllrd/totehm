@@ -117,3 +117,16 @@ vision et écrit l'étude (`luxury_material_set`). Les deux RPC sont réservées
 à `service_role` : un membre ne déclenche jamais un appel payant.
 ⚠️ Le parseur du SDK refuse toute méthode native (`join`, `map`…) hors d'un
 nœud Code : le code d'un nœud s'écrit en UNE chaîne, avec des `\n`.
+
+## Flux M — le recto et le verso d'une pièce Streetwear
+
+`workflows/n8n_M_mockups.js` EST la source du flux « TOTEHM M — Mockups recto ·
+verso », posé depuis la session cloud et NON publié : on l'exécute à la main
+(n8n, MCP) ou avec la clé de service. `mockups` rend, pour une pièce (`cloth_id`)
+ou une démo (`demo_id`), le RECTO — l'aperçu Printful du produit, broderie Higher
+comprise, que le générateur de maquettes du Champion S149 ne sait pas dessiner —
+et le VERSO — le générateur, dos, avec le fichier composé. `generate` fait 1 à 3
+œuvres de démo par la recette exacte de B (OpenAI), composées hors commande par
+`compose-artwork` (`demo:true`, une à la fois : deux ensemble dépassent les 2 s de
+calcul d'une fonction). `assets` relit en base64 un aperçu de style ou un fichier
+de démo. ⚠️ Un nœud Code n'envoie pas d'octets bruts : un Buffer part en JSON.
