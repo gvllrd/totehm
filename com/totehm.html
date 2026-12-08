@@ -4543,7 +4543,7 @@ body:not(.member) #lv-search-k{display:none}
 /* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
 @supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
 #lvd{--lvh-art-size:clamp(216px,32dvh,280px);--dc-ill-h:var(--lvh-art-size);--dc-ins-b:152px;--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;
-  --lvh-paper-size:clamp(112px,17dvh,152px);--lvh-section-gap:clamp(16px,2.7dvh,26px);--lvh-copy-gap:clamp(14px,2.4dvh,21px);
+  --lvh-paper-size:clamp(112px,17dvh,152px);--lvh-section-gap:clamp(16px,2.7dvh,26px);
   --lvh-size:min(var(--lvh-s),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
 #lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
@@ -4646,12 +4646,17 @@ body:not(.member) #lv-search-k{display:none}
 #lvd .lvh-frame{height:calc(var(--lvh-size) + 4px)}
 #lvd :is([data-scene="higher"],[data-scene="inspiration"]) .lvh-frame{height:calc(var(--lvh-paper-size) + 4px)}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
-#lvd .lvh-first,#lvd .lvh-copy{display:grid;justify-items:center;gap:var(--lvh-copy-gap)}
-#lvd .lvh-first-copy{display:grid;justify-items:center}
-#lvd .lvh-first-copy [role="tabpanel"]{grid-area:1/1}
-#lvd .lvh-first-copy [aria-hidden="true"]{visibility:hidden}
-#lvd .lvh-science{font-size:10px;line-height:1.4;color:#aaaab1;text-align:center}
-#lvd :is(.lvh-talk,.lvh-science)[aria-hidden="true"]{display:none}
+#lvd .lvh-first{display:grid;justify-items:center}
+#lvd .lvh-talk[aria-hidden="true"]{display:none}
+#lvd-info-key{position:absolute;top:12px;left:12px;z-index:3;display:grid;place-items:center;
+  width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;
+  color:#b8b8bf;font:italic 900 24px/1 'Montserrat',sans-serif;cursor:pointer;visibility:hidden}
+#lvd[data-actions-ready] #lvd-info-key{visibility:visible}
+#lvd-info-key:is(:hover,:focus-visible,[aria-expanded="true"]){color:#fff;background:#242429}
+#lvd-info{position:absolute;z-index:3;top:62px;left:12px;width:min(380px,calc(100% - 24px));
+  max-height:calc(100% - 74px);overflow:auto;overscroll-behavior:contain;
+  padding:16px;border:1px solid #45454b;border-radius:10px;background:#000;text-align:left}
+#lvd-info .lvh-science{margin:0 0 8px;font-size:10px;line-height:1.4;color:#aaaab1}
 #lvd .lvh-subtitle{margin:0;font:400 clamp(15px,4.2vw,21px)/1.2 Quantico,sans-serif;color:#fff}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
   width:min(100%,360px);--k2r-w:60px;--k2r-h:60px;opacity:0;visibility:hidden;transition:opacity .24s ease}
@@ -4684,7 +4689,7 @@ body:not(.member) #lv-search-k{display:none}
 #lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3}
 @media(max-height:760px){
   #lvd{--dc-ins-t:66px;--dc-ins-b:164px;--lvh-art-size:clamp(199px,32dvh,240px);
-    --lvh-paper-size:clamp(108px,18dvh,128px);--lvh-section-gap:13px;--lvh-copy-gap:12px}
+    --lvh-paper-size:clamp(108px,18dvh,128px);--lvh-section-gap:13px}
   #lvd .lvh-talk{margin-bottom:0}
   #lvd .lvh-talk-card{gap:2px;padding-block:5px}
   #lvd .lvh-tabs{--k2r-w:52px;--k2r-h:52px}
@@ -4692,7 +4697,7 @@ body:not(.member) #lv-search-k{display:none}
 }
 @media(max-height:660px){
   #lvd{--dc-ins-t:52px;--dc-ins-b:130px;--lvh-art-size:clamp(176px,33dvh,205px);
-    --lvh-paper-size:clamp(96px,18dvh,118px);--lvh-section-gap:8px;--lvh-copy-gap:9px}
+    --lvh-paper-size:clamp(96px,18dvh,118px);--lvh-section-gap:8px}
   #lvd .lvh-actions{bottom:67px}
   #lvd .lvh-tabs{--k2r-w:46px;--k2r-h:46px}
   #lvd .lvh-key-logo{inset:7px}
@@ -4715,7 +4720,7 @@ body:not(.member) #lv-search-k{display:none}
     align-content:center;justify-items:center;gap:10px 24px}
   #lvd .lvh-screen>:is(.lvh-heading,.lvh-title){grid-area:title}
   #lvd .lvh-art{grid-area:art;align-self:center}
-  #lvd :is(.lvh-first,.lvh-copy):not([role="tabpanel"]){grid-area:copy}
+  #lvd .lvh-first{grid-area:copy}
   #lvd .lvh-cta-badge{width:144px}
   #lvd .lvh-tabs .k2l{font-size:10px}
   #lvd .dc-sf .sfpile .sf-key{font-size:clamp(7px,1.8dvh,9px)}
@@ -5531,24 +5536,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <span class="lvh-gp-turn"><b>GPT</b> · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.</span>
         </div></div>
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-        <figcaption class="lvh-what">
-          <p class="dc-fine lvh-science" data-science="totehm">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
-          <p class="dc-fine lvh-science" data-science="telegram" aria-hidden="true">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
-          <p class="dc-fine lvh-science" data-science="chatgpt" aria-hidden="true">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
-        </figcaption>
       </figure>
       <div class="lvh-first">
-        <div class="lvh-first-copy lvh-what">
-          <div class="lvh-copy" id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm">
-            <p class="dc-p">Shape your mind with intention and turn your deepest drives into daily momentum.</p>
-          </div>
-          <div class="lvh-copy" id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" aria-hidden="true">
-            <p class="dc-p">Bring your Grind into your day. Get timely reminders of what you committed to and why.</p>
-          </div>
-          <div class="lvh-copy" id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" aria-hidden="true">
-            <p class="dc-p">Bring your <span class="lvh-totehm">TOTEHM</span> into ChatGPT and turn what matters into a concrete next step.</p>
-          </div>
-        </div>
         <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
           <!-- Glyphes Telegram et ChatGPT de Simple Icons. -->
           <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="Higher my strategy">
@@ -5573,31 +5562,46 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       </div>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-        <figcaption class="dc-fine lvh-what lvh-science">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</figcaption>
       </figure>
-      <div class="lvh-what lvh-copy">
-        <p class="dc-p">The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.</p>
-      </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="inspiration" data-cta="eco">
       <h2 class="dc-tw lvh-title">Learn from people who’ve achieved greatness.</h2>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-        <figcaption class="dc-fine lvh-what lvh-science">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</figcaption>
       </figure>
-      <div class="lvh-what lvh-copy">
-        <p class="dc-p">Step inside a creator's <span class="lvh-totehm">TOTEHM</span> and experience high-level habits and frameworks in action.</p>
-      </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="club" data-cta="club">
       <h2 class="dc-tw lvh-title">Bring your greatness to life.</h2>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-        <figcaption class="dc-fine lvh-what lvh-science">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</figcaption>
       </figure>
-      <div class="lvh-what lvh-copy">
-        <p class="dc-p">A Totehm Spot is a time and place to practise a Habit with people who share your mindset or whose Grind speaks to you. Create one or find your next spot.</p>
-      </div>
+    </div>
+  </div>
+  <button id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span aria-hidden="true">i</span></button>
+  <div id="lvd-info" hidden data-dc-libre>
+    <div id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm" data-info="totehm">
+      <p class="dc-fine lvh-science">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
+      <p class="dc-p">Shape your mind with intention and turn your deepest drives into daily momentum.</p>
+    </div>
+    <div id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" data-info="telegram" hidden>
+      <p class="dc-fine lvh-science">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
+      <p class="dc-p">Bring your Grind into your day. Get timely reminders of what you committed to and why.</p>
+    </div>
+    <div id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" data-info="chatgpt" hidden>
+      <p class="dc-fine lvh-science">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
+      <p class="dc-p">Bring your <span class="lvh-totehm">TOTEHM</span> into ChatGPT and turn what matters into a concrete next step.</p>
+    </div>
+    <div data-info="higher" hidden>
+      <p class="dc-fine lvh-science">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p>
+      <p class="dc-p">The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.</p>
+    </div>
+    <div data-info="inspiration" hidden>
+      <p class="dc-fine lvh-science">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p>
+      <p class="dc-p">Step inside a creator's <span class="lvh-totehm">TOTEHM</span> and experience high-level habits and frameworks in action.</p>
+    </div>
+    <div data-info="club" hidden>
+      <p class="dc-fine lvh-science">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</p>
+      <p class="dc-p">A Totehm Spot is a time and place to practise a Habit with people who share your mindset or whose Grind speaks to you. Create one or find your next spot.</p>
     </div>
   </div>
   <div class="dc-cta lvh-actions"><button class="dc-btn" id="lvd-cta" type="button" aria-label="Higher my strategy">
@@ -11088,7 +11092,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-07-porte-deux-voies';
+const BUILD='2026-12-08-discover-info';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -17654,6 +17658,18 @@ function installerBoutonsPerfo(selecteur){
       const ecrans=[...el.querySelectorAll('.dc-s')];
       const listeApercus=el.querySelector('.lvh-tabs'), apercus=[...listeApercus.querySelectorAll('[role="tab"]')];
       const libelle=cta.querySelector('.lvh-cta-label');
+      const info=$('lvd-info'), toucheInfo=$('lvd-info-key');
+      const fichesInfo=[...info.querySelectorAll('[data-info]')];
+      function afficherInfo(visible){
+        info.hidden=!visible;
+        toucheInfo.setAttribute('aria-expanded',String(visible));
+      }
+      toucheInfo.addEventListener('click',()=>afficherInfo(info.hidden));
+      el.addEventListener('click',e=>{
+        if(!info.hidden&&!info.contains(e.target)&&!toucheInfo.contains(e.target)&&!listeApercus.contains(e.target)){
+          afficherInfo(false);
+        }
+      });
       const contrastes=[['negative','power'],['weakness','strength'],['fear','courage'],['doubt','confidence']];
       const termes=el.querySelectorAll('.lvh-subtitle :is(.lvh-negative,.lvh-power)>span');
       let contrasteTimer=0;
@@ -17847,8 +17863,10 @@ function installerBoutonsPerfo(selecteur){
         sceneActive=scene;
         el.dataset.scene=scene;
         el.dataset.preview=apercu;
-        el.querySelectorAll('[data-talk],[data-science]').forEach(n=>{
-          n.setAttribute('aria-hidden',String((n.dataset.talk||n.dataset.science)!==apercu));
+        if(scene!==scenePrecedente) afficherInfo(false);
+        fichesInfo.forEach(n=>{ n.hidden=n.dataset.info!==(apercu||scene); });
+        el.querySelectorAll('[data-talk]').forEach(n=>{
+          n.setAttribute('aria-hidden',String(n.dataset.talk!==apercu));
         });
         clearTimeout(ouvertureTimer);
         const sf=$('lvd-sf');
@@ -17900,7 +17918,6 @@ function installerBoutonsPerfo(selecteur){
           const actif=b===bouton;
           b.setAttribute('aria-selected',String(actif));
           b.tabIndex=actif?0:-1;
-          $(b.getAttribute('aria-controls')).setAttribute('aria-hidden',String(!actif));
         }
       }
       listeApercus.addEventListener('click',e=>{
@@ -17971,7 +17988,7 @@ function installerBoutonsPerfo(selecteur){
         el.focus({preventScroll:true}); }
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
-        ouvert=false; masquerActions(); dc.activer(false); RADAR.off(); video(false);
+        ouvert=false; afficherInfo(false); masquerActions(); dc.activer(false); RADAR.off(); video(false);
         clearInterval(contrasteTimer);
         clearTimeout(ouvertureTimer);
         clearTimeout(versoTimer);
@@ -17993,7 +18010,12 @@ function installerBoutonsPerfo(selecteur){
           ouvrirDepuisAccueil(); }); });
       window.addEventListener('keydown',e=>{
         if(!ouvert) return;
-        if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
+        if(e.key==='Escape'){
+          e.preventDefault(); e.stopImmediatePropagation();
+          if(info.hidden) fermer();
+          else{ afficherInfo(false); toucheInfo.focus({preventScroll:true}); }
+          return;
+        }
         if(e.key!=='Tab') return;
         const touches=[...el.querySelectorAll('button:not([disabled]),a[href]')].filter(n=>
           n.tabIndex>=0 && !n.closest('[inert]') && n.getClientRects().length && getComputedStyle(n).visibility==='visible');

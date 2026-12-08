@@ -16,21 +16,31 @@ const erreurs=log=>log.errors.filter(e=>e.startsWith('pageerror'));
 const D=pg=>pg.evaluate(()=>window.__totehm_discover());
 const ecran=pg=>pg.evaluate(()=>{const h=document.getElementById('lvd'),b=document.getElementById('lvd-cta');
   const on=h.querySelector('.dc-s.is-on');
-  const texte=on.querySelector('[role="tabpanel"]:not([aria-hidden="true"])')||on;
+  const texte=h.querySelector('#lvd-info [data-info]:not([hidden])');
   return {i:+h.dataset.i, n:+h.dataset.n, scene:h.dataset.scene,
     tw:on.querySelector('.dc-tw').textContent,
     sousTitre:texte.querySelector('.dc-p').textContent,
-    science:on.querySelector('.dc-fine:not([aria-hidden="true"])').textContent,
+    science:texte.querySelector('.dc-fine').textContent,
     cta:b.getAttribute('aria-label'),
     etape:h.dataset.etape,
     objets:[...h.querySelectorAll('.dc-hero .lvh')].filter(n=>+getComputedStyle(n).opacity>.5).map(n=>n.classList[n.classList.length-1])};});
 const pret=pg=>pg.waitForSelector('#lvd[data-actions-ready]');
 const avance=async(pg,k)=>{for(let j=0;j<k;j++){await pg.keyboard.press('ArrowDown');await pret(pg);}};
-const legende=(pg,visuel)=>pg.evaluate(visuel=>{
-  const science=document.querySelector('#lvd .dc-s.is-on .lvh-science:not([aria-hidden="true"])').getBoundingClientRect();
-  const image=document.querySelector('#lvd '+visuel).getBoundingClientRect();
-  return {ecart:science.top-image.bottom, decalage:Math.abs(science.left+science.width/2-image.left-image.width/2)};
-},visuel);
+const toucheInfo=pg=>pg.getByRole('button',{name:'More information'});
+const panneauInfo=pg=>pg.locator('#lvd-info');
+const verifierInfo=async(pg, mode)=>{
+  const touche=toucheInfo(pg), panneau=panneauInfo(pg);
+  ok(!await panneau.isVisible()&&await touche.getAttribute('aria-expanded')==='false',
+    mode+' : les deux textes sont masqués au départ');
+  await touche.click();
+  const fiche=panneau.locator('[data-info]:visible');
+  ok(await fiche.count()===1&&await fiche.getAttribute('data-info')===mode
+    &&await fiche.locator('.dc-fine').isVisible()&&await fiche.locator('.dc-p').isVisible()
+    &&await touche.getAttribute('aria-expanded')==='true',
+    mode+' : la touche révèle les deux textes correspondants');
+  await touche.click();
+  ok(!await panneau.isVisible(),mode+' : un deuxième appui referme les infos');
+};
 try{
  /* ── 1 · SANS COMPTE : le récit, et sa porte unique ── */
  {const{pg,ctx,log}=await page(browser,{dir:'com',origin,tables:{profiles:[]},rpc:{my_landing:{signed_in:false}},
@@ -91,7 +101,6 @@ try{
    ok(marque.n>=2&&marque.compacts&&marque.textes>=2&&!marque.espace,
       'TOTEHM reste compact dans les textes → '+JSON.stringify(marque));}
   const touches=await pg.locator('#lvd .lvh-tabs').evaluate(liste=>{
-    const copie=liste.previousElementSibling.getBoundingClientRect();
     return [...liste.querySelectorAll('button.k2r')].map(t=>{
       const face=t.querySelector('.paper-key'), icone=face.querySelector('svg'), libelle=t.querySelector('.k2l');
       const glyphe=face.querySelector('.lvh-key-logo')||icone;
@@ -99,8 +108,7 @@ try{
         marque:!!libelle.querySelector('use[href="#higher-badge"]'),
         logo:face.querySelectorAll('.lvh-key-logo .glayer').length,
         socle:getComputedStyle(face,'::before').boxShadow!=='none',
-        dessous:copie.bottom<glyphe.getBoundingClientRect().top
-          &&glyphe.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
+        dessous:glyphe.getBoundingClientRect().bottom<libelle.getBoundingClientRect().top};
     });
   });
   ok(touches.map(t=>t.mot).join('|')==='Higher my strategy|Higher my Telegram|Higher my GPT'
@@ -139,9 +147,18 @@ try{
     const hr=h.querySelector('.dc-hero').getBoundingClientRect(), ir=on.querySelector('.dc-ill').getBoundingClientRect();
     return {colle:['width','height','top','left'].every(k=>Math.abs(hr[k]-ir[k])<=1)};});
   ok(cadre.colle,'l’objet est posé sur le cadre de l’écran actif → '+JSON.stringify(cadre));
-  const noteTotehm=await legende(pg,'.sfv-g');
-  ok(noteTotehm.ecart>=4&&noteTotehm.ecart<=12&&noteTotehm.decalage<=1,
-     'Higher my strategy : la légende suit directement le sélecteur → '+JSON.stringify(noteTotehm));
+  const typoInfo=await toucheInfo(pg).evaluate(b=>{
+    const style=getComputedStyle(b);
+    return {lettre:b.textContent, police:style.fontFamily, style:style.fontStyle, graisse:style.fontWeight};
+  });
+  ok(typoInfo.lettre==='i'&&typoInfo.police.includes('Montserrat')
+    &&typoInfo.style==='italic'&&typoInfo.graisse==='900','la touche i reprend Montserrat Black italique');
+  await toucheInfo(pg).press('Enter');
+  ok(await panneauInfo(pg).isVisible(),'Entrée ouvre les infos');
+  await pg.keyboard.press('Escape');
+  ok(!await panneauInfo(pg).isVisible()&&(await D(pg)).ouvert
+     &&await toucheInfo(pg).evaluate(b=>b===document.activeElement),
+     'Échap ferme les infos et revient à la touche dans le Discover');
   const cap=await pg.locator('#lvd-tab-telegram .k2k').boundingBox();
   await pg.mouse.move(cap.x+cap.width/2,cap.y+cap.height/2);
   await pg.mouse.down();
@@ -177,9 +194,7 @@ try{
       texte:[...carte.children].slice(0,-1).map(n=>n.textContent),
       actions:[...carte.querySelectorAll('.lvh-tg-actions .k2r .k2k')].map(n=>n.textContent)};
   });
-  const noteTelegram=await legende(pg,'.sfv-g');
   ok(tg.i===0&&tg.mode==='telegram'&&tg.titre==='Remember your path to greatness.'&&tg.largeur>=340&&tg.textePx>=12&&tg.grind&&tg.pile==='0'&&tg.unite==='GRIND'&&tg.cotes.every(x=>x==='0')&&tg.auDessus
-    &&noteTelegram.ecart>=4&&noteTelegram.ecart<=12&&noteTelegram.decalage<=1
     &&tg.texte.join('|')===' my Telegram · Example|Calisthenics|Are you on it?|↺ Why: More energy. Sharper focus.'
     &&tg.actions.join('|')==='On It|No Time|No Energy',
     'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
@@ -187,6 +202,8 @@ try{
   ok(telegram.sousTitre==='Bring your Grind into your day. Get timely reminders of what you committed to and why.'
     &&telegram.science==='BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS & SPACED REINFORCEMENT'&&await slogan(pg)===largeurSlogan
     &&telegram.cta==='Higher my Telegram','Higher Telegram affiche son texte et son bouton');
+  await verifierInfo(pg,'telegram');
+  await toucheInfo(pg).click();
   await pg.locator('#lvd-tab-telegram').press('ArrowRight');
   const focus=await pg.locator('#lvd-tab-chatgpt').evaluate(t=>({
     clavier:t.matches(':focus-visible'),
@@ -208,16 +225,19 @@ try{
       auDessus:r.bottom<=sf.querySelector('.sfv-g').getBoundingClientRect().top,
       texte:[...carte.children].map(n=>n.textContent)};
   });
-  const noteGpt=await legende(pg,'.sfv-g');
   ok(gpt.i===0&&gpt.mode==='chatgpt'&&gpt.titre==='Choose your next move toward greatness.'
     &&gpt.largeur>=340&&gpt.textePx>=12&&gpt.cinq&&gpt.auDessus
-    &&noteGpt.ecart>=4&&noteGpt.ecart<=12&&noteGpt.decalage<=1
     &&gpt.texte.join('|')===' my GPT · Spot match|You · Where can I train now?|GPT · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.',
     'Higher GPT propose un spot de callisthénie au-dessus des cinq vues → '+JSON.stringify(gpt));
   const chatgpt=await ecran(pg);
   ok(chatgpt.sousTitre==='Bring your TOTEHM into ChatGPT and turn what matters into a concrete next step.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'&&await slogan(pg)===largeurSlogan
     &&chatgpt.cta==='Higher my GPT','Higher GPT affiche son texte et son bouton');
+  ok(await panneauInfo(pg).locator('[data-info="chatgpt"]').isVisible()
+     &&!await panneauInfo(pg).locator('[data-info="telegram"]').isVisible(),
+     'les infos ouvertes suivent le changement d’aperçu au clavier');
+  await toucheInfo(pg).click();
+  await verifierInfo(pg,'chatgpt');
   await pg.click('#lvd-tab-totehm');
   await pret(pg);
   /* ── LE RÉCIT : un objet qui se TRANSFORME, et une porte par écran ── */
@@ -274,24 +294,16 @@ try{
         'Inspiration : Kai en Quantico corail gras, le montant en gras à la taille du reste du prix → '+JSON.stringify(offre));
     }
     await pg.waitForFunction(()=>!document.querySelector('#lvd .dc-s.is-on').getAnimations().length);
-    const note=await legende(pg,['.sfv-g','.lvh-vid','.lvh-pap','.dc-radar'][k]);
-    ok(note.ecart>=4&&note.ecart<=12&&note.decalage<=1,'écran '+k+' : la légende est calée sous son illustration → '+JSON.stringify(note));
+    await verifierInfo(pg,x.scene);
+    if(k<3) await toucheInfo(pg).click();
     ok(x.objets.length>=1,'écran '+k+' : le cadre n\'est JAMAIS vide → '+JSON.stringify(x.objets)); }
   ok(JSON.stringify(vu)===JSON.stringify(attendu),
      'TOTEHM, entraînement mental, écosystèmes, Club → '+JSON.stringify(vu));
   const piece=await pg.evaluate(()=>document.querySelector('#lvd .lvh-pp .sfcmd').className);
   ok(/is-logo/.test(piece)&&!/is-grind/.test(piece),
      '24/11 · le TOTEHM est REVENU en pièce (le mouvement inverse est passé par GRIND) → '+piece);
-  /* Le badge Higher signe le récit et le titre précède l’explication. */
-  {const s=await pg.evaluate(()=>{const g=document.querySelector('#lvd .dc-sig');
-     return {badge:!!g.querySelector('use[href="#higher-badge"]'),
-       mots:[...document.querySelectorAll('#lvd .dc-s')].map(e=>{
-         const h=e.querySelector('.dc-tw'), p=e.querySelector('figcaption');
-         return {how:h.dataset.txt||h.textContent, what:p.textContent, dessous:!!(h.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING)};
-       })};});
-   ok(s.badge
-      &&s.mots.length===4&&s.mots.every(m=>m.how&&m.what&&m.dessous),
-      'les quatre écrans partent du titre, puis viennent l’illustration et les explications → '+JSON.stringify(s));}
+  ok(await pg.locator('#lvd .dc-sig use[href="#higher-badge"]').count()===1,
+     'le badge Higher signe le récit');
   const nat=await pg.evaluate(()=>{
     return {radar:window.__totehm_discover().radar, spots:window.__totehm_discover().spots,
       croix:document.getElementById('lvd-x').classList.contains('k2-x'),
@@ -338,7 +350,7 @@ try{
   ok(!erreurs(log).length&&!log.rpc.some(x=>/_set|_save|_create|_delete/.test(x.name)),'visiteur : aucune erreur, aucune écriture '+erreurs(log).join(' | '));
   await ctx.close();}
 
- /* ── Petit écran : les lignes d'appui restent entre l'illustration et le bouton ── */
+ /* ── Petit écran : le récit et le panneau d’information tiennent à l’écran ── */
  for(const viewport of [{width:320,height:568},{width:375,height:667},{width:667,height:375}]){
   const{pg,ctx}=await page(browser,{dir:'com',origin,viewport,session:false});
   await pg.emulateMedia({reducedMotion:'reduce'});
@@ -349,10 +361,8 @@ try{
     const tient=await pg.evaluate(carte=>{
       const bord=sel=>document.querySelector(sel).getBoundingClientRect();
       const carteSel='#lvd .lvh-'+carte;
-      const science=bord('#lvd .dc-s.is-on .lvh-science:not([aria-hidden="true"])');
       const grind=bord('#lvd .lvh-pp .sfv-g');
       return bord(carteSel+' .lvh-talk-card').bottom<=grind.top
-        &&grind.bottom<=science.top&&science.top-grind.bottom<=12
         &&bord('#lvd .lvh-tabs').bottom<bord('#lvd-cta').top;
     },carte);
     ok(tient,'petit écran : la carte '+onglet+' tient au-dessus du papier');
@@ -363,14 +373,20 @@ try{
     const tient=await pg.evaluate(paysage=>{
       const bord=sel=>document.querySelector(sel).getBoundingClientRect();
       const s=document.querySelector('#lvd .dc-s.is-on');
-      const texte=bord('#lvd .dc-s.is-on .dc-fine:not([aria-hidden="true"] *)');
       const titre=s.querySelector('.lvh-title').getBoundingClientRect(), art=s.querySelector('.dc-ill').getBoundingClientRect();
       const bas=Math.max(...[...s.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom));
       const action=bord('#lvd-cta'), label=bord('#lvd-cta .lvh-cta-label');
-      return (paysage?titre.right<=art.left:titre.bottom<=art.top)&&texte.top>=art.bottom&&bas<action.top
+      return (paysage?titre.right<=art.left:titre.bottom<=art.top)&&bas<action.top
         &&action.left>=0&&action.right<=innerWidth&&label.right<=action.right;
     },viewport.width>viewport.height);
-    ok(tient,viewport.width+'×'+viewport.height+' : le texte tient dans l’écran '+(i+1));
+    ok(tient,viewport.width+'×'+viewport.height+' : le récit tient dans l’écran '+(i+1));
+    await toucheInfo(pg).click();
+    const panneauTient=await panneauInfo(pg).evaluate(p=>{
+      const r=p.getBoundingClientRect();
+      return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&p.scrollHeight<=p.clientHeight;
+    });
+    ok(panneauTient,viewport.width+'×'+viewport.height+' : les infos tiennent dans l’écran '+(i+1));
+    await toucheInfo(pg).click();
   }
   await ctx.close();}
 
@@ -389,8 +405,7 @@ try{
   await pg.click('#lv-great');
   await pg.click('#lvd-tab-chatgpt');
   await pret(pg);
-  const note=await legende(pg,'.sfv-g');
-  ok(note.ecart>=4&&note.ecart<=12&&note.decalage<=1,'ordinateur : la référence GPT est sous le sélecteur');
+  await verifierInfo(pg,'chatgpt');
   await ctx.close();}
 
  /* ── 2 · MEMBRE : ↑ ouvre la capture. Greatness donne accès au récit et à ses portes. ── */
