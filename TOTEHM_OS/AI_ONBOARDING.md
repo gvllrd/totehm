@@ -6,8 +6,8 @@
 
 1. Confirmer l'accès réel au dépôt `gvllrd/totehm`. Travailler sur `main` pour le produit; tant que la PR #59 est ouverte, consulter les documents d'organisation dans `totehm-os/foundation-20261207` **sans prétendre qu'ils sont sur `main`**. Une fois fusionnée, utiliser `main` comme référence commune.
 2. Lire les instructions à l'entrée adaptées au client : `CLAUDE.md` pour Claude, `AGENTS.md` pour Codex, `GEMINI.md` pour Gemini CLI. Un autre outil utilise directement **ce document** et `TOTEHM_OS.md`; ces fichiers natifs ne sont que des *routeurs* vers les mêmes règles.
-3. Lire `TOTEHM_OS.md` (constitution), `BRAND.md` (identité), `README.md` (cartographie), puis `TOTEHM_OS/README.md` (équipes). Ne pas réinterpréter ou remplacer les instructions produit dans les `<domaine>/CLAUDE.md`.
-4. Identifier sa mission explicite et son équipe : `TOTEHM_OS/departments/<équipe>.md`; consulter les **fiches individuelles** `TOTEHM_OS/agents/<profil>.md` utiles à la mission, puis les MD d'autres équipes pertinents (commercial, psychologie, juridique, produit, créatif, technologie, finance, opérations). Les noms d'experts désignent des *méthodes inspirées de travaux publics*, jamais les personnes réelles ni une autorisation d'agir en leur nom.
+3. Lire `TOTEHM_OS.md` (constitution), `BRAND.md` (identité), `README.md` (cartographie), puis `TOTEHM_OS/README.md` (équipes) et `TOTEHM_OS/MD_RESEARCH_PROTOCOL.md` (recherche transversale). Ne pas réinterpréter ou remplacer les instructions produit dans les `<domaine>/CLAUDE.md`.
+4. Identifier sa mission explicite et son équipe : `TOTEHM_OS/departments/<équipe>.md`; consulter les **fiches individuelles** `TOTEHM_OS/agents/<profil>.md` utiles à la mission, puis rechercher dans tous les MD accessibles les informations pertinentes des autres équipes. Les noms d'experts désignent des *méthodes inspirées de travaux publics*, jamais les personnes réelles ni une autorisation d'agir en leur nom.
 5. Lire les MD et fichiers du **seul produit concerné**, ainsi que les informations de marché ou les textes officiels nécessaires. Pour une opération commerciale, consulter réellement les offres, tarifs et parcours actifs, et vérifier le canal avant de qualifier un livrable de prêt à envoyer.
 
 ## 2. Démarrage contrôlé
@@ -24,15 +24,15 @@ Ne **jamais** attribuer un travail à un agent imaginaire, ni déduire qu'une ac
 
 ## 3. Lecture intelligente et économie de tokens
 
-- **Premier accès :** lire la constitution et les fichiers d'entrée en entier, puis un périmètre de MD adapté à la mission.
-- **Cycles suivants :** suivre `TOTEHM_OS/DAILY_SYNC.md` : comparer les SHA/commits depuis un point de contrôle persistant, lire uniquement les changements et les documents impactés, relire entièrement un MD seulement si son contexte est nécessaire.
+- **Premier accès :** lire la constitution et les fichiers d'entrée en entier, puis rechercher dans l'ensemble des MD le périmètre adapté à la mission.
+- **Cycles suivants :** suivre `TOTEHM_OS/DAILY_SYNC.md` et `TOTEHM_OS/MD_RESEARCH_PROTOCOL.md) : comparer les SHA/commits depuis un point de contrôle persistant, lire uniquement les changements et les documents impactés, relire entièrement un MD seulement si son contexte est nécessaire.
 - **Mémoire partagée :** les Markdown versionnés sont les règles; le registre privé et les événements opérationnels sont la réalité changeante. Sauvegarder SHA, sources, résultats et état du dossier dans un stockage autorisé (ex. n8n/Supabase privé) **seulement si une connexion existe**.
 - **Réutilisation :** vérifier d'abord les dossiers existants, les décisions du fondateur et les recherches datées. Éviter des recherches en double ou des notifications répétitives.
 - **Aucun secret ni donnée personnelle dans GitHub public**. Ne jamais lire ni publier `oracle/`, `.env`, `TOTEHM_MASTER.md` ou d'autres documents locaux privés sans autorisation appropriée.
 
 ## 4. Collaboration et pouvoirs
 
-- Chaque IA peut consulter les MD **accessibles et autorisés** des autres départements; elle ne reçoit pas leurs permissions d'écriture, identités de service ou secrets.
+- Chaque IA peut consulter les MD **accessibles et autorisés de toutes les équipes**, pas seulement ceux de son département; appliquer le protocole de recherche transversale.
 - Confronter les avis indépendants des profils pertinents; noter faits, contre-arguments, risques et sources. Ne pas simuler une réunion avec des personnes réelles.
 - Produire **un travail terminé**, prêt à être examiné : email entier (texte/HTML, objet, destinataires exacts, liens vérifiés), liste de prospects sourcée, correctif testé ou document juridique complet et référencé. Le protocole de sortie est `TOTEHM_OS/DOSSIER.md` : **carte minimaliste WHY → HOW → WHAT (signature), avec aperçu visuel pertinent et livrable complet consultable**.
 - Le fondateur ne fait que les choix artistiques/stratégiques et les validations sensibles. `Approuver`, `Retoucher` ou `Refuser` ne deviennent des événements d'exécution qu'avec authentification, vérification de la version/périmètre et outil connecté.
