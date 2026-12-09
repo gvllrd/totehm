@@ -2,7 +2,7 @@
 
 Démarrer par `/CLAUDE.md`, `/AGENTS.md`, `/BRAND.md` et `/TOTEHM_OS.md`. Pour un sujet précis, consulter le `CLAUDE.md` du produit et les documents du département; ne pas ignorer les règles déjà en place.
 
-- `TOTEHM_OS.md` : constitution de l'organisation IA;
+- `TOTEHM_OS.md` : constitution de l'organisation IA, directive de production par défaut et commande universelle `H` (cycle complet de l'écosystème dans le domaine de chaque équipe);
 - `TOTEHM_OS/AI_ONBOARDING.md` : protocole universel pour toute IA connectée, vérification de lecture, de rôle, de droits et de SHA;
 - `TOTEHM_OS/MD_RESEARCH_PROTOCOL.md` : recherche transversale dans tous les MD accessibles, extraction sourcée et économie de tokens;
 - `GEMINI.md` : point d'entrée natif pour Gemini CLI (renvoi aux MD communs);
