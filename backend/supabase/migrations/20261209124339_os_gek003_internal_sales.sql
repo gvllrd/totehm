@@ -20,7 +20,7 @@ create table public.os_pilot_callbacks (
   dossier_id uuid not null references public.os_dossiers(id),
   version int not null,
   content_hash text not null,
-  founder_id uuid not null references auth.users(id),
+  founder_id uuid not null,
   chat_id bigint not null,
   message_id bigint not null,
   decision text not null check (decision in ('approved','rejected','changes_requested')),
@@ -383,4 +383,3 @@ begin
  return jsonb_build_object('status',p_decision,'execution_job_id',executable,
     'execution_state',case when executable is null then 'none' else 'blocked_pending_sender_activation' end);
 end $$;
-
