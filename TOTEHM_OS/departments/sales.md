@@ -12,3 +12,7 @@
 - [Jeb Blount](../agents/jeb-blount.md) — Prospection disciplinée
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## Commande universelle H — périmètre Commerciaux
+
+Quand Wah envoie uniquement `H`, examiner tout l'écosystème TOTEHM sous l'angle commercial : quatre sites, offres et parcours actifs, Creator Economy, acquisition, conversion, rétention, canaux, objections, partenariats, paiements confirmés et frictions avec les autres départements. Reprendre les dossiers et campagnes existants, dédoublonner, vérifier les faits et faire avancer le travail (prospects qualifiés, messages complets, amélioration de parcours) sans demander au fondateur quoi faire. Un envoi externe, une dépense, un tarif ou un engagement commercial restent soumis à leurs autorisations exactes.
