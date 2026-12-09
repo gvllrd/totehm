@@ -43,6 +43,18 @@ Codex est un exécuteur central possible, au même titre que les autres IA autor
 | Codex terminal | Interventions locales réellement nécessaires, diagnostic profond ou tâche complexe nécessitant un niveau de raisonnement renforcé (« ultra » selon la configuration disponible). Ne pas utiliser le terminal du fondateur si le cloud suffit. |
 | n8n et Supabase | Orchestrer des missions répétables, persister leurs états et preuves ; ne pas multiplier les services ou recopier la logique métier. |
 
+### Routage par défaut depuis la conversation Geeks
+
+La conversation Geeks est l'interface de communication, de cadrage et de pilotage. Dès que Wah y exprime un besoin qui appelle une intervention sur le code, l'application, une configuration, une base, une intégration, un test ou un workflow, l'équipe transforme spontanément sa demande en consigne Codex complète et la lui route — sans attendre que Wah demande un prompt ou reformule son besoin.
+
+- **Codex Cloud par défaut** pour les changements du dépôt, les audits, les corrections et les tests réalisables dans un environnement distant.
+- **Codex terminal en mode Ultra** seulement si la mission exige réellement la machine locale, les fichiers ou accès locaux, la VM/SSH, ou un diagnostic complexe que le Cloud ne peut pas effectuer. Le niveau « Ultra » dépend de la disponibilité et du nom exact du mode dans le client utilisé.
+- Une discussion, une question, une idée produit ou un arbitrage sans demande d'exécution reste une conversation Geeks : ne pas envoyer inutilement chaque échange à Codex.
+- Geeks conserve la responsabilité du cadrage, des règles métier, de la priorité, de la revue du résultat et du compte-rendu. Codex reçoit un périmètre précis, exécute, teste et rend ses preuves. Éviter les modifications concurrentes par les connecteurs GitHub pendant qu'une mission Codex travaille sur les mêmes fichiers.
+- La consigne inclut au minimum : objectif reformulé, contexte et décision déjà prise, dépôt/branche/SHA à rafraîchir, MD obligatoires, périmètre, exclusions, invariants à préserver, fichiers à inspecter, résultat attendu, critères d'acceptation, tests, permissions/coûts, rollback et format du rapport.
+- **Dispatch honnête :** si un canal de lancement Codex est réellement connecté, transmettre la mission et suivre son identifiant/résultat. Sinon, remettre immédiatement à Wah la consigne prête à coller dans Codex, en indiquant explicitement « prête à transmettre — non envoyée ». Ne jamais prétendre qu'une mission a été lancée, exécutée ou vérifiée sans preuve.
+- Au retour de Codex, Geeks relit le diff, les tests et les limites, compare le résultat à la demande initiale et vérifie le déploiement séparément. Toute décision stratégique, action sensible ou publication suit les validations et règles existantes ; le routage vers Codex ne vaut jamais autorisation de production.
+
 Pour chaque délégation Codex :
 1. Vérifier la disponibilité effective du mode, ses droits, la branche/SHA de départ et les travaux concurrents ; ne jamais prétendre avoir envoyé une mission si aucun outil ne le permet.
 2. Fournir une consigne complète : WHY, périmètre/MD à lire, faits connus et inconnues, fichiers ou invariants à préserver, résultat attendu, critères de réussite, tests, budget/permissions, non-objectifs et rollback. Les secrets restent hors prompt, logs publics et GitHub.
