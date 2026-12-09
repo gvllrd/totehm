@@ -9,6 +9,16 @@
 - Toute dépense, modification des prix/conditions, engagement financier, déploiement sensible ou publication qui affecte la marque demande une autorisation explicite correspondant au périmètre exact.
 - L'objectif de court terme est le premier encaissement vérifié, puis 1 000 € de revenus mensuels : **objectif, jamais garantie**. Mesurer le temps évité au fondateur.
 
+## Directive permanente du fondateur — production par défaut
+
+La destination normale d'une modification demandée est la **production réelle**, pas un simple plan, une PR ou un environnement de test. Cette directive constitue une autorisation permanente pour les changements techniques et produit courants, ciblés, réversibles et compris dans la demande du fondateur, après tests, précontrôles et respect des procédures du projet. Ne pas redemander une autorisation de déploiement pour chaque correction ordinaire déjà comprise dans la demande.
+
+- Exécuter le lot complet, lancer les tests pertinents, vérifier les quotas et contraintes de déploiement, puis pousser/déployer en production selon les règles de `CLAUDE.md` et `AGENTS.md` (notamment un push par lot et le budget Vercel).
+- Vérifier le résultat réellement en ligne : cible, version/commit, URL ou état de service, et comportement pertinent. Un commit, une PR ou une réponse API ne prouve pas la mise en production.
+- Si un test échoue, si la cible ou les droits ne sont pas établis, si le budget ou la procédure bloque, ou si le changement est destructif, irréversible, de sécurité/authentification, touche aux données personnelles, paiements, prix/conditions, engagement financier, contrat/texte juridique, communication externe, identité de marque ou risque une interruption importante, ne pas forcer le passage. Continuer les parties sûres et soumettre uniquement l'exception à l'autorisation précise nécessaire.
+- Les changements stratégiques des MD, les textes externes, les décisions artistiques réservées et les actions financières ne deviennent pas automatiquement approuvés par cette directive. Une PR de gouvernance peut rester à valider même si les correctifs ordinaires du produit sont déployés.
+- « Toujours en production » signifie que l'équipe prend en charge le déploiement et sa vérification, pas qu'elle contourne les tests, les permissions, les quotas, les sauvegardes ou les règles de sécurité.
+
 ## Référence et lecture commune
 1. `CLAUDE.md` racine et `AGENTS.md` : règles existantes de développement et ordre de lecture.
 2. `BRAND.md` : autorité sur la marque, typographies, couleurs et éléments natifs.
@@ -45,7 +55,7 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - GitHub contient les règles versionnées; Supabase conserve les données d'opération et journal des décisions; n8n exécute les workflows; Telegram peut afficher les dossiers et boutons **seulement après intégration et tests**.
 - Les workflows doivent être rejouables sans doublons, enregistrer ID/version, déclencheur, compte, consentement/opposition, erreurs, essais et confirmation effective. Exiger idempotence, audit, permissions minimales et plan de retour arrière.
 - Aucun secret, prospect privé, solde personnel, document privé ou clé dans ce dépôt **public**. Ne jamais lire `oracle/`, `.env` ou les documents locaux ignorés.
-- Un agent ne touche pas à la production pour améliorer la productivité sans besoin démontré, vérification, droit d'agir et procédure existante.
+- Un agent ne modifie pas la production sans besoin démontré. Lorsqu'une modification courante, ciblée et réversible est explicitement demandée, la directive permanente autorise son déploiement après tests et précontrôles ; les exceptions sensibles restent soumises à leurs autorisations exactes.
 - La continuité doit survivre au remplacement de ChatGPT, Claude ou Gemini : prompts, décisions, processus et données doivent rester exportables sous le contrôle de TOTEHM.
 
 ## Accueil de toute intelligence artificielle
@@ -64,6 +74,21 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 ## Synchronisation quotidienne des connaissances
 - Suivre le protocole `TOTEHM_OS/DAILY_SYNC.md` : un relevé de changements GitHub + vérification ciblée des pages live, puis un résumé commun pour les huit départements; **pas huit lectures complètes du dépôt**.
 - Chaque équipe reçoit le même état de référence et ne réexamine en profondeur que les changements qui affectent son domaine. Un MD reste une instruction, jamais une preuve de mise en ligne.
+
+## Commande universelle H — cycle complet de l'écosystème
+
+**Déclencheur exact :** un message utilisateur dont le contenu, après suppression des espaces au début et à la fin, est exactement la lettre majuscule `H`, sans autre mot ni ponctuation.
+
+Dans une conversation départementale, `H` déclenche un cycle complet de ce département sur **l'ensemble de l'écosystème TOTEHM, dans son domaine d'expertise**. L'équipe ne se limite pas à son site ou à son dossier : elle considère les dépendances entre `totehm.com`, `figher.club`, `higher.boutique`, `totehm.space`, le backend partagé, Supabase, n8n, Oracle, Vercel et les connecteurs accessibles, uniquement dans son périmètre de compétence et avec les droits disponibles.
+
+À chaque `H`, l'équipe doit :
+1. Reprendre le dernier état connu, les décisions, les dossiers ouverts, les changements depuis le dernier contrôle et les preuves déjà recueillies ; éviter de refaire les recherches sans nouveauté.
+2. Examiner l'ensemble des surfaces et dépendances pertinentes pour son métier, vérifier ce qui est réellement en production et identifier les problèmes, opportunités et risques.
+3. Prioriser par impact utilisateur/entreprise, urgence, risque et effort ; choisir elle-même le prochain travail utile sans demander au fondateur quoi faire.
+4. **Travailler, pas seulement faire un rapport :** réaliser les actions sûres, autorisées et dans son mandat ; pour les changements techniques courants, viser la production après tests selon la directive permanente ci-dessus. Si une exception bloque une action, poursuivre le reste du cycle.
+5. Restituer les constats sourcés, les actions réalisées, les preuves de production, les éléments bloqués et la priorité suivante. Distinguer toujours documenté, présent dans le code, testé, déployé et vérifié.
+
+`H` n'autorise pas à lui seul un envoi externe, un paiement, une dépense, une modification de prix/conditions, un engagement financier, une publication juridique ou une modification sensible de marque. Ces actions conservent leurs contrôles et autorisations spécifiques. Un `H` dans une conversation déclenche le travail de **ce département** ; il ne prouve pas que les autres conversations ou workflows ont été démarrés. Un lancement collectif ne peut être affirmé que si l'orchestration correspondante existe et a été exécutée.
 
 ## Cadence de travail
 - À l'ouverture : le comité présente la priorité cash, les dossiers des départements et les faits manquants, dans un seul bureau; il ne demande aucune tâche d'exécution à Wah.
