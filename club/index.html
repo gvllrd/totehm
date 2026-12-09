@@ -88,9 +88,9 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 
 #who .mc:not(.is-in){max-width:calc(62vw - 40px)!important}
 
-/* Les commandes de Radar et Grid partagent les touches SELECT de Totehm. */
-#rdr-mode{position:fixed;left:50%;bottom:calc(48px + var(--bot));translate:-50% 0;z-index:95}
-#rdr-flt{position:fixed;top:calc(63px + var(--top));left:0;right:0;z-index:92;display:flex;justify-content:center;pointer-events:none}
+/* Les vues Search partagent les touches PS2 ; la navigation primaire reste SEARCH / ADD. */
+#rdr-mode{position:fixed;left:50%;top:calc(62px + var(--top));translate:-50% 0;z-index:95}
+#rdr-flt{position:fixed;top:calc(63px + var(--top));right:12px;left:auto;z-index:95;display:flex;justify-content:center;pointer-events:auto}
 #rdr-flt button{pointer-events:auto}
 :is(#rdr-mode,#rdr-flt) .k2r{--k2r-w:31px;--k2r-h:24px;min-width:46px}
 :is(#rdr-mode,#rdr-flt) .k2l{opacity:1;color:#b5b5c3}
@@ -101,6 +101,25 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 #rdr-flt .k2r.is-on:not(:active,.is-press,.is-tap) .k2k{filter:brightness(1.25)}
 #rdr-say{position:fixed;top:calc(106px + var(--top));left:10px;right:10px;z-index:91;text-align:center;margin:0;
   font:400 9px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+#club-actions{position:fixed;left:50%;bottom:calc(14px + var(--bot));translate:-50% 0;z-index:96;display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,4vw,30px);width:min(94vw,480px)}
+#club-actions .k2r{min-width:48px}
+#club-actions .k2r .k2l{font-size:8px;letter-spacing:.14em;color:#a6a6b0}
+#club-actions .k2r[aria-pressed="true"] .k2l{color:#fff}
+#rdr-plus.add-spot{width:clamp(116px,30vw,150px);min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  border:0;background:none;color:#bdbdc6;cursor:pointer;padding:0 4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.add-spot-art{width:64px;height:64px;display:grid;place-items:center;border:1px dashed rgba(190,190,205,.55);border-radius:50%;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.add-spot-art svg{width:44px;height:44px;display:block}
+.add-spot-label{font:700 8px/1.3 var(--mono);letter-spacing:.12em;text-align:center;color:#a9a9b5}
+#rdr-plus:active .add-spot-art,#rdr-plus.is-press .add-spot-art{transform:translateY(3px) scale(.96);background:#16161c;border-color:#fff}
+@media(hover:hover){#rdr-plus:hover .add-spot-art{border-color:#fff}#rdr-plus:hover .add-spot-label{color:#fff}}
+#club-disc{transition:opacity .25s,visibility 0s}
+body.is-detail #club-actions,body.is-nspot #club-actions,body.is-sf #club-actions,body.is-dc #club-actions,body.is-scrolled #club-actions{
+  opacity:0;visibility:hidden;pointer-events:none}
+#cmp,#rdr-down,#rdr-list{display:none!important}
+#rdr-list[hidden]{display:none!important}
+@media(max-height:520px){#club-actions{bottom:calc(7px + var(--bot));gap:10px}#rdr-plus.add-spot{min-height:74px}.add-spot-art{width:48px;height:48px}}
+@media(max-width:360px){#club-actions{gap:8px}#rdr-plus.add-spot{width:110px}.add-spot-label{font-size:7px}}
 
 /* ══ LES VUES — chacun DÉFILE librement sous l'en-tête ══ */
 .view{position:fixed;inset:0;z-index:10;visibility:hidden;opacity:0;transition:opacity .28s ease,visibility 0s .28s;
@@ -1139,7 +1158,7 @@ body:has(.mc.is-in) #club-disc:hover,
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol></svg>
 <div id="who"><button id="member" class="mc" type="button" aria-label="Connect"><i></i><span id="member-txt">CONNECT</span></button><a id="terms" class="mc-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a></div>
 
-<div id="rdr-mode">
+<div id="rdr-mode" role="group" aria-label="Search view">
   <button id="rdr-select" type="button" class="k2r is-select" data-hover-art aria-label="Grid view" aria-pressed="false" aria-controls="v-radar v-grid">
     <i class="k2k" aria-hidden="true"></i><span class="k2l" aria-hidden="true"><span class="radar-label">Radar</span><span class="grid-label">Grid</span></span>
   </button>
@@ -1150,8 +1169,29 @@ body:has(.mc.is-in) #club-disc:hover,
   </button>
 </div>
 <p id="rdr-say" role="status" aria-live="polite"></p>
-<!-- A visitor meets the Club's promise before its tools; a member goes straight to the Radar. -->
-<button id="club-disc" class="chip" type="button">Discover the Club</button>
+<nav id="club-actions" aria-label="Club navigation">
+  <button id="club-search" class="k2r is-select" type="button" aria-pressed="true" aria-label="Search spots">
+    <i class="k2k" aria-hidden="true"></i><span class="k2l">SEARCH</span>
+  </button>
+  <button id="rdr-plus" class="add-spot" type="button" data-nspot="" aria-label="Add a TOTEHM Spot">
+    <span class="add-spot-art" aria-hidden="true">
+      <svg viewBox="0 0 64 64" role="presentation">
+        <defs><mask id="add-paper-mask"><rect x="4" y="5" width="56" height="54" rx="1" fill="#fff"/>
+          <circle cx="18" cy="5" r="4" fill="#000"/><circle cx="32" cy="5" r="4" fill="#000"/><circle cx="46" cy="5" r="4" fill="#000"/>
+          <circle cx="18" cy="59" r="4" fill="#000"/><circle cx="32" cy="59" r="4" fill="#000"/><circle cx="46" cy="59" r="4" fill="#000"/>
+          <circle cx="4" cy="19" r="4" fill="#000"/><circle cx="4" cy="32" r="4" fill="#000"/><circle cx="4" cy="45" r="4" fill="#000"/>
+          <circle cx="60" cy="19" r="4" fill="#000"/><circle cx="60" cy="32" r="4" fill="#000"/><circle cx="60" cy="45" r="4" fill="#000"/>
+        </mask></defs>
+        <rect x="4" y="5" width="56" height="54" fill="#777780" mask="url(#add-paper-mask)"/>
+        <path d="M25 25h14M32 18v14" stroke="#d7d7df" stroke-width="2" stroke-linecap="square"/>
+      </svg>
+    </span>
+    <span class="add-spot-label">ADD A TOTEHM SPOT</span>
+  </button>
+  <button id="club-disc" class="k2r is-start" type="button" aria-label="Start Discover">
+    <i class="k2k" aria-hidden="true"></i><span class="k2l">START</span>
+  </button>
+</nav>
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="cd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover FIGHER CLUB" hidden>
   <div class="dc-hero" aria-hidden="true">
     <div class="dc-o" data-o="0 1 2 3 4 5 6" id="cd-o"><div class="cd-art">
@@ -1194,9 +1234,9 @@ body:has(.mc.is-in) #club-disc:hover,
         <img src="/favicon.svg" width="20" height="20" alt="">
       </button>
     </div>
-    <div id="rdr-plus" hidden><button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot"><b aria-hidden="true">+</b><span>Spot</span></button></div>
+
   </div>
-  <div id="rdr-list" aria-label="Spots around me"></div>
+  <div id="rdr-list" aria-label="Spots around me" hidden></div>
 </section>
 <aside id="rdr-choix-carte" role="dialog" aria-modal="true" aria-label="Choose a place" hidden>
   <div class="rd-map">
@@ -1400,7 +1440,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-06-touche-position';
+const BUILD = '2026-12-09-club-search-add-ps2';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
@@ -2936,7 +2976,7 @@ const GRID = (() => {
   function peindre(){
     const b = $('rdr-g-f'); if(!b) return;
     L = CLUBSP.items(); etat.tuiles = L.length;
-    const plus = me ? '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot"><span aria-hidden="true">+</span></button>' : '';
+    const plus = '';
     b.innerHTML = '<div class="tlg">' + plus + L.map(tuile).join('') + '</div>'
       + (!L.length && CLUBSP.err === 'signin' ? '<p class="empty" style="position:static;margin-top:30vh">' + VIDE_CONNECT + '</p>' : '');
     arreterTemps?.(); arreterTemps=suivreTempsGrille(b,L);
@@ -4380,7 +4420,14 @@ const NSPOT=creerPriseSpot({
   avantOuvrir:()=>{ fermerDetail(); sfOpen(false); },
   apresPublier:(quand,pasMedia)=>{ CLUBSP.montrer(quand); dire(pasMedia?'announced · the media did not go':''); }
 });
-$('rdr-plus').addEventListener('click',e=>{ if(e.target.closest('[data-nspot]')) NSPOT.ouvrir(); });
+$('rdr-plus').addEventListener('click',()=>NSPOT.ouvrir());
+$('club-search').addEventListener('click',()=>{
+  if(NSPOT.ouvert()) NSPOT.fermer();
+  if(DETAIL) fermerDetail();
+  if(CD.etat().ouvert) CD.fermer();
+  MODE.set('radar');
+  $('club-search').setAttribute('aria-pressed','true');
+});
 
 /* ══ LE COIN MEMBRE — CONNECT WITH MY TOTEHM seul ; connecté, le NOM seul, qui ramène à COM.
    Il n'y a PAS de bouton SORTIR ici : sortir de totehm.com sort de partout (le numéro de sortie). ══ */
@@ -4389,7 +4436,7 @@ function paintMember(){
   $('member-txt').textContent = me ? (PSEUDO || 'MY TOTEHM') : 'CONNECT';
   $('member').setAttribute('aria-label', me ? 'My TOTEHM' : 'Connect');
   $('terms').classList.toggle('hide', !!me);
-  $('rdr-plus').hidden = !me;
+  $('rdr-plus').hidden = false;
 }
 $('member').onclick = () => me ? ssoVersDomaine(sb, 'com', COM + '/totehm#in') : ssoLogin(false);
 /* ══ FIGHER CLUB DISCOVER · an animated narrative like totehm.com, on the shared Discover engine ══ */
@@ -4412,7 +4459,7 @@ const CD = (() => {
     origine = null;
   }
   $('club-disc').onclick = ouvrir; $('cd-x').onclick = fermer;
-  cta.onclick = () => { fermer(); if(me) NSPOT.ouvrir(); else ssoLogin(false); };
+  cta.onclick = () => { fermer(); NSPOT.ouvrir(); };
   window.addEventListener('keydown', e => {
     if(!ouvert) return;
     if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
