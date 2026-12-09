@@ -1152,6 +1152,13 @@ body:has(.mc.is-in) #club-disc:hover,
 #rdr-new .lv-note:hover,
 #cap-note:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 }
+/* Navigation primaire : START et ADD restent dans le rail bas, sans hériter de leurs anciens ancrages flottants. */
+#club-actions #rdr-plus.add-spot{position:relative;left:auto;top:auto;right:auto;bottom:auto;z-index:auto}
+#club-actions #club-disc.k2r{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;z-index:auto;
+  width:auto;min-width:48px;height:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+body:has(.mc.is-in) #club-actions #club-disc.k2r{left:auto;right:auto;bottom:auto;transform:none;padding:0;background:none}
+#club-actions #club-disc.k2r .k2k{width:24px;height:22px}
+#club-actions #club-disc.k2r .k2l{color:#a6a6b0}
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style></head>
 <body class="rdr-radar">
