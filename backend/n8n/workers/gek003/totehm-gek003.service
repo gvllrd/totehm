@@ -10,7 +10,7 @@ Group=totehm-gek003
 WorkingDirectory=/opt/totehm-gek003
 Environment=GEK003_ENDPOINT=https://abujjbkbbiumxrokozph.supabase.co/functions/v1/os-gek003
 LoadCredential=gateway:/etc/totehm-gek003/runner-token
-ExecStart=/usr/bin/node /opt/totehm-gek003/runner.mjs
+ExecStart=/opt/totehm-gek003/node /opt/totehm-gek003/runner.mjs
 TimeoutStartSec=155s
 KillMode=control-group
 PrivateTmp=yes

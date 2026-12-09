@@ -7,7 +7,7 @@ work=$(mktemp -d)
 trap 'rmdir "$work"' EXIT
 cd "$work"
 # The dedicated runtime owns only its Codex authentication. The supervisor owns the gateway credential.
-/usr/bin/timeout --kill-after=5s 110s /usr/local/bin/codex \
+/usr/bin/timeout --kill-after=5s 110s /opt/totehm-gek003/codex \
   --ask-for-approval never exec - --cd "$work" --skip-git-repo-check --ephemeral \
   --ignore-user-config --ignore-rules --sandbox read-only --disable shell_tool --disable plugins --disable shell_snapshot --enable skip_host_skill_discovery \
   -c 'web_search="disabled"' -c 'model_reasoning_effort="low"' \

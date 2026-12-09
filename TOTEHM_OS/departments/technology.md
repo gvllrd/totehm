@@ -32,3 +32,9 @@ L’ouverture du bureau exige l’identité exacte du fondateur, liée par le pa
 Le lot et ce compte-rendu sont commités sur la branche locale `codex/gek-003-pilot`. Le compteur Vercel sur 24 h n’est pas accessible depuis cette session, ce qui laisse la publication GitHub en attente.
 
 Sources · [mission et audit GEK-002](https://github.com/gvllrd/totehm/blob/d8cf66f06f7f5f2260d24665a583f4d9b3c3e9fb/TOTEHM_OS/departments/technology.md), [PR Vendeurs #60](https://github.com/gvllrd/totehm/pull/60), [tests SQL du registre](../../tests/sql/gek003_selftest.sql), [tests Telegram et runner](../../tests/fn/gek003.mjs), [Telegram Bot API](https://core.telegram.org/bots/api), [Codex non interactif](https://learn.chatgpt.com/docs/non-interactive-mode).
+
+### Reprise Direction — 09/12/2026
+
+La version `3003c6f7-7911-45db-b092-a3488fe5bff4` du [workflow n8n GEK-003](https://n8n.higher.boutique/workflow/dxwbF8zRFSxXtYdl) est publiée pour son seul appelant interne autorisé, le workflow Direction qui reste inactif. Les deux identifiants Bearer distincts sont associés et limités par la passerelle Supabase `os-gek003` v2. La migration `20261209131303` conserve uniquement leurs empreintes sous RLS. Les essais depuis Oracle ont vérifié le retour 200 sur la mission existante et le refus des rôles croisés (403). La tâche et le dossier restent uniques. Aucun lancement n8n ni envoi commercial n’est attesté.
+
+Oracle contient le kit GEK-003 et les binaires vérifiés de Node 24.18.0 et Codex 0.175.0. Le timer est inactif. Une authentification Codex dédiée et autorisée reste requise. La sonde Telegram 3780 confirme le fonctionnement du webhook existant, mais aucun compte administrateur n’a encore établi la liaison au moment du contrôle. Le bureau privé reste désactivé. Les compteurs de décision, d’exécution Codex en production et de `sales_send` restent à zéro. [Accès et retour arrière](../../backend/n8n/README.md#gek-003--creator-economy)
