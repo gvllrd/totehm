@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "checks"],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "changes_needed"] },
+    "summary": { "type": "string" },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "deduplicated", "sources_consistent", "scope_respected"],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "deduplicated": { "type": "boolean" },
+        "sources_consistent": { "type": "boolean" },
+        "scope_respected": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "database_unavailable" }, 503);
     if (!data) {
       const current = await db.from("os_jobs").select("id,status,created_at")
-        .eq("idempotency_key", idempotency).single();
+        .eq("idempotency_key", idempotency).eq("kind", "sales_research").single();
       if (current.error) return reply({ error: "database_unavailable" }, 503);
       return reply({ ok: true, job: current.data, existing: true });
     }
@@ -70,9 +70,10 @@ Deno.serve(async (req: Request) => {
     const [dossiers, jobs] = await Promise.all([
       db.from("os_dossiers")
         .select("id,department,status,version,title,why_text,how_text,what_text,content_hash,created_at")
-        .order("created_at", { ascending: false }).limit(10),
+        .is("pilot_phase", null).order("created_at", { ascending: false }).limit(10),
       db.from("os_jobs")
         .select("id,kind,status,attempts,created_at")
+        .in("kind", ["sales_research", "sales_send"])
         .order("created_at", { ascending: false }).limit(10)
     ]);
     if (dossiers.error || jobs.error) return reply({ error: "database_unavailable" }, 503);
@@ -81,7 +82,7 @@ Deno.serve(async (req: Request) => {
   if (action === "read") {
     const id = String(body.dossier_id ?? "");
     if (!/^[0-9a-f-]{36}$/i.test(id)) return reply({ error: "invalid_dossier" }, 422);
-    const { data, error } = await db.from("os_dossiers").select("*").eq("id", id).single();
+    const { data, error } = await db.from("os_dossiers").select("*").eq("id", id).is("pilot_phase", null).single();
     if (error || !data) return reply({ error: "not_found" }, 404);
     return reply({ ok: true, dossier: data });
   }

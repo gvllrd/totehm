@@ -69,3 +69,7 @@ L'accès aux RPC est réservé au rôle de service. Les jetons restent uniquemen
 1. Déployer/configurer un worker n8n sur l'instance Oracle existante, avec authentification, un moteur de recherche et un fournisseur IA explicite.
 2. Tester une mission et un dossier avec sources réelles, sans envoyer.
 3. Construire ensuite le flux d'exécution envoyé après signature. Il devra vérifier le hash immuable, les adresses exactes et les oppositions.
+
+## GEK-003 — revue interne Creator Economy
+
+Le [pilote GEK-003](departments/technology.md#gek-003--compte-rendu-aux-geeks-à-la-direction-et-aux-vendeurs) ajoute les types de mission `sales_pilot_prepare` et `sales_internal_execute` au registre. La décision versionnée du pilote passe par TotehmBot et la fonction transactionnelle dédiée. L’API commerciale historique exclut les dossiers GEK-003. Le `sales_send` historique reste bloqué. Voir le [runbook GEK-003](../backend/n8n/README.md#gek-003--creator-economy) pour les limites et l’état.

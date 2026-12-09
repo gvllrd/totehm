@@ -7,6 +7,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { liveWarm, LIVE_RADIUS_M } from "../_shared/live.ts";
 import {handleTrackingUpdate} from "../_shared/tracking-bot.ts";
 import {createTelegramTransport,TelegramAPIError} from '../_shared/tracking-telegram.ts';
+import {handlePilotUpdate} from "../_shared/os-gek003-telegram.ts";
+import {equalSecret} from "../_shared/os-gek003-auth.ts";
 import {createTrackingTick} from "../_shared/tracking-tick.ts";
 
 const admin = createClient(
@@ -290,7 +292,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return ok();
 
   const expected = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
-  if (!expected || req.headers.get("x-telegram-bot-api-secret-token") !== expected) {
+  if (!equalSecret(req.headers.get("x-telegram-bot-api-secret-token"), expected)) {
     return new Response("forbidden", { status: 403 });
   }
 
@@ -301,6 +303,9 @@ Deno.serve(async (req) => {
     // Personal data stays in the linked person's private Telegram conversation.
     const origin=u.callback_query?.message??u.message, sender=u.callback_query?.from??u.message?.from;
     if(origin&&(origin.chat?.type!=="private"||String(origin.chat.id)!==String(sender?.id)))return ok();
+    const founder = Deno.env.get("OS_GEK003_TELEGRAM_ENABLED") === "true"
+      ? Deno.env.get("OS_GEK003_FOUNDER_ID") : undefined;
+    if (await handlePilotUpdate(admin, u, tg, founder)) return ok();
     if(await handleTrackingUpdate(admin,u,tg))return ok();
     // ═══════════════════════════════════════════════════════════════════
     // UN BOUTON

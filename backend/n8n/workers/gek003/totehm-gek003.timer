@@ -1,0 +1,10 @@
+[Unit]
+Description=TOTEHM GEK-003 runner polling
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

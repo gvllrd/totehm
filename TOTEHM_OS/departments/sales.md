@@ -12,3 +12,7 @@
 - [Jeb Blount](../agents/jeb-blount.md) — Prospection disciplinée
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## GEK-003 — premier dossier Creator Economy
+
+Une mission et un dossier Vendeurs v1 sont enregistrés et attendent une décision du fondateur. Le mandat couvre le contrôle interne uniquement. L’approbation du dossier déclenche au plus une exécution Codex et la validation du rapport ne crée aucune tâche. Le [compte-rendu et les preuves](technology.md#gek-003--compte-rendu-aux-geeks-à-la-direction-et-aux-vendeurs) donnent l’état de production et le retour arrière.
