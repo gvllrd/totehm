@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 
 const checks = ["complete", "deduplicated", "sources_consistent", "scope_respected"];
@@ -113,7 +114,18 @@ if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
     if (endpoint.href !== "https://abujjbkbbiumxrokozph.supabase.co/functions/v1/os-gek003") {
       throw new Error("endpoint");
     }
-    const token = (await readFile(process.env.CREDENTIALS_DIRECTORY + "/gateway", "utf8")).trim();
+    const credential = await open("/etc/totehm-gek003/runner-token", constants.O_RDONLY | constants.O_NOFOLLOW);
+    let token;
+    try {
+      const metadata = await credential.stat();
+      if (!metadata.isFile() || metadata.uid !== 0 || metadata.gid !== process.getgid() ||
+          (metadata.mode & 0o777) !== 0o640 || metadata.size > 256) {
+        throw new Error("credential_permissions");
+      }
+      token = (await credential.readFile("utf8")).trim();
+    } finally {
+      await credential.close();
+    }
     const model = (await readFile("/etc/totehm-gek003/model", "utf8")).trim();
     if (token.length < 24 || !/^[A-Za-z0-9._-]{1,60}$/.test(model)) throw new Error("configuration");
     const rpc = async (action, data = {}) => {
