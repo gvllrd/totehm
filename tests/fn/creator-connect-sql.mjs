@@ -46,7 +46,7 @@ try {
     .replace(/create table if not exists public.creator_bans/, 'create table public.creator_bans'));
   await db.exec(cutoff.slice(cutoff.indexOf('create or replace function public._creator_ban_guard'), cutoff.indexOf('-- ── les droits')));
   await db.exec('revoke all on function public.creator_offer(text,uuid) from public; grant execute on function public.creator_offer(text,uuid) to service_role');
-  await db.exec(await readFile(path('20261209114227_creator_stripe_connect.sql'),'utf8'));
+  await db.exec(await readFile(path('20261209123252_creator_stripe_connect.sql'),'utf8'));
   eq((await rpc('creator_connect_checkout','Creator',fan,'page')).price_cents,2400);
   eq(await rpc('_subscriber_of',creator,oldFan),true);
   await mode('connect');

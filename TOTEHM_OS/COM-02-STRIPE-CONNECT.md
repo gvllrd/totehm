@@ -37,6 +37,10 @@ Le [dernier avis de travail dans la PR nº 61](https://github.com/gvllrd/totehm/
 4. Retour arrière après activation. Remettre `paused` pour fermer les ventes payantes, expirer les Checkouts Connect encore ouverts, garder les comptes et les webhooks des deux flux pendant la vie des contrats. Garder la migration et l’accès à l’annulation de tous les abonnements. Réconcilier les dernières factures, commissions et remboursements avant tout changement de route commerciale. Une reprise des ventes historiques demande un arbitrage distinct.
 5. Contrôles locaux réussis. PGlite : 31 assertions Connect et 40 assertions de confidentialité des offres créateurs. Webhooks : un test de signature/environnement avec événements fictifs et 36 assertions historiques. Vérification TypeScript des cinq fonctions Edge. Chromium avec Supabase simulé : configuration Stripe depuis Monetize, historique, lien d’onboarding et apparition/retrait du statut public. Une sandbox Connect accessible est requise pour la recette réelle. Les tests locaux ne prouvent ni l’éligibilité ni le barème de HIGHER.
 
+### État en production
+
+La base enregistre la migration additive sous `20261209123252`. Les fonctions Edge `creator-connect` v1, `creator-subscribe` v24, `club-billing` v15, `creator-cut-off` v2 et `stripe-webhook` v55 sont déployées sur le projet TOTEHM. La base est en mode `legacy` et les RPC de réservation sont réservées au serveur. L’activation des Direct Charges reste une opération distincte.
+
 ## WHAT / SIGNATURE
 
 **Objet soumis au fondateur.** Choix du modèle Direct Charges, périmètre du pilote, pays, responsabilité et coûts validés, CGU/CGV versionnées, preuves de test et retour arrière. Le lot reste en attente des preuves sandbox et de l’avis juridique et fiscal, puis de la signature distincte de mise en production.
