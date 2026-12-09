@@ -21,6 +21,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { stripeAccountOptions } from "../_shared/creator-connect.ts";
 import { corsHeaders, SITE_COM } from "../_shared/origins.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
@@ -75,14 +76,14 @@ Deno.serve(async (req) => {
         .ilike("pseudo", pseudo.replace(/[%_\\]/g, (m) => "\\" + m)).maybeSingle();
       if (!p) return Response.json({ error: "nobody" }, { status: 404, headers: cors });
       const { data: cs } = await sb.from("creator_subscriptions")
-        .select("stripe_subscription_id,status")
+        .select("stripe_subscription_id,status,stripe_connect_account")
         .eq("creator_id", p.id).eq("fan_id", user.id).maybeSingle();
-      if (!cs?.stripe_subscription_id || !["active", "trialing"].includes(cs.status)) {
+      if (!cs?.stripe_subscription_id || !["active", "trialing", "unpaid", "past_due"].includes(cs.status)) {
         return Response.json({ error: "not subscribed" }, { status: 404, headers: cors });
       }
       try {
         const sub = await stripe.subscriptions.update(cs.stripe_subscription_id,
-          { cancel_at_period_end: true });
+          { cancel_at_period_end: true }, stripeAccountOptions(cs.stripe_connect_account));
         await sb.from("creator_subscriptions").update({ ending: true })
           .eq("stripe_subscription_id", cs.stripe_subscription_id);
         // Les deux formes de l'API (la fin de période a changé de place en 2025) : jamais `new Date(NaN)`.

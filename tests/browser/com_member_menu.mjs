@@ -9,7 +9,7 @@ const base={signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled
 const iso=n=>new Date(Date.now()+n*60000).toISOString();
 const history=[{id:'old-private',habit:'Deep practice',visibility:'private',starts_at:iso(-60),ends_at:iso(-30),city:'Lisbon'}];
 const network=url=>url.pathname==='/search'?{status:200,contentType:'text/html',body:fs.readFileSync(new URL('../../com/creator.html',import.meta.url))}:url.hostname==='www.figher.club'||url.hostname==='www.higher.boutique'?{status:200,contentType:'text/html',body:'<!doctype html><p>Satellite fixture</p>'}:null;
-const rpc={creator_dashboard:{ok:true,subscribers:12,month_cents:19200,pending_cents:19200,currency:'eur',next_payout:'2026-11-01',threshold_cents:2500,part:80,period:'year',price_cents:2400,min_cents:300,max_cents:100000,enabled:true,open:true},monetization_set:{ok:true},visibility_set:b=>({ok:true,visibility:b.p_visibility}),my_console:base,my_spaces:{ok:true,spaces:history,more:false},totehm_discover:{items:[],total:0,more:false}};
+const rpc={creator_payment_status:{mode:'legacy'},creator_dashboard:{ok:true,subscribers:12,month_cents:19200,pending_cents:19200,currency:'eur',next_payout:'2026-11-01',threshold_cents:2500,part:80,period:'year',price_cents:2400,min_cents:300,max_cents:100000,enabled:true,open:true},monetization_set:{ok:true},visibility_set:b=>({ok:true,visibility:b.p_visibility}),my_console:base,my_spaces:{ok:true,spaces:history,more:false},totehm_discover:{items:[],total:0,more:false}};
 const ready=async(browser,options={})=>{const sample=await page(browser,{dir:'com',origin,rpc,tables,network,functions:{'sso-mint':{code:'b'.repeat(64)}},...options});await sample.pg.emulateMedia({reducedMotion:'reduce'});return sample;};
 /* ⚠️ 18/10 — IL N'Y A PLUS D'ESPACE MEMBRE HORS DU VERSO (Wah) : `#conn-bar` est parti. On ouvre
    donc mes réglages comme un membre : en RETOURNANT le papier (un glissé horizontal dessus). */
@@ -155,5 +155,43 @@ try{
        'the sales page is public: three native Discover screens, annual payment, MY 80%, the setup CTA and no promised revenue');}
    ok(!log.rpc.some(x=>x.name==='my_console')&&await pg.getAttribute('[data-setup]','href')==='/console','visiting the public page does not read a member console or activate an offer');
    await pg.screenshot({path:OUT+'/com_monetize_desktop.png'});await ctx.close();
+  }
+  {
+    const landing={signed_in:true,pseudo:'wahigher',visibility:'private'};
+    const refused={ok:false,why:'connect_first'};
+    const {pg,ctx,log}=await ready(browser,{
+      rpc:{...rpc,my_landing:landing,creator_payment_status:{mode:'connect',verified:false,started:false,legacy_payout:false},
+        creator_dashboard:{...rpc.creator_dashboard,enabled:false,open:false},
+        monetization_set:()=>refused},
+      functions:{'creator-connect':body=>body.action==='options'?{countries:['PT']}:{url:'/totehm?stripe-fixture=onboard'}},
+    });
+    await pg.goto(origin+'/totehm');
+    await retourner(pg);await onglet(pg,'money');
+    await pg.locator('#vs-stripe-open').waitFor();
+    ok(!await pg.isVisible('#vs-pay'),'Connect creator has no manual payout controls');
+    await pg.screenshot({path:OUT+'/com_stripe_connect.png'});
+    await pg.click('#vs-open');
+    await pg.waitForFunction(()=>document.getElementById('mwc-note').textContent.includes('Finish Stripe setup'));
+    await pg.click('#vs-stripe-open');
+    await pg.selectOption('#vs-stripe-country','PT');
+    await pg.click('#vs-stripe-open');
+    await pg.waitForURL('**/*stripe-fixture=onboard');
+    ok(log.functions.some(f=>f.name==='creator-connect'&&f.body.action==='onboard'&&f.body.country==='PT'),
+      'Monetize requires Stripe readiness for paid sales and redirects selected country to hosted onboarding');
+    await ctx.close();
+  }
+  {
+    let verified=true;
+    const {pg,ctx}=await ready(browser,{session:false,rpc:{
+      creator_page:{ok:true,pseudo:'fixture',sale:{open:true,price_cents:2400,currency:'eur'},viewer:{}},
+      creator_payment_status:()=>({verified}),
+    }});
+    await pg.goto(origin+'/@fixture');
+    await pg.getByText('Payments verified',{exact:true}).waitFor();
+    verified=false;
+    await pg.reload();
+    await pg.locator('#paper').waitFor();
+    ok(await pg.getByText('Payments verified',{exact:true}).count()===0,'Profile badge follows the server verification state');
+    await ctx.close();
   }
 }finally{await browser.close();}

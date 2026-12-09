@@ -12,3 +12,5 @@
 - [Ben Horowitz](../agents/ben-horowitz.md) — Décision sous contraintes
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+**COM-02.** [Dossier Stripe Connect Creator Economy](../COM-02-STRIPE-CONNECT.md). Incidence réelle des frais, rapprochement des commissions et reprise des engagements historiques à vérifier avant activation.

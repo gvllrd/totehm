@@ -30,13 +30,14 @@
 //
 // verify_jwt = false (Stripe n'a pas de JWT Supabase)
 
+import { connectEventResponse } from "../_shared/creator-connect-events.ts";
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { creatorCheckoutCompleted, creatorInvoicePaid, creatorSubscriptionChanged, invoiceSubscriptionId, periodEndOf,
   type CreatorSubDeps } from "../_shared/creator-sub.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
-  apiVersion: "2024-06-20",
+  apiVersion: "2024-06-20" as Stripe.LatestApiVersion,
   httpClient: Stripe.createFetchHttpClient(),
 });
 
@@ -240,7 +241,7 @@ const creatorDeps: CreatorSubDeps = {
     return data;
   },
   upsert: async (row) => {
-    const { error } = await admin.from("creator_subscriptions").upsert(row, { onConflict: "creator_id,fan_id" });
+    const { error } = await admin.from("creator_subscriptions").upsert({ ...row, stripe_connect_account: null }, { onConflict: "creator_id,fan_id" });
     if (error) throw new Error("creator_subscriptions: " + error.message);
   },
   update: async (id, patch) => {
@@ -605,6 +606,9 @@ Deno.serve(async (req) => {
 
   const raw = await req.text();
 
+  const connectResponse = await connectEventResponse(admin, raw, signature);
+  if (connectResponse) return connectResponse;
+
   // 05/10 (soir) : deux secrets possibles — l'endpoint LIVE et l'endpoint
   // TEST (mode test Stripe, pour les essais de la boutique). Une signature
   // valide pour l'un ou l'autre ; rien d'autre ne passe.
@@ -619,10 +623,13 @@ Deno.serve(async (req) => {
       if (!testSecret) throw err;
       event = await stripe.webhooks.constructEventAsync(raw, signature, testSecret, undefined, cryptoProvider);
     } catch (_) {
-      console.error("signature invalide:", err.message);
+      console.error("signature invalide:", err instanceof Error ? err.message : "unknown");
       return new Response("invalid signature", { status: 400 });
     }
   }
+
+  // Connected-account objects belong exclusively to the Connect destinations.
+  if (event.account) return new Response("wrong source", { status: 400 });
 
   // ⚠️ UN ÉVÉNEMENT DE TEST N'OUVRE RIEN DE RÉEL. En mode test, seuls les
   // essais de la boutique (`cloth`, `luxury`) s'écrivent — marqués `test`.
@@ -738,7 +745,7 @@ Deno.serve(async (req) => {
     }
   } catch (err) {
     // 500 → Stripe rejoue : utilisé pour les erreurs DB critiques uniquement
-    console.error("erreur handler:", event.type, err.message);
+    console.error("erreur handler:", event.type, err instanceof Error ? err.message : "unknown");
     // ⚠️ LE REJEU DOIT POUVOIR PASSER · 23/09/2026. L'événement était
     // inscrit dans `stripe_events` AVANT d'être traité : quand le handler
     // échouait, Stripe rejouait… et tombait sur « already processed ».

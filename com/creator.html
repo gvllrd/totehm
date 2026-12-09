@@ -838,7 +838,10 @@ function paintName(n){
 }
 async function loadPage(){
   const seq = ++pageSeq, uid = me?.id || null;
-  const { data, error } = await sb.rpc('creator_page', { p_pseudo: NAME });
+  const [{data,error},payments]=await Promise.all([
+    sb.rpc('creator_page',{p_pseudo:NAME}),
+    sb.rpc('creator_payment_status',{p_pseudo:NAME})
+  ]);
   if(seq !== pageSeq || uid !== (me?.id || null)) return false;      /* réponse tardive : jetée */
   if(error){ console.error('[creator_page]', error.message); say('this page is unreachable right now', 'no'); return false; }
   C = data || {};
@@ -849,6 +852,7 @@ async function loadPage(){
     document.title = 'TOTEHM';
     return true;
   }
+  C.paymentsVerified=payments.data?.verified===true;
   document.title = C.pseudo + ' · TOTEHM';
   paintOffer();
   loadUniverse();
@@ -872,6 +876,7 @@ let DC = null;
 const nomH = n => '<span class="dc-n">' + esc(n) + '</span>';
 const ecran = (h, p, extra, attrs) => '<div class="dc-s">' + (h ? '<h2 class="dc-h"' + (attrs || '') + '>' + h + '</h2>' : '') + (p ? '<p class="dc-p">' + p + '</p>' : '') + (extra || '') + '</div>';
 const papier = () => '<div class="paper" id="paper"></div>' +
+  (C?.paymentsVerified?'<p class="dc-fine" title="Stripe confirms this account can accept payments and receive payouts.">Payments verified</p>':'') +
   '<div class="dc-ints" aria-hidden="true">' + (C?.palette || []).map(i => '<i style="background:' + (COLOR[i] || '#fff') + '"></i>').join('') + '</div>';
 const ouvrirB = '<button class="dc-btn" data-do="open" type="button">Open the TOTEHM</button>';
 /* Dessine les écrans dans la scène, remet le papier à son nom, et relance le moteur au premier écran (ou au même). */

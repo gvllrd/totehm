@@ -47,7 +47,7 @@ export function subscriptionState(subscription: unknown): { status: string; endi
   return fin ? { status, ending, current_period_end: fin } : { status, ending };
 }
 
-const VIVANT = ["active", "trialing", "past_due"];
+const VIVANT = ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"];
 
 export type CreatorSubDeps = {
   /** Relit l'abonnement chez Stripe. */

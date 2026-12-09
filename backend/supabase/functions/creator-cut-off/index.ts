@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { stripeAccountOptions } from "../_shared/creator-connect.ts";
 import { corsHeaders, SITE_COM } from "../_shared/origins.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
@@ -62,18 +63,18 @@ Deno.serve(async (req) => {
   const subId = typeof cut.stripe_subscription_id === "string" ? cut.stripe_subscription_id : "";
   if (subId) {
     try {
-      await stripe.subscriptions.cancel(subId, { prorate: false, invoice_now: false });
+      await stripe.subscriptions.cancel(subId, { prorate: false, invoice_now: false }, stripeAccountOptions(cut.stripe_connect_account));
       stripeArrete = true;
     } catch (e) {
       const code = (e as { code?: string })?.code ?? "";
       // déjà arrêté chez Stripe : rien à faire
-      if (code === "resource_missing") stripeArrete = true;
+      if (code === "resource_missing" && !cut.stripe_connect_account) stripeArrete = true;
       else {
         stripeArrete = false;
         console.error("[creator-cut-off] stripe", e instanceof Error ? e.message : e);
         const { error: iErr } = await sb.from("market_incidents").insert({
           kind: "creator_cut_off_stripe",
-          detail: { creator_id: user.id, stripe_subscription_id: subId,
+          detail: { creator_id: user.id, stripe_subscription_id: subId, stripe_account: cut.stripe_connect_account,
                     note: "the subscriber is cut off here, but Stripe refused to cancel: cancel this subscription by hand" },
         });
         if (iErr) console.error("[creator-cut-off] incident", iErr.message);

@@ -1,33 +1,14 @@
-// TOTEHM · creator-subscribe
-// ═══════════════════════════════════════════════════════════════════════
-// Un membre s'abonne au Totehm d'un autre membre (MASTER §12-17).
-//
-//   Bob → Alice  ne donne RIEN à Alice sur Bob. À sens unique.
-//
-// ⚠️ LES RÈGLES VIVENT EN BASE, DANS `creator_offer` · 01/10/2026 :
-//   · ouvert à tout compte connecté (plus de passeport FIGHER)
-//   · le créateur a un prix PAR AN, un endroit où virer, l'offre allumée,
-//     et son Totehm VISIBLE TO MY SUBSCRIBERS (`_offer_open`)
-//   · pas d'abonnement déjà actif
-// Cette fonction ne recompose aucune règle : elle demande, et obéit.
-//
-// ⚠️ PAR PSEUDO, JAMAIS PAR IDENTIFIANT. La page connaît un pseudo (la
-// recherche ne rend jamais d'id, règle de `totehm_search`). L'id du
-// créateur est résolu ici, côté serveur. `creator_id` reste accepté
-// pour ce qui l'envoyait déjà — il est retraduit en pseudo.
-//
-// ⚠️ LE 80/20 N'EST PAS DANS STRIPE (décision du 19/09). L'argent arrive
-// entier ; `invoice.paid` écrit la part du créateur dans `member_ledger` ;
-// les virements partent groupés le 1er au-dessus du seuil.
-//
-// ⚠️ LE PRIX VIENT DE LA BASE, JAMAIS DU CLIENT, et la metadata voyage EN
-// DOUBLE (`subscription_data.metadata`) : les événements de cycle de vie
-// et les factures ne portent que celle de l'abonnement.
-// ═══════════════════════════════════════════════════════════════════════
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, SITE_COM } from "../_shared/origins.ts";
 import { checkoutExpiresAt, checkoutKey } from "../_shared/creator-checkout.ts";
+import { CONNECT_API_VERSION, CONNECT_FEE_PERCENT, CONNECT_PRODUCT, connectEnvironment, creatorReturnUrls, syncConnectAccount }
+  from "../_shared/creator-connect.ts";
+
+const connectStripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
+  apiVersion: CONNECT_API_VERSION as Stripe.LatestApiVersion,
+});
+
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
 const sb = createClient(
@@ -40,10 +21,12 @@ Deno.serve(async (req) => {
   const cors = corsHeaders(req.headers.get("origin"), SITE_COM);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
+  if (req.method !== "POST") return new Response("method", { status: 405, headers: cors });
+
   const { data: { user }, error: authErr } = await sb.auth.getUser(
     (req.headers.get("authorization") ?? "").replace("Bearer ", ""),
   );
-  if (authErr || !user) {
+  if (authErr || !user || user.is_anonymous) {
     return Response.json({ error: "unauthorized" }, { status: 401, headers: cors });
   }
 
@@ -67,8 +50,8 @@ Deno.serve(async (req) => {
   }
   if (!pseudo) return Response.json({ error: "no creator" }, { status: 400, headers: cors });
 
-  const { data: offer, error: oErr } = await sb.rpc("creator_offer",
-    { p_pseudo: pseudo, p_fan: user.id });
+  const { data: offer, error: oErr } = await sb.rpc("creator_connect_checkout",
+    { p_pseudo: pseudo, p_fan: user.id, p_origin: depuis });
   if (oErr) {
     console.error("[creator-subscribe] offer", oErr.message);
     return Response.json({ error: "try again" }, { status: 503, headers: cors });
@@ -79,6 +62,59 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const reservation = offer.reservation;
+    if (reservation) {
+      if (!connectEnvironment()) return Response.json({ error: "payments unavailable" }, { status: 503, headers: cors });
+      const stripeAccount = reservation.stripe_account as string;
+      const ready = await syncConnectAccount(stripeAccount, async (ready, checked_at) => {
+        const { error } = await sb.from("creator_connect_accounts").update({ ready, checked_at })
+          .eq("stripe_account", stripeAccount).or(`checked_at.is.null,checked_at.lte.${checked_at}`);
+        if (error) throw error;
+      });
+      if (!ready) return Response.json({ error: "payments unavailable" }, { status: 409, headers: cors });
+      if (reservation.stripe_session) {
+        const session = await connectStripe.checkout.sessions.retrieve(reservation.stripe_session, { stripeAccount });
+        if (session.status === "open" && session.url && reservation.price_cents === offer.price_cents) {
+          return Response.json({ url: session.url }, { headers: cors });
+        }
+        if (session.status === "open") await connectStripe.checkout.sessions.expire(session.id, { stripeAccount });
+        if (session.status === "open" || session.status === "expired") {
+          const { error } = await sb.from("creator_connect_checkouts").update({ state: "expired" })
+            .eq("id", reservation.id).eq("state", "pending");
+          if (error) throw error;
+          return Response.json({ error: "price changed · try again" }, { status: 409, headers: cors });
+        }
+        return Response.json({ error: "checkout_pending" }, { status: 409, headers: cors });
+      }
+      const expiresAt = Math.floor(Date.parse(reservation.expires_at) / 1000);
+      if (expiresAt - Math.floor(Date.now() / 1000) <= 1800) {
+        return Response.json({ error: "checkout_pending" }, { status: 409, headers: cors });
+      }
+      const meta = { product: CONNECT_PRODUCT, checkout_id: reservation.id };
+      const directParams = {
+        mode: "subscription",
+        integration_identifier: "totehm_creator_cvnwmjfq",
+        line_items: [{
+          quantity: 1,
+          price_data: {
+            currency: "eur",
+            unit_amount: reservation.price_cents,
+            recurring: { interval: "year" },
+            product_data: { name: `TOTEHM — ${reservation.pseudo} · yearly` },
+          },
+        }],
+        subscription_data: { metadata: meta, application_fee_percent: CONNECT_FEE_PERCENT },
+        metadata: meta,
+        expires_at: expiresAt,
+        ...creatorReturnUrls(reservation.pseudo, reservation.origin),
+      } satisfies Stripe.Checkout.SessionCreateParams & { integration_identifier: string };
+      const session = await connectStripe.checkout.sessions.create(directParams,
+        { stripeAccount, idempotencyKey: "creator-checkout-" + reservation.id });
+      const { error } = await sb.from("creator_connect_checkouts").update({ stripe_session: session.id })
+        .eq("id", reservation.id).is("stripe_session", null);
+      if (error) throw error;
+      return Response.json({ url: session.url }, { headers: cors });
+    }
     const meta = { product: "creator_sub", creator_id: offer.creator_id, fan_id: user.id };
     const now = Date.now();
     const params: Stripe.Checkout.SessionCreateParams = {
@@ -96,9 +132,6 @@ Deno.serve(async (req) => {
           product_data: { name: `TOTEHM — ${pseudo} · yearly` },
         },
       }],
-      // ⚠️ NI `transfer_data` NI `application_fee_percent` : l'argent
-      // arrive ENTIER sur le compte de la plateforme (19/09). Le jour où
-      // Connect reviendra, ces deux lignes reviendront avec lui.
       subscription_data: { metadata: meta },
       metadata: meta,
       // 23/11 (Wah : « on doit pouvoir mettre 0 euro ») : un abonnement à 0 € passe par Stripe comme les autres
@@ -106,32 +139,10 @@ Deno.serve(async (req) => {
       ...(offer.price_cents === 0 ? { payment_method_collection: "if_required" as const } : {}),
       // 16/11 : la session ne vit qu'une demi-heure (deux au plus), comme sa clé d'idempotence.
       expires_at: checkoutExpiresAt(now),
-      success_url: depuis === "console"
-        ? `${SITE_COM}/console?subscribed=${encodeURIComponent(pseudo)}`
-        : depuis === "verso"
-        ? `${SITE_COM}/totehm?members=${encodeURIComponent(pseudo)}&subscribed=1`
-        : `${SITE_COM}/@${encodeURIComponent(pseudo)}?subscribed=1`,
-      cancel_url: depuis === "console"
-        ? `${SITE_COM}/console`
-        : depuis === "verso"
-        ? `${SITE_COM}/totehm?members=${encodeURIComponent(pseudo)}`
-        : `${SITE_COM}/@${encodeURIComponent(pseudo)}`,
+      ...creatorReturnUrls(pseudo, depuis),
     };
-    // ⚠️ UN SEUL PAIEMENT POSSIBLE (16/11, audit de lancement). Deux onglets ou un double tap ouvraient deux
-    // sessions, donc deux abonnements pour le même créateur : la base n'en garde qu'un, l'autre était prélevé
-    // chaque année sans que personne puisse l'arrêter. Avec la clé, Stripe rend la MÊME session pendant la
-    // demi-heure. Si la clé est refusée (paramètres différents : un pseudo écrit autrement), on ouvre sans elle —
-    // le webhook arrête de toute façon un abonnement en double (`creatorCheckoutCompleted`).
-    let session: Stripe.Checkout.Session;
-    try {
-      session = await stripe.checkout.sessions.create(params,
-        { idempotencyKey: checkoutKey(offer.creator_id, user.id, offer.price_cents, depuis, now) });
-    } catch (e) {
-      const type = (e as { type?: string })?.type ?? "";
-      if (type !== "StripeIdempotencyError") throw e;
-      console.error("[creator-subscribe] clé d'idempotence refusée, session ouverte sans elle");
-      session = await stripe.checkout.sessions.create(params);
-    }
+    const session = await stripe.checkout.sessions.create(params,
+      { idempotencyKey: checkoutKey(offer.creator_id, user.id, offer.price_cents, depuis, now) });
     return Response.json({ url: session.url }, { headers: cors });
   } catch (e) {
     console.error("[creator-subscribe]", e instanceof Error ? e.message : e);

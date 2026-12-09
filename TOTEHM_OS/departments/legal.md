@@ -26,3 +26,5 @@
 **Cadence.** Veille hebdomadaire ou bihebdomadaire et lorsqu'un changement réel du produit/loi le justifie, plutôt que requêtes quotidiennes sans nouveautés. Le juridique ne modifie pas les conditions live, ne contacte pas des tiers et ne valide aucun traitement de données seul.
 
 **Sécurité.** Aucune donnée personnelle ou clé dans les MD publics; privilégier les textes génériques et les pointeurs internes autorisés.
+
+**COM-02.** [Dossier Stripe Connect Creator Economy](../COM-02-STRIPE-CONNECT.md). Qualification du vendeur, TVA et version finale des CGU/CGV à valider avant activation.

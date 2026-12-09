@@ -5662,6 +5662,14 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <input id="mwc-price" class="vs-in" type="number" inputmode="decimal" min="0" max="999999.99" step="any" aria-describedby="mwc-say">
           <div class="mwc-say" id="mwc-say"></div>
         </div>
+        <div class="vs-row hide" id="vs-stripe">
+          <i id="vs-stripe-state">Stripe payments</i>
+          <button class="vs-val" id="vs-stripe-open" type="button">Connect Stripe</button>
+        </div>
+        <div class="vs-row hide" id="vs-stripe-country-row">
+          <label for="vs-stripe-country">Business country</label>
+          <select class="vs-in" id="vs-stripe-country"><option value="">Choose a country</option></select>
+        </div>
         <div class="vs-row" id="vs-pay"><i>Payout method</i><button class="vs-val" id="vs-pay-v" type="button" aria-controls="vs-pay-f" aria-expanded="false">Set method</button></div>
         <div class="vs-pay hide" id="vs-pay-f">
           <div class="vs-seg"><button type="button" data-paym="iban" class="is-on" aria-pressed="true">IBAN</button><button type="button" data-paym="paypal" aria-pressed="false">PayPal</button></div>
@@ -6131,7 +6139,7 @@ let ANON_OK=false;
 /* 07/10 : l'atterrissage lit UN appel (`my_landing`) — ma vignette, la visibilité
    et l'offre de mon Totehm, mon THP, Telegram. Peint par
    la croix (`lvRefresh`), vidé au changement de compte (`lvQuitter`). */
-let LAND=null, lvRefresh=null, lvPeindre=null, lvQuitter=null, lvReglages=null, lvMembreBoot=null, lvVersMembre=null, lvVersMine=null, lvAller=null, lvPeindreMode=null, lvRecherche=null, lvDire=null, lvPorte=null;
+let LAND=null, lvRefresh=null, lvPeindre=null, lvQuitter=null, lvReglages=null, lvMembreBoot=null, lvVersMembre=null, lvVersMine=null, lvAller=null, lvPeindreMode=null, lvPayments=null, lvRecherche=null, lvDire=null, lvPorte=null;
 /* 18/11 — `?members[=<nom>]` : la recherche de [Members] sur le verso — un ancien lien `/search`, ou le retour de Stripe
    (`?members=<nom>&subscribed=1`). Lu une fois, puis retiré de l'adresse (`lvRecherche`). */
 let MEMBERS0=(()=>{ try{ const u=new URLSearchParams(location.search); if(!u.has('members')) return null;
@@ -15001,6 +15009,8 @@ async function sessionLoad(){
   if(inscrit()&&!RO){loadTotehm(true);loadHabitSpaces();loadElementCloths();loadVisionImages();loadElementMedia();chargerSources();BADGE.charger();}
   garde();
   if(n===sesSeq&&lvRefresh) lvRefresh();
+  const payments=new URLSearchParams(location.search).get('payments');
+  if(n===sesSeq&&me&&!guest()&&lvPayments&&['return','refresh','setup'].includes(payments))lvPayments(payments);
   if(n===sesSeq&&MEMBERS0&&lvRecherche){ const m=MEMBERS0; MEMBERS0=null; setTimeout(()=>lvRecherche(m),600); }   /* 18/11 */
   if(n===sesSeq&&pratique)setTimeout(ouvrirPreparation,0);
   else if(n===sesSeq&&lienElement)setTimeout(ouvrirLienElement,0);
@@ -16909,6 +16919,14 @@ window.addEventListener('pageshow',e=>{
       quandLibre(()=>chercherIci(m.nom,{retour:m.retour}));
     };
 
+    lvPayments=action=>quandLibre(()=>{
+      const u=new URL(location.href);
+      u.searchParams.delete('payments');
+      history.replaceState(null,'',u.pathname+u.search+u.hash);
+      if(ouvrirVerso())DASH.onglet('money');
+      if(action!=='setup')CREA.retourStripe(action);
+    });
+
     /* ── GET HIGHER : posé sur la langue, il est avalé (la suite du 03/10), puis la boutique par le pont ;
        `?from=com` : la langue a déjà eu lieu ici, la boutique ne la rejoue pas. ── */
     const GET_HIGHER='https://www.higher.boutique/get_higher?from=com';
@@ -18022,23 +18040,36 @@ function installerBoutonsPerfo(selecteur){
        Le prix s'écrit en euros, librement (0 € → 999 999 €), et part en quittant le champ ou par Entrée — plus de bouton Save. ── */
     const CREA=(()=>{
       const box=$('mw-creator'), r=$('mwc-price'), say=$('mwc-say'), note=$('mwc-note'), tog=$('vs-open');
-      let d=null, C=null, seq=0, paym='iban', loading=false;
+      let d=null, C=null, payments=null, seq=0, paym='iban', loading=false;
       const fmt=(c,cur)=>{ try{ return new Intl.NumberFormat('en',{style:'currency',currency:(cur||'eur').toUpperCase(),maximumFractionDigits:c%100?2:0}).format(c/100); }catch(_){ return (c/100)+' '+(cur||''); } };
       const jour=s=>{ const t=new Date(String(s).slice(0,10)+'T12:00:00'); return Number.isNaN(t.getTime())?'—':t.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
       const dit=(t,k)=>{ note.textContent=t||''; note.className='lv-note'+(k?' is-'+k:''); };
       /* le prix saisi, en centimes ; null s'il est hors bornes (0 → 99 999 999, le plafond d'un montant Stripe) */
       const cents=()=>{ const v=String(r.value).trim(); if(v==='') return null; const c=Math.round(+v.replace(',','.')*100);
         return Number.isFinite(c)&&c>=0&&c<=99999999?c:null; };
-      const WHY={price:'€0 to €999,999.99 a year',price_first:'Set your yearly price first.',payout_first:'Set a payout method first.',signin:'Sign in again.'};
+      const WHY={price:'€0 to €999,999.99 a year',price_first:'Set your yearly price first.',payout_first:'Set a payout method first.',connect_first:'Finish Stripe setup to accept paid subscriptions.',payments_paused:'New paid subscriptions are paused.',stripe_minimum:'Paid subscriptions start at €0.50.',signin:'Sign in again.'};
       function peindre(){
         if(!d) return; const o=(C&&C.offer)||{}, pseudo=(C&&C.pseudo)||(myProfile&&myProfile.pseudo)||'';
         $('mwc-subs').textContent=String(d.subscribers|0);
         $('mwc-month').textContent=fmt(d.month_cents|0,d.currency);
         $('vs-due').textContent=fmt(d.pending_cents|0,d.currency);
         $('mwc-next').textContent=jour(d.next_payout);
-        say.textContent=(d.part??80)+'% to you per subscription';
-        const etat=!C?'unavailable':o.open?'open':o.enabled?'paused':'off';
-        tog.dataset.etat=etat;tog.disabled=!C;tog.setAttribute('aria-pressed',String(!!o.enabled));
+        const connected=payments?.mode==='connect';
+        say.textContent=(d.part??80)+'% to you per subscription'+(connected?' before fees and taxes':'');
+        $('vs-stripe').classList.toggle('hide',!connected&&!payments?.started);
+        $('vs-stripe-state').textContent=payments?.verified?'Payments verified':'Stripe payments';
+        $('vs-stripe-open').textContent=payments?.verified?'Stripe Dashboard':payments?.started?'Continue setup':'Connect Stripe';
+        $('vs-stripe-open').disabled=!connected&&!payments?.verified;
+        const showLegacy=payments?.mode==='legacy'||payments?.legacy_payout||(!payments?.mode&&!!o.payout_method);
+        const hideManualTotals=connected&&!payments?.legacy_payout;
+        $('mwc-month').closest('.vs-top').classList.toggle('hide',hideManualTotals);
+        for(const id of ['vs-due','mwc-next'])$(id).parentElement.classList.toggle('hide',hideManualTotals);
+        $('vs-pay').classList.toggle('hide',!showLegacy);
+        if(!showLegacy)peindreVersement(false);
+        $('vs-pay').querySelector('i').textContent=connected?'Historical payout method':'Payout method';
+        const offer=connected||payments?.mode==='paused'?d:o;
+        const etat=!C?'unavailable':offer.open?'open':offer.enabled?'paused':'off';
+        tog.dataset.etat=etat;tog.disabled=!C;tog.setAttribute('aria-pressed',String(!!offer.enabled));
         $('vs-open-t').textContent={open:'Open',paused:'Paused',off:'Off',unavailable:'Unavailable'}[etat];
         if(o.payout_method)paym=o.payout_method;
         const payout=$('vs-pay-v');
@@ -18046,7 +18077,7 @@ function installerBoutonsPerfo(selecteur){
         payout.disabled=!C;
         peindrePaym();
         const url=pseudo?'totehm.com/@'+pseudo:'';
-        $('vs-page').classList.toggle('hide',!(o.open&&pseudo));
+        $('vs-page').classList.toggle('hide',!(offer.open&&pseudo));
         $('vs-page-a').textContent=url; $('vs-page-a').href='/@'+encodeURIComponent(pseudo);
         peindreAbos();
       }
@@ -18062,10 +18093,11 @@ function installerBoutonsPerfo(selecteur){
         $('vs-subs-s').classList.toggle('hide',!l.length);
         el.innerHTML=l.map(x=>{
           const active=['active','trialing'].includes(x.status);
+          const canStop=active||['unpaid','past_due'].includes(x.status);
           const lien=(active?'/totehm?members=':'/@')+encodeURIComponent(x.creator||'');
           return '<div class="vs-item"><span class="vs-copy"><a class="vs-k vs-nom" href="'+lien+'">'+esc(x.creator||'—')+'</a>'
             +'<span class="vs-h">'+esc(fmt(x.price_cents|0,x.currency))+' / year'+(x.renews?' · '+(x.ending?'ends ':'renews ')+esc(jour(x.renews)):'')+'</span></span>'
-            +(active&&!x.ending?'<button class="vs-act" type="button" data-stop="'+esc(x.creator||'')+'">Stop renewal</button>':'')+'</div>';
+            +(canStop&&!x.ending?'<button class="vs-act" type="button" data-stop="'+esc(x.creator||'')+'">Stop renewal</button>':'')+'</div>';
         }).join('');
         $('mw-pay').hidden=!(C&&C.membership&&C.membership.portal);
       }
@@ -18102,12 +18134,12 @@ function installerBoutonsPerfo(selecteur){
         const s=++seq,uid=me.id;
         loading=true;DASH.vide();
         try{
-          const [a,b]=await Promise.all([sb.rpc('creator_dashboard'),sb.rpc('my_console')]);
+          const [a,b,p]=await Promise.all([sb.rpc('creator_dashboard'),sb.rpc('my_console'),sb.rpc('creator_payment_status')]);
           if(s!==seq||me?.id!==uid)return;
           if(a.error)console.error('[creator_dashboard]',a.error.message);
           if(b.error)console.error('[my_console]',b.error.message);
           if(a.error||!a.data?.ok){ vider();return; }
-          d=a.data;C=b.error?null:b.data||null;
+          d=a.data;C=b.error?null:b.data||null;payments=p.error?null:p.data;
           box.classList.remove('hide');dit('');
           r.value=String((d.price_cents??2400)/100);
           peindre();chargerFans(s);
@@ -18124,12 +18156,43 @@ function installerBoutonsPerfo(selecteur){
         const {data,error}=await sb.rpc('monetization_set',{p_enabled:enabled,p_price_cents:cents});
         if(s!==seq||me?.id!==uid) return false;
         if(error){ console.error('[monetization_set]',error.message); dit('try again','no'); return false; }
-        if(!data?.ok){ dit(WHY[data?.why]||'try again','no'); if(data?.why==='payout_first') ouvrirPay(); return false; }
+        if(!data?.ok){ dit(WHY[data?.why]||'try again','no'); if(data?.why==='payout_first') ouvrirPay();
+          if(data?.why==='connect_first') $('vs-stripe-open').focus(); return false; }
         await charger(); dit('saved','ok'); return true;
       }
       r.addEventListener('change',()=>{ if(!d) return; const c=cents(); if(c===null){ dit(WHY.price,'no'); return; } if(c!==d.price_cents) offre(null,c); });
       r.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); r.blur(); } });
-      tog.onclick=()=>{ if(!d) return; const o=(C&&C.offer)||{}, c=cents(); if(c===null){ dit(WHY.price,'no'); return; } offre(!o.enabled,c); };
+      tog.onclick=()=>{ if(!d) return; const c=cents(); if(c===null){ dit(WHY.price,'no'); return; } offre(tog.getAttribute('aria-pressed')!=='true',c); };
+      async function ouvrirStripe(action, country){
+        const button=$('vs-stripe-open'), uid=me?.id;
+        button.disabled=true;
+        try{
+          const {d:x}=await fnAppel('creator-connect',{action,country});
+          if(me?.id!==uid)return;
+          if(x.url){ location.assign(x.url);return; }
+          if(action==='options'&&x.countries?.length){
+            const select=$('vs-stripe-country'), names=new Intl.DisplayNames(['en'],{type:'region'});
+            select.replaceChildren(new Option('Choose a country',''),...x.countries.map(c=>new Option(names.of(c),c)));
+            $('vs-stripe-country-row').classList.remove('hide');select.focus();return;
+          }
+          if(action==='refresh'&&typeof x.verified==='boolean'){
+            await charger();
+            dit(x.verified?'Payments verified':'Finish your payment setup in Stripe.',x.verified?'ok':null);return;
+          }
+          dit('Stripe payments are unavailable. Try again.','no');
+        }catch(_){dit('Stripe payments are unavailable. Try again.','no');}
+        finally{button.disabled=false;}
+      }
+      $('vs-stripe-open').onclick=()=>{
+        if(payments?.verified)return ouvrirStripe('dashboard');
+        if(payments?.started)return ouvrirStripe('onboard');
+        const country=$('vs-stripe-country').value;
+        return country?ouvrirStripe('onboard',country):ouvrirStripe('options');
+      };
+      function retourStripe(action){
+        if(action==='refresh')ouvrirStripe('onboard');
+        else ouvrirStripe('refresh');
+      }
       function peindreVersement(open){
         $('vs-pay-f').classList.toggle('hide',!open);
         $('vs-pay-v').setAttribute('aria-expanded',String(open));
@@ -18167,14 +18230,15 @@ function installerBoutonsPerfo(selecteur){
         notice.textContent='Could not open payments. Try again.';
       };
       function vider(){
-        seq++;loading=false;d=null;C=null;fans=[];arme=null;clearTimeout(armeT);
+        seq++;loading=false;d=null;C=null;payments=null;fans=[];arme=null;clearTimeout(armeT);
         for(const id of ['mw-creator','vs-subs-s','vs-fans-s'])$(id).classList.add('hide');
         $('mw-pay').hidden=true;delete tog.dataset.etat;
         $('vs-pay-in').value='';peindreVersement(false);
+        $('vs-stripe-country').value='';$('vs-stripe-country-row').classList.add('hide');
         for(const id of ['vs-subs-note','vs-fans-note','mw-account-note'])$(id).textContent='';
         dit('');
       }
-      return {charger,vider,enCours:()=>loading,
+      return {charger,vider,retourStripe,enCours:()=>loading,
         etat:()=>({vu:!box.classList.contains('hide'),prix:d?.price_cents??null,offre:tog.dataset.etat||null,versement:!!C?.offer?.payout_fin,abonnements:(C?.subscriptions||[]).length})};
     })();
 

@@ -12,3 +12,5 @@
 - [Kelsey Hightower](../agents/kelsey-hightower.md) — Simplicité opérationnelle
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+**COM-02.** [Dossier Stripe Connect Creator Economy](../COM-02-STRIPE-CONNECT.md). Recette Stripe isolée, état des webhooks et retour arrière avant activation.

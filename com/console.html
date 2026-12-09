@@ -266,7 +266,7 @@ h2 .st:hover,
     <!-- 1 · MON ABONNEMENT -->
     <section class="pan" id="s-offer">
       <h2>My subscription <span class="st" id="o-st">off</span></h2>
-      <p class="lead">People subscribe to my TOTEHM for a year. They read it, read only, and see where my shared spaces happen when location is on. I keep <b id="part" style="color:#fff">80</b>%.</p>
+      <p class="lead">People subscribe to my TOTEHM for a year. They read it, read only, and see where my shared spaces happen when location is on. I keep <b id="part" style="color:#fff">80</b>%<span id="part-basis"></span>.</p>
       <div class="step" id="st-price">
         <div class="step-h"><span>1 · My price</span><span class="ok" id="ok-price">to set</span></div>
         <div class="line"><span class="unit">€</span><input class="in" id="price" inputmode="decimal" placeholder="24" aria-label="My price per year, in euros" style="width:96px">
@@ -284,6 +284,7 @@ h2 .st:hover,
         <div class="step-h"><span>3 · Open it</span><span class="ok" id="ok-open">off</span></div>
         <div class="line"><button class="btn is-main" id="open-on" type="button">Open my subscription</button>
           <button class="btn hide" id="open-off" type="button">Close it</button></div>
+        <a class="btn hide" id="open-stripe" href="/totehm?payments=setup">Stripe payments</a>
         <div class="note" id="open-note"></div>
       </div>
       <div class="step hide" id="st-page">
@@ -452,10 +453,11 @@ $('member').onclick = () => { if(!me){ $('si-email').focus(); return; } location
 /* ══ LA LECTURE — un appel, la réponse la plus fraîche gagne ══════════ */
 async function load(){
   const seq = ++SEQ, uid = me?.id || null;
-  const { data, error } = await sb.rpc('my_console');
+  const [{data,error},payments]=await Promise.all([sb.rpc('my_console'),sb.rpc('creator_payment_status')]);
   if(seq !== SEQ || uid !== (me?.id || null)) return;
   if(error){ console.error('[my_console]', error.message); say('flash', 'the console is unreachable right now', 'no'); return; }
   C = data || {};
+  C.payments=payments.data;
   if(!C.signed_in){ me = null; C = null; return start(); }
   paint();
 }
@@ -466,22 +468,27 @@ function paint(){
   const o = C.offer || {}, f = C.subscribers || {}, cur = o.currency || 'eur';
   $('who').textContent = C.pseudo || 'name my TOTEHM';
   /* ── 1 · mon abonnement : trois étapes, chacune dit si elle est faite ── */
-  const hasPrice = !!o.price_cents, hasPay = !!o.payout_fin;
+  const hasPrice = o.price_cents != null, hasPay = !!o.payout_fin;
   $('part').textContent = o.part || 80;
+  $('part-basis').textContent=C.payments?.mode==='connect'?' before fees and taxes':'';
   $('o-st').textContent = o.open ? 'open' : o.enabled ? 'paused' : 'off'; $('o-st').classList.toggle('is-on', !!o.open);
   if(hasPrice && document.activeElement !== $('price')) $('price').value = String(o.price_cents/100);
   $('st-price').classList.toggle('is-done', hasPrice); $('ok-price').textContent = hasPrice ? money(o.price_cents, cur) + ' / year' : 'to set';
   if(o.payout_method) PAYM = o.payout_method;
   paintPay();
+  const connect=C.payments?.mode==='connect';
+  $('open-stripe').classList.toggle('hide',!connect);
+  $('st-pay').classList.toggle('hide',C.payments?.mode!=='legacy'&&!C.payments?.legacy_payout);
+  $('st-pay').querySelector('.step-h span').textContent=connect?'2 · Historical payout method':'2 · Where to pay me';
   $('st-pay').classList.toggle('is-done', hasPay); $('ok-pay').textContent = hasPay ? (o.payout_method === 'paypal' ? 'PayPal' : 'IBAN') + ' ···· ' + o.payout_fin : 'to set';
   $('st-open').classList.toggle('is-done', !!o.open);
   $('ok-open').textContent = o.open ? 'open' : o.enabled ? 'paused' : 'off';
   $('open-on').classList.toggle('hide', !!o.enabled); $('open-off').classList.toggle('hide', !o.enabled);
-  $('open-on').disabled = !hasPrice || !hasPay;
+  $('open-on').disabled = !hasPrice;
   if(!$('open-note').classList.contains('no'))
     $('open-note').textContent = o.open ? 'Anyone can subscribe on my page.'
       : o.enabled ? 'Paused: my TOTEHM is private. Let my subscribers read it to reopen.'
-      : !hasPrice ? 'Set my price first.' : !hasPay ? 'Tell where to pay me first.' : 'Opening makes my TOTEHM readable by my subscribers.';
+      : !hasPrice ? 'Set my price first.' : 'Opening makes my TOTEHM readable by my subscribers.';
   const url = C.pseudo ? 'https://www.totehm.com/@' + encodeURIComponent(C.pseudo) : '';
   $('st-page').classList.toggle('hide', !o.open || !C.pseudo);
   $('page-url').textContent = url.replace('https://', ''); $('page-url').href = '/@' + encodeURIComponent(C.pseudo || '');
@@ -509,7 +516,7 @@ function paint(){
     (C.payouts || []).map(x => row('<span>' + money(x.amount_cents, x.currency) + '</span>', esc(x.period) + ' · ' + esc(x.status) + (x.paid_at ? ' · ' + day(x.paid_at) : ''))).join('');
   /* ── 5 · mes abonnements ── */
   const subs = C.subscriptions || [];
-  $('subs').innerHTML = subs.length ? subs.map(s => { const live = ['active','trialing'].includes(s.status);
+  $('subs').innerHTML = subs.length ? subs.map(s => { const live = ['active','trialing','unpaid','past_due'].includes(s.status);
     return row(nom(s.creator), money(s.price_cents, s.currency) + ' / year · ' + esc(s.status) + (s.renews ? '<br>' + (s.ending ? 'ends ' : 'renews ') + day(s.renews) : '') +
       (live && !s.ending ? '<br><button class="lnk" type="button" data-cancel="' + esc(s.creator) + '">Stop at the end of the year</button>' : '')); }).join('')
     : '<div class="empty">I do not subscribe to any TOTEHM yet.</div>';
@@ -527,7 +534,7 @@ function paintPay(){
 }
 
 /* ══ 1 · MON ABONNEMENT ══════════════════════════════════════════════ */
-const WHY = { price:'between €3 and €1,000 a year', price_first:'set my price first', payout_first:'tell where to pay me first', signin:'connect first' };
+const WHY = { price:'between €3 and €1,000 a year', price_first:'set my price first', payout_first:'tell where to pay me first', connect_first:'finish Stripe setup in Monetize my TOTEHM', payments_paused:'new paid subscriptions are paused', stripe_minimum:'paid subscriptions start at €0.50', signin:'connect first' };
 async function offer(enabled, noteId){
   const euros = parseFloat(($('price').value || '').replace(',', '.').replace(/[^\d.]/g, ''));
   const cents = Number.isFinite(euros) ? Math.round(euros*100) : null;
