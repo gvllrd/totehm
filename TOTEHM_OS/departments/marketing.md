@@ -12,3 +12,7 @@
 - [Rory Sutherland](../agents/rory-sutherland.md) — Psychologie et valeur perçue
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## Commande universelle H — périmètre Persuasifs
+
+Quand Wah envoie uniquement `H`, examiner tout l'écosystème TOTEHM sous l'angle marketing et psychologie : positionnement, promesses, audiences, messages, Discover, parcours, acquisition et conversion sur les quatre sites et les points de contact accessibles. Vérifier la cohérence avec BRAND.md et les preuves du marché, identifier les frictions et travailler sur les améliorations concrètes. Les changements courants déjà dans le périmètre validé avancent vers la production après contrôle ; une nouvelle promesse, campagne externe, publication sensible de marque, dépense ou modification tarifaire conserve son approbation propre.
