@@ -91,6 +91,9 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 /* Les vues Search partagent les touches PS2 ; la navigation primaire reste SEARCH / ADD. */
 #rdr-mode{position:fixed;left:50%;top:calc(62px + var(--top));translate:-50% 0;z-index:95}
 #rdr-flt{position:fixed;top:calc(63px + var(--top));right:12px;left:auto;z-index:95;display:flex;justify-content:center;pointer-events:auto}
+#club-start{position:fixed;top:calc(62px + var(--top));right:100px;z-index:95}
+#club-start .k2r{min-width:48px}
+#club-start .k2l{font-size:8px;letter-spacing:.14em;color:#a6a6b0}
 #rdr-flt button{pointer-events:auto}
 :is(#rdr-mode,#rdr-flt) .k2r{--k2r-w:31px;--k2r-h:24px;min-width:46px}
 :is(#rdr-mode,#rdr-flt) .k2l{opacity:1;color:#b5b5c3}
@@ -114,7 +117,7 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 #rdr-plus:active .add-spot-art,#rdr-plus.is-press .add-spot-art{transform:translateY(3px) scale(.96);background:#16161c;border-color:#fff}
 @media(hover:hover){#rdr-plus:hover .add-spot-art{border-color:#fff}#rdr-plus:hover .add-spot-label{color:#fff}}
 #club-disc{transition:opacity .25s,visibility 0s}
-body.is-detail #club-actions,body.is-nspot #club-actions,body.is-sf #club-actions,body.is-dc #club-actions,body.is-scrolled #club-actions{
+body.is-detail #club-actions,body.is-nspot #club-actions,body.is-sf #club-actions,body.is-dc #club-actions,body.is-scrolled #club-actions,body.rdr-grid #club-actions{
   opacity:0;visibility:hidden;pointer-events:none}
 #cmp,#rdr-down,#rdr-list{display:none!important}
 #rdr-list[hidden]{display:none!important}
@@ -1154,11 +1157,10 @@ body:has(.mc.is-in) #club-disc:hover,
 }
 /* Navigation primaire : START et ADD restent dans le rail bas, sans hériter de leurs anciens ancrages flottants. */
 #club-actions #rdr-plus.add-spot{position:relative;left:auto;top:auto;right:auto;bottom:auto;z-index:auto}
-#club-actions #club-disc.k2r{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;z-index:auto;
+#club-start #club-disc.k2r{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;z-index:auto;
   width:auto;min-width:48px;height:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
-body:has(.mc.is-in) #club-actions #club-disc.k2r{left:auto;right:auto;bottom:auto;transform:none;padding:0;background:none}
-#club-actions #club-disc.k2r .k2k{width:24px;height:22px}
-#club-actions #club-disc.k2r .k2l{color:#a6a6b0}
+#club-start #club-disc.k2r .k2k{width:24px;height:22px}
+#club-start #club-disc.k2r .k2l{color:#a6a6b0}
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style></head>
 <body class="rdr-radar">
@@ -1173,6 +1175,11 @@ body:has(.mc.is-in) #club-actions #club-disc.k2r{left:auto;right:auto;bottom:aut
 <div id="rdr-flt" role="group" aria-label="Spots: filters">
   <button type="button" class="k2r is-select" data-hover-art data-f="sf" aria-haspopup="dialog" aria-controls="rdr-sf" aria-expanded="false">
     <i class="k2k" aria-hidden="true"></i><span class="k2l">Refine</span>
+  </button>
+</div>
+<div id="club-start">
+  <button id="club-disc" class="k2r is-start" type="button" aria-label="Start Discover">
+    <i class="k2k" aria-hidden="true"></i><span class="k2l">START</span>
   </button>
 </div>
 <p id="rdr-say" role="status" aria-live="polite"></p>
@@ -1195,9 +1202,7 @@ body:has(.mc.is-in) #club-actions #club-disc.k2r{left:auto;right:auto;bottom:aut
     </span>
     <span class="add-spot-label">ADD A TOTEHM SPOT</span>
   </button>
-  <button id="club-disc" class="k2r is-start" type="button" aria-label="Start Discover">
-    <i class="k2k" aria-hidden="true"></i><span class="k2l">START</span>
-  </button>
+
 </nav>
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="cd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover FIGHER CLUB" hidden>
   <div class="dc-hero" aria-hidden="true">
