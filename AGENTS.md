@@ -1,21 +1,20 @@
 # AGENTS.md — Codex sur TOTEHM
 
-> Un RENVOI, pas un règlement : les règles vivent dans `CLAUDE.md` et valent pour toi. Ce fichier ne les recopie jamais.
-> Là où ces documents disent « Claude » ou « la session », lis « l'agent qui travaille » : toi aussi.
+## Prendre en charge un lot
 
-À CHAQUE tâche, dans cet ordre :
+- Vérifie la branche et l'état du dépôt. Actualise la référence Git avant de travailler et avant de publier.
+- Lis [La vision](LA_VISION.md) pour les invariants de construction, le vocabulaire de Wah et la définition d'un lot terminé.
+- Démarre par [TOTEHM OS](TOTEHM_OS.md) pour l'accueil des IA, les huit équipes et les décisions. Consulte les fiches et méthodes utiles au lot.
+- Lis les consignes et le README de chaque domaine concerné. [TOTEHM](com/AGENTS.md), [Figher Club](club/AGENTS.md), [Higher Boutique](boutique/AGENTS.md), [TOTEHM Space](space/AGENTS.md) et [Backend](backend/AGENTS.md).
+- Consulte [La marque](MARQUE.md) dès que le lot touche aux boxes, couleurs, polices ou mots visibles. Le [README du dépôt](README.md) indique où vit chaque fichier.
 
-1. `git pull` — Claude pousse aussi sur `main`.
-2. `CLAUDE.md` (racine), en entier : la vision, les règles absolues, le vocabulaire, quand un lot est fini.
-2 bis. `TOTEHM_OS/AI_ONBOARDING.md` puis `TOTEHM_OS.md` et le MD de l'équipe/du profil lié au travail : même référentiel pour Claude, Gemini, ChatGPT et Codex; accès croisé aux MD utiles.
-3. Le `CLAUDE.md` de CHAQUE dossier que tu touches : `com/` · `club/` · `boutique/` · `space/` · `backend/`
-   (n8n : `backend/n8n/README.md`).
-4. `BRAND.md` dès que la tâche touche à ce qui SE VOIT (boxes, couleurs, polices, mots à l'écran).
-5. `README.md` si tu cherches où vit un fichier.
+## Règles de travail
 
-Jamais lu : `oracle/`. Jamais lu en entier : `com/totehm.html`, `club/*.html`, les migrations — `grep -n`, puis une plage.
-`CLAUDE_CODE.md` = ce qui exige la machine de Wah (VM, n8n) : ne le fais que s'il te le demande.
+- Le dépôt est public. Exclure les clés, les `.env` et les notes privées de tout diff destiné à GitHub. Les fichiers sous `oracle/` et les documents locaux ignorés restent hors lecture.
+- Pour les grandes pages et les migrations, cherche la zone utile par numéro de ligne. Les tests et la documentation du domaine décrivent l'état courant.
+- [Le terminal de Wah](TERMINAL_DE_WAH.md) recense les opérations qui exigent sa machine. Elles demandent son accord.
 
-Avant de pousser : les tests du dossier passent ; le `CLAUDE.md` du dossier dit le nouvel état (au PRÉSENT, sous son
-plafond de lignes) ; le commit raconte le lot ; UN SEUL push pour tout le lot (plan Vercel gratuit : chaque push coûte
-une mise en ligne par site).
+## Terminer le lot
+
+- Exécute les tests pertinents, vérifie le diff et mets le README du domaine à jour au présent. Sélectionne les fichiers Git par chemin.
+- Le commit raconte le lot. Suis la règle d'un seul push par lot et vérifie le quota Vercel avant toute publication, selon [La vision](LA_VISION.md).

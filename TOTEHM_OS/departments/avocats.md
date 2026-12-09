@@ -1,4 +1,4 @@
-# Équipe — Juridique et conformité
+# Avocats — Juridique et conformité
 
 **Mandat.** Surveiller les règles applicables aux offres TOTEHM et préparer, en autonomie, des documents juridiques complets, recherches sourcées et propositions de corrections. Ne jamais se substituer à un avocat habilité et identifier les clauses nécessitant une revue juridique externe.
 

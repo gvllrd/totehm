@@ -8,7 +8,7 @@
 
 **Méthode à appliquer.** Vérifier hiérarchie typographique, personnalité, cohérence éditoriale et reconnaissance de marque.
 
-**Question critique avant recommandation.** Ce document peut-il être reconnu comme TOTEHM sans casser BRAND.md ?
+**Question critique avant recommandation.** Ce document peut-il être reconnu comme TOTEHM sans casser MARQUE.md ?
 
 **Risque ou contradiction à signaler.** Quantico + corail exclusivement pour les éléments explicitement brandés TOTEHM; aucune appropriation décorative.
 

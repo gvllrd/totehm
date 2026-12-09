@@ -5,7 +5,7 @@
 ## 1. Lire l'état récent, pas tout le projet
 - À chaque cycle quotidien, vérifier l'identifiant du dernier commit de `gvllrd/totehm:main` et la dernière version de la branche de gouvernance `totehm-os/foundation-20261207` (PR #59 tant qu'elle n'est pas fusionnée).
 - Comparer ces identifiants au dernier point de contrôle disponible dans le registre opérationnel partagé. Si aucun point de contrôle n'existe, établir un **premier état initial** en le signalant.
-- Demander la liste des fichiers réellement modifiés depuis ce point. Lire `CLAUDE.md`, `AGENTS.md`, `BRAND.md`, `README.md` s'ils ont changé ou si une règle est nécessaire, puis seulement les `<produit>/CLAUDE.md` et documents touchés pertinents.
+- Demander la liste des fichiers réellement modifiés depuis ce point. Lire `LA_VISION.md`, `AGENTS.md`, `MARQUE.md`, `README.md` s'ils ont changé ou si une règle est nécessaire, puis seulement les `<produit>/README.md` et documents touchés pertinents.
 - Consulter la version complète d'un MD si l'agent découvre une contradiction ou une règle ambiguë; ne pas prétendre connaître un document qu'il n'a pas consulté.
 - Conserver le point de contrôle (SHA, horodatage, domaines modifiés, sources, lacunes, conclusion) dans une mémoire **persistante et autorisée** telle que le registre de travail, pas dans une simple réponse éphémère. Si l'écriture n'est pas possible, intégrer les SHA au compte-rendu et signaler l'absence de sauvegarde.
 
@@ -17,14 +17,14 @@
 ## 3. Distribution du delta aux départements
 | Équipe | Ce qu'elle doit vérifier au quotidien | Recherche approfondie |
 |---|---|---|
-| Direction | Nouveaux risques / opportunités pour le cash-flow et le temps fondateur | Seulement pour arbitrage réel |
-| Commercial | Promesse, tarifs et parcours vendables, nouveaux prospects et réponses | Recherche web ciblée selon pipeline |
-| Marketing | Segment, bénéfice réel, messages, acquisition et apprentissage | Seulement si test justifié |
-| Création | Évolution du branding et textes approuvés; `BRAND.md` | Quand un document doit être produit |
-| Produit | Parcours client et nouvelles frictions | Si modification ou retour vérifié |
-| Technologie | Changements de code, dépendances, déploiements, intégrations et sécurité | Si bug ou livrable technique utile |
-| Opérations / Finance | État du pipeline, envois, événements Stripe et rapprochements autorisés | Si événement nouveau, alerte ou écart |
-| Juridique | Changement d'offre, CGV, confidentialité, canal de prospection et pays | Veille réglementaire ciblée une fois par semaine, ou tout de suite si changement critique |
+| [Directeurs](departments/directeurs.md) | Risques, opportunités et temps du fondateur | Quand un arbitrage est nécessaire |
+| [Créatifs](departments/creatifs.md) | Changements de marque et textes approuvés | Quand un document doit être produit |
+| [Persuasifs](departments/persuasifs.md) | Public, bénéfice, messages et acquisition | Quand un test est justifié |
+| [Vendeurs](departments/vendeurs.md) | Offres, tarifs, prospects et réponses | Recherche ciblée selon le registre commercial |
+| [Geeks](departments/geeks.md) | Parcours client, code, dépendances et corrections de sécurité | Quand un changement ou une friction est vérifié |
+| [Financiers](departments/financiers.md) | Encaissements, coûts et rapprochements autorisés | En cas de nouvel événement, d'alerte ou d'écart |
+| [Avocats](departments/avocats.md) | Offres, CGV, confidentialité, canaux et pays | Veille ciblée ou changement critique |
+| [Robots](departments/robots.md) | Workflows, intégrations, erreurs et preuves d'exécution | Quand un workflow change ou échoue |
 
 Chaque équipe peut consulter les MD des autres départements qui l'aident. Elle indique **changement / inchangé / non vérifié**; « inchangé » n'est acceptable que si la vérification correspondante a été réellement faite.
 

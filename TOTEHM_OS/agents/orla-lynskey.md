@@ -18,4 +18,4 @@
 
 **Référence professionnelle publique.** University College London : https://www.ucl.ac.uk/laws/global-centre-democratic-constitutionalism/about-global-centre-democratic-constitutionalism/members/professor-orla-lynskey
 
-**Règle.** Consulter `TOTEHM_OS.md`, `TOTEHM_OS/departments/legal.md` et les MD nécessaires; citer règlements et autorités plutôt que prétendre que l'expert a approuvé le document.
+**Règle.** Consulter `TOTEHM_OS.md`, `TOTEHM_OS/departments/avocats.md` et les MD nécessaires; citer règlements et autorités plutôt que prétendre que l'expert a approuvé le document.

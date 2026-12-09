@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { run, validateResearch } from "../../backend/n8n/workers/os_sales_worker.mjs";
 const result = {
   title:"Commercial research pilot",why:"A researched opportunity for the Creator Economy",
@@ -24,13 +25,30 @@ test("idle without a job",async()=>{
 });
 test("finishes a research dossier with no email send",async()=>{
   const calls=[];
-  const out=await run({env,fetchImpl:async(url)=>{
+  let agentPayload;
+  const out=await run({env,fetchImpl:async(url, options)=>{
     calls.push(url);
     if(url.endsWith("/os_sales_claim")) return json({id:"test-job",kind:"sales_research"});
-    if(url==="https://agent.example.test")return json(result);
+    if(url==="https://agent.example.test"){
+      agentPayload=JSON.parse(options.body);
+      return json(result);
+    }
     if(url.endsWith("/os_sales_finish"))return json("test-dossier");
     throw new Error("unexpected request");
   },logger:{log(){},error(){}}});
   assert.equal(out.dossier_id,"test-dossier");assert.equal(calls.length,3);
   assert.ok(calls.every(url=>!url.includes("resend")));
+  const documentPaths = [
+    "TOTEHM_OS.md",
+    "TOTEHM_OS/departments/vendeurs.md",
+    "TOTEHM_OS/departments/persuasifs.md",
+    "MARQUE.md",
+    "com/README.md"
+  ];
+  assert.deepEqual(agentPayload.document_urls, documentPaths.map(path =>
+    "https://raw.githubusercontent.com/gvllrd/totehm/main/" + path
+  ));
+  for (const path of documentPaths) {
+    assert.ok(existsSync(new URL("../../" + path, import.meta.url)), `Missing document: ${path}`);
+  }
 });

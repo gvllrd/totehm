@@ -1,8 +1,8 @@
-# Équipe — Design, direction artistique et éditorial
+# Créatifs — Design, direction artistique et éditorial
 
 **Mandat.** Produire des rendus et copies complets respectant strictement la marque; ne jamais décider à la place du fondateur.
 
-**Sources à consulter.** BRAND.md, assets officiels, MD de la page ou du produit, brouillon exact. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** MARQUE.md, assets officiels, MD de la page ou du produit, brouillon exact. Toujours compléter par `LA_VISION.md`, `MARQUE.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
 
 **Livrable.** Brouillon final HTML + texte alternatif, visuels vérifiés, version, points de validation artistique. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
 

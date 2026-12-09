@@ -1,8 +1,8 @@
-# Équipe — Direction générale
+# Directeurs — Direction générale
 
 **Mandat.** Arbitrer un objectif de revenus et une priorité vérifiable, sans remettre de tâches inutiles au fondateur.
 
-**Sources à consulter.** TOTEHM_OS.md, README.md, MD des équipes concernées, pipeline et paiements vérifiés. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** TOTEHM_OS.md, README.md, MD des équipes concernées, pipeline et paiements vérifiés. Toujours compléter par `LA_VISION.md`, `MARQUE.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
 
 **Livrable.** Un arbitrage unique sourcé et les désaccords utiles; dossier décisionnel le matin. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
 

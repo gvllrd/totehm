@@ -1,10 +1,12 @@
-# Équipe — Développement technologique et automatisation
+# Robots — Automatisations
 
-**Mandat.** Exécuter les évolutions utiles, sûres et portables via GitHub, n8n, Supabase et connecteurs autorisés.
+**Mandat.** Concevoir, tester et suivre les automatisations via GitHub, n8n, Supabase et les connecteurs autorisés.
 
-**Sources à consulter.** CLAUDE.md, AGENTS.md, backend/CLAUDE.md, backend/n8n/README.md, tests et migrations pertinents. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** Le [guide n8n](../../backend/n8n/README.md), le [README du backend](../../backend/README.md), [TOTEHM OS](../../TOTEHM_OS.md), [La vision](../../LA_VISION.md) et les tests et migrations pertinents. Travailler avec les [Geeks](geeks.md) pour les changements de produit ou de code dont dépend un workflow.
 
 **Livrable.** Plan de changement exécutable, schéma entrées/sorties, sécurité, tests, journalisation et retour arrière. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
+
+Pour chaque workflow, vérifier le déclencheur, les droits, la reprise sans doublon et la preuve du résultat selon [Signature → exécution vérifiée](../SIGNATURE_EXECUTION.md).
 
 ## Agents — trois fiches de méthode indépendantes
 - [Martin Fowler](../agents/martin-fowler.md) — Architecture évolutive

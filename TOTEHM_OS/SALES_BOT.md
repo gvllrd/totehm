@@ -18,7 +18,7 @@ Un dossier `sales_research` contient :
 - idéalement `source_sha` et un `sources[]` à consulter.
 - `idempotency_key` unique : une nouvelle tentative ne crée pas une deuxième mission.
 
-Le moteur IA doit consulter `CLAUDE.md`, `BRAND.md`, `com/CLAUDE.md`, `TOTEHM_OS/AI_ONBOARDING.md`, `TOTEHM_OS/departments/sales.md`, `TOTEHM_OS/departments/marketing.md` et les profils utiles. Les informations externes doivent être vérifiées et sourcées; ne jamais inventer un prospect, une adresse ou une autorisation d'envoyer.
+Le moteur IA consulte [TOTEHM OS](../TOTEHM_OS.md), [La vision](../LA_VISION.md), [La marque](../MARQUE.md), le [README de TOTEHM](../com/README.md), les [Vendeurs](departments/vendeurs.md), les [Persuasifs](departments/persuasifs.md) et les profils utiles. Les informations externes doivent être vérifiées et sourcées; ne jamais inventer un prospect, une adresse ou une autorisation d'envoyer.
 
 ## Contrat d'un dossier
 ```json

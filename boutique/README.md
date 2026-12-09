@@ -1,6 +1,6 @@
-# boutique/CLAUDE.md — higher.boutique
+# boutique/README.md — higher.boutique
 
-> L'état ACTUEL et les pièges (≤ 60 lignes). Le sens d'un vêtement : `BRAND.md`. Un lot réécrit ces lignes, en place. **Règle n° 1 : les boxes sont le branding essentiel ; conserver partout leur rendu natif intégral, sans réinterprétation locale (voir `BRAND.md`, règle n° 1).**
+> L'état ACTUEL et les pièges (≤ 60 lignes). Le sens d'un vêtement : `MARQUE.md`. Un lot réécrit ces lignes, en place. **Règle n° 1 : les boxes sont le branding essentiel ; conserver partout leur rendu natif intégral, sans réinterprétation locale (voir `MARQUE.md`, règle n° 1).**
 
 Des vêtements totehmisés : **n'importe quelle box** d'un membre, un style déterminé, produits par Printful. Higher GPT prépare sur demande un lien vers la sélection native : UUID/numérique en `?wear=kind:ref`, Habit sans libellé en query. SSO et `my_totehm` revérifient le propriétaire (les Habits se lisent dans `my_totehm().habits`, TOUTES, dans leur ordre — jamais reconstituées par les objectifs) ; aucune commande, photo ou style n'est sélectionné par le helper.
 **UNE SEULE PAGE** (Wah, 03/12 : « higher.boutique en one page ») : `index.html` est le site. `streetwear.html` et `luxury.html` n'existent plus — **aucun rechargement entre deux écrans**, c'est le critère n° 1, la FLUIDITÉ. Le mot « Luxury » devient **Hand Painting** à l'écran ; `?mode=luxury`, `luxury-quote` et `luxury_access` gardent leurs noms côté serveur.
@@ -39,7 +39,7 @@ Des vêtements totehmisés : **n'importe quelle box** d'un membre, un style dét
 - **La curation montre TOUTE la commande** : vêtement · taille · style, la VUE et le texte de la box, les intentions, la matière reliée, la palette, le compte des photos ; puis les photos ALLUMÉES ; puis les sept concepts. ⚠️ Un ALBUM Telegram ne porte AUCUN bouton par image : chaque concept part SEUL, légendé « — N sur 7 — ».
 - Le serveur pose le `0.` ; `create-checkout` v44 relit la box dans le Totehm de la session (une habit = son TEXTE).
 - Une pièce de TEST (`boutique_testers`) suit le MÊME chemin jusqu'à l'œuvre composée puis s'arrête : `test_stop`, `test_budget` (3 générations / 7 jours), stock intact. `streetwear-assets` et `compose-artwork` ne lui ferment QUE le fichier d'impression.
-- n8n F tient `totehm_cloth_support` depuis Printful ; prix, stock, édition viennent d'un « oui » de Wah. Ce qui tient la chaîne côté serveur est dans `backend/CLAUDE.md`, section n8n.
+- n8n F tient `totehm_cloth_support` depuis Printful ; prix, stock, édition viennent d'un « oui » de Wah. Ce qui tient la chaîne côté serveur est dans `backend/README.md`, section n8n.
 - **Le recto et le verso** d'une pièce ou d'une démo : n8n M (opérateur ou service). Recto = l'aperçu Printful du produit (broderie Higher), verso = la maquette du dos avec l'œuvre composée ; un vêtement générique du catalogue s'y prête aussi ; aucune commande, aucun paiement.
 
 ## Écarts connus

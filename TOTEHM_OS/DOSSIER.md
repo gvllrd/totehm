@@ -28,7 +28,7 @@ L'**objet exact de l'approbation** : nom du document / campagne / changement, ve
 **Longueur du recto** : viser 45–75 mots explicatifs (hors nom du dossier, version et portée indispensable). Utiliser le français simple, conserver les étiquettes **WHY / HOW / WHAT**. Un pictogramme discret par section peut aider, mais jamais de bruit visuel, de badges décoratifs ou de couleurs de marque hors des éléments TOTEHM officiels. Un dossier = une décision; un seul récapitulatif quotidien.
 
 ## Après la signature : exécution sans tâche pour le fondateur
-Le protocole de référence est [`APPROVAL_EXECUTION.md`](APPROVAL_EXECUTION.md) : une **signature authentifiée et scoped** émet un ordre d'exécution figé; les équipes et outils connectés réalisent automatiquement les étapes autorisées, vérifient les résultats et reportent leur statut. Le fondateur n'a jamais à copier le texte, envoyer les mails, publier la page ou relancer un workflow lui-même. Si les accès, la conformité, la version ou les tests manquent, le dossier reste bloqué; **ne jamais simuler une exécution**. Une version modifiée demande une nouvelle signature.
+Le protocole de référence est [`SIGNATURE_EXECUTION.md`](SIGNATURE_EXECUTION.md) : une **signature authentifiée et scoped** émet un ordre d'exécution figé; les équipes et outils connectés réalisent automatiquement les étapes autorisées, vérifient les résultats et reportent leur statut. Le fondateur n'a jamais à copier le texte, envoyer les mails, publier la page ou relancer un workflow lui-même. Si les accès, la conformité, la version ou les tests manquent, le dossier reste bloqué; **ne jamais simuler une exécution**. Une version modifiée demande une nouvelle signature.
 
 ## Verso : dossier complet, obligatoire et consultable
 - **Traçabilité** : ID stable `DOS-<domaine>-<identifiant>`, version, date, propriétaire, statut `draft|ready_for_review|approved|rejected|executed|verified|blocked`, chemins/commit GitHub et approbateur.
@@ -40,11 +40,11 @@ Le protocole de référence est [`APPROVAL_EXECUTION.md`](APPROVAL_EXECUTION.md)
 - **Audit après décision** : ID d'approbation, horodatage, version et portée signées, événement d'exécution, ID d'envoi/écriture/paiement ou erreur confirmée. `approved` n'est pas `sent` ni `verified`.
 
 ## Formats visuels utiles par équipe
-- **Commercial / Marketing** : aperçu de l'email entier + destinataires et CTA; lien vers version complète prête.
-- **Création / Produit** : capture ou maquette authentique et comparaison avant / après, règles de `BRAND.md` préservées.
-- **Juridique** : document complet et quelques clauses `ancien → proposé`, source juridique, pays, réserve de revue par un professionnel si nécessaire. N'afficher « prêt à publier » qu'après vérifications adéquates.
-- **Technologie** : petit schéma de fonctionnement avant / après, tests réussis et plan de retour arrière.
-- **Finance / Opérations** : une métrique principale réellement vérifiée, coûts/risques, source du chiffre.
+- **Vendeurs / Persuasifs** : aperçu de l'email entier + destinataires et CTA; lien vers version complète prête.
+- **Créatifs / Geeks** : capture ou maquette authentique et comparaison avant / après, règles de `MARQUE.md` préservées.
+- **Avocats** : document complet et quelques clauses `ancien → proposé`, source juridique, pays, réserve de revue par un professionnel si nécessaire. N'afficher « prêt à publier » qu'après vérifications adéquates.
+- **Geeks / Robots** : petit schéma de fonctionnement avant / après, tests réussis et plan de retour arrière.
+- **Financiers** : une métrique principale réellement vérifiée, coûts/risques, source du chiffre.
 
 ## Contrôles avant toute campagne externe
 Doivent être consultables avant signature : objet, expéditeur réel, destinataires exacts, source et canal de chaque contact, base légale vérifiée, opposition/refus, désinscription lorsque requise, HTML et texte exacts, liens, coûts et version. Changer destinataire, texte, tarif ou canal exige **nouvelle approbation**. Ne pas envoyer au stade d'étude ou de conception.

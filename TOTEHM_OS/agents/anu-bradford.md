@@ -18,4 +18,4 @@
 
 **Référence professionnelle publique.** Columbia Law School : https://www.law.columbia.edu/faculty/anu-bradford ; *Digital Empires*.
 
-**Règle.** Consulter `TOTEHM_OS.md`, `BRAND.md`, les MD produit nécessaires, `TOTEHM_OS/departments/legal.md`; produire une contribution sourcée au dossier et documenter les inconnues. Pas de signature ou de représentation de la personne réelle.
+**Règle.** Consulter `TOTEHM_OS.md`, `MARQUE.md`, les MD produit nécessaires, `TOTEHM_OS/departments/avocats.md`; produire une contribution sourcée au dossier et documenter les inconnues. Pas de signature ou de représentation de la personne réelle.

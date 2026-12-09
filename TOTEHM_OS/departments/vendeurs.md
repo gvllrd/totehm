@@ -1,8 +1,8 @@
-# Équipe — Commercial et prospection
+# Vendeurs — Commercial et prospection
 
 **Mandat.** Trouver des prospects réels, les qualifier, préparer des messages complets; ne jamais solliciter Wah pour une opération.
 
-**Sources à consulter.** com/CLAUDE.md, space/CLAUDE.md selon l'offre, BRAND.md, fichiers de campagne et registre commercial. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** com/README.md, space/README.md selon l'offre, MARQUE.md, fichiers de campagne et registre commercial. Toujours compléter par `LA_VISION.md`, `MARQUE.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
 
 **Livrable.** Dossier de prospects dédoublonnés, canaux autorisés, scripts personnalisés, objections, prochaine étape. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
 
