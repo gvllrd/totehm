@@ -1,0 +1,10 @@
+{
+  "name": "totehm",
+  "private": true,
+  "workspaces": [
+    "com",
+    "club",
+    "boutique",
+    "space"
+  ]
+}
