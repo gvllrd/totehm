@@ -32,10 +32,17 @@ try{
     if(!session) ok(!lus.length&&await pg.evaluate(()=>window.__totehm_club().located),
       'téléphone déconnecté · localisation automatique avec la vitrine du Radar');
     /* 12/11 — le TOTEHM central du haut est parti (Wah) : il reste le coin membre et la bascule. */
-    const ctr=await pg.evaluate(()=>({x:innerWidth/2,y:innerHeight}));
-    ok(!croise(m,s)&&m.y<20&&s.y>ctr.y-105&&Math.abs((s.x+s.r)/2-ctr.x)<1
+    const centre=await pg.evaluate(()=>innerWidth/2);
+    ok(!croise(m,s)&&m.y<20&&s.y>=m.y&&s.b<110&&Math.abs((s.x+s.r)/2-centre)<1
       &&!(await pg.evaluate(()=>!!document.getElementById('club-logo'))),
-       'téléphone '+qui+' · le coin membre reste en haut, SELECT se centre en bas');
+       'téléphone '+qui+' · le coin membre et SELECT restent distincts en haut');
+    if(!session){
+      if(await pg.locator('#cd').isVisible()) await pg.keyboard.press('Escape');
+      await pg.locator('#cd').waitFor({state:'hidden'});
+      await pg.click('#rdr-select');
+      await pg.locator('#terms').waitFor({state:'hidden'});
+      ok(await pg.locator('#club-search').isVisible(),'Grid masque les conditions et garde SEARCH');
+    }
     ok(!erreurs(log).length,'téléphone '+qui+' · aucune erreur');
     await pg.context().close();
   }
@@ -59,21 +66,8 @@ try{
     const d0=await pg.evaluate(()=>window.__totehm_club());
     ok(d0.located&&d0.ou==='world'&&d0.radar.points===3&&new Set(appels.map(a=>a.p_period)).size===3,
        nom+' · le Radar se centre à l’arrivée avec les spots des trois temps');
-    // La liste sous le Radar privilégie les spots proches.
-    const li=await pg.evaluate(()=>({ids:[...document.querySelectorAll('#rdr-list .rl')].map(e=>e.dataset.cle), titre:(document.querySelector('#rdr-list .sfl')||{}).textContent,
-      down:(document.getElementById('rdr-down')||{}).textContent, terms:getComputedStyle(document.getElementById('terms')).opacity}));
-    ok(li.ids.join('|')==='pres|photo|loin'&&/the club/.test(li.titre)&&/3 spots/.test(li.down),
-       nom+' · sous le Radar, les spots du plus proche au plus loin : '+li.ids.join(' · ')+' (« '+li.down+' »)');
-    await pg.$eval('#rdr-down',e=>e.click()); await pg.waitForTimeout(900);
-    const sc=await pg.evaluate(()=>({y:document.getElementById('v-radar').scrollTop, top:document.querySelector('#rdr-list .rl').getBoundingClientRect().top,
-      scrolled:window.__totehm_club().scrolled}));
-    ok(sc.y>200&&sc.top<innerHeightOf(vp)&&sc.scrolled,nom+' · « 3 spots ↓ » fait défiler jusqu\'à la liste ('+Math.round(sc.y)+' px)');
-    await pg.waitForTimeout(400);
-    const tz=await pg.evaluate(()=>getComputedStyle(document.getElementById('terms')).visibility);
-    ok(tz==='hidden',nom+' · la carte défile : « Simple terms of use » s\'efface');
-    await pg.$eval('#rdr-list .rl',e=>e.click()); await pg.waitForTimeout(600);
-    ok((await pg.evaluate(()=>window.__totehm_club().detail)),nom+' · une ligne ouvre son spot');
-    await pg.keyboard.press('Escape'); await pg.waitForTimeout(500);
+    ok(!await pg.locator('#rdr-list').isVisible() && await pg.locator('#club-search').isVisible(),
+       nom+' · SEARCH reste disponible sous le Radar');
 
     await pg.click('#rdr-select');
     const premier=pg.locator('#rdr-g-f .tl[data-cle="loin"]');
@@ -97,7 +91,7 @@ try{
     await fiche.getByRole('button',{name:'Close',exact:true}).click();
 
     // Une vidéo part chez Bunny.
-    await pg.locator('#rdr-g-f .tl-add').click();
+    await pg.locator('#rdr-plus').click();
     await publierVideo(pg,'social');
     await pg.waitForFunction(()=>document.getElementById('rdr-new').hidden,null,{timeout:10000}).catch(()=>{});
     const cr=log.rpc.filter(r=>r.name==='spot_create_audience').pop();
@@ -148,29 +142,17 @@ try{
     ok(appels.slice(-3).every(a=>a.p_filters.scope==='near'&&a.p_lat===38.8&&a.p_lng===-9.2),
       'le périmètre Near me suit le déplacement avec une lecture groupée des temps');
 
-    const doigt=await ctx.newCDPSession(pg);
-    const geste=(type,y)=>doigt.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:10,y}]:[]});
-    await pg.waitForFunction(()=>document.elementFromPoint(10,716)?.closest('#v-radar'));
-    await geste('touchStart',716);
-    for(const y of [667,617,552,472,405,344,282]){
-      await geste('touchMove',y);
-      await pg.waitForTimeout(20);
-    }
-    await geste('touchEnd');
-    await pg.waitForFunction(()=>document.getElementById('v-radar').scrollTop>100,null,{timeout:3000});
-    ok(true,'glisser hors du cadran défile vers la liste au toucher');
-
     for(const viewport of [{width:320,height:568},{width:667,height:375}]){
       await pg.setViewportSize(viewport);
-      await pg.evaluate(()=>document.getElementById('v-radar').scrollTo({top:0,behavior:'instant'}));
-      const accessible=await pg.waitForFunction(()=>{
-        const b=document.getElementById('rdr-down'), r=b.getBoundingClientRect();
-        const m=document.getElementById('rdr-mode').getBoundingClientRect();
-        return document.getElementById('v-radar').scrollTop===0&&r.bottom<innerHeight
-          &&(innerWidth>innerHeight?r.right<m.left:r.bottom<m.top)
-          &&b===document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-      },null,{timeout:3000});
-      ok(await accessible.jsonValue(),viewport.width+' × '+viewport.height+' · Spots et SELECT ont deux zones entièrement distinctes');
+      const controles=['#rdr-select','#club-disc','#rdr-flt button','#club-search','#rdr-plus'];
+      const zones=await Promise.all(controles.map(selecteur=>boite(pg,selecteur)));
+      const accessibles=await pg.evaluate(selecteurs=>selecteurs.every(selecteur=>{
+        const bouton=document.querySelector(selecteur), r=bouton.getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
+          && bouton.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }),controles);
+      ok(accessibles && zones.every((zone,i)=>zones.slice(i+1).every(autre=>!croise(zone,autre))),
+        viewport.width+' × '+viewport.height+' · les cinq commandes du Club sont accessibles et distinctes');
     }
     ok(!erreurs(log).length,'suivi et formats compacts · aucune erreur');
     await ctx.close();
@@ -189,7 +171,7 @@ try{
     await pg.click('#rdr-sf [data-sf="all"]');
     await pg.click('#rdr-sf [data-sf="close"]');
     await pg.waitForFunction(()=>window.__totehm_club().club.items===3);
-    await pg.$eval('#rdr-plus [data-nspot]',e=>e.click()); await pg.waitForTimeout(700);
+    await pg.locator('#rdr-plus').click(); await pg.waitForTimeout(700);
     await publierVideo(pg,'silent');
     await pg.waitForFunction(()=>document.getElementById('rdr-new').hidden,null,{timeout:10000}).catch(()=>{});
     const cr=log.rpc.filter(r=>r.name==='spot_create_audience').pop();
@@ -198,7 +180,6 @@ try{
     ok(!erreurs(log).length,'rien près de moi · aucune erreur '+erreurs(log).join(' | '));
     await pg.context().close(); }
 }finally{await browser.close();}
-function innerHeightOf(vp){ return vp.height; }
 async function publierVideo(pg,mode){
   const ns=pg.locator('#rdr-new'), suite=ns.locator('[data-ns="continue"]');
   await ns.locator('#cap-in [data-capk="file"]').waitFor();

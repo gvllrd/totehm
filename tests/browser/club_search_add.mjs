@@ -14,13 +14,14 @@ try{
  ok(await pg.locator('#club-search').getAttribute('aria-pressed')==='true','SEARCH is the default active action');
  ok(await pg.locator('#rdr-plus').isVisible()&&await pg.locator('#rdr-plus .add-spot-label').textContent()==='ADD A TOTEHM SPOT',
    'the perforated Add a TOTEHM Spot action is present');
- ok(await pg.locator('#club-disc').textContent()==='START','Discover uses the PS2 START key');
+ ok(await pg.locator('#club-disc .k2l').textContent()==='START','Discover uses the PS2 START key');
  ok(await pg.locator('#rdr-list').evaluate(e=>e.hidden),'the legacy list below Radar is not rendered as a visible view');
  ok(await pg.locator('#cmp').evaluate(e=>getComputedStyle(e).display==='none')
    &&await pg.locator('#rdr-down').evaluate(e=>getComputedStyle(e).display==='none'),
    'compass readout and scroll-to-list control are removed');
  await pg.click('#rdr-select');
  ok(await pg.evaluate(()=>document.body.classList.contains('rdr-grid')),'Radar / Grid selector still switches to Grid');
+ ok(await pg.locator('#rdr-plus').isVisible(),'Add is still available in Grid');
  await pg.click('#club-search');
  ok(await pg.evaluate(()=>document.body.classList.contains('rdr-radar'))
    &&await pg.locator('#club-search').getAttribute('aria-pressed')==='true',
