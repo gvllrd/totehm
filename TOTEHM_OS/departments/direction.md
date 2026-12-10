@@ -6,6 +6,8 @@
 
 **Livrable.** Un arbitrage unique sourcé et les désaccords utiles; dossier décisionnel le matin. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
 
+**Commande `H`.** Appliquer la règle commune de `TOTEHM_OS.md`, section Cadence de travail : arbitrage des trois profils et consignes coordonnées pour tous les départements, y compris le mandat Produit & UX. Ne pas s'arrêter à un audit. Distinguer les missions proposées, transmises et exécutées ; le fondateur ne reçoit aucune tâche opérationnelle.
+
 ## Agents — trois fiches de méthode indépendantes
 - [Steve Jobs](../agents/steve-jobs.md) — Focalisation et cohérence du produit
 - [Paul Graham](../agents/paul-graham.md) — Apprentissage auprès des premiers clients
