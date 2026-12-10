@@ -45,7 +45,7 @@ try{
   ok(await pg.locator('#lv-keys .k2r:visible').count()===2&&!await pg.isVisible('#lv-m-sel'),'au centre : Tree et Greatness, avec la recherche sur la flèche du bas');
   await pg.evaluate(()=>{window.__ouvert=[];window.open=(u)=>{window.__ouvert.push(u);return null;};});
   /* 18/11 (Wah) : [Members] retourne le TOTEHM sur son verso, en mode recherche — un verso VIERGE, pas le mien */
-  await pg.click('#lvn-dn');
+  await pg.click('#lv-search-k');
   await pg.waitForFunction(()=>{const c=window.__totehm_cherche&&window.__totehm_cherche();return c&&c.ouvert;},null,{timeout:8000}).catch(()=>{});
   const q=await pg.evaluate(()=>({onglets:window.__ouvert.slice(),saisie:document.activeElement&&document.activeElement.id,dos:document.getElementById('ast-name').textContent,gx:!!document.getElementById('gx-q')}));
   ok(q.onglets.length===0&&q.saisie==='mb-q'&&q.dos===''&&!q.gx,

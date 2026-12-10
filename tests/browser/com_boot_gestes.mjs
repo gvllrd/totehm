@@ -61,8 +61,8 @@ try{
  {/* c · sans session : les touches mènent à la porte */
   const{pg,ctx}=await page(browser,{dir:'com',origin,session:false,tables:{},viewport:{width:390,height:664}});
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(1500);
-  const r=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),actions:[...document.querySelectorAll('#lv-keys .k2r:not(#lv-search-k)')].filter(e=>getComputedStyle(e).visibility==='visible').length,
-    cherche:getComputedStyle(document.getElementById('lv-search-k')).display}));
+  const r=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),actions:[...document.querySelectorAll('#lv-keys .k2r:not(#lv-search-key)')].filter(e=>getComputedStyle(e).visibility==='visible').length,
+    cherche:getComputedStyle(document.getElementById('lv-search-key')).display}));
   ok(!r.att&&r.actions===2&&r.cherche==='none','sans session : Tree et Greatness sont visibles, pas Search a TOTEHM (05/12) → '+JSON.stringify(r));
   await ctx.close();}
 
@@ -285,7 +285,7 @@ try{
      n'ouvre rien et mène à la porte (`members:sans-totehm`). Refermé, l'atterrissage reste entièrement navigable :
      aucun état ne le retient. */
   await pg.evaluate(()=>{ window.__ouvert=[]; window.open=(u)=>{ window.__ouvert.push(u); return null; }; });
-  await pg.click('#lvn-dn');
+  await pg.click('#lv-search-k');
   const cherche=await pg.waitForFunction(()=>{const c=window.__totehm_cherche&&window.__totehm_cherche();return c&&c.ouvert;},null,{timeout:8000}).then(()=>true,()=>false);
   const onglets=await pg.evaluate(()=>window.__ouvert.slice());
   await pg.keyboard.press('Escape');await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-on'),null,{timeout:8000}).catch(()=>{});

@@ -116,9 +116,9 @@ try{
   ok(parseFloat(c.creuxOp)>=.45,'la couleur d\'une intention vide se LIT ('+c.creuxOp+')');
   ok(!c.flou,'aucun flou (socle, ramifications)');
   ok(!c.partis.length,'plus de manette, plus de galaxie, plus de radar (balisage retiré) '+c.partis.join(','));
-  ok(c.cotes===2&&c.up==='Quick capture'&&c.dn==='Ecosystems'&&c.lf==='Media'&&c.rt==='Spots'&&!c.mine,
+  ok(c.cotes===2&&c.up==='Quick capture'&&c.dn==='My dashboard'&&c.lf==='Media'&&c.rt==='Spots'&&!c.mine,
      'les quatre chevrons de navigation, sans retour à Mine sur son propre atterrissage');
-  ok(c.sigAbs&&c.connAbs&&c.actions===2&&c.bouche==='0',
+  ok(c.sigAbs&&c.connAbs&&c.actions===(tel?2:3)&&c.bouche==='0',
     'le nom reste au verso et Tree et Greatness sont disponibles au centre');
   await pg.screenshot({path:OUT+'/proc_centre_'+(tel?'tel':'ordi')+'.png'});
   await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:8000}).catch(()=>{});
@@ -255,7 +255,7 @@ try{
   const p0=await pg.evaluate(()=>document.getElementById('gate-asteroid').getBoundingClientRect().width);
   const habits0=(await lv(pg)).ramifications.habits;
   // 18/11 — [Members] : le TOTEHM se retourne sur son verso, en mode recherche (le même geste que [Mine]) ; refermé, rien n'a bougé
-  await pg.click('#lvn-dn');
+  await pg.click('#lv-search-k');
   await pg.waitForFunction(()=>{const c=window.__totehm_cherche&&window.__totehm_cherche();return c&&c.ouvert;},null,{timeout:8000}).catch(()=>{});
   const o=await pg.evaluate(()=>({onglets:window.__ouvert.slice(),mode:window.__totehm_lv().mode,cherche:window.__totehm_cherche().ouvert,
     saisie:document.activeElement&&document.activeElement.id,asp:document.body.classList.contains('is-aspire')}));

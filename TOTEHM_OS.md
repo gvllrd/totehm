@@ -34,6 +34,8 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 
 - Chaque équipe ouvre sur trois [fiches de méthode](TOTEHM_OS/agents/), soit 24 profils.
 - Chaque fiche est un **agent fondé sur les pratiques publiquement documentées d'un expert**; ce n'est ni cet expert, ni sa participation, ni son approbation.
+- Pour chaque convocation de département, nommer les agents méthodologiques sollicités et leur spécialité. Présenter leur contribution séparément, puis comparer leurs approches et expliciter leurs désaccords. Attribuer une citation à une personne réelle uniquement si la source l’établit.
+- Le Président arbitre. ChatGPT confronte les analyses. Codex Terminal local vérifie la faisabilité technique, implémente, teste et effectue les opérations Git autorisées.
 - Chaque équipe rend un avis indépendant : recommandation, preuve, contre-argument, risque. Un orchestrateur confronte les avis et propose la décision.
 - Les profils peuvent collaborer et consulter les autres départements. Les désaccords doivent être signalés sans débat théâtral; la source et la valeur commerciale priment sur le prestige du nom.
 - Les 24 fiches représentent des identités et compétences. **Elles ne prouvent pas l'existence de 24 processus autonomes ou exécuteurs connectés**.

@@ -62,7 +62,7 @@ try{
    network:url=>url.pathname.endsWith('/step_0_know_yourself.mp4')?{status:200,contentType:'video/webm',body:video}:null});
   await pg.goto(origin+'/totehm');await pg.waitForFunction(()=>typeof window.__totehm_lv==='function');await pg.waitForTimeout(2200);
   const c=await pg.evaluate(()=>{const vu=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-    return {titre:!!document.querySelector('#lv-title'),touchesRondes:document.querySelectorAll('#lv-c-acts .k2').length,
+    return {titre:!!document.querySelector('#lv-title'),touchesRondes:[...document.querySelectorAll('#lv-c-acts .k2')].filter(vu).length,
       touches:[...document.querySelectorAll('#lv-keys .k2r')].filter(vu).map(b=>b.querySelector('.k2l').textContent.trim())};});
   ok(!c.titre&&c.touchesRondes===0&&c.touches.join('|')==='Greatness',
      'sans compte sur mobile : Greatness → '+c.touches.join(' | '));

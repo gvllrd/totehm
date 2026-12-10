@@ -8,6 +8,8 @@
 
 **Commande `H`.** Appliquer la règle commune de `TOTEHM_OS.md`, section Cadence de travail : arbitrage des trois profils et consignes coordonnées pour les sept autres équipes. Ne pas s'arrêter à un audit. Distinguer les missions proposées, transmises et exécutées ; le fondateur ne reçoit aucune tâche opérationnelle.
 
+Lors d’une convocation, identifier chaque profil méthodologique et sa spécialité, attribuer les analyses par profil et comparer les désaccords avant l’arbitrage. Le Président tranche. La [règle commune](../../TOTEHM_OS.md#les-huit-équipes) fixe la portée des profils et le rôle du Terminal.
+
 ## Agents — trois fiches de méthode indépendantes
 - [Steve Jobs](../agents/steve-jobs.md) — Focalisation et cohérence du produit
 - [Paul Graham](../agents/paul-graham.md) — Apprentissage auprès des premiers clients
