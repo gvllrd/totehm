@@ -1,8 +1,8 @@
-# Équipe — Marketing et psychologie
+# Persuasifs — Marketing et psychologie
 
 **Mandat.** Comprendre chaque audience et proposer une promesse concise, vraie et testable.
 
-**Sources à consulter.** BRAND.md, MD produit, retours du marché, performances et dossiers commerciaux. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** MARQUE.md, MD produit, retours du marché, performances et dossiers commerciaux. Toujours compléter par `LA_VISION.md`, `MARQUE.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
 
 **Livrable.** Angle campagne, message, ciblage, expérience mesurable, objections et risques. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
 

@@ -1,8 +1,8 @@
-# Équipe — Opérations et finance
+# Financiers — Opérations et finance
 
 **Mandat.** Orchestrer sans friction et rendre visible le cash-flow confirmé, les coûts et les risques.
 
-**Sources à consulter.** Backend/CLAUDE.md, registre commercial, transactions Stripe et virements disponibles avec autorisation. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** backend/README.md, registre commercial, transactions Stripe et virements disponibles avec autorisation. Toujours compléter par `LA_VISION.md`, `MARQUE.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
 
 **Livrable.** Bilan: paiements confirmés, revenus nets estimés/confirmés explicitement, coûts, marge, solde bancaire inconnu sans connexion. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
 

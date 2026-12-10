@@ -1,6 +1,6 @@
-# space/CLAUDE.md — totehm.space
+# space/README.md — totehm.space
 
-> L’état actuel (≤ 60 lignes). Les mesures de livraison vivent dans les commits. **Règle n° 1 : les boxes sont le branding essentiel ; conserver partout leur rendu natif intégral, sans réinterprétation locale (voir `BRAND.md`, règle n° 1).**
+> L’état actuel (≤ 60 lignes). Les mesures de livraison vivent dans les commits. **Règle n° 1 : les boxes sont le branding essentiel ; conserver partout leur rendu natif intégral, sans réinterprétation locale (voir `MARQUE.md`, règle n° 1).**
 
 Sur ordinateur uniquement. Téléphone ou tablette ouvre `/desktop` avant le moteur 3D. Lisbonne est un salon à ciel ouvert sur une seule calçada, entouré d’océan. Un fauteuil de cuir brun fait face à l’installation de panneaux grandeur nature, avec le feu de bois à droite et les coffrets THP présentés dans une mallette ouverte et la manette sur une table basse de pierre. New York ouvre une terrasse de pierre ancienne avec un canapé, les coffrets Totehmpaper et les six Think Same But Opposite devant la statue de la Liberté submergée. Les soucoupes tournent et ramènent du sanctuaire Origins à leur ville de départ.
 Vercel dirige le Portugal vers `/lisbon-space`, les autres pays ou le pays inconnu vers `/new-york` ; ces deux entrées réécrivent vers `/`. Pays issu de l’IP, sans GPS ni certitude physique ; `/lisbon` reste l’œuvre Lisbon.

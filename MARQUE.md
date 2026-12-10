@@ -1,4 +1,4 @@
-# BRAND.md — la marque TOTEHM
+# MARQUE.md — la marque TOTEHM
 
 > À lire avant toute copy, tout nom, toute interface. Au PRÉSENT : une décision de Wah se réécrit ici, à sa place.
 

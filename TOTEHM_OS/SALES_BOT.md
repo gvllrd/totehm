@@ -18,7 +18,7 @@ Un dossier `sales_research` contient :
 - idéalement `source_sha` et un `sources[]` à consulter.
 - `idempotency_key` unique : une nouvelle tentative ne crée pas une deuxième mission.
 
-Le moteur IA doit consulter `CLAUDE.md`, `BRAND.md`, `com/CLAUDE.md`, `TOTEHM_OS/AI_ONBOARDING.md`, `TOTEHM_OS/departments/sales.md`, `TOTEHM_OS/departments/marketing.md` et les profils utiles. Les informations externes doivent être vérifiées et sourcées; ne jamais inventer un prospect, une adresse ou une autorisation d'envoyer.
+Le moteur IA consulte [TOTEHM OS](../TOTEHM_OS.md), [La vision](../LA_VISION.md), [La marque](../MARQUE.md), le [README de TOTEHM](../com/README.md), les [Vendeurs](departments/vendeurs.md), les [Persuasifs](departments/persuasifs.md) et les profils utiles. Les informations externes doivent être vérifiées et sourcées; ne jamais inventer un prospect, une adresse ou une autorisation d'envoyer.
 
 ## Contrat d'un dossier
 ```json
@@ -72,4 +72,4 @@ L'accès aux RPC est réservé au rôle de service. Les jetons restent uniquemen
 
 ## GEK-003 — revue interne Creator Economy
 
-Le [pilote GEK-003](departments/technology.md#gek-003--compte-rendu-aux-geeks-à-la-direction-et-aux-vendeurs) ajoute les types de mission `sales_pilot_prepare` et `sales_internal_execute` au registre. La décision versionnée du pilote passe par TotehmBot et la fonction transactionnelle dédiée. L’API commerciale historique exclut les dossiers GEK-003. Le `sales_send` historique reste bloqué. Voir le [runbook GEK-003](../backend/n8n/README.md#gek-003--creator-economy) pour les limites et l’état.
+Le [pilote GEK-003](departments/robots.md#gek-003--compte-rendu-aux-geeks-à-la-direction-et-aux-vendeurs) ajoute les types de mission `sales_pilot_prepare` et `sales_internal_execute` au registre. La décision versionnée du pilote passe par TotehmBot et la fonction transactionnelle dédiée. L’API commerciale historique exclut les dossiers GEK-003. Le `sales_send` historique reste bloqué. Voir le [runbook GEK-003](../backend/n8n/README.md#gek-003--creator-economy) pour les limites et l’état.

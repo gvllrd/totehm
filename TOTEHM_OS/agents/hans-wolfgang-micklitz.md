@@ -18,4 +18,4 @@
 
 **Référence professionnelle publique.** European University Institute : https://www.eui.eu/people?id=hans-wolfgang-micklitz
 
-**Règle.** Consulter `TOTEHM_OS.md`, `TOTEHM_OS/departments/legal.md`, les documents réels et les textes en vigueur; ne jamais inventer d'autorisation de mise en ligne.
+**Règle.** Consulter `TOTEHM_OS.md`, `TOTEHM_OS/departments/avocats.md`, les documents réels et les textes en vigueur; ne jamais inventer d'autorisation de mise en ligne.

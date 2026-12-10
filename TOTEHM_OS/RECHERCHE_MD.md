@@ -8,12 +8,12 @@ Chaque équipe peut rechercher, lire et réutiliser toute information pertinente
 
 ## Méthode de recherche
 
-1. Commencer par l'index et les règles communes : `README.md`, `CLAUDE.md`, `BRAND.md`, `TOTEHM_OS.md`, `TOTEHM_OS/README.md` et ce protocole. Respecter `AGENTS.md`, `GEMINI.md` ou le point d'entrée natif de l'IA utilisée.
+1. Commencer par l'index et les règles communes : `README.md`, `LA_VISION.md`, `MARQUE.md`, `TOTEHM_OS.md`, `TOTEHM_OS/README.md` et ce protocole. Respecter `AGENTS.md`, `GEMINI.md` ou le point d'entrée natif de l'IA utilisée.
 2. Formuler la question de travail, puis rechercher dans **tout le dépôt MD** les mots-clés, concepts, noms de produit, règles, décisions et dépendances utiles. Ne pas s'arrêter au seul département propriétaire de la mission.
 3. Lire les passages pertinents et, si nécessaire, les fichiers complets. Suivre les liens vers les MD directionnels et les MD des produits concernés. Consulter les équipes voisines lorsqu'une décision a des effets croisés.
 4. Vérifier la fraîcheur : branche, commit SHA, date/version disponible et éventuelles décisions plus récentes. Tant que la PR #59 n'est pas fusionnée, la gouvernance est sur `totehm-os/foundation-20261207`; le produit actuel reste décrit par `main`. Ne pas confondre ces deux sources.
 5. Extraire uniquement les éléments utiles à la mission. Conserver pour chaque élément le chemin du fichier, le passage ou la règle, le SHA/commit et la conséquence pour le travail en cours.
-6. Confronter les informations : une règle de marque relève de `BRAND.md`; les invariants de construction relèvent de `CLAUDE.md` et des MD du produit; la gouvernance relève de `TOTEHM_OS.md`; les états réels (paiement, envoi, déploiement, consentement) exigent une preuve issue d'une source opérationnelle autorisée.
+6. Confronter les informations : une règle de marque relève de `MARQUE.md`; les invariants de construction relèvent de `LA_VISION.md` et des MD du produit; la gouvernance relève de `TOTEHM_OS.md`; les états réels (paiement, envoi, déploiement, consentement) exigent une preuve issue d'une source opérationnelle autorisée.
 7. Si des MD se contredisent, ne pas choisir silencieusement. Présenter les deux chemins, leurs versions, l'impact et l'arbitrage nécessaire. Proposer une correction versionnée si le conflit est confirmé.
 
 ## Réutilisation et économie de tokens

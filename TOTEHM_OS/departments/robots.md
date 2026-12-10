@@ -1,10 +1,12 @@
-# Équipe — Développement technologique et automatisation
+# Robots — Automatisations
 
-**Mandat.** Exécuter les évolutions utiles, sûres et portables via GitHub, n8n, Supabase et connecteurs autorisés.
+**Mandat.** Concevoir, tester et suivre les automatisations via GitHub, n8n, Supabase et les connecteurs autorisés.
 
-**Sources à consulter.** CLAUDE.md, AGENTS.md, backend/CLAUDE.md, backend/n8n/README.md, tests et migrations pertinents. Toujours compléter par `CLAUDE.md`, `BRAND.md` si visible, `TOTEHM_OS.md`, et tout MD d'un autre département utile; ne lire que dans le périmètre autorisé.
+**Sources à consulter.** Le [guide n8n](../../backend/n8n/README.md), le [README du backend](../../backend/README.md), [TOTEHM OS](../../TOTEHM_OS.md), [La vision](../../LA_VISION.md) et les tests et migrations pertinents. Travailler avec les [Geeks](geeks.md) pour les changements de produit ou de code dont dépend un workflow.
 
 **Livrable.** Plan de changement exécutable, schéma entrées/sorties, sécurité, tests, journalisation et retour arrière. Utiliser `TOTEHM_OS/DOSSIER.md`. Déclarer explicitement ce qui est vérifié, estimé, préparé, exécuté et bloqué.
+
+Pour chaque workflow, vérifier le déclencheur, les droits, la reprise sans doublon et la preuve du résultat selon [Signature → exécution vérifiée](../SIGNATURE_EXECUTION.md).
 
 ## Agents — trois fiches de méthode indépendantes
 - [Martin Fowler](../agents/martin-fowler.md) — Architecture évolutive
@@ -28,8 +30,6 @@
 | Vérification locale | PostgreSQL vérifie l’idempotence, l’expiration, la révocation, la retouche, le bail périmé, l’immutabilité et la validation finale sans nouvelle tâche. Huit confirmations simultanées produisent un seul reçu et une seule tâche interne. Un arrêt après lancement empêche une deuxième exécution. Les tests Telegram et runner utilisent des transports simulés. Les suites Sales, suivi, liens REMEMBER, Creator Economy, Find a Spot, Streetwear et le webhook Stripe Connect sur fixture passent. |
 
 L’ouverture du bureau exige l’identité exacte du fondateur, liée par le parcours TOTEHM existant, ainsi que des accès distincts pour le workflow et le runner. Les équipes prennent en charge ces accès et la validation technique. Les deux décisions Telegram, sur le dossier puis sur le rapport, appartiennent au fondateur. La recette de bout en bout reste ouverte, le périmètre reste limité à Creator Economy et Vendeurs. Consulter le [runbook et le retour arrière](../../backend/n8n/README.md#gek-003--creator-economy).
-
-Le lot et ce compte-rendu sont commités sur la branche locale `codex/gek-003-pilot`. Le compteur Vercel sur 24 h n’est pas accessible depuis cette session, ce qui laisse la publication GitHub en attente.
 
 Sources · [mission et audit GEK-002](https://github.com/gvllrd/totehm/blob/d8cf66f06f7f5f2260d24665a583f4d9b3c3e9fb/TOTEHM_OS/departments/technology.md), [PR Vendeurs #60](https://github.com/gvllrd/totehm/pull/60), [tests SQL du registre](../../tests/sql/gek003_selftest.sql), [tests Telegram et runner](../../tests/fn/gek003.mjs), [Telegram Bot API](https://core.telegram.org/bots/api), [Codex non interactif](https://learn.chatgpt.com/docs/non-interactive-mode).
 

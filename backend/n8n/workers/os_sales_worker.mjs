@@ -54,11 +54,11 @@ export async function run({ env = process.env, fetchImpl = fetch, logger = conso
         contract_version: "totehm-os-sales-v1",
         job,
         document_urls: [
-          "https://raw.githubusercontent.com/gvllrd/totehm/main/TOTEHM_OS/AI_ONBOARDING.md",
-          "https://raw.githubusercontent.com/gvllrd/totehm/main/TOTEHM_OS/departments/sales.md",
-          "https://raw.githubusercontent.com/gvllrd/totehm/main/TOTEHM_OS/departments/marketing.md",
-          "https://raw.githubusercontent.com/gvllrd/totehm/main/BRAND.md",
-          "https://raw.githubusercontent.com/gvllrd/totehm/main/com/CLAUDE.md"
+          "https://raw.githubusercontent.com/gvllrd/totehm/main/TOTEHM_OS.md",
+          "https://raw.githubusercontent.com/gvllrd/totehm/main/TOTEHM_OS/departments/vendeurs.md",
+          "https://raw.githubusercontent.com/gvllrd/totehm/main/TOTEHM_OS/departments/persuasifs.md",
+          "https://raw.githubusercontent.com/gvllrd/totehm/main/MARQUE.md",
+          "https://raw.githubusercontent.com/gvllrd/totehm/main/com/README.md"
         ],
         constraints: { no_email_sending: true, max_prospects: 10, require_real_sources: true }
       }),

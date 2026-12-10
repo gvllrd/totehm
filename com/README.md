@@ -1,6 +1,6 @@
-# com/CLAUDE.md — totehm.com
+# com/README.md — totehm.com
 
-> L'état ACTUEL et les pièges (≤ 60 lignes), réécrits en place. **Règle n° 1 : les boxes sont la marque (`BRAND.md`).**
+> L'état ACTUEL et les pièges (≤ 60 lignes), réécrits en place. **Règle n° 1 : les boxes sont la marque (`MARQUE.md`).**
 > Classement : `element_order_set` / `element_orders_for` ; Habits = ordre de `habits`.
 
 ## Les pages

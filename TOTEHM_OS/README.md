@@ -1,16 +1,9 @@
 # TOTEHM OS — index opérationnel
 
-Démarrer par `/CLAUDE.md`, `/AGENTS.md`, `/BRAND.md` et `/TOTEHM_OS.md`. Pour un sujet précis, consulter le `CLAUDE.md` du produit et les documents du département; ne pas ignorer les règles déjà en place.
+Démarrer dans [TOTEHM_OS.md](../TOTEHM_OS.md) pour l'accueil des IA, le mandat du fondateur, les huit équipes et la [commande H](../TOTEHM_OS.md#cadence-de-travail).
 
-- `TOTEHM_OS.md` : constitution de l'organisation IA;
-- `TOTEHM_OS/AI_ONBOARDING.md` : protocole universel pour toute IA connectée, vérification de lecture, de rôle, de droits et de SHA;
-- `TOTEHM_OS/MD_RESEARCH_PROTOCOL.md` : recherche transversale dans tous les MD accessibles, extraction sourcée et économie de tokens;
-- `GEMINI.md` : point d'entrée natif pour Gemini CLI (renvoi aux MD communs);
-- `TOTEHM_OS/DAILY_SYNC.md` : synchronisation des changements à coût maîtrisé;
-- `TOTEHM_OS/DOSSIER.md` : format d'une décision déposée au bureau;
-- `TOTEHM_OS/departments/<département>.md` : objectifs, contexte, livrables et trois profils individuels;
-- `TOTEHM_OS/agents/<personne>.md` : méthode distincte, risques, question d'arbitrage et collaboration.
-
-Aucune fiche n'affirme que les experts réels sont membres de TOTEHM. Les fichiers sont des **instructions de méthode pour des agents IA**. Toute IA connectée commence par `AI_ONBOARDING.md` puis applique `MD_RESEARCH_PROTOCOL.md` pour chaque mission. Les agents exécutables nécessitent des workflows et des autorisations réellement connectés; ne pas déclarer un agent « opérationnel » au seul motif que sa fiche existe.
-
-La bibliothèque commune n'est pas un accès universel aux données privées. La recherche des MD se limite aux fichiers accessibles et autorisés. Le registre commercial, Supabase et Telegram demandent leurs propres connexions et garanties.
+- [Les 24 profils](agents/) donnent les méthodes mobilisables par les équipes.
+- [Recherche dans les MD](RECHERCHE_MD.md) décrit la recherche transversale et les sources à citer.
+- [Synchronisation quotidienne](SYNCHRONISATION_QUOTIDIENNE.md) indique comment partager les changements utiles.
+- [Dossier](DOSSIER.md) donne le format WHY → HOW → WHAT à présenter au fondateur.
+- [Signature → exécution vérifiée](SIGNATURE_EXECUTION.md) décrit les contrôles, l'action et sa preuve.
