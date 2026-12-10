@@ -14,3 +14,10 @@
 - [Julie Zhuo](../agents/julie-zhuo.md) — Qualité de conception et feedback
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## Déploiements Vercel
+
+- Le relevé du 9 décembre compte jusqu’à 108 URL de déploiement sur 24 h dans les statuts GitHub, annulations comprises. Le quota Hobby est de 100 déploiements sur 24 h. [Limites Vercel](https://vercel.com/docs/limits#deployments-per-day-hobby)
+- Le lot `a5f187e` livre le Discover PS2 de totehm.com et configure les quatre sites en workspaces npm. Les déploiements Git automatiques partent de `main`. Les branches de travail héritent du réglage lorsqu’elles intègrent `main`. [Configuration Git Vercel](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled)
+- Garder les commits validés en local, rafraîchir `origin/main`, tester l’ensemble et faire un seul push fast-forward si le quota est sous 90. Compter aussi les annulations et les déploiements Club visibles dans les statuts GitHub. [La vision](../../LA_VISION.md)
+- Vérifier le Discover sur le domaine public et le réglage **Skip deployment** de chaque projet. Sur le prochain vrai changement limité à `com/`, compter les déploiements créés pour le SHA. Les quatre projets peuvent être affectés par un changement à la racine. [Filtrage des workspaces](https://vercel.com/docs/monorepos#skipping-unaffected-projects)

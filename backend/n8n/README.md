@@ -140,6 +140,8 @@ bruts (un Buffer part en JSON) et un gabarit avale les barres obliques inverses.
 
 Le pilote réutilise le registre Sales et l’instance n8n Oracle. Le workflow `dxwbF8zRFSxXtYdl` est publié en version interne `3003c6f7-7911-45db-b092-a3488fe5bff4`. Il n’a ni horaire ni webhook. Le workflow Direction autorisé reste inactif. Son entrée interne est réservée au workflow Direction existant et reçoit `{ mission, dossier }`. Elle enregistre la mission puis la version fournie par les Vendeurs, sans journaliser le contenu dans les exécutions. La préparation des sources se fait en amont. Pour le premier dossier, les sources ont été vérifiées directement et le dossier a été inscrit côté serveur sans appel de modèle de recherche. Les workflows historiques Direction et Sales gardent leurs versions inactives. Après ouverture, le fondateur ouvre `/os` en conversation privée pour consulter le dossier ou le résultat.
 
+Depuis la racine, le test local du pilote s’exécute avec `deno test --node-modules-dir=none tests/fn/gek003.mjs`.
+
 ### Mise en service et reprises
 
 - Les opérateurs confirment l’identité TOTEHM exacte du fondateur et sa liaison Telegram existante. Les contrôles lisent `boutique_admins` et `profiles` à chaque accès. Le bureau reste fermé tant que la liaison, les droits et la réception privée ne sont pas prouvés. L’identifiant épinglé est un UUID TOTEHM configuré côté serveur, jamais un identifiant Telegram saisi ou forcé.
