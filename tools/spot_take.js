@@ -14,8 +14,8 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Habit'],['when','When'],['where','Where'],
-    ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']];
+  const ETAPES=[['media','Media'],['habit','Grinds','take-grind'],['when','When','take-space-time'],['where','Where','take-space-time'],
+    ['access','Access','take-space-time'],['together','Together','take-space-time'],['duration','Duration','take-space-time'],['publish','Publish']];
   let N, retour=null;
   const pan=()=>$('rdr-new');
   const pad=n=>String(n).padStart(2,'0');
@@ -197,10 +197,10 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const tag=t=>'<span class="ns-tag">'+esc(t)+'</span>';
   const note=t=>'<p class="ns-def ns-note-g">'+esc(t)+'</p>';
   function habitHTML(){
-    if(N.h) return '<div class="sfg"><div class="sfl">my habit</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
-      +' aria-label="Change the Habit">'+habits.box(N.h)+'</div></div></div>';
+    if(N.h) return '<div class="sfg"><div class="sfl">my grind</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
+      +' aria-label="Change the Grind">'+habits.box(N.h)+'</div></div></div>';
     const liste=habits.liste(), hs=(liste||[]).filter(h=>String(habits.ref(h)||'').trim());
-    return '<div class="sfg"><div class="sfl">which habit?</div><div class="sfbx">'+(hs.length
+    return '<div class="sfg"><div class="sfl">which grind?</div><div class="sfbx">'+(hs.length
       ?hs.map(h=>{
         const cle=String(habits.id(h)), id=esc(cle);
         if(audienceFixe&&habits.privee(h)){

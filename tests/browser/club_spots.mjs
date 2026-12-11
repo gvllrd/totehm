@@ -84,8 +84,8 @@ try{
   // ══ 2 · RADAR | GRID ══
   await clic(pg,'#rdr-select'); await pg.waitForTimeout(600);
   const g=await pg.evaluate(()=>({t:window.__totehm_club().grille.tuiles, mode:window.__totehm_club().mode,
-    cols:getComputedStyle(document.querySelector('#rdr-g-f .tlg')).gridTemplateColumns.split(' ').length, box:[...document.querySelectorAll('.tl-bx .v-name')].map(e=>e.textContent)}));
-  ok(g.mode==='grid'&&g.t===2&&g.box.length===2&&g.cols===(tel?2:3)&&await pg.locator('#rdr-plus').isVisible(),
+    cols:getComputedStyle(document.querySelector('#rdr-g-f .spot-grid')).gridTemplateColumns.split(' ').length, box:[...document.querySelectorAll('.tl-bx .v-name')].map(e=>e.textContent)}));
+  ok(g.mode==='grid'&&g.t===2&&g.box.length===2&&g.cols===(tel?2:5)&&await pg.locator('#rdr-g-f .tl-add').isVisible(),
      nom+' · Grid garde les boxes des spots et la touche ADD');
   ok(await pg.locator('#rdr-g-f .tl[data-cle]').evaluateAll(tuiles=>tuiles.every(e=>{
     const css=getComputedStyle(e), name=getComputedStyle(e.querySelector('.tl-bx .v-name'));
@@ -175,10 +175,10 @@ try{
   // ══ 4 · LE MÊME PARCOURS DE PRISE QUE TOTEHM ══
   const ns=pg.locator('#rdr-new'), suite=ns.locator('[data-ns="continue"]');
   const stage=k=>ns.locator('[data-ns="stage"][data-v="'+k+'"]');
-  await pg.locator('#rdr-plus').click();
+  await pg.locator('#rdr-g-f .tl-add').click();
   ok(await etape(pg)==='media'&&await stage('habit').isDisabled()&&!await ns.locator('.ns-what').count()
      &&(await ns.locator('#cap-row [data-capk] .k2l').allTextContents()).join('|')==='PHOTO|VIDEO|IMPORT'
-     &&(await ns.locator('#cap-row .paper-key').evaluateAll(faces=>faces.filter(e=>getComputedStyle(e).borderRadius==='50%').length))===3,
+     &&(await ns.locator('#cap-row .paper-key').evaluateAll(faces=>faces.filter(e=>getComputedStyle(e).borderRadius==='50%').length))===4,
     nom+' · les choix média arrivent directement, les autres étapes attendent');
   await ns.locator('[data-ns="skip"]').click();
   const pr=ns.locator('.sfb.is-off');

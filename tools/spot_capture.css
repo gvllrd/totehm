@@ -5,13 +5,32 @@
 #cap{position:fixed;inset:0;z-index:240;display:flex;align-items:flex-start;justify-content:center;
   background:rgba(0,0,0,.72);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .32s}
 #cap.is-on{opacity:1;visibility:visible;transition:opacity .28s ease}
-#cap-in{margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
+#cap-in{position:relative;margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
+  --capk-d:clamp(56px,16vw,68px);--capk-pas:calc(var(--capk-d) + 18px);
   background:#000;border-radius:14px;padding:16px;transform-origin:var(--cx,50%) var(--cy,0px);
   transform:scale(.6);opacity:0;transition:transform .34s var(--gate-ease),opacity .25s ease}
 #cap.is-on #cap-in{transform:none;opacity:1}
 /* 27/10 — en ligne : la même feuille, DANS le panneau qui l'a demandée (la suite du geste, pas une fenêtre de plus) */
 #cap-in.is-inline{margin-top:0;width:min(92vw,420px);padding:0;background:none;border-radius:0;transform:none;opacity:1}
-#cap-row{display:flex;gap:8px}
+#cap:has(#cap-row:not([hidden])){align-items:safe center;overflow-y:auto}
+#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){margin-top:max(48px,env(safe-area-inset-top));background:none}
+/* Les quatre capuchons ont le même diamètre. Le pas est identique sur les deux axes. */
+#cap-row{display:grid;grid-template-columns:repeat(3,var(--capk-pas));grid-template-rows:repeat(3,var(--capk-pas));
+  justify-content:center}
+#cap-row>.higher-info-key{grid-area:1/2}
+#cap-row>[data-capk="photo"]{grid-area:2/1}
+#cap-row>[data-capk="video"]{grid-area:2/3}
+#cap-row>[data-capk="file"]{grid-area:3/2}
+#cap-row .k2r{justify-content:flex-start;gap:7px;--k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
+#cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;width:44%;height:44%}
+#cap-row .higher-info-icon{width:60%;height:60%}
+#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
+#cap-aide{left:50%;bottom:calc(100% + 22px);translate:-50% 0;color:#e4e4ed;font:400 12px/1.55 'Space Mono',monospace}
+#cap-aide p{margin:0;text-wrap:pretty}
+#cap-aide p+p{margin-top:8px}
+#cap-aide strong{color:#fff}
+#cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
 .cap-b{flex:1;min-width:0;min-height:66px;border:0;border-bottom:2px solid var(--rail-color);border-radius:0;padding:12px 6px;
   background:#15151b;color:#e4e4ed;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .14s;
   font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
@@ -41,7 +60,44 @@
 .take-rail button[aria-current="step"]{border-color:#a7a7ba;background:#272740;color:#fff}
 .take-rail button.is-done{border-color:var(--rail-color);color:#d8d8e1}
 .take-rail button:disabled{color:#777783;cursor:default}
-@media(max-width:580px){.take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
+.take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:580px){.take-rail.is-spot{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#rdr-new .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
+.take-grind-context{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.take-grind-context>i{display:block;width:18px;height:7px;background:var(--blue)}
+.take-grind-context>i+i{width:14px;background:var(--rep)}
+#rdr-new .take-grind.is-done{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+#rdr-new .take-grind[aria-current="step"]{box-shadow:inset 0 0 0 1px #fff}
+#rdr-new .take-grind:disabled{color:#b4b4c0}
+#rdr-new .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
+#rdr-new .take-space-time.is-done{border-color:rgba(255,255,255,.65);color:#e4e4ed}
+#rdr-new .take-space-time[aria-current="step"]{border-color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
+#rdr-new .take-space-time:disabled{border-color:rgba(255,255,255,.24);color:#8a8a92}
+#rdr-new :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
+#rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){
+  --capture-bas:clamp(16px,100dvh - 480px,76px);
+  padding:max(10px,env(safe-area-inset-top)) 14px max(var(--capture-bas),env(safe-area-inset-bottom))}
+#rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){margin-block:auto;padding-top:0}
+#rdr-new .sfg:has(>.ns-cap #cap-row:not([hidden]))>.sfl{text-align:center}
+#rdr-new .ns-cap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+@media(max-width:580px) and (min-height:521px){
+  #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){--capture-bas:clamp(16px,100dvh - 480px,126px)}
+}
+@media(max-height:520px){
+  #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #rdr-new:has(.ns-cap #cap-row:not([hidden]))>.side-close{margin-bottom:4px}
+  #rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){gap:8px}
+  #cap-in{--capk-d:clamp(30px,calc((100dvh - 200px) / 3 - 16px),56px);--capk-pas:calc(var(--capk-d) + 16px)}
+  #cap-row .k2r{gap:4px}
+}
+@media(max-height:520px) and (min-width:540px){
+  #rdr-new #cap-aide{left:calc(50% + 1.5 * var(--capk-pas) + 12px);bottom:auto;top:50%;
+    width:min(370px,calc((100vw - 3 * var(--capk-pas)) / 2 - 24px));translate:0 -50%}
+}
+@media(max-width:360px) and (min-height:521px){
+  #rdr-new #cap-aide{bottom:auto;top:calc(100% + 56px);width:calc(100vw - 24px);
+    max-height:clamp(34px,100dvh - 480px,112px);padding:6px 8px;font-size:11.5px;line-height:1.35}
+}
 .take-stage{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,460px);flex:none;padding-top:10px;outline:0}
 .take-stage h2{margin:0;color:#f6f6fa;text-align:center;
   font:700 14px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}

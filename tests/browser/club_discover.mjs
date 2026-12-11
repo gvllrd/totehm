@@ -13,9 +13,7 @@ try{
   /* 24/11 (Wah) : « affiche les spots sur la carte même pour les visiteurs pour donner envie » — la VITRINE : des anneaux
      à la ville, une ligne qui invite, et le tap sur un point ouvre le Discover ; le membre lit le Club, pas la vitrine. */
   if(!session){
-    await pg.waitForFunction(()=>window.__totehm_club_discover?.()?.ouvert);
-    await pg.keyboard.press('Escape');
-    await pg.locator('#cd').waitFor({state:'hidden'});
+    ok(!await pg.locator('#cd').isVisible(),nom+' · le Radar est visible dès l’arrivée');
     await pg.waitForFunction(()=>window.__totehm_club()?.radar.p0);
     const r0=await pg.evaluate(()=>window.__totehm_club());
     ok(r0.radar.points===2&&r0.located&&!log.rpc.some(x=>x.name==='club_spots'),
@@ -64,9 +62,7 @@ try{
      ok(await pg.evaluate(()=>!window.__totehm_club),
        'la position est demandée avant le chargement du module du Club');
    } finally { reprendre(); }
-   await pg.waitForFunction(()=>window.__totehm_club_discover?.()?.ouvert);
-   await pg.keyboard.press('Escape');
-   await pg.locator('#cd').waitFor({state:'hidden'});
+   await pg.waitForFunction(()=>window.__totehm_club_discover?.()?.ouvert===false);
    await pg.waitForFunction(()=>window.__totehm_club?.().radar.geo==='failed'&&window.__totehm_club().radar.points===2);
    const repere=pg.getByRole('img',{name:'My location'});
    ok(await pg.evaluate(()=>window.gps===1&&!window.__totehm_club().located)&&!await repere.isVisible(),

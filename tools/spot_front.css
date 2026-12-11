@@ -1,0 +1,51 @@
+/* ══ LES COMMANDES DE LA VUE SPOTS — tools/spot_front.css ══ */
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select{
+  --k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select .k2k{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{
+  transform:translateY(3px) scaleY(.82);filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
+#rdr-flt{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:var(--spot-flt-z,4);
+  display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
+#rdr-flt .k2r{pointer-events:auto}
+#rdr-flt:has([aria-expanded="true"]){z-index:var(--spot-flt-open-z,9)}
+#rdr-flt .k2r:is(.is-on,[aria-expanded="true"]):not(:active,.is-press,.is-tap) .k2k{filter:brightness(1.25)}
+#rdr-mode{position:absolute;z-index:var(--spot-mode-z,6);left:50%;translate:-50% 0;
+  bottom:calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 20px)}
+#rdr-mode .k2l{display:flex;gap:8px}
+#rdr-flt .k2l,#rdr-mode .k2l span{color:#8a8a92!important;text-decoration:none!important}
+#rdr-mode [aria-pressed="false"] .spot-mode-primary,#rdr-mode [aria-pressed="true"] .spot-mode-grid{font-weight:700}
+#rdr-plus{position:absolute;inset:0 0 auto;z-index:var(--spot-add-z,6);pointer-events:none;padding-bottom:0}
+#rdr-plus .tl-add{pointer-events:auto}
+body.rdr-grid #rdr-plus{display:none}
+.spot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  padding:calc(max(10px,env(safe-area-inset-top)) + 111px) 6px calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 40px)}
+#rdr-g-f .spot-grid{gap:14px;padding-inline:12px}
+@media(min-width:700px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
+@media(min-width:1200px){.spot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.spot-grid .tl{border-radius:50%}
+.spot-grid .tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.04);
+  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
+.spot-grid .tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
+.spot-grid .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;
+  text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
+#rdr-g-f .spot-grid .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
+.spot-grid .tl-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;background:rgba(255,255,255,.14)}
+@media(max-height:520px) and (orientation:landscape){
+  #rdr-plus .tl-add{width:min(100%,max(88px,100dvh - 151px));justify-self:start}
+}
+@media(hover:hover){
+  .spot-grid .tl-add:hover{background:rgba(255,255,255,.1)}
+  .spot-grid .tl:not(.tl-add){transition:transform .22s ease,box-shadow .22s ease}
+  .spot-grid .tl:not(.tl-add):hover{transform:scale(1.06);z-index:2}
+}
+@media(prefers-reduced-motion:reduce){.spot-grid .tl:not(.tl-add){transition:none;transform:none}}
+.spot-location.k2{--k2-d:40px;--joy-vue:#33333a;translate:-50% -50%}
+.spot-location>img{pointer-events:none;transition:transform .12s ease}
+.spot-location:is(:active,.is-press,.is-tap)>img{transform:translateY(4px);transition-duration:.035s}
+.spot-location[aria-busy="true"]>img{opacity:.45}
+@media(prefers-reduced-motion:reduce){.spot-location>img,.spot-location::before{transition:none}}
+/* ══ fin LES COMMANDES DE LA VUE SPOTS ══ */

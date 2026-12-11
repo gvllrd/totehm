@@ -6,7 +6,7 @@ ligne une minute plus tard (Vercel).
 | site | dossier | ce que c'est |
 |---|---|---|
 | **totehm.com** | `com/` | l'écosystème : ton TOTEHM et ses cinq vues, Higher my ChatGPT, chercher l'écosystème d'un membre et s'y abonner, être payé pour le sien |
-| **figher.club** | `club/` | se rencontrer : les spots de tous les membres (Radar et Grid), le filtre par Habits semblables, publier un spot |
+| **figher.club** | `club/` | le prolongement de la vue Spots de totehm.com avec Radar, Grid, recherche par Habits semblables et publication |
 | **higher.boutique** | `boutique/` | les vêtements totehmisés à partir d'une box ; le Luxe, une pièce d'exception avec un artiste local |
 | **totehm.space** | `space/` | les œuvres en 3D (Lisbon, New York, Origin) et le TotehmPaper |
 | — | `backend/` | le serveur : la base Supabase, les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
@@ -22,7 +22,9 @@ Un tap sur **●** déploie le TOTEHM : HABITS · OBJECTIVES · REPULSIONS · VI
 compte : **Go Higher** (ma pratique sur 7 ou 28 jours, TotehmBot) et **Monetize my TOTEHM** (mon prix, ce que je gagne).
 Sur ordinateur, recto et verso ont le même format et se retournent l'un sur l'autre.
 Higher GPT et TotehmBot lisent les mêmes Habits, MY STORY et liens why que l'app : la date distingue l'objectif de la
-vision. Le connecteur et le bot utilisent les noms natifs ; les anciens ponts de la base restent en place jusqu'à leur lot de retrait.
+vision. Le connecteur et le bot utilisent les noms natifs et les anciens ponts de la base restent en place jusqu'à leur lot de retrait.
+
+Une Habit Box représente l’habitude. Une Grind Box montre l’action, son WHY (Objectives et Visions) et ses Repulsions. Un Spot situe cette stratégie dans le temps et l’espace.
 
 **Ce qui se vend.** Un seul abonnement : celui d'un membre à un autre membre, à l'année, au prix choisi par le créateur,
 80 % pour lui (versés le 1er dès 25 €). Higher my ChatGPT et TotehmBot sont gratuits. Les vêtements, le Luxe et les

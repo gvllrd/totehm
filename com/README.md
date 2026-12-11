@@ -54,7 +54,7 @@ seuls `/totehm` et `/totehm.html` autorisent les cadres Telegram (CSP). `overflo
   `?telegram=1#practice=<id>` ouvre la box native (jamais d'identité par le SDK). Liens : `totehm-link.mjs`.
 - La pièce TOTEHM tourne sur les pièces VISIBLES, jamais sur `:root` (21–25 images/s au déploiement → 60). Le socle
   `#lv-socket` donne la taille du boîtier : ne pas le retirer. Toute sortie de verso rend `LV.aspirer(false)`.
-- Les touches du recto, du verso et du récit utilisent `tools/ps2.js` pour l’appui. Play est un triangle et SELECT un rectangle. Les quatre touches de Capture gardent leur socle rond et forment un losange sous le Paper. Les liens depuis higher.boutique ouvrent la capture photo de la vue concernée et retrouvent le mode de départ après enregistrement.
+- Les touches du recto, du verso et du récit utilisent `tools/ps2.js` pour l’appui. Play est un triangle et SELECT un rectangle. Les quatre touches de Capture gardent leur socle rond et forment un losange sous le Paper. Les liens depuis higher.boutique ouvrent la capture photo de la vue concernée et retrouvent le mode de départ après enregistrement. La vue de droite fournit REFINE, MAP · GRID, la localisation et ADD SPOTS TO GRIND au Club via `tools/spot_front.*`. La lecture reprend PAST · NOW · FUTURE dans la box spatio-temporelle (`tools/spot_card.*`). La prise commune choisit une Grind Box composée de la Habit et de ses liens, via GRINDS. Les cinq touches WHEN · WHERE · ACCESS · TOGETHER · DURATION reprennent la surface noire arrondie avec un filet blanc pointillé. Le losange de média facultatif utilise le i de Greatness (`tools/discover_info.*`) et conserve Continue without media.
 
 ## Les Discover
 
@@ -66,4 +66,4 @@ seuls `/totehm` et `/totehm.html` autorisent les cadres Telegram (CSP). `overflo
 | `/@nom` et le Discover du verso | Le créateur montre son TOTEHM, ses Spots et les règles de rencontre. La dernière vue précise le paiement annuel. Le prix et les droits d’accès viennent du serveur. |
 | `/monetize` et le Discover de Monetize | Le créateur voit ce qu’il peut proposer, comment il règle ses Spots et comment fonctionne le paiement annuel. La commande de prix mène aux réglages. |
 
-Diagnostics `__totehm_lv|discover|dash|audb|sh|rdr|nspot|save|retour|mot|copie()` · Tests `tests/browser/com_*.mjs` (`harness.mjs`).
+Diagnostics `__totehm_lv|discover|dash|audb|sh|rdr|nspot|save|retour|mot|copie()` · Tests `tests/browser/com_*.mjs` (`harness.mjs`). Recette avec le Club via `tests/browser/com_club_spots.mjs`.

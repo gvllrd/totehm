@@ -29,7 +29,7 @@
 <meta name="theme-color" content="#000000">
 <title>TOTEHM — My Totehm</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,900&family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,700;1,900&family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* POLICES — BASE (01/10) : Space Mono et Quantico, rien d'autre ; un bouton hérite. */
 html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family:inherit}
@@ -2317,28 +2317,28 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 /* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
    La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
 .side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
   background:none;box-shadow:none;transform:none;filter:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)[hidden]{display:none}
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
   background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
   box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)::before,
 .k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)>svg,
 .k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-pressed="true"]::before,
 .k2r[aria-selected="true"]>.paper-key::before{
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
 @media(hover:hover){
-  :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+  :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
 }
-:is(.face-controls>.k2,#rdr-locate,.side-close):focus-visible::before,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):focus-visible::before,
 .k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
 /* ══ fin paper_keys ══ */
 /* 06/12 (Wah) : « la touche Close du Discover n'est pas la bonne touche ». Toute touche qui ferme une fenêtre
@@ -3215,13 +3215,58 @@ body.lv-mb :is(#lv-search-k,#lv-tree-home){display:none}
   #lv-aux-keys button{position:static;translate:none}
 }
 
-.k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
-.k2r.is-select :is(.k2k,.k2l){pointer-events:none}
-.k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
-.k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
-.k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
-.k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
+/* ══ LES COMMANDES DE LA VUE SPOTS — tools/spot_front.css ══ */
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select{
+  --k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select .k2k{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{
+  transform:translateY(3px) scaleY(.82);filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
+#rdr-flt{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:var(--spot-flt-z,4);
+  display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
+#rdr-flt .k2r{pointer-events:auto}
+#rdr-flt:has([aria-expanded="true"]){z-index:var(--spot-flt-open-z,9)}
+#rdr-flt .k2r:is(.is-on,[aria-expanded="true"]):not(:active,.is-press,.is-tap) .k2k{filter:brightness(1.25)}
+#rdr-mode{position:absolute;z-index:var(--spot-mode-z,6);left:50%;translate:-50% 0;
+  bottom:calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 20px)}
+#rdr-mode .k2l{display:flex;gap:8px}
+#rdr-flt .k2l,#rdr-mode .k2l span{color:#8a8a92!important;text-decoration:none!important}
+#rdr-mode [aria-pressed="false"] .spot-mode-primary,#rdr-mode [aria-pressed="true"] .spot-mode-grid{font-weight:700}
+#rdr-plus{position:absolute;inset:0 0 auto;z-index:var(--spot-add-z,6);pointer-events:none;padding-bottom:0}
+#rdr-plus .tl-add{pointer-events:auto}
+body.rdr-grid #rdr-plus{display:none}
+.spot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  padding:calc(max(10px,env(safe-area-inset-top)) + 111px) 6px calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 40px)}
+#rdr-g-f .spot-grid{gap:14px;padding-inline:12px}
+@media(min-width:700px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
+@media(min-width:1200px){.spot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.spot-grid .tl{border-radius:50%}
+.spot-grid .tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.04);
+  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
+.spot-grid .tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
+.spot-grid .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;
+  text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
+#rdr-g-f .spot-grid .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
+.spot-grid .tl-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;background:rgba(255,255,255,.14)}
+@media(max-height:520px) and (orientation:landscape){
+  #rdr-plus .tl-add{width:min(100%,max(88px,100dvh - 151px));justify-self:start}
+}
+@media(hover:hover){
+  .spot-grid .tl-add:hover{background:rgba(255,255,255,.1)}
+  .spot-grid .tl:not(.tl-add){transition:transform .22s ease,box-shadow .22s ease}
+  .spot-grid .tl:not(.tl-add):hover{transform:scale(1.06);z-index:2}
+}
+@media(prefers-reduced-motion:reduce){.spot-grid .tl:not(.tl-add){transition:none;transform:none}}
+.spot-location.k2{--k2-d:40px;--joy-vue:#33333a;translate:-50% -50%}
+.spot-location>img{pointer-events:none;transition:transform .12s ease}
+.spot-location:is(:active,.is-press,.is-tap)>img{transform:translateY(4px);transition-duration:.035s}
+.spot-location[aria-busy="true"]>img{opacity:.45}
+@media(prefers-reduced-motion:reduce){.spot-location>img,.spot-location::before{transition:none}}
+/* ══ fin LES COMMANDES DE LA VUE SPOTS ══ */
+
 #lv-m-sel{background:none;border:0;padding:6px;cursor:pointer;color:#b8b8c2;
   font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
 #lv-m-sel:focus-visible{outline:1px solid currentColor;outline-offset:2px}
@@ -3577,13 +3622,7 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 .tl{position:relative;aspect-ratio:1;background:#0b0b0d;overflow:hidden;cursor:pointer;border:0;padding:0;
   touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tl.is-tenu{outline:2px solid #fff;outline-offset:-2px}
-.tl-time{position:absolute;top:12%;left:50%;translate:-50% 0;z-index:2;pointer-events:none;
-  font:700 9px/1.2 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase}
-.tl-time{display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
-  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674)}
-.tl-time[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
-.tl-time[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
-.tl-time[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
+.tl-time{position:absolute;top:12%;left:50%;translate:-50% 0;z-index:2;pointer-events:none}
 .is-ordering .tl-time{visibility:hidden}
 .tl-file{display:flex;position:absolute;inset:0 0 23%;align-items:center;justify-content:center;flex-direction:column;gap:6px;
   padding:8px 15px;background:linear-gradient(140deg,#171725,#08080b);color:#c3c3d4}
@@ -3614,7 +3653,6 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
   outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
 .tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
 .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
-#rdr-g .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
 #lv-sh .tl-add-title{font-size:clamp(11px,1.5vw,16px)}
 @media(hover:hover){.tl-add:hover{background:rgba(255,255,255,.1)}}
 #lv-sh .tl-add{-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
@@ -3860,11 +3898,28 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sfi i{position:absolute;inset:6px auto 6px 0;width:2px;background:var(--c)}
 .lsh-sf .sfi.is-on i{box-shadow:0 0 8px var(--c)}
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
+:root{--spot-data-radius:16px}
+.sdata{background:rgba(0,0,0,.86);border-radius:var(--spot-data-radius);padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
+.sd-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sd-row:empty{display:none}
+.sd-tag{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b4b4b9;background:#15151a;
+  border-radius:10px;padding:3px 8px;font-variant-numeric:tabular-nums;text-decoration:none}
+a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+.sd-say{margin:0;font:400 13px/1.45 'Quantico',sans-serif;color:#fff;
+  min-width:0;max-height:min(12em,20dvh);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
+.sd-say:focus-visible{outline:1px solid var(--rail-color,#626286);outline-offset:2px}
+/* Le même traitement dans la Grid et dans la box spatio-temporelle. */
+:is(.tl-time,.sd-tag.is-st[data-time]){display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
+  font:700 clamp(10px,2.7vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase;
+  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674);border-radius:0}
+:is(.tl-time,.sd-tag.is-st)[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
+:is(.tl-time,.sd-tag.is-st)[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
+:is(.tl-time,.sd-tag.is-st)[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
 /* Le point NOW garde un cœur fixe. Seul son halo s'étend pendant que le spot est en cours. */
-.tl-time[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
+:is(.tl-time,.sd-tag.is-st)[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
   border-radius:50%;background:#efefff;box-shadow:0 0 0 2px #a5a5d170;vertical-align:.12em}
 @media(prefers-reduced-motion:no-preference){
-  .tl-time[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
+  :is(.tl-time,.sd-tag.is-st)[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
 }
 @keyframes spot-live-halo{from{box-shadow:0 0 0 1px #a5a5d1b3}to{box-shadow:0 0 0 7px #a5a5d100}}
 /* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
@@ -3909,7 +3964,7 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .spot-actions>.spot-key:is([data-del],[data-take]){grid-area:d}
 .spot-actions>.spot-key[data-go]{grid-area:b}
 .spot-actions>.spot-key[data-ics]{grid-area:ics;margin-right:20px}
-.spot-data{position:relative;padding-right:35px}
+.sdata.spot-data{position:relative;padding-right:35px}
 .spot-loupe{position:absolute;top:3px;right:3px;width:30px;height:30px;display:grid;place-items:center;
   padding:0;border:0;background:transparent;color:#a7a7be;cursor:pointer;touch-action:manipulation}
 .spot-loupe svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -3937,18 +3992,8 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .ssp-box{box-shadow:0 14px 34px rgba(0,0,0,.7)}
 .ssp-box[role=button]{cursor:pointer}
 .ssp-box:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.sdata{background:rgba(0,0,0,.86);border-radius:16px;padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
-.sd-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.sd-row:empty{display:none}
-.sd-tag{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b4b4b9;background:#15151a;
-  border-radius:10px;padding:3px 8px;font-variant-numeric:tabular-nums;text-decoration:none}
-.sd-tag.is-st{background:#2e2e36;color:#fff;font-weight:700}
-a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
 button.sd-tag.is-aud{border:0;cursor:pointer;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
-.sd-say{margin:0;font:400 13px/1.45 'Quantico',sans-serif;color:#fff;
-  min-width:0;max-height:min(12em,28dvh);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
-.sd-say:focus-visible{outline:1px solid var(--rail-color);outline-offset:2px}
 /* 23/11 (Wah : « réduire la bande noire : pas besoin qu'elle fasse toute la largeur puisqu'il n'y a que trois boutons ») */
 .ssp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:30px;width:fit-content;max-width:100%;margin:0 auto;
   background:rgba(0,0,0,.86);border-radius:16px;padding:3px}
@@ -3982,8 +4027,6 @@ button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
 .card-more summary:active{transform:translateY(2px)}
 .card-more .sd-row{margin-top:5px}
 .card-more .ssp-acts{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
-.sdata.spot-data{padding-right:35px}
-.ssp-info .spot-data .sd-say{max-height:min(12em,20dvh)}
 .ssp-info .ssp-acts button:not(.spot-key),.tlv-b .ssp-acts button:not(.spot-key){min-height:37px;border-radius:0;border-bottom:1px solid var(--rail-color)}
 .ssp-info .ssp-acts button:not(.spot-key):active,.tlv-b .ssp-acts button:not(.spot-key):active{transform:translateY(2px)}
 .ssp-m{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 46px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 24px);background:#000}
@@ -4100,24 +4143,12 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
 .ns-mot{width:100%;resize:vertical;cursor:text;line-height:1.45;
   white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;text-overflow:clip}
 .ns-note:empty{display:none}
-/* La carte et la grille placent la tuile d’ajout au même endroit. */
-#rdr-plus{position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;padding-bottom:0}
-#rdr-plus .tl-add{pointer-events:auto}
-#rdr-plus[hidden],body:is(.rdr-grid,.rdr-voir,.is-nspot,.rdr-pique) #rdr-plus{display:none}
-#rdr-mode{position:absolute;z-index:6;left:50%;translate:-50% 0;bottom:calc(var(--lvj-h) + 20px)}
-#rdr-locate{position:absolute;z-index:6;left:var(--loc-x,82%);top:var(--loc-y,67%);translate:-50% -50%;
-  --k2-d:40px;--joy-vue:#33333a}
-#rdr-locate>img{pointer-events:none;transition:transform .12s ease}
-#rdr-locate:is(:active,.is-press,.is-tap)>img{transform:translateY(4px);transition-duration:.035s}
-#rdr-locate[aria-busy="true"]>img{opacity:.45}
+#rdr-plus[hidden],body:is(.rdr-voir,.is-nspot,.rdr-pique) #rdr-plus{display:none}
+#rdr-locate{position:absolute;z-index:6;left:var(--loc-x,82%);top:var(--loc-y,67%)}
 #rdr-loc-note{position:absolute;z-index:6;left:clamp(80px,var(--loc-x,80%),calc(100% - 80px));top:calc(var(--loc-y,67%) - 38px);translate:-50% -50%;
   margin:0;text-align:right;pointer-events:none}
 body:is(.rdr-grid,.rdr-voir,.rdr-pique,.is-nspot) :is(#rdr-locate,#rdr-loc-note),
 body:has(:is(#rdr-sf,#rdr-pick):not([hidden])) :is(#rdr-locate,#rdr-loc-note){visibility:hidden}
-#rdr-mode .k2l{display:flex;gap:8px}
-#rdr-mode .k2l span{color:#8a8a92}
-#rdr-m-sel[aria-pressed="false"] .rdr-map-label,#rdr-m-sel[aria-pressed="true"] .rdr-grid-label,
-#rdr-mode .is-press .k2l span,#rdr-mode :active .k2l span{color:#fff}
 body:is(.rdr-voir,.rdr-pique,.is-nspot) #rdr-mode,
 body:has(:is(#rdr-sf,#rdr-pick):not([hidden])) :is(#rdr-mode,#rdr-plus){visibility:hidden}
 #rdr-pique{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 64px);z-index:9;
@@ -4156,8 +4187,6 @@ body:is(.is-nspot,.is-media-take) #lvjoy{opacity:0;visibility:hidden;pointer-eve
 #rdr-g::-webkit-scrollbar{display:none}
 body.rdr-grid #rdr-g{display:block}
 /* Les photos et le halo reprennent le disque et la couleur des spots de la carte. */
-#rdr-g .tlg{gap:14px;padding-inline:12px}
-#rdr-g .tl,#rdr-plus .tl{border-radius:50%}
 #rdr-g .tl[data-cle]{box-shadow:0 3px 14px color-mix(in srgb,var(--spot-intent) 55%,transparent)}
 @media(hover:hover){
   #rdr-g .tl[data-cle]:hover{box-shadow:0 3px 20px color-mix(in srgb,var(--spot-intent) 72%,transparent)}
@@ -4168,7 +4197,6 @@ body.rdr-grid #rdr-g{display:block}
 #rdr-g .tl-bx .habit .h-body{padding:3px 15% 0;background:none}
 #rdr-g .tl-bx .v-col{width:100%;min-width:0}
 #rdr-g .tl-bx .v-name{font:400 clamp(12px,3.8vw,16px)/1.15 Quantico,sans-serif;text-align:center;overflow-wrap:anywhere}
-#rdr-g .tl-time{font-size:clamp(10px,2.7vw,12px)}
 #rdr-g .tl-v{top:15%;right:18%}
 body.rdr-grid :is(#rdr-map,#rdr-base){display:none}
 /* Le polaroid, par-dessus : le fil TikTok, aimanté, un spot par écran. */
@@ -4209,13 +4237,32 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap{position:fixed;inset:0;z-index:240;display:flex;align-items:flex-start;justify-content:center;
   background:rgba(0,0,0,.72);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .32s}
 #cap.is-on{opacity:1;visibility:visible;transition:opacity .28s ease}
-#cap-in{margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
+#cap-in{position:relative;margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
+  --capk-d:clamp(56px,16vw,68px);--capk-pas:calc(var(--capk-d) + 18px);
   background:#000;border-radius:14px;padding:16px;transform-origin:var(--cx,50%) var(--cy,0px);
   transform:scale(.6);opacity:0;transition:transform .34s var(--gate-ease),opacity .25s ease}
 #cap.is-on #cap-in{transform:none;opacity:1}
 /* 27/10 — en ligne : la même feuille, DANS le panneau qui l'a demandée (la suite du geste, pas une fenêtre de plus) */
 #cap-in.is-inline{margin-top:0;width:min(92vw,420px);padding:0;background:none;border-radius:0;transform:none;opacity:1}
-#cap-row{display:flex;gap:8px}
+#cap:has(#cap-row:not([hidden])){align-items:safe center;overflow-y:auto}
+#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){margin-top:max(48px,env(safe-area-inset-top));background:none}
+/* Les quatre capuchons ont le même diamètre. Le pas est identique sur les deux axes. */
+#cap-row{display:grid;grid-template-columns:repeat(3,var(--capk-pas));grid-template-rows:repeat(3,var(--capk-pas));
+  justify-content:center}
+#cap-row>.higher-info-key{grid-area:1/2}
+#cap-row>[data-capk="photo"]{grid-area:2/1}
+#cap-row>[data-capk="video"]{grid-area:2/3}
+#cap-row>[data-capk="file"]{grid-area:3/2}
+#cap-row .k2r{justify-content:flex-start;gap:7px;--k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
+#cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;width:44%;height:44%}
+#cap-row .higher-info-icon{width:60%;height:60%}
+#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
+#cap-aide{left:50%;bottom:calc(100% + 22px);translate:-50% 0;color:#e4e4ed;font:400 12px/1.55 'Space Mono',monospace}
+#cap-aide p{margin:0;text-wrap:pretty}
+#cap-aide p+p{margin-top:8px}
+#cap-aide strong{color:#fff}
+#cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
 .cap-b{flex:1;min-width:0;min-height:66px;border:0;border-bottom:2px solid var(--rail-color);border-radius:0;padding:12px 6px;
   background:#15151b;color:#e4e4ed;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .14s;
   font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
@@ -4245,7 +4292,44 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .take-rail button[aria-current="step"]{border-color:#a7a7ba;background:#272740;color:#fff}
 .take-rail button.is-done{border-color:var(--rail-color);color:#d8d8e1}
 .take-rail button:disabled{color:#777783;cursor:default}
-@media(max-width:580px){.take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
+.take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:580px){.take-rail.is-spot{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#rdr-new .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
+.take-grind-context{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.take-grind-context>i{display:block;width:18px;height:7px;background:var(--blue)}
+.take-grind-context>i+i{width:14px;background:var(--rep)}
+#rdr-new .take-grind.is-done{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+#rdr-new .take-grind[aria-current="step"]{box-shadow:inset 0 0 0 1px #fff}
+#rdr-new .take-grind:disabled{color:#b4b4c0}
+#rdr-new .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
+#rdr-new .take-space-time.is-done{border-color:rgba(255,255,255,.65);color:#e4e4ed}
+#rdr-new .take-space-time[aria-current="step"]{border-color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
+#rdr-new .take-space-time:disabled{border-color:rgba(255,255,255,.24);color:#8a8a92}
+#rdr-new :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
+#rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){
+  --capture-bas:clamp(16px,100dvh - 480px,76px);
+  padding:max(10px,env(safe-area-inset-top)) 14px max(var(--capture-bas),env(safe-area-inset-bottom))}
+#rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){margin-block:auto;padding-top:0}
+#rdr-new .sfg:has(>.ns-cap #cap-row:not([hidden]))>.sfl{text-align:center}
+#rdr-new .ns-cap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+@media(max-width:580px) and (min-height:521px){
+  #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){--capture-bas:clamp(16px,100dvh - 480px,126px)}
+}
+@media(max-height:520px){
+  #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #rdr-new:has(.ns-cap #cap-row:not([hidden]))>.side-close{margin-bottom:4px}
+  #rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){gap:8px}
+  #cap-in{--capk-d:clamp(30px,calc((100dvh - 200px) / 3 - 16px),56px);--capk-pas:calc(var(--capk-d) + 16px)}
+  #cap-row .k2r{gap:4px}
+}
+@media(max-height:520px) and (min-width:540px){
+  #rdr-new #cap-aide{left:calc(50% + 1.5 * var(--capk-pas) + 12px);bottom:auto;top:50%;
+    width:min(370px,calc((100vw - 3 * var(--capk-pas)) / 2 - 24px));translate:0 -50%}
+}
+@media(max-width:360px) and (min-height:521px){
+  #rdr-new #cap-aide{bottom:auto;top:calc(100% + 56px);width:calc(100vw - 24px);
+    max-height:clamp(34px,100dvh - 480px,112px);padding:6px 8px;font-size:11.5px;line-height:1.35}
+}
 .take-stage{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,460px);flex:none;padding-top:10px;outline:0}
 .take-stage h2{margin:0;color:#f6f6fa;text-align:center;
   font:700 14px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
@@ -4278,35 +4362,17 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 @keyframes take-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.take-stage.is-entering{animation:none}.cap-b{transition:none}}
 /* ══ fin LES ÉTAPES DE PRISE ══ */
-#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){
-  margin-top:max(56px,calc(env(safe-area-inset-top) + 48px),calc(46dvh - 150px));background:none
-}
-/* 06/12 (Wah) : « augmenter la taille des trois touches, adaptées à l'écran du téléphone, positionnées comme les
-   touches d'une manette PlayStation » + une quatrième, « un genre de Discover, très simple ». LE LOSANGE :
-   WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, le centre vide. Capuchons navy, comme la croix. */
-#cap-row{--capk-d:clamp(56px,16vw,68px);--capk-c:clamp(84px,24vw,104px);
-  display:grid;grid-template-columns:repeat(3,var(--capk-c));grid-template-rows:repeat(3,auto);
-  justify-content:center;align-items:center;gap:0}
-#cap-row>.cap-aide-k{grid-area:1/2}
-#cap-row>[data-capk="photo"]{grid-area:2/1}
-#cap-row>[data-capk="video"]{grid-area:2/3}
-#cap-row>[data-capk="file"]{grid-area:3/2}
-#cap-row .k2r{width:var(--capk-c);min-height:0;justify-content:center;gap:7px;
-  --k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
-#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
-#cap-row .cap-aide-k>.paper-key{--joy-vue:var(--blue)}
-#cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
-#cap-row .cap-aide-k>.paper-key>svg{width:calc(var(--capk-d) * .56);height:calc(var(--capk-d) * .56)}
-#cap-row .cap-aide-k[aria-expanded="true"]>.paper-key>svg{stroke:#fff}
-#cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
-#cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
-#cap-aide{width:min(100%,420px);align-self:center;margin:2px 0 0;padding:12px 16px;
-  color:#e4e4ed;text-align:center;font:400 clamp(14px,1.5vw,16px)/1.65 'Space Mono',monospace}
-#cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
-#cap-aide p{margin:0;text-wrap:pretty}
-#cap-aide p+p{margin-top:10px}
-#cap-aide strong{color:#fff}
-#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
+/* ══ LA FICHE i DU DISCOVER — tools/discover_info.css ══ */
+.higher-info-key{touch-action:manipulation}
+.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--navy);color:#fff}
+.higher-info-key>.paper-key>.higher-info-icon{width:48%;height:48%;fill:currentColor;stroke:none;font:italic 700 18px/1 'Montserrat',sans-serif}
+.higher-info{position:absolute;z-index:3;width:min(370px,calc(100% - 24px));
+  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:14px;background:#000;box-shadow:0 6px 24px #000;text-align:left}
+.higher-info[hidden]{display:none}
+.higher-info p+p{margin-top:8px}
+/* ══ fin LA FICHE i DU DISCOVER ══ */
+
 #lv-h-capture{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
   width:min(100%,460px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;
   justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
@@ -4319,7 +4385,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #prise-r{display:flex;gap:8px;width:min(92vw,420px)}
 #prise-preview{display:flex;justify-content:center;width:min(92vw,420px)}
 @media(max-height:520px){
-  #lv-h #cap-row{--capk-d:clamp(28px,calc((100dvh - var(--lvj-h) - 140px) / 3),56px)}
+  #lv-h #cap-in{--capk-d:clamp(28px,calc((100dvh - var(--lvj-h) - 140px) / 3),56px)}
   #lv-h #cap-row .k2r{gap:4px}
 }
 @media(hover:hover){.cap-b:hover,#cap-x:hover{color:#fff}}
@@ -4678,15 +4744,9 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-first{display:grid;justify-items:center}
 #lvd .lvh-talk[aria-hidden="true"]{display:none}
-#lvd-info-key{--k2r-w:var(--lvh-key);--k2r-h:var(--lvh-key);visibility:hidden;touch-action:manipulation}
-#lvd-info-key .paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--navy);color:#fff}
-#lvd-info-key .paper-key svg{width:48%;height:48%;fill:currentColor;stroke:none;font:italic 900 18px/1 'Montserrat',sans-serif}
+#lvd-info-key{--k2r-w:var(--lvh-key);--k2r-h:var(--lvh-key);visibility:hidden}
 #lvd[data-tabs-ready] #lvd-info-key{visibility:visible}
-#lvd-info-key[aria-expanded="true"] .paper-key{color:#fff}
-#lvd-info{position:absolute;z-index:3;width:min(370px,calc(100% - 24px));
-  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
-  padding:14px;background:#000;box-shadow:0 6px 24px #000;text-align:left}
-#lvd-info :is(p+p,.lvh-science+p){margin-top:8px}
+#lvd-info .lvh-science+p{margin-top:8px}
 #lvd-info .lvh-science{font-size:10px;line-height:1.4;color:#aaaab1}
 #lvd .lvh-subtitle{margin:0;font:400 clamp(15px,4.2vw,21px)/1.2 Quantico,sans-serif;color:#fff}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
@@ -4775,9 +4835,6 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
   color:var(--com-key-label,#8a8a92)!important;
   text-decoration:none!important
 }
-#rdr-mode .k2l span{color:#8a8a92!important}
-#rdr-m-sel[aria-pressed="false"] .rdr-map-label,
-#rdr-m-sel[aria-pressed="true"] .rdr-grid-label{font-weight:700}
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -4918,6 +4975,10 @@ div:not(:has(> :not(br,wbr))):hover,
 #lv-diag:hover,
 .lvs-sci:hover,
 .lvs-sci b:hover,
+#lv-aux-keys .k2l:hover,
+#rdr-flt .k2l:hover,
+#rdr-mode .k2l span:hover,
+.spot-grid .tl-add-title:hover,
 #lv-m-sel:hover,
 #lv-m-say:hover,
 .lvm-who:hover,
@@ -4977,6 +5038,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #srch-res .srch-sub:hover,
 .tl-file:hover,
 .tlv-file:hover,
+.tl-add-title:hover,
 .tlv-note:hover,
 .tlv-l:hover,
 .media-sel .k2l:hover,
@@ -4985,6 +5047,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #spass .sp-p:hover,
 #spass .sp-r i:hover,
 .lsh-sf .sf-aj:hover,
+.sd-tag:hover,
 .spot-key.k2r>.paper-key:hover,
 .spot-key.k2r .k2l:hover,
 .spot-key[data-share]>.paper-key:hover,
@@ -4993,7 +5056,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .spot-key.is-sur>.paper-key:hover,
 .spot-key.k2r.is-sur .k2l:hover,
 .spot-loupe:hover,
-.sd-tag:hover,
 .ssp-par:hover,
 .ssp-by:hover,
 .card-more summary:hover,
@@ -5011,21 +5073,22 @@ div:not(:has(> :not(br,wbr))):hover,
 .ns-def:hover,
 .ns-note-g:hover,
 .ns-hit:hover,
-#rdr-mode .k2l span:hover,
 #rdr-pique:hover,
 #rdr-map-credit:hover,
 #rdr-map-note:hover,
 .mf-x:hover,
+#cap-row .paper-key:hover,
+#cap-row .k2l:hover,
+#cap-aide:hover,
 .cap-b:hover,
 .take-rail button.is-done:hover,
+#rdr-new .take-space-time:hover,
+#rdr-new .take-space-time.is-done:hover,
 .take-stage h2:hover,
 .lsh-sf .take-stage .sfl:hover,
 .take-secondary:hover,
 .take-preview figcaption:hover,
 .take-summary .ns-tag:hover,
-#cap-row .paper-key:hover,
-#cap-aide:hover,
-#cap-row .k2l:hover,
 .tw .tn-l:hover,
 .dc:hover,
 .dc-p:hover,
@@ -5047,9 +5110,11 @@ div:not(:has(> :not(br,wbr))):hover,
 #lvd .lvh-tg-why:hover,
 #lvd .lvh-tg-actions .k2k:hover,
 #lvd .lvh-gp-turn:hover,
-#lvd .lvh-q:hover,
-#lvd .lvh-r:hover,
-#lvd .lvh-science:hover,
+#lvd .lvh-nom .tn-l:hover,
+#lvd .lvh-offer:hover,
+#lvd .lvh-creator-line:hover,
+#lvd .lvh-creator-details:hover,
+#lvd-info .lvh-science:hover,
 #lvd .lvh-tabs .k2k:hover,
 #lvd .lvh-tabs .k2l:hover,
 .k2r .k2l span:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
@@ -5488,16 +5553,14 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <div id="rdr-sf" class="lsh-sf lv-act" role="dialog" aria-label="Refine the spots" hidden></div>
       <!-- 27/10 : prendre un spot ICI (NOW · LATER, pas à pas), le « + » de la MAP, et la pose d'un point sur le globe -->
       <div id="rdr-new" class="lsh-sf lv-act" role="dialog" aria-label="Add a spot" hidden></div>
-      <div id="rdr-plus" class="tlg" hidden>
-        <button type="button" class="tl tl-add" data-nspot="" aria-label="Add a Spot to Grind"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Spot<br>to Grind</span></button>
-      </div>
+      <div id="rdr-plus" class="spot-grid" hidden></div>
       <div id="rdr-mode" class="lv-act">
         <button type="button" id="rdr-m-sel" class="k2r is-select" data-hover-art aria-label="Grid view" aria-pressed="false" aria-controls="rdr-map rdr-g">
           <i class="k2k" aria-hidden="true"></i>
-          <span class="k2l" aria-hidden="true"><span class="rdr-map-label">Map</span><span class="rdr-grid-label">Grid</span></span>
+          <span class="k2l" aria-hidden="true"><span class="spot-mode-primary">Map</span><span class="spot-mode-grid">Grid</span></span>
         </button>
       </div>
-      <button type="button" id="rdr-locate" class="k2 lv-act" data-hover-art aria-label="Center on my location">
+      <button type="button" id="rdr-locate" class="k2 lv-act spot-location" data-hover-art aria-label="Center on my location">
         <img src="/assets/figher-club.svg" width="20" height="20" alt="">
       </button>
       <p id="rdr-loc-note" class="lv-note" role="status"></p>
@@ -5614,8 +5677,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       </figure>
     </div>
   </div>
-  <div id="lvd-info-anchor"><button class="k2r" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle">i</text></svg></span></button></div>
-  <div id="lvd-info" hidden data-dc-libre>
+  <div id="lvd-info-anchor"><button class="k2r higher-info-key" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span class="k2k paper-key" aria-hidden="true"></span></button></div>
+  <div id="lvd-info" class="higher-info" hidden data-dc-libre>
     <div id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm" data-info="totehm">
       <p class="dc-fine lvh-science">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
       <p class="dc-p">Build your strategy. Share the Grind, Vision and Story you choose to make accessible.</p>
@@ -6941,6 +7004,58 @@ function fichierPrise(f,nom){
   if(!f.size||(!photo&&f.size>52428800)) return {ok:false,why:'size'};
   return {ok:true,f,nom:nom||f.name||'',mime,url:URL.createObjectURL(f)};
 }
+/* ══ LA TOUCHE i DU DISCOVER — tools/discover_info.js ══ */
+function creerInfoHigher(cadre,touche,fiche,{survol=false,placementCSS=false,avantOuvrir,ignorerClic}={}){
+  touche.querySelector('.paper-key').innerHTML=
+    '<svg class="higher-info-icon" viewBox="0 0 24 24" focusable="false"><text x="12" y="18" text-anchor="middle">i</text></svg>';
+  let epinglee=false, sourisTouche=false, sourisFiche=false, focus=false, delai=0;
+  function placer(){
+    if(placementCSS||fiche.hidden) return;
+    const c=cadre.getBoundingClientRect(), b=touche.getBoundingClientRect();
+    const marge=12, largeur=fiche.offsetWidth, hauteur=fiche.offsetHeight;
+    const gauche=b.left-c.left+(b.width-largeur)/2;
+    const dessous=b.bottom-c.top+8, dessus=b.top-c.top-hauteur-8;
+    fiche.style.left=Math.max(marge,Math.min(gauche,c.width-largeur-marge))+'px';
+    fiche.style.top=Math.max(marge,Math.min(dessous+hauteur<=c.height-marge?dessous:dessus,c.height-hauteur-marge))+'px';
+  }
+  function peindre(){
+    const visible=epinglee||sourisTouche||sourisFiche||focus;
+    if(visible&&fiche.hidden) avantOuvrir?.();
+    fiche.hidden=!visible;
+    touche.setAttribute('aria-expanded',String(visible));
+    placer();
+  }
+  function fermer(){
+    clearTimeout(delai);
+    epinglee=sourisTouche=sourisFiche=focus=false;
+    peindre();
+  }
+  touche.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(epinglee) fermer();
+    else{ epinglee=true; peindre(); }
+  });
+  document.addEventListener('click',e=>{
+    if(!fiche.hidden&&!fiche.contains(e.target)&&!ignorerClic?.(e.target)) fermer();
+  });
+  if(survol){
+    for(const n of [touche,fiche]){
+      for(const type of ['pointerenter','pointerleave']){
+        n.addEventListener(type,e=>{
+          if(e.pointerType!=='mouse') return;
+          const entre=type==='pointerenter';
+          if(n===touche) sourisTouche=entre; else sourisFiche=entre;
+          clearTimeout(delai);
+          if(entre) peindre(); else delai=setTimeout(peindre,120);
+        });
+      }
+    }
+    touche.addEventListener('focus',()=>{ focus=touche.matches(':focus-visible'); peindre(); });
+    touche.addEventListener('blur',()=>{ focus=false; peindre(); });
+  }
+  return {placer,fermer};
+}
+/* ══ fin LA TOUCHE i DU DISCOVER ══ */
 /* ══ LA CAPTURE DE MÉDIA — copié de tools/spot_capture.js ══ */
 /* Une photo n'a pas besoin de plus de 1 600 px dans un TOTEHM : JPEG, rien d'autre ne sort de l'appareil. */
 async function emReduire(f){
@@ -6964,9 +7079,12 @@ function apercuPrise(url,type,nom=''){
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
   const a=etapes.findIndex(([k])=>k===actif);
   return '<nav class="sf-nav take-rail'+(etapes.length>4?' is-spot':'')+'" aria-label="'+nom+'">'
-    +etapes.map(([k,mot],i)=>'<button type="button" '+action+' data-v="'+k+'"'
-      +(i===a?' aria-current="step"':i<a?' class="is-done"':'')
-      +(occupe||!accessible(k)?' disabled':'')+'>'+mot+'</button>').join('')+'</nav>';
+    +etapes.map(([k,mot,style],i)=>{
+      const classes=[style,i<a?'is-done':''].filter(Boolean).join(' ');
+      const contexte=style==='take-grind'?'<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>':'';
+      return '<button type="button" '+action+' data-v="'+k+'"'+(classes?' class="'+classes+'"':'')
+        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+mot+contexte+'</button>';
+    }).join('')+'</nav>';
 }
 function actionPrise(attribut,nom,secondaire=false,inactive=false){
   return '<button type="button" '+attribut+' class="'+(secondaire?'take-secondary':'take-primary')+'"'
@@ -7011,6 +7129,18 @@ function creerCapture(autorisee){
   const diagC={ouvertures:0, envois:0};
   const vide={ouvrir(){}, fermer(){}, ouvert:()=>false, etat:()=>diagC};
   if(!root) return vide;
+  const toucheInfo=inn.querySelector('[data-capaide]'), fiche=$('cap-aide');
+  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
+  const textes={
+    prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
+    box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
+    spot:['Add a photo or video to your <strong>Totehm Spot</strong>.',pratique]
+  };
+  const contexte=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
+  const info=creerInfoHigher(inn,toucheInfo,fiche,{
+    survol:true,placementCSS:true,avantOuvrir:()=>{ fiche.innerHTML=textes[contexte()].map(t=>'<p>'+t+'</p>').join(''); }
+  });
+  window.__totehm_cap_aide=()=>({ouvert:!fiche.hidden,ou:contexte(),texte:fiche.textContent});
   let opt=null, flux=null, rec=null, morceaux=[], mode='', t0=0, tick=0, occupe=false, retour=null, hote=null;
   let depuisCam=0;
   const fichiers=new Map();
@@ -7020,6 +7150,7 @@ function creerCapture(autorisee){
   const peutCam=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!doigt();
   const dire=t=>{ note.textContent=t||''; };
   function arreterCam(){
+    info.fermer();
     depuisCam++;
     clearInterval(tick); tick=0; tt.textContent=''; shot.classList.remove('is-rec');
     if(rec){
@@ -7115,6 +7246,10 @@ function creerCapture(autorisee){
   /* Onglet caché : la caméra s'éteint (pas pendant un enregistrement, il finirait coupé). */
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&flux&&!(rec&&rec.state==='recording')){ arreterCam(); dire(''); } });
   window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!fiche.hidden){
+      e.preventDefault(); e.stopImmediatePropagation();
+      toucheInfo.focus({preventScroll:true}); info.fermer(); return;
+    }
     if(!root.classList.contains('is-on')) return;
     if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
     if(e.key==='Tab'){ const f=[...root.querySelectorAll('button:not(:disabled)')].filter(x=>x.getClientRects().length); if(!f.length) return;
@@ -7126,31 +7261,6 @@ function creerCapture(autorisee){
 }
 /* ══ fin LA CAPTURE DE MÉDIA ══ */
 const CAP=creerCapture(()=>!!me&&!RO);
-/* 06/12 (Wah) : la quatrième touche du losange, « un genre de Discover, très simple » : deux lignes qui disent quoi
-   prendre ici. Le texte suit l'endroit où la feuille est montée : la prise rapide, une box, un spot. */
-(()=>{
-  const inn=$('cap-in'), k=inn&&inn.querySelector('[data-capaide]'), aide=$('cap-aide'), cap=$('cap');
-  if(!k||!aide) return;
-  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
-  const TEXTES={
-    prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
-    box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
-    spot:['Add a photo or video to your <strong>Totehm Spot</strong>.',pratique]
-  };
-  const ou=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
-  const montrer=v=>{
-    k.setAttribute('aria-expanded',v?'true':'false'); aide.hidden=!v;
-    if(v) aide.innerHTML=TEXTES[ou()].map(texte=>'<p>'+texte+'</p>').join('');
-  };
-  k.addEventListener('click',e=>{ e.stopPropagation(); montrer(aide.hidden); });
-  inn.addEventListener('click',e=>{ if(e.target.closest('[data-capk]')) montrer(false); });
-  if(cap){
-    const observer=new MutationObserver(()=>{ if(!cap.classList.contains('is-on')&&!inn.classList.contains('is-inline')) montrer(false); });
-    for(const n of [cap,inn]) observer.observe(n,{attributes:true,attributeFilter:['class']});
-  }
-  window.__totehm_cap_aide=()=>({ouvert:!aide.hidden,ou:ou(),texte:aide.textContent});
-})();
-
 /* ══ LA VIGNETTE D'UNE VIDÉO DU TOTEHM (seau `element-media`) · 20/10/2026 ══════════════════════════════
    Wah : « la vignette de la vidéo ne s'affiche pas bien … l'affichage des médias doit être optimal ». Un
    navigateur de téléphone ne dessine PAS la première image d'une vidéo qui ne joue pas : la tuile restait
@@ -7577,6 +7687,19 @@ async function spotAvecChatGPT(id){
   }finally{ gptSpotEnVol=false; }
 }
 
+/* ══ LA TUILE D’AJOUT ET LA POSITION — tools/spot_front.js ══ */
+function toucheAjoutSpot(){
+  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add Spots to Grind">'
+    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add Spots<br>to Grind</span></button>';
+}
+function geometrieSpot(w,h,bas){
+  const haut=118, place=(h-haut-bas)/2;
+  return {cx:w/2,cy:haut+place,R0:Math.max(60,Math.min(w*.43,place*.94))};
+}
+function positionToucheSpot({cx,cy,R0},w,h){
+  return {x:Math.round(Math.min(w-30,cx+R0*.74+12)),y:Math.round(Math.min(h-30,cy+R0*.74+12))};
+}
+/* ══ fin LA TUILE D’AJOUT ET LA POSITION ══ */
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
 function bornesSpot(z){
   const debut=Date.parse(z.starts_at), fin=Date.parse(z.ends_at), duree=Number(z.duration_min);
@@ -7656,8 +7779,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
   const geo=()=>geometrie(cv().clientWidth||innerWidth,cv().clientHeight||innerHeight);
   let ancreTouche='';
   function poserTouche(g,w,h){
-    const x=Math.round(Math.min(w-30,g.cx+g.R0*.74+12));
-    const y=Math.round(Math.min(h-30,g.cy+g.R0*.74+12));
+    const {x,y}=positionToucheSpot(g,w,h);
     const cle=x+':'+y;
     if(cle===ancreTouche) return;
     ancreTouche=cle;
@@ -8215,9 +8337,8 @@ const SPMAP=creerCarteSpots({
      d'action sur la map ») : arriver dans la vue ne demande rien, comme figher.club et higher.boutique. */
   positionAuto:()=>false, position:localisationCarte, positionApprochee:villeApprochee,
   geometrie(w,h){
-    const jb=$('lvjoy'), haut=118;
-    const bas=Math.max(120,(jb?h-jb.getBoundingClientRect().top:96)+70);
-    return {cx:w/2,cy:haut+(h-haut-bas)/2,R0:Math.max(60,Math.min(w*.43,(h-haut-bas)/2*.94))};
+    const jb=$('lvjoy'), bas=Math.max(120,(jb?h-jb.getBoundingClientRect().top:96)+70);
+    return geometrieSpot(w,h,bas);
   }
 });
 
@@ -8446,8 +8567,8 @@ const SPGRID=(()=>{
     etat.tuiles=L.length;
     /* 23/11 (Wah) : « quand je sélectionne une box dans le Refine de la vue de droite, pas besoin de la ré-afficher en
        dessous : tu la laisses DANS le Refine, comme les autres paramètres » — le « + » d'un spot en tête, puis les spots. */
-    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a Spot to Grind"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Spot<br>to Grind</span></button>':'';
-    b.innerHTML='<div class="tlg">'+plus+L.map(tuile).join('')+'</div>';
+    const plus=me&&!RO?toucheAjoutSpot():'';
+    b.innerHTML='<div class="tlg spot-grid">'+plus+L.map(tuile).join('')+'</div>';
     arreterTemps?.(); arreterTemps=suivreTempsGrille(b,L);
     if(io){ io.disconnect(); io=null; }
     const s=sc(); if(!s) return;
@@ -8677,6 +8798,11 @@ const PASS=creerPassSpot({sb,session:()=>me?.id,couperAcces:async pseudo=>{
 }});
 window.__totehm_pass=()=>PASS.etat();
 /* ══ LES COMMANDES D'UN SPOT — tools/spot_card.js ══ */
+function etiquetteTempsSpot(etat){
+  const texte={was:'I was there',am:'I am here',will:'I will be here'}[etat];
+  return texte?'<span class="sd-tag is-st" data-time="'+etat+'">'+texte+'</span>':'';
+}
+
 const ICONES_SPOT={
   go:'<path d="M3 4l10-2-2 10-3-5zM8 7l-4 5"/>',
   share:'<path d="M8 10V2m-3 3 3-3 3 3M3 7v6h10V7"/>',
@@ -8873,7 +8999,6 @@ function creerFeed(conf){
      lieu, pour qui, le point ouvert ou non, silencieux ou social · son mot —, l'auteur et les gestes (GO · CALENDAR),
      puis la Habit Box au format Totehm (`boxSpot` : la mienne avec mes liens, ou celle que le serveur me montre d'un
      autre membre, mini-boîtes comprises), tout en bas. Plus de cadre, plus de fond flou. */
-  const ET={will:'I will be there', am:'I am here', was:'I was here'};
   const AUD={private:'private', figher:'figher club', subscribers:'my subscribers', public:'figher club'};
   /* Le niveau d'un de MES spots, en boucle : private → my subscribers → figher club. Le serveur décide et rend le niveau posé. */
   const SUITE={private:'subscribers', subscribers:'figher', figher:'private', public:'private'};
@@ -8919,7 +9044,7 @@ function creerFeed(conf){
     const audT=z.mine&&!RO&&me?'<button type="button" class="sd-tag is-aud" data-spaud="'+esc(String(z.id))+'" aria-label="Who sees it">'+esc(AUD[aud]||'private')+'</button>'
       :tag(AUD[aud]||'');
     const data='<div class="sdata spot-data" aria-label="Where and when">'+loupeSpot()
-      +'<div class="sd-row">'+tag(ET[temps]||'','is-st')+tag(quand)+place+'</div>'
+      +'<div class="sd-row">'+etiquetteTempsSpot(temps)+tag(quand)+place+'</div>'
       +'<div class="sd-row">'+tag(duree(dur))+audT
       +(aud==='private'?'':tag('location '+(z.location==='on'?'on':'off')))
       +(z.location==='on'&&z.mode?tag(z.mode==='silent'?'silent · nobody disturb me':'social · we can talk'):'')+'</div>'
@@ -9987,6 +10112,7 @@ const SPOTS=(()=>{
     $('rdr-m-sel').setAttribute('aria-pressed',String(grille()));
   }
   $('rdr-m-sel').addEventListener('click',()=>SPOTMODE.set(grille()?'map':'grid'));
+  $('rdr-plus').innerHTML=toucheAjoutSpot();
   $('rdr-plus').addEventListener('click',()=>NSPOT.ouvrir());
   function voir(cle,cles){ if(!ouvert||!cle) return; voit=true; relever(); document.body.classList.add('rdr-voir'); SHS.ouvrirA(cle,cles); }
   function fermerVoir(){
@@ -10206,8 +10332,8 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Habit'],['when','When'],['where','Where'],
-    ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']];
+  const ETAPES=[['media','Media'],['habit','Grinds','take-grind'],['when','When','take-space-time'],['where','Where','take-space-time'],
+    ['access','Access','take-space-time'],['together','Together','take-space-time'],['duration','Duration','take-space-time'],['publish','Publish']];
   let N, retour=null;
   const pan=()=>$('rdr-new');
   const pad=n=>String(n).padStart(2,'0');
@@ -10389,10 +10515,10 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const tag=t=>'<span class="ns-tag">'+esc(t)+'</span>';
   const note=t=>'<p class="ns-def ns-note-g">'+esc(t)+'</p>';
   function habitHTML(){
-    if(N.h) return '<div class="sfg"><div class="sfl">my habit</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
-      +' aria-label="Change the Habit">'+habits.box(N.h)+'</div></div></div>';
+    if(N.h) return '<div class="sfg"><div class="sfl">my grind</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
+      +' aria-label="Change the Grind">'+habits.box(N.h)+'</div></div></div>';
     const liste=habits.liste(), hs=(liste||[]).filter(h=>String(habits.ref(h)||'').trim());
-    return '<div class="sfg"><div class="sfl">which habit?</div><div class="sfbx">'+(hs.length
+    return '<div class="sfg"><div class="sfl">which grind?</div><div class="sfbx">'+(hs.length
       ?hs.map(h=>{
         const cle=String(habits.id(h)), id=esc(cle);
         if(audienceFixe&&habits.privee(h)){
@@ -17752,7 +17878,7 @@ function installerBoutonsPerfo(selecteur){
 }
 /* ══ fin paper_ticket.js ══ */
 
-    installerBoutonsPerfo('.grid-order button, .sf-nav button, .take-primary, '
+    installerBoutonsPerfo('.grid-order button, .sf-nav button:not(.take-grind,.take-space-time), .take-primary, '
       +'.take-stage :is(.sfc:not(#rdr-new *),[data-ns="find"]), '
       +'.cap-b:not(.k2r), .card-more summary, .tlv-file a, '
       +'.ssp-info .ssp-acts button:not(.spot-key), .tlv-b .ssp-acts button:not(.spot-key)');
@@ -17767,25 +17893,8 @@ function installerBoutonsPerfo(selecteur){
       const logo=$('gate-logo'), logoOrigine=logo.parentNode, logoSuivant=logo.nextSibling;
       const recitOrigine=el.parentNode, recitSuivant=el.nextSibling;
       const spatial=()=>el.classList.contains('is-spatial');
-      function placerInfo(){
-        if(info.hidden) return;
-        const cadre=el.getBoundingClientRect(), touche=toucheInfo.getBoundingClientRect();
-        const marge=12, largeur=info.offsetWidth, hauteur=info.offsetHeight;
-        const gauche=touche.left-cadre.left+(touche.width-largeur)/2;
-        const dessous=touche.bottom-cadre.top+8, dessus=touche.top-cadre.top-hauteur-8;
-        info.style.left=Math.max(marge,Math.min(gauche,cadre.width-largeur-marge))+'px';
-        info.style.top=Math.max(marge,Math.min(dessous+hauteur<=cadre.height-marge?dessous:dessus,cadre.height-hauteur-marge))+'px';
-      }
-      function afficherInfo(visible){
-        info.hidden=!visible;
-        toucheInfo.setAttribute('aria-expanded',String(visible));
-        placerInfo();
-      }
-      toucheInfo.addEventListener('click',()=>afficherInfo(info.hidden));
-      el.addEventListener('click',e=>{
-        if(!info.hidden&&!info.contains(e.target)&&!toucheInfo.contains(e.target)&&!groupes.some(g=>g.contains(e.target))){
-          afficherInfo(false);
-        }
+      const {placer:placerInfo,fermer:fermerInfo}=creerInfoHigher(el,toucheInfo,info,{
+        ignorerClic:cible=>groupes.some(g=>g.contains(cible))
       });
       const contrastes=[['negative','power'],['fear','courage'],['weakness','strength'],['doubt','confidence']];
       const termes=el.querySelectorAll('.lvh-subtitle :is(.lvh-negative,.lvh-power)>span');
@@ -17980,7 +18089,7 @@ function installerBoutonsPerfo(selecteur){
         if(spatial()) $('gate-enter').inert=scene!=='totehm'||apercu!=='totehm';
         el.querySelectorAll('[data-creator-copy]').forEach(n=>{ n.hidden=n.dataset.creatorCopy!==apercu; });
         el.querySelector('.lvh-heading .lvh-creator-line').hidden=apercu==='money';
-        if(scene!==scenePrecedente) afficherInfo(false);
+        if(scene!==scenePrecedente) fermerInfo();
         fichesInfo.forEach(n=>{ n.hidden=n.dataset.info!==(apercu||scene); });
         el.querySelectorAll('[data-talk]').forEach(n=>{
           n.setAttribute('aria-hidden',String(n.dataset.talk!==apercu));
@@ -18093,7 +18202,7 @@ function installerBoutonsPerfo(selecteur){
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
         if(el.classList.contains('is-arriving')) return;
-        ouvert=false; afficherInfo(false); dc.activer(false); RADAR.off(); video(false);
+        ouvert=false; fermerInfo(); dc.activer(false); RADAR.off(); video(false);
         arreterContrastes();
         clearTimeout(ouvertureTimer);
         el.classList.remove('is-open');
@@ -18172,7 +18281,7 @@ function installerBoutonsPerfo(selecteur){
         if(e.key==='Escape'){
           e.preventDefault(); e.stopImmediatePropagation();
           if(info.hidden) fermer();
-          else{ afficherInfo(false); toucheInfo.focus({preventScroll:true}); }
+          else{ fermerInfo(); toucheInfo.focus({preventScroll:true}); }
           return;
         }
         if(e.key!=='Tab') return;
@@ -18784,9 +18893,8 @@ function installerBoutonsPerfo(selecteur){
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
-      <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
-        <span class="k2k paper-key k2-q" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></span>
-        <span class="k2l">WHAT FOR?</span>
+      <button type="button" class="k2r higher-info-key" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
+        <span class="k2k paper-key" aria-hidden="true"></span>
       </button>
       <button type="button" class="k2r" data-capk="photo">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></span>
@@ -18801,7 +18909,7 @@ function installerBoutonsPerfo(selecteur){
         <span class="k2l">IMPORT</span>
       </button>
     </div>
-    <div id="cap-aide" role="region" aria-label="What for?" hidden></div>
+    <div id="cap-aide" class="higher-info" role="region" aria-label="What for?" hidden></div>
     <button id="cap-back" type="button" class="take-secondary" hidden>Change mode</button>
     <div class="lv-note" id="cap-note" role="status" aria-live="polite"></div>
   </div>

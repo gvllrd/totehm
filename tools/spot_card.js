@@ -1,4 +1,9 @@
 /* ══ LES COMMANDES D'UN SPOT — tools/spot_card.js ══ */
+function etiquetteTempsSpot(etat){
+  const texte={was:'I was there',am:'I am here',will:'I will be here'}[etat];
+  return texte?'<span class="sd-tag is-st" data-time="'+etat+'">'+texte+'</span>':'';
+}
+
 const ICONES_SPOT={
   go:'<path d="M3 4l10-2-2 10-3-5zM8 7l-4 5"/>',
   share:'<path d="M8 10V2m-3 3 3-3 3 3M3 7v6h10V7"/>',

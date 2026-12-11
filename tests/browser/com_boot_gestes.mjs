@@ -121,27 +121,23 @@ try{
       hauteur:((premier.top+premier.bottom)/2)/innerHeight,
       socles:touches.filter(t=>getComputedStyle(t,'::before').boxShadow===ombre&&ombre!=='none').length};
   });
-  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.54&&capture.socles===3,
-    'prise rapide · trois touches en relief (le capuchon navy de la croix), centrées dans la partie haute');
+  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.62&&capture.socles===4,
+    'prise rapide · les quatre touches centrées reprennent le capuchon navy '+JSON.stringify(capture));
   /* 06/12 (Wah) : les touches en LOSANGE, comme une manette PlayStation, plus grandes ; la quatrième est un petit Discover. */
   const losange=await pg.evaluate(()=>{const c=k=>{const b=document.querySelector('#cap-row '+k+' .paper-key').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,d:b.width};};
     return {h:c('[data-capaide]'),g:c('[data-capk="photo"]'),d:c('[data-capk="video"]'),b:c('[data-capk="file"]'),
       mots:[...document.querySelectorAll('#cap-row .k2l')].map(e=>e.textContent).join('|')};});
   const L=losange;
-  ok(L.mots==='WHAT FOR?|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
+  ok(L.mots==='PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
      &&L.g.x<L.h.x&&L.h.x<L.d.x&&Math.abs((L.g.x+L.d.x)/2-L.h.x)<1&&L.h.d>=56,
-    'prise rapide · le losange : WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
-  const question=await pg.locator('[data-capaide] svg').evaluate(svg=>{
-    const chemin=svg.querySelector('path'), cs=getComputedStyle(chemin);
-    return {largeur:svg.getBoundingClientRect().width,trace:chemin.getAttribute('d'),epaisseur:cs.strokeWidth,
-      trait:cs.stroke,extremite:cs.strokeLinecap};
+    'prise rapide · le losange : i en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
+  const info=pg.locator('[data-capaide] .higher-info-icon');
+  const glyphe=await info.locator('text').evaluate(i=>{
+    const s=getComputedStyle(i); return {texte:i.textContent,trait:s.stroke,style:s.fontStyle,graisse:s.fontWeight};
   });
-  ok(question.largeur>=31&&question.trace.includes('A2.25 2.25')&&question.epaisseur==='1.75px'
-    &&question.trait==='rgb(228, 228, 237)'&&question.extremite==='round',
-    'prise rapide · le point d’interrogation a les courbes et le contraste des autres glyphes');
+  ok(glyphe.texte==='i'&&glyphe.trait==='none'&&glyphe.style==='italic'&&glyphe.graisse==='700',
+    'prise rapide · le i reprend le glyphe du Discover '+JSON.stringify(glyphe));
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
-  ok(await pg.locator('[data-capaide] svg').evaluate(svg=>getComputedStyle(svg).stroke)==='rgb(255, 255, 255)',
-    'prise rapide · le point d’interrogation devient blanc à l’ouverture');
   const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
   const styleAide=await pg.locator('#cap-aide').evaluate(e=>{
     const cs=getComputedStyle(e);
@@ -149,8 +145,8 @@ try{
   });
   ok(aide.ouvert&&aide.ou==='prise'&&/element of your TOTEHM with a photo, video or file/.test(aide.texte)
     &&/Create a Totehm Spot. Set a time and place to practise a Habit with other members or your SUBSCRIBERS/.test(aide.texte)
-    &&styleAide.alignement==='center'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=14,
-    'prise rapide · [WHAT FOR?] explique les deux usages et comment pratiquer avec ses abonnés, en texte centré');
+    &&styleAide.alignement==='left'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=12,
+    'prise rapide · [i] explique les deux usages et comment pratiquer avec ses abonnés, dans la fiche commune');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');
   await pg.keyboard.press('Escape');

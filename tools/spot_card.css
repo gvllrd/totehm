@@ -1,9 +1,26 @@
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
+:root{--spot-data-radius:16px}
+.sdata{background:rgba(0,0,0,.86);border-radius:var(--spot-data-radius);padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
+.sd-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sd-row:empty{display:none}
+.sd-tag{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b4b4b9;background:#15151a;
+  border-radius:10px;padding:3px 8px;font-variant-numeric:tabular-nums;text-decoration:none}
+a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+.sd-say{margin:0;font:400 13px/1.45 'Quantico',sans-serif;color:#fff;
+  min-width:0;max-height:min(12em,20dvh);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
+.sd-say:focus-visible{outline:1px solid var(--rail-color,#626286);outline-offset:2px}
+/* Le même traitement dans la Grid et dans la box spatio-temporelle. */
+:is(.tl-time,.sd-tag.is-st[data-time]){display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
+  font:700 clamp(10px,2.7vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase;
+  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674);border-radius:0}
+:is(.tl-time,.sd-tag.is-st)[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
+:is(.tl-time,.sd-tag.is-st)[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
+:is(.tl-time,.sd-tag.is-st)[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
 /* Le point NOW garde un cœur fixe. Seul son halo s'étend pendant que le spot est en cours. */
-.tl-time[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
+:is(.tl-time,.sd-tag.is-st)[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
   border-radius:50%;background:#efefff;box-shadow:0 0 0 2px #a5a5d170;vertical-align:.12em}
 @media(prefers-reduced-motion:no-preference){
-  .tl-time[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
+  :is(.tl-time,.sd-tag.is-st)[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
 }
 @keyframes spot-live-halo{from{box-shadow:0 0 0 1px #a5a5d1b3}to{box-shadow:0 0 0 7px #a5a5d100}}
 /* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
@@ -48,7 +65,7 @@
 .spot-actions>.spot-key:is([data-del],[data-take]){grid-area:d}
 .spot-actions>.spot-key[data-go]{grid-area:b}
 .spot-actions>.spot-key[data-ics]{grid-area:ics;margin-right:20px}
-.spot-data{position:relative;padding-right:35px}
+.sdata.spot-data{position:relative;padding-right:35px}
 .spot-loupe{position:absolute;top:3px;right:3px;width:30px;height:30px;display:grid;place-items:center;
   padding:0;border:0;background:transparent;color:#a7a7be;cursor:pointer;touch-action:manipulation}
 .spot-loupe svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}

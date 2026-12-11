@@ -33,15 +33,15 @@ try{
       'téléphone déconnecté · localisation automatique avec la vitrine du Radar');
     /* 12/11 — le TOTEHM central du haut est parti (Wah) : il reste le coin membre et la bascule. */
     const centre=await pg.evaluate(()=>innerWidth/2);
-    ok(!croise(m,s)&&m.y<20&&s.y>=m.y&&s.b<110&&Math.abs((s.x+s.r)/2-centre)<1
+    ok(!croise(m,s)&&m.y<20&&s.b===844-176&&Math.abs((s.x+s.r)/2-centre)<1
       &&!(await pg.evaluate(()=>!!document.getElementById('club-logo'))),
-       'téléphone '+qui+' · le coin membre et SELECT restent distincts en haut');
+       'téléphone '+qui+' · le coin membre reste en haut et SELECT se centre en bas');
     if(!session){
       if(await pg.locator('#cd').isVisible()) await pg.keyboard.press('Escape');
       await pg.locator('#cd').waitFor({state:'hidden'});
       await pg.click('#rdr-select');
       await pg.locator('#terms').waitFor({state:'hidden'});
-      ok(await pg.locator('#club-search').isVisible(),'Grid masque les conditions et garde SEARCH');
+      ok(await pg.locator('#rdr-mode').isVisible(),'Grid masque les conditions et garde SELECT');
     }
     ok(!erreurs(log).length,'téléphone '+qui+' · aucune erreur');
     await pg.context().close();
@@ -66,8 +66,8 @@ try{
     const d0=await pg.evaluate(()=>window.__totehm_club());
     ok(d0.located&&d0.ou==='world'&&d0.radar.points===3&&new Set(appels.map(a=>a.p_period)).size===3,
        nom+' · le Radar se centre à l’arrivée avec les spots des trois temps');
-    ok(!await pg.locator('#rdr-list').isVisible() && await pg.locator('#club-search').isVisible(),
-       nom+' · SEARCH reste disponible sous le Radar');
+    ok(!await pg.locator('#rdr-list').isVisible() && await pg.locator('#rdr-mode').isVisible(),
+       nom+' · SELECT reste disponible sous le Radar');
 
     await pg.click('#rdr-select');
     const premier=pg.locator('#rdr-g-f .tl[data-cle="loin"]');
@@ -91,7 +91,7 @@ try{
     await fiche.getByRole('button',{name:'Close',exact:true}).click();
 
     // Une vidéo part chez Bunny.
-    await pg.locator('#rdr-plus').click();
+    await pg.locator('#rdr-g-f .tl-add').click();
     await publierVideo(pg,'social');
     await pg.waitForFunction(()=>document.getElementById('rdr-new').hidden,null,{timeout:10000}).catch(()=>{});
     const cr=log.rpc.filter(r=>r.name==='spot_create_audience').pop();
@@ -144,14 +144,14 @@ try{
 
     for(const viewport of [{width:320,height:568},{width:667,height:375}]){
       await pg.setViewportSize(viewport);
-      const controles=['#rdr-select','#club-disc','#rdr-flt button','#club-search','#rdr-plus'];
-      const zones=await Promise.all(controles.map(selecteur=>boite(pg,selecteur)));
-      const accessibles=await pg.evaluate(selecteurs=>selecteurs.every(selecteur=>{
+      const controles=['#rdr-select','#club-disc','#rdr-flt button','#rdr-here','#rdr-plus .tl-add'];
+      await pg.waitForFunction(selecteurs=>selecteurs.every(selecteur=>{
         const bouton=document.querySelector(selecteur), r=bouton.getBoundingClientRect();
         return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
           && bouton.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
       }),controles);
-      ok(accessibles && zones.every((zone,i)=>zones.slice(i+1).every(autre=>!croise(zone,autre))),
+      const zones=await Promise.all(controles.map(selecteur=>boite(pg,selecteur)));
+      ok(zones.every((zone,i)=>zones.slice(i+1).every(autre=>!croise(zone,autre))),
         viewport.width+' × '+viewport.height+' · les cinq commandes du Club sont accessibles et distinctes');
     }
     ok(!erreurs(log).length,'suivi et formats compacts · aucune erreur');
@@ -164,14 +164,17 @@ try{
     await pg.goto(origin+'/'); await pg.waitForFunction(()=>window.__totehm_club?.().club.lu,null,{timeout:12000}); await pg.waitForTimeout(1200);
     await pg.click('#rdr-flt [data-f="sf"]');
     await pg.click('#rdr-sf [data-sf="etape"][data-v="where"]');
+    const demande=pg.waitForResponse(r=>r.url().endsWith('/club_spots')&&r.request().postDataJSON().p_filters.scope==='near');
     await pg.click('#rdr-sf [data-sf="ou"][data-v="near"]');
-    await pg.waitForFunction(()=>window.__totehm_club().club.lu&&window.__totehm_club().club.items===0);
+    await demande;
+    await pg.waitForFunction(()=>!window.__totehm_club().club.charge&&window.__totehm_club().club.items===0);
+    await pg.locator('#rdr-sf [data-sf="rayon"]').first().waitFor();
     ok(appels.some(a=>a.p_filters.scope==='near')&&await pg.locator('#rdr-sf [data-sf="rayon"]').count()>0,
       'le filtre près de moi montre le rayon même sans spot');
     await pg.click('#rdr-sf [data-sf="all"]');
     await pg.click('#rdr-sf [data-sf="close"]');
     await pg.waitForFunction(()=>window.__totehm_club().club.items===3);
-    await pg.locator('#rdr-plus').click(); await pg.waitForTimeout(700);
+    await pg.locator('#rdr-plus .tl-add').click(); await pg.waitForTimeout(700);
     await publierVideo(pg,'silent');
     await pg.waitForFunction(()=>document.getElementById('rdr-new').hidden,null,{timeout:10000}).catch(()=>{});
     const cr=log.rpc.filter(r=>r.name==='spot_create_audience').pop();
