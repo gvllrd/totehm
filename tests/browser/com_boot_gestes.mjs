@@ -64,12 +64,11 @@ try{
   ok(await pg.evaluate(()=>!document.body.classList.contains('gate')),'… et le Totehm s\'ouvre dès que la session est lue (le tap n\'est pas perdu)');
   ok(!erreurs(log).length,'session sans cache : aucune erreur '+erreurs(log).join(' | '));
   await ctx.close();}
- {/* c · sans session : les touches mènent à la porte */
+ {/* c · sans session : le Paper ouvre la porte, Greatness lit la vue haute. */
   const{pg,ctx}=await page(browser,{dir:'com',origin,session:false,tables:{},viewport:{width:390,height:664}});
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(1500);
-  ok(await pg.locator('#lv-keys button.lv-command:visible').count()===4,
-    'sans session : les quatre touches sont visibles');
-  await pg.click('#lv-search-k');
+  ok(await pg.locator('#lv-keys, #lv-search-k:visible').count()===0,'sans session : le Paper et Greatness gardent la priorité');
+  await pg.click('#gate-enter');
   await pg.waitForSelector('body.is-door');
   await ctx.close();}
 
@@ -204,6 +203,8 @@ try{
   await vers(pg,'c'); await pg.waitForTimeout(300);
   const d1=await lv(pg);
   ok(d1.vue==='c'&&d1.enAttente===d0+1,'← puis → pendant le voyage : mes médias, puis le retour au centre (le second geste a attendu) → '+d1.vue+' · en attente '+(d1.enAttente-d0));
+  // Les flèches sur le Paper focalisé configurent son verso. Ici on vérifie la navigation du manche.
+  await pg.locator('#lvn-lf').focus();
   await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(80); await pg.keyboard.press('ArrowRight');
   await vers(pg,'c'); await pg.waitForTimeout(300);
   ok((await lv(pg)).vue==='c','← puis → au clavier, sans attendre : mes médias puis le centre');

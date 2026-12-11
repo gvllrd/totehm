@@ -22,38 +22,17 @@ try{
  for(const [nom,vp,tel] of [['ordinateur',{width:1280,height:800},false],['téléphone',{width:390,height:844},true]]){
   const {pg,log}=await page(browser,{dir:'com',origin,viewport:vp,hasTouch:tel,rpc,tables});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
-  const keys=await pg.locator('#lv-keys button').evaluateAll(nodes=>nodes.map(b=>{
-    const cap=b.querySelector('.paper-key'), box=cap.getBoundingClientRect(), face=getComputedStyle(cap,'::before');
-    return {radius:getComputedStyle(cap).borderRadius,width:box.width,height:box.height,
-      x:box.x+box.width/2,y:box.y+box.height/2,color:getComputedStyle(cap.querySelector('svg')).color,
-      background:face.backgroundColor,depth:face.boxShadow,
-      slogan:b.querySelector('.lv-command-slogan use[href="#higher-badge"]')&&b.getAttribute('aria-label')};
-  }));
-  const [gpt,telegram,inspiration,money]=keys;
-  const close=(a,b)=>Math.abs(a-b)<1;
-  ok(keys.every(k=>k.radius==='50%'&&close(k.width,k.height)),
-    nom+' · les quatre touches du losange sont rondes');
-  ok(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).evaluate(b=>{
-    const cap=b.querySelector('.k2k'), box=cap.getBoundingClientRect();
-    return !b.closest('#lv-keys')&&b.classList.contains('is-select')&&getComputedStyle(cap).borderRadius==='0px'
-      &&box.width>box.height&&b.getBoundingClientRect().width>=44;
-  }),nom+' · SELECT rectangulaire séparé du losange');
-  ok(keys.map(k=>k.slogan).join('|')==='Higher your GPT|Higher your Telegram|Higher my inspiration|Higher my money',
-    nom+' · quatre slogans avec le badge Higher');
-  ok(close(gpt.x,money.x)&&telegram.x<gpt.x&&gpt.x<inspiration.x&&close(telegram.y,inspiration.y)
-    &&gpt.y<telegram.y&&telegram.y<money.y&&close(telegram.y-gpt.y,gpt.x-telegram.x)
-    &&close(telegram.y-gpt.y,money.y-telegram.y)&&close(inspiration.x-gpt.x,gpt.x-telegram.x),
-    nom+' · losange régulier');
-  ok(keys.every(k=>k.color==='rgb(255, 255, 255)'&&k.background===gpt.background&&k.depth!=='none')
-    &&new Set(keys.map(k=>k.depth)).size===4,
-    nom+' · icônes blanches et quatre ombres colorées');
+  ok(!await pg.locator('#lv-keys, #lv-money-k, #lv-gpt-k, #lv-telegram-k, #lv-inspiration-k').count(),
+    nom+' · accueil sans les quatre raccourcis du lot précédent');
+  ok(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).isVisible(),
+    nom+' · le SELECT de recherche membre reste accessible');
   ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
   if(tel){
     await pg.locator('#lv-great').click();
     const info=pg.locator('#lvd-info-key');
     await info.waitFor();
-    await pg.waitForSelector('#lvd[data-actions-ready]');
+    await pg.waitForSelector('#lvd[data-tabs-ready]');
     await info.click();
     ok(await pg.locator('#lvd-info').isVisible()&&await info.locator('.paper-key').count()===1,'GREATNESS · i PS2 ouvre le panneau natif');
     await capture(pg,'greatness-info-mobile');
@@ -122,25 +101,16 @@ try{
   ok(!await pg.locator('#mb-q').isVisible(),nom+' · au clavier, ↓ retourne le TOTEHM vers le tableau de bord');
   await pg.keyboard.press('Escape');
   await closed(pg);
-  await pg.getByRole('button',{name:'Higher my inspiration'}).click();
-  ok(await ouvert(pg),nom+' · la touche Higher my inspiration ouvre aussi la recherche');
-  await pg.click('#srch-x');
-  await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-cherche'));
   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
-  await pg.locator('#lv-money-k').click();
-  await pg.waitForSelector('#srch.is-open.is-pret[data-tab="money"]');
-  ok(await pg.locator('#vs-tab-money[aria-selected="true"]').isVisible(),nom+' · Higher my money sélectionne Monetize directement');
-  await capture(pg,tel?'monetize-mobile':'monetize-ordinateur');
-  await pg.keyboard.press('Escape');
-  await closed(pg);
-  await pg.locator('#lv-telegram-k').click();
-  await dashboard(pg);
-  await pg.waitForFunction(()=>document.activeElement?.id==='mw-telegram');
-  ok(await pg.locator('#mw-menu').isVisible(),nom+' · la touche Telegram ouvre TotehmBot');
-  await pg.keyboard.press('Escape');
-  await closed(pg);
   await pg.keyboard.press('ArrowDown');
   await dashboard(pg);
+  await pg.locator('#vs-tab-money').click();
+  await pg.waitForSelector('#srch.is-open.is-pret[data-tab="money"]');
+  ok(await pg.locator('#vs-tab-money[aria-selected="true"]').isVisible(),nom+' · Monetize reste accessible au verso');
+  await capture(pg,tel?'monetize-mobile':'monetize-ordinateur');
+  await pg.locator('#vs-tab-higher').click();
+  await dashboard(pg);
+  ok(await pg.locator('#mw-telegram').isVisible(),nom+' · TotehmBot reste accessible au verso');
   if(!tel){
     await pg.locator('#lv-tree-k').click();
     ok(await pg.locator('#lv-tree-k').getAttribute('aria-pressed')==='true',nom+' · Tree conserve son réglage');
@@ -165,7 +135,9 @@ try{
   await capture(pg,tel?'haut-mobile':'haut-ordinateur');
   await pg.locator('#fold-x').click();
   await pg.waitForSelector('body.gate:not(.entered)');
-  await pg.locator('#lv-gpt-k').click();
+  await pg.keyboard.press('ArrowDown');
+  await dashboard(pg);
+  await pg.locator('#mw-gpt-go').click();
   await pg.waitForURL(origin+'/chatgpt');
   ok(!log.errors.some(e=>e.startsWith('pageerror')),nom+' · la touche GPT ouvre le parcours natif sans erreur JavaScript');
   await pg.context().close();
@@ -190,30 +162,12 @@ try{
      ok(!await pg.locator('#srch.is-on').count(),profil+' · la direction basse conserve la porte');
      await capture(pg,profil+'-porte');
      await pg.locator('#mw-tname').press('Escape');
-     const briefs=[
-       ['#lv-gpt-k','gpt','20-minute circuit','Connect my TOTEHM'],
-       ['#lv-telegram-k','telegram','Are you on it?','Connect my Telegram'],
-       ['#lv-inspiration-k','eco','Example · Calisthenics','Search a TOTEHM'],
-       ['#lv-money-k','money','Read-only access','Set my price'],
-       ['#lv-search-k','eco','Example · Calisthenics','Search a TOTEHM']
-     ];
-     for(const [id,fiche,exemple,action] of briefs){
-       const bouton=pg.locator(id);
-       await bouton.click();
-       const apercu=pg.locator('#lvd[data-brief="'+fiche+'"].is-open');
-       await apercu.waitFor();
-       ok((await apercu.locator('#lvd-brief-proof').textContent()).includes(exemple)
-         &&await apercu.getByRole('button',{name:action,exact:true}).isVisible()
-         &&!await apercu.locator('.dc-stage').isVisible()&&!await pg.locator('body.is-door').count(),
-         profil+' · '+id+' montre son exemple et son action avant la porte');
-       await pg.keyboard.press('Escape');
-       await pg.waitForFunction(()=>!document.body.classList.contains('is-dc'));
-       ok(await bouton.evaluate(b=>document.activeElement===b),profil+' · Échap rend le focus à '+id);
-     }
-     await pg.locator('#lv-search-k').click();
-     await pg.locator('#lvd-brief-cta').click();
-     await pg.waitForSelector('body.is-door');
-     ok(!await pg.locator('#srch.is-on').count(),profil+' · la recherche demande la connexion après l’aperçu');
+     ok(!await pg.locator('#lv-search-k').isVisible(),profil+' · le SELECT reste réservé au parcours membre');
+     await pg.locator('#lv-great').click();
+     await pg.waitForSelector('#lv #lvd.is-spatial.is-open');
+     ok(!await pg.locator('body.is-door').count(),profil+' · Greatness ouvre le récit sans connexion');
+     await pg.locator('#lvn-dn').click();
+     await pg.waitForSelector('body.lv-c:not(.is-dc)');
    }else if(readOnly){
      ok(!await pg.locator('#lv-search-k').isVisible()&&!await pg.locator('#srch.is-on').count(),profil+' · protections du tableau et de la recherche');
      await pg.locator('#gate-enter').click();

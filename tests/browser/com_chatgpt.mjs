@@ -45,34 +45,27 @@ try{
     await pg.waitForFunction(()=>typeof window.__totehm_lv==='function');
     if(sample.session!==false||sample.guest)await pg.waitForSelector('body.member');
     await settled(pg,'c');
-    /* 18/11 (Wah) : sans compte, ↑ ouvre la porte d'inscription — Higher my ChatGPT se découvre par le Discover */
     if(sample.session===false&&!sample.guest){
-      await pg.click('#lvn-up');await pg.waitForTimeout(700);
-      ok(await pg.evaluate(()=>document.body.classList.contains('is-door')&&window.__totehm_lv().vue==='c'),sample.name+' · 18/11 · without an account, ↑ opens the sign-up door, not the ChatGPT view');
+      await pg.click('#lvn-up');
+      await pg.waitForSelector('#lv #lvd.is-spatial.is-open');
+      ok(await pg.evaluate(()=>!document.body.classList.contains('is-door')&&window.__totehm_lv().vue==='dec'),sample.name+' · ↑ ouvre le récit dans la vue haute');
       ok(noErrors(log),sample.name+' · no runtime error');
       await ctx.close(); continue;
     }
-    await pg.click('#lv-great');await pg.waitForTimeout(1300);
-    const recit=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
-    ok(recit.ouvert&&recit.vue==='c',sample.name+' · the information key opens Discover in place');
-    await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+    await pg.click('#lv-great');
+    await pg.waitForSelector('#lvd[data-tabs-ready].is-overlay.is-open');
     await pg.click('#lvd-tab-chatgpt');
-    const porte=await pg.evaluate(()=>{const b=document.getElementById('lvd-cta');
-      const recit=document.getElementById('lvd');
-      return {i:+recit.dataset.i,preview:recit.dataset.preview,aria:b.getAttribute('aria-label'),
-        badge:b.querySelector('use')?.getAttribute('href')};});
-    ok(porte.i===0&&porte.preview==='chatgpt'&&porte.aria==='Higher my GPT'&&porte.badge==='#higher-badge',
-      sample.name+' · the Higher GPT preview carries [Higher my GPT] inside the first screen → '+JSON.stringify(porte));
+    ok(await pg.locator('#lvd[data-preview="chatgpt"] [data-talk="chatgpt"]').isVisible()
+      &&!await pg.locator('#lvd-cta').count(),sample.name+' · ChatGPT appears inside the story');
     await pg.screenshot({path:OUT+'/'+sample.name+'.png'});
-    await pg.click('#lvd-cta');
-    if(sample.guest){
-      /* un INVITÉ n'a pas de TOTEHM : comme toutes les portes du récit, celle-ci mène d'abord à l'inscription */
-      await pg.waitForTimeout(1600);
-      const g=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,porte:document.body.classList.contains('is-door'),url:location.pathname}));
-      ok(!g.ouvert&&g.url!=='/chatgpt',sample.name+' · without a TOTEHM, [Higher my GPT] yields to sign-in → '+JSON.stringify(g));
-    }else{
+    await pg.click('#lvd-x');
+    await pg.waitForSelector('#lvd',{state:'hidden'});
+    if(!sample.guest){
+      await pg.click('#lvn-dn');
+      await pg.waitForSelector('#srch.is-open.is-pret');
+      await pg.click('#mw-gpt-go');
       await pg.waitForURL(origin+'/chatgpt',{timeout:9000});
-      ok(await pg.locator('#panel').count()===1,sample.name+' · [Higher my GPT] opens the connection page');
+      ok(await pg.locator('#panel').count()===1,sample.name+' · the dashboard opens the connection page');
     }
     await ctx.close();
   }

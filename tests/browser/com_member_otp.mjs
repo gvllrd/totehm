@@ -42,7 +42,7 @@ try{
   });
   pg.setDefaultTimeout(8000);
   await pg.goto(origin+'/totehm');
-  await pg.click('#lvn-up');
+  await pg.click('#gate-enter');
   const address=pg.getByRole('textbox',{name:'Email',exact:true}), code=pg.getByRole('textbox',{name:'Verification code'});
   await pg.getByRole('radio',{name:'With my email'}).click();   /* 07/12 : deux portes, celle du TOTEHM d'abord */
   await address.fill(email);
@@ -64,7 +64,7 @@ try{
    await pg.waitForFunction(()=>document.getElementById('mw-note').textContent.includes('check your email'));
   }else{
    await pg.reload();
-   await pg.click('#lvn-up');
+   await pg.click('#gate-enter');
    await code.waitFor();
    assert.equal(await address.inputValue(),email);
   }
