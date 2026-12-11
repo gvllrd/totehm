@@ -67,7 +67,8 @@ try{
  {/* c · sans session : le Paper ouvre la porte, Greatness lit la vue haute. */
   const{pg,ctx}=await page(browser,{dir:'com',origin,session:false,tables:{},viewport:{width:390,height:664}});
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(1500);
-  ok(await pg.locator('#lv-keys, #lv-search-k:visible').count()===0,'sans session : le Paper et Greatness gardent la priorité');
+  ok(await pg.locator('#lv-keys').count()===0&&await pg.locator('#lv-search-k:visible, #lv-great:visible').count()===2,
+    'sans session : SELECT et Play sont visibles autour du Paper');
   await pg.click('#gate-enter');
   await pg.waitForSelector('body.is-door');
   await ctx.close();}
@@ -198,8 +199,10 @@ try{
   /* b · deux gestes coup sur coup : le second attend la fin du premier au lieu de se perdre */
   await vers(pg,'c');
   const d0=(await lv(pg)).enAttente;
-  /* 24/11 : la file se teste à L'HORIZONTALE — ↑ ouvre le récit et ↓ retourne le TOTEHM, ni l'un ni l'autre n'est un voyage. */
-  await glisse(40,640,180,640,false); await pg.waitForTimeout(120); await glisse(180,640,40,640,false);
+  /* Le second geste horizontal est reçu pendant le voyage vers les médias. */
+  await glisse(180,640,40,640,false);
+  await pg.waitForFunction(()=>window.__totehm_lv().bouge);
+  await glisse(40,640,180,640,false);
   await vers(pg,'c'); await pg.waitForTimeout(300);
   const d1=await lv(pg);
   ok(d1.vue==='c'&&d1.enAttente===d0+1,'← puis → pendant le voyage : mes médias, puis le retour au centre (le second geste a attendu) → '+d1.vue+' · en attente '+(d1.enAttente-d0));
@@ -223,7 +226,7 @@ try{
   ok((await lv(pg)).vue==='c','la croix fonctionne ensuite normalement');
   /* d · le retournement à l'horizontale sur le papier reste (Turn to configure it) */
   p=await centre();
-  await glisse(p.x-60,p.y,p.x+90,p.y);await pg.waitForTimeout(900);
+  await glisse(p.x-p.h/3,p.y,p.x+150,p.y);await pg.waitForTimeout(900);
   ok((await lv(pg)).reglages===true,'à l\'horizontale, le papier se retourne toujours (mes réglages)');
   const warn=log.errors.filter(e=>/aller|rentrer|chercher/.test(e));
   ok(!erreurs(log).length&&!warn.length,'gestes : aucune erreur '+erreurs(log).concat(warn).join(' | '));

@@ -3193,7 +3193,7 @@ body.gate:not(.member):not(.ses-attente){--lv-y:32dvh}
  body.gate,body.gate.member,body.gate.ses-attente,body.gate:not(.member):not(.ses-attente){--lv-y:20dvh}
  #gate-hero{padding-top:20px}
  #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - 20px))}
- #lv-c-acts{gap:8px}
+ #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:98px;width:244px;gap:8px}
 }
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
@@ -3202,15 +3202,18 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 .lv-object-glyph{stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
 .lv-object-glyph .lv-object-edge{fill:#4a4a50}
 .lv-object-glyph .lv-object-top{fill:#64646a}
-body:not(.member) #lv-search-k{display:none}
-#lv-aux-keys{display:contents}
+#lv-aux-keys{display:contents;--lv-aux-offset:calc(var(--gate-size)/2 + 50px)}
 #lv-aux-keys button{position:absolute;top:calc(-1 * var(--gate-size)/2 - 39px);
-  min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
-#lv-search-k{right:calc(50% + var(--gate-size)/2 + 11px)}
-#lv-great{left:calc(50% + var(--gate-size)/2 + 11px)}
+  translate:-50% 0;min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
+#lv-search-k{left:calc(50% - var(--lv-aux-offset))}
+#lv-great{left:calc(50% + var(--lv-aux-offset))}
 #lv-aux-keys .k2l{font-size:8px;letter-spacing:.07em;color:#d2d2da}
-body.lv-mb #lv-search-k{display:none}
-#lv-tree-k[aria-pressed="true"]{color:#fff}
+body.lv-mb :is(#lv-search-k,#lv-tree-home){display:none}
+#lv-tree-k[aria-pressed="true"],#lv-tree-home[aria-pressed="true"] .k2l{color:#fff}
+@media(max-height:520px) and (min-width:650px){
+  #lv-aux-keys{display:flex;align-items:center;gap:16px}
+  #lv-aux-keys button{position:static;translate:none}
+}
 
 .k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
 .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
@@ -4544,26 +4547,27 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 @media(hover:hover){.lv-tree:hover{color:#fff;opacity:1}}
 body.no-tree #lv-ram{display:none}
 /* Wah · 02/12/2026 : le contrôle Tree reste disponible sur desktop, masqué sur mobile. */
-@media(max-width:650px){#lv-tree-k{display:none!important}}
+@media(max-width:650px){:is(#lv-tree-home,#lv-tree-k){display:none!important}}
 /* Même récit. Chez le visiteur, c’est la vue haute du plateau #lv. */
 #lvd{--lvh-art-size:clamp(160px,30dvh,255px);--dc-ill-h:var(--lvh-art-size);--dc-ins-t:42px;--dc-ins-b:82px;
-  --lvh-gap:clamp(4px,1.8vw,12px);--lvh-s:110px;--lvh-key:clamp(44px,7dvh,60px);
-  --lvh-paper-size:clamp(104px,22dvh,154px);--lvh-section-gap:clamp(8px,2.1dvh,18px);
-  --lvh-size:min(var(--lvh-s),calc((var(--dc-hero-w,240px) - 2 * var(--lvh-gap)) / 3))}
+  --lvh-gap:clamp(4px,1.8vw,12px);--lvh-key:clamp(44px,7dvh,60px);
+  --lvh-size:var(--gate-size);--lvh-section-gap:clamp(8px,2.1dvh,18px)}
 #lvd.is-spatial{position:absolute;background:transparent;pointer-events:auto}
 #lvd.is-spatial #lvd-x{display:none}
 #lvd.is-spatial:not(.is-open){pointer-events:none}
 #lvd.is-spatial:not(.is-open)>*{opacity:0}
-#lvd.is-spatial .lvh-progress{left:auto;right:var(--dc-ins-x);bottom:24px;transform:none}
-#lvd.is-spatial .lvh-next{left:auto;right:var(--dc-ins-x);bottom:44px;transform:none}
-body.lv-dec #lvjoy{z-index:34;grid-template-columns:48px;grid-template-rows:26px}
+body.lv-dec #lvjoy{display:none}
+body.lv-dec:has(#lvd.is-open.is-last) #lvjoy{display:grid;grid-template-columns:48px;grid-template-rows:26px}
 body.lv-dec #lvjoy>:not(#lvn-dn){display:none}
 body.lv-dec #lvn-dn{grid-area:1/1}
 body.lv-dec #lv-slogan,body.lv-dec #lv-socket{visibility:hidden}
-body.is-dc #gate-logo{animation:none}
+body.is-dc #gate-logo.lvh-logo,body.is-dc #ast-front #gate-logo{animation:none}
 #lvd #gate-logo.lvh-logo{width:100%;height:100%}
 #lvd #gate-logo #gate-enter:not([inert]){pointer-events:auto}
 #lvd.is-spatial .lvh-center-copy{display:none}
+#lvd.is-overlay.is-arriving.is-open{transition:none}
+body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
+#lvd.is-arriving .lvh-nav,#lvd.is-arriving .sfv-g::after{visibility:hidden}
 #lvd .dc-radar{display:block;width:min(100%,var(--dc-ill-h));height:auto;aspect-ratio:1}
 #lvd .lsh-sf.dc-sf{position:relative;inset:auto;z-index:auto;width:100%;padding:0;background:none;overflow:visible}
 #lvd-tree{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease}
@@ -4575,8 +4579,9 @@ body.is-dc #gate-logo{animation:none}
 #lvd-tree .puls{display:none}
 #lvd-tree circle{fill:#000;stroke-width:1.5}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
-#lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
-  width:max-content;margin:0}
+#lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:minmax(0,1fr) var(--lvh-size) minmax(0,1fr);
+  width:min(100%,calc(3 * var(--lvh-size) + 2 * var(--gap)));margin:0;align-items:center}
+#lvd .dc-sf :is(.sfv-s,.sfv-v) .sf-key{white-space:normal}
 #lvd .dc-sf .sfv-sq{z-index:0}
 #lvd .dc-sf .sfv-g{z-index:2}
 #lvd .dc-sf .sf-touch .sfv{transition-duration:.42s,.3s,.15s}
@@ -4603,16 +4608,14 @@ body.is-dc #gate-logo{animation:none}
 #lvd .lvh-f,#lvd .lvh-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
-#lvd[data-scene="higher"] .lvh-f{--lvh-size:var(--lvh-paper-size)}
 #lvd[data-scene="higher"] :is(.sfv-s,.sfv-v){visibility:hidden}
-#lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
-#lvd[data-scene="inspiration"][data-preview="money"] .lvh-pp{transform:translateY(-5px) rotateY(180deg) scale(1.05)}
+#lvd[data-scene="inspiration"][data-preview="money"] .lvh-pp{transform:translateY(-5px) rotateY(180deg)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
 #lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
 #lvd .lvh-logo .glayer{transition:opacity .26s ease,filter .3s ease,transform .3s ease}
-#lvd .sfcmd.is-melt .lvh-logo .g-rail,#lvd .sfcmd.is-melt .lvh-logo .g-t,#lvd .sfcmd.is-melt .lvh-logo .g-wm{
+#lvd .sfcmd.is-melt .lvh-logo :is(.g-rail,.g-t,.g-wm,#gl-rail,#gl-t,#gl-wm){
   opacity:0;filter:blur(7px);transform:scale(1.14)}
 /* Le film se cale sur le même carré que le logo. */
 #lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .5s ease;pointer-events:none;
@@ -4647,9 +4650,15 @@ body.is-dc #gate-logo{animation:none}
 }
 #lvd .lvh-gp-turn.is-user{background:#36363c;border-radius:6px}
 /* Le verso utilise la tuile et le moteur de nom natifs. */
-#lvd .lvh-pap{position:relative;width:min(100%,var(--lvh-paper-size));aspect-ratio:1;flex:none}
+#lvd .lvh-pap{position:relative;width:var(--lvh-size);aspect-ratio:1;flex:none}
 #lvd .lvh-nom{position:absolute;inset:0}
 #lvd .lvh-nom .tn-l{color:#fbd5ca}
+#lvd[data-preview="inspiration"] .lvh-nom{translate:0 -12%}
+#lvd .lvh-offer{position:absolute;inset:62% 0 auto;z-index:2;display:grid;gap:2px;text-align:center;
+  color:#d4d4d9;font:400 clamp(9px,calc(var(--lvh-size) * .1),11px)/1.2 'Space Mono',monospace;
+  opacity:0;visibility:hidden;transition:opacity .4s ease}
+#lvd .lvh-offer b{color:#fff}
+#lvd[data-preview="inspiration"][data-etape="2"] .lvh-offer{opacity:1;visibility:visible}
 #lvd .lvh-creator-line,#lvd .lvh-creator-details{margin:0;color:#d4d4d9;font:400 clamp(10px,1.55vw,12px)/1.55 'Space Mono',monospace}
 #lvd .lvh-creator-details{grid-column:1/-1}
 #lvd .lvh-creator-details b{font-weight:700;color:#fff}
@@ -4666,7 +4675,6 @@ body.is-dc #gate-logo{animation:none}
 #lvd-info-anchor{grid-column:1;grid-row:1}
 #lvd .lvh-art>:is(.lvh-talk,.lvh-creator-line){grid-column:1/-1}
 #lvd .lvh-frame{height:calc(var(--lvh-size) + 4px)}
-#lvd :is([data-scene="higher"],[data-scene="inspiration"]) .lvh-frame{height:calc(var(--lvh-paper-size) + 4px)}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-first{display:grid;justify-items:center}
 #lvd .lvh-talk[aria-hidden="true"]{display:none}
@@ -4712,13 +4720,12 @@ body.is-dc #gate-logo{animation:none}
 #lvd .lvh-subtitle:not(:has(.lvh-power.has-word)) .lvh-bridge{visibility:hidden}
 #lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3}
 @media(max-height:660px){
-  #lvd{--dc-ins-t:28px;--dc-ins-b:66px;--lvh-art-size:clamp(124px,28dvh,190px);
-    --lvh-paper-size:clamp(94px,21dvh,124px);--lvh-section-gap:8px}
+  #lvd{--dc-ins-t:28px;--dc-ins-b:66px;--lvh-art-size:clamp(124px,28dvh,190px);--lvh-section-gap:8px}
   #lvd .lvh-talk{margin-bottom:0}
   #lvd .lvh-key-logo{inset:7px}
 }
 @media(max-height:500px) and (min-width:600px){
-  #lvd{--dc-ins-t:24px;--dc-ins-b:54px;--lvh-art-size:min(155px,40dvh);--lvh-paper-size:clamp(86px,26dvh,115px)}
+  #lvd{--dc-ins-t:24px;--dc-ins-b:54px;--lvh-art-size:min(155px,40dvh)}
   #lvd .lvh-screen{gap:7px}
   #lvd .lvh-talk-card{padding:5px 8px}
   #lvd .lvh-tabs .k2l{font-size:10px}
@@ -4726,8 +4733,14 @@ body.is-dc #gate-logo{animation:none}
 }
 @media(prefers-reduced-motion:reduce){
   #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-what,.lvh-tabs,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfpile),
-  #lvd-tree{transition:none}
+  #lvd-tree,#lvd .lvh-offer{transition:none}
 }
+@media(prefers-reduced-motion:no-preference){
+  #lvd[data-preview="inspiration"] .lvh-nom .tn-l{animation:lvh-creator-letter .1s step-end .34s both}
+  #lvd[data-preview="inspiration"] .lvh-nom .tn-l:nth-child(2){animation-delay:.46s}
+  #lvd[data-preview="inspiration"] .lvh-nom .tn-l:nth-child(3){animation-delay:.58s}
+}
+@keyframes lvh-creator-letter{from{opacity:0}to{opacity:1}}
 /* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
 /* La face des boutons du Discover remplace les filets et le relief colorés. */
 :is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
@@ -5381,6 +5394,9 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <span class="k2k" aria-hidden="true"></span><span class="k2l">Greatness</span>
         </button>
       </div>
+      <button type="button" id="lv-tree-home" class="k2r is-select" data-hover-art aria-pressed="false">
+        <span class="k2k" aria-hidden="true"></span><span class="k2l">Tree</span>
+      </button>
       <p id="lv-m-say" role="status" aria-live="polite"></p>
       <!-- 25/10 — LE RÉSULTAT D'UNE RECHERCHE QUAND IL FAUT S'ABONNER (Wah : « le mode résultat recherche pour la
            souscription à un Totehm … est devenu totalement obsolète »). Plus de texte au dos d'un papier géant : le papier
@@ -5564,7 +5580,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
         <figcaption class="lvh-what lvh-creator-details">
-          <span data-creator-copy="inspiration"><b>Strategy</b> · Grind, Vision, Story<br><b>Spots</b> · Shared places to practise<br>Example · 555 € / year · Stop anytime</span>
+          <span data-creator-copy="inspiration"><b>Strategy</b> · Grind, Vision, Story<br><b>Spots</b> · Shared places to practise</span>
           <span data-creator-copy="money" hidden><b>Yearly subscription</b><br>Price and shared access set by the creator</span>
         </figcaption>
       </figure>
@@ -16553,7 +16569,7 @@ window.addEventListener('pageshow',e=>{
        galaxie, où l'horizontale fait tourner les étoiles : `voisin()` les éteint, les chevrons suivent. */
     /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
     /* La direction basse ouvre le tableau de bord sur le verso du même papier.
-       ECO pilote son demi-tour à la molette ou au doigt. SELECT et Higher my inspiration ouvrent le verso de recherche. */
+       ECO pilote son demi-tour à la molette ou au doigt. SELECT ouvre le verso de recherche. */
     const VOISINS={c:{h:'ouvrir',b:'tableau',g:'g',d:'d'}, dec:{b:'c'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
     const NOMS={c:'My TOTEHM', dec:'Greatness', ouvrir:'Open my TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
@@ -16916,10 +16932,13 @@ window.addEventListener('pageshow',e=>{
       if(vue!=='c'||mode!=='mine'||RO||!inscrit()) return false;
       return ouvrirVerso({retourAccueil:true});
     }
-    $('lv-search-k').onclick=()=>{
-      if(vue!=='c'||mode!=='mine'||RO||!inscrit()||!libre()) return;
-      quandLibre(()=>{ if(vue==='c'&&mode==='mine'&&!RO&&inscrit()&&libre()&&!occupe()) chercherIci(); });
-    };
+    function chercherDepuisAccueil(){
+      if(vue!=='c'||mode!=='mine'||RO||!libre()) return;
+      if(body.classList.contains('ses-attente')){ sesWait().then(chercherDepuisAccueil); return; }
+      if(ouvrirPorte(null)){ LA_PORTE.reste=chercherDepuisAccueil; return; }
+      quandLibre(()=>{ if(vue==='c'&&mode==='mine'&&!RO&&libre()&&!occupe()) chercherIci(); });
+    }
+    $('lv-search-k').onclick=chercherDepuisAccueil;
     /* La molette et le doigt pilotent le même demi-tour que le clavier et le manche. */
     const ECO=(()=>{
       let q=0, vu=0, on=false, t=0, fini=false, raf=0;
@@ -17029,7 +17048,7 @@ window.addEventListener('pageshow',e=>{
       &&!sOpen&&!sMoving&&!$('member-window').classList.contains('show')&&!body.classList.contains('is-xo')
       &&!body.matches('.is-tlv,.is-nspot,.is-media-take')
       &&!body.classList.contains('is-dc');                                              /* le Discover tient ses propres gestes */
-    const scrollDiscover=d=>d==='h'&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
+    const scrollDiscover=d=>(d==='h'||(d==='b'&&porteOuverte()))&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
     const porteOuverte=()=>body.classList.contains('is-door')&&!inscrit()&&body.classList.contains('gate')&&!body.classList.contains('entered')&&!body.classList.contains('is-dc');
     const discoverDepuisPorte=()=>{ document.activeElement?.blur(); fermerPorte(); DISC.ouvrir(true); };
     const saisie=t=>!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable));
@@ -17146,7 +17165,7 @@ window.addEventListener('pageshow',e=>{
         const hor=Math.abs(x)>Math.abs(y)*1.25;
         if(!hor&&Math.abs(y)<=Math.abs(x)*1.25) return;
         if(!hor&&filDefile(e.target,y)){ sum=0; last=0; return; }
-        const d=hor?(x>0?'g':'d'):((visiteurAuCentre()?y<0:y>0)?'h':'b'), disc=!hor&&scrollDiscover(d), v=disc||(!porte&&(voisin(d)||visiteurAuCentre())); if(!v) return;
+        const d=hor?(x>0?'g':'d'):(y>0?'h':'b'), disc=!hor&&scrollDiscover(d), v=disc||(!porte&&(voisin(d)||visiteurAuCentre())); if(!v) return;
         const now=Date.now();
         e.preventDefault();
         /* ↓ ouvre le tableau de bord en retournant le papier sous le geste. */
@@ -17772,10 +17791,8 @@ function installerBoutonsPerfo(selecteur){
       const termes=el.querySelectorAll('.lvh-subtitle :is(.lvh-negative,.lvh-power)>span');
       let contrasteTimer=0;
       let dc=null, ouvert=false, origine=null, t=0, illus=false;
-      /* ⚠️ 27/11 (Wah) : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ». L'objet n'imite donc
-         plus le logo : il EST le logo. On CLONE `#gate-logo` et on le pose dans le panneau central natif, à la place
-         de `.sf-lg`. Les identifiants internes du clone sont préfixés — deux fois le même id casserait les masques du
-         papier — mais les quatre calques gardent leurs classes, dont les positions sont définies UNE fois (plus haut). */
+      /* Le Paper natif rejoint le panneau central du visiteur. La couche membre et l'icône Strategy
+         reprennent ses quatre calques, avec des identifiants distincts pour leurs masques. */
       function clonerLogo(prefixe, classe = ''){
         const src=$('gate-logo'); if(!src) return '';
         const n=src.cloneNode(true);
@@ -17805,7 +17822,10 @@ function installerBoutonsPerfo(selecteur){
             +'</span>'
             +'<span class="sfv sfv-sq sfv-v blk-v"><span class="k2 sf-key">My Vision</span></span>'
           +'</div></div></div></div>'
-          +'<div class="lvh-b" aria-hidden="true"><div class="lvh-pap"><span class="ast-tile"></span><span class="lvh-nom"></span></div></div>'
+          +'<div class="lvh-b"><div class="lvh-pap"><span class="ast-tile" aria-hidden="true"></span>'
+            +'<span class="lvh-nom" aria-hidden="true"></span>'
+            +'<span class="lvh-offer" role="group" aria-label="KAI, example subscription"><span><b>555€</b> / year</span><span>Stop anytime</span></span>'
+          +'</div></div>'
         +'</div>'
         +'<div class="lvh lvh-rd" aria-hidden="true"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
       /* ⚠️ LA VIDÉO DE LA MÉTHODE — une COPIE PUBLIQUE, dans le seau `com`. Le seau `stoner-method` est privé DEPUIS
@@ -17905,9 +17925,6 @@ function installerBoutonsPerfo(selecteur){
         else termes.forEach((terme,i)=>{ terme.textContent=contrastes[0][i]; terme.parentNode.classList.add('has-word'); });
       }
       function caler(){
-        const centre=$('lvd-sf')?.querySelector('.sfv-g');
-        if(!centre || !logo.offsetWidth) return;
-        el.style.setProperty('--lvh-s',(spatial()?$('gate-asteroid').offsetWidth:logo.offsetWidth)+'px');
         dc?.ajuster();
         if(sceneActive==='inspiration'){
           const nom=el.querySelector('.lvh-nom'), texte=el.dataset.preview==='money'?'you':'KAI';
@@ -17917,14 +17934,6 @@ function installerBoutonsPerfo(selecteur){
           }
           if(el.dataset.preview==='inspiration') arbrePourCreateur();
         }
-        const largeur=parseFloat(el.style.getPropertyValue('--dc-hero-w'));
-        if(!el.classList.contains('is-arriving') || !largeur || !centre.offsetWidth) return;
-        const rect=logo.getBoundingClientRect();
-        const cx=parseFloat(el.style.getPropertyValue('--dc-hero-l'))+largeur/2;
-        const cy=parseFloat(el.style.getPropertyValue('--dc-hero-t'))+parseFloat(el.style.getPropertyValue('--dc-hero-h'))/2;
-        el.style.setProperty('--lvh-dx',(rect.left+rect.width/2-cx)+'px');
-        el.style.setProperty('--lvh-dy',(rect.top+rect.height/2-cy)+'px');
-        el.style.setProperty('--lvh-k',rect.width/centre.offsetWidth);
       }
       function arbrePourCreateur(){
         const r=el.querySelector('.dc-hero').getBoundingClientRect(), w=el.querySelector('.lvh-pap').offsetWidth;
@@ -17942,6 +17951,25 @@ function installerBoutonsPerfo(selecteur){
         v.currentTime=0;
         v.play().catch(()=>{});
       }
+      const poserGrind=(...etats)=>{ $('lvd-sf').className=['sfcmd','sf-touch',...etats].join(' '); };
+      const ouvrirGrind=()=>poserGrind('is-melt','is-split','is-grind-ready','is-grind');
+      function deplierGrind(){
+        if(mouvementReduit()){ ouvrirGrind(); return; }
+        poserGrind('is-logo','is-melt');
+        // Le titre du Grind s'efface avant que ses trois touches prennent sa place.
+        const etapes=[
+          [140,()=>poserGrind('is-melt','is-split')],
+          [170,()=>poserGrind('is-melt','is-split','is-grind-ready')],
+          [145,ouvrirGrind]
+        ];
+        function avancer(){
+          const prochaine=etapes.shift();
+          if(!prochaine) return;
+          const [delai, action]=prochaine;
+          ouvertureTimer=setTimeout(()=>{ action(); avancer(); },delai);
+        }
+        avancer();
+      }
       function conter(scene, apercu){
         if(scene===sceneActive&&apercu===el.dataset.preview) return;
         const scenePrecedente=sceneActive;
@@ -17958,35 +17986,10 @@ function installerBoutonsPerfo(selecteur){
           n.setAttribute('aria-hidden',String(n.dataset.talk!==apercu));
         });
         clearTimeout(ouvertureTimer);
-        const sf=$('lvd-sf');
-        const poser=(...etats)=>{ sf.className=['sfcmd','sf-touch',...etats].join(' '); };
-        const ouvrirGrind=()=>poser('is-melt','is-split','is-grind-ready','is-grind');
-        if(apercu==='telegram'){
-          el.classList.remove('is-arriving');
-          poser('is-melt','is-split','is-grind-only');
-        }else if(scene!=='totehm'){
-          el.classList.remove('is-arriving');
-          poser('is-logo');
-        }else if(apercu==='chatgpt'||mouvementReduit()||scenePrecedente==='totehm'){
-          el.classList.remove('is-arriving');
-          ouvrirGrind();
-        }else{
-          poser('is-logo');
-          // Le titre du Grind s'efface avant que ses trois touches prennent sa place.
-          const etapes=[
-            [80,()=>{ el.classList.remove('is-arriving'); sf.classList.add('is-melt'); }],
-            [140,()=>poser('is-melt','is-split')],
-            [170,()=>sf.classList.add('is-grind-ready')],
-            [145,ouvrirGrind]
-          ];
-          function avancer(){
-            const prochaine=etapes.shift();
-            if(!prochaine) return;
-            const [delai, action]=prochaine;
-            ouvertureTimer=setTimeout(()=>{ action(); avancer(); },delai);
-          }
-          avancer();
-        }
+        if(scene!=='totehm'||el.classList.contains('is-arriving')) poserGrind('is-logo');
+        else if(apercu==='telegram') poserGrind('is-melt','is-split','is-grind-only');
+        else if(apercu==='chatgpt'||scenePrecedente==='totehm') ouvrirGrind();
+        else deplierGrind();
         if(scene!=='higher') video(false);
         const radar=scene==='club' && el.querySelector('.dc-radar');
         if(radar) RADAR.on(radar); else RADAR.off();
@@ -18035,12 +18038,12 @@ function installerBoutonsPerfo(selecteur){
         caler();
         placerInfo();
       }
-      let sourdine=0, retourTouche=null, derniereRoue=0, sommeRoue=0;
-      function animerLogo(de){
-        const a=logo.getBoundingClientRect();
-        if(mouvementReduit()||!logo.animate||!a.width||!de.width) return Promise.resolve();
+      let sourdine=0, sourdineFin=0, retourTouche=null, derniereRoue=0, sommeRoue=0;
+      function animerLogo(papier,de){
+        const a=papier.getBoundingClientRect();
+        if(mouvementReduit()||!papier.animate||!a.width||!de.width) return Promise.resolve();
         const dx=de.left+de.width/2-a.left-a.width/2, dy=de.top+de.height/2-a.top-a.height/2;
-        return logo.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+(de.width/a.width)+')'},{transform:'none'}],
+        return papier.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
           {duration:640,easing:'cubic-bezier(.22,.7,.25,1)'}).finished.catch(()=>{});
       }
       function ouvrir(parScroll){
@@ -18049,11 +18052,15 @@ function installerBoutonsPerfo(selecteur){
         const voyage=!inscrit(), de=logo.getBoundingClientRect();
         ouvert=true; diagD.ouvertures++; origine=document.activeElement; clearTimeout(t);
         if(parScroll===true) diagD.parScroll++;
-        sourdine=Date.now()+(parScroll?760:0);
+        derniereRoue=sommeRoue=0;
+        const maintenant=Date.now();
+        sourdine=maintenant+(parScroll?760:0);
+        sourdineFin=maintenant+(parScroll?1500:0);
         el.classList.toggle('is-spatial',voyage);
         el.classList.toggle('is-overlay',!voyage);
         el.classList.toggle('has-x',!voyage);
         el.setAttribute('role',voyage?'region':'dialog');
+        el.classList.add('is-arriving');
         if(voyage){
           el.removeAttribute('aria-modal');
           $('lv').prepend(el);
@@ -18061,25 +18068,31 @@ function installerBoutonsPerfo(selecteur){
           logo.classList.add('lvh-logo');
         }else el.setAttribute('aria-modal','true');
         el.hidden=false; illustrer();
-        delete el.dataset.tabsReady;
         sceneActive='';
         groupes.forEach((g,i)=>selectionnerApercu(apercus[i][0],i));
         if(voyage) $('lvd-sf').querySelector('.sfv-g').prepend(logo);
-        else el.classList.add('is-arriving');
         if(!dc){
           dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
-          el.querySelector('.dc-rail').classList.add('lvh-progress');
-          el.querySelector('.dc-next').classList.add('lvh-next');
+          el.querySelectorAll('.dc-rail,.dc-next').forEach(n=>n.classList.add('lvh-nav'));
         }else dc.aller(0,true);
-        dc.activer(true);
+        dc.activer(false);
+        delete el.dataset.tabsReady;
+        if(voyage) $('gate-enter').inert=true;
         body.classList.add('is-dc'); el.classList.add('is-open');
-        if(voyage) animerLogo(de).then(()=>{ if(ouvert&&spatial()) bouge=false; });
+        const papier=voyage?logo:el.querySelector('.lvh-center-copy');
+        animerLogo(papier,de).then(()=>{
+          el.classList.remove('is-arriving');
+          if(voyage){ bouge=false; $('gate-enter').inert=false; }
+          deplierGrind();
+          dc.activer(true);
+          dc.relire();
+        });
         el.focus({preventScroll:true});
         return true;
       }
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
-        if(spatial()&&bouge) return;
+        if(el.classList.contains('is-arriving')) return;
         ouvert=false; afficherInfo(false); dc.activer(false); RADAR.off(); video(false);
         arreterContrastes();
         clearTimeout(ouvertureTimer);
@@ -18097,7 +18110,7 @@ function installerBoutonsPerfo(selecteur){
           logo.classList.remove('lvh-logo');
           $('gate-enter').inert=false;
           vue='c'; poser(vue); socle('c');
-          animerLogo(de).then(()=>{
+          animerLogo(logo,de).then(()=>{
             recitOrigine.insertBefore(el,recitSuivant);
             el.classList.remove('is-spatial');
             bouge=false; finir();
@@ -18110,14 +18123,20 @@ function installerBoutonsPerfo(selecteur){
       el.addEventListener('wheel',e=>{
         if(!ouvert||e.target.closest('[data-dc-libre]')) return;
         const n=Date.now();
-        if(!spatial()&&!bouge&&n>=sourdine) return;
+        const arrive=el.classList.contains('is-arriving');
+        if(!spatial()&&!arrive&&n>=sourdine) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        if(bouge||n<sourdine||!spatial()) return;
-        const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H():1);
+        if(n<sourdine){
+          sourdine=Math.max(sourdine,Math.min(n+200,sourdineFin));
+          return;
+        }
+        if(arrive||!spatial()) return;
+        const f=e.deltaMode===1?16:e.deltaMode===2?H():1, dy=e.deltaY*f;
+        if(Math.abs(dy)<=1.25*Math.abs(e.deltaX*f)) return;
         if(n-derniereRoue>180||sommeRoue*dy<0) sommeRoue=0;
         derniereRoue=n; sommeRoue+=dy;
         if(Math.abs(sommeRoue)<36) return;
-        const haut=sommeRoue<0; sommeRoue=0;
+        const haut=sommeRoue>0; sommeRoue=0;
         sourdine=n+600;
         if(haut) dc.suivant();
         else if(dc.index()>0) dc.precedent();
@@ -18127,6 +18146,7 @@ function installerBoutonsPerfo(selecteur){
         retourTouche=e.touches.length===1&&!e.target.closest('[data-dc-libre],button')?e.touches[0].clientY:null;
       },{passive:true});
       el.addEventListener('touchend',e=>{
+        if(el.classList.contains('is-arriving')){ retourTouche=null; e.stopImmediatePropagation(); return; }
         if(ouvert&&spatial()&&!bouge&&Date.now()>=sourdine&&dc.index()===0&&retourTouche!==null&&e.changedTouches[0].clientY-retourTouche>54){
           e.stopImmediatePropagation(); fermer();
         }
@@ -18137,6 +18157,9 @@ function installerBoutonsPerfo(selecteur){
       $('mw-get-higher').onclick=()=>ssoVersDomaine(sb,'boutique',GET_HIGHER);
       window.addEventListener('keydown',e=>{
         if(!ouvert) return;
+        if(el.classList.contains('is-arriving')&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','Escape'].includes(e.key)){
+          e.preventDefault(); e.stopImmediatePropagation(); return;
+        }
         if(spatial()&&['ArrowUp','ArrowDown'].includes(e.key)&&!e.target.closest?.('[data-dc-libre]')){
           e.preventDefault(); e.stopImmediatePropagation();
           if(!bouge&&!e.repeat){
@@ -18165,18 +18188,21 @@ function installerBoutonsPerfo(selecteur){
                   i:dc?.index()??0,n:ecrans.length,scene:el.dataset.scene,preview:el.dataset.preview})};
     })();
     window.__totehm_discover=()=>DISC.etat();
-    const toucheTree=$('lv-tree-k');
+    const touchesTree=[$('lv-tree-home'),$('lv-tree-k')];
     let treeActif=false;
     try{ treeActif=localStorage.getItem('totehm_tree')==='1'; }catch(_){}
     body.classList.toggle('no-tree',!treeActif);
-    toucheTree.setAttribute('aria-pressed',String(treeActif));
-    toucheTree.onclick=()=>{
-      if(vue!=='c'||mode!=='mine'||RO||!sOpen||sMoving) return;
-      const actif=!body.classList.toggle('no-tree');
-      try{ localStorage.setItem('totehm_tree',actif?'1':'0'); }catch(_){}
-      toucheTree.setAttribute('aria-pressed',String(actif));
-      if(actif) RAM.peindre(vue);
-    };
+    touchesTree.forEach(touche=>{
+      touche.setAttribute('aria-pressed',String(treeActif));
+      touche.onclick=()=>{
+        const accueil=touche.id==='lv-tree-home';
+        if(vue!=='c'||mode!=='mine'||RO||bouge||(accueil?!libre():!sOpen||sMoving)) return;
+        const actif=!body.classList.toggle('no-tree');
+        try{ localStorage.setItem('totehm_tree',actif?'1':'0'); }catch(_){}
+        touchesTree.forEach(b=>b.setAttribute('aria-pressed',String(actif)));
+        if(actif) RAM.peindre(vue);
+      };
+    });
     $('lv-great').onclick=()=>{ if(libre()&&vue==='c') DISC.ouvrir(); };
     $('lv-capture-k').onclick=()=>{
       if(vue!=='c'||mode!=='mine'||RO||!inscrit()||!sOpen||sMoving||enRecherche()) return;

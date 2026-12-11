@@ -162,11 +162,14 @@ try{
      ok(!await pg.locator('#srch.is-on').count(),profil+' · la direction basse conserve la porte');
      await capture(pg,profil+'-porte');
      await pg.locator('#mw-tname').press('Escape');
-     ok(!await pg.locator('#lv-search-k').isVisible(),profil+' · le SELECT reste réservé au parcours membre');
+     await pg.locator('#lv-search-k').click();
+     await pg.waitForSelector('body.is-door');
+     ok(!await pg.locator('#srch.is-on').count(),profil+' · le SELECT visible demande la connexion');
+     await pg.locator('#mw-tname').press('Escape');
      await pg.locator('#lv-great').click();
      await pg.waitForSelector('#lv #lvd.is-spatial.is-open');
      ok(!await pg.locator('body.is-door').count(),profil+' · Greatness ouvre le récit sans connexion');
-     await pg.locator('#lvn-dn').click();
+     await pg.keyboard.press('ArrowDown');
      await pg.waitForSelector('body.lv-c:not(.is-dc)');
    }else if(readOnly){
      ok(!await pg.locator('#lv-search-k').isVisible()&&!await pg.locator('#srch.is-on').count(),profil+' · protections du tableau et de la recherche');

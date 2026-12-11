@@ -59,13 +59,53 @@ try{
     assert.equal(await pg.locator('#lv-keys, #lvd-cta, #lvd .dc-sig').count(),0);
     assert(await pg.getByText('Build your strategy',{exact:true}).isVisible());
     assert(await pg.locator('#lv-great.is-start .k2k').isVisible());
+    const commandes=await pg.evaluate(()=>{
+      const rect=id=>document.getElementById(id).getBoundingClientRect();
+      const paper=rect('gate-logo'), select=rect('lv-search-k'), play=rect('lv-great');
+      return {autour:select.right<paper.left&&paper.right<play.left,
+        symetrie:Math.abs(select.left+select.right+play.left+play.right-2*(paper.left+paper.right))<2,
+        niveau:Math.abs(select.top-play.top)<1, largeur:document.getElementById('gate-logo').offsetWidth};
+    });
+    assert(commandes.autour&&commandes.niveau&&commandes.symetrie,JSON.stringify(commandes));
+    if(!mobile){
+      await pg.locator('#lv-tree-home').click();
+      assert(await pg.locator('#lv-ram').isVisible());
+      assert.equal(await pg.evaluate(()=>localStorage.getItem('totehm_tree')),'1');
+      assert.equal(await pg.locator('#lv-tree-k').getAttribute('aria-pressed'),'true');
+      await pg.locator('#lv-tree-home').click();
+    }else assert(!(await pg.locator('#lv-tree-home').isVisible()));
     await photo(pg,'atterrissage-'+nom);
+    const depart=await pg.locator('#gate-logo').boundingBox();
     if(mobile) await gestes(pg,true);
     else await pg.locator('#lv-great').click();
+    const voyage=await pg.evaluate(()=>{
+      const paper=document.querySelector('#lvd #gate-logo');
+      const animation=paper.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.transform?.startsWith('translate(')));
+      const instant=animation.currentTime;
+      const lire=temps=>{
+        animation.currentTime=temps;
+        const {left,top,width,height}=paper.getBoundingClientRect();
+        return {x:left,y:top,width,height};
+      };
+      const premier=lire(0), milieu=lire(160), dernier=lire(639);
+      animation.currentTime=instant;
+      return {premier,milieu,dernier,grindFerme:document.getElementById('lvd-sf').classList.contains('is-logo'),
+        fondMasque:getComputedStyle(paper.parentNode,'::after').visibility==='hidden'};
+    });
+    assert(voyage.grindFerme&&voyage.fondMasque,JSON.stringify(voyage));
+    const {premier,milieu,dernier}=voyage;
+    assert(Math.abs(premier.x-depart.x)<3&&Math.abs(premier.y-depart.y)<3,JSON.stringify({depart,voyage}));
+    assert(Math.abs(dernier.y-premier.y)>20&&Math.abs(milieu.y-premier.y)<Math.abs(dernier.y-premier.y));
+    for(const etape of [premier,milieu,dernier]){
+      assert(Math.abs(etape.width-commandes.largeur)<.5&&Math.abs(etape.height-commandes.largeur)<.5,JSON.stringify(voyage));
+    }
     await pret(pg,'totehm'); await calme(pg);
     assert(await pg.evaluate(()=>window.__papierV31===document.querySelector('#lvd .sfv-g #gate-logo')));
     assert.equal(await pg.locator('#lv #lvd').getAttribute('role'),'region');
     assert(!(await pg.locator('#lvd-x').isVisible()));
+    assert(!(await pg.locator('#lvn-dn').isVisible()));
+    const rail=await pg.locator('#lvd .dc-rail').boundingBox();
+    assert(Math.abs(rail.x+rail.width/2-viewport.width/2)<1);
     await verifierComposition(pg);
     await photo(pg,'slide-1-strategy-'+nom);
     await info(pg,'totehm');
@@ -82,12 +122,16 @@ try{
     assert.equal((await etat(pg)).i,1);
     assert(await pg.locator('#lvd-tree path').count()>30);
     assert.equal(await pg.locator('#lvd .lvh-nom').getAttribute('data-nom'),'KAI');
-    assert.match(await pg.locator('#lvd [data-creator-copy=inspiration]').innerText(),/555 € \/ year/);
+    const offre=pg.locator('#lvd .lvh-pap .lvh-offer');
+    assert(await offre.isVisible());
+    assert.match(await offre.innerText(),/555€ \/ year/);
+    assert.equal(await pg.locator('#lvd .lvh-pap').evaluate(e=>e.offsetWidth),commandes.largeur);
     await verifierComposition(pg);
     await info(pg,'inspiration');
     await photo(pg,'slide-2-inspiration-'+nom);
     await pg.locator('#lvd-tab-inspiration').press('ArrowRight'); await pret(pg,'inspiration');
     assert.equal((await etat(pg)).preview,'money');
+    assert(!(await offre.isVisible()));
     assert.match(await pg.locator('#lvd .is-on .dc-tw').innerText(),/Get paid for sharing your strategy/);
     assert(await pg.evaluate(()=>window.__papierV31===document.getElementById('gate-logo')));
     assert.equal(new URL(pg.url()).pathname,'/totehm');
@@ -95,6 +139,7 @@ try{
     await photo(pg,'mode-money-'+nom);
     await pg.getByRole('button',{name:'Next',exact:true}).click(); await pret(pg,'higher');
     assert.equal((await etat(pg)).i,2);
+    assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
     assert.equal(await pg.locator('.lvh-polarity').count(),0);
     await pg.waitForFunction(()=>document.querySelector('.lvh-negative span').textContent==='negative'&&document.querySelector('.lvh-power span').textContent==='power');
     await photo(pg,'slide-3-stoner-'+nom);
@@ -111,17 +156,21 @@ try{
     await pg.getByRole('button',{name:'Next',exact:true}).click(); await pret(pg,'club');
     assert.equal((await etat(pg)).i,3);
     assert((await etat(pg)).radar);
+    assert(!(await pg.getByRole('button',{name:'Next',exact:true}).isVisible()));
     await photo(pg,'slide-4-figher-'+nom);
     await info(pg,'club');
     await pg.locator('#lvn-dn').click(); await pg.waitForSelector('body.lv-c:not(.is-dc)');
     assert(await pg.evaluate(()=>window.__papierV31===document.querySelector('#ast-front #gate-logo')));
     assert(!(await pg.locator('body.is-door').count()));
     if(!mobile){
-      await pg.mouse.move(400,370); await pg.mouse.wheel(0,-110);
+      await pg.mouse.move(400,370); await pg.mouse.wheel(0,110);
       await pret(pg,'totehm'); await calme(pg);
       assert((await etat(pg)).parScroll===1);
       await pg.waitForTimeout(550);
-      await pg.mouse.wheel(0,100);
+      await pg.mouse.wheel(0,100); await pret(pg,'inspiration');
+      await pg.mouse.wheel(0,-100); await pret(pg,'totehm');
+      await pg.waitForTimeout(550);
+      await pg.mouse.wheel(0,-100);
       await pg.waitForSelector('body.lv-c:not(.is-dc)');
     }else{
       await pg.locator('#lv-great').click(); await pret(pg,'totehm'); await calme(pg);
@@ -133,6 +182,9 @@ try{
     }else await pg.locator('#gate-enter').click();
     await pg.waitForSelector('body.is-door');
     assert(await pg.evaluate(()=>window.__papierV31===document.getElementById('gate-logo')));
+    await pg.locator('#mw-tname').press('Escape');
+    await pg.locator('#lv-search-k').click();
+    await pg.waitForSelector('body.is-door');
     assert(!log.errors.some(e=>e.startsWith('pageerror')),JSON.stringify(log.errors));
     assert(!log.rpc.some(e=>['creator_page','totehm_read','creator_universe'].includes(e.name)));
     await pg.context().close();

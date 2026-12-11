@@ -72,13 +72,17 @@ try{
   await pg.goto(origin+'/totehm');
   await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!document.body.classList.contains('ses-attente'));
   await pg.waitForTimeout(1500);
-  await pg.click('#lvj-box');await pg.waitForTimeout(900);
+  const manche=await pg.locator('#lvj-box').boundingBox();
+  const x=manche.x+manche.width/2, y=manche.y+manche.height/2;
+  await pg.mouse.move(x,y); await pg.mouse.down();
+  await pg.mouse.move(x,y+15,{steps:4}); await pg.mouse.up();
+  await pg.waitForSelector('body.is-door');
   const avant=await pg.evaluate(()=>({porte:document.body.classList.contains('is-door'),disc:window.__totehm_discover().ouvert}));
   await pg.mouse.move(300,700);
   for(let k=0;k<12;k++){ await pg.mouse.wheel(0,60); await pg.waitForTimeout(40); }
   await pg.waitForTimeout(900);
   const apres=await pg.evaluate(()=>({porte:document.body.classList.contains('is-door'),disc:window.__totehm_discover().ouvert,i:window.__totehm_discover().i,vue:window.__totehm_lv().vue}));
-  ok(avant.porte&&!avant.disc&&apres.disc&&!apres.porte&&apres.i===0&&apres.vue==='c','ordinateur · le joystick ouvre la porte, puis la MOLETTE ouvre le Discover (porte refermée, premier écran) → '+JSON.stringify({avant,apres}));
+  ok(avant.porte&&!avant.disc&&apres.disc&&!apres.porte&&apres.i===0&&apres.vue==='dec','ordinateur · le joystick ouvre la porte, puis la MOLETTE ouvre le Discover (porte refermée, premier écran) → '+JSON.stringify({avant,apres}));
   await pg.keyboard.press('Escape');await pg.waitForTimeout(600);
   ok(await pg.evaluate(()=>!window.__totehm_discover().ouvert&&!document.body.classList.contains('is-door')),'Échap referme le Discover ; l\'accueil est là, porte fermée');
   ok(!erreurs(log).length,'molette · aucune erreur '+erreurs(log).join(' | '));
