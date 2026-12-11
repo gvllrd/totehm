@@ -56,4 +56,14 @@ seuls `/totehm` et `/totehm.html` autorisent les cadres Telegram (CSP). `overflo
   `#lv-socket` donne la taille du boîtier : ne pas le retirer. Toute sortie de verso rend `LV.aspirer(false)`.
 - Les touches rondes de l’accueil, du recto et du verso utilisent `tools/ps2.js` pour l’appui. Les quatre commandes de l’accueil reprennent le losange de Capture et portent le badge Higher perforé dans leur slogan. Les ombres colorées sont atténuées au repos. Higher my inspiration porte une ampoule avec une étincelle et une ombre verte. L’avion Telegram, l’ampoule et la liasse d’euros sanglée reprennent les mêmes contours blancs et faces grises. Le SELECT Search a TOTEHM garde son rectangle gris. Map · Grid et Refine utilisent le même rectangle SELECT. Dans Refine, le logo TOTEHM se déploie en trois touches perforées espacées. Les trois touches empilées remplacent le titre de GRIND à l’ouverture. Les boutons du questionnaire et des boxes gardent leur format. Les quatre touches de capture gardent leur socle rond et forment un losange sous le papier. Les liens d’ajout depuis higher.boutique ouvrent la capture photo de la vue concernée. Après enregistrement, la boutique retrouve le mode et la prise.
 
+## Les Discover
+
+| Entrée | Ce que le visiteur doit comprendre |
+|---|---|
+| Touches de l’accueil | Hors connexion, GPT montre un prochain pas dans ChatGPT. Telegram montre le rappel d’une Habit. Inspiration et SELECT montrent ce qu’on peut chercher chez un créateur. Money montre ce qu’un créateur peut proposer par abonnement. Chaque aperçu tient sur un écran et son action ouvre la connexion. Le parcours de la touche reprend ensuite. |
+| Greatness et le scroll visiteur | Le récit relie la stratégie, Stoner, l’inspiration et les rencontres. GPT et Telegram se voient aussi en exemple dans le premier écran. Le bouton i garde les explications et leurs références à la demande. |
+| `/chatgpt` | Le prochain pas, le Grind, le bilan et les Spots sont quatre usages distincts. La commande de connexion est accessible dès le premier écran. |
+| `/@nom` et le Discover du verso | Le créateur montre son TOTEHM, ses Spots et les règles de rencontre. La dernière vue précise le paiement annuel. Le prix et les droits d’accès viennent du serveur. |
+| `/monetize` et le Discover de Monetize | Le créateur voit ce qu’il peut proposer, comment il règle ses Spots et comment fonctionne le paiement annuel. La commande de prix mène aux réglages. |
+
 Diagnostics `__totehm_lv|discover|dash|audb|sh|rdr|nspot|save|retour|mot|copie()` · Tests `tests/browser/com_*.mjs` (`harness.mjs`).

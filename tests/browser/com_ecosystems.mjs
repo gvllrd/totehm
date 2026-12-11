@@ -190,9 +190,30 @@ try{
      ok(!await pg.locator('#srch.is-on').count(),profil+' · la direction basse conserve la porte');
      await capture(pg,profil+'-porte');
      await pg.locator('#mw-tname').press('Escape');
+     const briefs=[
+       ['#lv-gpt-k','gpt','20-minute circuit','Connect my TOTEHM'],
+       ['#lv-telegram-k','telegram','Are you on it?','Connect my Telegram'],
+       ['#lv-inspiration-k','eco','Example · Calisthenics','Search a TOTEHM'],
+       ['#lv-money-k','money','Read-only access','Set my price'],
+       ['#lv-search-k','eco','Example · Calisthenics','Search a TOTEHM']
+     ];
+     for(const [id,fiche,exemple,action] of briefs){
+       const bouton=pg.locator(id);
+       await bouton.click();
+       const apercu=pg.locator('#lvd[data-brief="'+fiche+'"].is-open');
+       await apercu.waitFor();
+       ok((await apercu.locator('#lvd-brief-proof').textContent()).includes(exemple)
+         &&await apercu.getByRole('button',{name:action,exact:true}).isVisible()
+         &&!await apercu.locator('.dc-stage').isVisible()&&!await pg.locator('body.is-door').count(),
+         profil+' · '+id+' montre son exemple et son action avant la porte');
+       await pg.keyboard.press('Escape');
+       await pg.waitForFunction(()=>!document.body.classList.contains('is-dc'));
+       ok(await bouton.evaluate(b=>document.activeElement===b),profil+' · Échap rend le focus à '+id);
+     }
      await pg.locator('#lv-search-k').click();
+     await pg.locator('#lvd-brief-cta').click();
      await pg.waitForSelector('body.is-door');
-     ok(!await pg.locator('#srch.is-on').count(),profil+' · SELECT ouvre la porte avant d’accéder à la recherche');
+     ok(!await pg.locator('#srch.is-on').count(),profil+' · la recherche demande la connexion après l’aperçu');
    }else if(readOnly){
      ok(!await pg.locator('#lv-search-k').isVisible()&&!await pg.locator('#srch.is-on').count(),profil+' · protections du tableau et de la recherche');
      await pg.locator('#gate-enter').click();

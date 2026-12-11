@@ -887,12 +887,12 @@ function poser(ecrans, garder){
   if($('paper')) paintName(C?.pseudo || NAME);
   if(!DC) DC = window.TOTEHM_DISCOVER.monter($('dc')); else DC.rafraichir(garder);
 }
-/* 18/11 — le texte de Wah, mot pour mot (une phrase par ligne : `.dc-p` garde les retours) */
-function ecransExplication(n){
+/* Une idée par écran : le TOTEHM, les Spots, puis le cadre des rencontres. */
+function ecransExplication(){
   return [
-    ecran('Inside the mind of top performers.', 'Unlock the raw, unfiltered TOTEHM of top performers — their grind, their vision, their story.\nWritten by their own hand, updated in real time: their living autobiography, in their exact words, accessible even directly in ChatGPT.\nAnd all their exclusive media behind their mind.', '<p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING &amp; EXPERT MODELING</p>'),
-    ecran('Go to the spots they use.', 'Their spots, pinned at the exact place and time.\nMore than just coordinates: a dedicated way drops you straight into their footprint.', '<div class="dc-slot"></div><p class="dc-fine">ANCHORED IN SPATIAL MEMORY &amp; CONTEXTUAL TRIGGERS</p>'),
-    ecran('Meet them in reality.', 'When a spot goes live, you have the opportunity to grind in silence right next to them — or even connect socially in public or private facilities when they open the doors.\nVERY important: if it’s marked SILENCE, you respect it strictly, or one report gets your subscription revoked.\nYou aren’t just following their system — you’re sharing their asphalt.', '<p class="dc-fine">DRIVEN BY SOCIAL FACILITATION &amp; COLLECTIVE MOMENTUM</p>')
+    ecran('Inside the mind of top performers.', 'Read their Grind, Vision and Story in their own words. See their exclusive media and bring what you can access into ChatGPT.', '<p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING &amp; EXPERT MODELING</p>'),
+    ecran('Go to the spots they use.', 'See the exact place and time of the Spots they share.', '<div class="dc-slot"></div><p class="dc-fine">ANCHORED IN SPATIAL MEMORY &amp; CONTEXTUAL TRIGGERS</p>'),
+    ecran('Meet them in reality.', 'Practise alongside them at a live Spot. Respect SILENCE when it’s marked; the creator can revoke access if you break their rules.', '<p class="dc-fine">DRIVEN BY SOCIAL FACILITATION &amp; COLLECTIVE MOMENTUM</p>')
   ];
 }
 function ecranPrix(s, visiteur){
@@ -912,7 +912,7 @@ function paintOffer(){
     const moi = '<div class="dc-row"><button class="dc-btn" data-do="mine" type="button">Open my TOTEHM</button>' +
       '<button class="dc-btn is-quiet" data-do="copy" type="button">Copy my link</button></div>';
     /* ⚠️ 14/11 (Wah) : « il n'y a QU'UNE SEULE console et c'est celle du VERSO du totehm » — pas de bouton My console ici. */
-    e = s.open ? [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">This is your page.</h2>' + moi + '</div>', ...ecransExplication(n), ecranPrix(s, false) ]
+    e = s.open ? [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">This is your page.</h2>' + moi + '</div>', ...ecransExplication(), ecranPrix(s, false) ]
                : [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">This is your page.</h2><p class="dc-p">Your subscription is off.\nSet a yearly price and where to pay you\non the back of your TOTEHM. This page sells it.</p>' + moi + '</div>' ];
   } else if(v.subscribed){
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">Your year inside ' + N + '’s ecosystem.</h2>' +
@@ -923,7 +923,7 @@ function paintOffer(){
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">You are inside this ecosystem.</h2>' + ouvrirB + '</div>' ];
   } else if(s.open){
     /* 23/11 (Wah) : « enlève la page du début et rentre direct dans le vif du sujet » — on ouvre sur Inside the mind. */
-    const [premier, ...suite] = ecransExplication(n);   /* son nom (le papier) reste en tête du premier écran utile */
+    const [premier, ...suite] = ecransExplication();   /* son nom (le papier) reste en tête du premier écran utile */
     e = [ premier.replace('<div class="dc-s">', '<div class="dc-s">' + papier()), ...suite, ecranPrix(s, true) ];
   } else {
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">Enter ' + N + '’s ecosystem.</h2><p class="dc-p">Not open yet.\n' + N + ' has not opened subscriptions.\nTheir TOTEHM keeps growing — come back.</p>' +

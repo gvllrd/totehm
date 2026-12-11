@@ -95,7 +95,7 @@ try{
   /* L'objet est le TOTEHM de l'atterrissage, assemblé de ses quatre SVG. */
   let e=await ecran(pg);
   ok(e.n===4&&e.i===0&&e.scene==='totehm'&&e.tw==='Architect your greatness.'
-     &&e.sousTitre==='Shape your mind with intention and turn your deepest drives into daily momentum.'
+     &&e.sousTitre==='Turn your intentions into Habits you can practise.'
      &&e.science==='GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL & HABIT FORMATION'
      &&e.cta==='Higher my strategy',
      'quatre écrans, le premier présente TOTEHM → '+JSON.stringify(e));
@@ -222,7 +222,7 @@ try{
     &&tg.actions.join('|')==='On It|No Time|No Energy',
     'Telegram garde le premier point et montre le Grind sous un rappel de callisthénie → '+JSON.stringify(tg));
   const telegram=await ecran(pg);
-  ok(telegram.sousTitre==='Bring your Grind into your day. Get timely reminders of what you committed to and why.'
+  ok(telegram.sousTitre==='Get a Telegram reminder when a Habit is due, with the reason you chose it.'
     &&telegram.science==='BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS & SPACED REINFORCEMENT'&&await slogan(pg)===largeurSlogan
     &&telegram.cta==='Higher my Telegram','Higher Telegram affiche son texte et son bouton');
   await verifierInfo(pg,'telegram');
@@ -253,7 +253,7 @@ try{
     &&gpt.texte.join('|')===' my GPT · Spot match|You · Where can I train now?|GPT · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.',
     'Higher GPT propose un spot de callisthénie au-dessus des cinq vues → '+JSON.stringify(gpt));
   const chatgpt=await ecran(pg);
-  ok(chatgpt.sousTitre==='Bring your TOTEHM into ChatGPT and turn what matters into a concrete next step.'
+  ok(chatgpt.sousTitre==='Ask ChatGPT for a next step based on your TOTEHM.'
     &&chatgpt.science==='STRUCTURED AROUND COGNITIVE OFFLOADING & EXECUTIVE DECISION SUPPORT'&&await slogan(pg)===largeurSlogan
     &&chatgpt.cta==='Higher my GPT','Higher GPT affiche son texte et son bouton');
   ok(await panneauInfo(pg).locator('[data-info="chatgpt"]').isVisible()
@@ -267,13 +267,13 @@ try{
   const attendu=[
     ['totehm','lvh-pp','Architect your greatness.','Higher my strategy',e.sousTitre,e.science],
     ['higher','lvh-pp','Train your brain for greatness.','Higher my mind',
-      'The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.',
+      'Unlock Stoner with the TotehmPaper and practise techniques for focus.',
       'BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION & EEG FOCUS RESEARCH'],
     ['inspiration','lvh-pp','Learn from people who’ve achieved greatness.','Higher my inspiration',
-      "Step inside a creator's TOTEHM and experience high-level habits and frameworks in action.",
+      "Open a creator’s TOTEHM to see their Habits, why they practise and where.",
       'ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING & DELIBERATE PRACTICE'],
     ['club','lvh-rd','Bring your greatness to life.','Higher my meetups',
-      'A Totehm Spot is a time and place to practise a Habit with people who share your mindset or whose Grind speaks to you. Create one or find your next spot.',
+      'Find a time and place to practise a Habit with others, or create your own Spot.',
       'DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING & COLLECTIVE MOMENTUM']
   ];
   const vu=[];

@@ -19,8 +19,7 @@ const couleurs = pg => pg.evaluate(() => { const s = new Set();
       const [r, g, b] = m.map(Number); if(Math.max(r, g, b) - Math.min(r, g, b) > 24) s.add(v); } });
   return [...s]; });
 
-/* ── /monetize : 18/11 (Wah : « ça c'est le Discover qui va dans la section [Monetize my TOTEHM] ») — SON texte, mot pour
-   mot, cinq écrans ; [Set my price] sous chacun ── */
+/* /monetize : trois écrans sur l’offre, les règles de rencontre et le paiement. */
 {
   const { pg, log } = await page(browser, { dir:'com', origin:'https://www.totehm.com', session:false, viewport:{ width:390, height:844 } });
   await pg.goto('https://www.totehm.com/monetize');
@@ -32,11 +31,11 @@ const couleurs = pg => pg.evaluate(() => { const s = new Set();
   await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(800);
   a = await d(); ok(a.i === 1 && /^Real world control\. Zero inbox\./.test(a.titre), '↓ : « Real world control. Zero inbox. » → ' + JSON.stringify(a));
   const t = await pg.textContent('#offer');
-  ok(/your grind, your story, your vision, the media behind it, and the spots where you execute/.test(t) && /You set the annual price\. You keep 80%\./.test(t)
-     && /They pay to access your practice, not your calendar\./.test(t) && /Stop anytime; your system, your rules\./.test(t)
-     && /whatever you keep private stays strictly private/.test(t), '18/11 · le texte de Wah pour les influenceurs, mot pour mot');
+  ok(/annual subscription to your Grind, Story, Vision, media and Spots/.test(t) && /You set the price and keep 80%\./.test(t)
+     && /in silence or socially/.test(t) && /Stripe handles the annual payment/.test(t)
+     && /Private content stays private/.test(t), 'les trois écrans donnent l’offre, les règles des Spots et les conditions');
   await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(800);
-  a = await d(); ok(a.i === 2 && /^Predictable, clean revenue\./.test(a.titre), 'le dernier écran : « Predictable, clean revenue. » → ' + JSON.stringify(a));
+  a = await d(); ok(a.i === 2 && /^One annual payment\./.test(a.titre), 'le dernier écran : « One annual payment. » → ' + JSON.stringify(a));
   ok(await pg.locator('#cta [data-setup]').getAttribute('href') === '/console', '[Set my price] est sous CHAQUE écran, ici le dernier → /console');
   const c = await couleurs(pg); ok(c.length === 0, '60 / 30 / 10 : noir + blanc + gris, AUCUN corail sur un écran sans nom ni art → ' + JSON.stringify(c));
   ok(!erreurs(log).length, '/monetize : aucune erreur ' + erreurs(log).join(' | '));

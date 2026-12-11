@@ -4583,6 +4583,17 @@ body.no-tree #lv-ram{display:none}
 #lvd{--lvh-art-size:clamp(216px,32dvh,280px);--dc-ill-h:var(--lvh-art-size);--dc-ins-b:152px;--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;
   --lvh-paper-size:clamp(112px,17dvh,152px);--lvh-section-gap:clamp(16px,2.7dvh,26px);
   --lvh-size:min(var(--lvh-s),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
+#lvd[data-brief]{touch-action:pan-y}
+#lvd[data-brief]>:is(.dc-hero,.dc-sig,.dc-stage,.dc-cta,.dc-rail,.dc-next){display:none}
+#lvd-brief{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
+  padding:max(60px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+#lvd-brief>div{min-height:100%;margin-inline:auto;max-width:440px;display:grid;align-content:center;
+  justify-items:center;gap:clamp(12px,3dvh,24px);text-align:center}
+#lvd-brief h2{margin:0;color:#fff;font:400 clamp(22px,6vw,32px)/1.15 Quantico,sans-serif}
+#lvd-brief-copy{font-size:clamp(12px,2.8vw,14px)}
+#lvd-brief-proof{width:min(100%,350px)}
+#lvd-brief-proof .lvh-brief-note{margin:0;color:#e3e3e7;font:400 12px/1.5 'Space Mono',monospace}
+#lvd-brief-proof .lvh-brief-note b{display:block;color:#fff;font:400 18px/1.2 Quantico,sans-serif;margin-bottom:4px}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
 #lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
   width:max-content;margin:0}
@@ -5661,33 +5672,50 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <div id="lvd-info" hidden data-dc-libre>
     <div id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm" data-info="totehm">
       <p class="dc-fine lvh-science">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
-      <p class="dc-p">Shape your mind with intention and turn your deepest drives into daily momentum.</p>
+      <p class="dc-p">Turn your intentions into Habits you can practise.</p>
     </div>
     <div id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" data-info="telegram" hidden>
       <p class="dc-fine lvh-science">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
-      <p class="dc-p">Bring your Grind into your day. Get timely reminders of what you committed to and why.</p>
+      <p class="dc-p">Get a Telegram reminder when a Habit is due, with the reason you chose it.</p>
     </div>
     <div id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" data-info="chatgpt" hidden>
       <p class="dc-fine lvh-science">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
-      <p class="dc-p">Bring your <span class="lvh-totehm">TOTEHM</span> into ChatGPT and turn what matters into a concrete next step.</p>
+      <p class="dc-p">Ask ChatGPT for a next step based on your <span class="lvh-totehm">TOTEHM</span>.</p>
     </div>
     <div data-info="higher" hidden>
       <p class="dc-fine lvh-science">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p>
-      <p class="dc-p">The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.</p>
+      <p class="dc-p">Unlock Stoner with the TotehmPaper and practise techniques for focus.</p>
     </div>
     <div data-info="inspiration" hidden>
       <p class="dc-fine lvh-science">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p>
-      <p class="dc-p">Step inside a creator's <span class="lvh-totehm">TOTEHM</span> and experience high-level habits and frameworks in action.</p>
+      <p class="dc-p">Open a creator’s <span class="lvh-totehm">TOTEHM</span> to see their Habits, why they practise and where.</p>
     </div>
     <div data-info="club" hidden>
       <p class="dc-fine lvh-science">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</p>
-      <p class="dc-p">A Totehm Spot is a time and place to practise a Habit with people who share your mindset or whose Grind speaks to you. Create one or find your next spot.</p>
+      <p class="dc-p">Find a time and place to practise a Habit with others, or create your own Spot.</p>
     </div>
   </div>
   <div class="dc-cta lvh-actions"><button class="dc-btn" id="lvd-cta" type="button" aria-label="Higher my strategy">
     <svg class="lvh-cta-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>
     <span class="lvh-cta-label">my strategy</span>
   </button></div>
+  <section id="lvd-brief" hidden>
+    <div>
+      <h2 id="lvd-brief-title"></h2>
+      <p class="dc-p" id="lvd-brief-copy"></p>
+      <div id="lvd-brief-proof"></div>
+      <button class="dc-btn" id="lvd-brief-cta" type="button"></button>
+    </div>
+  </section>
+  <template id="lvd-proof-eco">
+    <div class="lvh-talk-card">
+      <p class="lvh-brief-note"><b>Example · Calisthenics</b>Why · More energy. Sharper focus.</p>
+      <p class="lvh-brief-note">Spot · Parque Eduardo VII pull-up bars.</p>
+    </div>
+  </template>
+  <template id="lvd-proof-money">
+    <div class="lvh-talk-card"><p class="lvh-brief-note"><b>What subscribers get</b>Read-only access to the parts of your TOTEHM you choose to share.</p></div>
+  </template>
   <button class="k2 k2-x side-close" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
@@ -14633,8 +14661,9 @@ function ouvrirPorte(then){
   document.body.classList.add('is-door');
   if(lvPorte) lvPorte();   /* 19/11 : le tronc s'ouvre autour d'elle */
   if(typeof mwReprendre==='function') mwReprendre();   /* 14/11 : un code en vol reprend à son étape */
-  const champ=champPorte();
-  setTimeout(()=>{ try{ champ.focus({preventScroll:true}); }catch(_){} },120);
+  setTimeout(()=>{
+    if(document.body.classList.contains('is-door')) champPorte()?.focus({preventScroll:true});
+  },120);
   return true;
 }
 function fermerPorte(){ LA_PORTE.voulu=false; LA_PORTE.reste=null; document.body.classList.remove('is-door'); if(lvPorte) lvPorte(); }
@@ -16958,10 +16987,11 @@ window.addEventListener('pageshow',e=>{
       if(vue!=='c'||mode!=='mine'||RO||!inscrit()) return false;
       return ouvrirVerso({retourAccueil:true});
     }
-    function commandeAccueil(action){
+    function commandeAccueil(action, raccourci){
       if(vue!=='c'||mode!=='mine'||RO||!libre()) return;
       if(!inscrit()){
-        if(body.classList.contains('ses-attente')){ sesWait().then(()=>commandeAccueil(action)); return; }
+        if(body.classList.contains('ses-attente')){ sesWait().then(()=>commandeAccueil(action,raccourci)); return; }
+        if(raccourci){ DISC.ouvrir(false,{...raccourci,action}); return; }
         if(ouvrirPorte(null)) LA_PORTE.reste=()=>commandeAccueil(action);
         return;
       }
@@ -16971,10 +17001,10 @@ window.addEventListener('pageshow',e=>{
     const ouvrirGPT=()=>guest()?sauverInvite():location.assign('/chatgpt');
     const ouvrirTotehmBot=()=>guest()?sauverInvite():ouvrirVerso({cible:$('mw-telegram')});
     const ouvrirMonetisation=()=>guest()?sauverInvite():ouvrirVerso({onglet:'money'});
-    $('lv-search-k').onclick=$('lv-inspiration-k').onclick=()=>commandeAccueil(()=>chercherIci());
-    $('lv-gpt-k').onclick=()=>commandeAccueil(ouvrirGPT);
-    $('lv-telegram-k').onclick=()=>commandeAccueil(ouvrirTotehmBot);
-    $('lv-money-k').onclick=()=>commandeAccueil(ouvrirMonetisation);
+    $('lv-search-k').onclick=$('lv-inspiration-k').onclick=e=>commandeAccueil(()=>chercherIci(),{fiche:'eco',source:e.currentTarget});
+    $('lv-gpt-k').onclick=e=>commandeAccueil(ouvrirGPT,{fiche:'gpt',source:e.currentTarget});
+    $('lv-telegram-k').onclick=e=>commandeAccueil(ouvrirTotehmBot,{fiche:'telegram',source:e.currentTarget});
+    $('lv-money-k').onclick=e=>commandeAccueil(ouvrirMonetisation,{fiche:'money',source:e.currentTarget});
     /* La molette et le doigt pilotent le même demi-tour que le clavier et le manche. */
     const ECO=(()=>{
       let q=0, vu=0, on=false, t=0, fini=false, raf=0;
@@ -17796,6 +17826,13 @@ function installerBoutonsPerfo(selecteur){
     /* Greatness ouvre le récit au-dessus de l'accueil. Les scènes correspondent aux usages dans le menu. */
     const DISC=(()=>{
       const el=$('lvd'), cta=$('lvd-cta'), diagD={ouvertures:0, portes:0, parScroll:0};
+      const resume=$('lvd-brief'), resumeCta=$('lvd-brief-cta');
+      const RESUMES={
+        gpt:{titre:'Know what to do next.',texte:'Use your TOTEHM in ChatGPT to turn a goal into a concrete next step.',exemple:'chatgpt',cta:'Connect my TOTEHM'},
+        telegram:{titre:'Remember what you committed to.',texte:'TotehmBot reminds you which Habit is due and why you chose it.',exemple:'telegram',cta:'Connect my Telegram'},
+        eco:{titre:'Learn from someone’s practice.',texte:'Search a creator’s TOTEHM to see how they practise.',cta:'Search a TOTEHM'},
+        money:{titre:'Open your TOTEHM to subscribers.',texte:'Offer an annual subscription to your Grind, Story, Vision, media and Spots.',cta:'Set my price'}
+      };
       const ecrans=[...el.querySelectorAll('.dc-s')];
       const listeApercus=el.querySelector('.lvh-tabs'), apercus=[...listeApercus.querySelectorAll('[role="tab"]')];
       const libelle=cta.querySelector('.lvh-cta-label');
@@ -18123,26 +18160,45 @@ function installerBoutonsPerfo(selecteur){
          s'y tait jusqu'à 200 ms de calme (1,5 s au plus) ; le geste suivant avance d'un écran, comme d'habitude. */
       let sourdine=0, sourdineFin=0;
       el.addEventListener('wheel',e=>{ const n=Date.now(); if(n<sourdine&&n<sourdineFin){ sourdine=n+200; e.preventDefault(); e.stopImmediatePropagation(); } },{capture:true,passive:false});
-      function ouvrir(parScroll){
-        if(ouvert||!window.TOTEHM_DISCOVER) return; ouvert=true; diagD.ouvertures++; origine=document.activeElement; clearTimeout(t);
+      function ouvrir(parScroll,raccourci){
+        if(ouvert||(!raccourci&&!window.TOTEHM_DISCOVER)) return;
+        ouvert=true; diagD.ouvertures++; origine=raccourci?.source||document.activeElement; clearTimeout(t);
         if(parScroll===true){ diagD.parScroll++; const n=Date.now(); sourdine=n+250; sourdineFin=n+1500; }
-        el.hidden=false; illustrer();
-        delete el.dataset.tabsReady;
-        masquerActions();
-        sceneActive='';
-        selectionnerApercu(apercus[0]);
-        const papier=el.querySelector('.lvh-pp');
-        papier.style.transition='none';
-        el.classList.add('is-arriving');
-        if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
-        else dc.aller(0,true);
-        dc.activer(true);
+        el.hidden=false; resume.hidden=!raccourci;
+        if(raccourci){
+          const {fiche,action}=raccourci, contenu=RESUMES[fiche];
+          el.dataset.brief=fiche;
+          el.setAttribute('aria-labelledby','lvd-brief-title');
+          $('lvd-brief-title').textContent=contenu.titre;
+          $('lvd-brief-copy').textContent=contenu.texte;
+          const exemple=contenu.exemple?el.querySelector('[data-talk="'+contenu.exemple+'"] .lvh-talk-card')
+            :$('lvd-proof-'+fiche).content;
+          $('lvd-brief-proof').replaceChildren(exemple.cloneNode(true));
+          resume.scrollTop=0;
+          resumeCta.textContent=contenu.cta;
+          resumeCta.onclick=()=>{ diagD.portes++; fermer(()=>commandeAccueil(action)); };
+        }else{
+          delete el.dataset.brief;
+          el.removeAttribute('aria-labelledby');
+          resumeCta.onclick=null;
+          illustrer();
+          delete el.dataset.tabsReady;
+          masquerActions();
+          sceneActive='';
+          selectionnerApercu(apercus[0]);
+          const papier=el.querySelector('.lvh-pp');
+          papier.style.transition='none';
+          el.classList.add('is-arriving');
+          if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
+          else dc.aller(0,true);
+          dc.activer(true);
+          requestAnimationFrame(()=>papier.style.removeProperty('transition'));
+        }
         void el.offsetWidth; body.classList.add('is-dc'); el.classList.add('is-open');
-        requestAnimationFrame(()=>papier.style.removeProperty('transition'));
         el.focus({preventScroll:true}); }
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
-        ouvert=false; afficherInfo(false); masquerActions(); dc.activer(false); RADAR.off(); video(false);
+        ouvert=false; afficherInfo(false); masquerActions(); dc?.activer(false); RADAR.off(); video(false);
         clearInterval(contrasteTimer);
         clearTimeout(ouvertureTimer);
         clearTimeout(versoTimer);
@@ -18181,8 +18237,11 @@ function installerBoutonsPerfo(selecteur){
         (e.shiftKey?fin:debut).focus({preventScroll:true});
       },{capture:true});
       return {ouvrir, fermer, ouvert:()=>ouvert,
-        etat:()=>({...diagD, ouvert, radar:RADAR.tourne(), spots:RADAR.spots(), i:dc?dc.index():0,
-                   n:ecrans.length, porte:cta.dataset.va||''})};
+        etat:()=>{
+          const fiche=el.dataset.brief;
+          return {...diagD, ouvert, radar:RADAR.tourne(), spots:RADAR.spots(), i:fiche?0:dc?.index()??0,
+                  n:fiche?1:ecrans.length, porte:fiche||cta.dataset.va||''};
+        }};
     })();
     window.__totehm_discover=()=>DISC.etat();
     const toucheTree=$('lv-tree-k');
