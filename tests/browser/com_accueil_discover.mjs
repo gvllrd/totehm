@@ -27,27 +27,25 @@ const gestes=async(pg,versHaut)=>{
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await cdp.detach();
 };
-async function info(pg,attendu){
-  const bouton=pg.locator('#lvd-info-key');
+async function info(pg,mode){
+  const bouton=pg.locator('#lvd-tab-'+mode);
+  const fiche=pg.locator('#lvd-copy-'+mode);
+  assert(await fiche.isVisible());
+  assert.equal(await pg.locator('#lvd .lvh-copy p:visible').count(),1);
   await bouton.click();
-  const fiche=pg.locator('#lvd-info [data-info="'+attendu+'"]');
-  assert(await fiche.isVisible(),attendu+' : fiche visible');
-  assert.equal(await bouton.getAttribute('aria-expanded'),'true');
-  await pg.keyboard.press('Escape');
   assert(!(await fiche.isVisible()));
-  assert((await etat(pg)).ouvert);
+  assert.equal(await bouton.getAttribute('aria-expanded'),'false');
+  await bouton.click();
+  assert(await fiche.isVisible());
+  assert.equal(await bouton.getAttribute('aria-expanded'),'true');
 }
 async function verifierComposition(pg){
-  const r=await pg.evaluate(()=>{
-    const rect=s=>document.querySelector(s).getBoundingClientRect();
-    const art=rect('#lvd .is-on .lvh-art'), illustration=rect('#lvd .is-on .lvh-frame'), bouton=rect('#lvd-info-key');
-    const onglets=document.querySelector('#lvd .is-on .lvh-tabs');
-    return {i:bouton.width,rapport:illustration.width/art.width,
-      infoGauche:bouton.right<=illustration.left+1,
-      taille:onglets?.querySelector('.paper-key')?.getBoundingClientRect().width??bouton.width,
-      b:onglets?.getBoundingClientRect().bottom??illustration.bottom, h:innerHeight};
+  const mesures=await pg.evaluate(()=>{
+    const actif=document.querySelector('#lvd .lvh-screen.is-on');
+    return [actif.querySelector('.lvh-frame'),actif.querySelector('.lvh-tabs'),actif.querySelector('.lvh-copy')]
+      .map(e=>{ const r=e.getBoundingClientRect(); return {centre:r.x+r.width/2,haut:r.top,bas:r.bottom}; });
   });
-  assert(r.infoGauche&&Math.abs(r.rapport-.6)<.02&&r.i>=44&&Math.abs(r.i-r.taille)<1&&r.b<=r.h,JSON.stringify(r));
+  assert(mesures.every(r=>Math.abs(r.centre-(pg.viewportSize().width/2))<1&&r.haut>=0&&r.bas<=pg.viewportSize().height),JSON.stringify(mesures));
 }
 
 try{
@@ -87,7 +85,9 @@ try{
         const {left,top,width,height}=paper.getBoundingClientRect();
         return {x:left,y:top,width,height};
       };
-      const premier=lire(0), milieu=lire(160), dernier=lire(639);
+      const duree=animation.effect.getTiming().duration;
+      const premier=lire(0), milieu=lire(duree/2), dernier=lire(duree-1);
+      if(duree<1200) throw new Error('Le glissement est trop court');
       animation.currentTime=instant;
       return {premier,milieu,dernier,grindFerme:document.getElementById('lvd-sf').classList.contains('is-logo'),
         fondMasque:getComputedStyle(paper.parentNode,'::after').visibility==='hidden'};
@@ -102,22 +102,22 @@ try{
     await pret(pg,'totehm'); await calme(pg);
     assert(await pg.evaluate(()=>window.__papierV31===document.querySelector('#lvd .sfv-g #gate-logo')));
     assert.equal(await pg.locator('#lv #lvd').getAttribute('role'),'region');
-    assert(!(await pg.locator('#lvd-x').isVisible()));
-    assert(!(await pg.locator('#lvn-dn').isVisible()));
-    const rail=await pg.locator('#lvd .dc-rail').boundingBox();
-    assert(Math.abs(rail.x+rail.width/2-viewport.width/2)<1);
+    assert(await pg.locator('#lvd-x').isVisible());
+    assert.equal(await pg.locator('#lvn-dn:visible,#lvd .dc-rail:visible,#lvd .dc-next:visible,#lvd .lvh-title,#lvd .k2l').count(),0);
+    await pg.waitForSelector('#lvd-sf.is-grind');
     await verifierComposition(pg);
     await photo(pg,'slide-1-strategy-'+nom);
     await info(pg,'totehm');
-    for(const [mode,preuve] of [['telegram','Are you on it?'],['chatgpt','20-minute circuit']]){
+    for(const [mode,icone] of [['telegram','telegram'],['chatgpt','gpt']]){
       await pg.locator('#lvd-tab-'+mode).click(); await pret(pg,'totehm');
-      assert.match(await pg.locator('#lvd [data-talk="'+mode+'"]').textContent(),new RegExp(preuve));
-      assert(await pg.locator('#lvd [data-talk="'+mode+'"]').isVisible());
+      await pg.waitForFunction(icone=>+getComputedStyle(document.querySelector('.lvh-companion.is-'+icone)).opacity>.95,icone);
+      assert.equal(await pg.locator('#lvd .lvh-talk').count(),0);
+      assert.equal(await pg.locator('#lvd-sf').evaluate(e=>e.classList.contains('is-grind-only')),mode==='telegram');
       await info(pg,mode);
       await photo(pg,'mode-'+mode+'-'+nom);
     }
     await pg.locator('#lvd-tab-totehm').click(); await pret(pg,'totehm');
-    await pg.getByRole('button',{name:'Next',exact:true}).click();
+    await pg.keyboard.press('ArrowUp');
     await pret(pg,'inspiration');
     assert.equal((await etat(pg)).i,1);
     assert(await pg.locator('#lvd-tree path').count()>30);
@@ -132,34 +132,26 @@ try{
     await pg.locator('#lvd-tab-inspiration').press('ArrowRight'); await pret(pg,'inspiration');
     assert.equal((await etat(pg)).preview,'money');
     assert(!(await offre.isVisible()));
-    assert.match(await pg.locator('#lvd .is-on .dc-tw').innerText(),/Get paid for sharing your strategy/);
+    assert.match(await pg.locator('#lvd-copy-money').innerText(),/set a yearly price/);
     assert(await pg.evaluate(()=>window.__papierV31===document.getElementById('gate-logo')));
     assert.equal(new URL(pg.url()).pathname,'/totehm');
     await info(pg,'money');
     await photo(pg,'mode-money-'+nom);
-    await pg.getByRole('button',{name:'Next',exact:true}).click(); await pret(pg,'higher');
+    await pg.waitForTimeout(700);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'higher');
     assert.equal((await etat(pg)).i,2);
     assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
-    assert.equal(await pg.locator('.lvh-polarity').count(),0);
-    await pg.waitForFunction(()=>document.querySelector('.lvh-negative span').textContent==='negative'&&document.querySelector('.lvh-power span').textContent==='power');
+    assert(await pg.locator('#lvd-copy-higher').isVisible());
     await photo(pg,'slide-3-stoner-'+nom);
-    if(record&&!mobile){
-      for(const [repulsion,oppose] of [['fear','courage'],['weakness','strength'],['doubt','confidence']]){
-        await pg.waitForFunction(mot=>{
-          const a=document.querySelector('.lvh-negative span').textContent,b=document.querySelector('.lvh-power span').textContent;
-          return a===mot&&!b;
-        },repulsion);
-        await pg.waitForFunction(mot=>document.querySelector('.lvh-power span').textContent===mot,oppose);
-      }
-    }
     await info(pg,'higher');
-    await pg.getByRole('button',{name:'Next',exact:true}).click(); await pret(pg,'club');
+    await pg.waitForTimeout(700);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'club');
     assert.equal((await etat(pg)).i,3);
     assert((await etat(pg)).radar);
     assert(!(await pg.getByRole('button',{name:'Next',exact:true}).isVisible()));
     await photo(pg,'slide-4-figher-'+nom);
     await info(pg,'club');
-    await pg.locator('#lvn-dn').click(); await pg.waitForSelector('body.lv-c:not(.is-dc)');
+    await pg.locator('#lvd-x').click(); await pg.waitForSelector('body.lv-c:not(.is-dc)');
     assert(await pg.evaluate(()=>window.__papierV31===document.querySelector('#ast-front #gate-logo')));
     assert(!(await pg.locator('body.is-door').count()));
     if(!mobile){
@@ -168,6 +160,7 @@ try{
       assert((await etat(pg)).parScroll===1);
       await pg.waitForTimeout(550);
       await pg.mouse.wheel(0,100); await pret(pg,'inspiration');
+      await pg.waitForTimeout(700);
       await pg.mouse.wheel(0,-100); await pret(pg,'totehm');
       await pg.waitForTimeout(550);
       await pg.mouse.wheel(0,-100);
@@ -203,8 +196,7 @@ try{
   assert(await pg.locator('#ast-front #gate-logo').count());
   await pg.keyboard.press('ArrowDown'); await pret(pg,'inspiration');
   await pg.keyboard.press('ArrowDown'); await pret(pg,'higher');
-  assert.equal(await pg.locator('.lvh-negative span').innerText(),'negative');
-  assert.equal(await pg.locator('.lvh-power span').innerText(),'power');
+  assert(await pg.locator('#lvd-copy-higher').isVisible());
   await pg.locator('#lvd-x').click(); await pg.waitForSelector('#lvd',{state:'hidden'});
   await pg.locator('#lv-search-k').click();
   await pg.waitForFunction(()=>document.getElementById('lv-m-say').textContent.includes('Figher Club'));
