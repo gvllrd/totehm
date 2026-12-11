@@ -1,4 +1,4 @@
-// Le geste bas pilote le verso du tableau de bord. Get inspired ouvre le verso de recherche selon les droits Figher Club.
+// Le geste bas pilote le verso du tableau de bord. SELECT ouvre le verso de recherche selon les droits Figher Club.
 import {mkdir} from "node:fs/promises";
 import {launch,page,ok} from './harness.mjs';
 const origin='https://www.totehm.com', UID='11111111-1111-4111-8111-111111111111';
@@ -23,23 +23,28 @@ try{
   const {pg,log}=await page(browser,{dir:'com',origin,viewport:vp,hasTouch:tel,rpc,tables});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
   const keys=await pg.locator('#lv-keys button').evaluateAll(nodes=>nodes.map(b=>{
-    const cap=b.querySelector('.paper-key'), box=cap.getBoundingClientRect(), face=getComputedStyle(cap,'::before');
-    return {id:b.id,round:getComputedStyle(cap).borderRadius==='50%',width:box.width,height:box.height,
-      x:box.x+box.width/2,y:box.y+box.height/2,color:getComputedStyle(cap.querySelector('svg')).color,
+    const cap=b.querySelector('.k2k'), box=cap.getBoundingClientRect(), select=b.classList.contains('is-select');
+    const glyph=cap.querySelector('svg'), face=getComputedStyle(cap,select?null:'::before');
+    return {id:b.id,select,radius:getComputedStyle(cap).borderRadius,width:box.width,height:box.height,
+      x:box.x+box.width/2,y:box.y+box.height/2,color:glyph&&getComputedStyle(glyph).color,
       background:face.backgroundColor,depth:face.boxShadow,
-      slogan:!!b.querySelector('.lv-command-slogan use[href="#higher-badge"]')};
+      slogan:b.querySelector('.lv-command-slogan use[href="#higher-badge"]')&&b.getAttribute('aria-label')};
   }));
   const [gpt,telegram,search,money]=keys;
   const close=(a,b)=>Math.abs(a-b)<1;
-  ok(keys.map(b=>b.id).join('|')==='lv-gpt-k|lv-telegram-k|lv-search-k|lv-money-k'
-    &&keys.every(b=>b.round&&close(b.width,b.height))&&gpt.slogan&&telegram.slogan,
-    nom+' · quatre commandes rondes et deux slogans Higher sous les touches');
+  const round=[gpt,telegram,money];
+  ok(search.select&&search.radius==='0px'&&search.width>search.height
+    &&round.every(k=>k.radius==='50%'&&close(k.width,k.height)),
+    nom+' · trois touches rondes et un SELECT rectangulaire');
+  ok(keys.map(k=>k.slogan).join('|')==='Higher your GPT|Higher your Telegram|Higher my inspirations|Higher my money',
+    nom+' · quatre slogans avec le badge Higher');
   ok(close(gpt.x,money.x)&&telegram.x<gpt.x&&gpt.x<search.x&&close(telegram.y,search.y)
     &&gpt.y<telegram.y&&telegram.y<money.y&&close(telegram.y-gpt.y,gpt.x-telegram.x)
     &&close(telegram.y-gpt.y,money.y-telegram.y)&&close(search.x-gpt.x,gpt.x-telegram.x),
     nom+' · losange régulier');
-  ok(keys.every(k=>k.color==='rgb(255, 255, 255)'&&k.background===gpt.background&&k.depth!=='none')
-    &&new Set(keys.map(k=>k.depth)).size===4,nom+' · icônes blanches, faces identiques et quatre ombres colorées');
+  ok(round.every(k=>k.color==='rgb(255, 255, 255)'&&k.background===gpt.background)
+    &&!search.color&&keys.every(k=>k.depth!=='none')&&new Set(keys.map(k=>k.depth)).size===4,
+    nom+' · icônes blanches et quatre ombres colorées');
   ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
   if(tel){
@@ -99,7 +104,7 @@ try{
     await capture(pg,'get-inspired-appui-ordinateur');
     await pg.mouse.up();
   }
-  ok(await ouvert(pg),nom+' · Get inspired ouvre la recherche indépendante avec appui PS2');
+  ok(await ouvert(pg),nom+' · SELECT ouvre la recherche indépendante avec appui PS2');
   await pg.waitForTimeout(600);
   await capture(pg,tel?'recherche-mobile':'recherche-ordinateur');
   const ab=await pg.evaluate(()=>[...document.querySelectorAll('#mb-res [data-mb-abo]')].map(b=>b.textContent));
@@ -118,7 +123,7 @@ try{
   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
   await pg.locator('#lv-money-k').click();
   await pg.waitForSelector('#srch.is-open.is-pret[data-tab="money"]');
-  ok(await pg.locator('#vs-tab-money[aria-selected="true"]').isVisible(),nom+' · Get Money sélectionne Monetize directement');
+  ok(await pg.locator('#vs-tab-money[aria-selected="true"]').isVisible(),nom+' · Higher my money sélectionne Monetize directement');
   await capture(pg,tel?'monetize-mobile':'monetize-ordinateur');
   await pg.keyboard.press('Escape');
   await closed(pg);
@@ -181,7 +186,7 @@ try{
      await pg.locator('#mw-tname').press('Escape');
      await pg.locator('#lv-search-k').click();
      await pg.waitForSelector('body.is-door');
-     ok(!await pg.locator('#srch.is-on').count(),profil+' · Get Inspired ouvre la porte avant d’accéder à la recherche');
+     ok(!await pg.locator('#srch.is-on').count(),profil+' · SELECT ouvre la porte avant d’accéder à la recherche');
    }else if(readOnly){
      ok(!await pg.locator('#lv-search-k').isVisible()&&!await pg.locator('#srch.is-on').count(),profil+' · protections du tableau et de la recherche');
      await pg.locator('#gate-enter').click();

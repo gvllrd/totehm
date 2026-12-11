@@ -3193,7 +3193,7 @@ body.gate:not(.member):not(.ses-attente){--lv-y:32dvh}
  body.gate,body.gate.member,body.gate.ses-attente,body.gate:not(.member):not(.ses-attente){--lv-y:20dvh}
  #gate-hero{padding-top:20px}
  #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - 20px))}
- #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:110px;width:244px;gap:8px}
+ #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:98px;width:244px;gap:8px}
 }
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
@@ -3205,21 +3205,26 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-gpt-k{grid-area:1/2;--command-accent:#378add}
 #lv-telegram-k{grid-area:2/1;--command-accent:#e24b4a}
 #lv-search-k{grid-area:2/3;--command-accent:#639922}
-#lv-money-k{grid-area:3/2;--command-accent:#fcbe21}
+#lv-money-k{grid-area:3/2;--command-accent:#fcbe21;--command-glyph-scale:.58}
 #lv-keys .lv-command{justify-content:center;gap:7px;touch-action:manipulation;
+  --command-shadow:color-mix(in srgb,var(--command-accent) 46%,#0b0b0b)}
+@media(hover:hover){
+  #lv-keys .lv-command:hover{--command-shadow:color-mix(in srgb,var(--command-accent) 70%,#0b0b0b)}
+}
+#lv-keys .lv-command:not(.is-select){
   --k2r-w:var(--lv-key-size);--k2r-h:var(--lv-key-size)}
 #lv-keys .lv-command .paper-key{display:grid;place-items:center;border-radius:50%;color:#fff}
-#lv-keys .lv-command .paper-key::before{box-shadow:0 4px 0 var(--command-accent),0 6px 5px rgba(0,0,0,.42)}
+#lv-keys .lv-command .paper-key::before{box-shadow:0 4px 0 var(--command-shadow),0 6px 5px rgba(0,0,0,.42)}
 #lv-keys .lv-command:is(:active,.is-press,.is-tap)>.paper-key::before{box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
-#lv-keys .k2l{color:#e4e4ed;font-size:9px;line-height:1.2;font-weight:700;letter-spacing:.055em}
+#lv-keys .lv-command.is-select{justify-content:flex-start;padding-block:calc((var(--lv-key-size) - var(--k2r-h)) / 2) 0}
 #lv-keys .lv-command-slogan{display:flex;align-items:center;gap:4px;
   color:#fff;font:700 12px/1 Quantico,sans-serif;letter-spacing:0;text-transform:none}
 #lv-keys .lv-command-slogan svg{display:block;width:42px;height:14px}
 #lv-keys .lv-command:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
-#lv-keys .lv-command .lv-command-glyph{width:calc(var(--lv-key-size) * .44);height:calc(var(--lv-key-size) * .44)}
-#lv-gpt-k .lv-command-glyph,#lv-telegram-k .lv-command-glyph,#lv-money-k .lv-command-glyph{fill:currentColor;stroke:none}
-#lv-search-k .lv-command-glyph{fill:none;stroke:currentColor;stroke-width:1.8}
-#lv-money-k text{font:700 19px/1 'Space Mono',monospace}
+#lv-keys .lv-command .lv-command-glyph{--glyph-size:calc(var(--lv-key-size) * var(--command-glyph-scale,.44));
+  width:var(--glyph-size);height:var(--glyph-size)}
+#lv-gpt-k .lv-command-glyph,#lv-telegram-k .lv-command-glyph{fill:currentColor;stroke:none}
+#lv-money-k .lv-command-glyph{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #lv-great{position:absolute;top:calc(-1 * var(--gate-size)/2 - 39px);left:calc(50% + var(--gate-size)/2 + 11px);
   min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
 #lv-great .k2l{font-size:8px;letter-spacing:.07em;color:#d2d2da}
@@ -3229,7 +3234,7 @@ body.lv-mb #lv-keys{display:none}
 .k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
 .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
 .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
-.k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
+.k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 var(--command-shadow,#09090d),0 5px 6px rgba(0,0,0,.55)}
 .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
 .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
@@ -5415,17 +5420,18 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           </span>
           <span class="k2l lv-command-slogan"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>your Telegram</span>
         </button>
-        <button type="button" id="lv-search-k" class="k2r lv-command" data-hover-art>
-          <span class="k2k paper-key" aria-hidden="true">
-            <svg class="lv-command-glyph" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
-          </span>
-          <span class="k2l">Get Inspired</span>
+        <button type="button" id="lv-search-k" class="k2r lv-command is-select" data-hover-art aria-label="Higher my inspirations">
+          <span class="k2k" aria-hidden="true"></span>
+          <span class="k2l lv-command-slogan"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my inspirations</span>
         </button>
-        <button type="button" id="lv-money-k" class="k2r lv-command" data-hover-art>
+        <button type="button" id="lv-money-k" class="k2r lv-command" data-hover-art aria-label="Higher my money">
           <span class="k2k paper-key" aria-hidden="true">
-            <svg class="lv-command-glyph" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle">€</text></svg>
+            <svg class="lv-command-glyph" viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="12" rx="1.5"/>
+              <path d="M3 18h18M4 21h16M14.4 6.4a3 3 0 1 0 0 5.2M9 8.3h4M9 9.9h3.5M5 9h.5m13 0h.5"/>
+            </svg>
           </span>
-          <span class="k2l">Get Money</span>
+          <span class="k2l lv-command-slogan"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my money</span>
         </button>
       </div>
       <button type="button" id="lv-great" class="k2r is-start" aria-label="Discover your greatness" data-hover-art>
@@ -16566,7 +16572,7 @@ window.addEventListener('pageshow',e=>{
        galaxie, où l'horizontale fait tourner les étoiles : `voisin()` les éteint, les chevrons suivent. */
     /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
     /* La direction basse ouvre le tableau de bord sur le verso du même papier.
-       ECO pilote son demi-tour à la molette ou au doigt. Get inspired ouvre le verso de recherche séparément. */
+       ECO pilote son demi-tour à la molette ou au doigt. Higher my inspirations ouvre le verso de recherche séparément. */
     const VOISINS={c:{h:'ouvrir',b:'tableau',g:'g',d:'d'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
     const NOMS={c:'My TOTEHM', ouvrir:'Open my TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
