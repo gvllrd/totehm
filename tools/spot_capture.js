@@ -21,9 +21,12 @@ function apercuPrise(url,type,nom=''){
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
   const a=etapes.findIndex(([k])=>k===actif);
   return '<nav class="sf-nav take-rail'+(etapes.length>4?' is-spot':'')+'" aria-label="'+nom+'">'
-    +etapes.map(([k,mot],i)=>'<button type="button" '+action+' data-v="'+k+'"'
-      +(i===a?' aria-current="step"':i<a?' class="is-done"':'')
-      +(occupe||!accessible(k)?' disabled':'')+'>'+mot+'</button>').join('')+'</nav>';
+    +etapes.map(([k,mot,style],i)=>{
+      const classes=[style,i<a?'is-done':''].filter(Boolean).join(' ');
+      const contexte=style==='take-grind'?'<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>':'';
+      return '<button type="button" '+action+' data-v="'+k+'"'+(classes?' class="'+classes+'"':'')
+        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+mot+contexte+'</button>';
+    }).join('')+'</nav>';
 }
 function actionPrise(attribut,nom,secondaire=false,inactive=false){
   return '<button type="button" '+attribut+' class="'+(secondaire?'take-secondary':'take-primary')+'"'
@@ -68,6 +71,18 @@ function creerCapture(autorisee){
   const diagC={ouvertures:0, envois:0};
   const vide={ouvrir(){}, fermer(){}, ouvert:()=>false, etat:()=>diagC};
   if(!root) return vide;
+  const toucheInfo=inn.querySelector('[data-capaide]'), fiche=$('cap-aide');
+  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
+  const textes={
+    prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
+    box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
+    spot:['Add a photo or video to your <strong>Totehm Spot</strong>.',pratique]
+  };
+  const contexte=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
+  const info=creerInfoHigher(inn,toucheInfo,fiche,{
+    survol:true,placementCSS:true,avantOuvrir:()=>{ fiche.innerHTML=textes[contexte()].map(t=>'<p>'+t+'</p>').join(''); }
+  });
+  window.__totehm_cap_aide=()=>({ouvert:!fiche.hidden,ou:contexte(),texte:fiche.textContent});
   let opt=null, flux=null, rec=null, morceaux=[], mode='', t0=0, tick=0, occupe=false, retour=null, hote=null;
   let depuisCam=0;
   const fichiers=new Map();
@@ -77,6 +92,7 @@ function creerCapture(autorisee){
   const peutCam=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!doigt();
   const dire=t=>{ note.textContent=t||''; };
   function arreterCam(){
+    info.fermer();
     depuisCam++;
     clearInterval(tick); tick=0; tt.textContent=''; shot.classList.remove('is-rec');
     if(rec){
@@ -172,6 +188,10 @@ function creerCapture(autorisee){
   /* Onglet caché : la caméra s'éteint (pas pendant un enregistrement, il finirait coupé). */
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&flux&&!(rec&&rec.state==='recording')){ arreterCam(); dire(''); } });
   window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!fiche.hidden){
+      e.preventDefault(); e.stopImmediatePropagation();
+      toucheInfo.focus({preventScroll:true}); info.fermer(); return;
+    }
     if(!root.classList.contains('is-on')) return;
     if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
     if(e.key==='Tab'){ const f=[...root.querySelectorAll('button:not(:disabled)')].filter(x=>x.getClientRects().length); if(!f.length) return;

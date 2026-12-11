@@ -77,8 +77,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
   const geo=()=>geometrie(cv().clientWidth||innerWidth,cv().clientHeight||innerHeight);
   let ancreTouche='';
   function poserTouche(g,w,h){
-    const x=Math.round(Math.min(w-30,g.cx+g.R0*.74+12));
-    const y=Math.round(Math.min(h-30,g.cy+g.R0*.74+12));
+    const {x,y}=positionToucheSpot(g,w,h);
     const cle=x+':'+y;
     if(cle===ancreTouche) return;
     ancreTouche=cle;

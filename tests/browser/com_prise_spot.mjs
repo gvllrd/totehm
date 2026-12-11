@@ -48,13 +48,13 @@ try{
   });
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1200);
   await pg.click('#lvn-lf');await vers(pg,'g');
-  await pg.getByRole('button',{name:'Add a media',exact:true}).click();
+  await pg.getByRole('button',{name:'Add a Vision to Visualize',exact:true}).click();
   await pg.waitForSelector('#lv-sh-sf .sf-cap [data-capk]');
   ok((await lv(pg)).vue==='g',nom+' · la touche Illustration ouvre la capture dans la vue de gauche');
   await pg.click('#lv-sh-sf [data-sf="close"]');
   await pg.click('#lvn-rt');await vers(pg,'c');
   await pg.click('#lvn-rt');await vers(pg,'d');
-  await pg.getByRole('button',{name:'Add a spot',exact:true}).click();
+  await pg.getByRole('button',{name:'Add Spots to Grind',exact:true}).click();
   await pg.waitForSelector('#rdr-new .ns-cap [data-capk]');
   ok((await lv(pg)).vue==='d',nom+' · la touche Spot ouvre la prise dans la vue de droite');
   await pg.locator('#rdr-new [data-ns="skip"]').focus();
@@ -62,11 +62,11 @@ try{
   ok(await pg.locator('#rdr-new [data-ns="close"]').evaluate(b=>b===document.activeElement),
     nom+' · Tab reste dans la prise et revient sur la croix');
   await pg.keyboard.press('Escape');
-  ok(await pg.getByRole('button',{name:'Add a spot',exact:true}).evaluate(b=>b===document.activeElement),
+  ok(await pg.getByRole('button',{name:'Add Spots to Grind',exact:true}).evaluate(b=>b===document.activeElement),
     nom+' · Échap rend le focus à la touche qui a ouvert la prise');
 
   // ══ 1 · NOW, depuis le « + » de la MAP ══
-  const plus=pg.getByRole('button',{name:'Add a spot',exact:true});
+  const plus=pg.getByRole('button',{name:'Add Spots to Grind',exact:true});
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('lv-d')).transform==='none');
   const tuileMap=await plus.boundingBox();
   ok(tuileMap&&Math.abs(tuileMap.width-tuileMap.height)<1&&await plus.evaluate(e=>getComputedStyle(e).borderRadius)==='50%',
@@ -176,9 +176,10 @@ try{
   // ══ 2 · LATER, depuis la tuile « + » de la GRID, le point POSÉ sur la Terre ══
   await pg.click('#rdr-m-sel');
   const tuileGrid=await plus.boundingBox();
-  ok(tuileMap&&tuileGrid&&['x','y','width','height'].every(k=>Math.abs(tuileMap[k]-tuileGrid[k])<=2)
+  ok(tuileMap&&tuileGrid&&Math.abs(tuileMap.y-tuileGrid.y)<=1&&Math.abs(tuileMap.x-tuileGrid.x)<=6
+    &&Math.abs(tuileGrid.width-tuileGrid.height)<1
     &&await pg.locator('#rdr-m-sel').getAttribute('aria-pressed')==='true',
-    nom+' · la tuile ronde retrouve la même place en mode Grid');
+    nom+' · la tuile ronde reste en première place en mode Grid');
   await plus.click();
   await pg.click('#rdr-new [data-ns="skip"]');
   await pg.locator('#rdr-new .sfb').filter({hasText:'Call mum'}).click();
@@ -276,8 +277,8 @@ try{
       t=document.querySelector('#bigT svg').getBoundingClientRect(), l=document.querySelector('#habits > .habit[data-row]').getBoundingClientRect();
     return {mot:b.textContent, haut:Math.round(r.top), bas:Math.round(r.bottom), centre:Math.round(r.x+r.width/2-innerWidth/2), liste:Math.round(l.top),
       sousT:r.top>=t.bottom-1, aCoteT:r.top<t.bottom&&r.bottom>t.top, vu:getComputedStyle(v).display!=='none'&&getComputedStyle(v).visibility!=='hidden'};});
-  ok(ti.vu&&ti.mot==='my habits'&&ti.bas<ti.liste&&ti.haut<innerHeightTiers(vp)&&Math.abs(ti.centre)<=2&&(tel?ti.aCoteT:ti.sousT),
-     nom+' · le titre de la vue : en HAUT, centré, au-dessus des boxes ('+(tel?'entre le T et la croix':'sous le T')+') → '+JSON.stringify(ti));
+  ok(ti.vu&&ti.mot==='my habits'&&ti.bas<ti.liste&&ti.haut<innerHeightTiers(vp)&&Math.abs(ti.centre)<=2&&ti.sousT,
+     nom+' · le titre de la vue : en HAUT, centré, au-dessus des boxes (sous le T) → '+JSON.stringify(ti));
   await pg.screenshot({path:OUT+'/titre_haut_'+(tel?'tel':'ordi')+'.png'});
   const h1=await pg.evaluate(()=>[...document.querySelectorAll('#habits > .habit[data-row]')].find(e=>/Call mum/.test(e.textContent))?.dataset.row);
   await pg.evaluate(h=>{const e=document.querySelector('#habits [data-open="h:'+h+'"]'); if(e) e.click();},h1);await pg.waitForTimeout(450);

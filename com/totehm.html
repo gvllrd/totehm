@@ -29,7 +29,7 @@
 <meta name="theme-color" content="#000000">
 <title>TOTEHM — My Totehm</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,900&family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,700;1,900&family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* POLICES — BASE (01/10) : Space Mono et Quantico, rien d'autre ; un bouton hérite. */
 html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family:inherit}
@@ -2212,9 +2212,7 @@ body.gate.entered #gate-door{opacity:0;visibility:hidden}
 #gate-build{display:none;position:absolute;inset:-18px 50% auto auto;transform:translateX(50%);
   color:#fff;font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 body.gate.lv-c:not(.is-door,.lv-mb,.entered,.paysage,.is-aspire) #gate-build{display:block}
-body.gate.lv-c:not(.is-door,.lv-mb,.entered,.paysage) #gate-enter::before{
-  content:'+';position:absolute;right:13%;bottom:13%;color:#fff;font:400 16px/1 'Space Mono',monospace;pointer-events:none}
-#gate-logo:has(#gate-enter:active) .glayer{translate:0 2px;filter:brightness(.85)}
+#gate-logo:has(#gate-enter:is(:active,.is-press)) .glayer{translate:0 2px;filter:brightness(.85)}
 
 /* Deux chemins des l'arrivee, le payant d'abord : la communaute d'un
    influenceur atterrit ici et doit voir le chemin Higher sans s'inscrire
@@ -2319,28 +2317,28 @@ body.gate.entered #terms-corner{opacity:0;pointer-events:none}
 /* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
    La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
 .side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
   background:none;box-shadow:none;transform:none;filter:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)[hidden]{display:none}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)[hidden]{display:none}
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
   background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
   background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
   box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
   transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)::before,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)::before,
 .k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close):is(:active,.is-press,.is-tap)>svg,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)>svg,
 .k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
-:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,.side-close)[aria-pressed="true"]::before,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-pressed="true"]::before,
 .k2r[aria-selected="true"]>.paper-key::before{
   background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
 @media(hover:hover){
-  :is(.face-controls>.k2,#rdr-locate,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+  :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
 }
-:is(.face-controls>.k2,#rdr-locate,.side-close):focus-visible::before,
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):focus-visible::before,
 .k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
 /* ══ fin paper_keys ══ */
 /* 06/12 (Wah) : « la touche Close du Discover n'est pas la bonne touche ». Toute touche qui ferme une fenêtre
@@ -3181,11 +3179,11 @@ body.gate:not(.member):not(.ses-attente){--lv-y:32dvh}
  body.gate:not(.member):not(.ses-attente){--lv-y:28dvh}
 }
 @media(max-height:740px){
- body.gate.member,body.gate.ses-attente{--lv-y:36dvh}
+ body.gate.member,body.gate.ses-attente{--lv-y:28dvh}
  body.gate:not(.member):not(.ses-attente){--lv-y:22dvh}
 }
 @media(max-height:620px) and (max-width:649px){
- body.gate.member,body.gate.ses-attente{--lv-y:30dvh}
+ body.gate.member,body.gate.ses-attente{--lv-y:23dvh}
  body.gate:not(.member):not(.ses-attente){--gate-size:90px;--lv-y:16dvh}
  body.gate:not(.member):not(.ses-attente) #gate-hero{padding-top:52px}
  body.gate:not(.member):not(.ses-attente) #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - 52px))}
@@ -3195,26 +3193,80 @@ body.gate:not(.member):not(.ses-attente){--lv-y:32dvh}
  body.gate,body.gate.member,body.gate.ses-attente,body.gate:not(.member):not(.ses-attente){--lv-y:20dvh}
  #gate-hero{padding-top:20px}
  #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - 20px))}
- #lv-c-acts{left:calc(50% - 330px);right:auto;top:110px;width:210px;gap:8px}
+ #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:98px;width:244px;gap:8px}
 }
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
-#lv-keys{display:flex;gap:20px;align-items:flex-end;justify-content:center;
-  background:#000;border-radius:10px;padding:6px 14px 4px}
-.k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
-.k2r.is-select :is(.k2k,.k2l){pointer-events:none}
-.k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
-.k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
-.k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
-.k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
-#lv-keys .lv-round{gap:7px;cursor:default}
-#lv-keys .lv-round .k2{--k2-d:44px;touch-action:manipulation}
-#lv-search-k>svg{stroke:#639922}
-#lv-keys .lv-round:focus-within .k2l{color:#fff}
-#lv-tree-k .k2k{outline:none}
-#lv-tree-k:focus-visible .k2l,#lv-tree-k[aria-pressed="true"] .k2l{color:#fff}
-#lv-tree-k:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
+#lv-dashboard-tools{display:none}
+#srch[data-tab="higher"]:not(.is-cherche) #lv-dashboard-tools{display:flex;gap:8px;justify-content:center}
+.lv-object-glyph{stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.lv-object-glyph .lv-object-edge{fill:#4a4a50}
+.lv-object-glyph .lv-object-top{fill:#64646a}
+#lv-aux-keys{display:contents;--lv-aux-offset:calc(var(--gate-size)/2 + 50px)}
+#lv-aux-keys button{position:absolute;top:calc(-1 * var(--gate-size)/2 - 39px);
+  translate:-50% 0;min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
+#lv-search-k{left:calc(50% - var(--lv-aux-offset))}
+#lv-great{left:calc(50% + var(--lv-aux-offset))}
+#lv-aux-keys .k2l{font-size:8px;letter-spacing:.07em;color:#d2d2da}
+body.lv-mb :is(#lv-search-k,#lv-tree-home){display:none}
+#lv-tree-k[aria-pressed="true"],#lv-tree-home[aria-pressed="true"] .k2l{color:#fff}
+@media(max-height:520px) and (min-width:650px){
+  #lv-aux-keys{display:flex;align-items:center;gap:16px}
+  #lv-aux-keys button{position:static;translate:none}
+}
+
+/* ══ LES COMMANDES DE LA VUE SPOTS — tools/spot_front.css ══ */
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select{
+  --k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select .k2k{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{
+  transform:translateY(3px) scaleY(.82);filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
+#rdr-flt{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:var(--spot-flt-z,4);
+  display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
+#rdr-flt .k2r{pointer-events:auto}
+#rdr-flt:has([aria-expanded="true"]){z-index:var(--spot-flt-open-z,9)}
+#rdr-flt .k2r:is(.is-on,[aria-expanded="true"]):not(:active,.is-press,.is-tap) .k2k{filter:brightness(1.25)}
+#rdr-mode{position:absolute;z-index:var(--spot-mode-z,6);left:50%;translate:-50% 0;
+  bottom:calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 20px)}
+#rdr-mode .k2l{display:flex;gap:8px}
+#rdr-flt .k2l,#rdr-mode .k2l span{color:#8a8a92!important;text-decoration:none!important}
+#rdr-mode [aria-pressed="false"] .spot-mode-primary,#rdr-mode [aria-pressed="true"] .spot-mode-grid{font-weight:700}
+#rdr-plus{position:absolute;inset:0 0 auto;z-index:var(--spot-add-z,6);pointer-events:none;padding-bottom:0}
+#rdr-plus .tl-add{pointer-events:auto}
+body.rdr-grid #rdr-plus{display:none}
+.spot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  padding:calc(max(10px,env(safe-area-inset-top)) + 111px) 6px calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 40px)}
+#rdr-g-f .spot-grid{gap:14px;padding-inline:12px}
+@media(min-width:700px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
+@media(min-width:1200px){.spot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.spot-grid .tl{border-radius:50%}
+.spot-grid .tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.04);
+  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
+.spot-grid .tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
+.spot-grid .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;
+  text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
+#rdr-g-f .spot-grid .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
+.spot-grid .tl-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;background:rgba(255,255,255,.14)}
+@media(max-height:520px) and (orientation:landscape){
+  #rdr-plus .tl-add{width:min(100%,max(88px,100dvh - 151px));justify-self:start}
+}
+@media(hover:hover){
+  .spot-grid .tl-add:hover{background:rgba(255,255,255,.1)}
+  .spot-grid .tl:not(.tl-add){transition:transform .22s ease,box-shadow .22s ease}
+  .spot-grid .tl:not(.tl-add):hover{transform:scale(1.06);z-index:2}
+}
+@media(prefers-reduced-motion:reduce){.spot-grid .tl:not(.tl-add){transition:none;transform:none}}
+.spot-location.k2{--k2-d:40px;--joy-vue:#33333a;translate:-50% -50%}
+.spot-location>img{pointer-events:none;transition:transform .12s ease}
+.spot-location:is(:active,.is-press,.is-tap)>img{transform:translateY(4px);transition-duration:.035s}
+.spot-location[aria-busy="true"]>img{opacity:.45}
+@media(prefers-reduced-motion:reduce){.spot-location>img,.spot-location::before{transition:none}}
+/* ══ fin LES COMMANDES DE LA VUE SPOTS ══ */
+
 #lv-m-sel{background:none;border:0;padding:6px;cursor:pointer;color:#b8b8c2;
   font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
 #lv-m-sel:focus-visible{outline:1px solid currentColor;outline-offset:2px}
@@ -3570,13 +3622,7 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 .tl{position:relative;aspect-ratio:1;background:#0b0b0d;overflow:hidden;cursor:pointer;border:0;padding:0;
   touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tl.is-tenu{outline:2px solid #fff;outline-offset:-2px}
-.tl-time{position:absolute;top:12%;left:50%;translate:-50% 0;z-index:2;pointer-events:none;
-  font:700 9px/1.2 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase}
-.tl-time{display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
-  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674)}
-.tl-time[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
-.tl-time[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
-.tl-time[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
+.tl-time{position:absolute;top:12%;left:50%;translate:-50% 0;z-index:2;pointer-events:none}
 .is-ordering .tl-time{visibility:hidden}
 .tl-file{display:flex;position:absolute;inset:0 0 23%;align-items:center;justify-content:center;flex-direction:column;gap:6px;
   padding:8px 15px;background:linear-gradient(140deg,#171725,#08080b);color:#c3c3d4}
@@ -3607,7 +3653,6 @@ body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
   outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
 .tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
 .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
-#rdr-g .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
 #lv-sh .tl-add-title{font-size:clamp(11px,1.5vw,16px)}
 @media(hover:hover){.tl-add:hover{background:rgba(255,255,255,.1)}}
 #lv-sh .tl-add{-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
@@ -3853,11 +3898,28 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sfi i{position:absolute;inset:6px auto 6px 0;width:2px;background:var(--c)}
 .lsh-sf .sfi.is-on i{box-shadow:0 0 8px var(--c)}
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
+:root{--spot-data-radius:16px}
+.sdata{background:rgba(0,0,0,.86);border-radius:var(--spot-data-radius);padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
+.sd-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sd-row:empty{display:none}
+.sd-tag{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b4b4b9;background:#15151a;
+  border-radius:10px;padding:3px 8px;font-variant-numeric:tabular-nums;text-decoration:none}
+a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+.sd-say{margin:0;font:400 13px/1.45 'Quantico',sans-serif;color:#fff;
+  min-width:0;max-height:min(12em,20dvh);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
+.sd-say:focus-visible{outline:1px solid var(--rail-color,#626286);outline-offset:2px}
+/* Le même traitement dans la Grid et dans la box spatio-temporelle. */
+:is(.tl-time,.sd-tag.is-st[data-time]){display:inline-block;align-self:center;white-space:nowrap;padding:4px 8px;color:#fff;
+  font:700 clamp(10px,2.7vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase;
+  background:var(--time-fill,#242429);border:1px solid var(--time-edge,#666674);border-radius:0}
+:is(.tl-time,.sd-tag.is-st)[data-time="was"]{--time-fill:var(--rep);--time-edge:#a16a96}
+:is(.tl-time,.sd-tag.is-st)[data-time="am"]{--time-fill:var(--navy);--time-edge:#7777aa}
+:is(.tl-time,.sd-tag.is-st)[data-time="will"]{--time-fill:var(--blue);--time-edge:var(--sky,#7fa3e8)}
 /* Le point NOW garde un cœur fixe. Seul son halo s'étend pendant que le spot est en cours. */
-.tl-time[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
+:is(.tl-time,.sd-tag.is-st)[data-time="am"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;
   border-radius:50%;background:#efefff;box-shadow:0 0 0 2px #a5a5d170;vertical-align:.12em}
 @media(prefers-reduced-motion:no-preference){
-  .tl-time[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
+  :is(.tl-time,.sd-tag.is-st)[data-time="am"]::before{animation:spot-live-halo 2.2s ease-out infinite}
 }
 @keyframes spot-live-halo{from{box-shadow:0 0 0 1px #a5a5d1b3}to{box-shadow:0 0 0 7px #a5a5d100}}
 /* Wah (02/12) : les touches d'un spot ont le format des touches du TOTEHM déployé et de [FERMER] (`.k2r` +
@@ -3902,7 +3964,7 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .spot-actions>.spot-key:is([data-del],[data-take]){grid-area:d}
 .spot-actions>.spot-key[data-go]{grid-area:b}
 .spot-actions>.spot-key[data-ics]{grid-area:ics;margin-right:20px}
-.spot-data{position:relative;padding-right:35px}
+.sdata.spot-data{position:relative;padding-right:35px}
 .spot-loupe{position:absolute;top:3px;right:3px;width:30px;height:30px;display:grid;place-items:center;
   padding:0;border:0;background:transparent;color:#a7a7be;cursor:pointer;touch-action:manipulation}
 .spot-loupe svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -3930,18 +3992,8 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .ssp-box{box-shadow:0 14px 34px rgba(0,0,0,.7)}
 .ssp-box[role=button]{cursor:pointer}
 .ssp-box:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.sdata{background:rgba(0,0,0,.86);border-radius:16px;padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
-.sd-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.sd-row:empty{display:none}
-.sd-tag{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b4b4b9;background:#15151a;
-  border-radius:10px;padding:3px 8px;font-variant-numeric:tabular-nums;text-decoration:none}
-.sd-tag.is-st{background:#2e2e36;color:#fff;font-weight:700}
-a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
 button.sd-tag.is-aud{border:0;cursor:pointer;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
-.sd-say{margin:0;font:400 13px/1.45 'Quantico',sans-serif;color:#fff;
-  min-width:0;max-height:min(12em,28dvh);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
-.sd-say:focus-visible{outline:1px solid var(--rail-color);outline-offset:2px}
 /* 23/11 (Wah : « réduire la bande noire : pas besoin qu'elle fasse toute la largeur puisqu'il n'y a que trois boutons ») */
 .ssp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:30px;width:fit-content;max-width:100%;margin:0 auto;
   background:rgba(0,0,0,.86);border-radius:16px;padding:3px}
@@ -3975,8 +4027,6 @@ button.sd-tag.is-aud[disabled]{opacity:.6;cursor:progress}
 .card-more summary:active{transform:translateY(2px)}
 .card-more .sd-row{margin-top:5px}
 .card-more .ssp-acts{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
-.sdata.spot-data{padding-right:35px}
-.ssp-info .spot-data .sd-say{max-height:min(12em,20dvh)}
 .ssp-info .ssp-acts button:not(.spot-key),.tlv-b .ssp-acts button:not(.spot-key){min-height:37px;border-radius:0;border-bottom:1px solid var(--rail-color)}
 .ssp-info .ssp-acts button:not(.spot-key):active,.tlv-b .ssp-acts button:not(.spot-key):active{transform:translateY(2px)}
 .ssp-m{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 46px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 24px);background:#000}
@@ -4093,24 +4143,12 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
 .ns-mot{width:100%;resize:vertical;cursor:text;line-height:1.45;
   white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;text-overflow:clip}
 .ns-note:empty{display:none}
-/* La carte et la grille placent la tuile d’ajout au même endroit. */
-#rdr-plus{position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;padding-bottom:0}
-#rdr-plus .tl-add{pointer-events:auto}
-#rdr-plus[hidden],body:is(.rdr-grid,.rdr-voir,.is-nspot,.rdr-pique) #rdr-plus{display:none}
-#rdr-mode{position:absolute;z-index:6;left:50%;translate:-50% 0;bottom:calc(var(--lvj-h) + 20px)}
-#rdr-locate{position:absolute;z-index:6;left:var(--loc-x,82%);top:var(--loc-y,67%);translate:-50% -50%;
-  --k2-d:40px;--joy-vue:#33333a}
-#rdr-locate>img{pointer-events:none;transition:transform .12s ease}
-#rdr-locate:is(:active,.is-press,.is-tap)>img{transform:translateY(4px);transition-duration:.035s}
-#rdr-locate[aria-busy="true"]>img{opacity:.45}
+#rdr-plus[hidden],body:is(.rdr-voir,.is-nspot,.rdr-pique) #rdr-plus{display:none}
+#rdr-locate{position:absolute;z-index:6;left:var(--loc-x,82%);top:var(--loc-y,67%)}
 #rdr-loc-note{position:absolute;z-index:6;left:clamp(80px,var(--loc-x,80%),calc(100% - 80px));top:calc(var(--loc-y,67%) - 38px);translate:-50% -50%;
   margin:0;text-align:right;pointer-events:none}
 body:is(.rdr-grid,.rdr-voir,.rdr-pique,.is-nspot) :is(#rdr-locate,#rdr-loc-note),
 body:has(:is(#rdr-sf,#rdr-pick):not([hidden])) :is(#rdr-locate,#rdr-loc-note){visibility:hidden}
-#rdr-mode .k2l{display:flex;gap:8px}
-#rdr-mode .k2l span{color:#8a8a92}
-#rdr-m-sel[aria-pressed="false"] .rdr-map-label,#rdr-m-sel[aria-pressed="true"] .rdr-grid-label,
-#rdr-mode .is-press .k2l span,#rdr-mode :active .k2l span{color:#fff}
 body:is(.rdr-voir,.rdr-pique,.is-nspot) #rdr-mode,
 body:has(:is(#rdr-sf,#rdr-pick):not([hidden])) :is(#rdr-mode,#rdr-plus){visibility:hidden}
 #rdr-pique{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 64px);z-index:9;
@@ -4149,8 +4187,6 @@ body:is(.is-nspot,.is-media-take) #lvjoy{opacity:0;visibility:hidden;pointer-eve
 #rdr-g::-webkit-scrollbar{display:none}
 body.rdr-grid #rdr-g{display:block}
 /* Les photos et le halo reprennent le disque et la couleur des spots de la carte. */
-#rdr-g .tlg{gap:14px;padding-inline:12px}
-#rdr-g .tl,#rdr-plus .tl{border-radius:50%}
 #rdr-g .tl[data-cle]{box-shadow:0 3px 14px color-mix(in srgb,var(--spot-intent) 55%,transparent)}
 @media(hover:hover){
   #rdr-g .tl[data-cle]:hover{box-shadow:0 3px 20px color-mix(in srgb,var(--spot-intent) 72%,transparent)}
@@ -4161,7 +4197,6 @@ body.rdr-grid #rdr-g{display:block}
 #rdr-g .tl-bx .habit .h-body{padding:3px 15% 0;background:none}
 #rdr-g .tl-bx .v-col{width:100%;min-width:0}
 #rdr-g .tl-bx .v-name{font:400 clamp(12px,3.8vw,16px)/1.15 Quantico,sans-serif;text-align:center;overflow-wrap:anywhere}
-#rdr-g .tl-time{font-size:clamp(10px,2.7vw,12px)}
 #rdr-g .tl-v{top:15%;right:18%}
 body.rdr-grid :is(#rdr-map,#rdr-base){display:none}
 /* Le polaroid, par-dessus : le fil TikTok, aimanté, un spot par écran. */
@@ -4202,13 +4237,32 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap{position:fixed;inset:0;z-index:240;display:flex;align-items:flex-start;justify-content:center;
   background:rgba(0,0,0,.72);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .32s}
 #cap.is-on{opacity:1;visibility:visible;transition:opacity .28s ease}
-#cap-in{margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
+#cap-in{position:relative;margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
+  --capk-d:clamp(56px,16vw,68px);--capk-pas:calc(var(--capk-d) + 18px);
   background:#000;border-radius:14px;padding:16px;transform-origin:var(--cx,50%) var(--cy,0px);
   transform:scale(.6);opacity:0;transition:transform .34s var(--gate-ease),opacity .25s ease}
 #cap.is-on #cap-in{transform:none;opacity:1}
 /* 27/10 — en ligne : la même feuille, DANS le panneau qui l'a demandée (la suite du geste, pas une fenêtre de plus) */
 #cap-in.is-inline{margin-top:0;width:min(92vw,420px);padding:0;background:none;border-radius:0;transform:none;opacity:1}
-#cap-row{display:flex;gap:8px}
+#cap:has(#cap-row:not([hidden])){align-items:safe center;overflow-y:auto}
+#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){margin-top:max(48px,env(safe-area-inset-top));background:none}
+/* Les quatre capuchons ont le même diamètre. Le pas est identique sur les deux axes. */
+#cap-row{display:grid;grid-template-columns:repeat(3,var(--capk-pas));grid-template-rows:repeat(3,var(--capk-pas));
+  justify-content:center}
+#cap-row>.higher-info-key{grid-area:1/2}
+#cap-row>[data-capk="photo"]{grid-area:2/1}
+#cap-row>[data-capk="video"]{grid-area:2/3}
+#cap-row>[data-capk="file"]{grid-area:3/2}
+#cap-row .k2r{justify-content:flex-start;gap:7px;--k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
+#cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;width:44%;height:44%}
+#cap-row .higher-info-icon{width:60%;height:60%}
+#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
+#cap-aide{left:50%;bottom:calc(100% + 22px);translate:-50% 0;color:#e4e4ed;font:400 12px/1.55 'Space Mono',monospace}
+#cap-aide p{margin:0;text-wrap:pretty}
+#cap-aide p+p{margin-top:8px}
+#cap-aide strong{color:#fff}
+#cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
 .cap-b{flex:1;min-width:0;min-height:66px;border:0;border-bottom:2px solid var(--rail-color);border-radius:0;padding:12px 6px;
   background:#15151b;color:#e4e4ed;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .14s;
   font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
@@ -4238,7 +4292,44 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .take-rail button[aria-current="step"]{border-color:#a7a7ba;background:#272740;color:#fff}
 .take-rail button.is-done{border-color:var(--rail-color);color:#d8d8e1}
 .take-rail button:disabled{color:#777783;cursor:default}
-@media(max-width:580px){.take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
+.take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:580px){.take-rail.is-spot{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#rdr-new .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
+.take-grind-context{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.take-grind-context>i{display:block;width:18px;height:7px;background:var(--blue)}
+.take-grind-context>i+i{width:14px;background:var(--rep)}
+#rdr-new .take-grind.is-done{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+#rdr-new .take-grind[aria-current="step"]{box-shadow:inset 0 0 0 1px #fff}
+#rdr-new .take-grind:disabled{color:#b4b4c0}
+#rdr-new .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
+#rdr-new .take-space-time.is-done{border-color:rgba(255,255,255,.65);color:#e4e4ed}
+#rdr-new .take-space-time[aria-current="step"]{border-color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
+#rdr-new .take-space-time:disabled{border-color:rgba(255,255,255,.24);color:#8a8a92}
+#rdr-new :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
+#rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){
+  --capture-bas:clamp(16px,100dvh - 480px,76px);
+  padding:max(10px,env(safe-area-inset-top)) 14px max(var(--capture-bas),env(safe-area-inset-bottom))}
+#rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){margin-block:auto;padding-top:0}
+#rdr-new .sfg:has(>.ns-cap #cap-row:not([hidden]))>.sfl{text-align:center}
+#rdr-new .ns-cap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+@media(max-width:580px) and (min-height:521px){
+  #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){--capture-bas:clamp(16px,100dvh - 480px,126px)}
+}
+@media(max-height:520px){
+  #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #rdr-new:has(.ns-cap #cap-row:not([hidden]))>.side-close{margin-bottom:4px}
+  #rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){gap:8px}
+  #cap-in{--capk-d:clamp(30px,calc((100dvh - 200px) / 3 - 16px),56px);--capk-pas:calc(var(--capk-d) + 16px)}
+  #cap-row .k2r{gap:4px}
+}
+@media(max-height:520px) and (min-width:540px){
+  #rdr-new #cap-aide{left:calc(50% + 1.5 * var(--capk-pas) + 12px);bottom:auto;top:50%;
+    width:min(370px,calc((100vw - 3 * var(--capk-pas)) / 2 - 24px));translate:0 -50%}
+}
+@media(max-width:360px) and (min-height:521px){
+  #rdr-new #cap-aide{bottom:auto;top:calc(100% + 56px);width:calc(100vw - 24px);
+    max-height:clamp(34px,100dvh - 480px,112px);padding:6px 8px;font-size:11.5px;line-height:1.35}
+}
 .take-stage{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,460px);flex:none;padding-top:10px;outline:0}
 .take-stage h2{margin:0;color:#f6f6fa;text-align:center;
   font:700 14px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
@@ -4271,35 +4362,17 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 @keyframes take-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.take-stage.is-entering{animation:none}.cap-b{transition:none}}
 /* ══ fin LES ÉTAPES DE PRISE ══ */
-#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){
-  margin-top:max(56px,calc(env(safe-area-inset-top) + 48px),calc(46dvh - 150px));background:none
-}
-/* 06/12 (Wah) : « augmenter la taille des trois touches, adaptées à l'écran du téléphone, positionnées comme les
-   touches d'une manette PlayStation » + une quatrième, « un genre de Discover, très simple ». LE LOSANGE :
-   WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, le centre vide. Capuchons navy, comme la croix. */
-#cap-row{--capk-d:clamp(56px,16vw,68px);--capk-c:clamp(84px,24vw,104px);
-  display:grid;grid-template-columns:repeat(3,var(--capk-c));grid-template-rows:repeat(3,auto);
-  justify-content:center;align-items:center;gap:0}
-#cap-row>.cap-aide-k{grid-area:1/2}
-#cap-row>[data-capk="photo"]{grid-area:2/1}
-#cap-row>[data-capk="video"]{grid-area:2/3}
-#cap-row>[data-capk="file"]{grid-area:3/2}
-#cap-row .k2r{width:var(--capk-c);min-height:0;justify-content:center;gap:7px;
-  --k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
-#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
-#cap-row .cap-aide-k>.paper-key{--joy-vue:var(--blue)}
-#cap-row .paper-key>svg{stroke:currentColor;width:calc(var(--capk-d) * .44);height:calc(var(--capk-d) * .44)}
-#cap-row .cap-aide-k>.paper-key>svg{width:calc(var(--capk-d) * .56);height:calc(var(--capk-d) * .56)}
-#cap-row .cap-aide-k[aria-expanded="true"]>.paper-key>svg{stroke:#fff}
-#cap-row .k2r[aria-expanded="true"]>.paper-key::before{background-color:color-mix(in srgb,var(--joy-vue) 58%,#08080c)}
-#cap-row .k2r[aria-expanded="true"] .k2l{color:#fff}
-#cap-aide{width:min(100%,420px);align-self:center;margin:2px 0 0;padding:12px 16px;
-  color:#e4e4ed;text-align:center;font:400 clamp(14px,1.5vw,16px)/1.65 'Space Mono',monospace}
-#cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
-#cap-aide p{margin:0;text-wrap:pretty}
-#cap-aide p+p{margin-top:10px}
-#cap-aide strong{color:#fff}
-#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
+/* ══ LA FICHE i DU DISCOVER — tools/discover_info.css ══ */
+.higher-info-key{touch-action:manipulation}
+.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--navy);color:#fff}
+.higher-info-key>.paper-key>.higher-info-icon{width:48%;height:48%;fill:currentColor;stroke:none;font:italic 700 18px/1 'Montserrat',sans-serif}
+.higher-info{position:absolute;z-index:3;width:min(370px,calc(100% - 24px));
+  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:14px;background:#000;box-shadow:0 6px 24px #000;text-align:left}
+.higher-info[hidden]{display:none}
+.higher-info p+p{margin-top:8px}
+/* ══ fin LA FICHE i DU DISCOVER ══ */
+
 #lv-h-capture{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
   width:min(100%,460px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;
   justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
@@ -4312,7 +4385,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #prise-r{display:flex;gap:8px;width:min(92vw,420px)}
 #prise-preview{display:flex;justify-content:center;width:min(92vw,420px)}
 @media(max-height:520px){
-  #lv-h #cap-row{--capk-d:clamp(28px,calc((100dvh - var(--lvj-h) - 140px) / 3),56px)}
+  #lv-h #cap-in{--capk-d:clamp(28px,calc((100dvh - var(--lvj-h) - 140px) / 3),56px)}
   #lv-h #cap-row .k2r{gap:4px}
 }
 @media(hover:hover){.cap-b:hover,#cap-x:hover{color:#fff}}
@@ -4540,25 +4613,41 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 @media(hover:hover){.lv-tree:hover{color:#fff;opacity:1}}
 body.no-tree #lv-ram{display:none}
 /* Wah · 02/12/2026 : le contrôle Tree reste disponible sur desktop, masqué sur mobile. */
-@media(max-width:650px){#lv-tree-k{display:none!important}}
-/* Get inspired garde la recherche sur l’accueil personnel des membres. `chercherIci` contrôle les droits Club. */
-body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
-/* Le Discover prend tout l'écran PAR-DESSUS l'accueil, qui ne bouge pas dessous (`body.is-dc` : ses gestes sont rendus). */
-/* 17/11 — L'ILLUSTRATION D'UN ÉCRAN (`DISC`, `ILL`) : au-dessus du titre, faite des éléments du site — box natives (leurs
-   couleurs natives), la pièce TOTEHM, le badge [Higher], le GPT qui tourne. Le reste reste noir, blanc, gris. */
-/* LE CADRE, LE HAUT FIXE DE L'ÉCRAN, LA RÉDUCTION : la nomenclature (`tools/discover.css`, `is-illustre`, `--dc-ill-h`).
-   Ici, seulement ce que CES illustrations contiennent. */
-#lvd .dc-radar{display:block;width:var(--dc-ill-h);height:auto;aspect-ratio:1}
-/* Le Discover anime les mêmes touches que Refine dans une illustration non interactive. */
+@media(max-width:650px){:is(#lv-tree-home,#lv-tree-k){display:none!important}}
+/* Même récit. Chez le visiteur, c’est la vue haute du plateau #lv. */
+#lvd{--lvh-art-size:clamp(160px,30dvh,255px);--dc-ill-h:var(--lvh-art-size);--dc-ins-t:42px;--dc-ins-b:82px;
+  --lvh-gap:clamp(4px,1.8vw,12px);--lvh-key:clamp(44px,7dvh,60px);
+  --lvh-size:var(--gate-size);--lvh-section-gap:clamp(8px,2.1dvh,18px)}
+#lvd.is-spatial{position:absolute;background:transparent;pointer-events:auto}
+#lvd.is-spatial #lvd-x{display:none}
+#lvd.is-spatial:not(.is-open){pointer-events:none}
+#lvd.is-spatial:not(.is-open)>*{opacity:0}
+body.lv-dec #lvjoy{display:none}
+body.lv-dec:has(#lvd.is-open.is-last) #lvjoy{display:grid;grid-template-columns:48px;grid-template-rows:26px}
+body.lv-dec #lvjoy>:not(#lvn-dn){display:none}
+body.lv-dec #lvn-dn{grid-area:1/1}
+body.lv-dec #lv-slogan,body.lv-dec #lv-socket{visibility:hidden}
+body.is-dc #gate-logo.lvh-logo,body.is-dc #ast-front #gate-logo{animation:none}
+#lvd #gate-logo.lvh-logo{width:100%;height:100%}
+#lvd #gate-logo #gate-enter:not([inert]){pointer-events:auto}
+#lvd.is-spatial .lvh-center-copy{display:none}
+#lvd.is-overlay.is-arriving.is-open{transition:none}
+body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
+#lvd.is-arriving .lvh-nav,#lvd.is-arriving .sfv-g::after{visibility:hidden}
+#lvd .dc-radar{display:block;width:min(100%,var(--dc-ill-h));height:auto;aspect-ratio:1}
 #lvd .lsh-sf.dc-sf{position:relative;inset:auto;z-index:auto;width:100%;padding:0;background:none;overflow:visible}
-/* Les touches peuvent dépasser du cadre carré sans modifier la largeur mesurée par le Discover. */
-@supports(overflow-clip-margin:100vw){#lvd .lsh-sf.dc-sf{overflow:clip;overflow-clip-margin:100vw}}
-#lvd{--lvh-art-size:clamp(216px,32dvh,280px);--dc-ill-h:var(--lvh-art-size);--dc-ins-b:152px;--lvh-gap:clamp(6px,2.3vw,12px);--lvh-s:110px;
-  --lvh-paper-size:clamp(112px,17dvh,152px);--lvh-section-gap:clamp(16px,2.7dvh,26px);
-  --lvh-size:min(var(--lvh-s),calc((100vw - 2 * var(--dc-ins-x) - 2 * var(--lvh-gap)) / 3))}
+#lvd-tree{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease}
+#lvd[data-scene="inspiration"][data-preview="inspiration"][data-etape="2"] #lvd-tree{opacity:.42}
+#lvd-tree path{fill:none;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+#lvd-tree .fk{stroke-width:1.5;stroke-linecap:butt}
+#lvd-tree .fk.f2{stroke-width:1.2}
+#lvd-tree .fk.f3{stroke-width:1}
+#lvd-tree .puls{display:none}
+#lvd-tree circle{fill:#000;stroke-width:1.5}
 #lvd .dc-sf .sfg{width:100%;align-items:center}
-#lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:repeat(3,var(--lvh-size));
-  width:max-content;margin:0}
+#lvd .dc-sf .sfcmd{--gap:var(--lvh-gap);grid-template-columns:minmax(0,1fr) var(--lvh-size) minmax(0,1fr);
+  width:min(100%,calc(3 * var(--lvh-size) + 2 * var(--gap)));margin:0;align-items:center}
+#lvd .dc-sf :is(.sfv-s,.sfv-v) .sf-key{white-space:normal}
 #lvd .dc-sf .sfv-sq{z-index:0}
 #lvd .dc-sf .sfv-g{z-index:2}
 #lvd .dc-sf .sf-touch .sfv{transition-duration:.42s,.3s,.15s}
@@ -4578,33 +4667,28 @@ body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
 #lvd .dc-sf .sf-touch.is-grind-only .sfpile [data-v="repulsions"]{transform:translateY(-100%)}
 #lvd .dc-sf .sf-touch.is-grind-only .sfv-g>.sf-key{transition-delay:.28s}
 #lvd .dc-sf .sf-touch .sf-key{pointer-events:none}
+#lvd .dc-sf .sf-touch.is-grind .sfpile{pointer-events:none}
 #lvd .lvh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;
   transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
 #lvd .lvh-pp{opacity:1;transform-style:preserve-3d}
 #lvd .lvh-f,#lvd .lvh-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
-#lvd[data-scene="higher"] .lvh-f{--lvh-size:var(--lvh-paper-size)}
-#lvd.is-arriving .lvh-pp{transform:translate(var(--lvh-dx,0px),var(--lvh-dy,0px)) scale(var(--lvh-k,1))}
+#lvd[data-scene="higher"] :is(.sfv-s,.sfv-v){visibility:hidden}
 #lvd[data-scene="inspiration"] .lvh-pp{transform:rotateY(180deg)}
+#lvd[data-scene="inspiration"][data-preview="money"] .lvh-pp{transform:translateY(-5px) rotateY(180deg)}
 #lvd[data-scene="club"] .lvh-pp{transform:scale(.06);opacity:0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
 #lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
 #lvd .lvh-logo .glayer{transition:opacity .26s ease,filter .3s ease,transform .3s ease}
-#lvd .sfcmd.is-melt .lvh-logo .g-rail,#lvd .sfcmd.is-melt .lvh-logo .g-t,#lvd .sfcmd.is-melt .lvh-logo .g-wm{
+#lvd .sfcmd.is-melt .lvh-logo :is(.g-rail,.g-t,.g-wm,#gl-rail,#gl-t,#gl-wm){
   opacity:0;filter:blur(7px);transform:scale(1.14)}
 /* Le film se cale sur le même carré que le logo. */
-#lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .5s ease;pointer-events:none}
+#lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .5s ease;pointer-events:none;
+  mask:var(--perfo) center/100% 100% no-repeat}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
 #lvd[data-scene="higher"] .lvh-vid.is-pret{opacity:1}
-#lvd .lvh-polarity{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .25s ease}
-#lvd[data-scene="higher"][data-etape="2"] .lvh-polarity{opacity:1}
-#lvd[data-scene="higher"][data-etape="2"] .lvh-polarity + .lvh-logo{opacity:0}
-#lvd .lvh-polarity span{display:inline-flex;align-items:center;gap:4px;
-  font:700 clamp(14px,3vw,20px)/1 Quantico,sans-serif;color:#fff}
-#lvd .lvh-polarity b{padding:3px 6px;background:#642959}
-#lvd .lvh-polarity b:last-child{background:#253973}
 /* Les deux conversations restent au-dessus du Grind ou des cinq vues, mais sortent du petit carré de l'illustration :
    ce sont des captures à LIRE, pas des légendes. Leur largeur suit donc l'écran, avec une limite confortable. */
 #lvd .lvh-talk{width:min(100%,350px);margin-bottom:4px}
@@ -4631,20 +4715,19 @@ body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
   #lvd .lvh-gp-turn{padding:3px 6px;font-size:10px;line-height:1.25}
 }
 #lvd .lvh-gp-turn.is-user{background:#36363c;border-radius:6px}
-/* Le verso du dashboard dans le carré perforé du TOTEHM. */
-#lvd .lvh-pap{position:relative;width:var(--lvh-paper-size);height:var(--lvh-paper-size);flex:none;background:var(--perfo) 0 0/100% 100% no-repeat}
-#lvd .lvh-vs{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:7px}
-#lvd .lvh-q{width:100%;text-align:center;font:700 calc(var(--lvh-paper-size) * .23)/1.15 Quantico,sans-serif;
-  letter-spacing:.04em;color:#fbd5ca;min-height:1.15em;text-transform:uppercase}
-#lvd .lvh-q i{font-style:normal}
-#lvd .lvh-q::after{content:'';display:inline-block;width:.06em;height:.9em;background:#fbd5ca;vertical-align:-.08em;margin-left:.07em;opacity:0}
-#lvd .lvh-b.is-frappe .lvh-q::after{animation:dc-car 1s step-end infinite}
-#lvd .lvh-r{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;width:100%;opacity:0;transition:opacity .4s ease;
-  font:400 calc(var(--lvh-paper-size) * .113)/1.2 'Space Mono',monospace;color:#b8b8c2}
-#lvd .lvh-r .vs-month{flex-direction:row;align-items:baseline;gap:.3em}
-#lvd .lvh-r .vs-month :is(b,i){font:inherit;letter-spacing:0;text-transform:none}
-#lvd .lvh-r .vs-month b{font-weight:700;color:#fff}
-#lvd .lvh-b.is-res .lvh-r{opacity:1}
+/* Le verso utilise la tuile et le moteur de nom natifs. */
+#lvd .lvh-pap{position:relative;width:var(--lvh-size);aspect-ratio:1;flex:none}
+#lvd .lvh-nom{position:absolute;inset:0}
+#lvd .lvh-nom .tn-l{color:#fbd5ca}
+#lvd[data-preview="inspiration"] .lvh-nom{translate:0 -12%}
+#lvd .lvh-offer{position:absolute;inset:62% 0 auto;z-index:2;display:grid;gap:2px;text-align:center;
+  color:#d4d4d9;font:400 clamp(9px,calc(var(--lvh-size) * .1),11px)/1.2 'Space Mono',monospace;
+  opacity:0;visibility:hidden;transition:opacity .4s ease}
+#lvd .lvh-offer b{color:#fff}
+#lvd[data-preview="inspiration"][data-etape="2"] .lvh-offer{opacity:1;visibility:visible}
+#lvd .lvh-creator-line,#lvd .lvh-creator-details{margin:0;color:#d4d4d9;font:400 clamp(10px,1.55vw,12px)/1.55 'Space Mono',monospace}
+#lvd .lvh-creator-details{grid-column:1/-1}
+#lvd .lvh-creator-details b{font-weight:700;color:#fff}
 #lvd .lvh-rd{transform:scale(.72)}
 #lvd[data-scene="club"] .lvh-rd{opacity:1;transform:none}
 #lvd .lvh-what{opacity:0;visibility:hidden;transition:opacity .28s ease}
@@ -4653,27 +4736,32 @@ body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
 #lvd .lvh-screen{gap:var(--lvh-section-gap)}
 #lvd .lvh-title{margin:0;font:inherit;text-wrap:balance}
 #lvd .lvh-heading{display:grid;justify-items:center;gap:6px}
-#lvd .lvh-art{width:100%;margin:0;display:grid;justify-items:center;gap:6px}
+#lvd .lvh-art{width:100%;margin:0;display:grid;grid-template-columns:20% 60% 20%;align-items:center;justify-items:center;row-gap:6px}
+#lvd .lvh-art>.lvh-frame{grid-column:2;grid-row:1;width:100%}
+#lvd-info-anchor{grid-column:1;grid-row:1}
+#lvd .lvh-art>:is(.lvh-talk,.lvh-creator-line){grid-column:1/-1}
 #lvd .lvh-frame{height:calc(var(--lvh-size) + 4px)}
-#lvd :is([data-scene="higher"],[data-scene="inspiration"]) .lvh-frame{height:calc(var(--lvh-paper-size) + 4px)}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-first{display:grid;justify-items:center}
 #lvd .lvh-talk[aria-hidden="true"]{display:none}
-#lvd-info-key{--k2-d:28px;margin-inline-start:.35em;vertical-align:middle;visibility:hidden;
-  font:italic 900 17px/1 'Montserrat',sans-serif;touch-action:manipulation}
-#lvd[data-actions-ready] #lvd-info-key{visibility:visible}
-#lvd-info-key[aria-expanded="true"]{color:#fff}
-#lvd-info{position:absolute;z-index:3;width:min(380px,calc(100% - 24px));
-  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;
-  padding:16px;border:1px solid #45454b;border-radius:10px;background:#000;text-align:left}
-#lvd-info .lvh-science{margin:0 0 8px;font-size:10px;line-height:1.4;color:#aaaab1}
+#lvd-info-key{--k2r-w:var(--lvh-key);--k2r-h:var(--lvh-key);visibility:hidden}
+#lvd[data-tabs-ready] #lvd-info-key{visibility:visible}
+#lvd-info .lvh-science+p{margin-top:8px}
+#lvd-info .lvh-science{font-size:10px;line-height:1.4;color:#aaaab1}
 #lvd .lvh-subtitle{margin:0;font:400 clamp(15px,4.2vw,21px)/1.2 Quantico,sans-serif;color:#fff}
 #lvd .lvh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
-  width:min(100%,360px);--k2r-w:60px;--k2r-h:60px;opacity:0;visibility:hidden;transition:opacity .24s ease}
+  width:min(100%,360px);--k2r-w:var(--lvh-key);--k2r-h:var(--lvh-key);opacity:0;visibility:hidden;transition:opacity .24s ease}
 #lvd[data-tabs-ready] .is-on .lvh-tabs{opacity:1;visibility:visible}
 #lvd .lvh-tabs .k2r{min-height:44px;touch-action:manipulation;gap:8px}
 #lvd .lvh-tabs .k2k{display:grid;place-items:center;border-radius:50%;color:#bbbcc6}
-#lvd .lvh-tabs .k2k>svg{width:27px;height:27px;fill:currentColor;stroke:none}
+#lvd .lvh-tabs .k2k>svg{width:52%;height:52%;fill:currentColor;stroke:none}
+#lvd .lvh-tabs .k2k>.lv-object-glyph{fill:none;stroke:currentColor}
+#lvd .lvh-creator-tabs{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,240px)}
+#lvd-tab-inspiration{--creator-accent:#639922}
+#lvd-tab-money{--creator-accent:#fcbe21}
+#lvd .lvh-creator-tabs .paper-key::before{box-shadow:0 4px 0 color-mix(in srgb,var(--creator-accent) 46%,#0b0b0b),0 6px 5px #0008}
+#lvd .lvh-creator-tabs [aria-selected="true"] .paper-key::before{box-shadow:0 4px 0 var(--creator-accent),0 6px 5px #0008}
+#lvd .lvh-creator-tabs .k2r:is(:active,.is-press,.is-tap)>.paper-key::before{box-shadow:inset 0 1px 2px #000b}
 #lvd .lvh-key-logo{inset:10px}
 #lvd .lvh-tabs .k2l{display:flex;align-items:center;gap:4px;min-height:16px;
   font-size:11px;letter-spacing:0;text-transform:none;color:#b8b8bf}
@@ -4685,60 +4773,34 @@ body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
 #lvd .lvh-tabs .k2l{flex-direction:column;gap:3px;line-height:1.1;white-space:nowrap;min-height:30px}
 #lvd .lvh-tab-badge{display:block;width:48px;height:16px}
 #lvd .lvh-totehm{letter-spacing:0px!important;white-space:nowrap}
-#lvd :is(.lvh-negative,.lvh-power){display:inline-grid;padding:.02em .22em;color:#fff;white-space:nowrap}
-#lvd :is(.lvh-negative,.lvh-power)>span,#lvd :is(.lvh-negative,.lvh-power)::after{grid-area:1/1}
-#lvd :is(.lvh-negative,.lvh-power)::after{content:attr(data-largeur);visibility:hidden}
-#lvd .lvh-negative{background:#642959}
-#lvd .lvh-power{background:#253973}
-#lvd .lvh-actions{bottom:92px;visibility:hidden}
-#lvd[data-actions-ready] .lvh-actions{visibility:visible}
-#lvd-cta{min-height:52px;max-width:100%;padding:4px 0;gap:.4em;border-radius:0;
-  background:none;box-shadow:none;font:700 clamp(16px,5.1vw,28px)/1.1 Quantico,sans-serif;letter-spacing:0;text-transform:none}
-#lvd .lvh-cta-badge{display:block;flex:none;width:clamp(112px,41vw,186px);height:auto;aspect-ratio:3}
-@media(hover:hover){#lvd-cta:hover{filter:brightness(1.25)}}
+#lvd :is(.lvh-negative,.lvh-power){color:#fff;box-decoration-break:clone}
+#lvd :is(.lvh-negative,.lvh-power).has-word{padding:.02em .18em}
+#lvd .lvh-negative.has-word{background:#642959}
+#lvd .lvh-power.has-word{background:#253973}
+#lvd .lvh-subtitle:not(:has(.lvh-power.has-word)) .lvh-bridge{visibility:hidden}
 #lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3}
-@media(max-height:760px){
-  #lvd{--dc-ins-t:66px;--dc-ins-b:164px;--lvh-art-size:clamp(199px,32dvh,240px);
-    --lvh-paper-size:clamp(108px,18dvh,128px);--lvh-section-gap:13px}
-  #lvd .lvh-talk{margin-bottom:0}
-  #lvd .lvh-talk-card{gap:2px;padding-block:5px}
-  #lvd .lvh-tabs{--k2r-w:52px;--k2r-h:52px}
-  #lvd .lvh-key-logo{inset:8px}
-}
 @media(max-height:660px){
-  #lvd{--dc-ins-t:52px;--dc-ins-b:130px;--lvh-art-size:clamp(176px,33dvh,205px);
-    --lvh-paper-size:clamp(96px,18dvh,118px);--lvh-section-gap:8px}
-  #lvd .lvh-actions{bottom:67px}
-  #lvd .lvh-tabs{--k2r-w:46px;--k2r-h:46px}
+  #lvd{--dc-ins-t:28px;--dc-ins-b:66px;--lvh-art-size:clamp(124px,28dvh,190px);--lvh-section-gap:8px}
+  #lvd .lvh-talk{margin-bottom:0}
   #lvd .lvh-key-logo{inset:7px}
 }
-@media(min-height:621px) and (max-height:660px){
-  #lvd{--dc-ins-b:157px}
-  #lvd .lvh-actions{bottom:84px}
-}
-@media(max-width:360px) and (max-height:620px){
-  #lvd{--dc-ins-b:142px}
-  #lvd .lvh-tg .lvh-talk-card{grid-template-columns:max-content minmax(0,1fr);column-gap:8px;align-items:center}
-  #lvd .lvh-tg :is(.lvh-tg-from,.lvh-tg-why,.lvh-tg-actions){grid-column:1/-1}
-}
 @media(max-height:500px) and (min-width:600px){
-  #lvd{--dc-ins-t:46px;--dc-ins-b:106px;--lvh-art-size:clamp(132px,43dvh,195px);--lvh-paper-size:clamp(86px,26dvh,120px);
-    --lvh-size:min(var(--lvh-s),22dvh,calc((50vw - var(--dc-ins-x) - 24px - 2 * var(--lvh-gap)) / 3))}
-  #lvd .lvh-actions,#lvd.is-last .lvh-actions{bottom:45px}
-  #lvd .lvh-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas:"title art" "copy art";
-    align-content:center;justify-items:center;gap:10px 24px}
-  #lvd .lvh-screen>:is(.lvh-heading,.lvh-title){grid-area:title}
-  #lvd .lvh-art{grid-area:art;align-self:center}
-  #lvd .lvh-first{grid-area:copy}
-  #lvd .lvh-cta-badge{width:144px}
+  #lvd{--dc-ins-t:24px;--dc-ins-b:54px;--lvh-art-size:min(155px,40dvh)}
+  #lvd .lvh-screen{gap:7px}
+  #lvd .lvh-talk-card{padding:5px 8px}
   #lvd .lvh-tabs .k2l{font-size:10px}
   #lvd .dc-sf .sfpile .sf-key{font-size:clamp(7px,1.8dvh,9px)}
-  #lvd .lvh-tabs{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
-  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-polarity,.lvh-vid,.lvh-r,.lvh-what,.lvh-tabs,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfv-g>.sf-key,.dc-sf .sf-touch .sfpile,.dc-sf .sfpile .sf-key){transition:none}
+  #lvd :is(.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-what,.lvh-tabs,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfpile),
+  #lvd-tree,#lvd .lvh-offer{transition:none}
 }
+@media(prefers-reduced-motion:no-preference){
+  #lvd[data-preview="inspiration"] .lvh-nom .tn-l{animation:lvh-creator-letter .1s step-end .34s both}
+  #lvd[data-preview="inspiration"] .lvh-nom .tn-l:nth-child(2){animation-delay:.46s}
+  #lvd[data-preview="inspiration"] .lvh-nom .tn-l:nth-child(3){animation-delay:.58s}
+}
+@keyframes lvh-creator-letter{from{opacity:0}to{opacity:1}}
 /* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
 /* La face des boutons du Discover remplace les filets et le relief colorés. */
 :is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
@@ -4773,9 +4835,6 @@ body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
   color:var(--com-key-label,#8a8a92)!important;
   text-decoration:none!important
 }
-#rdr-mode .k2l span{color:#8a8a92!important}
-#rdr-m-sel[aria-pressed="false"] .rdr-map-label,
-#rdr-m-sel[aria-pressed="true"] .rdr-grid-label{font-weight:700}
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -4916,6 +4975,10 @@ div:not(:has(> :not(br,wbr))):hover,
 #lv-diag:hover,
 .lvs-sci:hover,
 .lvs-sci b:hover,
+#lv-aux-keys .k2l:hover,
+#rdr-flt .k2l:hover,
+#rdr-mode .k2l span:hover,
+.spot-grid .tl-add-title:hover,
 #lv-m-sel:hover,
 #lv-m-say:hover,
 .lvm-who:hover,
@@ -4975,6 +5038,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #srch-res .srch-sub:hover,
 .tl-file:hover,
 .tlv-file:hover,
+.tl-add-title:hover,
 .tlv-note:hover,
 .tlv-l:hover,
 .media-sel .k2l:hover,
@@ -4983,6 +5047,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #spass .sp-p:hover,
 #spass .sp-r i:hover,
 .lsh-sf .sf-aj:hover,
+.sd-tag:hover,
 .spot-key.k2r>.paper-key:hover,
 .spot-key.k2r .k2l:hover,
 .spot-key[data-share]>.paper-key:hover,
@@ -4991,7 +5056,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .spot-key.is-sur>.paper-key:hover,
 .spot-key.k2r.is-sur .k2l:hover,
 .spot-loupe:hover,
-.sd-tag:hover,
 .ssp-par:hover,
 .ssp-by:hover,
 .card-more summary:hover,
@@ -5009,21 +5073,22 @@ div:not(:has(> :not(br,wbr))):hover,
 .ns-def:hover,
 .ns-note-g:hover,
 .ns-hit:hover,
-#rdr-mode .k2l span:hover,
 #rdr-pique:hover,
 #rdr-map-credit:hover,
 #rdr-map-note:hover,
 .mf-x:hover,
+#cap-row .paper-key:hover,
+#cap-row .k2l:hover,
+#cap-aide:hover,
 .cap-b:hover,
 .take-rail button.is-done:hover,
+#rdr-new .take-space-time:hover,
+#rdr-new .take-space-time.is-done:hover,
 .take-stage h2:hover,
 .lsh-sf .take-stage .sfl:hover,
 .take-secondary:hover,
 .take-preview figcaption:hover,
 .take-summary .ns-tag:hover,
-#cap-row .paper-key:hover,
-#cap-aide:hover,
-#cap-row .k2l:hover,
 .tw .tn-l:hover,
 .dc:hover,
 .dc-p:hover,
@@ -5045,9 +5110,11 @@ div:not(:has(> :not(br,wbr))):hover,
 #lvd .lvh-tg-why:hover,
 #lvd .lvh-tg-actions .k2k:hover,
 #lvd .lvh-gp-turn:hover,
-#lvd .lvh-q:hover,
-#lvd .lvh-r:hover,
-#lvd .lvh-science:hover,
+#lvd .lvh-nom .tn-l:hover,
+#lvd .lvh-offer:hover,
+#lvd .lvh-creator-line:hover,
+#lvd .lvh-creator-details:hover,
+#lvd-info .lvh-science:hover,
 #lvd .lvh-tabs .k2k:hover,
 #lvd .lvh-tabs .k2l:hover,
 .k2r .k2l span:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
@@ -5258,7 +5325,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <svg class="glayer" id="gl-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"    aria-hidden="true"><defs><clipPath id="tgr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#tgr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#tgr_95349ecf51)"><g clip-path="url(#tgr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></svg>
           <svg class="glayer" id="gl-t"    viewBox="79.832 47.921 66.789 66.932"    preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tgt_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="tgt_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="tgt_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="tgt_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#tgt_ffb4264ddd)"><g clip-path="url(#tgt_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#tgt_0eae0d8cca)"><g clip-path="url(#tgt_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#tgt_92fddf9f0e)"><g clip-path="url(#tgt_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#tgt_7d4c700d36)"><g clip-path="url(#tgt_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></svg>
           <svg class="glayer" id="gl-wm"   viewBox="74.997 121.602 77.584 46.683"   preserveAspectRatio="none" aria-hidden="true"><defs><g/><clipPath id="tgw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#tgw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></svg>
-          <button id="gate-enter" type="button" aria-label="Build your strategy"></button>
+          <button id="gate-enter" class="k2r" type="button" aria-label="Build your strategy"></button>
         </div><!-- /#gate-logo -->
         <!-- 12/10 : le NOM, écrit sur le papier, dans son navy (Wah). Hors des quatre calques :
              la déconstruction ne le mesure pas, il s'efface quand elle part. -->
@@ -5383,19 +5450,18 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
          son socle processor tout en retournant le totehm en mode verso, avec l'invitation directe à entrer un
          identifiant ». La saisie vit SUR le dos du papier agrandi (`MB`), ancrée en haut (le clavier mange le bas). -->
     <div id="lv-c-acts" class="lv-act">
-      <div id="lv-keys" class="lv-act" role="group" aria-label="Controller keys">
-        <button type="button" id="lv-m-sel" class="hide" data-hover-art aria-label="Return to Mine"><span class="lvm-lab">Mine</span><span class="lvm-who" id="lv-m-who"></span></button>
-        <button type="button" id="lv-tree-k" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Tree">
-          <i class="k2k" aria-hidden="true"></i><span class="k2l">Tree</span>
+      <button type="button" id="lv-m-sel" class="hide" data-hover-art aria-label="Return to Mine"><span class="lvm-lab">Mine</span><span class="lvm-who" id="lv-m-who"></span></button>
+      <div id="lv-aux-keys">
+        <button type="button" id="lv-search-k" class="k2r is-select" data-hover-art aria-label="Search a TOTEHM">
+          <span class="k2k" aria-hidden="true"></span><span class="k2l">Search a TOTEHM</span>
         </button>
-        <div id="lv-search-key" class="k2r lv-round" data-hover-art>
-          <button type="button" id="lv-search-k" class="k2" aria-label="Get inspired">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
-          </button>
-          <span class="k2l" aria-hidden="true">Get inspired</span>
-        </div>
-        <button type="button" id="lv-great" class="k2r is-start" data-hover-art aria-label="Discover your greatness"><i class="k2k" aria-hidden="true"></i><span class="k2l">Greatness</span></button>
+        <button type="button" id="lv-great" class="k2r is-start" aria-label="Discover your greatness" data-hover-art>
+          <span class="k2k" aria-hidden="true"></span><span class="k2l">Greatness</span>
+        </button>
       </div>
+      <button type="button" id="lv-tree-home" class="k2r is-select" data-hover-art aria-pressed="false">
+        <span class="k2k" aria-hidden="true"></span><span class="k2l">Tree</span>
+      </button>
       <p id="lv-m-say" role="status" aria-live="polite"></p>
       <!-- 25/10 — LE RÉSULTAT D'UNE RECHERCHE QUAND IL FAUT S'ABONNER (Wah : « le mode résultat recherche pour la
            souscription à un Totehm … est devenu totalement obsolète »). Plus de texte au dos d'un papier géant : le papier
@@ -5487,16 +5553,14 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <div id="rdr-sf" class="lsh-sf lv-act" role="dialog" aria-label="Refine the spots" hidden></div>
       <!-- 27/10 : prendre un spot ICI (NOW · LATER, pas à pas), le « + » de la MAP, et la pose d'un point sur le globe -->
       <div id="rdr-new" class="lsh-sf lv-act" role="dialog" aria-label="Add a spot" hidden></div>
-      <div id="rdr-plus" class="tlg" hidden>
-        <button type="button" class="tl tl-add" data-nspot="" aria-label="Add a Spot to Grind"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Spot<br>to Grind</span></button>
-      </div>
+      <div id="rdr-plus" class="spot-grid" hidden></div>
       <div id="rdr-mode" class="lv-act">
         <button type="button" id="rdr-m-sel" class="k2r is-select" data-hover-art aria-label="Grid view" aria-pressed="false" aria-controls="rdr-map rdr-g">
           <i class="k2k" aria-hidden="true"></i>
-          <span class="k2l" aria-hidden="true"><span class="rdr-map-label">Map</span><span class="rdr-grid-label">Grid</span></span>
+          <span class="k2l" aria-hidden="true"><span class="spot-mode-primary">Map</span><span class="spot-mode-grid">Grid</span></span>
         </button>
       </div>
-      <button type="button" id="rdr-locate" class="k2 lv-act" data-hover-art aria-label="Center on my location">
+      <button type="button" id="rdr-locate" class="k2 lv-act spot-location" data-hover-art aria-label="Center on my location">
         <img src="/assets/figher-club.svg" width="20" height="20" alt="">
       </button>
       <p id="rdr-loc-note" class="lv-note" role="status"></p>
@@ -5529,12 +5593,12 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 </div>
 
 <!-- Le Discover de Greatness. Le TOTEHM ouvre le récit, accompagne les usages et rejoint le radar du Club. -->
-<div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="lvd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
+<div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-x" id="lvd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
+  <svg id="lvd-tree" aria-hidden="true"></svg>
   <div class="dc-hero"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
-  <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <div class="dc-stage">
     <div class="dc-s lvh-screen" data-scene="totehm">
-      <h2 class="lvh-title"><span class="dc-tw">Architect your greatness.</span><span id="lvd-info-anchor">&#8288;<button class="k2" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span aria-hidden="true">i</span></button></span></h2>
+      <h2 class="lvh-title"><span class="dc-tw">Architect your greatness.</span></h2>
       <figure class="lvh-art">
         <div class="lvh-talk lvh-what lvh-tg" data-talk="telegram" aria-hidden="true"><div class="lvh-talk-card">
           <span class="lvh-tg-from"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg> my Telegram · Example</span>
@@ -5551,77 +5615,100 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <span class="lvh-gp-turn"><b>GPT</b> · Try a 20-minute circuit at the Parque Eduardo VII pull-up bars.</span>
         </div></div>
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+        <figcaption class="lvh-what lvh-creator-line" id="lvd-strategy-line">Build your strategy. Share your grind, your vision and your story.</figcaption>
       </figure>
       <div class="lvh-first">
         <div class="lvh-tabs" role="tablist" aria-label="Choose a tool">
           <!-- Glyphes Telegram et ChatGPT de Simple Icons. -->
-          <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-porte="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="Higher my strategy">
+          <button class="k2r" type="button" id="lvd-tab-totehm" role="tab" data-preview="totehm" data-title="Architect your greatness." aria-controls="lvd-copy-totehm" aria-selected="true" aria-label="Higher my strategy">
             <span class="k2k paper-key" aria-hidden="true"></span>
             <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my strategy</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher my Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
-            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+          <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher my Telegram" role="tab" data-preview="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#command-telegram"/></svg></span>
             <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my Telegram</span>
           </button>
-          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher my GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Choose your next move toward greatness." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
-            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
+          <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher my GPT" role="tab" data-preview="chatgpt" data-title="Choose your next move toward greatness." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#command-chatgpt"/></svg></span>
             <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my GPT</span>
           </button>
         </div>
       </div>
     </div>
-    <div class="dc-s lvh-screen" data-scene="higher" data-cta="higher">
+    <div class="dc-s lvh-screen" data-scene="inspiration">
+      <div class="lvh-heading">
+        <h2 class="lvh-title"><span class="dc-tw">Learn from people who’ve achieved greatness.</span></h2>
+        <p class="lvh-what lvh-creator-line">Follow the grind, not the fame.</p>
+      </div>
+      <figure class="lvh-art">
+        <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+        <figcaption class="lvh-what lvh-creator-details">
+          <span data-creator-copy="inspiration"><b>Strategy</b> · Grind, Vision, Story<br><b>Spots</b> · Shared places to practise</span>
+          <span data-creator-copy="money" hidden><b>Yearly subscription</b><br>Price and shared access set by the creator</span>
+        </figcaption>
+      </figure>
+      <div class="lvh-first">
+        <div class="lvh-tabs lvh-creator-tabs" role="tablist" aria-label="Creator Economy">
+          <button class="k2r" id="lvd-tab-inspiration" type="button" role="tab" data-preview="inspiration" data-title="Learn from people who’ve achieved greatness." aria-label="Higher my inspiration" aria-controls="lvd-copy-inspiration" aria-selected="true">
+            <span class="k2k paper-key" aria-hidden="true"><svg class="lv-object-glyph" viewBox="0 0 32 32"><use href="#command-inspiration"/></svg></span>
+            <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my inspiration</span>
+          </button>
+          <button class="k2r" id="lvd-tab-money" type="button" role="tab" data-preview="money" data-title="Get paid for sharing your strategy." aria-label="Higher my money" aria-controls="lvd-copy-money" aria-selected="false" tabindex="-1">
+            <span class="k2k paper-key" aria-hidden="true"><svg class="lv-object-glyph" viewBox="0 0 32 32"><use href="#command-money"/></svg></span>
+            <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my money</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="dc-s lvh-screen" data-scene="higher">
       <div class="lvh-heading">
         <h2 class="lvh-title"><span class="dc-tw">Train your brain for greatness.</span></h2>
-        <p class="lvh-what lvh-subtitle">Turn <span class="lvh-negative" data-largeur="weakness"><span>negative</span></span> into <span class="lvh-power" data-largeur="confidence"><span>power</span></span>.</p>
+        <p class="lvh-what lvh-subtitle">Turn <span class="lvh-negative"><span>negative</span></span><span class="lvh-bridge"> into <span class="lvh-power"><span>power</span></span>.</span></p>
       </div>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       </figure>
     </div>
-    <div class="dc-s lvh-screen" data-scene="inspiration" data-cta="eco">
-      <h2 class="lvh-title"><span class="dc-tw">Learn from people who’ve achieved greatness.</span></h2>
-      <figure class="lvh-art">
-        <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-      </figure>
-    </div>
-    <div class="dc-s lvh-screen" data-scene="club" data-cta="club">
+    <div class="dc-s lvh-screen" data-scene="club">
       <h2 class="lvh-title"><span class="dc-tw">Bring your greatness to life.</span></h2>
       <figure class="lvh-art">
         <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+        <figcaption class="lvh-what lvh-creator-line">Grind together.</figcaption>
       </figure>
     </div>
   </div>
-  <div id="lvd-info" hidden data-dc-libre>
+  <div id="lvd-info-anchor"><button class="k2r higher-info-key" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span class="k2k paper-key" aria-hidden="true"></span></button></div>
+  <div id="lvd-info" class="higher-info" hidden data-dc-libre>
     <div id="lvd-copy-totehm" role="tabpanel" aria-labelledby="lvd-tab-totehm" data-info="totehm">
       <p class="dc-fine lvh-science">GROUNDED IN IMPLEMENTATION INTENTIONS, GOAL-DIRECTED CONTROL &amp; HABIT FORMATION</p>
-      <p class="dc-p">Shape your mind with intention and turn your deepest drives into daily momentum.</p>
+      <p class="dc-p">Build your strategy. Share the Grind, Vision and Story you choose to make accessible.</p>
     </div>
     <div id="lvd-copy-telegram" role="tabpanel" aria-labelledby="lvd-tab-telegram" data-info="telegram" hidden>
       <p class="dc-fine lvh-science">BUILT ON CUE-BASED RECALL, CONTEXTUAL TRIGGERS &amp; SPACED REINFORCEMENT</p>
-      <p class="dc-p">Bring your Grind into your day. Get timely reminders of what you committed to and why.</p>
+      <p class="dc-p">Get a Telegram reminder when a Habit is due, with the reason you chose it.</p>
     </div>
     <div id="lvd-copy-chatgpt" role="tabpanel" aria-labelledby="lvd-tab-chatgpt" data-info="chatgpt" hidden>
       <p class="dc-fine lvh-science">STRUCTURED AROUND COGNITIVE OFFLOADING &amp; EXECUTIVE DECISION SUPPORT</p>
-      <p class="dc-p">Bring your <span class="lvh-totehm">TOTEHM</span> into ChatGPT and turn what matters into a concrete next step.</p>
+      <p class="dc-p">Connect your <span class="lvh-totehm">TOTEHM</span> to ask ChatGPT for a next step. This read-only connection is separate from sharing with other members.</p>
     </div>
     <div data-info="higher" hidden>
       <p class="dc-fine lvh-science">BACKED BY COGNITIVE REAPPRAISAL, EMOTIONAL REGULATION &amp; EEG FOCUS RESEARCH</p>
-      <p class="dc-p">The TotehmPaper unlocks the Stoner Experience. Practice the mental performance techniques top performers use to sharpen their focus.</p>
+      <p class="dc-p">Unlock Stoner with the TotehmPaper and practise techniques for focus.</p>
     </div>
-    <div data-info="inspiration" hidden>
-      <p class="dc-fine lvh-science">ROOTED IN OBSERVATIONAL LEARNING, EXPERT MODELING &amp; DELIBERATE PRACTICE</p>
-      <p class="dc-p">Step inside a creator's <span class="lvh-totehm">TOTEHM</span> and experience high-level habits and frameworks in action.</p>
+    <div id="lvd-copy-inspiration" role="tabpanel" aria-labelledby="lvd-tab-inspiration" data-info="inspiration" hidden>
+      <p class="dc-p">Explore a creator’s shared Grind, Vision and Story. See their objectives, Habits, repulsions and the media behind them.</p>
+      <p class="dc-p">At a Spot shared with you, practise in the same place around the same intention and action. Go on your own, practise in silence or join others when the Spot allows it.</p>
+      <p class="dc-fine">Access to a TOTEHM does not automatically reveal a private location, live presence or identity, or arrange a meeting.</p>
+    </div>
+    <div id="lvd-copy-money" role="tabpanel" aria-labelledby="lvd-tab-money" data-info="money" hidden>
+      <p class="dc-p">Build your TOTEHM and choose which elements to share. In Monetize my TOTEHM, set a yearly price, complete the payout setup and open subscriptions.</p>
+      <p class="dc-fine">Subscribers get read-only access to the elements you share with them.</p>
     </div>
     <div data-info="club" hidden>
       <p class="dc-fine lvh-science">DRIVEN BY SOCIAL FACILITATION, SPATIAL ANCHORING &amp; COLLECTIVE MOMENTUM</p>
-      <p class="dc-p">A Totehm Spot is a time and place to practise a Habit with people who share your mindset or whose Grind speaks to you. Create one or find your next spot.</p>
+      <p class="dc-p">Turn a Habit into a real-world practice. Find a Spot to practise on your own or meet people who share your intention.</p>
     </div>
   </div>
-  <div class="dc-cta lvh-actions"><button class="dc-btn" id="lvd-cta" type="button" aria-label="Higher my strategy">
-    <svg class="lvh-cta-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>
-    <span class="lvh-cta-label">my strategy</span>
-  </button></div>
   <button class="k2 k2-x side-close" data-hover-art id="lvd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
@@ -5751,6 +5838,9 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           </div>
           <div class="lv-note vs-note" id="mw-gpt-note" role="status"></div>
         </section>
+        <div class="vs-item"><span class="vs-copy"><span class="vs-k">Stoner</span><span class="vs-h">The mental training on your TotehmPaper</span></span>
+          <button type="button" class="vs-act" id="mw-get-higher">Get <svg class="vs-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg></button>
+        </div>
         <section class="vs" id="mw-menu" aria-label="TotehmBot configuration">
           <header class="vs-head"><h3 class="vs-t">TotehmBot</h3><p class="vs-s">Habit check-ins in Telegram</p></header>
           <div class="vs-item">
@@ -5764,6 +5854,10 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <div class="tracking-panel"><div id="tracking-settings"></div></div>
           <div class="lv-note vs-note" id="mw-menu-note" role="status"></div>
         </section>
+      </div>
+      <div class="vs-acts srch-after" id="lv-dashboard-tools">
+        <button type="button" class="vs-act" id="lv-capture-k">Quick capture</button>
+        <button type="button" class="vs-act" id="lv-tree-k" aria-pressed="false">Tree</button>
       </div>
       <!-- Le compte : des BOUTONS (Delete demande un second tap), puis les conditions, la dernière entrée. -->
       <div class="vs-foot">
@@ -5793,6 +5887,18 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="command-inspiration" viewBox="0 0 32 32"><path class="lv-object-top" d="M16 4a8 8 0 0 0-5.8 13.5c1.2 1.3 1.8 2.4 1.8 3.5h8c0-1.1.6-2.2 1.8-3.5A8 8 0 0 0 16 4Z"/>
+              <path class="lv-object-edge" d="M12 21h8v3a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3z"/>
+              <path d="M12 24h8M3 12h2m22 0h2M5.5 4l1.7 1.7m17.6 0L26.5 4" fill="none"/>
+              <path d="m16 8.5 1.15 3.35L20.5 13l-3.35 1.15L16 17.5l-1.15-3.35L11.5 13l3.35-1.15z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="command-money" viewBox="0 0 32 32"><path class="lv-object-edge" d="M3 13 19 6l10 5v8l-16 7-10-5z"/>
+              <path class="lv-object-top" d="M3 13 19 6l10 5-16 7z"/>
+              <path d="M13 18v8M5 16.7l6 3m-6-.2 6 3M15 20.2l12-5.25m-12 8.05 12-5.25" fill="none"/>
+              <path d="m6 11.7 4-1.75 10 5v8l-4 1.75v-8z" fill="#d2d2d7" stroke="none"/>
+              <path d="M2-2a2.35 2.35 0 1 0 0 4M-2.7-.55H.8m-3 1.1h2.5" transform="translate(22.5 10.3) rotate(-24) scale(1.05 .82)"
+                fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
+    <symbol id="command-telegram" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
+    <symbol id="command-chatgpt" viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
     <symbol id="higher-word" viewBox="0 0 600 200"><defs><mask id="hw-holes"><rect width="600" height="200" fill="white"/><circle cx='60' cy='0' r='14' fill='black'/><circle cx='60' cy='200' r='14' fill='black'/><circle cx='140' cy='0' r='14' fill='black'/><circle cx='140' cy='200' r='14' fill='black'/><circle cx='220' cy='0' r='14' fill='black'/><circle cx='220' cy='200' r='14' fill='black'/><circle cx='300' cy='0' r='14' fill='black'/><circle cx='300' cy='200' r='14' fill='black'/><circle cx='380' cy='0' r='14' fill='black'/><circle cx='380' cy='200' r='14' fill='black'/><circle cx='460' cy='0' r='14' fill='black'/><circle cx='460' cy='200' r='14' fill='black'/><circle cx='540' cy='0' r='14' fill='black'/><circle cx='540' cy='200' r='14' fill='black'/><circle cx='0' cy='70' r='14' fill='black'/><circle cx='600' cy='70' r='14' fill='black'/><circle cx='0' cy='130' r='14' fill='black'/><circle cx='600' cy='130' r='14' fill='black'/></mask></defs><g mask="url(#hw-holes)"><rect width="600" height="200" fill="#fbd5ca"/><g fill="#333366" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></g></symbol>
     <symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" style="fill:var(--higher-paper,#333366)" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol>
   </defs>
@@ -6898,6 +7004,58 @@ function fichierPrise(f,nom){
   if(!f.size||(!photo&&f.size>52428800)) return {ok:false,why:'size'};
   return {ok:true,f,nom:nom||f.name||'',mime,url:URL.createObjectURL(f)};
 }
+/* ══ LA TOUCHE i DU DISCOVER — tools/discover_info.js ══ */
+function creerInfoHigher(cadre,touche,fiche,{survol=false,placementCSS=false,avantOuvrir,ignorerClic}={}){
+  touche.querySelector('.paper-key').innerHTML=
+    '<svg class="higher-info-icon" viewBox="0 0 24 24" focusable="false"><text x="12" y="18" text-anchor="middle">i</text></svg>';
+  let epinglee=false, sourisTouche=false, sourisFiche=false, focus=false, delai=0;
+  function placer(){
+    if(placementCSS||fiche.hidden) return;
+    const c=cadre.getBoundingClientRect(), b=touche.getBoundingClientRect();
+    const marge=12, largeur=fiche.offsetWidth, hauteur=fiche.offsetHeight;
+    const gauche=b.left-c.left+(b.width-largeur)/2;
+    const dessous=b.bottom-c.top+8, dessus=b.top-c.top-hauteur-8;
+    fiche.style.left=Math.max(marge,Math.min(gauche,c.width-largeur-marge))+'px';
+    fiche.style.top=Math.max(marge,Math.min(dessous+hauteur<=c.height-marge?dessous:dessus,c.height-hauteur-marge))+'px';
+  }
+  function peindre(){
+    const visible=epinglee||sourisTouche||sourisFiche||focus;
+    if(visible&&fiche.hidden) avantOuvrir?.();
+    fiche.hidden=!visible;
+    touche.setAttribute('aria-expanded',String(visible));
+    placer();
+  }
+  function fermer(){
+    clearTimeout(delai);
+    epinglee=sourisTouche=sourisFiche=focus=false;
+    peindre();
+  }
+  touche.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(epinglee) fermer();
+    else{ epinglee=true; peindre(); }
+  });
+  document.addEventListener('click',e=>{
+    if(!fiche.hidden&&!fiche.contains(e.target)&&!ignorerClic?.(e.target)) fermer();
+  });
+  if(survol){
+    for(const n of [touche,fiche]){
+      for(const type of ['pointerenter','pointerleave']){
+        n.addEventListener(type,e=>{
+          if(e.pointerType!=='mouse') return;
+          const entre=type==='pointerenter';
+          if(n===touche) sourisTouche=entre; else sourisFiche=entre;
+          clearTimeout(delai);
+          if(entre) peindre(); else delai=setTimeout(peindre,120);
+        });
+      }
+    }
+    touche.addEventListener('focus',()=>{ focus=touche.matches(':focus-visible'); peindre(); });
+    touche.addEventListener('blur',()=>{ focus=false; peindre(); });
+  }
+  return {placer,fermer};
+}
+/* ══ fin LA TOUCHE i DU DISCOVER ══ */
 /* ══ LA CAPTURE DE MÉDIA — copié de tools/spot_capture.js ══ */
 /* Une photo n'a pas besoin de plus de 1 600 px dans un TOTEHM : JPEG, rien d'autre ne sort de l'appareil. */
 async function emReduire(f){
@@ -6921,9 +7079,12 @@ function apercuPrise(url,type,nom=''){
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
   const a=etapes.findIndex(([k])=>k===actif);
   return '<nav class="sf-nav take-rail'+(etapes.length>4?' is-spot':'')+'" aria-label="'+nom+'">'
-    +etapes.map(([k,mot],i)=>'<button type="button" '+action+' data-v="'+k+'"'
-      +(i===a?' aria-current="step"':i<a?' class="is-done"':'')
-      +(occupe||!accessible(k)?' disabled':'')+'>'+mot+'</button>').join('')+'</nav>';
+    +etapes.map(([k,mot,style],i)=>{
+      const classes=[style,i<a?'is-done':''].filter(Boolean).join(' ');
+      const contexte=style==='take-grind'?'<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>':'';
+      return '<button type="button" '+action+' data-v="'+k+'"'+(classes?' class="'+classes+'"':'')
+        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+mot+contexte+'</button>';
+    }).join('')+'</nav>';
 }
 function actionPrise(attribut,nom,secondaire=false,inactive=false){
   return '<button type="button" '+attribut+' class="'+(secondaire?'take-secondary':'take-primary')+'"'
@@ -6968,6 +7129,18 @@ function creerCapture(autorisee){
   const diagC={ouvertures:0, envois:0};
   const vide={ouvrir(){}, fermer(){}, ouvert:()=>false, etat:()=>diagC};
   if(!root) return vide;
+  const toucheInfo=inn.querySelector('[data-capaide]'), fiche=$('cap-aide');
+  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
+  const textes={
+    prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
+    box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
+    spot:['Add a photo or video to your <strong>Totehm Spot</strong>.',pratique]
+  };
+  const contexte=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
+  const info=creerInfoHigher(inn,toucheInfo,fiche,{
+    survol:true,placementCSS:true,avantOuvrir:()=>{ fiche.innerHTML=textes[contexte()].map(t=>'<p>'+t+'</p>').join(''); }
+  });
+  window.__totehm_cap_aide=()=>({ouvert:!fiche.hidden,ou:contexte(),texte:fiche.textContent});
   let opt=null, flux=null, rec=null, morceaux=[], mode='', t0=0, tick=0, occupe=false, retour=null, hote=null;
   let depuisCam=0;
   const fichiers=new Map();
@@ -6977,6 +7150,7 @@ function creerCapture(autorisee){
   const peutCam=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!doigt();
   const dire=t=>{ note.textContent=t||''; };
   function arreterCam(){
+    info.fermer();
     depuisCam++;
     clearInterval(tick); tick=0; tt.textContent=''; shot.classList.remove('is-rec');
     if(rec){
@@ -7072,6 +7246,10 @@ function creerCapture(autorisee){
   /* Onglet caché : la caméra s'éteint (pas pendant un enregistrement, il finirait coupé). */
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&flux&&!(rec&&rec.state==='recording')){ arreterCam(); dire(''); } });
   window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!fiche.hidden){
+      e.preventDefault(); e.stopImmediatePropagation();
+      toucheInfo.focus({preventScroll:true}); info.fermer(); return;
+    }
     if(!root.classList.contains('is-on')) return;
     if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
     if(e.key==='Tab'){ const f=[...root.querySelectorAll('button:not(:disabled)')].filter(x=>x.getClientRects().length); if(!f.length) return;
@@ -7083,31 +7261,6 @@ function creerCapture(autorisee){
 }
 /* ══ fin LA CAPTURE DE MÉDIA ══ */
 const CAP=creerCapture(()=>!!me&&!RO);
-/* 06/12 (Wah) : la quatrième touche du losange, « un genre de Discover, très simple » : deux lignes qui disent quoi
-   prendre ici. Le texte suit l'endroit où la feuille est montée : la prise rapide, une box, un spot. */
-(()=>{
-  const inn=$('cap-in'), k=inn&&inn.querySelector('[data-capaide]'), aide=$('cap-aide'), cap=$('cap');
-  if(!k||!aide) return;
-  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
-  const TEXTES={
-    prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
-    box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
-    spot:['Add a photo or video to your <strong>Totehm Spot</strong>.',pratique]
-  };
-  const ou=()=>inn.closest('.ns-cap')?'spot':inn.closest('.sf-cap')?'box':'prise';
-  const montrer=v=>{
-    k.setAttribute('aria-expanded',v?'true':'false'); aide.hidden=!v;
-    if(v) aide.innerHTML=TEXTES[ou()].map(texte=>'<p>'+texte+'</p>').join('');
-  };
-  k.addEventListener('click',e=>{ e.stopPropagation(); montrer(aide.hidden); });
-  inn.addEventListener('click',e=>{ if(e.target.closest('[data-capk]')) montrer(false); });
-  if(cap){
-    const observer=new MutationObserver(()=>{ if(!cap.classList.contains('is-on')&&!inn.classList.contains('is-inline')) montrer(false); });
-    for(const n of [cap,inn]) observer.observe(n,{attributes:true,attributeFilter:['class']});
-  }
-  window.__totehm_cap_aide=()=>({ouvert:!aide.hidden,ou:ou(),texte:aide.textContent});
-})();
-
 /* ══ LA VIGNETTE D'UNE VIDÉO DU TOTEHM (seau `element-media`) · 20/10/2026 ══════════════════════════════
    Wah : « la vignette de la vidéo ne s'affiche pas bien … l'affichage des médias doit être optimal ». Un
    navigateur de téléphone ne dessine PAS la première image d'une vidéo qui ne joue pas : la tuile restait
@@ -7534,6 +7687,19 @@ async function spotAvecChatGPT(id){
   }finally{ gptSpotEnVol=false; }
 }
 
+/* ══ LA TUILE D’AJOUT ET LA POSITION — tools/spot_front.js ══ */
+function toucheAjoutSpot(){
+  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add Spots to Grind">'
+    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add Spots<br>to Grind</span></button>';
+}
+function geometrieSpot(w,h,bas){
+  const haut=118, place=(h-haut-bas)/2;
+  return {cx:w/2,cy:haut+place,R0:Math.max(60,Math.min(w*.43,place*.94))};
+}
+function positionToucheSpot({cx,cy,R0},w,h){
+  return {x:Math.round(Math.min(w-30,cx+R0*.74+12)),y:Math.round(Math.min(h-30,cy+R0*.74+12))};
+}
+/* ══ fin LA TUILE D’AJOUT ET LA POSITION ══ */
 /* ══ LA CARTE DES SPOTS — tools/spot_map.js ══ */
 function bornesSpot(z){
   const debut=Date.parse(z.starts_at), fin=Date.parse(z.ends_at), duree=Number(z.duration_min);
@@ -7613,8 +7779,7 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
   const geo=()=>geometrie(cv().clientWidth||innerWidth,cv().clientHeight||innerHeight);
   let ancreTouche='';
   function poserTouche(g,w,h){
-    const x=Math.round(Math.min(w-30,g.cx+g.R0*.74+12));
-    const y=Math.round(Math.min(h-30,g.cy+g.R0*.74+12));
+    const {x,y}=positionToucheSpot(g,w,h);
     const cle=x+':'+y;
     if(cle===ancreTouche) return;
     ancreTouche=cle;
@@ -8172,9 +8337,8 @@ const SPMAP=creerCarteSpots({
      d'action sur la map ») : arriver dans la vue ne demande rien, comme figher.club et higher.boutique. */
   positionAuto:()=>false, position:localisationCarte, positionApprochee:villeApprochee,
   geometrie(w,h){
-    const jb=$('lvjoy'), haut=118;
-    const bas=Math.max(120,(jb?h-jb.getBoundingClientRect().top:96)+70);
-    return {cx:w/2,cy:haut+(h-haut-bas)/2,R0:Math.max(60,Math.min(w*.43,(h-haut-bas)/2*.94))};
+    const jb=$('lvjoy'), bas=Math.max(120,(jb?h-jb.getBoundingClientRect().top:96)+70);
+    return geometrieSpot(w,h,bas);
   }
 });
 
@@ -8403,8 +8567,8 @@ const SPGRID=(()=>{
     etat.tuiles=L.length;
     /* 23/11 (Wah) : « quand je sélectionne une box dans le Refine de la vue de droite, pas besoin de la ré-afficher en
        dessous : tu la laisses DANS le Refine, comme les autres paramètres » — le « + » d'un spot en tête, puis les spots. */
-    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a Spot to Grind"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Spot<br>to Grind</span></button>':'';
-    b.innerHTML='<div class="tlg">'+plus+L.map(tuile).join('')+'</div>';
+    const plus=me&&!RO?toucheAjoutSpot():'';
+    b.innerHTML='<div class="tlg spot-grid">'+plus+L.map(tuile).join('')+'</div>';
     arreterTemps?.(); arreterTemps=suivreTempsGrille(b,L);
     if(io){ io.disconnect(); io=null; }
     const s=sc(); if(!s) return;
@@ -8634,6 +8798,11 @@ const PASS=creerPassSpot({sb,session:()=>me?.id,couperAcces:async pseudo=>{
 }});
 window.__totehm_pass=()=>PASS.etat();
 /* ══ LES COMMANDES D'UN SPOT — tools/spot_card.js ══ */
+function etiquetteTempsSpot(etat){
+  const texte={was:'I was there',am:'I am here',will:'I will be here'}[etat];
+  return texte?'<span class="sd-tag is-st" data-time="'+etat+'">'+texte+'</span>':'';
+}
+
 const ICONES_SPOT={
   go:'<path d="M3 4l10-2-2 10-3-5zM8 7l-4 5"/>',
   share:'<path d="M8 10V2m-3 3 3-3 3 3M3 7v6h10V7"/>',
@@ -8830,7 +8999,6 @@ function creerFeed(conf){
      lieu, pour qui, le point ouvert ou non, silencieux ou social · son mot —, l'auteur et les gestes (GO · CALENDAR),
      puis la Habit Box au format Totehm (`boxSpot` : la mienne avec mes liens, ou celle que le serveur me montre d'un
      autre membre, mini-boîtes comprises), tout en bas. Plus de cadre, plus de fond flou. */
-  const ET={will:'I will be there', am:'I am here', was:'I was here'};
   const AUD={private:'private', figher:'figher club', subscribers:'my subscribers', public:'figher club'};
   /* Le niveau d'un de MES spots, en boucle : private → my subscribers → figher club. Le serveur décide et rend le niveau posé. */
   const SUITE={private:'subscribers', subscribers:'figher', figher:'private', public:'private'};
@@ -8876,7 +9044,7 @@ function creerFeed(conf){
     const audT=z.mine&&!RO&&me?'<button type="button" class="sd-tag is-aud" data-spaud="'+esc(String(z.id))+'" aria-label="Who sees it">'+esc(AUD[aud]||'private')+'</button>'
       :tag(AUD[aud]||'');
     const data='<div class="sdata spot-data" aria-label="Where and when">'+loupeSpot()
-      +'<div class="sd-row">'+tag(ET[temps]||'','is-st')+tag(quand)+place+'</div>'
+      +'<div class="sd-row">'+etiquetteTempsSpot(temps)+tag(quand)+place+'</div>'
       +'<div class="sd-row">'+tag(duree(dur))+audT
       +(aud==='private'?'':tag('location '+(z.location==='on'?'on':'off')))
       +(z.location==='on'&&z.mode?tag(z.mode==='silent'?'silent · nobody disturb me':'social · we can talk'):'')+'</div>'
@@ -9944,6 +10112,7 @@ const SPOTS=(()=>{
     $('rdr-m-sel').setAttribute('aria-pressed',String(grille()));
   }
   $('rdr-m-sel').addEventListener('click',()=>SPOTMODE.set(grille()?'map':'grid'));
+  $('rdr-plus').innerHTML=toucheAjoutSpot();
   $('rdr-plus').addEventListener('click',()=>NSPOT.ouvrir());
   function voir(cle,cles){ if(!ouvert||!cle) return; voit=true; relever(); document.body.classList.add('rdr-voir'); SHS.ouvrirA(cle,cles); }
   function fermerVoir(){
@@ -10163,8 +10332,8 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Habit'],['when','When'],['where','Where'],
-    ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']];
+  const ETAPES=[['media','Media'],['habit','Grinds','take-grind'],['when','When','take-space-time'],['where','Where','take-space-time'],
+    ['access','Access','take-space-time'],['together','Together','take-space-time'],['duration','Duration','take-space-time'],['publish','Publish']];
   let N, retour=null;
   const pan=()=>$('rdr-new');
   const pad=n=>String(n).padStart(2,'0');
@@ -10346,10 +10515,10 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const tag=t=>'<span class="ns-tag">'+esc(t)+'</span>';
   const note=t=>'<p class="ns-def ns-note-g">'+esc(t)+'</p>';
   function habitHTML(){
-    if(N.h) return '<div class="sfg"><div class="sfl">my habit</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
-      +' aria-label="Change the Habit">'+habits.box(N.h)+'</div></div></div>';
+    if(N.h) return '<div class="sfg"><div class="sfl">my grind</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
+      +' aria-label="Change the Grind">'+habits.box(N.h)+'</div></div></div>';
     const liste=habits.liste(), hs=(liste||[]).filter(h=>String(habits.ref(h)||'').trim());
-    return '<div class="sfg"><div class="sfl">which habit?</div><div class="sfbx">'+(hs.length
+    return '<div class="sfg"><div class="sfl">which grind?</div><div class="sfbx">'+(hs.length
       ?hs.map(h=>{
         const cle=String(habits.id(h)), id=esc(cle);
         if(audienceFixe&&habits.privee(h)){
@@ -14561,8 +14730,9 @@ function ouvrirPorte(then){
   document.body.classList.add('is-door');
   if(lvPorte) lvPorte();   /* 19/11 : le tronc s'ouvre autour d'elle */
   if(typeof mwReprendre==='function') mwReprendre();   /* 14/11 : un code en vol reprend à son étape */
-  const champ=champPorte();
-  setTimeout(()=>{ try{ champ.focus({preventScroll:true}); }catch(_){} },120);
+  setTimeout(()=>{
+    if(document.body.classList.contains('is-door')) champPorte()?.focus({preventScroll:true});
+  },120);
   return true;
 }
 function fermerPorte(){ LA_PORTE.voulu=false; LA_PORTE.reste=null; document.body.classList.remove('is-door'); if(lvPorte) lvPorte(); }
@@ -16027,7 +16197,7 @@ window.addEventListener('pageshow',e=>{
     /* 12/11 — LE NOM SE REFORME PENDANT QUE LE PAPIER SE RETOURNE : les lettres de la grille rejoignent la
        ligne (420 ms) avant que `geometrie()` ne la mesure, donc le zoom part d'un nom déjà aligné. */
     VERSO.ligner(true);
-    PAPIER.poserDos(zoomer);
+    PAPIER.poserDos(()=>zoomer(o?.cible));
     return true;
   }
   /* 18/11 — le verso passe en mode recherche, ou en revient. Le dos du papier est VIERGE en recherche (ce n'est pas MON
@@ -16042,14 +16212,21 @@ window.addEventListener('pageshow',e=>{
     if(on){ CHERCHE.preparer(nom||'',!!retour); paintAsteroid(); }
     else if(avant){ CHERCHE.vider(); }
   }
-  function zoomer(){
+  function zoomer(cible){
     /* Le focus ENTRE dans la feuille (dialogue) : sinon il reste sur un nœud caché (le nom de l'espace membre)
        et Échap, Tab n'atteignent jamais mes réglages. */
     const n=++sPret;
     const fin=()=>{ document.body.classList.add('searching'); gate.inert=true;
                     srch.classList.add('is-show','is-open');
                     sOpen=true; sMoving=false; window.__totehm_lsd.recherche=true;
-                    sLu.then(()=>{ if(sOpen&&n===sPret) srch.classList.add('is-pret'); });
+                    sLu.then(()=>{
+                      if(!sOpen||n!==sPret) return;
+                      srch.classList.add('is-pret');
+                      if(cible&&!cible.closest('.hide,[inert],[hidden]')){
+                        cible.focus();
+                        cible.scrollIntoView({block:'center'});
+                      }
+                    });
                     try{ if(!srch.contains(document.activeElement)) srch.focus({preventScroll:true}); }catch(_){} };
     sansTransition(); sBg.style.transform=''; sH.style.transform='';
     if(RMQ.matches){ srch.classList.remove('is-prep'); auFormat(); fin(); return; }
@@ -16518,9 +16695,9 @@ window.addEventListener('pageshow',e=>{
        galaxie, où l'horizontale fait tourner les étoiles : `voisin()` les éteint, les chevrons suivent. */
     /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
     /* La direction basse ouvre le tableau de bord sur le verso du même papier.
-       ECO pilote son demi-tour à la molette ou au doigt. Get inspired ouvre le verso de recherche séparément. */
-    const VOISINS={c:{h:'h',b:'tableau',g:'g',d:'d'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
-    const NOMS={c:'My TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
+       ECO pilote son demi-tour à la molette ou au doigt. SELECT ouvre le verso de recherche. */
+    const VOISINS={c:{h:'ouvrir',b:'tableau',g:'g',d:'d'}, dec:{b:'c'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
+    const NOMS={c:'My TOTEHM', dec:'Greatness', ouvrir:'Open my TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
           sock=$('lv-socket'), BG=$('gl-bg');
     const W=()=>innerWidth, H=()=>innerHeight;
@@ -16539,6 +16716,7 @@ window.addEventListener('pageshow',e=>{
        le haut (commun), le bas (SON offre) ; ses médias et ses spots restent derrière l'abonnement (← → désignent l'offre). */
     const libreMb=()=>mode!=='members'||!!MB.nom||!!MB.verrou;
     const voisin=k=>{
+      if(vue==='dec') return VOISINS.dec[k]||null;
       if(!inscrit()) return null;   /* 18/11 (Wah) : sans compte, pas de croix — le scroll ouvre le Discover (`scrollDiscover`) */
       /* 18/11 (Wah : « la vue d'en haut et d'en bas ne sont pas nécessaires, elles sont propres à [Mine] ; le joystick dans
          la vue [Member] seulement gauche, centrale, droite ») : chez un membre, ← ses médias · ● son TOTEHM · → ses spots. */
@@ -16606,14 +16784,14 @@ window.addEventListener('pageshow',e=>{
     function visiteurAuCentre(){ return !inscrit()&&vue==='c'; }
     function peindreNav(){
       const vis=visiteurAuCentre();
-      $('gate-enter').setAttribute('aria-label',mode==='members'?'Open this TOTEHM':vue==='c'?'Build your strategy':'Open my TOTEHM');
+      $('gate-enter').setAttribute('aria-label',mode==='members'?'Open this TOTEHM':vue==='c'||vue==='dec'?'Build your strategy':'Open my TOTEHM');
       [[nUp,'h'],[nDn,'b'],[nLf,'g'],[nRt,'d']]
-        .forEach(([b,d])=>{ if(!b) return; const v=vis?VOISINS.c[d]:voisin(d); b.classList.toggle('is-mort',!v); b.tabIndex=v?0:-1;
-          if(v){ const nom=v==='b'&&mode==='members'?'Member offer':NOMS[v]; b.setAttribute('aria-label',nom); b.title=nom; }
+        .forEach(([b,d])=>{ if(!b) return; const v=vis?(d==='h'?'dec':VOISINS.c[d]):voisin(d); b.classList.toggle('is-mort',!v); b.tabIndex=v?0:-1;
+          if(v){ const nom=vue==='dec'?'Return to TOTEHM':v==='b'&&mode==='members'?'Member offer':NOMS[v]; b.setAttribute('aria-label',nom); b.title=nom; }
           else b.removeAttribute('title'); });
     }
     function poser(v){
-      ['c','h','b','g','d'].forEach(k=>body.classList.toggle('lv-'+k,k===v));
+      ['c','h','b','g','d','dec'].forEach(k=>body.classList.toggle('lv-'+k,k===v));
       $('lv-h').inert=v!=='h';
       /* Dans les vues latérales, un tap sur le papier le ramène au centre et le déploie. */
       body.classList.toggle('papier-haut',v==='h'||v==='g'||v==='d');
@@ -16707,6 +16885,7 @@ window.addEventListener('pageshow',e=>{
       /* on revient au centre : le geste ne se met PAS en file — le centre s'atteint et s'arrête */
       if(vers==='c') return refus('centre:'+d);
       if(visiteurAuCentre()){
+        if(d==='h'){ if(!DU_LVJ) POUSSE_LVJ?.(d); return DISC.ouvrir(); }
         if(!DU_LVJ) POUSSE_LVJ?.(d);
         if(!ouvrirPorte(null)) return false;
         LA_PORTE.reste=()=>demander(d);
@@ -16730,11 +16909,13 @@ window.addEventListener('pageshow',e=>{
     }
     /* ── ALLER : une vue voisine, ou le centre ── */
     function aller(v,then){
+      if(vue==='dec'&&v==='c') return DISC.fermer(then);
+      if(v==='ouvrir') return void enter();
       if(v==='tableau') return void ouvrirTableau();
       if(v===vue){ if(then) then(); return; }
       if(bouge||open||moving||sMoving||sOpen) return void refus('aller:'+(open?'ouvert':sOpen?'verso':quiOccupe()));
       if(body.classList.contains('is-door')||!body.classList.contains('gate')) return void refus('aller:porte');
-      if(v!=='c'&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
+      if(v!=='c'&&!(v==='h'&&vue==='c'&&mode==='mine')&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
       if((v==='g'||v==='d'||v==='h')&&!inscrit()) return void refus('aller:sans-totehm');
       if(v==='h'&&RO) return void refus('aller:lecture');
       if(!libreMb()) return void refus('aller:recherche');                          /* la recherche MEMBERS se termine d'abord */
@@ -16877,10 +17058,13 @@ window.addEventListener('pageshow',e=>{
       if(vue!=='c'||mode!=='mine'||RO||!inscrit()) return false;
       return ouvrirVerso({retourAccueil:true});
     }
-    $('lv-search-k').onclick=()=>{
+    function chercherDepuisAccueil(){
       if(vue!=='c'||mode!=='mine'||RO||!libre()) return;
+      if(body.classList.contains('ses-attente')){ sesWait().then(chercherDepuisAccueil); return; }
+      if(ouvrirPorte(null)){ LA_PORTE.reste=chercherDepuisAccueil; return; }
       quandLibre(()=>{ if(vue==='c'&&mode==='mine'&&!RO&&libre()&&!occupe()) chercherIci(); });
-    };
+    }
+    $('lv-search-k').onclick=chercherDepuisAccueil;
     /* La molette et le doigt pilotent le même demi-tour que le clavier et le manche. */
     const ECO=(()=>{
       let q=0, vu=0, on=false, t=0, fini=false, raf=0;
@@ -16990,15 +17174,9 @@ window.addEventListener('pageshow',e=>{
       &&!sOpen&&!sMoving&&!$('member-window').classList.contains('show')&&!body.classList.contains('is-xo')
       &&!body.matches('.is-tlv,.is-nspot,.is-media-take')
       &&!body.classList.contains('is-dc');                                              /* le Discover tient ses propres gestes */
-    /* 18/11 (Wah : « l'utilisateur a tendance à scroller ; sans compte, autant y mettre le Discover » · « le scroll dans tous les
-       cas engage le Discover ») : SANS COMPTE (la porte et [Discover] à l'écran), au centre, TOUT SCROLL VERTICAL — molette, pavé,
-       doigt, dans les deux sens — ouvre le Discover. Le visiteur n'a pas de croix (`voisin`) ; un membre la garde telle quelle. */
-    const scrollDiscover=d=>(d==='h'||d==='b')&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
-    /* 19/11 (Wah : « quand la page d'inscription apparaît, le scroll Discover devrait continuer de fonctionner ») : la porte
-       ouverte rend l'accueil non `libre()`, sauf pour CE geste — le scroll vertical referme la porte et ouvre le Discover. */
+    const scrollDiscover=d=>(d==='h'||(d==='b'&&porteOuverte()))&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
     const porteOuverte=()=>body.classList.contains('is-door')&&!inscrit()&&body.classList.contains('gate')&&!body.classList.contains('entered')&&!body.classList.contains('is-dc');
-    const discoverDepuisPorte=()=>{ try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(_){}
-      fermerPorte(); DISC.ouvrir(true); };
+    const discoverDepuisPorte=()=>{ document.activeElement?.blur(); fermerPorte(); DISC.ouvrir(true); };
     const saisie=t=>!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable));
     const retourPossible=()=>sRetourAccueil&&sOpen&&!sMoving&&!open&&!enRecherche()
       &&!body.matches('.is-xo,.is-tlv,.is-nspot,.is-media-take,.is-dc');
@@ -17010,7 +17188,7 @@ window.addEventListener('pageshow',e=>{
       return dy>0 ? el.scrollTop+el.clientHeight<el.scrollHeight-1 : el.scrollTop>1; };
     const fleche=d=>()=>demander(d);
     nUp.onclick=fleche('h');
-    nDn.onclick=fleche('b');
+    nDn.onclick=()=>vue==='dec'?DISC.fermer():demander('b');
     if(nLf) nLf.onclick=fleche('g');
     if(nRt) nRt.onclick=fleche('d');
 
@@ -17568,7 +17746,13 @@ window.addEventListener('pageshow',e=>{
         if(o.anime&&cur&&cur.length===G.length&&svg.childNodes.length&&!RMQ.matches){ if((vu==='g')!==(avant==='g')&&avant) passer(G); else morph(cur,G,o); }
         else{ if(raf){ cancelAnimationFrame(raf); raf=0; document.body.classList.remove('ram-morph'); } dessiner(G); }
       }
-      return {peindre, oublie(){ sig=''; }, palette(l){ pal=Array.isArray(l)?l:null; sig=''; },
+      function apercu(hote,c){
+        const n=Object.fromEntries(INTS.map(x=>[x.id,{n:0,w:0}]));
+        const j={x:c.x,y:H()-42,w:64,h:64};
+        hote.setAttribute('viewBox','0 0 '+W()+' '+H());
+        hote.innerHTML=balisage(circuit(n,c,c.w+6,j,null));
+      }
+      return {peindre, apercu, oublie(){ sig=''; }, palette(l){ pal=Array.isArray(l)?l:null; sig=''; },
         etat:()=>({pistes:svg?svg.querySelectorAll('path:not(.puls):not(.sk):not(.fk)').length:0, rameaux:svg?svg.querySelectorAll('path.fk').length:0,
                    noeuds:svg?svg.querySelectorAll('rect').length:0,
                    impulsions:svg?svg.querySelectorAll('.puls').length:0,
@@ -17694,47 +17878,30 @@ function installerBoutonsPerfo(selecteur){
 }
 /* ══ fin paper_ticket.js ══ */
 
-    installerBoutonsPerfo('.grid-order button, .sf-nav button, .take-primary, '
+    installerBoutonsPerfo('.grid-order button, .sf-nav button:not(.take-grind,.take-space-time), .take-primary, '
       +'.take-stage :is(.sfc:not(#rdr-new *),[data-ns="find"]), '
       +'.cap-b:not(.k2r), .card-more summary, .tlv-file a, '
       +'.ssp-info .ssp-acts button:not(.spot-key), .tlv-b .ssp-acts button:not(.spot-key)');
 
     /* Greatness ouvre le récit au-dessus de l'accueil. Les scènes correspondent aux usages dans le menu. */
     const DISC=(()=>{
-      const el=$('lvd'), cta=$('lvd-cta'), diagD={ouvertures:0, portes:0, parScroll:0};
-      const ecrans=[...el.querySelectorAll('.dc-s')];
-      const listeApercus=el.querySelector('.lvh-tabs'), apercus=[...listeApercus.querySelectorAll('[role="tab"]')];
-      const libelle=cta.querySelector('.lvh-cta-label');
+      const el=$('lvd'), diagD={ouvertures:0, parScroll:0};
+      const ecrans=[...el.querySelectorAll('.dc-s')], groupes=[...el.querySelectorAll('.lvh-tabs')];
+      const apercus=groupes.map(g=>[...g.querySelectorAll('[role="tab"]')]);
       const info=$('lvd-info'), toucheInfo=$('lvd-info-key'), ancreInfo=$('lvd-info-anchor');
       const fichesInfo=[...info.querySelectorAll('[data-info]')];
-      function placerInfo(){
-        if(info.hidden) return;
-        const cadre=el.getBoundingClientRect(), touche=toucheInfo.getBoundingClientRect();
-        const marge=12, largeur=info.offsetWidth, hauteur=info.offsetHeight;
-        const gauche=touche.left-cadre.left+(touche.width-largeur)/2;
-        const dessous=touche.bottom-cadre.top+8, dessus=touche.top-cadre.top-hauteur-8;
-        info.style.left=Math.max(marge,Math.min(gauche,cadre.width-largeur-marge))+'px';
-        info.style.top=Math.max(marge,Math.min(dessous+hauteur<=cadre.height-marge?dessous:dessus,cadre.height-hauteur-marge))+'px';
-      }
-      function afficherInfo(visible){
-        info.hidden=!visible;
-        toucheInfo.setAttribute('aria-expanded',String(visible));
-        placerInfo();
-      }
-      toucheInfo.addEventListener('click',()=>afficherInfo(info.hidden));
-      el.addEventListener('click',e=>{
-        if(!info.hidden&&!info.contains(e.target)&&!toucheInfo.contains(e.target)&&!listeApercus.contains(e.target)){
-          afficherInfo(false);
-        }
+      const logo=$('gate-logo'), logoOrigine=logo.parentNode, logoSuivant=logo.nextSibling;
+      const recitOrigine=el.parentNode, recitSuivant=el.nextSibling;
+      const spatial=()=>el.classList.contains('is-spatial');
+      const {placer:placerInfo,fermer:fermerInfo}=creerInfoHigher(el,toucheInfo,info,{
+        ignorerClic:cible=>groupes.some(g=>g.contains(cible))
       });
-      const contrastes=[['negative','power'],['weakness','strength'],['fear','courage'],['doubt','confidence']];
+      const contrastes=[['negative','power'],['fear','courage'],['weakness','strength'],['doubt','confidence']];
       const termes=el.querySelectorAll('.lvh-subtitle :is(.lvh-negative,.lvh-power)>span');
       let contrasteTimer=0;
-      let dc=null, ouvert=false, origine=null, t=0, illus=false, apercuActif=apercus[0];
-      /* ⚠️ 27/11 (Wah) : « on part du TOTEHM de la page d'atterrissage, assemblé en 4 SVG ». L'objet n'imite donc
-         plus le logo : il EST le logo. On CLONE `#gate-logo` et on le pose dans le panneau central natif, à la place
-         de `.sf-lg`. Les identifiants internes du clone sont préfixés — deux fois le même id casserait les masques du
-         papier — mais les quatre calques gardent leurs classes, dont les positions sont définies UNE fois (plus haut). */
+      let dc=null, ouvert=false, origine=null, t=0, illus=false;
+      /* Le Paper natif rejoint le panneau central du visiteur. La couche membre et l'icône Strategy
+         reprennent ses quatre calques, avec des identifiants distincts pour leurs masques. */
       function clonerLogo(prefixe, classe = ''){
         const src=$('gate-logo'); if(!src) return '';
         const n=src.cloneNode(true);
@@ -17750,12 +17917,11 @@ function installerBoutonsPerfo(selecteur){
         return h;
       }
       const HERO=()=>
-        '<div class="lvh lvh-pp" aria-hidden="true">'
+        '<div class="lvh lvh-pp">'
           +'<div class="lvh-f"><div class="lsh-sf dc-sf"><div class="sfg"><div class="sfcmd sf-touch is-logo" id="lvd-sf">'
             +'<span class="sfv sfv-sq sfv-s blk-w"><span class="k2 sf-key">My Story</span></span>'
             +'<span class="sfv sfv-sq sfv-g">'
-              +'<span class="lvh-polarity"><span><b>−</b> → <b>+</b></span></span>'
-              + clonerLogo('lvdl-')
+              +clonerLogo('lvdl-',' lvh-center-copy')
               +'<span class="k2 sf-key"><span class="sf-lab">GRIND</span></span><span class="sfpile">'
                 +'<span class="k2 sf-key" data-v="objectives">My Objectives</span>'
                 +'<span class="k2 sf-key" data-v="habits">My Habits</span>'
@@ -17765,10 +17931,10 @@ function installerBoutonsPerfo(selecteur){
             +'</span>'
             +'<span class="sfv sfv-sq sfv-v blk-v"><span class="k2 sf-key">My Vision</span></span>'
           +'</div></div></div></div>'
-          +'<div class="lvh-b"><span class="lvh-pap"><span class="lvh-vs">'
-            +'<span class="lvh-q"><i></i></span>'
-            +'<span class="lvh-r"><span class="vs-month"><b>555€</b> <i>/ year</i></span><span class="lvh-stop">Stop anytime</span></span>'
-          +'</span></span></div>'
+          +'<div class="lvh-b"><div class="lvh-pap"><span class="ast-tile" aria-hidden="true"></span>'
+            +'<span class="lvh-nom" aria-hidden="true"></span>'
+            +'<span class="lvh-offer" role="group" aria-label="KAI, example subscription"><span><b>555€</b> / year</span><span>Stop anytime</span></span>'
+          +'</div></div>'
         +'</div>'
         +'<div class="lvh lvh-rd" aria-hidden="true"><canvas class="dc-radar" width="400" height="400" aria-hidden="true"></canvas></div>';
       /* ⚠️ LA VIDÉO DE LA MÉTHODE — une COPIE PUBLIQUE, dans le seau `com`. Le seau `stoner-method` est privé DEPUIS
@@ -17776,14 +17942,6 @@ function installerBoutonsPerfo(selecteur){
          pas pour une page de vente. Tant que la copie n'est pas déposée, l'écran garde le TOTEHM recto et rien ne
          casse — `is-pret` n'est jamais posée, aucune image cassée. */
       const VIDEO='https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/com/step_0_know_yourself.mp4';
-      const PORTES={
-        totehm:{label:'my strategy'},
-        telegram:{label:'my Telegram'},
-        gpt:{label:'my GPT'},
-        eco:{label:'my inspiration'},
-        higher:{label:'my mind'},
-        club:{label:'my meetups', url:'https://www.figher.club/'}
-      };
       /* ⚠️ 24/11 (Wah : « le radar est à reprendre avec le vrai sur figher club ainsi que les spots ») — LE RADAR DU
          CLUB, règle pour règle (`draw()` de `club/index.html`) : le disque en dégradé, quatre anneaux, les portées
          écrites, le balayage (un tour en 14 s), l'anneau gradué N · E · S · W, moi au centre (le point blanc), et
@@ -17845,39 +18003,50 @@ function installerBoutonsPerfo(selecteur){
         if(illus) return; illus=true;
         try{
           $('lvd-o').innerHTML=HERO();
-          apercus[0].querySelector('.paper-key').innerHTML=clonerLogo('lvdk-',' lvh-key-logo');
+          apercus[0][0].querySelector('.paper-key').innerHTML=clonerLogo('lvdk-',' lvh-key-logo');
         }catch(e){ console.error('[discover récit]',e&&e.message||e); }
         /* le cadre, l'enveloppe et la réduction : le moteur de la nomenclature (`tools/discover.js`) */
         if(dc) dc.rafraichir(true); }
-      let ouvertureTimer=0, versoTimer=0, sceneActive='';
-      const mouvementReduit=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let ouvertureTimer=0, sceneActive='', contrasteSeq=0;
+      const mouvementReduit=()=>RMQ.matches;
+      function arreterContrastes(){
+        clearTimeout(contrasteTimer);
+        contrasteSeq++;
+      }
       function alternerContrastes(){
-        let paire=0;
-        termes.forEach((terme,i)=>{ terme.textContent=contrastes[0][i]; });
-        if(mouvementReduit()) return;
-        contrasteTimer=setInterval(()=>{
-          if(document.hidden||mouvementReduit()) return;
-          paire=(paire+1)%contrastes.length;
-          termes.forEach((terme,i)=>{
-            terme.textContent=contrastes[paire][i];
-            terme.animate?.([{opacity:0,transform:'translateY(.12em)'},{opacity:1,transform:'none'}],
-              {duration:260,easing:'ease-out'});
-          });
-        },3600);
+        arreterContrastes();
+        const generation=contrasteSeq;
+        const apres=(fn,ms)=>{ contrasteTimer=setTimeout(()=>{ if(generation===contrasteSeq) fn(); },ms); };
+        function paire(i){
+          const [repulsion,oppose]=contrastes[i];
+          termes[0].textContent=termes[1].textContent='';
+          termes[0].parentNode.classList.remove('has-word');
+          termes[1].parentNode.classList.remove('has-word');
+          const ecrire=(n,mot,fin,j=1)=>{
+            n.parentNode.classList.add('has-word');
+            n.textContent=mot.slice(0,j);
+            if(j<mot.length) apres(()=>ecrire(n,mot,fin,j+1),65);
+            else apres(fin,220);
+          };
+          ecrire(termes[0],repulsion,()=>ecrire(termes[1],oppose,()=>apres(()=>paire((i+1)%contrastes.length),1850)));
+        }
+        if(!mouvementReduit()) paire(0);
+        else termes.forEach((terme,i)=>{ terme.textContent=contrastes[0][i]; terme.parentNode.classList.add('has-word'); });
       }
       function caler(){
-        const source=$('gate-logo'), centre=$('lvd-sf')?.querySelector('.sfv-g');
-        if(!source || !centre || !source.offsetWidth) return;
-        el.style.setProperty('--lvh-s',source.offsetWidth+'px');
         dc?.ajuster();
-        const largeur=parseFloat(el.style.getPropertyValue('--dc-hero-w'));
-        if(!el.classList.contains('is-arriving') || !largeur || !centre.offsetWidth) return;
-        const rect=source.getBoundingClientRect();
-        const cx=parseFloat(el.style.getPropertyValue('--dc-hero-l'))+largeur/2;
-        const cy=parseFloat(el.style.getPropertyValue('--dc-hero-t'))+parseFloat(el.style.getPropertyValue('--dc-hero-h'))/2;
-        el.style.setProperty('--lvh-dx',(rect.left+rect.width/2-cx)+'px');
-        el.style.setProperty('--lvh-dy',(rect.top+rect.height/2-cy)+'px');
-        el.style.setProperty('--lvh-k',rect.width/centre.offsetWidth);
+        if(sceneActive==='inspiration'){
+          const nom=el.querySelector('.lvh-nom'), texte=el.dataset.preview==='money'?'you':'KAI';
+          if(nom.offsetWidth && (nom.dataset.nom!==texte || nom.dataset.size!==String(nom.offsetWidth))){
+            nom.dataset.size=nom.offsetWidth;
+            window.TOTEHM_NOM.poser(nom,texte,nom.offsetWidth);
+          }
+          if(el.dataset.preview==='inspiration') arbrePourCreateur();
+        }
+      }
+      function arbrePourCreateur(){
+        const r=el.querySelector('.dc-hero').getBoundingClientRect(), w=el.querySelector('.lvh-pap').offsetWidth;
+        if(w&&r.width) RAM.apercu($('lvd-tree'),{x:r.left+r.width/2,y:r.top+r.height/2,w});
       }
       function video(on){
         const w=$('lvd-vid'), v=w?.querySelector('video');
@@ -17891,28 +18060,24 @@ function installerBoutonsPerfo(selecteur){
         v.currentTime=0;
         v.play().catch(()=>{});
       }
-      function montrerVerso(on){
-        clearTimeout(versoTimer);
-        const face=el.querySelector('.lvh-b'), nom=face.querySelector('.lvh-q i'), exemple='kai';
-        face.classList.remove('is-frappe','is-res');
-        nom.textContent='';
-        if(!on) return;
-        if(mouvementReduit()){
-          nom.textContent=exemple;
-          face.classList.add('is-res');
-          return;
+      const poserGrind=(...etats)=>{ $('lvd-sf').className=['sfcmd','sf-touch',...etats].join(' '); };
+      const ouvrirGrind=()=>poserGrind('is-melt','is-split','is-grind-ready','is-grind');
+      function deplierGrind(){
+        if(mouvementReduit()){ ouvrirGrind(); return; }
+        poserGrind('is-logo','is-melt');
+        // Le titre du Grind s'efface avant que ses trois touches prennent sa place.
+        const etapes=[
+          [140,()=>poserGrind('is-melt','is-split')],
+          [170,()=>poserGrind('is-melt','is-split','is-grind-ready')],
+          [145,ouvrirGrind]
+        ];
+        function avancer(){
+          const prochaine=etapes.shift();
+          if(!prochaine) return;
+          const [delai, action]=prochaine;
+          ouvertureTimer=setTimeout(()=>{ action(); avancer(); },delai);
         }
-        function frapper(lettres){
-          face.classList.add('is-frappe');
-          nom.textContent=exemple.slice(0,lettres);
-          if(lettres<exemple.length){
-            versoTimer=setTimeout(()=>frapper(lettres+1),120);
-            return;
-          }
-          face.classList.remove('is-frappe');
-          versoTimer=setTimeout(()=>face.classList.add('is-res'),280);
-        }
-        versoTimer=setTimeout(()=>frapper(1),760);
+        avancer();
       }
       function conter(scene, apercu){
         if(scene===sceneActive&&apercu===el.dataset.preview) return;
@@ -17920,166 +18085,207 @@ function installerBoutonsPerfo(selecteur){
         sceneActive=scene;
         el.dataset.scene=scene;
         el.dataset.preview=apercu;
-        if(scene!==scenePrecedente) afficherInfo(false);
+        $('lvd-strategy-line').hidden=apercu!=='totehm';
+        if(spatial()) $('gate-enter').inert=scene!=='totehm'||apercu!=='totehm';
+        el.querySelectorAll('[data-creator-copy]').forEach(n=>{ n.hidden=n.dataset.creatorCopy!==apercu; });
+        el.querySelector('.lvh-heading .lvh-creator-line').hidden=apercu==='money';
+        if(scene!==scenePrecedente) fermerInfo();
         fichesInfo.forEach(n=>{ n.hidden=n.dataset.info!==(apercu||scene); });
         el.querySelectorAll('[data-talk]').forEach(n=>{
           n.setAttribute('aria-hidden',String(n.dataset.talk!==apercu));
         });
         clearTimeout(ouvertureTimer);
-        const sf=$('lvd-sf');
-        const poser=(...etats)=>{ sf.className=['sfcmd','sf-touch',...etats].join(' '); };
-        const ouvrirGrind=()=>poser('is-melt','is-split','is-grind-ready','is-grind');
-        if(apercu==='telegram'){
-          el.classList.remove('is-arriving');
-          poser('is-melt','is-split','is-grind-only');
-        }else if(scene!=='totehm'){
-          el.classList.remove('is-arriving');
-          poser('is-logo');
-        }else if(apercu==='chatgpt'||mouvementReduit()||scenePrecedente==='totehm'){
-          el.classList.remove('is-arriving');
-          ouvrirGrind();
-        }else{
-          poser('is-logo');
-          // Le titre du Grind s'efface avant que ses trois touches prennent sa place.
-          const etapes=[
-            [80,()=>{ el.classList.remove('is-arriving'); sf.classList.add('is-melt'); }],
-            [140,()=>poser('is-melt','is-split')],
-            [170,()=>sf.classList.add('is-grind-ready')],
-            [145,ouvrirGrind]
-          ];
-          function avancer(){
-            const prochaine=etapes.shift();
-            if(!prochaine) return;
-            const [delai, action]=prochaine;
-            ouvertureTimer=setTimeout(()=>{ action(); avancer(); },delai);
-          }
-          avancer();
-        }
-        montrerVerso(scene==='inspiration');
+        if(scene!=='totehm'||el.classList.contains('is-arriving')) poserGrind('is-logo');
+        else if(apercu==='telegram') poserGrind('is-melt','is-split','is-grind-only');
+        else if(apercu==='chatgpt'||scenePrecedente==='totehm') ouvrirGrind();
+        else deplierGrind();
         if(scene!=='higher') video(false);
         const radar=scene==='club' && el.querySelector('.dc-radar');
         if(radar) RADAR.on(radar); else RADAR.off();
       }
-      function selectionnerApercu(bouton){
-        apercuActif=bouton;
-        const titre=ecrans[0].querySelector('.dc-tw'), texte=bouton.dataset.title||'';
-        if(titre&&texte){
-          const html=esc(texte).replace(/\bTOTEHM\b/g,'<span class="lvh-totehm">TOTEHM</span>');
-          titre.innerHTML=html;
-          // Le moteur restaure ce balisage à la fin de la frappe ou si on change de vue.
-          titre._dcHTML=html;
-          titre.dataset.txt=texte;
-          delete titre.dataset.frappe;
-        }
-        for(const b of apercus){
+      function selectionnerApercu(bouton,index){
+        const titre=ecrans[index].querySelector('.dc-tw'), texte=bouton.dataset.title;
+        const html=esc(texte).replace(/\bTOTEHM\b/g,'<span class="lvh-totehm">TOTEHM</span>');
+        titre.innerHTML=html;
+        titre._dcHTML=html; titre.dataset.txt=texte;
+        delete titre.dataset.frappe;
+        for(const b of apercus[index]){
           const actif=b===bouton;
           b.setAttribute('aria-selected',String(actif));
           b.tabIndex=actif?0:-1;
         }
       }
-      listeApercus.addEventListener('click',e=>{
-        const bouton=e.target.closest('[role="tab"]');
-        if(!bouton||bouton===apercuActif||!ouvert||dc?.index()!==0) return;
-        selectionnerApercu(bouton);
-        peindre(0);
-        dc.relire();
+      groupes.forEach((liste,index)=>{
+        liste.addEventListener('click',e=>{
+          const bouton=e.target.closest('[role="tab"]');
+          if(!bouton||bouton.getAttribute('aria-selected')==='true'||!ouvert||dc?.index()!==index) return;
+          selectionnerApercu(bouton,index);
+          peindre(index);
+          dc.relire();
+        });
+        liste.addEventListener('keydown',e=>{
+          const tabs=apercus[index], i=tabs.indexOf(e.target), n=tabs.length;
+          if(i<0) return;
+          const prochain={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+          if(prochain===undefined) return;
+          e.preventDefault(); e.stopPropagation();
+          tabs[prochain].focus(); tabs[prochain].click();
+        });
       });
-      listeApercus.addEventListener('keydown',e=>{
-        const i=apercus.indexOf(e.target), n=apercus.length;
-        if(i<0) return;
-        const prochain={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
-        if(prochain===undefined) return;
-        e.preventDefault(); e.stopPropagation();
-        apercus[prochain].focus();
-        apercus[prochain].click();
-      });
-      let actionsTimer=0;
-      function masquerActions(){
-        clearTimeout(actionsTimer);
-        delete el.dataset.actionsReady;
-        cta.inert=true;
-      }
       function etapeRecit(etape){
-        masquerActions();
-        clearInterval(contrasteTimer);
+        arreterContrastes();
         if(!ouvert || etape!==2) return;
         caler();
         if(el.dataset.scene==='higher'){ video(true); alternerContrastes(); }
-        const reveler=()=>{
-          el.dataset.tabsReady='';
-          el.dataset.actionsReady='';
-          cta.inert=false;
-          placerInfo();
-        };
-        if(mouvementReduit()) reveler();
-        else actionsTimer=setTimeout(reveler,280);
+        el.dataset.tabsReady='';
+        placerInfo();
       }
       function peindre(i=dc?.index() ?? 0){
-        const e=ecrans[i], strategie=e.dataset.scene==='totehm';
-        const cle=strategie?apercuActif.dataset.porte:e.dataset.cta, por=PORTES[cle];
-        conter(e.dataset.scene,strategie?apercuActif.dataset.preview:'');
-        const titre=e.querySelector('.lvh-title');
-        if(ancreInfo.parentElement!==titre) titre.append(ancreInfo);
+        const e=ecrans[i], actif=apercus[i]?.find(b=>b.getAttribute('aria-selected')==='true');
+        e.querySelector('.lvh-art').prepend(ancreInfo);
+        conter(e.dataset.scene,actif?.dataset.preview||'');
         caler();
-        libelle.textContent=por.label;
-        cta.dataset.va=cle;
-        cta.setAttribute('aria-label','Higher '+por.label);
+        placerInfo();
       }
-      /* 18/11 — ouvert PAR LE SCROLL (`scrollDiscover`) : l'inertie du même geste ne fait pas défiler le Discover. La molette
-         s'y tait jusqu'à 200 ms de calme (1,5 s au plus) ; le geste suivant avance d'un écran, comme d'habitude. */
-      let sourdine=0, sourdineFin=0;
-      el.addEventListener('wheel',e=>{ const n=Date.now(); if(n<sourdine&&n<sourdineFin){ sourdine=n+200; e.preventDefault(); e.stopImmediatePropagation(); } },{capture:true,passive:false});
+      let sourdine=0, sourdineFin=0, retourTouche=null, derniereRoue=0, sommeRoue=0;
+      function animerLogo(papier,de){
+        const a=papier.getBoundingClientRect();
+        if(mouvementReduit()||!papier.animate||!a.width||!de.width) return Promise.resolve();
+        const dx=de.left+de.width/2-a.left-a.width/2, dy=de.top+de.height/2-a.top-a.height/2;
+        return papier.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
+          {duration:640,easing:'cubic-bezier(.22,.7,.25,1)'}).finished.catch(()=>{});
+      }
       function ouvrir(parScroll){
-        if(ouvert||!window.TOTEHM_DISCOVER) return; ouvert=true; diagD.ouvertures++; origine=document.activeElement; clearTimeout(t);
-        if(parScroll===true){ diagD.parScroll++; const n=Date.now(); sourdine=n+250; sourdineFin=n+1500; }
-        el.hidden=false; illustrer();
-        delete el.dataset.tabsReady;
-        masquerActions();
-        sceneActive='';
-        selectionnerApercu(apercus[0]);
-        const papier=el.querySelector('.lvh-pp');
-        papier.style.transition='none';
+        if(ouvert||bouge||!window.TOTEHM_DISCOVER) return false;
+        if(body.classList.contains('ses-attente')){ sesWait().then(()=>{ if(libre()&&vue==='c') ouvrir(parScroll); }); return true; }
+        const voyage=!inscrit(), de=logo.getBoundingClientRect();
+        ouvert=true; diagD.ouvertures++; origine=document.activeElement; clearTimeout(t);
+        if(parScroll===true) diagD.parScroll++;
+        derniereRoue=sommeRoue=0;
+        const maintenant=Date.now();
+        sourdine=maintenant+(parScroll?760:0);
+        sourdineFin=maintenant+(parScroll?1500:0);
+        el.classList.toggle('is-spatial',voyage);
+        el.classList.toggle('is-overlay',!voyage);
+        el.classList.toggle('has-x',!voyage);
+        el.setAttribute('role',voyage?'region':'dialog');
         el.classList.add('is-arriving');
-        if(!dc) dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
-        else dc.aller(0,true);
-        dc.activer(true);
-        void el.offsetWidth; body.classList.add('is-dc'); el.classList.add('is-open');
-        requestAnimationFrame(()=>papier.style.removeProperty('transition'));
-        el.focus({preventScroll:true}); }
+        if(voyage){
+          el.removeAttribute('aria-modal');
+          $('lv').prepend(el);
+          bouge=true; vue='dec'; poser(vue);
+          logo.classList.add('lvh-logo');
+        }else el.setAttribute('aria-modal','true');
+        el.hidden=false; illustrer();
+        sceneActive='';
+        groupes.forEach((g,i)=>selectionnerApercu(apercus[i][0],i));
+        if(voyage) $('lvd-sf').querySelector('.sfv-g').prepend(logo);
+        if(!dc){
+          dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
+          el.querySelectorAll('.dc-rail,.dc-next').forEach(n=>n.classList.add('lvh-nav'));
+        }else dc.aller(0,true);
+        dc.activer(false);
+        delete el.dataset.tabsReady;
+        if(voyage) $('gate-enter').inert=true;
+        body.classList.add('is-dc'); el.classList.add('is-open');
+        const papier=voyage?logo:el.querySelector('.lvh-center-copy');
+        animerLogo(papier,de).then(()=>{
+          el.classList.remove('is-arriving');
+          if(voyage){ bouge=false; $('gate-enter').inert=false; }
+          deplierGrind();
+          dc.activer(true);
+          dc.relire();
+        });
+        el.focus({preventScroll:true});
+        return true;
+      }
       function fermer(then){
         if(!ouvert){ if(then) then(); return; }
-        ouvert=false; afficherInfo(false); masquerActions(); dc.activer(false); RADAR.off(); video(false);
-        clearInterval(contrasteTimer);
+        if(el.classList.contains('is-arriving')) return;
+        ouvert=false; fermerInfo(); dc.activer(false); RADAR.off(); video(false);
+        arreterContrastes();
         clearTimeout(ouvertureTimer);
-        clearTimeout(versoTimer);
-        el.classList.remove('is-open'); body.classList.remove('is-dc');
-        t=setTimeout(()=>{ if(!ouvert) el.hidden=true; },380);
-        try{ if(origine&&origine.focus) origine.focus({preventScroll:true}); }catch(_){} origine=null;
-        if(then) setTimeout(then,220); }
-      window.addEventListener('resize',()=>{
-        if(ouvert) requestAnimationFrame(()=>{ caler(); placerInfo(); });
-      });
+        el.classList.remove('is-open');
+        const finir=()=>{
+          body.classList.remove('is-dc');
+          el.hidden=true;
+          origine?.focus({preventScroll:true}); origine=null;
+          if(then) then();
+        };
+        if(spatial()){
+          const de=(sceneActive==='totehm'||sceneActive==='higher'?logo:el.querySelector('.sfv-g')).getBoundingClientRect();
+          bouge=true;
+          logoOrigine.insertBefore(logo,logoSuivant);
+          logo.classList.remove('lvh-logo');
+          $('gate-enter').inert=false;
+          vue='c'; poser(vue); socle('c');
+          animerLogo(logo,de).then(()=>{
+            recitOrigine.insertBefore(el,recitSuivant);
+            el.classList.remove('is-spatial');
+            bouge=false; finir();
+          });
+        }else{
+          body.classList.remove('is-dc');
+          t=setTimeout(()=>{ if(!ouvert) finir(); },380);
+        }
+      }
+      el.addEventListener('wheel',e=>{
+        if(!ouvert||e.target.closest('[data-dc-libre]')) return;
+        const n=Date.now();
+        const arrive=el.classList.contains('is-arriving');
+        if(!spatial()&&!arrive&&n>=sourdine) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if(n<sourdine){
+          sourdine=Math.max(sourdine,Math.min(n+200,sourdineFin));
+          return;
+        }
+        if(arrive||!spatial()) return;
+        const f=e.deltaMode===1?16:e.deltaMode===2?H():1, dy=e.deltaY*f;
+        if(Math.abs(dy)<=1.25*Math.abs(e.deltaX*f)) return;
+        if(n-derniereRoue>180||sommeRoue*dy<0) sommeRoue=0;
+        derniereRoue=n; sommeRoue+=dy;
+        if(Math.abs(sommeRoue)<36) return;
+        const haut=sommeRoue>0; sommeRoue=0;
+        sourdine=n+600;
+        if(haut) dc.suivant();
+        else if(dc.index()>0) dc.precedent();
+        else fermer();
+      },{capture:true,passive:false});
+      el.addEventListener('touchstart',e=>{
+        retourTouche=e.touches.length===1&&!e.target.closest('[data-dc-libre],button')?e.touches[0].clientY:null;
+      },{passive:true});
+      el.addEventListener('touchend',e=>{
+        if(el.classList.contains('is-arriving')){ retourTouche=null; e.stopImmediatePropagation(); return; }
+        if(ouvert&&spatial()&&!bouge&&Date.now()>=sourdine&&dc.index()===0&&retourTouche!==null&&e.changedTouches[0].clientY-retourTouche>54){
+          e.stopImmediatePropagation(); fermer();
+        }
+        retourTouche=null;
+      },{capture:true,passive:true});
+      window.addEventListener('resize',()=>{ if(ouvert) requestAnimationFrame(()=>{ caler(); placerInfo(); }); });
       $('lvd-x').addEventListener('click',()=>fermer());
-      cta.addEventListener('click',()=>{ const va=cta.dataset.va, por=PORTES[va]; if(!por) return; diagD.portes++;
-        if(por.url) return void location.assign(por.url);     /* un autre domaine de l'écosystème : on y va */
-        if(va==='higher') return void ssoVersDomaine(sb,'boutique',GET_HIGHER);
-        const moi=inscrit()&&!guest()&&!RO;
-        fermer(()=>{
-          if(!moi) return void ouvrirPorte(null);
-          if(va==='eco') return void ecosystemes();           /* chercher un écosystème (la règle du Club s'applique) */
-          if(va==='gpt') return void location.assign('/chatgpt');
-          if(va==='telegram') return void ouvrirVerso();
-          ouvrirDepuisAccueil(); }); });
+      $('mw-get-higher').onclick=()=>ssoVersDomaine(sb,'boutique',GET_HIGHER);
       window.addEventListener('keydown',e=>{
         if(!ouvert) return;
+        if(el.classList.contains('is-arriving')&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','Escape'].includes(e.key)){
+          e.preventDefault(); e.stopImmediatePropagation(); return;
+        }
+        if(spatial()&&['ArrowUp','ArrowDown'].includes(e.key)&&!e.target.closest?.('[data-dc-libre]')){
+          e.preventDefault(); e.stopImmediatePropagation();
+          if(!bouge&&!e.repeat){
+            if(e.key==='ArrowUp') dc.suivant();
+            else if(dc.index()>0) dc.precedent();
+            else fermer();
+          }
+          return;
+        }
         if(e.key==='Escape'){
           e.preventDefault(); e.stopImmediatePropagation();
           if(info.hidden) fermer();
-          else{ afficherInfo(false); toucheInfo.focus({preventScroll:true}); }
+          else{ fermerInfo(); toucheInfo.focus({preventScroll:true}); }
           return;
         }
         if(e.key!=='Tab') return;
-        const touches=[...el.querySelectorAll('button:not([disabled]),a[href]')].filter(n=>
+        const touches=[...el.querySelectorAll('button:not([disabled]),a[href]'),...(spatial()?[nDn]:[])].filter(n=>
           n.tabIndex>=0 && !n.closest('[inert]') && n.getClientRects().length && getComputedStyle(n).visibility==='visible');
         const debut=touches[0], fin=touches.at(-1), focus=document.activeElement;
         if(!debut || (touches.includes(focus) && focus!==(e.shiftKey?debut:fin))) return;
@@ -18087,23 +18293,30 @@ function installerBoutonsPerfo(selecteur){
         (e.shiftKey?fin:debut).focus({preventScroll:true});
       },{capture:true});
       return {ouvrir, fermer, ouvert:()=>ouvert,
-        etat:()=>({...diagD, ouvert, radar:RADAR.tourne(), spots:RADAR.spots(), i:dc?dc.index():0,
-                   n:ecrans.length, porte:cta.dataset.va||''})};
+        etat:()=>({...diagD,ouvert,spatial:spatial(),radar:RADAR.tourne(),spots:RADAR.spots(),
+                  i:dc?.index()??0,n:ecrans.length,scene:el.dataset.scene,preview:el.dataset.preview})};
     })();
     window.__totehm_discover=()=>DISC.etat();
-    const toucheTree=$('lv-tree-k');
+    const touchesTree=[$('lv-tree-home'),$('lv-tree-k')];
     let treeActif=false;
     try{ treeActif=localStorage.getItem('totehm_tree')==='1'; }catch(_){}
     body.classList.toggle('no-tree',!treeActif);
-    toucheTree.setAttribute('aria-pressed',String(treeActif));
-    toucheTree.onclick=()=>{
-      if(vue!=='c'||!libre()) return;
-      const actif=!body.classList.toggle('no-tree');
-      try{ localStorage.setItem('totehm_tree',actif?'1':'0'); }catch(_){}
-      toucheTree.setAttribute('aria-pressed',String(actif));
-      if(actif) RAM.peindre(vue);
+    touchesTree.forEach(touche=>{
+      touche.setAttribute('aria-pressed',String(treeActif));
+      touche.onclick=()=>{
+        const accueil=touche.id==='lv-tree-home';
+        if(vue!=='c'||mode!=='mine'||RO||bouge||(accueil?!libre():!sOpen||sMoving)) return;
+        const actif=!body.classList.toggle('no-tree');
+        try{ localStorage.setItem('totehm_tree',actif?'1':'0'); }catch(_){}
+        touchesTree.forEach(b=>b.setAttribute('aria-pressed',String(actif)));
+        if(actif) RAM.peindre(vue);
+      };
+    });
+    $('lv-great').onclick=()=>{ if(libre()&&vue==='c') DISC.ouvrir(); };
+    $('lv-capture-k').onclick=()=>{
+      if(vue!=='c'||mode!=='mine'||RO||!inscrit()||!sOpen||sMoving||enRecherche()) return;
+      fermerVerso(()=>{ if(open) foldToGate(()=>aller('h')); else aller('h'); });
     };
-    $('lv-great').onclick=()=>DISC.ouvrir();
 
     /* ── LE NOM ET QUI LIT MON TOTEHM (mes réglages) — nœuds déplacés de l'espace membre (15/10) ── */
     let visSeq=0;
@@ -18680,9 +18893,8 @@ function installerBoutonsPerfo(selecteur){
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
       <button id="cap-shot" type="button" aria-label="Take the photo"></button></div>
     <div id="cap-row">
-      <button type="button" class="k2r cap-aide-k" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
-        <span class="k2k paper-key k2-q" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></span>
-        <span class="k2l">WHAT FOR?</span>
+      <button type="button" class="k2r higher-info-key" data-capaide aria-expanded="false" aria-controls="cap-aide" aria-label="What for?">
+        <span class="k2k paper-key" aria-hidden="true"></span>
       </button>
       <button type="button" class="k2r" data-capk="photo">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></span>
@@ -18697,7 +18909,7 @@ function installerBoutonsPerfo(selecteur){
         <span class="k2l">IMPORT</span>
       </button>
     </div>
-    <div id="cap-aide" role="region" aria-label="What for?" hidden></div>
+    <div id="cap-aide" class="higher-info" role="region" aria-label="What for?" hidden></div>
     <button id="cap-back" type="button" class="take-secondary" hidden>Change mode</button>
     <div class="lv-note" id="cap-note" role="status" aria-live="polite"></div>
   </div>

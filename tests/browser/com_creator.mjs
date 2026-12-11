@@ -42,14 +42,13 @@ for(const [qui, opts] of [['visitor', { session:false }], ['member', { tables:{ 
   await pg.waitForFunction(() => window.__totehm_creator && window.__totehm_creator().loaded, null, { timeout:15000 });
   const t = await pg.textContent('#dc');
   ok(/€24/.test(t) && /\/ year/i.test(t), 'the yearly price, from the server');
-  /* 15/11 (Wah : « une page doit respecter le 60 / 30 / 10 ») : UNE idée par écran, au geste. 18/11 (Wah : « ce Discover est
-     BEAUCOUP mieux que l'actuel ») : SON texte, mot pour mot — l'esprit des meilleurs, leurs spots, les rencontrer, l'accès pur. */
-  ok(/Inside the mind of top performers/.test(t) && /their living autobiography, in their exact words, accessible even directly in ChatGPT/.test(t)
-     && /all their exclusive media behind their mind/.test(t), '18/11 · their living TOTEHM, in ChatGPT too, and their exclusive media');
-  ok(/Go to the spots they use/.test(t) && /pinned at the exact place and time/.test(t) && /straight into their footprint/.test(t),
+  /* Une idée par écran : son TOTEHM, ses Spots, les rencontres et les conditions. */
+  ok(/Inside the mind of top performers/.test(t) && /in their own words/.test(t)
+     && /exclusive media/.test(t) && /ChatGPT/.test(t), '18/11 · their living TOTEHM, in ChatGPT too, and their exclusive media');
+  ok(/Go to the spots they use/.test(t) && /exact place and time/.test(t),
      '18/11 · their spots, at the exact place and time');
-  ok(/Meet them in reality/.test(t) && /if it’s marked SILENCE, you respect it strictly, or one report gets your subscription revoked/.test(t)
-     && /you’re sharing their asphalt/.test(t), '18/11 · meet them in reality — the SILENCE rule said plainly');
+  ok(/Meet them in reality/.test(t) && /Respect SILENCE when it’s marked/.test(t)
+     && /creator can revoke access/.test(t), '18/11 · meet them in reality — the SILENCE rule said plainly');
   ok(/Pure access\. Zero fluff\./.test(t) && /One annual payment via Stripe/.test(t) && /it runs until the year ends/.test(t),
      '18/11 · pure access, zero fluff: one annual payment, stop anytime');
   ok(await pg.$eval('#paper .tn-l', e => getComputedStyle(e).fontFamily.includes('Quantico') && getComputedStyle(e).color === 'rgb(251, 213, 202)'), 'the name: Quantico Coral on its paper');

@@ -18,6 +18,12 @@ const LAND={signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled
 const erreurs=log=>log.errors.filter(e=>e.startsWith('pageerror'));
 const lv=pg=>pg.evaluate(()=>window.__totehm_lv());
 const vers=(pg,v)=>pg.waitForFunction(v=>{const d=window.__totehm_lv();return d.vue===v&&!d.bouge;},v,{timeout:6000}).catch(()=>{});
+async function ouvrirCapture(pg){
+  await pg.locator('#lvn-dn').click();
+  await pg.waitForSelector('#srch.is-open.is-pret');
+  await pg.locator('#lv-capture-k').click();
+  await vers(pg,'h');
+}
 const calme=pg=>pg.waitForFunction(()=>!window.__totehm_lv().bouge,null,{timeout:6000}).catch(()=>{});
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 /* Le profil répond tard (la base lointaine d'un téléphone) : c'est la fenêtre où la page hésitait. */
@@ -58,12 +64,13 @@ try{
   ok(await pg.evaluate(()=>!document.body.classList.contains('gate')),'… et le Totehm s\'ouvre dès que la session est lue (le tap n\'est pas perdu)');
   ok(!erreurs(log).length,'session sans cache : aucune erreur '+erreurs(log).join(' | '));
   await ctx.close();}
- {/* c · sans session : les touches mènent à la porte */
+ {/* c · sans session : le Paper ouvre la porte, Greatness lit la vue haute. */
   const{pg,ctx}=await page(browser,{dir:'com',origin,session:false,tables:{},viewport:{width:390,height:664}});
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(1500);
-  const r=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),actions:[...document.querySelectorAll('#lv-keys .k2r:not(#lv-search-key)')].filter(e=>getComputedStyle(e).visibility==='visible').length,
-    cherche:getComputedStyle(document.getElementById('lv-search-key')).display}));
-  ok(!r.att&&r.actions===2&&r.cherche==='none','sans session : Tree et Greatness sont visibles, pas Search a TOTEHM (05/12) → '+JSON.stringify(r));
+  ok(await pg.locator('#lv-keys').count()===0&&await pg.locator('#lv-search-k:visible, #lv-great:visible').count()===2,
+    'sans session : SELECT et Play sont visibles autour du Paper');
+  await pg.click('#gate-enter');
+  await pg.waitForSelector('body.is-door');
   await ctx.close();}
 
  /* ── 1 · LES GESTES ── */
@@ -77,17 +84,26 @@ try{
   /* a · le doigt part SUR le papier (au centre) */
   let p=await centre();
   const avant=p, mancheAvant=await pg.locator('#lvjoy').boundingBox();
+  await glisse(p.x,p.y+20,p.x,p.y-140,false);
+  await pg.waitForSelector('body:not(.gate)');
+  ok(await pg.locator('#box-add').isVisible(),'un glissé haut sur le Paper ouvre le recto éditable');
+  await pg.locator('#fold-x').click();
+  await pg.waitForSelector('body.gate:not(.entered)');
+  await pg.locator('#lvn-dn').click();
+  await pg.waitForSelector('#srch.is-open.is-pret');
   await pg.evaluate(()=>{
     window.courseCapture=[];
     function mesurer(){
       const r=document.getElementById('gate-asteroid').getBoundingClientRect();
       window.courseCapture.push([r.top+r.height/2,r.height]);
-      if(window.courseCapture.length<120&&!document.body.classList.contains('lv-h')) requestAnimationFrame(mesurer);
+      if(window.courseCapture.length<210&&!document.body.classList.contains('lv-h')) requestAnimationFrame(mesurer);
       else if(window.__totehm_lv().bouge) requestAnimationFrame(mesurer);
     }
     requestAnimationFrame(mesurer);
   });
-  const a1=await glisse(p.x,p.y+20,p.x,p.y-140);
+  await pg.locator('#lv-capture-k').click();
+  await vers(pg,'h');
+  const a1=(await lv(pg)).vue;
   const haut=await centre(), mancheHaut=await pg.locator('#lvjoy').boundingBox();
   const r1=await pg.evaluate(()=>({cap:!!document.querySelector('#lv-h #cap-in.is-inline'),
     couche:document.getElementById('cap').classList.contains('is-on'),
@@ -105,27 +121,23 @@ try{
       hauteur:((premier.top+premier.bottom)/2)/innerHeight,
       socles:touches.filter(t=>getComputedStyle(t,'::before').boxShadow===ombre&&ombre!=='none').length};
   });
-  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.54&&capture.socles===3,
-    'prise rapide · trois touches en relief (le capuchon navy de la croix), centrées dans la partie haute');
+  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.62&&capture.socles===4,
+    'prise rapide · les quatre touches centrées reprennent le capuchon navy '+JSON.stringify(capture));
   /* 06/12 (Wah) : les touches en LOSANGE, comme une manette PlayStation, plus grandes ; la quatrième est un petit Discover. */
   const losange=await pg.evaluate(()=>{const c=k=>{const b=document.querySelector('#cap-row '+k+' .paper-key').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,d:b.width};};
     return {h:c('[data-capaide]'),g:c('[data-capk="photo"]'),d:c('[data-capk="video"]'),b:c('[data-capk="file"]'),
       mots:[...document.querySelectorAll('#cap-row .k2l')].map(e=>e.textContent).join('|')};});
   const L=losange;
-  ok(L.mots==='WHAT FOR?|PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
+  ok(L.mots==='PHOTO|VIDEO|IMPORT'&&Math.abs(L.h.x-L.b.x)<1&&Math.abs(L.g.y-L.d.y)<1&&L.h.y<L.g.y&&L.g.y<L.b.y
      &&L.g.x<L.h.x&&L.h.x<L.d.x&&Math.abs((L.g.x+L.d.x)/2-L.h.x)<1&&L.h.d>=56,
-    'prise rapide · le losange : WHAT FOR? en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
-  const question=await pg.locator('[data-capaide] svg').evaluate(svg=>{
-    const chemin=svg.querySelector('path'), cs=getComputedStyle(chemin);
-    return {largeur:svg.getBoundingClientRect().width,trace:chemin.getAttribute('d'),epaisseur:cs.strokeWidth,
-      trait:cs.stroke,extremite:cs.strokeLinecap};
+    'prise rapide · le losange : i en haut, PHOTO à gauche, VIDEO à droite, IMPORT en bas, touches de '+Math.round(L.h.d)+' px');
+  const info=pg.locator('[data-capaide] .higher-info-icon');
+  const glyphe=await info.locator('text').evaluate(i=>{
+    const s=getComputedStyle(i); return {texte:i.textContent,trait:s.stroke,style:s.fontStyle,graisse:s.fontWeight};
   });
-  ok(question.largeur>=31&&question.trace.includes('A2.25 2.25')&&question.epaisseur==='1.75px'
-    &&question.trait==='rgb(228, 228, 237)'&&question.extremite==='round',
-    'prise rapide · le point d’interrogation a les courbes et le contraste des autres glyphes');
+  ok(glyphe.texte==='i'&&glyphe.trait==='none'&&glyphe.style==='italic'&&glyphe.graisse==='700',
+    'prise rapide · le i reprend le glyphe du Discover '+JSON.stringify(glyphe));
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
-  ok(await pg.locator('[data-capaide] svg').evaluate(svg=>getComputedStyle(svg).stroke)==='rgb(255, 255, 255)',
-    'prise rapide · le point d’interrogation devient blanc à l’ouverture');
   const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
   const styleAide=await pg.locator('#cap-aide').evaluate(e=>{
     const cs=getComputedStyle(e);
@@ -133,8 +145,8 @@ try{
   });
   ok(aide.ouvert&&aide.ou==='prise'&&/element of your TOTEHM with a photo, video or file/.test(aide.texte)
     &&/Create a Totehm Spot. Set a time and place to practise a Habit with other members or your SUBSCRIBERS/.test(aide.texte)
-    &&styleAide.alignement==='center'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=14,
-    'prise rapide · [WHAT FOR?] explique les deux usages et comment pratiquer avec ses abonnés, en texte centré');
+    &&styleAide.alignement==='left'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=12,
+    'prise rapide · [i] explique les deux usages et comment pratiquer avec ses abonnés, dans la fiche commune');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');
   await pg.keyboard.press('Escape');
@@ -145,8 +157,7 @@ try{
     'la direction basse ramène le papier à sa position et sa taille initiales');
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
   const capturer=async fichier=>{
-    const {x,y}=await centre();
-    await glisse(x,y+20,x,y-140);
+    await ouvrirCapture(pg);
     const fc=pg.waitForEvent('filechooser',{timeout:5000});
     await pg.click('#lv-h [data-capk="file"]');
     await (await fc).setFiles(fichier);
@@ -175,20 +186,24 @@ try{
   await pg.click('#lvn-rt'); await vers(pg,'c');
 
   p=await centre();
-  const a3=await glisse(p.x,p.y-20,p.x,p.y+150);
-  /* 23/11 (Wah) : la vue ↓ Get Higher est retirée ; ↓ retourne le TOTEHM vers Ecosystems (le détail : com_ecosystems) */
-  ok(a3!=='h','23/11 · au centre, vers le bas : plus de Get Higher (↓ = Ecosystems) → '+a3);
-  if(await pg.evaluate(()=>document.getElementById('srch').classList.contains('is-on'))){
-    await pg.click('#srch-x'); await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-on'),null,{timeout:8000}).catch(()=>{}); }
+  await glisse(p.x,p.y-20,p.x,p.y+150,false);
+  await pg.waitForSelector('#srch.is-open.is-pret:not(.is-cherche)');
+  ok(await pg.locator('#vs-tab-higher[aria-selected="true"]').isVisible(),'le glissé bas ouvre Go Higher');
+  await pg.click('#srch-x');
+  await pg.waitForSelector('#srch:not(.is-on)',{state:'attached'});
   await vers(pg,'c'); await pg.waitForTimeout(600);
   /* b · deux gestes coup sur coup : le second attend la fin du premier au lieu de se perdre */
   await vers(pg,'c');
   const d0=(await lv(pg)).enAttente;
-  /* 24/11 : la file se teste à L'HORIZONTALE — ↑ ouvre le récit et ↓ retourne le TOTEHM, ni l'un ni l'autre n'est un voyage. */
-  await glisse(40,640,180,640,false); await pg.waitForTimeout(120); await glisse(180,640,40,640,false);
+  /* Le second geste horizontal est reçu pendant le voyage vers les médias. */
+  await glisse(180,640,40,640,false);
+  await pg.waitForFunction(()=>window.__totehm_lv().bouge);
+  await glisse(40,640,180,640,false);
   await vers(pg,'c'); await pg.waitForTimeout(300);
   const d1=await lv(pg);
   ok(d1.vue==='c'&&d1.enAttente===d0+1,'← puis → pendant le voyage : mes médias, puis le retour au centre (le second geste a attendu) → '+d1.vue+' · en attente '+(d1.enAttente-d0));
+  // Les flèches sur le Paper focalisé configurent son verso. Ici on vérifie la navigation du manche.
+  await pg.locator('#lvn-lf').focus();
   await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(80); await pg.keyboard.press('ArrowRight');
   await vers(pg,'c'); await pg.waitForTimeout(300);
   ok((await lv(pg)).vue==='c','← puis → au clavier, sans attendre : mes médias puis le centre');
@@ -207,7 +222,7 @@ try{
   ok((await lv(pg)).vue==='c','la croix fonctionne ensuite normalement');
   /* d · le retournement à l'horizontale sur le papier reste (Turn to configure it) */
   p=await centre();
-  await glisse(p.x-60,p.y,p.x+90,p.y);await pg.waitForTimeout(900);
+  await glisse(p.x-p.h/3,p.y,p.x+150,p.y);await pg.waitForTimeout(900);
   ok((await lv(pg)).reglages===true,'à l\'horizontale, le papier se retourne toujours (mes réglages)');
   const warn=log.errors.filter(e=>/aller|rentrer|chercher/.test(e));
   ok(!erreurs(log).length&&!warn.length,'gestes : aucune erreur '+erreurs(log).concat(warn).join(' | '));
@@ -224,9 +239,12 @@ try{
     await pg.mouse.move(r.x,r.y);await pg.mouse.down();await pg.mouse.move(r.x+dx,r.y+dy,{steps:4});await pg.mouse.up();};
   if(delai===200){
     await tire(-22,0);await vers(pg,'g');const g=(await lv(pg)).vue;await tire(22,0);await vers(pg,'c');
-    await tire(0,-22);await pg.waitForTimeout(1200);
-    const h=await pg.evaluate(()=>({ouvert:!!document.querySelector('#lv-h #cap-in.is-inline'),vue:window.__totehm_lv().vue}));
-    ok(g==='g'&&h.ouvert&&h.vue==='h','la manette à la souris suit les vues médias et capture → '+JSON.stringify(h));
+    await tire(0,-22);
+    await pg.waitForSelector('body:not(.gate)');
+    ok(g==='g'&&await pg.locator('#box-add').isVisible(),'la manette à la souris ouvre Médias et le TOTEHM');
+    await pg.locator('#fold-x').click();
+    await pg.waitForSelector('body.gate:not(.entered)');
+    await ouvrirCapture(pg);
     for(const [mode,label] of [['photo','Take the photo'],['video','Record']]){
       await pg.click('#lv-h [data-capk="'+mode+'"]');
       await pg.locator('#lv-h #cap-shot[aria-label="'+label+'"]').waitFor();

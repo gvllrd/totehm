@@ -2,14 +2,9 @@
 
 > L'état ACTUEL et les pièges (≤ 60 lignes). Un lot réécrit ces lignes, en place. **Règle n° 1 : les boxes sont le branding essentiel ; conserver partout leur rendu natif intégral, sans réinterprétation locale (voir `MARQUE.md`, règle n° 1).**
 
-**La sixième vue** : le prolongement de la vue → Spots de totehm.com. Deux choses — TROUVER les spots visibles autour
-de soi, en PUBLIER un sans passer par com. Un spot = une Habit du TOTEHM devenue une action dans un temps et un lieu
-précis (I WILL BE HERE · I AM HERE · I WAS THERE).
-**À QUOI SERT LE CLUB** (Wah, 14/11) : à la RENCONTRE des membres, dans un contexte et une action déterminés, sur une
-vue PARTIELLE du grind — la box Habit dont il est question, avec ses objectifs et ses répulsions (le GRIND = TOUTES les
-box Habits du TOTEHM avec leurs objectifs et leurs répulsions). Voir la stratégie derrière le geste, c'est ÇA aussi
-l'intérêt du Club : un spot en Figher Club y montre ses sous-box. Filtrer par Habits SEMBLABLES est sa raison d'être.
-Le Club propose les spots autorisés de tous les membres avec Radar et Grid. L’onglet My Grind de Refine retrouve des actions par Habit semblable et affiche leurs objectifs et répulsions.
+**La sixième vue** prolonge la vue → Spots de totehm.com, référence de l’atterrissage sur ordinateur et téléphone. Le Radar remplace la Map. Grid, Refine, la localisation et la tuile d’ajout suivent les commandes de la vue de droite. Le Club permet de trouver les Spots autorisés des membres et de publier depuis le Radar ou Grid.
+**À QUOI SERT LE CLUB** (Wah, 14/11) Le Club fait se rencontrer les membres autour d’une action, d’un lieu et d’un moment. Une Habit Box représente l’habitude. Une Grind Box réunit cette Habit avec le WHY des Objectives et Visions et le combat des Repulsions. Un Spot matérialise une Grind Box dans le temps et l’espace.
+Le Club présente la part autorisée de cette stratégie. L’onglet My Grind de Refine retrouve les Spots dont la Habit ressemble à la mienne.
 
 | fichier | rôle |
 |---|---|
@@ -24,14 +19,14 @@ Serveur : `club_spots`, `spot_get`, `spot_rules`, `space_habits`, `spot_create_a
 
 | quoi | repères |
 |---|---|
-| l'en-tête | Le coin membre ouvre COM. SELECT se centre en haut et éclaire le mode actif. Refine et START sont à droite. |
-| le Discover | La touche START (`#club-disc`) ouvre `#cd` dans le Radar — 7 écrans, moteur `tools/discover.*` COPIÉ (`tools/recopier.py`), la porte sous chacun : CONNECT sans compte, POST A SPOT avec (`const CD=`, `__totehm_club_discover()`) |
-| les vues | Radar à l’arrivée. SELECT bascule Radar et Grid. En bas, SEARCH ramène au Radar et ADD A TOTEHM SPOT ouvre la prise depuis les deux vues. |
+| les commandes | REFINE se centre en haut et SELECT se centre en bas. Le TOTEHM du membre tourne en haut à gauche et ouvre COM. START se place à droite. |
+| le Discover | START (`#club-disc`) ouvre les sept écrans du Club via `tools/discover.*`. La porte affiche CONNECT au visiteur et POST A SPOT au membre (`__totehm_club_discover()`). |
+| les vues | Le Radar s’affiche à l’arrivée. SELECT alterne Radar et Grid. La tuile ADD SPOTS TO GRIND reprend la première place dans les deux modes (`tools/spot_front.*`). |
 | le Radar | La position est demandée dès la lecture de la page, visiteurs compris. Le favicon du Club à 20 px identifie les touches de localisation et marque ma position sur le Radar et le globe. Les spots reprennent leurs points lumineux aux couleurs des intentions, pleins pour un lieu exact et creux pour une ville. La touche de position permet de réessayer. L’anneau et la portée règlent le Radar. Un point ouvre son spot. |
-| la grille | Tuiles rondes, deux colonnes sur téléphone. Une tuile ouvre le spot. Le filet d’intention suit l’arc extérieur sous le média. Les vignettes restent légères. |
+| la grille | Deux colonnes sur téléphone, quatre à partir de 700 px et cinq à partir de 1 200 px. Les tuiles rondes gardent leur halo d’intention et ouvrent le spot. |
 | la lecture et le filtre | `CLUBSP` lit les trois temps par défaut avec pagination. Maintenant puis bientôt, selon la distance lorsqu’elle est connue. Le focus clavier reste dans Refine jusqu’à sa fermeture. Les boutons gris perforés ouvrent les étapes My Grind, When, Where, Together, Intentions et Media. Les choix dans Refine et Add a Spot sont arrondis, avec un filet blanc pour les choix sélectionnés et les champs actifs (`tools/spot_choices.css`, commun avec totehm.com). En visite, `club_vitrine()` rend la ville, les intentions et le temps. |
-| la prise | `NSPOT` et `CAP` utilisent les sources communes de `tools/spot_take.js` et `tools/spot_capture.*`. Photo, Video et Import reprennent les touches rondes de COM. Média facultatif, Habit → When → Where → Access → Together → Duration → Publish. Le Club affiche Every member. Modifier une adresse retire le point associé et écarte les résultats de l’ancienne recherche. Pour ouvrir une Habit privée, un geste explique l’effet sur la box avant la confirmation. La vidéo part chez Bunny, ou dans `moments`. |
-| un spot ouvert | Radar et Grid ouvrent le même flux vertical. La box spatio-temporelle et le commentaire restent visibles et une loupe les agrandit. GO, SHARE, PASSES et DELETE sont des touches au format de totehm.com (`.k2r` + `.paper-key`), en vrai LOSANGE de PlayStation calé à droite, sur un disque noir translucide, capuchons RONDS navy (06/12 : plus de face perforée), au-dessus du bloc noir, décollé de 4 px de la box Habit (`tools/spot_card.*`). Une touche SELECT [Info] en haut au centre (`SELECT_INFO`) bascule le média seul ⇄ toutes les infos (`body.media-nu`, `totehm_media_nu`, comme totehm.com). Retour navigateur, Échap, la croix et le geste sur le trait referment le flux à sa vue de départ. Toutes les croix (`croixClub`, `toucheFermer`, `#cd-x`) et la touche My position du Radar (`#rdr-here`) ont le capuchon navy de totehm.com. |
+| la prise | `NSPOT` et `CAP` recopient `tools/spot_take.js` et `tools/spot_capture.*`. Média facultatif et quatre touches en losange (i, PHOTO, VIDEO, IMPORT). Le i Higher réemploie la fiche du Discover (`tools/discover_info.*`). GRINDS compose la Habit navy `#333366`, son WHY bleu `#36498c` et ses Repulsions `#743169` dans une touche rectangulaire. WHEN · WHERE · ACCESS · TOGETHER · DURATION ont une surface noire arrondie et un filet blanc pointillé. ACCESS affiche Every member. Une Habit privée s’ouvre aux abonnés en deux gestes. Modifier une adresse efface le point associé et les résultats antérieurs. La vidéo part chez Bunny ou dans `moments`. |
+| un spot ouvert | Radar et Grid ouvrent le même flux vertical. La box spatio-temporelle reprend PAST · NOW · FUTURE avec I WAS THERE · I AM HERE · I WILL BE HERE (`tools/spot_card.*`). Les données et le commentaire restent visibles et une loupe les agrandit. GO, SHARE, PASSES et DELETE sont des touches au format de totehm.com (`.k2r` + `.paper-key`), en vrai LOSANGE de PlayStation calé à droite, sur un disque noir translucide, capuchons RONDS navy (06/12 : plus de face perforée), au-dessus du bloc noir, décollé de 4 px de la box Habit (`tools/spot_card.*`). Une touche SELECT [Info] en haut au centre (`SELECT_INFO`) bascule le média seul ⇄ toutes les infos (`body.media-nu`, `totehm_media_nu`, comme totehm.com). Retour navigateur, Échap, la croix et le geste sur le trait referment le flux à sa vue de départ. Toutes les croix (`croixClub`, `toucheFermer`, `#cd-x`) et la touche My position du Radar (`#rdr-here`) ont le capuchon navy de totehm.com. |
 | la vidéo | `const BUNNY=` (HLS signé au moment de jouer) · `urlMoments()` (seau `moments`, URL signée d'une heure) |
 
 ## Les règles
@@ -57,4 +52,4 @@ Serveur : `club_spots`, `spot_get`, `spot_rules`, `space_habits`, `spot_create_a
 - Le projet Vercel `club` (compte `gvllrds-projects`, comme les trois autres) est lié à `main` mais invisible du connecteur Vercel ; ses déploiements se lisent sur GitHub (`gh api repos/gvllrd/totehm/deployments`, environnement « Production – club ») : un déploiement refusé repart au push suivant (son `ignoreCommand` compare au dernier déploiement RÉUSSI). Vérifier www et l’apex par l’ETag de la page (= md5 du fichier de `main`).
 - `create.html` garde l’ancien questionnaire des liens TotehmBot.
 
-Tests : `club_search_add.mjs`, `club_spots.mjs`, `club_discover.mjs`, `club_v2.mjs`, `com_spot.mjs`. Diagnostic : `__totehm_club()`.
+Tests : `com_club_spots.mjs`, `club_spots.mjs`, `club_discover.mjs`, `club_v2.mjs`, `com_spot.mjs`. Diagnostic : `__totehm_club()`.

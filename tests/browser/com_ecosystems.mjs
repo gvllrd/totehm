@@ -1,4 +1,4 @@
-// Le geste bas pilote le verso du tableau de bord. Get inspired ouvre le verso de recherche selon les droits Figher Club.
+// Le geste bas pilote le verso du tableau de bord. SELECT ouvre le verso de recherche selon les droits Figher Club.
 import {mkdir} from "node:fs/promises";
 import {launch,page,ok} from './harness.mjs';
 const origin='https://www.totehm.com', UID='11111111-1111-4111-8111-111111111111';
@@ -22,6 +22,23 @@ try{
  for(const [nom,vp,tel] of [['ordinateur',{width:1280,height:800},false],['téléphone',{width:390,height:844},true]]){
   const {pg,log}=await page(browser,{dir:'com',origin,viewport:vp,hasTouch:tel,rpc,tables});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
+  ok(!await pg.locator('#lv-keys, #lv-money-k, #lv-gpt-k, #lv-telegram-k, #lv-inspiration-k').count(),
+    nom+' · accueil sans les quatre raccourcis du lot précédent');
+  ok(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).isVisible(),
+    nom+' · le SELECT de recherche membre reste accessible');
+  ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
+  await capture(pg,tel?'centre-mobile':'centre-ordinateur');
+  if(tel){
+    await pg.locator('#lv-great').click();
+    const info=pg.locator('#lvd-info-key');
+    await info.waitFor();
+    await pg.waitForSelector('#lvd[data-tabs-ready]');
+    await info.click();
+    ok(await pg.locator('#lvd-info').isVisible()&&await info.locator('.paper-key').count()===1,'GREATNESS · i PS2 ouvre le panneau natif');
+    await capture(pg,'greatness-info-mobile');
+    await pg.locator('#lvd-x').click();
+    await pg.waitForSelector('#lvd',{state:'hidden'});
+  }
   const nav=await pg.evaluate(()=>document.getElementById('lvn-dn').getAttribute('aria-label'));
   ok(nav==='My dashboard',nom+' · ↓ ouvre le tableau de bord → '+nav);
   if(!tel){
@@ -68,7 +85,7 @@ try{
     await capture(pg,'get-inspired-appui-ordinateur');
     await pg.mouse.up();
   }
-  ok(await ouvert(pg),nom+' · Get inspired ouvre la recherche indépendante avec appui PS2');
+  ok(await ouvert(pg),nom+' · SELECT ouvre la recherche indépendante avec appui PS2');
   await pg.waitForTimeout(600);
   await capture(pg,tel?'recherche-mobile':'recherche-ordinateur');
   const ab=await pg.evaluate(()=>[...document.querySelectorAll('#mb-res [data-mb-abo]')].map(b=>b.textContent));
@@ -85,12 +102,44 @@ try{
   await pg.keyboard.press('Escape');
   await closed(pg);
   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
-  await pg.keyboard.press('ArrowUp');
+  await pg.keyboard.press('ArrowDown');
+  await dashboard(pg);
+  await pg.locator('#vs-tab-money').click();
+  await pg.waitForSelector('#srch.is-open.is-pret[data-tab="money"]');
+  ok(await pg.locator('#vs-tab-money[aria-selected="true"]').isVisible(),nom+' · Monetize reste accessible au verso');
+  await capture(pg,tel?'monetize-mobile':'monetize-ordinateur');
+  await pg.locator('#vs-tab-higher').click();
+  await dashboard(pg);
+  ok(await pg.locator('#mw-telegram').isVisible(),nom+' · TotehmBot reste accessible au verso');
+  if(!tel){
+    await pg.locator('#lv-tree-k').click();
+    ok(await pg.locator('#lv-tree-k').getAttribute('aria-pressed')==='true',nom+' · Tree conserve son réglage');
+  }
+  await pg.locator('#lv-capture-k').click();
   await pg.waitForFunction(()=>window.__totehm_lv().vue==='h'&&!window.__totehm_lv().bouge);
-  ok(await pg.locator('#lv-h #cap-in.is-inline').isVisible(),nom+' · la Capture rapide reste sur la direction haute avant arbitrage');
+  ok(await pg.locator('#lv-h #cap-in.is-inline').isVisible(),nom+' · la Capture rapide garde son propre panneau');
   await capture(pg,tel?'capture-mobile':'capture-ordinateur');
   await pg.keyboard.press('ArrowDown');
   await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
+  for(const [key,vue] of [['ArrowLeft','g'],['ArrowRight','d']]){
+    await pg.locator('body').focus();
+    await pg.keyboard.press(key);
+    await pg.waitForFunction(v=>window.__totehm_lv().vue===v&&!window.__totehm_lv().bouge,vue);
+    await capture(pg,`vue-${vue}-${tel?'mobile':'ordinateur'}`);
+    await pg.keyboard.press('Escape');
+    await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
+  }
+  await pg.keyboard.press('ArrowUp');
+  await pg.waitForSelector('body:not(.gate)');
+  ok(await pg.locator('#box-add').isVisible(),nom+' · le mouvement haut ouvre le TOTEHM éditable');
+  await capture(pg,tel?'haut-mobile':'haut-ordinateur');
+  await pg.locator('#fold-x').click();
+  await pg.waitForSelector('body.gate:not(.entered)');
+  await pg.keyboard.press('ArrowDown');
+  await dashboard(pg);
+  await pg.locator('#mw-gpt-go').click();
+  await pg.waitForURL(origin+'/chatgpt');
+  ok(!log.errors.some(e=>e.startsWith('pageerror')),nom+' · la touche GPT ouvre le parcours natif sans erreur JavaScript');
   await pg.context().close();
  }
  for(const [profil,session,habits,readOnly] of [
@@ -110,8 +159,18 @@ try{
    await pg.keyboard.press('ArrowDown');
    if(!session){
      await pg.waitForSelector('body.is-door');
-     ok(!await pg.locator('#lv-search-k').isVisible()&&!await pg.locator('#srch.is-on').count(),profil+' · la direction basse conserve la porte');
+     ok(!await pg.locator('#srch.is-on').count(),profil+' · la direction basse conserve la porte');
      await capture(pg,profil+'-porte');
+     await pg.locator('#mw-tname').press('Escape');
+     await pg.locator('#lv-search-k').click();
+     await pg.waitForSelector('body.is-door');
+     ok(!await pg.locator('#srch.is-on').count(),profil+' · le SELECT visible demande la connexion');
+     await pg.locator('#mw-tname').press('Escape');
+     await pg.locator('#lv-great').click();
+     await pg.waitForSelector('#lv #lvd.is-spatial.is-open');
+     ok(!await pg.locator('body.is-door').count(),profil+' · Greatness ouvre le récit sans connexion');
+     await pg.keyboard.press('ArrowDown');
+     await pg.waitForSelector('body.lv-c:not(.is-dc)');
    }else if(readOnly){
      ok(!await pg.locator('#lv-search-k').isVisible()&&!await pg.locator('#srch.is-on').count(),profil+' · protections du tableau et de la recherche');
      await pg.locator('#gate-enter').click();

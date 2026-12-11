@@ -42,7 +42,7 @@ try{
   });
   pg.setDefaultTimeout(8000);
   await pg.goto(origin+'/totehm');
-  await pg.click('#lvn-up');
+  await pg.click('#gate-enter');
   const address=pg.getByRole('textbox',{name:'Email',exact:true}), code=pg.getByRole('textbox',{name:'Verification code'});
   await pg.getByRole('radio',{name:'With my email'}).click();   /* 07/12 : deux portes, celle du TOTEHM d'abord */
   await address.fill(email);
@@ -64,7 +64,7 @@ try{
    await pg.waitForFunction(()=>document.getElementById('mw-note').textContent.includes('check your email'));
   }else{
    await pg.reload();
-   await pg.click('#lvn-up');
+   await pg.click('#gate-enter');
    await code.waitFor();
    assert.equal(await address.inputValue(),email);
   }
@@ -80,12 +80,8 @@ try{
    await relire.click();
   }
   await pg.waitForSelector('body.member');
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='h'&&!window.__totehm_lv().bouge);
-  await pg.click('#lvn-dn');
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
-  assert.equal(await pg.getByRole('button',{name:'My account',exact:true}).count(),0);
-  await pg.click('#gate-enter');
   await pg.waitForFunction(()=>window.__totehm_piece().recto&&!document.body.classList.contains('gate'));
+  assert.equal(await pg.getByRole('button',{name:'My account',exact:true}).count(),0);
   await pg.click('#fold-flip');
   await pg.waitForSelector('#srch.is-open.is-pret #member-window.show');
   await pg.getByRole('button',{name:'Sign out',exact:true}).waitFor();

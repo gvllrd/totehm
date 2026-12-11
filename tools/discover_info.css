@@ -1,0 +1,10 @@
+/* ══ LA FICHE i DU DISCOVER — tools/discover_info.css ══ */
+.higher-info-key{touch-action:manipulation}
+.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--navy);color:#fff}
+.higher-info-key>.paper-key>.higher-info-icon{width:48%;height:48%;fill:currentColor;stroke:none;font:italic 700 18px/1 'Montserrat',sans-serif}
+.higher-info{position:absolute;z-index:3;width:min(370px,calc(100% - 24px));
+  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:14px;background:#000;box-shadow:0 6px 24px #000;text-align:left}
+.higher-info[hidden]{display:none}
+.higher-info p+p{margin-top:8px}
+/* ══ fin LA FICHE i DU DISCOVER ══ */
