@@ -23,27 +23,29 @@ try{
   const {pg,log}=await page(browser,{dir:'com',origin,viewport:vp,hasTouch:tel,rpc,tables});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
   const keys=await pg.locator('#lv-keys button').evaluateAll(nodes=>nodes.map(b=>{
-    const cap=b.querySelector('.k2k'), box=cap.getBoundingClientRect(), select=b.classList.contains('is-select');
-    const glyph=cap.querySelector('svg'), face=getComputedStyle(cap,select?null:'::before');
-    return {id:b.id,select,radius:getComputedStyle(cap).borderRadius,width:box.width,height:box.height,
-      x:box.x+box.width/2,y:box.y+box.height/2,color:glyph&&getComputedStyle(glyph).color,
+    const cap=b.querySelector('.paper-key'), box=cap.getBoundingClientRect(), face=getComputedStyle(cap,'::before');
+    return {radius:getComputedStyle(cap).borderRadius,width:box.width,height:box.height,
+      x:box.x+box.width/2,y:box.y+box.height/2,color:getComputedStyle(cap.querySelector('svg')).color,
       background:face.backgroundColor,depth:face.boxShadow,
       slogan:b.querySelector('.lv-command-slogan use[href="#higher-badge"]')&&b.getAttribute('aria-label')};
   }));
-  const [gpt,telegram,search,money]=keys;
+  const [gpt,telegram,inspiration,money]=keys;
   const close=(a,b)=>Math.abs(a-b)<1;
-  const round=[gpt,telegram,money];
-  ok(search.select&&search.radius==='0px'&&search.width>search.height
-    &&round.every(k=>k.radius==='50%'&&close(k.width,k.height)),
-    nom+' · trois touches rondes et un SELECT rectangulaire');
-  ok(keys.map(k=>k.slogan).join('|')==='Higher your GPT|Higher your Telegram|Higher my inspirations|Higher my money',
+  ok(keys.every(k=>k.radius==='50%'&&close(k.width,k.height)),
+    nom+' · les quatre touches du losange sont rondes');
+  ok(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).evaluate(b=>{
+    const cap=b.querySelector('.k2k'), box=cap.getBoundingClientRect();
+    return !b.closest('#lv-keys')&&b.classList.contains('is-select')&&getComputedStyle(cap).borderRadius==='0px'
+      &&box.width>box.height&&b.getBoundingClientRect().width>=44;
+  }),nom+' · SELECT rectangulaire séparé du losange');
+  ok(keys.map(k=>k.slogan).join('|')==='Higher your GPT|Higher your Telegram|Higher my inspiration|Higher my money',
     nom+' · quatre slogans avec le badge Higher');
-  ok(close(gpt.x,money.x)&&telegram.x<gpt.x&&gpt.x<search.x&&close(telegram.y,search.y)
+  ok(close(gpt.x,money.x)&&telegram.x<gpt.x&&gpt.x<inspiration.x&&close(telegram.y,inspiration.y)
     &&gpt.y<telegram.y&&telegram.y<money.y&&close(telegram.y-gpt.y,gpt.x-telegram.x)
-    &&close(telegram.y-gpt.y,money.y-telegram.y)&&close(search.x-gpt.x,gpt.x-telegram.x),
+    &&close(telegram.y-gpt.y,money.y-telegram.y)&&close(inspiration.x-gpt.x,gpt.x-telegram.x),
     nom+' · losange régulier');
-  ok(round.every(k=>k.color==='rgb(255, 255, 255)'&&k.background===gpt.background)
-    &&!search.color&&keys.every(k=>k.depth!=='none')&&new Set(keys.map(k=>k.depth)).size===4,
+  ok(keys.every(k=>k.color==='rgb(255, 255, 255)'&&k.background===gpt.background&&k.depth!=='none')
+    &&new Set(keys.map(k=>k.depth)).size===4,
     nom+' · icônes blanches et quatre ombres colorées');
   ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
@@ -120,6 +122,10 @@ try{
   ok(!await pg.locator('#mb-q').isVisible(),nom+' · au clavier, ↓ retourne le TOTEHM vers le tableau de bord');
   await pg.keyboard.press('Escape');
   await closed(pg);
+  await pg.getByRole('button',{name:'Higher my inspiration'}).click();
+  ok(await ouvert(pg),nom+' · la touche Higher my inspiration ouvre aussi la recherche');
+  await pg.click('#srch-x');
+  await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-cherche'));
   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
   await pg.locator('#lv-money-k').click();
   await pg.waitForSelector('#srch.is-open.is-pret[data-tab="money"]');
