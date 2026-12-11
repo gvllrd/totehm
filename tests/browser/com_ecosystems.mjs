@@ -23,12 +23,23 @@ try{
   const {pg,log}=await page(browser,{dir:'com',origin,viewport:vp,hasTouch:tel,rpc,tables});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
   const keys=await pg.locator('#lv-keys button').evaluateAll(nodes=>nodes.map(b=>{
-    const cap=b.querySelector('.paper-key'), box=cap.getBoundingClientRect();
+    const cap=b.querySelector('.paper-key'), box=cap.getBoundingClientRect(), face=getComputedStyle(cap,'::before');
     return {id:b.id,round:getComputedStyle(cap).borderRadius==='50%',width:box.width,height:box.height,
-      depth:getComputedStyle(cap,'::before').boxShadow,brand:!!b.querySelector('use[href="#higher-badge"]')};
+      x:box.x+box.width/2,y:box.y+box.height/2,color:getComputedStyle(cap.querySelector('svg')).color,
+      background:face.backgroundColor,depth:face.boxShadow,
+      slogan:!!b.querySelector('.lv-command-slogan use[href="#higher-badge"]')};
   }));
+  const [gpt,telegram,search,money]=keys;
+  const close=(a,b)=>Math.abs(a-b)<1;
   ok(keys.map(b=>b.id).join('|')==='lv-gpt-k|lv-telegram-k|lv-search-k|lv-money-k'
-    &&keys.every(b=>b.round&&Math.abs(b.width-b.height)<1&&b.depth!=='none')&&keys.slice(0,2).every(b=>b.brand),nom+' · quatre commandes PS2 rondes, deux badges Higher natifs');
+    &&keys.every(b=>b.round&&close(b.width,b.height))&&gpt.slogan&&telegram.slogan,
+    nom+' · quatre commandes rondes et deux slogans Higher sous les touches');
+  ok(close(gpt.x,money.x)&&telegram.x<gpt.x&&gpt.x<search.x&&close(telegram.y,search.y)
+    &&gpt.y<telegram.y&&telegram.y<money.y&&close(telegram.y-gpt.y,gpt.x-telegram.x)
+    &&close(telegram.y-gpt.y,money.y-telegram.y)&&close(search.x-gpt.x,gpt.x-telegram.x),
+    nom+' · losange régulier');
+  ok(keys.every(k=>k.color==='rgb(255, 255, 255)'&&k.background===gpt.background&&k.depth!=='none')
+    &&new Set(keys.map(k=>k.depth)).size===4,nom+' · icônes blanches, faces identiques et quatre ombres colorées');
   ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
   if(tel){
