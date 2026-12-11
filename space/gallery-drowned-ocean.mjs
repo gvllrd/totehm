@@ -281,7 +281,7 @@ export function createDrownedOcean(scene,{
      vec3 blurred=textureLod(uPhotograph,uv,lod).rgb;
      vec3 reflectedGalacticLight=nightPigment(blurred,blurred,galactic,uOceanTime*uPigmentSpeed);
      vec2 opening=openingLight(galactic);
-     vec3 galacticReflection=mix(vec3(neutralGalacticLight(blurred)),reflectedGalacticLight*opening.y,opening.x);
+     vec3 galacticReflection=mix(vec3(neutralGalacticLight(blurred,textureLod(uPhotograph,uv,lod+1.35).rgb)),reflectedGalacticLight*opening.y,opening.x);
      environment=mix(environment,.52*deepNightExposure(galacticReflection,opening.x),uPhotographBlend);
     }
     #endif

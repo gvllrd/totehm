@@ -171,12 +171,12 @@ export async function createGallery({place='lisbon',select,onOverview=()=>{},onS
   experienceFrozenAt=null;paused=false;lastTime=0;dirty=true;host.focus({preventScroll:true});syncSound();
  }
  function openProjection(href=play.screen?.userData.href,id){
-  const options={reduced:motionReduced,onStart:freezeExperience,
+  const options={reduced:reduced.matches,onStart:freezeExperience,
    onLift:()=>renderer.render(scene,camera),onClose:()=>{play.reset?.();resumeExperience();}};
   return newYork&&id?expandSuspendedArtwork(play,camera,href,id,options):expandSpatialDiscover(play,camera,href,options);
  }
  function openObject(root,href,kind,width,shot,sourceReady){
-  return expandGalleryObject(root,camera,href,{kind,width,shot,sourceReady,reduced:motionReduced,
+  return expandGalleryObject(root,camera,href,{kind,width,shot,sourceReady,reduced:reduced.matches,
    onStart:()=>freezeExperience(kind!=='controller'),onLift:()=>renderer.render(scene,camera),onClose:resumeExperience});
  }
  function openController(){

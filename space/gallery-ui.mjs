@@ -17,7 +17,7 @@ const ROOMS=[
  {title:'TotehmPaper {THP}',kind:'The Stoner Experience',path:'/get_higher?paper=1',collect:'/market?art=totehmpaper',action:'Inspect the premium case',note:'The original paper in its premium glass case.'},
  {title:'Origins',kind:'The original book',path:'/origin?from='+place,collect:'/market?collection=quantum',action:'Board the saucer',note:place==='lisbon'?'Through the galaxy. Beyond the event horizon.':'Twenty works. Turn the pages.'},
  {title:'Play the Lisbon Street',kind:'Neuro Street Art Digital',path:'/play_lisbon_street',collect:'/market?collection=play-the-lisbon-street',action:place==='lisbon'?'Discover the experience':'PLAY ↗',note:place==='lisbon'?'A TotehmPaper is your key. Get Higher through Stoner, then enter the 22 Lisbon works.':'Choose a sign. Play the street.'},
- {title:'The Stoner Experience',kind:'TotehmPaper {THP}',path:'/get_higher',collect:'/market?art=totehmpaper',action:'Enter the experience ↗',note:place==='lisbon'?'The original paper, in its premium case on the antique stone table.':'The original paper, in its premium case on the stone table.'},
+ {title:'The Stoner Experience',kind:'TotehmPaper {THP}',path:'/get_higher?paper=1',collect:'/market?art=totehmpaper',action:'Enter the experience ↗',note:place==='lisbon'?'The original paper, in its premium case on the antique stone table.':'The original paper, in its premium case on the stone table.'},
  {title:'Same but opposite',kind:'Video artwork · Wah',path:'/same_but_opposite',action:'PLAY ↗',note:'Tap to play the artwork in its own full-screen experience.'}
 ];
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('.tour [data-room]')],info=$('work-info');
@@ -39,7 +39,7 @@ function experienceLabel(element,kind){
  const get=kind==='get';element.setAttribute('aria-label',get?'Get Higher to get it':'Higher the Lisbon Streets');
  element.replaceChildren(...(get?['Get ',higherWord(),' to get it']:[higherWord(),' the Lisbon Streets']));
 }
-function streetExperienceLink(kind){const link=document.createElement('a');link.href=kind==='get'?'/get_higher':'/play_lisbon_street';experienceLabel(link,kind);return link;}
+function streetExperienceLink(kind){const link=document.createElement('a');link.href=kind==='get'?'/get_higher?paper=1':'/play_lisbon_street';experienceLabel(link,kind);return link;}
 const signHref=id=>'/play_lisbon_street?sign='+encodeURIComponent(id)+'&play=1&from=space';
 const signIds=new Set(LISBON_STREET_SIGNS.map(sign=>sign.id));
 let signHint=null;
@@ -66,7 +66,7 @@ function showStreetSign(work){
  const retry=work.state==='error';$('enter-experience').disabled=work.state==='checking'||work.owned;
  $('enter-experience').textContent=work.state==='checking'?'Checking…':retry?'Try again':'Get Higher to get it';if(!retry&&work.state!=='checking'&&!work.owned)experienceLabel($('enter-experience'),'get');
  $('leave-station').hidden=true;
- const get=streetExperienceLink('get');get.className='street-get-higher';const discover=document.createElement('a');discover.href='/play_lisbon_street?discover=1';discover.textContent='Read Discover';$('work-links').replaceChildren(discover,get);
+ const discover=document.createElement('a');discover.href='/play_lisbon_street?discover=1';discover.textContent='Read Discover';$('work-links').replaceChildren(discover);
 }
 function showDestinations(){
  clearInfo();saucerMenu=true;interact();info.hidden=false;info.dataset.artwork='saucer';
@@ -155,7 +155,7 @@ function animatePreview(now){
 function setList(value){pending=null;body.classList.toggle('list-view',value);clearInfo();engine?.setList(value);syncPreview();$('view-list').textContent=value?'Return to the gallery':'Artworks';$('view-list').setAttribute('aria-pressed',String(value));}
 buttons.forEach(button=>button.addEventListener('click',()=>choose(Number(button.dataset.room))));
 $('overview').addEventListener('click',overview);
-$('enter-experience').addEventListener('click',()=>{if(activeSign==='entry'){if(entryState==='error')engine?.requestStreetEntry();else location.assign('/get_higher');return;}if(room>=0){if(fallback||body.classList.contains('list-view'))location.assign(ROOMS[room].path);else engine?.enter(room);}});
+$('enter-experience').addEventListener('click',()=>{if(activeSign==='entry'){if(entryState==='error')engine?.requestStreetEntry();else location.assign('/get_higher?paper=1');return;}if(room>=0){if(fallback||body.classList.contains('list-view'))location.assign(ROOMS[room].path);else engine?.enter(room);}});
 $('close-info').addEventListener('click',()=>{clearInfo();engine?.stop();});
 $('leave-station').addEventListener('click',()=>{engine?.leaveStation();clearInfo();$('space').focus({preventScroll:true});});
 $('view-list').addEventListener('click',()=>setList(!body.classList.contains('list-view')));

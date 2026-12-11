@@ -219,6 +219,21 @@ body[data-eco-auth="central"] #mw-email,body[data-eco-auth="central"] #mw-code,b
 </style>
 
 <style data-gallery-market="2026-10-15">
+.media[data-paper-preview]{background:#000}
+.card .media[data-paper-preview]{max-height:none}
+.paper-story,.paper-price{color:#b8b8b8}
+.paper-story a{color:inherit}
+[data-paper-preview] :is(canvas,img),.case-return canvas{display:block;width:100%;height:100%;object-fit:contain;transform-origin:top left;pointer-events:none}
+[data-paper-preview] canvas{position:absolute;inset:0;z-index:1}
+[data-paper-preview]:has(canvas){overflow:visible}
+[data-paper-preview]:has(canvas) img,[data-preview-hidden] img{visibility:hidden}
+.case-return{position:fixed;z-index:90;pointer-events:none}
+#market-discover{position:fixed;inset:0;width:100%;height:100%;z-index:85;border:0;background:#000}
+#sh:has([data-paper-preview]){background:#000}
+#sheet.is-loading-from-paper{background:transparent}
+#sheet.is-loading-from-paper #sh{visibility:hidden}
+#sheet.is-returning-paper{background:transparent;transition:background .55s}
+#sheet.is-returning-paper #sh{opacity:0;transition:opacity .42s}
 html{color-scheme:dark}main{max-width:1240px;padding:100px 28px 80px}.gallery-back{position:fixed;right:22px;top:22px;z-index:40}.head{gap:10px;margin-bottom:28px}h1{font-size:clamp(26px,5vw,42px);-webkit-text-stroke:0;letter-spacing:.04em}.kick{font-size:9px;letter-spacing:.2em}.tabs{gap:18px;margin-bottom:36px}.tab{font-weight:400;background:none;padding:7px 5px!important;font-size:10px;letter-spacing:.08em}.tab.is-on{background:#222226;box-shadow:none}.sec{margin:0 0 40px}.sec>.cap{margin-bottom:18px;text-align:center}.grid{grid-template-columns:repeat(auto-fit,minmax(250px,330px));justify-content:center;gap:38px 28px}button.card.eco-text-btn,button.col.eco-text-btn,button.art-open.eco-text-btn{inline-size:100%!important;max-inline-size:none!important;flex:initial!important}.card{width:100%!important;max-width:none!important;min-width:0;align-items:stretch;padding:0!important;background:none;text-align:center;overflow:hidden}.media{background:#070708;isolation:isolate}.media video{object-fit:contain}.media .paper-preview{width:78%;height:auto}.card .meta{padding:18px 4px;gap:9px;align-items:center}.meta .ti{font-size:14px;line-height:1.4}.meta .co{font-size:8px;letter-spacing:.12em}.meta .pr{gap:20px;justify-content:center}.meta .pr span{color:#999}.meta .cap{font-size:8px}.card .media{transition:transform .24s,filter .24s}.cols{grid-template-columns:repeat(auto-fit,minmax(250px,330px));justify-content:center;gap:38px 28px}.col{width:100%!important;max-width:none!important;padding:0!important;background:none;align-items:center;text-align:center;gap:12px;overflow:hidden}.col>.media{width:100%;margin-bottom:6px}.col .h{font-size:15px;line-height:1.5}.col p{font-size:10px;max-width:34ch}.nums{justify-content:center;gap:9px}.nums span{font-size:8px}.collection-strip{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:30px}.collection-strip button{font-size:9px;text-transform:uppercase;border:0;border-radius:10px;background:#18181b;color:#999;padding:6px 9px;cursor:pointer}.collection-strip button.is-on{color:#fff;background:#303036}.collection-strip small{font-size:8px;color:#777;margin-left:5px}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:30px}.row{grid-template-columns:1fr;background:none;padding:0;gap:16px;text-align:center;min-width:0}.row .ti{line-height:1.6}.row .cap{font-size:9px}.row .acts{justify-content:center;margin-top:14px}.row .media{max-height:460px}.row .art-open{width:100%!important;max-width:none!important;background:none;border:0;padding:0!important;cursor:pointer}.row .media .ph{font-size:18px}.payout{background:#101012;border-radius:10px;padding:16px;max-width:580px;margin:36px auto}.payout summary{cursor:pointer;text-align:center;color:#999;font-size:9px;letter-spacing:.12em;text-transform:uppercase}.payout[open] summary{margin-bottom:16px}.payout .in{font-family:var(--mono);font-size:11px}.mine-intro{text-align:center;margin-bottom:30px;color:#999;font-size:10px;letter-spacing:.1em}.mine-intro b{color:#fff;font-weight:400}.btn{padding:7px 9px!important;font-size:10px;line-height:1.5}.row .acts .in{font-family:var(--mono);font-size:12px}#sheet{display:flex;visibility:hidden;opacity:0;background:#000;padding:72px 24px 40px;transition:opacity .2s,visibility .2s;overscroll-behavior:contain}#sheet.is-open{visibility:visible;opacity:1}.sh{max-width:860px;background:#000;padding:0;gap:22px;text-align:center;transform:translateY(16px);transition:transform .24s}#sheet.is-open .sh{transform:none}.sh .x{position:fixed;top:21px;right:24px;z-index:2;background:#18181b;border-radius:10px;padding:6px 9px}.sh>.media{width:min(100%,60svh);margin:auto}.sh h2{font-size:17px;line-height:1.7}.sh .buy{background:#101012;border-radius:10px;padding:18px;max-width:560px;width:100%;margin:auto;align-items:center}.sh .buy .kv{width:100%;gap:7px}.sh .waiver{max-width:48ch;text-align:left;font-size:10px;margin:9px 0}.sh .own,.sh .kv{max-width:560px;margin:auto;text-align:left}.sh .own{gap:12px;flex-wrap:wrap}.detail-nav{display:flex;justify-content:center;align-items:center;gap:24px;min-height:35px}.detail-nav .lnk{font-size:9px;padding:7px}.detail-nav .lnk:disabled{color:#444;cursor:default}.detail-nav .cap{min-width:40px}.history{margin:8px 0 20px}.history summary{cursor:pointer;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#999}.history .kv{margin-top:16px}.empty{color:#999;font-size:10px;padding:40px 0}.banner{max-width:560px;margin:0 auto 32px;background:#101012;border-radius:10px}.banner b{font-size:13px}.tag{font-size:9px;padding:4px 9px}.btn:focus-visible,.lnk:focus-visible,.card:focus-visible,.col:focus-visible,.tab:focus-visible,.collection-strip button:focus-visible{outline:1px solid #aaa;outline-offset:5px}.col>.h{color:#fff}.card:hover,.col:hover{background:none}.card:hover .media,.col:hover .media{filter:brightness(1.08)}
 @media(hover:hover){.card:hover,.col:hover{transform:none}.collection-strip button:hover{color:#fff}.card:hover .media{transform:scale(.98)}}
 @media(max-width:600px){main{padding:96px 20px 60px}.head{margin-bottom:20px}.tabs{gap:12px;margin-bottom:26px}.grid,.cols{grid-template-columns:1fr;gap:28px}.card .media{aspect-ratio:1;max-height:65svh}.card .meta{padding:16px 2px}.meta .ti{font-size:14px}.cols .media{max-height:60svh}.rows{grid-template-columns:1fr}.collection-strip{gap:6px}.collection-strip button{font-size:8px}.sh .x{right:18px}#sheet{padding:70px 18px 28px}.sh{gap:18px}.sh>.media{width:100%;max-height:60svh}.sh .buy{padding:14px}.sh .own{font-size:10px}.gallery-back{font-size:9px;right:18px}}
@@ -313,16 +328,7 @@ html{color-scheme:dark}main{max-width:1240px;padding:100px 28px 80px}.gallery-ba
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="higher-slogan" viewBox="0 0 600 200">
-      <defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
-        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
-        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
-        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
-      </mask></defs>
-      <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
-      <!-- Higher : le slogan VECTORISÉ (27/09 — aucune webfont) --><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
-    </symbol></defs></svg>
-<button id="member" class="mc" type="button" aria-label="Member access"><i></i><span id="member-txt">CONNECT</span></button>
+<button id="member" class="mc" type="button" aria-label="Connect"><i></i><span id="member-txt">CONNECT</span></button>
 <nav id="mmenu" aria-label="Member menu"></nav>
 
 <main>
@@ -344,6 +350,9 @@ html{color-scheme:dark}main{max-width:1240px;padding:100px 28px 80px}.gallery-ba
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {createMarketPaperView} from './market-paper-view.mjs';
+import {LISBON_PAPER,readLisbonPaperQuote} from './paper-offer.mjs';
+const paperView=createMarketPaperView();
 const SB_URL = 'https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
 const sb = createClient(SB_URL, SB_ANON);
@@ -511,6 +520,8 @@ async function ssoLogout(sb){
 
 const BUILD='2026-11-10-coin-membre';
 const THP = 'totehmpaper';
+const isPaper=work=>[THP,LISBON_PAPER].includes(work.slug)||work.collection===THP;
+let lisbonQuote=null;
 const S = { me:null, tab:'market', mv:null, mine:null, col:null, detail:null, busy:false, polls:0 };
 let marketSeq=0, mineSeq=0, detailSeq=0, previousFocus=null, originalOverflow='';
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
@@ -531,7 +542,7 @@ const seller = (p, bps) => Math.floor(p*(100 - bps)/100);
 function mediaHTML(w, big){
   const u = clip(w.media);
   if(u) return '<div class="media"><video muted loop playsinline preload="none" data-src="' + esc(u) + '"' + (big ? ' controls' : '') + ' aria-label="' + esc(w.title).replaceAll('"','&quot;') + '"></video></div>';
-  if(w.slug === THP || w.collection === THP) return '<div class="media"><svg class="paper-preview" viewBox="0 0 600 200" role="img" aria-label="Higher by Wah"><use href="#higher-slogan"></use></svg></div>';
+  if(isPaper(w)) return '<div class="media" data-paper-preview></div>';
   return '<div class="media"><div class="ph">' + esc(w.title) + (w.edition ? '<small>№ ' + num(w.edition) + ' / ' + num(w.of || w.edition_total) + '</small>' : '') + '</div></div>';
 }
 /* Only the most visible artwork plays. A sheet, hidden tab or page exit stops the others. */
@@ -547,6 +558,7 @@ function playVisible(){
   });
 }
 function wakeMedia(root){
+  paperView.hydrate(root||document);
   io?.disconnect();pauseMedia();candidates.clear();mediaRoot=root||document;
   io=new IntersectionObserver(es=>{es.forEach(e=>candidates.set(e.target,e.intersectionRatio));playVisible();},{threshold:[0,.5,.75,1]});
   mediaRoot.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
@@ -582,6 +594,9 @@ function listingCard(l){
     '<span class="pr"><b>' + money(l.price_cents, l.currency) + '</b>' + (l.mine ? '<span class="tag dim">mine</span>' : l.reserved ? '<span>held</span>' : '<span>buy</span>') + '</span></div></button>';
 }
 function workCard(w){
+  if(w.preview)return '<button class="card" type="button" data-art="'+LISBON_PAPER+'">'+mediaHTML(w)+
+   '<div class="meta"><span class="ti">'+esc(w.title)+'</span><span class="pr"><b>'+money(w.price_cents,w.currency)+
+   '</b><span>Edition in preparation</span></span></div></button>';
   const out = w.available <= 0;
   return '<button class="card" type="button" data-art="' + esc(w.slug) + '">' + mediaHTML(w) +
     '<div class="meta"><span class="co">' + esc(COLNAME(w.collection)) + '</span><span class="ti">' + esc(w.title) + '</span>' +
@@ -590,6 +605,9 @@ function workCard(w){
 }
 function renderMarket(){
   const L = (S.mv.listings || []).filter(l => !S.col || l.collection === S.col), W = (S.mv.works || []).filter(w => !S.col || w.collection === S.col);
+  if(lisbonQuote&&!lisbonQuote.sales_enabled&&!S.col&&!W.some(w=>w.slug===LISBON_PAPER)){
+   W.unshift(lisbonPreview());
+  }
   let h = collectionStrip();
 
   if(L.length) h += '<div class="sec"><span class="cap">for resale · <b>' + L.length + '</b></span><div class="grid">' + L.map(listingCard).join('') + '</div></div>';
@@ -610,8 +628,7 @@ function renderCollections(){
 
 /* ── MY COLLECTION ─────────────────────────────────────────────────── */
 function renderMine(){
-  if(!S.me){ $('view').innerHTML = '<div class="head"><h2>My collection</h2><p class="say">What I own lives here — and what I put back on the market.</p>' +
-    '<button class="btn main" data-login="1" type="button">CONNECT WITH MY TOTEHM</button></div>'; return; }
+  if(!S.me){ $('view').innerHTML = '<div class="head"><h2>My collection</h2><p class="say">Connect to see the works you own.</p></div>'; return; }
   if(!S.mine){ $('view').innerHTML = '<div class="empty">reading my collection…</div>'; return; }
   const M = S.mine, I = M.items || [], P = M.payout || {};
   let h = '';
@@ -647,48 +664,63 @@ function renderMine(){
 }
 
 /* ── LA FICHE ─────────────────────────────────────────────────────── */
-async function openArt(slug){
+function lisbonPreview(){
+ return{slug:LISBON_PAPER,title:lisbonQuote.title,price_cents:lisbonQuote.amount,currency:lisbonQuote.currency,preview:true};
+}
+async function openArt(slug,source=null){
   const seq=++detailSeq, sheet=$('sheet'), opening=!sheet.classList.contains('is-open');
   if(opening){previousFocus=document.activeElement;originalOverflow=document.body.style.overflow;}
+  if(!opening)paperView.reset();
   pauseMedia();io?.disconnect();S.detail=null;
-  $('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Close</button><div class="empty">Opening the work…</div>';
+  $('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Back</button><div class="empty">Opening the work…</div>';
   sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   document.querySelector('main').inert=true;$('member').inert=true;$('mmenu').inert=true;sheet.focus({preventScroll:true});
-  const u=new URL(location.href);u.searchParams.set('art',slug);history.replaceState(null,'',u.pathname+u.search);
-  const {data,error}=await sb.rpc('market_view',{p_collection:null,p_slug:slug});
+  const u=new URL(location.href);u.searchParams.set('art',slug);
+  history[opening&&new URL(location.href).searchParams.get('art')!==slug?'pushState':'replaceState'](
+   {...history.state,marketSheet:opening?new URL(location.href).searchParams.get('art')!==slug:history.state?.marketSheet},'',u.pathname+u.search);
+  $('sheet').classList.toggle('is-loading-from-paper',!!source);
+  const {data,error}=slug===LISBON_PAPER&&lisbonQuote&&!lisbonQuote.sales_enabled
+   ? {data:{...S.mv,detail:lisbonPreview()},error:null}
+   : await sb.rpc('market_view',{p_collection:null,p_slug:slug});
   if(seq!==detailSeq||!sheet.classList.contains('is-open'))return;
-  if(error||!data?.detail){if(error)console.error('[market_detail]',error.message);$('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Close</button><div class="empty">'+(error?'this work is unavailable — try again':'this work does not exist')+'</div>';return;}
-  S.mv=S.mv||data;S.detail=data.detail;paintArt(data);sheet.scrollTop=0;$('sh').querySelector('[data-x]')?.focus({preventScroll:true});
+  sheet.classList.remove('is-loading-from-paper');
+  if(error||!data?.detail){if(error)console.error('[market_detail]',error.message);$('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Back</button><div class="empty">'+(error?'this work is unavailable — try again':'this work does not exist')+'</div>';return;}
+  S.mv=S.mv||data;S.detail=data.detail;paintArt(data);sheet.scrollTop=0;
+  paperView.open(source,$('sh').querySelector('[data-paper-preview]'));
+  $('sh').querySelector('[data-x]')?.focus({preventScroll:true});
 }
 
 function paintArt(mv){
-  const d = S.detail, thp = d.slug === THP, coll = (mv.collections || []).find(c => c.slug === d.collection) || {};
-  const experience=({totehmpaper:'/get_higher',quantum:'/origins','play-the-lisbon-street':'/play_lisbon_street'})[d.collection];
+  const d = S.detail, thp = isPaper(d), coll = (mv.collections || []).find(c => c.slug === d.collection) || {};
+  const experience=d.slug===LISBON_PAPER?'/get_higher?paper=1&edition=lisbon&from=market':({totehmpaper:'/get_higher?paper=1&from=market',quantum:'/origins','play-the-lisbon-street':'/play_lisbon_street'})[d.collection];
   const O = d.owners || [], forSale = O.filter(o => o.price_cents != null && !o.mine), mine = O.filter(o => o.mine);
   const waiver = '<label class="waiver"><input type="checkbox" id="wv"> I ask for immediate access to this digital work and give up my 14-day withdrawal right.</label>';
   let buy = '';
   if(mine.length) buy += '<span class="tag">owned · № ' + mine.map(o => num(o.edition)).join(', ') + '</span>';
-  if(d.available > 0 && !(thp && mine.length)){
+  if(!d.preview&&d.available>0&&!(d.slug===THP&&mine.length)){
     const gate = !thp && S.me && !mv.can_buy_art;
     buy += '<div class="kv"><div><span>from the studio</span><b>' + money(d.price_cents, d.currency) + '</b></div><div><span>left</span><b>' + num(d.available) + ' / ' + num(d.edition_total) + '</b></div></div>' +
       /* 02/10 — la porte FIGHER : THP + une Habit Box. `mv.door` dit ce qui manque. */
       (gate ? (mv.door?.thp
                 ? '<span class="cap">one Habit Box is required · <button class="lnk" data-habit="1" type="button">write one Habit Box</button></span>'
                 : '<span class="cap">TOTEHMPAPER is required · <button class="lnk" data-art="' + THP + '" type="button">get my TOTEHMPAPER</button></span>')
-            : waiver + '<button class="btn main" data-buy="primary" type="button">' + (S.me ? 'Buy · ' + money(d.price_cents, d.currency) : 'CONNECT WITH MY TOTEHM') + '</button>');
-  } else if(!mine.length) buy += '<span class="cap">every copy from the studio is owned' + (forSale.length ? ' · buy one on resale below' : '') + '</span>';
+            : S.me ? waiver + '<button class="btn main" data-buy="primary" type="button">Buy · ' + money(d.price_cents, d.currency) + '</button>' : '');
+  } else if(!d.preview&&!mine.length) buy += '<span class="cap">every copy from the studio is owned' + (forSale.length ? ' · buy one on resale below' : '') + '</span>';
+  if(!S.me&&(d.available>0||forSale.length))buy+='<button class="btn main" data-login="1" type="button">Connect</button>';
+  const lisbonStory=d.slug===LISBON_PAPER?'<p class="paper-story">A numbered digital artwork by Wah. Explore the <a href="https://www.higher.boutique/streetwear">Streetwear catalogue</a>. Garments are sold separately.</p>':'';
   const owners = O.length ? O.map(o => '<div class="own"><span>№ ' + num(o.edition) + ' · <b>' + esc(o.owner) + '</b>' + (o.mine ? ' · mine' : '') + '</span>' +
       (o.price_cents != null ? (o.mine ? '<span class="cap">listed ' + money(o.price_cents, o.currency) + '</span>'
-        : o.reserved ? '<span class="cap">held</span>' : '<button class="btn" data-resale="' + esc(o.edition_id) + '" data-p="' + o.price_cents + '" data-c="' + esc(o.currency) + '" type="button">Buy · ' + money(o.price_cents, o.currency) + '</button>')
+        : o.reserved||!S.me ? '<span class="cap">'+(o.reserved?'held':money(o.price_cents,o.currency))+'</span>' : '<button class="btn" data-resale="' + esc(o.edition_id) + '" data-p="' + o.price_cents + '" data-c="' + esc(o.currency) + '" type="button">Buy · ' + money(o.price_cents, o.currency) + '</button>')
       : '<span class="cap">' + esc(new Date(o.since).toLocaleDateString('en-GB')) + '</span>') + '</div>').join('')
     : '<div class="cap">no owner yet</div>';
   const hist = (d.history || []).map(t => '<div><span>' + esc(new Date(t.at).toLocaleDateString('en-GB')) + ' · № ' + num(t.edition) + ' · ' + esc(t.kind) + '</span><b>' + money(t.price_cents, t.currency) + '</b></div>').join('');
   const slugs=artSlugs(),index=slugs.indexOf(d.slug);
   const nav=slugs.length>1&&index>=0?'<nav class="detail-nav" aria-label="Explore artworks"><button class="lnk" type="button" data-step="-1"'+(index===0?' disabled':'')+'>Previous</button><span class="cap">'+(index+1)+' / '+slugs.length+'</span><button class="lnk" type="button" data-step="1"'+(index===slugs.length-1?' disabled':'')+'>Next</button></nav>':'';
-  $('sh').innerHTML = '<button class="lnk x" data-x="1" type="button">Close</button>'+nav +
+  $('sh').innerHTML = '<button class="lnk x" data-x="1" type="button">Back</button>'+nav +
     '<span class="cap">' + esc(coll.title || COLNAME(d.collection)) + (coll.resale ? ' · resale ' + coll.royalty_pct + '% royalty' : '') + '</span>' +
-    '<h2>' + esc(d.title) + '</h2>' + mediaHTML(d, true) +(experience?'<a class="lnk" href="'+experience+'">Experience</a>':'')+
-    '<div class="buy">' + buy + '<div class="note" id="buy-n"></div></div>' +
+    '<h2>' + esc(d.title) + '</h2>' +
+    (d.preview?'<p class="paper-price">'+money(d.price_cents,d.currency)+' · Edition in preparation</p>':'') + mediaHTML(d, true) +(experience?'<a class="lnk" '+(thp?'data-paper-discover href="'+experience+'&discover=1"':'href="'+experience+'"')+'>'+(thp?'Discover':'Experience')+'</a>':'')+lisbonStory+
+    (buy?'<div class="buy">' + buy + '<div class="note" id="buy-n"></div></div>':'') +
     ((forSale.length || O.length) ? '<div><span class="cap">' + (thp ? 'for resale · and mine' : 'owners') + '</span>' + owners + '</div>' : '') +
     (hist ? '<details class="history"><summary>Provenance · history</summary><div class="kv">' + hist + '</div></details>' : '');
   wakeMedia($('sh'));
@@ -735,22 +767,68 @@ function paint(){
   animateView();
 }
 async function refresh(){ await Promise.all([loadMV(), loadMine()]); paint(); if(S.detail) openArt(S.detail.slug); }
-function closeSheet(){
-  detailSeq++;$('sheet').classList.remove('is-open');$('sheet').setAttribute('aria-hidden','true');S.detail=null;
+let discoverFrame=null,discoverFocus=null;
+function openMarketDiscover(link){
+ if(discoverFrame)return;
+ const url=new URL(link.href);
+ url.searchParams.set('embedded','market');
+ const frame=document.createElement('iframe');
+ frame.id='market-discover';frame.title=link.textContent;frame.src=url.href;
+ discoverFocus=link;discoverFrame=frame;
+ if(!history.state?.marketDiscover)history.pushState({...history.state,marketDiscover:true},'',location.href);
+ frame.style.visibility='hidden';
+ frame.addEventListener('load',()=>{
+  if(discoverFrame!==frame)return;
+  $('sheet').inert=true;
+  frame.style.visibility='visible';
+  frame.contentDocument?.getElementById('disc-back')?.focus({preventScroll:true});
+ },{once:true});
+ document.body.append(frame);
+}
+function closeMarketDiscover(){
+ if(!discoverFrame)return;
+ discoverFrame.remove();discoverFrame=null;$('sheet').inert=false;
+ discoverFocus?.focus({preventScroll:true});discoverFocus=null;
+}
+addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===discoverFrame?.contentWindow&&event.data?.type==='totehm-close-market-discover')history.back();
+});
+async function closeSheet(fromHistory=false){
+  if(!$('sheet').classList.contains('is-open'))return;
+  closeMarketDiscover();
+  const seq=++detailSeq;
+  $('sheet').classList.remove('is-loading-from-paper');
+  const media=$('sh').querySelector('[data-paper-preview]');
+  const back=$('sh').querySelector('[data-x]');
+  if(back)back.disabled=true;
+  if(media?.querySelector('canvas'))$('sheet').classList.add('is-returning-paper');
+  await paperView.close(media);
+  if(seq!==detailSeq)return;$('sheet').classList.remove('is-open','is-returning-paper');$('sheet').setAttribute('aria-hidden','true');S.detail=null;
   document.querySelector('main').inert=false;$('member').inert=false;$('mmenu').inert=false;document.body.style.overflow=originalOverflow;
   pauseMedia();wakeMedia($('view'));
-  const u=new URL(location.href);u.searchParams.delete('art');history.replaceState(null,'',u.pathname+u.search);
+  if(!fromHistory){
+   if(history.state?.marketSheet)history.back();
+   else{const u=new URL(location.href);u.searchParams.delete('art');history.replaceState(null,'',u.pathname+u.search);}
+  }
   if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
 }
+addEventListener('popstate',()=>{
+ if(!history.state?.marketDiscover)closeMarketDiscover();
+ else if(!discoverFrame){$('sh').querySelector('[data-paper-discover]')?.click();return;}
+ const slug=new URL(location.href).searchParams.get('art');
+ if(slug){if(S.detail?.slug!==slug)openArt(slug);}
+ else closeSheet(true);
+});
 function stepArt(step){const slugs=artSlugs(),i=slugs.indexOf(S.detail?.slug),slug=slugs[i+step];if(slug)openArt(slug);}
 
 document.addEventListener('click', async e => {
   const t = e.target instanceof Element ? e.target : null; if(!t) return;
   const tab = t.closest('[data-tab]'); if(tab){ setTab(tab.dataset.tab); return; }
+  const discover=t.closest('[data-paper-discover]');if(discover){e.preventDefault();openMarketDiscover(discover);return;}
   if(t.closest('[data-login]')){ ssoLogin(false); return; }
   if(t.closest('[data-x]') || t === $('sheet')){ closeSheet(); return; }
   const step=t.closest('[data-step]');if(step){stepArt(Number(step.dataset.step));return;}
-  const a = t.closest('[data-art]'); if(a){ e.preventDefault(); openArt(a.dataset.art); return; }
+  const a = t.closest('[data-art]'); if(a){ e.preventDefault(); openArt(a.dataset.art,a.querySelector('[data-paper-preview]')); return; }
   if(t.closest('[data-habit]')){ ssoVersDomaine(sb, 'com', 'https://www.totehm.com/totehm#in'); return; }
   const c = t.closest('[data-col]'); if(c){ S.col=c.dataset.col;if(await loadMV())setTab('market');return; }
   if(t.closest('[data-allcol]')){S.col=null;if(await loadMV())setTab('market');return;}
@@ -794,18 +872,17 @@ addEventListener('keydown',e=>{
     e.preventDefault();const tabs=[...document.querySelectorAll('.tab')],i=tabs.indexOf(e.target),next=tabs[(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length];setTab(next.dataset.tab);next.focus();
   }
 });
-$('member').onclick = () => $('mmenu').classList.toggle('is-open');
+$('member').onclick = () => S.me?$('mmenu').classList.toggle('is-open'):ssoLogin(false);
 $('mmenu').addEventListener('click', async e => {
   const t = e.target.closest('[data-m]'); if(!t) return; $('mmenu').classList.remove('is-open');
   if(t.dataset.m === 'mine') setTab('mine');
-  if(t.dataset.m === 'in') ssoLogin(false);
   if(t.dataset.m === 'console') ssoVersDomaine(sb, 'com', 'https://www.totehm.com/console');
   if(t.dataset.m === 'out'){ await ssoLogout(sb); }
 });
 document.addEventListener('pointerdown', e => { if(!e.target.closest('#mmenu,#member')) $('mmenu').classList.remove('is-open'); });
-function paintMember(){ $('member').classList.toggle('is-in', !!S.me); $('member-txt').textContent = S.me ? (S.mine?.pseudo || 'Member') : 'CONNECT';
+function paintMember(){ $('member').setAttribute('aria-label',S.me?'Member access':'Connect'); $('member').classList.toggle('is-in', !!S.me); $('member-txt').textContent = S.me ? (S.mine?.pseudo || 'Member') : 'CONNECT';
   $('mmenu').innerHTML = (S.me ? '<button class="m-it" type="button" data-m="mine">My collection</button><button class="m-it" type="button" data-m="console">Console</button><button class="m-it" type="button" data-m="out">Sign out</button>'
-    : '<button class="m-it" type="button" data-m="in">CONNECT WITH MY TOTEHM</button>') + '<a class="m-it m-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>'; }
+    : '') + '<a class="m-it m-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>'; }
 sb.auth.onAuthStateChange(async ev => {
   if(ev !== 'SIGNED_IN' && ev !== 'SIGNED_OUT') return;
   const { data:{ session } } = await sb.auth.getSession(); S.me = session?.user || null;
@@ -819,7 +896,7 @@ sb.auth.onAuthStateChange(async ev => {
   S.tab = ['collections', 'mine'].includes(q.get('tab')) ? q.get('tab') : 'market';
   S.col = q.get('collection') || null;
   const owned = q.get('owned'), art = q.get('art');
-  await Promise.all([loadMV(), loadMine()]); paintMember();
+  await Promise.all([loadMV(), loadMine(),readLisbonPaperQuote(FN+'artwork-checkout',SB_ANON).then(quote=>{lisbonQuote=quote;})]); paintMember();
   if(owned){
     /* Retour de Stripe : c'est le WEBHOOK qui écrit la propriété, pas ce
        retour. On attend qu'elle apparaisse — quelques secondes au plus. */

@@ -8,7 +8,7 @@ const artWidth=artHeight*ratio,frameWidth=artWidth+2*border,frameHeight=artHeigh
 
 export const NEW_YORK_SUSPENSION_LAYOUT=Object.freeze({
  position:Object.freeze([0,5.88,-.85]),
- approach:Object.freeze([0,1.65,6.8]),
+ approach:Object.freeze([0,1.65,7.35]),
  target:Object.freeze([0,5.88,-.85])
 });
 

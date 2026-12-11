@@ -1,6 +1,6 @@
 import {Vector3} from './vendor/three-0.180.0.mjs';
 import {coverTransform} from './gallery-book-expansion.mjs';
-import {captureObjectLift,createObjectLift} from './gallery-object-view.mjs';
+import {captureObjectLift} from './gallery-object-view.mjs';
 
 let current=null;
 const artworkDuration=860;
@@ -54,17 +54,13 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
  const config=fronts[type],previous=location.href,state=history.state,wasVisible=object.visible;
  const siblings=[...document.body.children].map(el=>[el,el.inert]);
  const dialog=document.createElement('div'),veil=document.createElement('div'),frame=document.createElement('iframe');
- let disposed=false,entering=false,stage='preparing',raf=0,timer=0,progress=0,target=null,animation=null,visual=null,handoff=null,controllerLift=false,stopLift=null,projectionHidden=false,discoverFlight=null;
+ let disposed=false,entering=false,paperLift=false,stage='preparing',raf=0,timer=0,progress=0,target=null,animation=null,visual=null,handoff=null,controllerLift=false,stopLift=null,projectionHidden=false,discoverFlight=null;
  dialog.id='experience-projection-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Enter the original artwork');
  dialog.style.cssText='position:fixed;inset:0;z-index:100';
  veil.style.cssText='position:absolute;inset:0;background:#000;opacity:0';
  frame.title='The original TOTEHM experience';frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;color-scheme:dark;visibility:hidden;pointer-events:none';
  const embedded=new URL(url);embedded.searchParams.set('embedded','1');if(time!==undefined)embedded.searchParams.set('sceneTime',String(time));
- function makeLift(){
-  try{return createObjectLift(object,camera,{width,shot});}
-  catch(error){console.warn('[3D entrance]',error?.name||'unavailable');return null;}
- }
- if(type==='discover')frame.style.background='transparent';
+ if(type==='discover'||type==='paper')frame.style.background='transparent';
  function flatLift(element,width,height,origin=()=>from,destination=()=>target){
   element.style.cssText=`position:absolute;left:0;top:0;width:${width}px;height:${height}px;max-width:none;transform-origin:0 0;pointer-events:none`;
   const draw=amount=>{
@@ -90,16 +86,16 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
   visual=flatLift(image,canvas.width,canvas.height);
  }else if(type==='artwork'&&!reduced){
   visual=framedLift(artwork);
- }else if(type==='paper'&&!reduced)visual=makeLift();
+ }
  const releaseVisual=()=>{visual?.element.remove();visual?.dispose();visual=null;};
  let returnSource=null,returnVisibility=true,historyReturned=false;
  current=dialog;
- window.__totehm_projection_expansion=()=>({stage,type,progress:discoverFlight?.diagnostics().progress??progress,from,target,handoff,documentReloads:0,overlays:visual?.element.isConnected||controllerLift?1:0,controllerLift,temporaryCanvas:visual?.element.tagName==='CANVAS',physicalPanelVisible:object.visible&&!projectionHidden,frames:frame.isConnected?1:0});
+ window.__totehm_projection_expansion=()=>({stage,type,progress:discoverFlight?.diagnostics().progress??progress,from,target,handoff,documentReloads:0,overlays:visual?.element.isConnected||controllerLift||paperLift?1:0,controllerLift,reduced,temporaryCanvas:visual?.element.tagName==='CANVAS',physicalPanelVisible:object.visible&&!projectionHidden,frames:frame.isConnected?1:0});
  function close(fromHistory=false){
   if(disposed)return;
   disposed=true;stage='closed';clearTimeout(timer);cancelAnimationFrame(raf);animation?.cancel();stopLift?.();discoverFlight?.cancel();
   removeEventListener('popstate',pop);removeEventListener('keydown',escape);removeEventListener('totehm:experience-navigate',navigate);
-  const restoreWorld=projectionHidden||!!returnSource||(['artwork','controller'].includes(type)&&object.visible!==wasVisible);
+  const restoreWorld=projectionHidden||!!returnSource||(['artwork','controller','paper'].includes(type)&&object.visible!==wasVisible);
   releaseVisual();object.visible=wasVisible;
   if(returnSource)returnSource.object.visible=returnVisibility;
   if(projectionHidden){projection.setHandoff(false);projectionHidden=false;}
@@ -110,7 +106,31 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
  function requestClose(fromHistory=false){
   historyReturned||=fromHistory;
   if(disposed||stage==='returning')return;
-  if(type!=='artwork'||reduced||stage!=='experience'){close(fromHistory);return;}
+  const reduceReturn=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(type==='paper'&&!reduceReturn&&stage==='experience'){
+   const win=frame.contentWindow,driver=win.__totehm_paper_entry;
+   const pose=captureObjectLift(object,camera);
+   if(driver?.startLift(pose,width,{returning:true})){
+    stage='returning';dialog.prepend(veil);
+    veil.style.opacity='1';
+    win.document.documentElement.classList.add('is-paper-in-transit');
+    animatePaper(driver,true).then(()=>close());
+    return;
+   }
+  }
+  if(type==='discover'&&!reduceReturn&&stage==='experience'&&projectionHidden){
+   stage='returning';
+   discoverFlight=frame.contentWindow.__totehm_start_discover_flight?.(discoverPositions(),{returning:true});
+   if(discoverFlight){
+    discoverFlight.finished.then(()=>close());
+   }else{
+    projection.setHandoff(false);projectionHidden=false;onLift();
+    animation=frame.animate([{opacity:1},{opacity:0}],{duration:440,easing:'ease-in-out',fill:'forwards'});
+    animation.finished.then(()=>close(),()=>{});
+   }
+   return;
+  }
+  if(type!=='artwork'||reduceReturn||stage!=='experience'){close(fromHistory);return;}
   let source,element,origin;
   try{
    const win=frame.contentWindow,story=win.__totehm_opposites?.();
@@ -158,6 +178,37 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
   event.preventDefault();leave(next);
  }
  function fail(){if(!disposed){if(type==='controller')close();else leave(url);}}
+ function animatePaper(driver,returning=false){
+  paperLift=true;
+  return new Promise(resolve=>{
+   let previous,elapsed=0;
+   const finish=()=>{paperLift=false;stopLift=null;resolve();};
+   stopLift=finish;
+   const tick=now=>{
+    if(disposed){finish();return;}
+    if(previous!==undefined)elapsed+=Math.min(60,now-previous);
+    previous=now;
+    const t=Math.min(1,elapsed/760);
+    progress=returning?1-t:t;
+    const eased=artworkEase(progress);
+    driver.drawLift(eased);veil.style.opacity=String(eased);
+    if(t===1)finish();else raf=requestAnimationFrame(tick);
+   };
+   raf=requestAnimationFrame(tick);
+  });
+ }
+ async function enterPaper(win){
+  const driver=win.__totehm_paper_entry;
+  stage='expanding';
+  if(reduced||!driver?.startLift(captureObjectLift(object,camera),width))return;
+  frame.style.visibility='visible';
+  object.visible=false;onLift();
+  await animatePaper(driver);
+  if(disposed)return;
+  const from=driver().faceCorners;
+  driver.finishLift();
+  handoff={from,to:driver().faceCorners};
+ }
  async function animateController(win){
   const driver=win.__totehm_controller_lift;
   const entry=win.__totehm_controller_entry?.();
@@ -207,13 +258,16 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
    if(!disposed)try{driver.finish();}catch{}
   }finally{controllerLift=false;}
  }
+ function discoverPositions(){
+  const width=innerWidth,height=innerHeight;
+  return projection.snapshot(camera,width,height).map(({id,corners})=>({
+   id,corners:corners.map(({x,y})=>({x:x/width,y:y/height}))
+  }));
+ }
  async function revealDiscover(win){
   stage='expanding';
   if(!reduced&&win.__totehm_start_discover_flight){
-   const width=innerWidth,height=innerHeight;
-   const source=projection.snapshot(camera,width,height).map(({id,corners})=>({
-    id,corners:corners.map(({x,y})=>({x:x/width,y:y/height}))
-   }));
+   const source=discoverPositions();
    discoverFlight=win.__totehm_start_discover_flight(source);
    if(discoverFlight){
     // The first transparent frame is already painted at the frozen 3D positions.
@@ -245,6 +299,7 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
    const doc=win.document;
    if(type==='controller')await animateController(win);
    else if(type==='discover')await revealDiscover(win);
+   else if(type==='paper'){clearTimeout(timer);await enterPaper(win);}
    else if(type!=='artwork')await doc.fonts?.ready;
    if(disposed)return;
    const targetElement=config.selector?doc.querySelector(config.selector):null;
@@ -266,11 +321,10 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
     };raf=requestAnimationFrame(tick);
    });
    if(disposed)return;
-   const paperView=type==='paper'&&win.__totehm_paper_entry?.();
-   if(paperView?.sharedModel&&visual?.corners){
-    handoff={from:visual.corners(),to:paperView.faceCorners};
+   if(type==='artwork'){
+    if(object.visible){object.visible=false;onLift();}
+    handoff={corners:target};progress=1;
    }
-   if(type==='artwork'){handoff={corners:target};progress=1;}
    if(type!=='controller')frame.style.visibility='visible';
    if(type!=='screen'&&!handoff&&!reduced&&visual){
     veil.style.opacity='1';animation=visual.element.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
@@ -287,7 +341,7 @@ function openExperience({object,camera,href,type,from=null,canvas,artwork,artwor
    },true);
    win.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
-    if(type==='paper'&&win.document.getElementById('discover')?.classList.contains('in'))return;
+    if(type==='paper'&&(win.document.getElementById('discover')?.classList.contains('in')||win.document.body.classList.contains('is-case-reader-open')))return;
     if(win.__totehm_opposites?.().phase==='artwork'&&!win.document.querySelector('[data-experience-close]'))return;
     const lisbon=win.__totehm_lisbon?.();
     if(lisbon?.sequence==='phrase'||lisbon?.sequence==='art'||(type==='discover'&&lisbon?.board))return;

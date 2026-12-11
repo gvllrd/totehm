@@ -46,6 +46,7 @@ export function createPaperPackaging({paperMaterial,badgeMaterial,signatureMater
  const paperWidth=width*PAPER_CASE_FACE_RATIO;
  const paper=sheet(paperMaterial,[0,0,-width*12/180],[paperWidth,paperWidth],'One authentic THP protected inside its premium case');
  paper.castShadow=true;paper.receiveShadow=true;
+ paper.userData.faceCorners=[[-.5,.5,0],[.5,.5,0],[.5,-.5,0],[-.5,-.5,0]];
  const rear=-halfDepth-edgeWidth/2-width*.002;
  if(badgeMaterial)sheet(badgeMaterial,[0,0,rear],[width*140/180,width*140/540],'Native Higher on the premium case reverse').rotation.y=Math.PI;
  if(signatureMaterial){
@@ -64,9 +65,10 @@ export function createPaperPackaging({paperMaterial,badgeMaterial,signatureMater
  const rim=material(new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false,toneMapped:false}));
  sheet(rim,[0,width/2-width*.002,halfDepth+width*.0013],[width-edgeWidth,width*.0017],'Original fine upper glass edge').renderOrder=4;
  const half=width/2,face=front.position.z;
- root.userData={premiumPackaging:true,premiumSource:'/get_higher',sourceClasses:['box','b-back','b-logo','bside','b-front'],originalDimensions:[180,180,50],logoRatio:PAPER_CASE_FACE_RATIO,glassOpacity:.04,dimensions:[width+edgeWidth,width+edgeWidth,depth+edgeWidth],paperCount:1,
+ root.userData.paper=paper;
+ Object.assign(root.userData,{premiumPackaging:true,premiumSource:'/get_higher',sourceClasses:['box','b-back','b-logo','bside','b-front'],originalDimensions:[180,180,50],logoRatio:PAPER_CASE_FACE_RATIO,glassOpacity:.04,dimensions:[width+edgeWidth,width+edgeWidth,depth+edgeWidth],paperCount:1,
   signature:signatureMaterial?PAPER_CASE_SIGNATURE:null,
   faceCorners:[[-half,half,face],[half,half,face],[half,-half,face],[-half,-half,face]]
- };
+ });
  return root;
 }

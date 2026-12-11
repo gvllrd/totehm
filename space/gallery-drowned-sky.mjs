@@ -39,9 +39,11 @@ export const SKY_PLATE_GLSL=`
     float exposure=mix(.065,.18,colour);
     return radiance*exposure/(1.+1.7*skyLuminance(radiance));
    }
-   float neutralGalacticLight(vec3 signal){
-    float light=skyLuminance(signal);
-    return max(0.,light-.0015)*.92/(1.+.36*light);
+   float neutralGalacticLight(vec3 signal,vec3 lowFrequency){
+    float light=skyLuminance(signal),local=skyLuminance(lowFrequency);
+    float detail=smoothstep(.002,.045,abs(light-local));
+    float filaments=max(0.,light-local*1.04);
+    return max(0.,light-.0024)*(.94+.46*detail)/(1.+.36*light)+1.85*filaments;
    }
    vec2 openingLight(vec3 galactic){
     // Colour arrives first in the galactic core, then runs through the dust.
@@ -282,7 +284,7 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
     float footprint=max(length(dx*workingSize),length(dy*workingSize));
     vec3 lowFrequency=textureLod(uPhotograph,plateUV,max(2.05,log2(max(1.,footprint))+1.35)).rgb;
     float pigmentTime=uTime*uPigmentSpeed;
-    float neutral=mix(skyLuminance(fallback)*.68,neutralGalacticLight(signal),uPhotographBlend);
+    float neutral=mix(skyLuminance(fallback)*.68,neutralGalacticLight(signal,lowFrequency),uPhotographBlend);
     vec3 ink=mix(fallback*vec3(.010,.021,.047),nightPigment(signal,lowFrequency,photographDirection,pigmentTime),uPhotographBlend);
     #ifdef ORIGIN_SKY
     ink*=1.16+.12*uPassage;
@@ -296,35 +298,39 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
  }));
  const dome=new T.Mesh(geometry(new T.SphereGeometry(1250,48,24)),skyMaterial);dome.name='Photographed Milky Way and interstellar dust lanes';dome.renderOrder=-1200;dome.frustumCulled=false;root.add(dome);
 
- const starCount=mobile?10500:23500,positions=new Float32Array(starCount*3),colours=new Float32Array(starCount*3),sizes=new Float32Array(starCount),phases=new Float32Array(starCount),intensities=new Float32Array(starCount),anchorsStrength=new Float32Array(starCount);
+ const starCount=mobile?48000:112000,positions=new Float32Array(starCount*3),colours=new Float32Array(starCount*3),sizes=new Float32Array(starCount),phases=new Float32Array(starCount),intensities=new Float32Array(starCount),anchorsStrength=new Float32Array(starCount);
  // Separate seeds keep navigation stars and the lunar relief fixed across quality settings.
  seed=0x53544152;
- const colour=new T.Color();
+ const colour=new T.Color(),direction=new T.Vector3();
  const pleiades=[[.32,.58,-.75],[.324,.584,-.748],[.318,.579,-.753],[.328,.576,-.746],[.315,.586,-.751],[.331,.582,-.743],[.322,.574,-.756]];
  const navigationalStars=[[-.15,.88,.44],[-.42,.42,-.81],[-.38,.39,-.83],[-.34,.36,-.85],[-.48,.48,-.73],[-.28,.31,-.91],[.05,.92,-.38]];
  const anchors=[...pleiades,...navigationalStars];
  const measuredStars=Math.min(PHOTOGRAPHIC_STARS.length/4,mobile?2304:4608);
  for(let i=0;i<starCount;i++){
-  let direction,measuredBrightness=null,measuredColour=0;
+  let measuredBrightness=null,measuredColour=0;
   if(i<anchors.length){
-   direction=new T.Vector3(...anchors[i]).normalize();
+   direction.fromArray(anchors[i]).normalize();
   }else if(i<anchors.length+measuredStars){
    const offset=(i-anchors.length)*4;
    const longitude=(PHOTOGRAPHIC_STARS[offset]/65535-.5)*Math.PI*2;
    const latitude=(PHOTOGRAPHIC_STARS[offset+1]/65535-.5)*Math.PI;
    const flux=PHOTOGRAPHIC_STARS[offset+2]/1023;
-   measuredBrightness=.025+.43*Math.pow(flux,3);
+   measuredBrightness=.18+.79*Math.pow(flux,1.8);
    measuredColour=PHOTOGRAPHIC_STARS[offset+3];
-   direction=new T.Vector3().copy(plateCore).multiplyScalar(Math.cos(longitude)*Math.cos(latitude))
+   direction.copy(plateCore).multiplyScalar(Math.cos(longitude)*Math.cos(latitude))
     .addScaledVector(plateLongitude,Math.sin(longitude)*Math.cos(latitude)).addScaledVector(plateNormal,Math.sin(latitude));
   }else if(i%5<2){
-   const longitude=random()*Math.PI*2,latitude=(random()+random()+random()-1.5)*.085;
-   direction=new T.Vector3().copy(plateCore).multiplyScalar(Math.cos(longitude)).addScaledVector(plateLongitude,Math.sin(longitude)).multiplyScalar(Math.cos(latitude)).addScaledVector(plateNormal,Math.sin(latitude));
+   const longitude=random()*Math.PI*2;
+   // Uneven star clouds on the two banks of the Great Rift.
+   const bank=random()<.47?-.064:.053;
+   const ridge=bank+.034*Math.sin(2*longitude+.4)+.022*Math.sin(5*longitude);
+   const latitude=ridge+(random()+random()+random()-1.5)*(.074+.041*Math.cos(longitude-.8));
+   direction.copy(plateCore).multiplyScalar(Math.cos(longitude)).addScaledVector(plateLongitude,Math.sin(longitude)).multiplyScalar(Math.cos(latitude)).addScaledVector(plateNormal,Math.sin(latitude));
   }else{
-   const dy=random()*2-1,phi=random()*Math.PI*2,r=Math.sqrt(1-dy*dy);direction=new T.Vector3(Math.cos(phi)*r,dy,Math.sin(phi)*r);
+   const dy=random()*2-1,phi=random()*Math.PI*2,r=Math.sqrt(1-dy*dy);direction.set(Math.cos(phi)*r,dy,Math.sin(phi)*r);
   }
-  positions.set(direction.multiplyScalar(1220).toArray(),i*3);
-  const sample=Math.pow(random(),19),temperature=random();
+  direction.multiplyScalar(1220).toArray(positions,i*3);
+  const sample=Math.pow(random(),5.8),temperature=random();
   const bright=measuredBrightness??(i<anchors.length?Math.max(sample,i<7?.29:.65):sample);
   if(measuredBrightness!==null){
    colour.setRGB((measuredColour>>11)/31,((measuredColour>>5)&63)/63,(measuredColour&31)/31,T.SRGBColorSpace);
@@ -337,9 +343,9 @@ export function createDrownedSky(scene,{mobile=false,profile='earth',arrival=fal
   else colour.setHex(0xff7452);
   const navigation=i>=pleiades.length&&i<anchors.length;
   anchorsStrength[i]=navigation?1:i<pleiades.length?.34:0;
-  colours.set(colour.toArray(),i*3);
-  sizes[i]=navigation?5.5+bright*2.2:1.15+bright*3.5;
-  phases[i]=random()*Math.PI*2;intensities[i]=.055+bright*.84;
+  colour.toArray(colours,i*3);
+  sizes[i]=navigation?5.5+bright*2.2:1.55+bright*3.85;
+  phases[i]=random()*Math.PI*2;intensities[i]=.16+bright*.84;
  }
  const starGeometry=geometry(new T.BufferGeometry());starGeometry.setAttribute('position',new T.BufferAttribute(positions,3));starGeometry.setAttribute('aColour',new T.BufferAttribute(colours,3));starGeometry.setAttribute('aSize',new T.BufferAttribute(sizes,1));starGeometry.setAttribute('aPhase',new T.BufferAttribute(phases,1));starGeometry.setAttribute('aIntensity',new T.BufferAttribute(intensities,1));starGeometry.setAttribute('aAnchor',new T.BufferAttribute(anchorsStrength,1));
 

@@ -249,7 +249,9 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
   transition:opacity .55s ease,visibility 0s .55s;
 }
 #discover.in{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
-#discover:not(.in) #disc-back{visibility:hidden}
+#discover:not(.in) #disc-back,
+#street-disc:not(.in) .experience-back,.world:not(.on) .experience-back,.xp:not(.up) .experience-back,
+body.is-discover-open :is(#sdisc-back,#sdisc-board-close,#world-close,#xp-close){visibility:hidden}
 #disc-stage{
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;padding:80px 24px 118px;
@@ -401,18 +403,15 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 
-/* ══ LA LANGUE · 13/10/2026 (lot B3) ══ Wah : « l'animation du totehm qui se pose sur la langue, je veux la retrouver
-   dans higher.boutique plutôt que totehm.com ». À l'arrivée sur Get Higher, une fois par session : la bouche (le dessin
-   de Wah, ses gris au code près) s'ouvre, la langue se tire, le TotehmPaper s'y pose, elle l'avale — puis la page.
-   Un tap passe. Mouvement réduit, retour de Stripe : rien. Une seule ligne de temps (rAF), aucune bibliothèque. */
-#tongue{position:fixed;inset:0;z-index:60;background:#000;opacity:1;transition:opacity .5s ease;cursor:pointer}
+/* Original mouth and tongue at the entrance to Stoner. The four projected
+   corners carry the Paper over from its case. Reduced motion skips the sequence. */
+#tongue{position:fixed;inset:0;z-index:100;background:#000;opacity:1;transition:opacity .5s ease;cursor:pointer}
 #tongue.is-done{opacity:0;pointer-events:none}
 #tongue.is-gone{display:none}
 #tg-mouth{position:absolute;left:50%;top:max(48px,7dvh);width:clamp(170px,34dvh,300px);aspect-ratio:1020/1260;transform:translateX(-50%)}
 #tg-mouth svg{display:block;width:100%;height:100%;overflow:visible}
 #tg-paper{position:absolute;left:0;top:0;width:var(--pw,64px);height:var(--pw,64px);will-change:transform,opacity;
-  background:#333366;display:flex;align-items:center;justify-content:center}
-#tg-paper svg{width:46%;height:46%}
+  transform-origin:0 0}
 
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
    ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
@@ -456,6 +455,15 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
 <style>
 body.is-paper-view #totehm-paper{position:fixed;inset:0;margin:0!important;pointer-events:none}
 #premium-case-back{position:fixed;z-index:30}
+html.is-paper-in-transit,html.is-paper-in-transit :is(body,#stage){background:transparent}
+html.is-paper-in-transit :is(.seq-block>button,#checkout-consent,#checkout-error,#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
+body.is-paper-view .seq-block.active{translate:none}
+body.is-case-reader-open :is(.seq-block>button,#checkout-consent,#checkout-error,#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
+#case-reader{position:fixed;inset:0;z-index:85;background:#000}
+#case-reader iframe{width:100%;height:100%;border:0;display:block}
+#case-reader-back{z-index:90}
+#tg-paper img{display:block;width:100%;height:100%;object-fit:contain}
+body.is-paper-view #totehm-paper:has(.box-scene){visibility:hidden}
 body.is-discover-open :is(#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
 #premium-case-turn{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;color:#bbb;font:11px 'Space Mono',monospace;background:#111;border:1px solid #393939;border-radius:10px;cursor:pointer}
 body.is-paper-view .seq-block.active{position:fixed;inset:0;max-width:none;transform:none;opacity:1;transition:none;justify-content:flex-end;gap:8px;padding:0 20px max(26px,4vh);pointer-events:none}
@@ -490,16 +498,11 @@ body.is-paper-view:not(.is-paper-entered) :is(.seq-block>button,#checkout-consen
       </g></g>
       <path id="tg-teeth" fill="#3c3c3c" d="M300,710C320,708.7 380,701.3 420,702C460,702.7 500,714 540,714C580,714 620,702.7 660,702C700,701.3 760,708.7 780,710L780,710C760,708.7 700,701.3 660,702C620,702.7 580,714 540,714C500,714 460,702.7 420,702C380,701.3 320,708.7 300,710Z"/>
     </svg></div>
-  <div id="tg-paper"><svg viewBox="0 0 624 636"><use href="#t-glyph"></use></svg></div>
+  <div id="tg-paper"><img src="/assets/gallery/totehmpaper.png" alt=""></div>
 </div>
 <script>
 (()=>{
   const ov=document.getElementById('tongue'); if(!ov) return;
-  const q=new URLSearchParams(location.search);
-  let vu=false; try{ vu=sessionStorage.getItem('tg-vu')==='1'; }catch(_){}
-  if(vu||[...q.keys()].length||matchMedia('(prefers-reduced-motion: reduce)').matches){ window.__totehm_langue=()=>({joue:false}); return; }
-  try{ sessionStorage.setItem('tg-vu','1'); }catch(_){}
-  ov.classList.remove('is-gone');
   const $=id=>document.getElementById(id);
   const pL=$('tg-lips'), pC=$('tg-cav'), pT=$('tg-teeth'), pK=$('tg-clip-p'), gL=$('tg-tongue'), box=$('tg-mouth'), pap=$('tg-paper');
   /* La géométrie de la bouche, copiée du moteur de totehm.com (03/10 → 06/10) : FERMÉE → OUVERTE, lissée. */
@@ -525,30 +528,43 @@ body.is-paper-view:not(.is-paper-entered) :is(.seq-block>button,#checkout-consen
   }
   const ent=u=>Math.max(0,Math.min(1,u)), lisse=u=>u*u*(3-2*u);
   /* La ligne de temps (ms) : s'ouvre et tire la langue · le papier tombe et se pose · elle l'avale · la page. */
-  let t0=0, fin=false, raf=0;
-  function pas(now){
-    if(!t0) t0=now; const ms=now-t0;
-    const r=box.getBoundingClientRect(), k=r.width/VW, X=x=>r.left+(x-VX)*k, Y=y=>r.top+(y-VY)*k;
-    const pw=Math.round(r.width*.3); pap.style.setProperty('--pw',pw+'px');
-    let o, t, py, ps=1, pa=1;
-    if(ms<1000){ const u=lisse(ent((ms-250)/700)); o=u; t=u; }
-    else if(ms<2200){ o=1; t=1; }
-    else{ const u=lisse(ent((ms-2200)/800)); t=1-u; o=1-lisse(ent((ms-2550)/550)); }
-    const ty=bouche(o,t);
-    const pose=Y(1060)+ty*k;                                     /* le papier suit la pointe de la langue */
-    if(ms<700) py=-pw*1.6;
-    else if(ms<1650){ const u=lisse(ent((ms-700)/950)); py=-pw*1.6+(pose-(-pw*1.6))*u; ps=1.5-.5*u; }
-    else py=pose;
-    if(ms>2200){ pa=1-ent((ms-2450)/350); ps=1-.35*ent((ms-2200)/600); }
-    pap.style.opacity=pa;
-    pap.style.transform='translate('+(X(540)-pw/2).toFixed(1)+'px,'+(py-pw/2).toFixed(1)+'px) scale('+ps.toFixed(3)+')';
-    if(ms>=3200&&!fin) finir();
-    if(ms<3800) raf=requestAnimationFrame(pas);
-  }
-  function finir(){ if(fin) return; fin=true; ov.classList.add('is-done'); setTimeout(()=>{ ov.classList.add('is-gone'); cancelAnimationFrame(raf); },520); }
-  ov.addEventListener('click',finir);
-  window.__totehm_langue=()=>({joue:!fin, fini:fin});
-  bouche(0,0); raf=requestAnimationFrame(pas);
+  let finish=null;
+  window.__totehm_langue=()=>({joue:false});
+  window.__totehm_end_langue=()=>finish?.();
+  window.__totehm_begin_langue=(corners,warp)=>new Promise(resolve=>{
+    if(!corners||corners.length!==4||matchMedia('(prefers-reduced-motion: reduce)').matches){resolve();return;}
+    if(finish){resolve();return;}
+    let start,raf=0;
+    ov.classList.remove('is-gone','is-done');
+    function end(){
+      if(!finish)return;
+      finish=null;cancelAnimationFrame(raf);ov.classList.add('is-done');
+      window.__totehm_langue=()=>({joue:false,fini:true});
+      setTimeout(()=>{ov.classList.add('is-gone');resolve();},520);
+    }
+    function pas(now){
+      start??=now;
+      const ms=now-start,r=box.getBoundingClientRect(),k=r.width/VW;
+      const x=r.left+(540-VX)*k,pw=Math.round(r.width*.3);
+      pap.style.setProperty('--pw',pw+'px');
+      let o,t;
+      if(ms<1000){const u=lisse(ent((ms-250)/700));o=u;t=u;}
+      else if(ms<2200){o=1;t=1;}
+      else{const u=lisse(ent((ms-2200)/800));t=1-u;o=1-lisse(ent((ms-2550)/550));}
+      const y=r.top+(1060-VY+bouche(o,t))*k;
+      const scale=1-.35*ent((ms-2200)/600),size=pw*scale;
+      const target=[[x-size/2,y-size/2],[x+size/2,y-size/2],[x+size/2,y+size/2],[x-size/2,y+size/2]];
+      const amount=lisse(ent(ms/1650));
+      const points=mix(corners,target,amount).map(([x,y])=>({x,y}));
+      pap.style.opacity=1-ent((ms-2450)/350);
+      pap.style.transform=warp(points,pw,pw);
+      if(ms>=3200)end();else raf=requestAnimationFrame(pas);
+    }
+    finish=end;
+    window.__totehm_langue=()=>({joue:true,fini:false});
+    pas(performance.now());
+  });
+  ov.addEventListener('click',()=>finish?.());
 })();
 </script>
 
@@ -621,6 +637,8 @@ body.is-paper-view:not(.is-paper-entered) :is(.seq-block>button,#checkout-consen
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {checkLisbonStreetAccess} from './lisbon-street-access.mjs';
+import {LISBON_PAPER,formatPaperPrice,readLisbonPaperQuote} from './paper-offer.mjs';
+import {coverTransform} from './gallery-book-expansion.mjs';
 const SB_URL  = 'https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
 const PAY_FN  = SB_URL + '/functions/v1/higher-checkout';
@@ -630,15 +648,20 @@ const PAY_FN  = SB_URL + '/functions/v1/higher-checkout';
    le rend sans session (`quote`). Il se pose dans une variable CSS : les
    boutons dessinés plus tard le reçoivent aussi (.thp-price). Si la
    lecture échoue, le bouton ne dit pas de prix — jamais un faux. */
-fetch(PAY_FN, { method:'POST', headers:{ 'content-type':'application/json', 'apikey':SB_ANON, 'authorization':'Bearer ' + SB_ANON },
-  body: JSON.stringify({ quote:true }) })
-  .then(r => r.ok ? r.json() : null)
-  .then(j => { if(j && j.amount != null && j.currency){
-    const p = new Intl.NumberFormat('en', { style:'currency', currency:String(j.currency).toUpperCase(), minimumFractionDigits: j.amount % 100 ? 2 : 0 }).format(j.amount/100);
-    document.documentElement.style.setProperty('--thp', '" — ' + p + '"'); } })
-  .catch(() => {});
+const paperViewQuery=new URLSearchParams(location.search);
+const lisbonEdition=paperViewQuery.get('edition')==='lisbon';
+const marketDiscover=window.parent!==window&&paperViewQuery.get('embedded')==='market';
+const ART_FN=SB_URL+'/functions/v1/artwork-checkout';
+const lisbonQuote=lisbonEdition?readLisbonPaperQuote(ART_FN,SB_ANON):Promise.resolve(null);
+const quote=lisbonEdition?lisbonQuote:fetch(PAY_FN, {method:'POST',
+ headers:{'content-type':'application/json',apikey:SB_ANON,authorization:'Bearer '+SB_ANON},
+ body:JSON.stringify({quote:true})
+}).then(response=>response.ok?response.json():null).catch(()=>null);
+quote.then(j=>{
+ if(j?.amount!=null&&j.currency)document.documentElement.style.setProperty('--thp','" — '+formatPaperPrice(j.amount,j.currency)+'"');
+});
 const METHOD  = '/stoner';
-const CASE = '/get_higher?paper=1';
+const CASE = '/get_higher?paper=1'+(lisbonEdition?'&edition=lisbon':'')+(paperViewQuery.get('from')==='market'?'&from=market':'');
 const sb = createClient(SB_URL, SB_ANON);
 
 /* ══ LE PONT SSO — LE BLOC À COPIER · v2 · 30/09/2026 ═════════════════
@@ -748,7 +771,7 @@ async function ssoLogin(silent, retour){
   const paper=new URLSearchParams(location.search),embeddedPaper=window.parent!==window&&paper.get('paper')==='1'&&paper.get('embedded')==='1';
   const authURL = SSO_AUTH + '?client=' + SSO_CLIENT + '&challenge=' + c + '&state=' + st +
                   '&return=' + encodeURIComponent(ret) + (silent ? '&prompt=none' : '');
-  if(embeddedPaper){const target=new URL(authURL);target.searchParams.set('return','/get_higher?paper=1');const event=new parent.CustomEvent('totehm:experience-navigate',{cancelable:true,detail:{href:target.href}});if(parent.dispatchEvent(event))parent.location.assign(target.href);}
+  if(embeddedPaper){const target=new URL(authURL);target.searchParams.set('return',retour||CASE);const event=new parent.CustomEvent('totehm:experience-navigate',{cancelable:true,detail:{href:target.href}});if(parent.dispatchEvent(event))parent.location.assign(target.href);}
   else location.href=authURL;
 }
 
@@ -786,7 +809,7 @@ sb.auth.onAuthStateChange(ev => {
   if(ev === 'SIGNED_IN') ssoStore(localStorage, SSO_KNOWN, '1');
   if(ev === 'SIGNED_OUT') ssoStore(localStorage, SSO_KNOWN, null);
 });
-if(!(window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1')){
+if(!marketDiscover&&!(window.parent!==window&&paperViewQuery.get('embedded')==='1')){
   const { data:{ session } } = await sb.auth.getSession();
   if(session) ssoStore(localStorage, SSO_KNOWN, '1');
   else if(ssoRead(localStorage, SSO_KNOWN) && !ssoRead(sessionStorage, SSO_TRIED)){
@@ -913,10 +936,14 @@ let hg=false;function hideHint(){if(!hg){hg=true;vhint.classList.add('gone');}}
 stage.innerHTML='';
 SLIDES.forEach(s=>stage.appendChild(buildSlide(s)));
 showSlide(0,true);
-const paperViewQuery=new URLSearchParams(location.search);
-if(paperViewQuery.get('paper')==='1'){
+if(!marketDiscover&&paperViewQuery.get('paper')==='1'){
  const embedded=window.parent!==window&&paperViewQuery.get('embedded')==='1';
- const back=document.createElement('a');back.id='premium-case-back';back.className='experience-back';back.href='/lisbon-space';back.textContent='BACK';back.setAttribute('data-experience-close','');document.body.append(back);
+ if(embedded){
+  document.documentElement.classList.add('is-paper-in-transit');
+  addEventListener('totehm:paper-enter',()=>document.documentElement.classList.remove('is-paper-in-transit'),{once:true});
+ }
+ const back=document.createElement('a');back.id='premium-case-back';back.className='experience-back';
+ back.href=paperViewQuery.get('from')==='market'?'/market?art='+(lisbonEdition?LISBON_PAPER:'totehmpaper'):'/lisbon-space';back.textContent='BACK';back.setAttribute('data-experience-close','');document.body.append(back);
  const turnButton=document.createElement('button');
  turnButton.id='premium-case-turn';turnButton.type='button';turnButton.textContent='Turn over';
  turnButton.setAttribute('aria-controls','premium-case-canvas');turnButton.hidden=true;document.body.append(turnButton);
@@ -924,8 +951,8 @@ if(paperViewQuery.get('paper')==='1'){
   document.body.classList.add('is-paper-view');if(!embedded)document.body.classList.add('is-paper-entered');
   window.__totehm_paper_entry=mountPremiumCase(document.getElementById('totehm-paper'),{embedded,turnButton});turnButton.hidden=false;
   document.querySelector('#down-trigger .trigger-label').textContent='Discover';
- }).catch(()=>{document.body.classList.remove('is-paper-view');window.__totehm_paper_entry=()=>({ready:true,premium:true,sharedModel:false,tongue:false});initPaper();});
-}else initPaper();
+ }).catch(()=>{document.body.classList.remove('is-paper-view');document.documentElement.classList.remove('is-paper-in-transit');window.__totehm_paper_entry=()=>({ready:true,premium:true,sharedModel:false,tongue:false});initPaper();});
+}else if(!marketDiscover)initPaper();
 
 function initPaper(){
   const scene = document.querySelector('.box-scene');
@@ -1014,6 +1041,69 @@ const waiver=document.getElementById('checkout-waiver');
 const checkoutStatus=document.getElementById('checkout-error');
 let checkoutBusy=false;
 
+let caseReader=null;
+function animateCasePaper(from,to){
+ const driver=window.__totehm_paper_entry;
+ if(!driver?.extract||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+ return new Promise(resolve=>{
+  let start;
+  function tick(now){
+   start??=now;
+   const t=Math.min(1,(now-start)/530);
+   driver.extract(from+(to-from)*t*t*(3-2*t));
+   if(t<1)requestAnimationFrame(tick);else resolve();
+  }
+  requestAnimationFrame(tick);
+ });
+}
+function openCaseReader(href,{release=false}={}){
+ if(caseReader||!window.__totehm_paper_entry?.().ready)return;
+ const url=new URL(href,location.origin);
+ const isStreet=url.pathname==='/play_lisbon_street';
+ if(isStreet){url.searchParams.set('discover','1');url.searchParams.set('from','paper');}
+ else url.searchParams.set('from','paper');
+ const alreadyEmbedded=window.parent!==window;
+ const layer=document.createElement('div'),frame=document.createElement('iframe'),back=document.createElement('button');
+ const focus=document.activeElement;
+ layer.id='case-reader';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.hidden=true;
+ frame.title=isStreet?'Play the Lisbon Streets':'The Stoner Experience';
+ back.id='case-reader-back';back.className='experience-back';back.textContent='BACK';back.hidden=isStreet;
+ let closing=false;
+ const close=async(fromHistory=false)=>{
+  if(closing)return;
+  closing=true;clearTimeout(timeout);window.__totehm_end_langue?.();layer.remove();await animation;
+  if(release)await animateCasePaper(1,0);
+  document.body.classList.remove('is-case-reader-open');stage.inert=false;
+  caseReader=null;removeEventListener('popstate',pop);removeEventListener('message',message);
+  focus?.focus({preventScroll:true});
+  if(!fromHistory&&!alreadyEmbedded)history.back();
+ };
+ const pop=()=>close(true);
+ const message=event=>{
+  if(event.origin===location.origin&&event.source===frame.contentWindow&&
+   ['totehm-close-stoner','totehm-close-paper-street'].includes(event.data?.type))close();
+ };
+ caseReader={close};
+ document.body.classList.add('is-case-reader-open');stage.inert=true;
+ const animation=release?animateCasePaper(0,1):Promise.resolve();
+ frame.addEventListener('load',async()=>{
+  await animation;if(closing)return;
+  clearTimeout(timeout);layer.hidden=false;
+  if(release)await window.__totehm_begin_langue(window.__totehm_paper_entry?.paperCorners(),coverTransform);
+  if(closing)return;
+  frame.focus();
+  if(!isStreet){
+   const doc=frame.contentDocument,entry=doc?.getElementById('sp-entry-overlay');
+   if(entry)new MutationObserver(()=>{back.hidden=!entry.hidden;}).observe(entry,{attributes:true,attributeFilter:['hidden']});
+   frame.contentWindow?.addEventListener('keydown',event=>{if(event.key==='Escape'&&!back.hidden)close();});
+  }
+ });
+ const timeout=setTimeout(()=>close(),15000);
+ frame.src=url.href;layer.append(frame,back);document.body.append(layer);
+ if(!alreadyEmbedded){history.pushState({...history.state,caseExperience:true},'',location.href);addEventListener('popstate',pop);}
+ addEventListener('message',message);
+ back.onclick=()=>close();
+}
 function navigateFromCase(href){
   const target=new URL(href,location.href);
   if(window.parent!==window&&paperViewQuery.get('embedded')==='1'){
@@ -1026,6 +1116,22 @@ function navigateFromCase(href){
 }
 
 async function readCaseAccess(){
+  if(lisbonEdition){
+    const proposal=await lisbonQuote;
+    if(!proposal?.sales_enabled||proposal.left<=0){
+      offer.dataset.mode='preview';
+      offer.textContent=proposal?.title||'TOTEHM Paper — Lisbon';
+      if(proposal){const price=document.createElement('span');price.className='thp-price';offer.append(price);}
+      consent.hidden=true;
+      return 'preview';
+    }
+    const {data:{session}}=await sb.auth.getSession();
+    const mode=session?'missing':'guest';
+    offer.dataset.mode=mode;consent.hidden=!session;
+    offer.textContent=session?'Collect':'Connect';
+    if(session){const price=document.createElement('span');price.className='thp-price';offer.append(price);}
+    return mode;
+  }
   const access=await checkLisbonStreetAccess({client:sb});
   offer.dataset.mode=access.state;
   consent.hidden=access.state!=='missing';
@@ -1040,7 +1146,7 @@ async function readCaseAccess(){
   }
   return access.state;
 }
-let caseAccess=readCaseAccess().then(state=>{offer.disabled=false;return state;});
+let caseAccess=readCaseAccess().then(state=>{offer.disabled=state==='preview';return state;});
 
 offer.addEventListener('click',async()=>{
   if(checkoutBusy)return;
@@ -1048,16 +1154,16 @@ offer.addEventListener('click',async()=>{
   try{
     let state=await caseAccess;
     if(state==='error')state=await (caseAccess=readCaseAccess());
-    if(state==='owned'){navigateFromCase(METHOD);return;}
+    if(state==='owned'){if(window.__totehm_paper_entry?.().sharedModel)openCaseReader(METHOD,{release:true});else navigateFromCase(METHOD);return;}
     if(state==='guest'){await ssoLogin(false,CASE);return;}
     if(state==='error'){checkoutStatus.textContent='Could not verify access. Try again.';return;}
     if(!waiver.checked){checkoutStatus.textContent='Confirm immediate access before continuing to checkout.';waiver.focus();return;}
     const {data:{session}}=await sb.auth.getSession();
     if(!session){await ssoLogin(false,CASE);return;}
-    const response=await fetch(PAY_FN,{
+    const response=await fetch(lisbonEdition?ART_FN:PAY_FN,{
       method:'POST',
       headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-      body:JSON.stringify({from:'method',waiver:waiver.checked,waiver_ts:new Date().toISOString()})
+      body:JSON.stringify({...(lisbonEdition?{slug:LISBON_PAPER}:{from:'method'}),waiver:waiver.checked,waiver_ts:new Date().toISOString()})
     });
     const result=await response.json();
     if(result.already){navigateFromCase(METHOD);return;}
@@ -1074,7 +1180,11 @@ offer.addEventListener('click',async()=>{
 /* ═══ DISCOVER ═══ */
 {
 const CTA_D = {t:"cta"};
-const DSLIDES = [
+const DSLIDES = lisbonEdition?[
+ {parts:[G('Collect'),G('A numbered digital artwork by Wah, rooted in Lisbon.')]},
+ {parts:[G('Belong'),G('Play the Lisbon Streets. Explore the <a href="https://www.higher.boutique/streetwear" target="_top">Streetwear catalogue</a>. Garments are sold separately.')]},
+ {parts:[G('Transfer'),G('Pass your numbered edition to another collector, subject to the applicable resale terms.'),{t:'lisbon-offer'}]}
+]:[
   {parts:[G("Most people think they're just losing energy."),G("That it was just a bad day.\nThat tomorrow will be better."),C("They're losing years.")]},
   {parts:[G("Not to disease.\nNot to age.\nNot to genetics."),C("To internal stress\nand external stimulation.")]},
   {parts:[C("Inside."),G("Anxiety.\nPressure.\nNegativity.\nOverthinking.\nExcess cortisol."),C("<svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>ime seems to never end.")]},
@@ -1094,6 +1204,10 @@ function buildDisc(sl){
       btn.innerHTML = getHigherMark;
       btn.onclick = closeDiscover;
       b.appendChild(btn);
+    } else if(p.t==='lisbon-offer'){
+      const label=document.createElement('p');label.className='t-futura';
+      lisbonQuote.then(proposal=>{if(proposal)label.textContent=formatPaperPrice(proposal.amount,proposal.currency);});
+      b.appendChild(label);
     } else {
       const d = document.createElement('div');
       d.className = 't-futura';
@@ -1107,6 +1221,14 @@ function buildDisc(sl){
 const discoverEl  = document.getElementById('discover');
 const discStage   = document.getElementById('disc-stage');
 const discHint    = document.getElementById('disc-hint');
+if(lisbonEdition){
+ document.getElementById('down-trigger').querySelector('.trigger-label').textContent='Discover Lisbon';
+ document.getElementById('btn-play-street').textContent='Play the Lisbon Streets';
+}
+if(marketDiscover){
+ document.getElementById('terms-link').hidden=true;
+ document.getElementById('down-trigger').hidden=true;
+}
 const discBack    = document.getElementById('disc-back');
 const discRail    = document.getElementById('disc-rail');
 const downTrigger = document.getElementById('down-trigger');
@@ -1129,6 +1251,7 @@ function openDiscover(){
 }
 function closeDiscover(){
   if(!discOpen) return;
+  if(marketDiscover){parent.postMessage({type:'totehm-close-market-discover'},location.origin);return;}
   discOpen = false;
   stage.inert = false;
   document.body.classList.remove('is-discover-open');
@@ -1142,6 +1265,7 @@ function closeDiscover(){
 
 discBack.addEventListener('click', closeDiscover);
 downTrigger.addEventListener('click', openDiscover);
+if(marketDiscover||paperViewQuery.get('discover')==='1')openDiscover();
 
 function discShowSlide(i, instant){
   discStage.querySelectorAll('.disc-block').forEach((b, idx) => {
@@ -1583,11 +1707,8 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('click', ev=>{
   if(!ev.target.closest('#btn-play-street'))return;
   if(paperViewQuery.get('paper')!=='1'){openStreetDisc();return;}
-  const href=new URL('/play_lisbon_street',location.href).href;
-  if(window.parent!==window&&paperViewQuery.get('embedded')==='1'){
-   const event=new parent.CustomEvent('totehm:experience-navigate',{cancelable:true,detail:{href}});
-   if(parent.dispatchEvent(event))parent.location.assign(href);
-  }else location.assign(href);
+  if(window.__totehm_paper_entry?.().sharedModel)openCaseReader('/play_lisbon_street');
+  else navigateFromCase('/play_lisbon_street');
 });
 }
 

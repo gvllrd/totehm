@@ -457,6 +457,10 @@ function streetReturnPath(){const destination=new URL(location.href);destination
 // A purchase or central connection leaves the projected reader as a whole.
 function navigateStreetExperience(href){
   const destination=new URL(href,location.href);
+  if(window.parent!==window&&new URLSearchParams(location.search).get('from')==='paper'&&
+     destination.origin===location.origin&&destination.pathname==='/get_higher'){
+    parent.postMessage({type:'totehm-close-paper-street'},location.origin);return;
+  }
   if(window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'){
     try{
       if(window.parent.location.origin===location.origin){
@@ -1091,9 +1095,10 @@ function beginStreetDiscover({immediate=false}={}){
   startFront();
 }
 let discoverFlight=null;
-if(discoverOnly&&embeddedFront)window.__totehm_start_discover_flight=source=>{
-  if(!firstPageActive||discoverFlight)return null;
-  const flight=startLisbonDiscoverFlight(sdiscBg,firstPage,source,beginStreetDiscover);
+if(discoverOnly&&embeddedFront)window.__totehm_start_discover_flight=(source,{returning=false}={})=>{
+  if(discoverFlight||(!returning&&!firstPageActive))return null;
+  if(returning)frontFrozen=true;
+  const flight=startLisbonDiscoverFlight(sdiscBg,firstPage,source,returning?()=>{}:beginStreetDiscover,{returning});
   if(!flight)return null;
   discoverFlight=flight;
   flight.finished.then(()=>{if(discoverFlight===flight)discoverFlight=null;});
@@ -1667,7 +1672,11 @@ streetAccessReady.then(async access=>{
   }
 });
 
-sdiscBack.addEventListener('click',()=>{ window.location.href='/lisbon-space'; });
+const fromPaper=window.parent!==window&&new URLSearchParams(location.search).get('from')==='paper';
+sdiscBack.addEventListener('click',()=>{
+ if(fromPaper)parent.postMessage({type:'totehm-close-paper-street'},location.origin);
+ else window.location.href='/lisbon-space';
+});
 sdiscTrig.addEventListener('click',sdiscNext);
 
 let sdWlLock=false;
@@ -1689,7 +1698,7 @@ window.addEventListener('keydown',e=>{
     if(xp.classList.contains('up')) comeBack();
     else if(cancelPendingArtwork()) e.preventDefault();
     else if(boardMode){if(directBoardActive)sdiscBoardClose.click();else returnToStory();}
-    else if(!snapping){if(embeddedFront)sdiscBack.click();else window.location.href='/lisbon-space';}
+    else if(!snapping){if(embeddedFront||fromPaper)sdiscBack.click();else window.location.href='/lisbon-space';}
   }
 });
 
@@ -1715,7 +1724,7 @@ document.addEventListener('visibilitychange',syncMotion);
 window.addEventListener('pagehide',event=>{stopAsteroids();stopVidBox();pauseHiddenVideo();cancelPendingArtwork();if(!event.persisted)releaseController();});
 window.addEventListener('pageshow',syncMotion);
 window.__totehm_lisbon=()=>({
-  build:BUILD,step:sdiscCur,board:boardMode,rocks:ROCKS.length,moving:!!frontRaf,firstPage:firstPage.diagnostics(),firstPageActive,
+  build:BUILD,step:sdiscCur,readingTransition:sdiscLock,board:boardMode,rocks:ROCKS.length,moving:!!frontRaf,firstPage:firstPage.diagnostics(),firstPageActive,
   controller:controllerView?.model.diagnostics()||null,directBoard:directBoardActive,keyFeedback:controllerView?.feedbackState()||null,
   snapping,assembly:assembly&&{signs:ROCKS.length,progress:assembly.progress,docking:assembly.docking,source:assembly.source},reduced_motion:reducedMotion.matches,visible:!document.hidden,
   artwork:xp.classList.contains('up')&&xp.dataset.sequence!=='phrase',auth:false,

@@ -48,7 +48,7 @@ export function createCristoRei({loader,onChange=()=>{}}={}){
     credit.href=PHOTO_CREDIT;credit.target='_blank';credit.rel='noopener noreferrer';
     credit.textContent='Cristo Rei · Deensel';
     credit.title='Cristo Rei photograph by Deensel · CC BY 2.0 · cropped by Cristiano Tomás';
-    credit.style.cssText='position:fixed;bottom:6px;left:12px;z-index:3;color:#89929e;font:9px/1.3 monospace;text-decoration:none';
+    credit.style.cssText='position:fixed;bottom:calc(21px + env(safe-area-inset-bottom,0px));left:12px;z-index:3;color:#89929e;font:9px/1.3 monospace;text-decoration:none';
     document.body.append(credit);
    }
   }

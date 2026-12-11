@@ -62,3 +62,7 @@ body.is-origin-transit::after{opacity:1}
 #work-info[data-artwork=saucer] #work-links button:disabled{opacity:.5;cursor:default}
 .in-origins-vessel #joystick,.in-origins-vessel header,.in-origins-vessel .tour,.in-origins-vessel #work-info{display:none}
 @media(prefers-reduced-motion:reduce){body::after{transition:none}}
+
+/* The guided projection keeps its artwork targets clear of the catalogue command. */
+body.station-focused #work-info[data-station="2"]{top:auto;right:24px;bottom:110px;width:max-content;padding:0;border:0;background:transparent}
+body.station-focused #work-info[data-station="2"] :is(#close-info,#work-kind,#work-title,#work-note,#work-links,#leave-station){display:none}

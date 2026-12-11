@@ -70,16 +70,18 @@ function createFluxLines(count){
     float t=vRibbon.x,side=abs(vRibbon.y);
     float core=1.0-smoothstep(0.04,0.32,side);
     float halo=pow(1.0-side,2.4);
-    // A soft packet runs from the suspended pole back towards the saucer.
-    float cycle=fract(t*mix(2.35,1.0,vStyle.z)+time*0.72+vStyle.y);
+    // A soft packet leaves the aperture and travels towards its sign.
+    float cycle=fract(t*mix(2.35,1.0,vStyle.z)-time*0.72+vStyle.y);
     float packet=exp(-pow((cycle-0.52)/0.13,2.0));
     float receiver=exp(-(1.0-t)*15.0);
     float lowerField=smoothstep(0.46,0.88,t);
     float mainLine=smoothstep(0.58,0.78,vStyle.x);
-    float link=smoothstep(0.025,0.55,t)*mix(lowerField,1.0,mainLine);
+    float link=smoothstep(0.005,0.19,t)*mix(lowerField,1.0,mainLine);
+    float port=exp(-t*24.0)*mainLine;
     float arc=sin(t*3.14159265);
-    float intensity=vStyle.x*mix(link*(0.16+0.58*packet)+receiver*0.54,arc*(0.31+0.54*packet),vStyle.z);
-    vec3 light=mix(vec3(0.14,0.26,0.35),vec3(0.32,0.48,0.56),max(packet,receiver)*0.85);
+    float intensity=vStyle.x*mix(link*(mix(0.14,0.44,mainLine)+0.48*packet)+receiver*0.48+port*0.38,arc*(0.31+0.54*packet),vStyle.z);
+    // Recover the silver contour of the earlier projection over the dark field.
+    vec3 light=mix(vec3(0.084,0.108,0.139),vec3(0.24,0.27,0.30),max(max(packet,receiver),port));
     gl_FragColor=vec4(light,intensity*(core*0.72+halo*0.28));
     #include <colorspace_fragment>
    }
@@ -201,8 +203,8 @@ export function createLisbonSignRays(parent,signs){
     poleAxis.copy(anchor).sub(source).normalize();
     poleRight.copy(right).addScaledVector(poleAxis,-right.dot(poleAxis)).normalize();
     poleUp.crossVectors(poleAxis,poleRight).normalize();
-    const spread=T.MathUtils.clamp(source.distanceTo(anchor)*.14,.90,1.75);
-    const sway=.20*Math.sin(index*1.41+elapsed*.73);
+    const spread=T.MathUtils.clamp(poleWidth*.62,.28,.66);
+    const sway=.065*Math.sin(index*1.41+elapsed*.73);
     for(const [across,around,strength] of fluxSides){
      flux.start.setXYZ(line,source.x,source.y,source.z);
      point.copy(anchor).addScaledVector(poleRight,across*.16).addScaledVector(poleUp,around*.08);

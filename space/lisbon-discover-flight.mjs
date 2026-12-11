@@ -24,7 +24,7 @@ function discoverCorners(drawing,rect){
  }));
 }
 
-export function startLisbonDiscoverFlight(host,firstPage,source,onLand){
+export function startLisbonDiscoverFlight(host,firstPage,source,onLand,{returning=false}={}){
  const drawings=firstPage.getDrawings();
  if(!Array.isArray(source)||source.length!==22||drawings.length!==22)return null;
  const origins=new Map(source.map(({id,corners})=>[id,corners]));
@@ -35,7 +35,7 @@ export function startLisbonDiscoverFlight(host,firstPage,source,onLand){
  if(!context)return null;
  const crosswalk=createLisbonCrosswalkPaint();
  const root=document.documentElement;
- let raf,start,width,height,positions,resolve,progress=0,active=true;
+ let raf,start,width,height,positions,resolve,progress=returning?1:0,active=true;
  const finished=new Promise(done=>{resolve=done;});
 
  function resize(){
@@ -71,16 +71,17 @@ export function startLisbonDiscoverFlight(host,firstPage,source,onLand){
  function finish(landed){
   if(!active)return;
   active=false;cancelAnimationFrame(raf);
-  if(landed)firstPage.setReveal(1);
+  if(landed&&!returning)firstPage.setReveal(1);
   canvas.remove();root.classList.remove('is-discover-flight');
   if(landed)onLand();
   resolve(landed);
  }
  function tick(now){
   start??=now;
-  progress=unit((now-start)/1050);
+  const elapsed=unit((now-start)/1050);
+  progress=returning?1-elapsed:elapsed;
   if(width!==innerWidth||height!==innerHeight)resize();
-  if(progress===1){finish(true);return;}
+  if(elapsed===1){finish(true);return;}
   paint();raf=requestAnimationFrame(tick);
  }
  root.classList.add('is-discover-flight');host.append(canvas);

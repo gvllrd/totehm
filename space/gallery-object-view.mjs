@@ -19,15 +19,6 @@ export function addObjectLighting(scene){
  }
 }
 
-function copyGeometry(source){
- const copy=source.isMesh?new T.Mesh(source.geometry,source.material):new T.Group();
- copy.position.copy(source.position);copy.quaternion.copy(source.quaternion);copy.scale.copy(source.scale);
- copy.visible=source.visible;copy.renderOrder=source.renderOrder;
- copy.userData.faceCorners=source.userData.faceCorners;
- for(const child of source.children)copy.add(copyGeometry(child));
- return copy;
-}
-
 // Capture the camera and object in the same coordinate system as the displayed world.
 export function captureObjectLift(object,worldCamera){
  object.updateWorldMatrix(true,false);worldCamera.updateMatrixWorld();
@@ -42,7 +33,7 @@ export function createObjectLiftMotion(object,pose,{width,shot,geometric=false})
  const camera=new T.Camera();
  const fromPosition=new T.Vector3().fromArray(pose.position),fromRotation=new T.Quaternion().fromArray(pose.rotation);
  const [viewportWidth,viewportHeight]=pose.viewport;
- const final=shot(viewportWidth,viewportHeight),toRotation=modelShotRotation(final);
+ const final=shot(viewportWidth,viewportHeight),toRotation=final.rotation??modelShotRotation(final);
  const center=new T.Vector3(...final.center).multiplyScalar(width).applyQuaternion(toRotation);
  const distance=Math.max(.03,-fromPosition.z);
  const [startScaleX,startScaleY]=pose.projection.map(value=>value/distance);
@@ -67,18 +58,4 @@ export function createObjectLiftMotion(object,pose,{width,shot,geometric=false})
   object.position.addScaledVector(center,-amount);
  }
  return{camera,draw,corners:()=>projectModelFace(object,camera,viewportWidth,viewportHeight)};
-}
-
-// Paper uses a dedicated temporary canvas. The controller animates in its reader's own renderer.
-export function createObjectLift(object,worldCamera,{width,shot}){
- const pose=captureObjectLift(object,worldCamera);
- const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(...pose.viewport,false);renderer.setClearColor(0,0);
- const scene=new T.Scene(),copy=copyGeometry(object);scene.add(copy);addObjectLighting(scene);
- const motion=createObjectLiftMotion(copy,pose,{width,shot});
- function draw(amount){motion.draw(amount);renderer.render(scene,motion.camera);}
- canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
- draw(0);
- return{element:canvas,draw,corners:motion.corners,dispose(){renderer.dispose();renderer.forceContextLoss();scene.clear();}};
 }
