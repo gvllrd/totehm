@@ -18,6 +18,12 @@ const LAND={signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled
 const erreurs=log=>log.errors.filter(e=>e.startsWith('pageerror'));
 const lv=pg=>pg.evaluate(()=>window.__totehm_lv());
 const vers=(pg,v)=>pg.waitForFunction(v=>{const d=window.__totehm_lv();return d.vue===v&&!d.bouge;},v,{timeout:6000}).catch(()=>{});
+async function ouvrirCapture(pg){
+  await pg.locator('#lvn-dn').click();
+  await pg.waitForSelector('#srch.is-open.is-pret');
+  await pg.locator('#lv-capture-k').click();
+  await vers(pg,'h');
+}
 const calme=pg=>pg.waitForFunction(()=>!window.__totehm_lv().bouge,null,{timeout:6000}).catch(()=>{});
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 /* Le profil répond tard (la base lointaine d'un téléphone) : c'est la fenêtre où la page hésitait. */
@@ -61,9 +67,10 @@ try{
  {/* c · sans session : les touches mènent à la porte */
   const{pg,ctx}=await page(browser,{dir:'com',origin,session:false,tables:{},viewport:{width:390,height:664}});
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(1500);
-  const r=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),actions:[...document.querySelectorAll('#lv-keys .k2r:not(#lv-search-key)')].filter(e=>getComputedStyle(e).visibility==='visible').length,
-    cherche:getComputedStyle(document.getElementById('lv-search-key')).display}));
-  ok(!r.att&&r.actions===2&&r.cherche==='none','sans session : Tree et Greatness sont visibles, pas Search a TOTEHM (05/12) → '+JSON.stringify(r));
+  ok(await pg.locator('#lv-keys button.lv-command:visible').count()===4,
+    'sans session : les quatre touches sont visibles');
+  await pg.click('#lv-search-k');
+  await pg.waitForSelector('body.is-door');
   await ctx.close();}
 
  /* ── 1 · LES GESTES ── */
@@ -77,17 +84,26 @@ try{
   /* a · le doigt part SUR le papier (au centre) */
   let p=await centre();
   const avant=p, mancheAvant=await pg.locator('#lvjoy').boundingBox();
+  await glisse(p.x,p.y+20,p.x,p.y-140,false);
+  await pg.waitForSelector('body:not(.gate)');
+  ok(await pg.locator('#box-add').isVisible(),'un glissé haut sur le Paper ouvre le recto éditable');
+  await pg.locator('#fold-x').click();
+  await pg.waitForSelector('body.gate:not(.entered)');
+  await pg.locator('#lvn-dn').click();
+  await pg.waitForSelector('#srch.is-open.is-pret');
   await pg.evaluate(()=>{
     window.courseCapture=[];
     function mesurer(){
       const r=document.getElementById('gate-asteroid').getBoundingClientRect();
       window.courseCapture.push([r.top+r.height/2,r.height]);
-      if(window.courseCapture.length<120&&!document.body.classList.contains('lv-h')) requestAnimationFrame(mesurer);
+      if(window.courseCapture.length<210&&!document.body.classList.contains('lv-h')) requestAnimationFrame(mesurer);
       else if(window.__totehm_lv().bouge) requestAnimationFrame(mesurer);
     }
     requestAnimationFrame(mesurer);
   });
-  const a1=await glisse(p.x,p.y+20,p.x,p.y-140);
+  await pg.locator('#lv-capture-k').click();
+  await vers(pg,'h');
+  const a1=(await lv(pg)).vue;
   const haut=await centre(), mancheHaut=await pg.locator('#lvjoy').boundingBox();
   const r1=await pg.evaluate(()=>({cap:!!document.querySelector('#lv-h #cap-in.is-inline'),
     couche:document.getElementById('cap').classList.contains('is-on'),
@@ -145,8 +161,7 @@ try{
     'la direction basse ramène le papier à sa position et sa taille initiales');
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
   const capturer=async fichier=>{
-    const {x,y}=await centre();
-    await glisse(x,y+20,x,y-140);
+    await ouvrirCapture(pg);
     const fc=pg.waitForEvent('filechooser',{timeout:5000});
     await pg.click('#lv-h [data-capk="file"]');
     await (await fc).setFiles(fichier);
@@ -175,11 +190,11 @@ try{
   await pg.click('#lvn-rt'); await vers(pg,'c');
 
   p=await centre();
-  const a3=await glisse(p.x,p.y-20,p.x,p.y+150);
-  /* 23/11 (Wah) : la vue ↓ Get Higher est retirée ; ↓ retourne le TOTEHM vers Ecosystems (le détail : com_ecosystems) */
-  ok(a3!=='h','23/11 · au centre, vers le bas : plus de Get Higher (↓ = Ecosystems) → '+a3);
-  if(await pg.evaluate(()=>document.getElementById('srch').classList.contains('is-on'))){
-    await pg.click('#srch-x'); await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-on'),null,{timeout:8000}).catch(()=>{}); }
+  await glisse(p.x,p.y-20,p.x,p.y+150,false);
+  await pg.waitForSelector('#srch.is-open.is-pret:not(.is-cherche)');
+  ok(await pg.locator('#vs-tab-higher[aria-selected="true"]').isVisible(),'le glissé bas ouvre Go Higher');
+  await pg.click('#srch-x');
+  await pg.waitForSelector('#srch:not(.is-on)',{state:'attached'});
   await vers(pg,'c'); await pg.waitForTimeout(600);
   /* b · deux gestes coup sur coup : le second attend la fin du premier au lieu de se perdre */
   await vers(pg,'c');
@@ -224,9 +239,12 @@ try{
     await pg.mouse.move(r.x,r.y);await pg.mouse.down();await pg.mouse.move(r.x+dx,r.y+dy,{steps:4});await pg.mouse.up();};
   if(delai===200){
     await tire(-22,0);await vers(pg,'g');const g=(await lv(pg)).vue;await tire(22,0);await vers(pg,'c');
-    await tire(0,-22);await pg.waitForTimeout(1200);
-    const h=await pg.evaluate(()=>({ouvert:!!document.querySelector('#lv-h #cap-in.is-inline'),vue:window.__totehm_lv().vue}));
-    ok(g==='g'&&h.ouvert&&h.vue==='h','la manette à la souris suit les vues médias et capture → '+JSON.stringify(h));
+    await tire(0,-22);
+    await pg.waitForSelector('body:not(.gate)');
+    ok(g==='g'&&await pg.locator('#box-add').isVisible(),'la manette à la souris ouvre Médias et le TOTEHM');
+    await pg.locator('#fold-x').click();
+    await pg.waitForSelector('body.gate:not(.entered)');
+    await ouvrirCapture(pg);
     for(const [mode,label] of [['photo','Take the photo'],['video','Record']]){
       await pg.click('#lv-h [data-capk="'+mode+'"]');
       await pg.locator('#lv-h #cap-shot[aria-label="'+label+'"]').waitFor();

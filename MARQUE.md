@@ -49,6 +49,8 @@ On navigue comme avec un MANCHE : le geste va où il pousse (vers le haut, la vu
 **Visibilité** : une box est PRIVATE (par défaut) ou SUBSCRIBERS — un cadenas et deux mots dans la box ouverte, et nulle part ailleurs (sauf là où le niveau bloque un geste) ; un spot a trois niveaux,
 PRIVATE · MY SUBSCRIBERS · FIGHER CLUB (un membre : une habit, un objectif, une répulsion), jamais « everyone ». Un spot porte TOUJOURS son point exact : c'est « qui le voit » qui garde la vie privée, et « together » (silent · social) dit si on peut se parler. Un média se prend à gauche, un spot à droite : depuis une box du TOTEHM ([Add a media], [Add a spot]), on y est emmené, la box choisie. Ouvert, le TOTEHM dit sa vue en haut, au centre ; dans une box, ses médias précèdent ses spots.
 
+Sur l’atterrissage de totehm.com, les quatre commandes secondaires sont des touches PS2 rondes à capuchon natif. Higher your GPT porte le bleu Focus, Higher your Telegram le rouge Fight, Get Inspired le vert Love et Get Money l’or Enrich. Les deux premières apposent le badge Higher sur leur logo. Le triangle Play ouvre Greatness. Son i reprend le relief PS2. Le Paper porte Build Your Strategy.
+
 ## Le ton
 **underground · street · neurological · minimalist · rebellious · provocative · artistic · culturally intelligent ·
 useful.** Quelque chose qu'on découvre, pas qu'une entreprise annonce. Jamais une app de productivité, de

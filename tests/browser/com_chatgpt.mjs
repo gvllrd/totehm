@@ -52,16 +52,9 @@ try{
       ok(noErrors(log),sample.name+' · no runtime error');
       await ctx.close(); continue;
     }
-    /* 24/11 (Wah : « Higher GPT est dans le dashboard de toute façon ») — ↑ N'EST PLUS UNE VUE : il ouvre le RÉCIT,
-       qui sert de menu. Higher my ChatGPT se rejoint dans les aperçus du premier écran et par le verso
-       (Go Higher). Le panneau `#lv-b` dort en attendant le ménage : plus aucun geste n'y mène, donc on ne le teste plus. */
-    /* 25/11 (Wah) : connecté, ↑ ouvre la PRISE RAPIDE ; le récit s'ouvre par la touche [GREATNESS]. */
-    await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1200);
-    const prise=await pg.evaluate(()=>window.__totehm_lv().vue==='h'&&!!document.querySelector('#lv-h #cap-in.is-inline'));
-    await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(700);
     await pg.click('#lv-great');await pg.waitForTimeout(1300);
     const recit=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
-    ok(prise&&recit.ouvert&&recit.vue==='c',sample.name+' · ↑ opens the quick capture, [GREATNESS] opens the story, no view travel → '+JSON.stringify(recit));
+    ok(recit.ouvert&&recit.vue==='c',sample.name+' · the information key opens Discover in place');
     await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
     await pg.click('#lvd-tab-chatgpt');
     const porte=await pg.evaluate(()=>{const b=document.getElementById('lvd-cta');

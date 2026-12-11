@@ -2212,9 +2212,7 @@ body.gate.entered #gate-door{opacity:0;visibility:hidden}
 #gate-build{display:none;position:absolute;inset:-18px 50% auto auto;transform:translateX(50%);
   color:#fff;font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 body.gate.lv-c:not(.is-door,.lv-mb,.entered,.paysage,.is-aspire) #gate-build{display:block}
-body.gate.lv-c:not(.is-door,.lv-mb,.entered,.paysage) #gate-enter::before{
-  content:'+';position:absolute;right:13%;bottom:13%;color:#fff;font:400 16px/1 'Space Mono',monospace;pointer-events:none}
-#gate-logo:has(#gate-enter:active) .glayer{translate:0 2px;filter:brightness(.85)}
+#gate-logo:has(#gate-enter:is(:active,.is-press)) .glayer{translate:0 2px;filter:brightness(.85)}
 
 /* Deux chemins des l'arrivee, le payant d'abord : la communaute d'un
    influenceur atterrit ici et doit voir le chemin Higher sans s'inscrire
@@ -3199,8 +3197,31 @@ body.gate:not(.member):not(.ses-attente){--lv-y:32dvh}
 }
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
-#lv-keys{display:flex;gap:20px;align-items:flex-end;justify-content:center;
-  background:#000;border-radius:10px;padding:6px 14px 4px}
+#lv-dashboard-tools{display:none}
+#srch[data-tab="higher"]:not(.is-cherche) #lv-dashboard-tools{display:flex;gap:8px;justify-content:center}
+#lv-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,2vw,14px);
+  width:min(340px,100%);align-items:start;text-align:center;--lv-key-size:clamp(44px,14vw,56px)}
+#lv-keys .lv-command{align-self:start;justify-content:center;gap:7px;min-width:0;touch-action:manipulation;
+  --k2r-w:var(--lv-key-size);--k2r-h:var(--lv-key-size)}
+#lv-keys .lv-command .paper-key{display:grid;place-items:center;border-radius:50%;--joy-vue:var(--navy);color:var(--command-accent)}
+#lv-keys .k2l{min-height:2em;color:#e4e4ed;font-size:9px;line-height:1.2;font-weight:700;letter-spacing:.055em;
+  white-space:normal;text-wrap:balance}
+#lv-keys .lv-command:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
+#lv-keys .lv-command .lv-command-glyph{width:calc(var(--lv-key-size) * .44);height:calc(var(--lv-key-size) * .44)}
+#lv-gpt-k{--command-accent:#378add}
+#lv-telegram-k{--command-accent:#e24b4a}
+#lv-search-k{--command-accent:#639922}
+#lv-money-k{--command-accent:#fcbe21}
+#lv-gpt-k .lv-command-glyph,#lv-telegram-k .lv-command-glyph,#lv-money-k .lv-command-glyph{fill:currentColor;stroke:none}
+#lv-search-k .lv-command-glyph{fill:none;stroke:currentColor;stroke-width:1.8}
+#lv-money-k text{font:700 19px/1 'Space Mono',monospace}
+#lv-keys .lv-command .lv-command-higher{position:absolute;width:27px;height:9px;right:-2px;bottom:2px;stroke:none;rotate:-19deg}
+#lv-great{position:absolute;top:calc(-1 * var(--gate-size)/2 - 39px);left:calc(50% + var(--gate-size)/2 + 11px);
+  min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
+#lv-great .k2l{font-size:8px;letter-spacing:.07em;color:#d2d2da}
+body.lv-mb #lv-keys{display:none}
+#lv-tree-k[aria-pressed="true"]{color:#fff}
+@media(max-height:520px) and (min-width:650px){#lv-great{position:static}}
 .k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
 .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
 .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
@@ -3208,13 +3229,6 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
 .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
-#lv-keys .lv-round{gap:7px;cursor:default}
-#lv-keys .lv-round .k2{--k2-d:44px;touch-action:manipulation}
-#lv-search-k>svg{stroke:#639922}
-#lv-keys .lv-round:focus-within .k2l{color:#fff}
-#lv-tree-k .k2k{outline:none}
-#lv-tree-k:focus-visible .k2l,#lv-tree-k[aria-pressed="true"] .k2l{color:#fff}
-#lv-tree-k:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
 #lv-m-sel{background:none;border:0;padding:6px;cursor:pointer;color:#b8b8c2;
   font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
 #lv-m-sel:focus-visible{outline:1px solid currentColor;outline-offset:2px}
@@ -4541,8 +4555,6 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 body.no-tree #lv-ram{display:none}
 /* Wah · 02/12/2026 : le contrôle Tree reste disponible sur desktop, masqué sur mobile. */
 @media(max-width:650px){#lv-tree-k{display:none!important}}
-/* Get inspired garde la recherche sur l’accueil personnel des membres. `chercherIci` contrôle les droits Club. */
-body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
 /* Le Discover prend tout l'écran PAR-DESSUS l'accueil, qui ne bouge pas dessous (`body.is-dc` : ses gestes sont rendus). */
 /* 17/11 — L'ILLUSTRATION D'UN ÉCRAN (`DISC`, `ILL`) : au-dessus du titre, faite des éléments du site — box natives (leurs
    couleurs natives), la pièce TOTEHM, le badge [Higher], le GPT qui tourne. Le reste reste noir, blanc, gris. */
@@ -4659,10 +4671,12 @@ body:not(.member) #lv-search-key,body.lv-mb #lv-search-key{display:none}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-first{display:grid;justify-items:center}
 #lvd .lvh-talk[aria-hidden="true"]{display:none}
-#lvd-info-key{--k2-d:28px;margin-inline-start:.35em;vertical-align:middle;visibility:hidden;
-  font:italic 900 17px/1 'Montserrat',sans-serif;touch-action:manipulation}
+#lvd-info-key{--k2r-w:28px;--k2r-h:28px;margin-inline-start:.35em;vertical-align:middle;visibility:hidden;
+  touch-action:manipulation}
+#lvd-info-key .paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--blue)}
+#lvd-info-key .paper-key svg{fill:currentColor;stroke:none;font:italic 900 18px/1 'Montserrat',sans-serif}
 #lvd[data-actions-ready] #lvd-info-key{visibility:visible}
-#lvd-info-key[aria-expanded="true"]{color:#fff}
+#lvd-info-key[aria-expanded="true"] .paper-key{color:#fff}
 #lvd-info{position:absolute;z-index:3;width:min(380px,calc(100% - 24px));
   max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;
   padding:16px;border:1px solid #45454b;border-radius:10px;background:#000;text-align:left}
@@ -5258,7 +5272,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <svg class="glayer" id="gl-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"    aria-hidden="true"><defs><clipPath id="tgr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#tgr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#tgr_95349ecf51)"><g clip-path="url(#tgr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></svg>
           <svg class="glayer" id="gl-t"    viewBox="79.832 47.921 66.789 66.932"    preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tgt_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="tgt_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="tgt_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="tgt_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#tgt_ffb4264ddd)"><g clip-path="url(#tgt_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#tgt_0eae0d8cca)"><g clip-path="url(#tgt_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#tgt_92fddf9f0e)"><g clip-path="url(#tgt_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#tgt_7d4c700d36)"><g clip-path="url(#tgt_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></svg>
           <svg class="glayer" id="gl-wm"   viewBox="74.997 121.602 77.584 46.683"   preserveAspectRatio="none" aria-hidden="true"><defs><g/><clipPath id="tgw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#tgw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></svg>
-          <button id="gate-enter" type="button" aria-label="Build your strategy"></button>
+          <button id="gate-enter" class="k2r" type="button" aria-label="Build your strategy"></button>
         </div><!-- /#gate-logo -->
         <!-- 12/10 : le NOM, écrit sur le papier, dans son navy (Wah). Hors des quatre calques :
              la déconstruction ne le mesure pas, il s'efface quand elle part. -->
@@ -5383,19 +5397,38 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
          son socle processor tout en retournant le totehm en mode verso, avec l'invitation directe à entrer un
          identifiant ». La saisie vit SUR le dos du papier agrandi (`MB`), ancrée en haut (le clavier mange le bas). -->
     <div id="lv-c-acts" class="lv-act">
-      <div id="lv-keys" class="lv-act" role="group" aria-label="Controller keys">
-        <button type="button" id="lv-m-sel" class="hide" data-hover-art aria-label="Return to Mine"><span class="lvm-lab">Mine</span><span class="lvm-who" id="lv-m-who"></span></button>
-        <button type="button" id="lv-tree-k" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Tree">
-          <i class="k2k" aria-hidden="true"></i><span class="k2l">Tree</span>
+      <button type="button" id="lv-m-sel" class="hide" data-hover-art aria-label="Return to Mine"><span class="lvm-lab">Mine</span><span class="lvm-who" id="lv-m-who"></span></button>
+      <div id="lv-keys" role="group" aria-label="TOTEHM controls">
+        <button type="button" id="lv-gpt-k" class="k2r lv-command" data-hover-art>
+          <span class="k2k paper-key" aria-hidden="true">
+            <svg class="lv-command-glyph" viewBox="0 0 24 24"><use href="#command-chatgpt"/></svg>
+            <svg class="lv-command-higher" viewBox="0 0 600 200"><use href="#higher-badge"/></svg>
+          </span>
+          <span class="k2l">Higher your GPT</span>
         </button>
-        <div id="lv-search-key" class="k2r lv-round" data-hover-art>
-          <button type="button" id="lv-search-k" class="k2" aria-label="Get inspired">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
-          </button>
-          <span class="k2l" aria-hidden="true">Get inspired</span>
-        </div>
-        <button type="button" id="lv-great" class="k2r is-start" data-hover-art aria-label="Discover your greatness"><i class="k2k" aria-hidden="true"></i><span class="k2l">Greatness</span></button>
+        <button type="button" id="lv-telegram-k" class="k2r lv-command" data-hover-art>
+          <span class="k2k paper-key" aria-hidden="true">
+            <svg class="lv-command-glyph" viewBox="0 0 24 24"><use href="#command-telegram"/></svg>
+            <svg class="lv-command-higher" viewBox="0 0 600 200"><use href="#higher-badge"/></svg>
+          </span>
+          <span class="k2l">Higher your Telegram</span>
+        </button>
+        <button type="button" id="lv-search-k" class="k2r lv-command" data-hover-art>
+          <span class="k2k paper-key" aria-hidden="true">
+            <svg class="lv-command-glyph" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
+          </span>
+          <span class="k2l">Get Inspired</span>
+        </button>
+        <button type="button" id="lv-money-k" class="k2r lv-command" data-hover-art>
+          <span class="k2k paper-key" aria-hidden="true">
+            <svg class="lv-command-glyph" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle">€</text></svg>
+          </span>
+          <span class="k2l">Get Money</span>
+        </button>
       </div>
+      <button type="button" id="lv-great" class="k2r is-start" aria-label="Discover your greatness" data-hover-art>
+        <span class="k2k" aria-hidden="true"></span><span class="k2l">Greatness</span>
+      </button>
       <p id="lv-m-say" role="status" aria-live="polite"></p>
       <!-- 25/10 — LE RÉSULTAT D'UNE RECHERCHE QUAND IL FAUT S'ABONNER (Wah : « le mode résultat recherche pour la
            souscription à un Totehm … est devenu totalement obsolète »). Plus de texte au dos d'un papier géant : le papier
@@ -5534,7 +5567,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <p class="dc-sig" aria-hidden="true"><svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg></p>
   <div class="dc-stage">
     <div class="dc-s lvh-screen" data-scene="totehm">
-      <h2 class="lvh-title"><span class="dc-tw">Architect your greatness.</span><span id="lvd-info-anchor">&#8288;<button class="k2" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span aria-hidden="true">i</span></button></span></h2>
+      <h2 class="lvh-title"><span class="dc-tw">Architect your greatness.</span><span id="lvd-info-anchor">&#8288;<button class="k2r" id="lvd-info-key" type="button" aria-label="More information" aria-expanded="false" aria-controls="lvd-info"><span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle">i</text></svg></span></button></span></h2>
       <figure class="lvh-art">
         <div class="lvh-talk lvh-what lvh-tg" data-talk="telegram" aria-hidden="true"><div class="lvh-talk-card">
           <span class="lvh-tg-from"><svg class="dc-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg> my Telegram · Example</span>
@@ -5560,11 +5593,11 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
             <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my strategy</span>
           </button>
           <button class="k2r" type="button" id="lvd-tab-telegram" aria-label="Higher my Telegram" role="tab" data-preview="telegram" data-porte="telegram" data-title="Remember your path to greatness." aria-controls="lvd-copy-telegram" aria-selected="false" tabindex="-1">
-            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#command-telegram"/></svg></span>
             <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my Telegram</span>
           </button>
           <button class="k2r" type="button" id="lvd-tab-chatgpt" aria-label="Higher my GPT" role="tab" data-preview="chatgpt" data-porte="gpt" data-title="Choose your next move toward greatness." aria-controls="lvd-copy-chatgpt" aria-selected="false" tabindex="-1">
-            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
+            <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#command-chatgpt"/></svg></span>
             <span class="k2l"><svg class="lvh-tab-badge" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my GPT</span>
           </button>
         </div>
@@ -5765,6 +5798,10 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <div class="lv-note vs-note" id="mw-menu-note" role="status"></div>
         </section>
       </div>
+      <div class="vs-acts srch-after" id="lv-dashboard-tools">
+        <button type="button" class="vs-act" id="lv-capture-k">Quick capture</button>
+        <button type="button" class="vs-act" id="lv-tree-k" aria-pressed="false">Tree</button>
+      </div>
       <!-- Le compte : des BOUTONS (Delete demande un second tap), puis les conditions, la dernière entrée. -->
       <div class="vs-foot">
         <div class="vs-acts">
@@ -5793,6 +5830,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="command-telegram" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
+    <symbol id="command-chatgpt" viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
     <symbol id="higher-word" viewBox="0 0 600 200"><defs><mask id="hw-holes"><rect width="600" height="200" fill="white"/><circle cx='60' cy='0' r='14' fill='black'/><circle cx='60' cy='200' r='14' fill='black'/><circle cx='140' cy='0' r='14' fill='black'/><circle cx='140' cy='200' r='14' fill='black'/><circle cx='220' cy='0' r='14' fill='black'/><circle cx='220' cy='200' r='14' fill='black'/><circle cx='300' cy='0' r='14' fill='black'/><circle cx='300' cy='200' r='14' fill='black'/><circle cx='380' cy='0' r='14' fill='black'/><circle cx='380' cy='200' r='14' fill='black'/><circle cx='460' cy='0' r='14' fill='black'/><circle cx='460' cy='200' r='14' fill='black'/><circle cx='540' cy='0' r='14' fill='black'/><circle cx='540' cy='200' r='14' fill='black'/><circle cx='0' cy='70' r='14' fill='black'/><circle cx='600' cy='70' r='14' fill='black'/><circle cx='0' cy='130' r='14' fill='black'/><circle cx='600' cy='130' r='14' fill='black'/></mask></defs><g mask="url(#hw-holes)"><rect width="600" height="200" fill="#fbd5ca"/><g fill="#333366" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></g></symbol>
     <symbol id="higher-badge" viewBox="0 0 600 200"><defs><mask id="hbmask"><rect width="600" height="200" fill="white"/><circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/><circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/><circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/></mask></defs><rect width="600" height="200" fill="#333366" style="fill:var(--higher-paper,#333366)" mask="url(#hbmask)"/><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g></symbol>
   </defs>
@@ -16027,7 +16066,7 @@ window.addEventListener('pageshow',e=>{
     /* 12/11 — LE NOM SE REFORME PENDANT QUE LE PAPIER SE RETOURNE : les lettres de la grille rejoignent la
        ligne (420 ms) avant que `geometrie()` ne la mesure, donc le zoom part d'un nom déjà aligné. */
     VERSO.ligner(true);
-    PAPIER.poserDos(zoomer);
+    PAPIER.poserDos(()=>zoomer(o?.cible));
     return true;
   }
   /* 18/11 — le verso passe en mode recherche, ou en revient. Le dos du papier est VIERGE en recherche (ce n'est pas MON
@@ -16042,14 +16081,21 @@ window.addEventListener('pageshow',e=>{
     if(on){ CHERCHE.preparer(nom||'',!!retour); paintAsteroid(); }
     else if(avant){ CHERCHE.vider(); }
   }
-  function zoomer(){
+  function zoomer(cible){
     /* Le focus ENTRE dans la feuille (dialogue) : sinon il reste sur un nœud caché (le nom de l'espace membre)
        et Échap, Tab n'atteignent jamais mes réglages. */
     const n=++sPret;
     const fin=()=>{ document.body.classList.add('searching'); gate.inert=true;
                     srch.classList.add('is-show','is-open');
                     sOpen=true; sMoving=false; window.__totehm_lsd.recherche=true;
-                    sLu.then(()=>{ if(sOpen&&n===sPret) srch.classList.add('is-pret'); });
+                    sLu.then(()=>{
+                      if(!sOpen||n!==sPret) return;
+                      srch.classList.add('is-pret');
+                      if(cible&&!cible.closest('.hide,[inert],[hidden]')){
+                        cible.focus();
+                        cible.scrollIntoView({block:'center'});
+                      }
+                    });
                     try{ if(!srch.contains(document.activeElement)) srch.focus({preventScroll:true}); }catch(_){} };
     sansTransition(); sBg.style.transform=''; sH.style.transform='';
     if(RMQ.matches){ srch.classList.remove('is-prep'); auFormat(); fin(); return; }
@@ -16519,8 +16565,8 @@ window.addEventListener('pageshow',e=>{
     /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
     /* La direction basse ouvre le tableau de bord sur le verso du même papier.
        ECO pilote son demi-tour à la molette ou au doigt. Get inspired ouvre le verso de recherche séparément. */
-    const VOISINS={c:{h:'h',b:'tableau',g:'g',d:'d'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
-    const NOMS={c:'My TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
+    const VOISINS={c:{h:'ouvrir',b:'tableau',g:'g',d:'d'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
+    const NOMS={c:'My TOTEHM', ouvrir:'Open my TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
           sock=$('lv-socket'), BG=$('gl-bg');
     const W=()=>innerWidth, H=()=>innerHeight;
@@ -16707,6 +16753,7 @@ window.addEventListener('pageshow',e=>{
       /* on revient au centre : le geste ne se met PAS en file — le centre s'atteint et s'arrête */
       if(vers==='c') return refus('centre:'+d);
       if(visiteurAuCentre()){
+        if(d==='h'){ if(!DU_LVJ) POUSSE_LVJ?.(d); enter(); return true; }
         if(!DU_LVJ) POUSSE_LVJ?.(d);
         if(!ouvrirPorte(null)) return false;
         LA_PORTE.reste=()=>demander(d);
@@ -16730,11 +16777,12 @@ window.addEventListener('pageshow',e=>{
     }
     /* ── ALLER : une vue voisine, ou le centre ── */
     function aller(v,then){
+      if(v==='ouvrir') return void enter();
       if(v==='tableau') return void ouvrirTableau();
       if(v===vue){ if(then) then(); return; }
       if(bouge||open||moving||sMoving||sOpen) return void refus('aller:'+(open?'ouvert':sOpen?'verso':quiOccupe()));
       if(body.classList.contains('is-door')||!body.classList.contains('gate')) return void refus('aller:porte');
-      if(v!=='c'&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
+      if(v!=='c'&&!(v==='h'&&vue==='c'&&mode==='mine')&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
       if((v==='g'||v==='d'||v==='h')&&!inscrit()) return void refus('aller:sans-totehm');
       if(v==='h'&&RO) return void refus('aller:lecture');
       if(!libreMb()) return void refus('aller:recherche');                          /* la recherche MEMBERS se termine d'abord */
@@ -16877,10 +16925,23 @@ window.addEventListener('pageshow',e=>{
       if(vue!=='c'||mode!=='mine'||RO||!inscrit()) return false;
       return ouvrirVerso({retourAccueil:true});
     }
-    $('lv-search-k').onclick=()=>{
+    function commandeAccueil(action){
       if(vue!=='c'||mode!=='mine'||RO||!libre()) return;
-      quandLibre(()=>{ if(vue==='c'&&mode==='mine'&&!RO&&libre()&&!occupe()) chercherIci(); });
-    };
+      if(!inscrit()){
+        if(body.classList.contains('ses-attente')){ sesWait().then(()=>commandeAccueil(action)); return; }
+        if(ouvrirPorte(null)) LA_PORTE.reste=()=>commandeAccueil(action);
+        return;
+      }
+      quandLibre(()=>{ if(vue==='c'&&mode==='mine'&&!RO&&libre()&&!occupe()&&inscrit()) action(); });
+    }
+    const sauverInvite=()=>ouvrirVerso({cible:$('lv-guest')});
+    const ouvrirGPT=()=>guest()?sauverInvite():location.assign('/chatgpt');
+    const ouvrirTotehmBot=()=>guest()?sauverInvite():ouvrirVerso({cible:$('mw-telegram')});
+    const ouvrirMonetisation=()=>guest()?sauverInvite():ouvrirVerso({onglet:'money'});
+    $('lv-search-k').onclick=()=>commandeAccueil(()=>chercherIci());
+    $('lv-gpt-k').onclick=()=>commandeAccueil(ouvrirGPT);
+    $('lv-telegram-k').onclick=()=>commandeAccueil(ouvrirTotehmBot);
+    $('lv-money-k').onclick=()=>commandeAccueil(ouvrirMonetisation);
     /* La molette et le doigt pilotent le même demi-tour que le clavier et le manche. */
     const ECO=(()=>{
       let q=0, vu=0, on=false, t=0, fini=false, raf=0;
@@ -16993,7 +17054,7 @@ window.addEventListener('pageshow',e=>{
     /* 18/11 (Wah : « l'utilisateur a tendance à scroller ; sans compte, autant y mettre le Discover » · « le scroll dans tous les
        cas engage le Discover ») : SANS COMPTE (la porte et [Discover] à l'écran), au centre, TOUT SCROLL VERTICAL — molette, pavé,
        doigt, dans les deux sens — ouvre le Discover. Le visiteur n'a pas de croix (`voisin`) ; un membre la garde telle quelle. */
-    const scrollDiscover=d=>(d==='h'||d==='b')&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
+    const scrollDiscover=d=>(d==='b'||(d==='h'&&porteOuverte()))&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
     /* 19/11 (Wah : « quand la page d'inscription apparaît, le scroll Discover devrait continuer de fonctionner ») : la porte
        ouverte rend l'accueil non `libre()`, sauf pour CE geste — le scroll vertical referme la porte et ouvre le Discover. */
     const porteOuverte=()=>body.classList.contains('is-door')&&!inscrit()&&body.classList.contains('gate')&&!body.classList.contains('entered')&&!body.classList.contains('is-dc');
@@ -18066,9 +18127,9 @@ function installerBoutonsPerfo(selecteur){
         const moi=inscrit()&&!guest()&&!RO;
         fermer(()=>{
           if(!moi) return void ouvrirPorte(null);
-          if(va==='eco') return void ecosystemes();           /* chercher un écosystème (la règle du Club s'applique) */
+          if(va==='eco') return void commandeAccueil(()=>chercherIci());           /* chercher un écosystème (la règle du Club s'applique) */
           if(va==='gpt') return void location.assign('/chatgpt');
-          if(va==='telegram') return void ouvrirVerso();
+          if(va==='telegram') return void commandeAccueil(ouvrirTotehmBot);
           ouvrirDepuisAccueil(); }); });
       window.addEventListener('keydown',e=>{
         if(!ouvert) return;
@@ -18097,13 +18158,17 @@ function installerBoutonsPerfo(selecteur){
     body.classList.toggle('no-tree',!treeActif);
     toucheTree.setAttribute('aria-pressed',String(treeActif));
     toucheTree.onclick=()=>{
-      if(vue!=='c'||!libre()) return;
+      if(vue!=='c'||mode!=='mine'||RO||!sOpen||sMoving) return;
       const actif=!body.classList.toggle('no-tree');
       try{ localStorage.setItem('totehm_tree',actif?'1':'0'); }catch(_){}
       toucheTree.setAttribute('aria-pressed',String(actif));
       if(actif) RAM.peindre(vue);
     };
-    $('lv-great').onclick=()=>DISC.ouvrir();
+    $('lv-great').onclick=()=>{ if(libre()&&vue==='c') DISC.ouvrir(); };
+    $('lv-capture-k').onclick=()=>{
+      if(vue!=='c'||mode!=='mine'||RO||!inscrit()||!sOpen||sMoving||enRecherche()) return;
+      fermerVerso(()=>{ if(open) foldToGate(()=>aller('h')); else aller('h'); });
+    };
 
     /* ── LE NOM ET QUI LIT MON TOTEHM (mes réglages) — nœuds déplacés de l'espace membre (15/10) ── */
     let visSeq=0;

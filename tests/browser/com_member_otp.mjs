@@ -80,12 +80,8 @@ try{
    await relire.click();
   }
   await pg.waitForSelector('body.member');
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='h'&&!window.__totehm_lv().bouge);
-  await pg.click('#lvn-dn');
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
-  assert.equal(await pg.getByRole('button',{name:'My account',exact:true}).count(),0);
-  await pg.click('#gate-enter');
   await pg.waitForFunction(()=>window.__totehm_piece().recto&&!document.body.classList.contains('gate'));
+  assert.equal(await pg.getByRole('button',{name:'My account',exact:true}).count(),0);
   await pg.click('#fold-flip');
   await pg.waitForSelector('#srch.is-open.is-pret #member-window.show');
   await pg.getByRole('button',{name:'Sign out',exact:true}).waitFor();

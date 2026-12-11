@@ -61,11 +61,11 @@ try{
    viewport:{width:390,height:844},hasTouch:true,session:false,
    network:url=>url.pathname.endsWith('/step_0_know_yourself.mp4')?{status:200,contentType:'video/webm',body:video}:null});
   await pg.goto(origin+'/totehm');await pg.waitForFunction(()=>typeof window.__totehm_lv==='function');await pg.waitForTimeout(2200);
-  const c=await pg.evaluate(()=>{const vu=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-    return {titre:!!document.querySelector('#lv-title'),touchesRondes:[...document.querySelectorAll('#lv-c-acts .k2')].filter(vu).length,
-      touches:[...document.querySelectorAll('#lv-keys .k2r')].filter(vu).map(b=>b.querySelector('.k2l').textContent.trim())};});
-  ok(!c.titre&&c.touchesRondes===0&&c.touches.join('|')==='Greatness',
-     'sans compte sur mobile : Greatness → '+c.touches.join(' | '));
+  const touchesAccueil=pg.locator('#lv-keys > button.lv-command:visible');
+  ok(await pg.locator('#lv-great').evaluate(button=>getComputedStyle(button.querySelector('.k2k')).clipPath.startsWith('polygon(')),
+    'Greatness garde le triangle Play natif');
+  ok(await touchesAccueil.count()===4&&await pg.locator('#lv-great:visible').count()===1,
+     'sans compte : les quatre commandes sont visibles et le triangle ouvre Greatness');
   ok(!await pg.locator('#lv-account').isVisible(),'sans compte, la connexion attend un geste de navigation');
   const manche=await pg.locator('#lvj-box').boundingBox(), x=manche.x+manche.width/2, y=manche.y+manche.height/2;
   const toucher=await ctx.newCDPSession(pg);
@@ -83,11 +83,11 @@ try{
   await pg.waitForSelector('body:not(.is-door)');
   /* le SCROLL ouvre le Discover, et l'inertie du même geste ne le fait pas défiler */
   {const cdp=await ctx.newCDPSession(pg);
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:600}]});
-   for(let i=1;i<=5;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:195,y:600-44*i}]});await pg.waitForTimeout(16);}
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:400}]});
+   for(let i=1;i<=5;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:195,y:400+44*i}]});await pg.waitForTimeout(16);}
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pg.waitForTimeout(900);
    const s=await D(pg);
-   ok(s.ouvert&&s.i===0&&s.parScroll===1,'sans compte, un glissé vers le haut ouvre le Discover sur son premier écran → '+JSON.stringify(s));
+   ok(s.ouvert&&s.i===0&&s.parScroll===1,'sans compte, un glissé vers le bas ouvre le Discover sur son premier écran → '+JSON.stringify(s));
    await pg.keyboard.press('Escape');await pg.waitForTimeout(700);}
   await pg.click('#lv-great');
   await pret(pg);
@@ -162,16 +162,17 @@ try{
     return {colle:['width','height','top','left'].every(k=>Math.abs(hr[k]-ir[k])<=1)};});
   ok(cadre.colle,'l’objet est posé sur le cadre de l’écran actif → '+JSON.stringify(cadre));
   const typoInfo=await toucheInfo(pg).evaluate(b=>{
-    const style=getComputedStyle(b);
-    return {lettre:b.textContent, police:style.fontFamily, style:style.fontStyle, graisse:style.fontWeight};
+    const glyph=b.querySelector('svg text'), style=getComputedStyle(glyph);
+    return {lettre:glyph.textContent, police:style.fontFamily, style:style.fontStyle, graisse:style.fontWeight};
   });
   ok(typoInfo.lettre==='i'&&typoInfo.police.includes('Montserrat')
     &&typoInfo.style==='italic'&&typoInfo.graisse==='900','la touche i reprend Montserrat Black italique');
   await toucheInfo(pg).focus();
   await toucheInfo(pg).hover();
   await pg.mouse.down();
-  await pg.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.getElementById('lvd-info-key')).transform).m42>=2.95);
-  ok(await toucheInfo(pg).evaluate(b=>b.classList.contains('k2')&&b.classList.contains('is-press')),
+  await pg.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#lvd-info-key .paper-key'),'::before').transform).m42>=3.95);
+  ok(await toucheInfo(pg).evaluate(b=>b.classList.contains('k2r')&&b.classList.contains('is-press')
+    &&getComputedStyle(b.querySelector('.paper-key')).borderRadius==='50%'),
     'la touche i s’enfonce comme les autres touches PS2');
   await pg.mouse.up();
   await toucheInfo(pg).click();
@@ -413,33 +414,27 @@ try{
   }
   await ctx.close();}
 
- /* ── 1 bis · TREE MODE : la touche SELECT Tree ── */
- {const{pg,ctx}=await page(browser,{dir:'com',origin,tables:{profiles:[]},rpc:{my_landing:{signed_in:false}},viewport:{width:1280,height:860},session:false});
-  await pg.goto(origin+'/totehm');await pg.waitForFunction(()=>typeof window.__totehm_lv==='function');await pg.waitForTimeout(2200);
-  const a=await pg.evaluate(()=>({off:document.body.classList.contains('no-tree'),aff:getComputedStyle(document.getElementById('lv-ram')).display,
-    vue:!!document.getElementById('lv-tree-k').getClientRects().length}));
-  await pg.click('#lv-tree-k'); await pg.waitForTimeout(500);
-  const b2=await pg.evaluate(()=>({off:document.body.classList.contains('no-tree'),aff:getComputedStyle(document.getElementById('lv-ram')).display,
-    garde:localStorage.getItem('totehm_tree')}));
-  await pg.click('#lv-tree-k'); await pg.waitForTimeout(400);
-  /* 26/11 (Wah) : « le tree ne doit pas être affiché par défaut » — il part ÉTEINT, la touche MODE l'allume. */
-  ok(a.vue&&a.off&&a.aff==='none'&&!b2.off&&b2.aff!=='none'&&b2.garde==='1',
-     'TREE MODE : l\'arbre part éteint ; sur ordinateur, la touche Tree l\'allume, et le choix est gardé → '+JSON.stringify({a,b:b2}));
+ /* ── 1 bis · TREE dans le tableau de bord sur ordinateur ── */
+ {const{pg,ctx}=await page(browser,{dir:'com',origin,tables,rpc:{my_landing:LAND},viewport:{width:1280,height:860}});
+  await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
+  const a=await pg.evaluate(()=>document.body.classList.contains('no-tree'));
+  await pg.keyboard.press('ArrowDown');
+  await pg.waitForSelector('#srch.is-open.is-pret');
+  await pg.click('#lv-tree-k');
+  const b2=await pg.evaluate(()=>({off:document.body.classList.contains('no-tree'),garde:localStorage.getItem('totehm_tree')}));
+  await pg.click('#lv-tree-k');
+  ok(a&&!b2.off&&b2.garde==='1','Tree part éteint et garde le réglage choisi dans le tableau');
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('#srch:not(.is-on)',{state:'attached'});
   await pg.click('#lv-great');
   await pg.click('#lvd-tab-chatgpt');
   await pret(pg);
   await verifierInfo(pg,'chatgpt');
   await ctx.close();}
 
- /* ── 2 · MEMBRE : ↑ ouvre la capture. Greatness donne accès au récit et à ses portes. ── */
+ /* ── 2 · MEMBRE : Discover reste accessible au centre ── */
  {const{pg,ctx,log}=await page(browser,{dir:'com',origin,tables,rpc:{my_landing:LAND,figher_access:{signed_in:true,member:true}},viewport:{width:390,height:844},hasTouch:true});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1700);
-  /* 25/11 (Wah) : CONNECTÉ, ↑ ouvre la PRISE RAPIDE (photo · vidéo · fichier) ; le récit, lui, est sur [GREATNESS]. */
-  await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1200);
-  let pr=await pg.evaluate(()=>({n:window.__totehm_prise().ouvertures,cap:!!document.querySelector('#lv-h #cap-in.is-inline'),
-    disc:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue}));
-  ok(pr.n===1&&pr.cap&&!pr.disc&&pr.vue==='h','membre : ↑ mène à la vue de capture → '+JSON.stringify(pr));
-  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(700);
   await pg.click('#lv-great');await pg.waitForTimeout(1400);
   let a=await pg.evaluate(()=>({ouvert:window.__totehm_discover().ouvert,vue:window.__totehm_lv().vue,bouge:window.__totehm_lv().bouge}));
   ok(a.ouvert&&a.vue==='c'&&!a.bouge,'25/11 · [GREATNESS] OUVRE LE RÉCIT : aucune vue ne s\'ouvre, le centre ne bouge pas → '+JSON.stringify(a));
@@ -458,13 +453,14 @@ try{
   await pg.keyboard.press('Escape');await pg.waitForTimeout(800);
   ok(await pg.evaluate(()=>!window.__totehm_discover().ouvert&&window.__totehm_lv().vue==='c'&&!document.body.classList.contains('is-dc')),
      'ÉCHAP referme : on est déjà au centre, rien ne s\'est replié');
-  /* la molette (le geste naturel) ouvre la PRISE chez un membre ; la porte du récit reste [GREATNESS] */
-  await pg.mouse.move(195,420);await pg.mouse.wheel(0,120);await pg.waitForTimeout(1200);
-  ok(await pg.evaluate(()=>window.__totehm_prise().ouvertures===2),'la molette vers le bas pousse le manche vers le HAUT : la prise rapide s\'ouvre');
-  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(700);
-  await pg.click('#lv-great');await pg.waitForTimeout(1400);
-  ok((await D(pg)).ouvert,'[GREATNESS] rouvre le récit');
-  await pg.waitForFunction(()=>document.getElementById('lvd').dataset.etape==='2');
+  await pg.click('#lv-great');await pret(pg);await avance(pg,2);
+  await pg.click('#lvd-cta');
+  await pg.waitForSelector('#srch.is-open.is-cherche');
+  ok(await pg.locator('#mb-q').isVisible(),'Discover ouvre toujours la recherche autorisée');
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('#srch:not(.is-on)',{state:'attached'});
+  await pg.click('#lv-great');await pret(pg);
+  ok((await D(pg)).ouvert,'le triangle rouvre le récit');
   await pg.click('#lvd-cta');await pg.waitForTimeout(1400);
   ok(await pg.evaluate(()=>!window.__totehm_discover().ouvert&&(document.body.classList.contains('open')||!!document.querySelector('#stage.open')||window.__totehm_lv().papier!=null)),
      'membre : [Higher my strategy] referme le récit et ouvre son TOTEHM');
