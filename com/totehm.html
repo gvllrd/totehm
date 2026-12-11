@@ -3205,7 +3205,7 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-gpt-k{grid-area:1/2;--command-accent:#378add}
 #lv-telegram-k{grid-area:2/1;--command-accent:#e24b4a}
 #lv-inspiration-k{grid-area:2/3;--command-accent:#639922}
-#lv-money-k{grid-area:3/2;--command-accent:#fcbe21;--command-glyph-scale:.73}
+#lv-money-k{grid-area:3/2;--command-accent:#fcbe21}
 #lv-keys .lv-command{justify-content:center;gap:7px;touch-action:manipulation;
   --k2r-w:var(--lv-key-size);--k2r-h:var(--lv-key-size);
   --command-shadow:color-mix(in srgb,var(--command-accent) 46%,#0b0b0b)}
@@ -3222,8 +3222,9 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-keys .lv-command .lv-command-glyph{--glyph-size:calc(var(--lv-key-size) * var(--command-glyph-scale,.44));
   width:var(--glyph-size);height:var(--glyph-size)}
 #lv-gpt-k .lv-command-glyph,#lv-telegram-k .lv-command-glyph{fill:currentColor;stroke:none}
-#lv-inspiration-k .lv-command-glyph{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#lv-money-k .lv-command-glyph{stroke-linecap:round;stroke-linejoin:round}
+.lv-object-glyph{--command-glyph-scale:.69;stroke-linecap:round;stroke-linejoin:round}
+.lv-object-glyph .lv-object-edge{fill:#4a4a50}
+.lv-object-glyph .lv-object-top{fill:#64646a}
 #lv-aux-keys{display:contents}
 #lv-aux-keys button{position:absolute;top:calc(-1 * var(--gate-size)/2 - 39px);
   min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
@@ -5427,23 +5428,28 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </button>
         <button type="button" id="lv-inspiration-k" class="k2r lv-command" data-hover-art aria-label="Higher my inspiration">
           <span class="k2k paper-key" aria-hidden="true">
-            <svg class="lv-command-glyph" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
+            <svg class="lv-command-glyph lv-object-glyph" viewBox="0 0 32 32">
+              <g stroke="currentColor" stroke-width="1.15">
+                <path class="lv-object-edge" d="M3 13 19 6l10 5v6l-16 7-10-5z"/>
+                <path class="lv-object-top" d="M3 13 19 6l10 5-16 7z"/>
+                <path d="M13 18v6M5 16.8l6 3M15 20.25l12-5.25" fill="none"/>
+              </g>
+              <path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" transform="matrix(1.15 -.48 1.1 .55 16 12)" fill="currentColor"/>
+            </svg>
           </span>
           <span class="k2l lv-command-slogan"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my inspiration</span>
         </button>
         <button type="button" id="lv-money-k" class="k2r lv-command" data-hover-art aria-label="Higher my money">
           <span class="k2k paper-key" aria-hidden="true">
-            <svg class="lv-command-glyph" viewBox="0 0 32 32">
-              <g stroke="currentColor" stroke-width="1">
-                <path d="M6 19 21 14 30 19v6l-15 5-9-5z" fill="#303036"/>
-                <path d="m6 19 9 5 15-5m-15 5v6m2-4 11-3" fill="none"/>
-                <path d="m21 22 3-1v6l-3 1z" fill="currentColor" stroke="none"/>
-                <path d="M2 12 16 5 28 10v7l-14 7-12-5z" fill="#34343b"/>
-                <path d="M2 12 16 5 28 10l-14 7z" fill="#54545c"/>
-                <path d="M14 17v7M4 15l8 3.3m-8-.8 8 3.4m4-2.2 10-5m-10 7.5 10-5" fill="none"/>
-                <path d="m7 9.5 3-1.5 12 5v7l-3 1.5v-7z" fill="currentColor" stroke="none"/>
+            <svg class="lv-command-glyph lv-object-glyph" viewBox="0 0 32 32">
+              <g stroke="currentColor" stroke-width="1.15">
+                <path class="lv-object-edge" d="M3 13 19 6l10 5v8l-16 7-10-5z"/>
+                <path class="lv-object-top" d="M3 13 19 6l10 5-16 7z"/>
+                <path d="M13 18v8M5 16.7l6 3m-6-.2 6 3M15 20.2l12-5.25m-12 8.05 12-5.25" fill="none"/>
               </g>
-              <text x="21" y="11.5" fill="currentColor" font-family="sans-serif" font-size="5" font-weight="700">€</text>
+              <path d="m6 11.7 4-1.75 10 5v8l-4 1.75v-8z" fill="#d2d2d7"/>
+              <path d="M2-2a2.35 2.35 0 1 0 0 4M-2.7-.55H.8m-3 1.1h2.5" transform="translate(22.5 10.3) rotate(-24) scale(1.05 .82)"
+                fill="none" stroke="currentColor" stroke-width="1.25"/>
             </svg>
           </span>
           <span class="k2l lv-command-slogan"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg>my money</span>
