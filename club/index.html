@@ -989,30 +989,34 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 #cap-row[hidden],#cap-back[hidden],#prise .cap-b[hidden]{display:none}
 #cap-back{align-self:center}
 #cap-note:empty{display:none}
-/* Les inscriptions et le trait reprennent le rail du Refine. Une seule étape est montée. */
+/* Les rails d’Add et de Refine partagent les touches Spot. */
 .lsh-sf:has(>.take-rail){background:#000}
 .lsh-sf:has(>.take-rail)>.side-close{margin-bottom:12px}
 .lsh-sf:has(>.take-rail)>.side-close:disabled{opacity:.4}
 .take-rail{width:min(100%,420px);flex:none}
 .take-rail.is-spot{width:min(100%,600px)}
-.take-rail button{font-size:10px;letter-spacing:.06em}
+:is(.take-rail,.spot-refine-rail) button{font-size:10px;letter-spacing:.06em}
 .take-rail button[aria-current="step"]{border-color:#a7a7ba;background:#272740;color:#fff}
 .take-rail button.is-done{border-color:var(--rail-color);color:#d8d8e1}
 .take-rail button:disabled{color:#777783;cursor:default}
 .take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr))}
 @media(max-width:580px){.take-rail.is-spot{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#rdr-new .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
+#rdr-sf .spot-refine-rail{width:min(100%,480px);flex:none;grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);grid-template-columns:none}
+@media(max-width:580px){#rdr-sf .spot-refine-rail{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+:is(#rdr-new,#rdr-sf) .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
 .take-grind-context{display:flex;justify-content:center;gap:3px;margin-top:3px}
 .take-grind-context>i{display:block;width:18px;height:7px;background:var(--blue)}
 .take-grind-context>i+i{width:14px;background:var(--rep)}
 #rdr-new .take-grind.is-done{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
-#rdr-new .take-grind[aria-current="step"]{box-shadow:inset 0 0 0 1px #fff}
+:is(#rdr-new,#rdr-sf) .take-grind:is([aria-current="step"],[aria-pressed="true"]){box-shadow:inset 0 0 0 1px #fff}
 #rdr-new .take-grind:disabled{color:#b4b4c0}
-#rdr-new .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
+:is(#rdr-new,#rdr-sf) .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
 #rdr-new .take-space-time.is-done{border-color:rgba(255,255,255,.65);color:#e4e4ed}
-#rdr-new .take-space-time[aria-current="step"]{border-color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
+:is(#rdr-new,#rdr-sf) .take-space-time:is([aria-current="step"],[aria-pressed="true"]){border-color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
 #rdr-new .take-space-time:disabled{border-color:rgba(255,255,255,.24);color:#8a8a92}
-#rdr-new :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
+:is(#rdr-new,#rdr-sf) :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
 #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){
   --capture-bas:clamp(16px,100dvh - 480px,76px);
   padding:max(10px,env(safe-area-inset-top)) 14px max(var(--capture-bas),env(safe-area-inset-bottom))}
@@ -1101,17 +1105,20 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 @media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
 /* ══ fin paper_ticket.css ══ */
 /* ══ LES CHOIX DES SPOTS — tools/spot_choices.css ══ */
-#rdr-sf .sfc[aria-pressed],#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
-#rdr-sf .sfc.is-on,#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
+:is(#lv-sh-sf,#rdr-sf,#rdr-new) :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
+  border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;
+  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
+#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
+:is(#lv-sh-sf,#rdr-sf) .sfc.is-on,#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 #rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-/* Les boxes gardent leur apparence native dans Refine. Le choix reste sémantique
-   (aria-pressed) et la liste se replie autour de la box choisie, sans surlignage.
+/* Les boxes gardent leur apparence native. La liste se replie autour du choix.
    Le clavier reçoit un repère fin pointillé, sans éclaircir ni repeindre la box. */
-:is(#lv-sh-sf,#rdr-sf) .sfb.is-on{filter:none;text-decoration:none}
-:is(#lv-sh-sf,#rdr-sf) .sfb:focus-visible{outline:1px dashed rgba(255,255,255,.58);outline-offset:3px;filter:none;color:inherit}
-:is(#lv-sh-sf,#rdr-sf) .sfb:focus-visible .h-body{filter:none}
-@media(hover:hover){:is(#lv-sh-sf,#rdr-sf) .sfb:hover .h-body{filter:none}}
+:is(#lv-sh-sf,#rdr-sf,#rdr-new) .sfb.is-on{filter:none;text-decoration:none}
+:is(#lv-sh-sf,#rdr-sf,#rdr-new) .sfb:focus-visible{outline:1px dashed rgba(255,255,255,.58);
+  outline-offset:-1px;filter:none;color:inherit}
+:is(#lv-sh-sf,#rdr-sf,#rdr-new) .sfb:focus-visible .h-body{filter:none}
+@media(hover:hover){:is(#lv-sh-sf,#rdr-sf,#rdr-new) .sfb:hover .h-body{filter:none}}
 /* ══ fin spot_choices.css ══ */
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
@@ -1202,7 +1209,7 @@ div:not(:has(> :not(br,wbr))):hover,
 #cap-aide:hover,
 .cap-b:hover,
 .take-rail button.is-done:hover,
-#rdr-new .take-space-time:hover,
+:is(#rdr-new,#rdr-sf) .take-space-time:hover,
 #rdr-new .take-space-time.is-done:hover,
 .take-stage h2:hover,
 .lsh-sf .take-stage .sfl:hover,
@@ -1211,7 +1218,8 @@ div:not(:has(> :not(br,wbr))):hover,
 .take-summary .ns-tag:hover,
 #rdr-new .take-stage .sfl:hover,
 #rdr-new .lv-note:hover,
-#cap-note:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+#cap-note:hover,
+:is(#lv-sh-sf,#rdr-sf,#rdr-new) :where(button.sfc[aria-pressed]):hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style></head>
@@ -3124,7 +3132,8 @@ const dire = t => { const s = $('rdr-say'); if(s) s.textContent = t || ''; };
    « Mood » est parti : les quatre piliers redisaient les sept intentions. Tout part au SERVEUR. */
 const RAYONS = [5, 20, 50, 200];
 const SF = { ints:new Set(), type:'', ou:'', rayon:50, mode:'', akin:'', exact:false, replie:false, etape:'habit', geo:'' };
-const ETAPES_SF=[['habit','My Grind'],['when','When'],['where','Where'],['together','Together'],['intentions','Intentions'],['media','Media']];
+const ETAPES_SF=[['habit','My Grind'],['when','When'],['where','Where'],['together','Together'],['intentions','Intentions'],['media','Media']]
+  .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
 const croixClub=attr=>'<button type="button" class="k2 k2-x side-close '+(attr.includes('data-sf')?'sf-close':'dt-close')+'" data-hover-art '
   +attr+' aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>';
 const toucheFermer=attr=>'<button type="button" class="k2 k2-x side-close" data-hover-art '+attr
@@ -3180,9 +3189,7 @@ function sfPaint(){
     case 'media': h=g('Media',c('data-sf="type" data-v="photo"','photo',SF.type==='photo')+c('data-sf="type" data-v="video"','video',SF.type==='video')); break;
   }
   const focus=p.contains(document.activeElement)?document.activeElement.dataset:null;
-  const boutons=ETAPES_SF.map(([k,nom])=>'<button type="button" data-sf="etape" data-v="'+k+'" aria-pressed="'+(SF.etape===k)
-    +'" aria-controls="club-refine-page">'+nom+'</button>').join('');
-  p.innerHTML=croixClub('data-sf="close"')+'<nav class="sf-nav" aria-label="Refine">'+boutons+'</nav>'
+  p.innerHTML=croixClub('data-sf="close"')+railRefine(ETAPES_SF,SF.etape,'club-refine-page',{spots:true})
     +'<div class="sf-page" id="club-refine-page">'+h+'</div><button type="button" class="sf-reset" data-sf="all">Reset</button>';
   if(focus?.sf){
     const b=[...p.querySelectorAll('[data-sf]')].find(n=>n.dataset.sf===focus.sf&&n.dataset.v===focus.v);
@@ -3775,14 +3782,31 @@ function apercuPrise(url,type,nom=''){
     :/^audio\//.test(type)?'<audio src="'+src+'" controls preload="metadata" aria-label="Selected audio"></audio>':'';
   return '<figure class="take-preview">'+visuel+(nom?'<figcaption>'+esc(nom)+'</figcaption>':'')+'</figure>';
 }
+function styleEtapeSpot(cle){
+  if(cle==='habit') return 'take-grind';
+  return ['when','where','access','together','duration'].includes(cle)?'take-space-time':'';
+}
+function contenuToucheSpot(mot,style){
+  const contexte=style==='take-grind'
+    ? '<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>'
+    : '';
+  return esc(mot)+contexte;
+}
+function railRefine(etapes,actif,id,{spots=false}={}){
+  const classe=spots?'sf-nav spot-refine-rail':'sf-nav';
+  const boutons=etapes.map(([cle,mot,style])=>
+    '<button type="button" data-sf="etape" data-v="'+cle+'" aria-controls="'+id+'"'
+    +' aria-pressed="'+(actif===cle)+'"'+(style?' class="'+style+'"':'')+'>'
+    +contenuToucheSpot(mot,style)+'</button>');
+  return '<nav class="'+classe+'" aria-label="Refine">'+boutons.join('')+'</nav>';
+}
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
   const a=etapes.findIndex(([k])=>k===actif);
   return '<nav class="sf-nav take-rail'+(etapes.length>4?' is-spot':'')+'" aria-label="'+nom+'">'
     +etapes.map(([k,mot,style],i)=>{
       const classes=[style,i<a?'is-done':''].filter(Boolean).join(' ');
-      const contexte=style==='take-grind'?'<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>':'';
       return '<button type="button" '+action+' data-v="'+k+'"'+(classes?' class="'+classes+'"':'')
-        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+mot+contexte+'</button>';
+        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+contenuToucheSpot(mot,style)+'</button>';
     }).join('')+'</nav>';
 }
 function actionPrise(attribut,nom,secondaire=false,inactive=false){
@@ -3977,8 +4001,9 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Grinds','take-grind'],['when','When','take-space-time'],['where','Where','take-space-time'],
-    ['access','Access','take-space-time'],['together','Together','take-space-time'],['duration','Duration','take-space-time'],['publish','Publish']];
+  const ETAPES=[['media','Media'],['habit','Grinds'],['when','When'],['where','Where'],
+    ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']]
+    .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
   let N, retour=null;
   const pan=()=>$('rdr-new');
   const pad=n=>String(n).padStart(2,'0');

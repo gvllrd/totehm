@@ -18,14 +18,31 @@ function apercuPrise(url,type,nom=''){
     :/^audio\//.test(type)?'<audio src="'+src+'" controls preload="metadata" aria-label="Selected audio"></audio>':'';
   return '<figure class="take-preview">'+visuel+(nom?'<figcaption>'+esc(nom)+'</figcaption>':'')+'</figure>';
 }
+function styleEtapeSpot(cle){
+  if(cle==='habit') return 'take-grind';
+  return ['when','where','access','together','duration'].includes(cle)?'take-space-time':'';
+}
+function contenuToucheSpot(mot,style){
+  const contexte=style==='take-grind'
+    ? '<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>'
+    : '';
+  return esc(mot)+contexte;
+}
+function railRefine(etapes,actif,id,{spots=false}={}){
+  const classe=spots?'sf-nav spot-refine-rail':'sf-nav';
+  const boutons=etapes.map(([cle,mot,style])=>
+    '<button type="button" data-sf="etape" data-v="'+cle+'" aria-controls="'+id+'"'
+    +' aria-pressed="'+(actif===cle)+'"'+(style?' class="'+style+'"':'')+'>'
+    +contenuToucheSpot(mot,style)+'</button>');
+  return '<nav class="'+classe+'" aria-label="Refine">'+boutons.join('')+'</nav>';
+}
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
   const a=etapes.findIndex(([k])=>k===actif);
   return '<nav class="sf-nav take-rail'+(etapes.length>4?' is-spot':'')+'" aria-label="'+nom+'">'
     +etapes.map(([k,mot,style],i)=>{
       const classes=[style,i<a?'is-done':''].filter(Boolean).join(' ');
-      const contexte=style==='take-grind'?'<span class="take-grind-context" aria-hidden="true"><i></i><i></i></span>':'';
       return '<button type="button" '+action+' data-v="'+k+'"'+(classes?' class="'+classes+'"':'')
-        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+mot+contexte+'</button>';
+        +(i===a?' aria-current="step"':'')+(occupe||!accessible(k)?' disabled':'')+'>'+contenuToucheSpot(mot,style)+'</button>';
     }).join('')+'</nav>';
 }
 function actionPrise(attribut,nom,secondaire=false,inactive=false){

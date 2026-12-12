@@ -14,8 +14,9 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     box_private:'this Habit box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Grinds','take-grind'],['when','When','take-space-time'],['where','Where','take-space-time'],
-    ['access','Access','take-space-time'],['together','Together','take-space-time'],['duration','Duration','take-space-time'],['publish','Publish']];
+  const ETAPES=[['media','Media'],['habit','Grinds'],['when','When'],['where','Where'],
+    ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']]
+    .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
   let N, retour=null;
   const pan=()=>$('rdr-new');
   const pad=n=>String(n).padStart(2,'0');

@@ -107,10 +107,10 @@ try{
   ok(await toucheRefine.evaluate(b=>b===document.activeElement),nom+' · Échap rend le focus à Refine');
   await toucheRefine.click(); await pg.waitForTimeout(500);
   ok(await pg.locator('#rdr-sf .sf-nav [aria-pressed="true"]').evaluate(b=>{
-    const face=getComputedStyle(b,'::before');
-    return getComputedStyle(b).borderBottomWidth==='0px'&&face.backgroundColor==='rgb(58, 58, 66)'
-      &&face.clipPath.startsWith('path(evenodd,');
-  }),nom+' · Refine distingue l’étape active par un gris plus clair sur la même face perforée');
+    const s=getComputedStyle(b);
+    return s.backgroundColor==='rgb(51, 51, 102)'&&s.borderRadius==='0px'
+      &&s.boxShadow.includes('255, 255, 255')&&getComputedStyle(b,'::before').clipPath==='none';
+  }),nom+' · My Grind actif reprend le rectangle navy et le filet de Grinds');
   const f0=await pg.evaluate(()=>({l:[...document.querySelectorAll('#rdr-sf .sf-nav button')].map(e=>e.textContent),
     h:[...document.querySelectorAll('#rdr-sf [data-sf="habit"] .v-name')].map(e=>e.textContent)}));
   /* le FILTRE, lui, garde toutes mes Habits : il cherche les spots des AUTRES par parenté — le niveau de MA
@@ -145,10 +145,10 @@ try{
   const choix=await pg.locator('#rdr-sf [data-sf="per"]').evaluateAll(es=>es.map(e=>({
     choisi:e.getAttribute('aria-pressed')==='true',
     rayon:getComputedStyle(e).borderRadius,
-    surligne:getComputedStyle(e).boxShadow.includes('255, 255, 255, 0.45')
+    filet:getComputedStyle(e).boxShadow.includes('255, 255, 255, 0.45')
   })));
-  ok(choix.length===3&&choix.every(e=>e.rayon==='10px'&&e.surligne===e.choisi),
-     nom+' · Refine arrondit les choix et surligne en blanc ceux qui sont actifs');
+  ok(choix.length===3&&choix.every(e=>e.rayon==='10px'&&e.filet===e.choisi),
+     nom+' · les choix de temps reprennent les boutons arrondis et le filet actif d’Add');
   await clic(pg,'#rdr-sf [data-sf="per"][data-v="past"]'); await pg.waitForTimeout(500);
   await clic(pg,'#rdr-sf [data-sf="close"]'); await pg.waitForTimeout(500);
   const kin=await pg.evaluate(()=>({k:[...document.querySelectorAll('.tl-kin')].map(e=>e.textContent),

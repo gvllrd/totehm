@@ -50,30 +50,34 @@
 #cap-row[hidden],#cap-back[hidden],#prise .cap-b[hidden]{display:none}
 #cap-back{align-self:center}
 #cap-note:empty{display:none}
-/* Les inscriptions et le trait reprennent le rail du Refine. Une seule étape est montée. */
+/* Les rails d’Add et de Refine partagent les touches Spot. */
 .lsh-sf:has(>.take-rail){background:#000}
 .lsh-sf:has(>.take-rail)>.side-close{margin-bottom:12px}
 .lsh-sf:has(>.take-rail)>.side-close:disabled{opacity:.4}
 .take-rail{width:min(100%,420px);flex:none}
 .take-rail.is-spot{width:min(100%,600px)}
-.take-rail button{font-size:10px;letter-spacing:.06em}
+:is(.take-rail,.spot-refine-rail) button{font-size:10px;letter-spacing:.06em}
 .take-rail button[aria-current="step"]{border-color:#a7a7ba;background:#272740;color:#fff}
 .take-rail button.is-done{border-color:var(--rail-color);color:#d8d8e1}
 .take-rail button:disabled{color:#777783;cursor:default}
 .take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr))}
 @media(max-width:580px){.take-rail.is-spot{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#rdr-new .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
+#rdr-sf .spot-refine-rail{width:min(100%,480px);flex:none;grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);grid-template-columns:none}
+@media(max-width:580px){#rdr-sf .spot-refine-rail{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+:is(#rdr-new,#rdr-sf) .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
 .take-grind-context{display:flex;justify-content:center;gap:3px;margin-top:3px}
 .take-grind-context>i{display:block;width:18px;height:7px;background:var(--blue)}
 .take-grind-context>i+i{width:14px;background:var(--rep)}
 #rdr-new .take-grind.is-done{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
-#rdr-new .take-grind[aria-current="step"]{box-shadow:inset 0 0 0 1px #fff}
+:is(#rdr-new,#rdr-sf) .take-grind:is([aria-current="step"],[aria-pressed="true"]){box-shadow:inset 0 0 0 1px #fff}
 #rdr-new .take-grind:disabled{color:#b4b4c0}
-#rdr-new .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
+:is(#rdr-new,#rdr-sf) .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
 #rdr-new .take-space-time.is-done{border-color:rgba(255,255,255,.65);color:#e4e4ed}
-#rdr-new .take-space-time[aria-current="step"]{border-color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
+:is(#rdr-new,#rdr-sf) .take-space-time:is([aria-current="step"],[aria-pressed="true"]){border-color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
 #rdr-new .take-space-time:disabled{border-color:rgba(255,255,255,.24);color:#8a8a92}
-#rdr-new :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
+:is(#rdr-new,#rdr-sf) :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
 #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){
   --capture-bas:clamp(16px,100dvh - 480px,76px);
   padding:max(10px,env(safe-area-inset-top)) 14px max(var(--capture-bas),env(safe-area-inset-bottom))}

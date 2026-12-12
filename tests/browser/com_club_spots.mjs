@@ -20,6 +20,16 @@ const styleDate=b=>b.evaluate(e=>{
   return [s.backgroundColor,s.borderColor,s.borderStyle,s.borderRadius,s.fontSize,
     getComputedStyle(e,'::before').animationName];
 });
+const formeTouche=b=>b.evaluate(e=>{
+  const s=getComputedStyle(e);
+  return [s.backgroundColor,s.borderTopStyle,s.borderRadius,s.minHeight,s.fontSize,
+    getComputedStyle(e,'::before').clipPath];
+});
+const etatTouche=b=>b.evaluate(e=>{
+  const s=getComputedStyle(e);
+  return [s.color,s.borderColor,s.boxShadow];
+});
+const finTransition=b=>b.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))));
 async function verifierLosange(pg,width,height){
   const c=await pg.locator(cap).evaluateAll(bs=>bs.map(b=>{
     const r=b.getBoundingClientRect(), k=b.firstElementChild.getBoundingClientRect();
@@ -68,6 +78,8 @@ try{
    };
    const carte=await mesure(plus), select=await mesure(mode.locator('.k2k'));
    const filtre=await mesure(refine), position=await mesure(loc);
+   const formesRefine=new Map();
+   let grindActif, whenActif, choixTemps;
    assert.deepEqual(select.slice(2),[30,18]);
    assert.equal(filtre[0]+filtre[2]/2,Math.round(width/2));
    assert.equal(select[1],height-214);
@@ -93,8 +105,40 @@ try{
      await pg.waitForFunction(com=>com?window.__totehm_rdr().carte.zoom>400:window.__totehm_club().radar.geo==='ready',com);
      await visite('localisation');
      await agir(refine);
-     await pg.locator('#rdr-sf').waitFor();
+     const panneau=pg.locator('#rdr-sf');
+     await panneau.waitFor();
+     const categorie=cle=>panneau.locator(`[data-sf="etape"][data-v="${cle}"]`);
+     const grind=categorie(com?'box':'habit');
+     assert.equal(await grind.textContent(),'My Grind');
+     assert.equal(await grind.locator('.take-grind-context i').count(),2);
+     assert.equal(await grind.getAttribute('aria-pressed'),'true');
+     const box=panneau.locator('.sfb').filter({hasText:'Walk at sunrise'});
+     await agir(box);
+     assert.equal(await box.getAttribute('aria-pressed'),'true');
+     assert.equal(await panneau.locator('.sfb').count(),1);
+     await pg.waitForFunction(()=>{
+       const e=document.querySelector('#rdr-sf .sfb[aria-pressed="true"]');
+       if(!e) return false;
+       const s=getComputedStyle(e);
+       return s.filter==='none'&&s.textDecorationLine==='none';
+     });
+     await agir(box);
+     assert.equal(await panneau.locator('.sfb').count(),2);
+     grindActif=await etatTouche(grind);
      await visite('refine');
+     formesRefine.set('habit',await formeTouche(grind));
+     for(const cle of ['when','where',com?'access':'together']){
+       formesRefine.set(cle,await formeTouche(categorie(cle)));
+     }
+     const media=categorie(com?'type':'media');
+     await pg.waitForFunction(e=>getComputedStyle(e,'::before').clipPath.startsWith('path(evenodd,'),await media.elementHandle());
+     await agir(categorie('when'));
+     assert.equal(await categorie('when').getAttribute('aria-pressed'),'true');
+     whenActif=await etatTouche(categorie('when'));
+     choixTemps=await formeTouche(panneau.locator('[data-sf="per"][data-v="now"]'));
+     await finTransition(pg.locator(com?'#rdr-sf .sf-stage':'#club-refine-page'));
+     await visite('refine-when');
+     await agir(panneau.locator('[data-sf="all"]'));
      await pg.keyboard.press('Escape');
      await pg.locator('#rdr-sf').waitFor({state:'hidden'});
    }
@@ -136,6 +180,7 @@ try{
    await ns.locator('.take-stage').evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)));
    const losange=await verifierLosange(pg,width,height);
    const etape=k=>ns.locator('[data-ns="stage"][data-v="'+k+'"]');
+   for(const [cle,forme] of formesRefine) assert.deepEqual(await formeTouche(etape(cle)),forme,nom+' · '+dir+' · '+cle);
    const i=ns.locator('[data-capaide]'), aide=ns.locator('#cap-aide');
    assert.equal(await etape('habit').textContent(),'Grinds');
    const finitions=await ns.locator('.take-rail button').evaluateAll(bs=>bs.map(b=>{
@@ -178,6 +223,8 @@ try{
      const compte=nom=>log.rpc.filter(x=>x.name===nom).length;
      await agir(ns.locator('[data-ns="skip"]'));
      assert.equal(await etape('habit').getAttribute('aria-current'),'step');
+     assert.deepEqual(await etatTouche(etape('habit')),grindActif);
+     await finTransition(ns.locator('.take-stage'));
      await visite('grinds');
      if(!com){
        const privee=ns.locator('.sfb.is-off');
@@ -190,6 +237,10 @@ try{
        await ns.locator('[data-ns="h"][data-v="Walk at sunrise"]').waitFor();
      }
      await agir(ns.locator('[data-ns="h"]').filter({hasText:'Walk at sunrise'}));
+     assert.deepEqual(await etatTouche(etape('when')),whenActif);
+     const formeQuand=await formeTouche(ns.locator('[data-ns="quand"][data-v="now"]'));
+     assert.deepEqual(formeQuand.slice(1),choixTemps.slice(1));
+     await finTransition(ns.locator('.take-stage'));
      await visite('when');
      if(sortie&&com&&!tactile){
        const trait=await pg.addStyleTag({content:'#rdr-new .take-space-time{border-style:solid}'});

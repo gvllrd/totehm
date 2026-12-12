@@ -50,6 +50,8 @@ On navigue comme avec un MANCHE : le geste va où il pousse (vers le haut, la vu
 
 **La vue Spots** de totehm.com donne son architecture à figher.club. Radar prend la place du globe, SELECT se centre en bas, REFINE se centre en haut et la tuile ronde ADD SPOTS TO GRIND garde son contour pointillé. La box spatio-temporelle en lecture associe I WAS THERE à PAST, I AM HERE à NOW et I WILL BE HERE à FUTURE. WHEN, WHERE, ACCESS, TOGETHER et DURATION reprennent sa surface noire et ses angles arrondis, avec un filet blanc fin en pointillés sur les touches du rail.
 
+Le rail de REFINE reprend les touches d’ADD SPOTS TO GRIND. MY GRIND reprend le rectangle de GRINDS avec la Habit navy, le WHY bleu et les Repulsions rouge-violet. Les catégories de temps, de lieu, d’accès et de rencontre reprennent les touches noires arrondies. Les réponses et les filtres utilisent les mêmes boutons gris arrondis. Sélectionner une box laisse sa forme, sa couleur et son texte intacts. Le repli de la liste indique le choix.
+
 **Visibilité** : une box est PRIVATE (par défaut) ou SUBSCRIBERS — un cadenas et deux mots dans la box ouverte, et nulle part ailleurs (sauf là où le niveau bloque un geste) ; un spot a trois niveaux,
 PRIVATE · MY SUBSCRIBERS · FIGHER CLUB (un membre : une habit, un objectif, une répulsion), jamais « everyone ». Un spot porte TOUJOURS son point exact : c'est « qui le voit » qui garde la vie privée, et « together » (silent · social) dit si on peut se parler. Un média se prend à gauche, un spot à droite : depuis une box du TOTEHM ([Add a media], [Add a spot]), on y est emmené, la box choisie. Ouvert, le TOTEHM dit sa vue en haut, au centre ; dans une box, ses médias précèdent ses spots.
 
