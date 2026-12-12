@@ -28,12 +28,29 @@ function contenuToucheSpot(mot,style){
     : '';
   return esc(mot)+contexte;
 }
-function railRefine(etapes,actif,id,{spots=false}={}){
+function styleChoixRefine(etape){
+  if(etape==='media'||etape==='type') return 'refine-paper';
+  return styleEtapeSpot(etape);
+}
+function toucheIntentionTotehm(z,attribut,on){
+  return '<button type="button" class="int'+(on?' on':'')+'" '+attribut
+    +' aria-pressed="'+on+'" style="--ic:'+z.color+'">'
+    +'<span class="int-n">'+esc(z.name)+'</span>'
+    +'<span class="int-p">'+esc(z.pillar)+'</span></button>';
+}
+function choixIntentionsRefine(intentions,choisies){
+  return '<div class="ints sf-int-list" role="group" aria-label="Intentions">'
+    +intentions.map(z=>toucheIntentionTotehm(z,'data-sf="int" data-v="'+z.id+'"',choisies.has(z.id))).join('')
+    +'</div>';
+}
+function railRefine(etapes,actif,id,{spots=false,intentions=[]}={}){
   const classe=spots?'sf-nav spot-refine-rail':'sf-nav';
+  const couleurs='<span class="refine-int-colors" aria-hidden="true">'
+    +intentions.map(z=>'<i style="background:'+z.color+'"></i>').join('')+'</span>';
   const boutons=etapes.map(([cle,mot,style])=>
     '<button type="button" data-sf="etape" data-v="'+cle+'" aria-controls="'+id+'"'
     +' aria-pressed="'+(actif===cle)+'"'+(style?' class="'+style+'"':'')+'>'
-    +contenuToucheSpot(mot,style)+'</button>');
+    +contenuToucheSpot(mot,style)+(cle==='intentions'?couleurs:'')+'</button>');
   return '<nav class="'+classe+'" aria-label="Refine">'+boutons.join('')+'</nav>';
 }
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){

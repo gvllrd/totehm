@@ -79,7 +79,7 @@ try{
    const carte=await mesure(plus), select=await mesure(mode.locator('.k2k'));
    const filtre=await mesure(refine), position=await mesure(loc);
    const formesRefine=new Map();
-   let grindActif, whenActif, choixTemps;
+   let grindActif, whenActif;
    assert.deepEqual(select.slice(2),[30,18]);
    assert.equal(filtre[0]+filtre[2]/2,Math.round(width/2));
    assert.equal(select[1],height-214);
@@ -132,6 +132,9 @@ try{
      }
      const media=categorie(com?'type':'media');
      const intentions=categorie('intentions');
+     const palette=await intentions.locator('.refine-int-colors > i').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor));
+     assert.equal(palette.length,7);
+     assert.equal(new Set(palette).size,7);
      const filet=b=>b.evaluate(e=>getComputedStyle(e,'::before').boxShadow);
      assert.equal(await filet(media),'none');
      assert.equal(await filet(intentions),'none');
@@ -141,13 +144,40 @@ try{
        assert.equal(await filet(active),'rgb(255, 255, 255) 0px 0px 0px 1px inset');
        assert.equal(await filet(inactive),'none');
        await pg.waitForFunction(e=>getComputedStyle(e,'::before').clipPath.startsWith('path(evenodd,'),await active.elementHandle());
+       if(nom==='intentions'){
+         const liste=panneau.locator('.sf-int-list');
+         assert.deepEqual(await liste.locator('.int-n').allTextContents(),['Fight','Flow','Enrich','Love','Express','Focus','Celebrate']);
+         assert.equal(await liste.locator('.int-p').last().textContent(),'SOUL');
+         const scroll=await liste.evaluate(e=>{e.scrollTop=e.scrollHeight; return e.scrollTop;});
+         assert(scroll>0);
+         const derniere=liste.getByRole('button',{name:'Celebrate SOUL'});
+         await agir(derniere);
+         await pg.waitForFunction(scroll=>{
+           const liste=document.querySelector('#rdr-sf .sf-int-list');
+           return liste?.scrollTop===scroll&&!!liste.querySelector('[data-v="celebrate"][aria-pressed="true"]');
+         },scroll);
+         await agir(derniere);
+         await liste.evaluate(e=>{e.scrollTop=0;});
+       }else{
+         const photo=panneau.locator('[data-sf="type"][data-v="photo"]');
+         await agir(photo);
+         await pg.waitForFunction(()=>{
+           const b=document.querySelector('#rdr-sf [data-sf="type"][data-v="photo"][aria-pressed="true"]');
+           if(!b) return false;
+           const face=getComputedStyle(b,'::before');
+           return face.boxShadow==='rgb(255, 255, 255) 0px 0px 0px 1px inset'&&face.clipPath.startsWith('path(evenodd,');
+         });
+         await agir(photo);
+       }
+       await finTransition(pg.locator(com?'#rdr-sf .sf-stage':'#club-refine-page'));
        await visite('refine-'+nom);
      }
      await agir(categorie('when'));
      assert.equal(await categorie('when').getAttribute('aria-pressed'),'true');
      assert.equal(await filet(media),'none');
      whenActif=await etatTouche(categorie('when'));
-     choixTemps=await formeTouche(panneau.locator('[data-sf="per"][data-v="now"]'));
+     assert.deepEqual((await formeTouche(panneau.locator('[data-sf="per"][data-v="now"]'))).slice(0,3),
+       (await formeTouche(categorie('when'))).slice(0,3));
      await finTransition(pg.locator(com?'#rdr-sf .sf-stage':'#club-refine-page'));
      await visite('refine-when');
      await agir(panneau.locator('[data-sf="all"]'));
@@ -250,8 +280,6 @@ try{
      }
      await agir(ns.locator('[data-ns="h"]').filter({hasText:'Walk at sunrise'}));
      assert.deepEqual(await etatTouche(etape('when')),whenActif);
-     const formeQuand=await formeTouche(ns.locator('[data-ns="quand"][data-v="now"]'));
-     assert.deepEqual(formeQuand.slice(1),choixTemps.slice(1));
      await finTransition(ns.locator('.take-stage'));
      await visite('when');
      if(sortie&&com&&!tactile){

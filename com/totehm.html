@@ -1428,15 +1428,6 @@ body.v-visions{--paper:#2b3a73}
    reste lisible. Choisie, elle se remplit. Le pilier dit à quoi
    l'intention sert dans une vie — c'est le cadre mental du produit. */
 .ints{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:5px}
-.int{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 26%,transparent),transparent);
-  border:none;color:#fff;cursor:pointer;padding:7px 6px;text-align:center;
-  transition:background .18s ease}
-.int:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 46%,transparent),transparent)}
-.int.on{background:var(--ic)}
-.int-n{display:block;font-family:'Quantico',sans-serif;font-weight:400;font-size:12px}
-.int-p{display:block;font-family:'Space Mono',monospace;font-size:7px;
-  letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:2px}
-.int.on .int-p{color:rgba(0,0,0,.55)}
 
 /* ══ LE MODE IMPORTANCE ══════════════════════════════════════════════
    L'ordre n'est pas cosmétique : c'est celui que le bot suivra, et celui
@@ -3893,10 +3884,6 @@ body.papier-haut #gate-asteroid{transition:opacity .25s ease}
   text-transform:uppercase;color:#fff}
 .lsh-pick .pk-vue::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;vertical-align:-1px;background:var(--skin,var(--navy))}
 @media(hover:hover){.lsh-sf .sfv:hover{filter:brightness(.85)}.lsh-sf .sfb:hover .h-body,.lsh-pick .pk-b:hover .h-body{filter:brightness(1.18)}}
-/* Les intentions du panneau : un POINT de leur couleur (le signal), le mot gris. */
-.lsh-sf .sfi{position:relative}
-.lsh-sf .sfi i{position:absolute;inset:6px auto 6px 0;width:2px;background:var(--c)}
-.lsh-sf .sfi.is-on i{box-shadow:0 0 8px var(--c)}
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
 :root{--spot-data-radius:16px}
 .sdata{background:rgba(0,0,0,.86);border-radius:var(--spot-data-radius);padding:8px 11px 9px;display:flex;flex-direction:column;gap:6px}
@@ -4105,8 +4092,6 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
    une verticalement. Pareil pour la vue de droite » — le REFINE des deux vues (la prise de spot garde sa colonne). */
 :is(#lv-sh-sf,#rdr-sf) .sfg{align-items:center;text-align:center}
 :is(#lv-sh-sf,#rdr-sf) .sfr{justify-content:center}
-:is(#lv-sh-sf,#rdr-sf) .sfr:has(.sfi){flex-direction:column;align-items:center;flex-wrap:nowrap}
-:is(#lv-sh-sf,#rdr-sf) .sfr:has(.sfi) .sfi{min-width:min(62vw,230px);text-align:center}
 :is(#lv-sh-sf,#rdr-sf) .sfbx{align-items:center;text-align:start}   /* le centrage s'arrête AU BORD des boxes : leur rendu natif (règle n° 1) */
 :is(#lv-sh-sf,#rdr-sf) .sfa{justify-content:center;gap:10px}
 :is(#lv-sh-sf,#rdr-sf){padding-bottom:120px}
@@ -4220,7 +4205,6 @@ body.rdr-voir #rdr-grab{display:flex}
 @media(prefers-reduced-motion:reduce){#rdr-sh,#rdr-grab{transition:none!important}}
 body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidden;pointer-events:none}
 /* L'intention + le badge Higher (« Fight [Higher] »), dans les deux panneaux de filtres. */
-.sfi .sfh{display:inline-block;width:38px;height:13px;margin-left:5px;vertical-align:-2px}
 #lv-sh-say,#rdr-say{position:absolute;left:0;right:0;z-index:3;margin:0;
   bottom:calc(max(26px,env(safe-area-inset-bottom) + 18px))}
 /* Les fichiers d'un élément ouvert : des mini-boîtes sombres (une porte, pas une pièce du Totehm), « × » les retire. */
@@ -4775,15 +4759,39 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 /* ══ fin paper_ticket.css ══ */
 /* ══ LES CHOIX DES SPOTS — tools/spot_choices.css ══ */
 /* Le filet est imprimé sur la face du papier, sous sa découpe. */
-:is(#lv-sh-sf,#rdr-sf) .sf-nav > .paper-ticket[aria-pressed="true"]:is([data-v="intentions"],[data-v="type"],[data-v="media"])::before{
+:is(#lv-sh-sf,#rdr-sf) :is(.sf-nav > .paper-ticket:is([data-v="intentions"],[data-v="type"],[data-v="media"]),
+  .refine-paper,.sf-int-list .int)[aria-pressed="true"]::before{
   box-shadow:inset 0 0 0 1px #fff}
-:is(#lv-sh-sf,#rdr-sf,#rdr-new) :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
+.refine-int-colors{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
+  width:min(100%,48px);height:7px;margin:3px auto 0}
+:is(#lv-sh-sf,#rdr-sf) .sfc[aria-pressed]{min-height:42px;padding:8px 11px;
+  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper{border:0;border-radius:0;background:none;color:#b0b0b0}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper[aria-pressed="true"]{color:#fff}
+#rdr-new :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
   border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;
   font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
 #rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
-:is(#lv-sh-sf,#rdr-sf) .sfc.is-on,#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
+#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 #rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+/* Les tuiles d'intention du TOTEHM portent leur couleur et leur pilier. */
+.int{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 26%,transparent),transparent);
+  border:none;color:#fff;cursor:pointer;padding:7px 6px;text-align:center;transition:background .18s ease}
+.int:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 46%,transparent),transparent)}
+.int.on{background:var(--ic)}
+.int-n{display:block;font-family:'Quantico',sans-serif;font-weight:400;font-size:12px}
+.int-p{display:block;font-family:'Space Mono',monospace;font-size:7px;
+  letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:2px}
+.int.on .int-p{color:rgba(0,0,0,.55)}
+.ints.sf-int-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:min(75vw,230px);
+  max-height:min(42dvh,268px);padding:3px;overflow-y:auto;overscroll-behavior:contain}
+.sf-int-list .int{min-height:44px;background:none;border-radius:0;touch-action:manipulation}
+.sf-int-list .int.paper-ticket{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 28%,#242429),#242429)}
+.sf-int-list .int.paper-ticket:hover{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 45%,#242429),#242429)}
+.sf-int-list .int.paper-ticket.on{--ticket-gris:var(--ic);color:#000}
+.sf-int-list .int.on .int-p{color:#000}
+.sf-int-list .int:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* Les boxes gardent leur apparence native. La liste se replie autour du choix.
    Le clavier reçoit un repère fin pointillé, sans éclaircir ni repeindre la box. */
 :is(#lv-sh-sf,#rdr-sf,#rdr-new) .sfb.is-on{filter:none;text-decoration:none}
@@ -4855,8 +4863,6 @@ div:not(:has(> :not(br,wbr))):hover,
 .dash:hover,
 .baud-n:hover,
 .lk-add:hover,
-.int-p:hover,
-.int.on .int-p:hover,
 #dit:hover,
 #ordbar:hover,
 .ordbar:hover,
@@ -5074,7 +5080,12 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-lead:hover,
 .lvp-cta.is-quiet:hover,
 #lvd .lvh-tabs .k2k:hover,
-:is(#lv-sh-sf,#rdr-sf,#rdr-new) :where(button.sfc[aria-pressed]):hover,
+:is(#lv-sh-sf,#rdr-sf) .refine-paper:hover,
+#rdr-new :where(button.sfc[aria-pressed]):hover,
+.int-p:hover,
+.int.on .int-p:hover,
+.sf-int-list .int.paper-ticket.on:hover,
+.sf-int-list .int.on .int-p:hover,
 .k2r .k2l span:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .h-text:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .habit.open .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
@@ -6992,12 +7003,29 @@ function contenuToucheSpot(mot,style){
     : '';
   return esc(mot)+contexte;
 }
-function railRefine(etapes,actif,id,{spots=false}={}){
+function styleChoixRefine(etape){
+  if(etape==='media'||etape==='type') return 'refine-paper';
+  return styleEtapeSpot(etape);
+}
+function toucheIntentionTotehm(z,attribut,on){
+  return '<button type="button" class="int'+(on?' on':'')+'" '+attribut
+    +' aria-pressed="'+on+'" style="--ic:'+z.color+'">'
+    +'<span class="int-n">'+esc(z.name)+'</span>'
+    +'<span class="int-p">'+esc(z.pillar)+'</span></button>';
+}
+function choixIntentionsRefine(intentions,choisies){
+  return '<div class="ints sf-int-list" role="group" aria-label="Intentions">'
+    +intentions.map(z=>toucheIntentionTotehm(z,'data-sf="int" data-v="'+z.id+'"',choisies.has(z.id))).join('')
+    +'</div>';
+}
+function railRefine(etapes,actif,id,{spots=false,intentions=[]}={}){
   const classe=spots?'sf-nav spot-refine-rail':'sf-nav';
+  const couleurs='<span class="refine-int-colors" aria-hidden="true">'
+    +intentions.map(z=>'<i style="background:'+z.color+'"></i>').join('')+'</span>';
   const boutons=etapes.map(([cle,mot,style])=>
     '<button type="button" data-sf="etape" data-v="'+cle+'" aria-controls="'+id+'"'
     +' aria-pressed="'+(actif===cle)+'"'+(style?' class="'+style+'"':'')+'>'
-    +contenuToucheSpot(mot,style)+'</button>');
+    +contenuToucheSpot(mot,style)+(cle==='intentions'?couleurs:'')+'</button>');
   return '<nav class="'+classe+'" aria-label="Refine">'+boutons.join('')+'</nav>';
 }
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
@@ -9060,10 +9088,6 @@ function creerFeed(conf){
   }
   /* LE PANNEAU : tout le reste, en une colonne, ancré en haut. Un groupe par question. */
   const pan=()=>conf.panneau?$(conf.panneau):null;
-  /* Une intention se dit avec le badge : « Fight [Higher] » (le titre d'une vue d'intention, BRAND). */
-  const chipInt=i=>'<button type="button" class="sfc sfi'+(SF.ints.has(i.id)?' is-on':'')+'" data-sf="int" data-v="'+i.id+'"'
-    +' aria-pressed="'+(SF.ints.has(i.id)?'true':'false')+'" style="--c:'+i.color+'"><i aria-hidden="true"></i>'+esc(i.name)
-    +'<svg class="sfh" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg></button>';
   const sfOuvert=()=>{ const p=pan(); return !!p&&!p.hidden; };
   const ETAPES=conf.grille
     ? [['box','View'],['intentions','Intentions'],['type','Media']]
@@ -9073,9 +9097,12 @@ function creerFeed(conf){
     const p=pan(), id=conf.panneau+'-step', etapes=ETAPES.filter(([k])=>k!=='access'||!RO);
     if(!etapes.some(([k])=>k===SF.etape)) SF.etape='box';
     const active=p.contains(document.activeElement)?document.activeElement.dataset:null;
-    p.innerHTML=toucheFermer('data-sf="close"')+railRefine(etapes,SF.etape,id,{spots:!conf.grille})
+    const scrollIntentions=p.querySelector('.sf-int-list')?.scrollTop;
+    p.innerHTML=toucheFermer('data-sf="close"')+railRefine(etapes,SF.etape,id,{spots:!conf.grille,intentions:INTS})
       +'<div class="sf-stage" id="'+id+'">'+contenu+'</div>'
       +'<div class="sfg"><button type="button" class="sfc sfk" data-sf="all">Reset</button></div>';
+    const intentions=p.querySelector('.sf-int-list');
+    if(intentions&&scrollIntentions) intentions.scrollTop=scrollIntentions;
     if(active?.sf){
       const commandes=[...p.querySelectorAll('[data-sf]')];
       const cible=commandes.find(e=>e.dataset.sf===active.sf&&e.dataset.v===active.v)
@@ -9089,7 +9116,8 @@ function creerFeed(conf){
     if(CAP.dans(p)) CAP.fermer();
     const m=SF.ajout?priseMedia:null;
     if(m&&m.etape!=='box'){ peindreMedia(p,m); return; }
-    const c=(attr,mot,on,cl)=>'<button type="button" class="sfc'+(on?' is-on':'')+(cl?' '+cl:'')+'" '+attr
+    const forme=styleChoixRefine(SF.etape);
+    const c=(attr,mot,on)=>'<button type="button" class="sfc '+forme+(on?' is-on':'')+'" '+attr
       +' aria-pressed="'+(on?'true':'false')+'">'+esc(mot)+'</button>';
     const g=(lab,inner)=>inner?'<div class="sfg">'+(lab?'<span class="sfl">'+lab+'</span>':'')+'<div class="sfr">'+inner+'</div></div>':'';
     const b=SF.box;
@@ -9151,7 +9179,7 @@ function creerFeed(conf){
       case 'when':
         h=g('',CLUBSP.ORDRE.map(q=>c('data-sf="per" data-v="'+q+'"',CLUBSP.NOMS[q],CLUBSP.pers.includes(q))).join(''));
         break;
-      case 'intentions': h=g('',INTS.map(chipInt).join('')); break;
+      case 'intentions': h=choixIntentionsRefine(INTS,SF.ints); break;
       case 'type':
         h=g('',(conf.grille?['photo','video','audio','file']:['photo','video']).map(t=>
           c('data-sf="type" data-v="'+t+'"',t,SF.type===t)).join(''));
@@ -12226,10 +12254,7 @@ const sonLigne=z=>{const so=sonDe(z.id);
 const intPicker=(x,kind)=>{const l=intIds(x); const kk=kind||'h';
   const choisies=INTS.filter(z=>l.includes(z.id));
   return '<span class="pkw"><span class="ints">'+INTS.map(z=>
-    '<button type="button" class="int'+(l.includes(z.id)?' on':'')+'" data-int="'
-    +kk+'|'+esc(String(x.id))+'|'+z.id+'" aria-pressed="'+l.includes(z.id)+'" style="--ic:'+z.color+'">'
-    +'<span class="int-n">'+esc(z.name)+'</span>'
-    +'<span class="int-p">'+esc(z.pillar)+'</span></button>').join('')+'</span>'
+    toucheIntentionTotehm(z,'data-int="'+kk+'|'+esc(String(x.id))+'|'+z.id+'"',l.includes(z.id))).join('')+'</span>'
     +(choisies.length
       ? '<span class="snds">'+choisies.map(sonLigne).join('')
         +'<span class="pk-say">the sound belongs to the intention — everywhere I use it</span></span>'
@@ -12296,10 +12321,7 @@ function boiteFiltre(){
   let haut='';
   if(fpkOn('fint'))
     haut='<span class="pkw"><span class="ints">'+INTS.map(z=>
-      '<button type="button" class="int'+(filterI===z.id?' on':'')+'" data-fint="'+z.id+'"'
-      +' aria-pressed="'+(filterI===z.id)+'" style="--ic:'+z.color+'">'
-      +'<span class="int-n">'+esc(z.name)+'</span>'
-      +'<span class="int-p">'+esc(z.pillar)+'</span></button>').join('')+'</span></span>';
+      toucheIntentionTotehm(z,'data-fint="'+z.id+'"',filterI===z.id)).join('')+'</span></span>';
   /* On ne filtre que par les Time Frequencies que mes Habits portent : pas trente-trois cases vides. */
   if(fpkOn('ffreq'))
     haut='<span class="pkw"><span class="pk-list">'+FREQS.filter(f=>f.id===filterF||(state.habits||[]).some(x=>x.f===f.id)).map(f=>
@@ -17796,6 +17818,7 @@ function installerBoutonsPerfo(selecteur){
 /* ══ fin paper_ticket.js ══ */
 
     installerBoutonsPerfo('.grid-order button, .sf-nav button:not(.take-grind,.take-space-time), .take-primary, '
+      +'.refine-paper, .sf-int-list .int, '
       +'.take-stage :is(.sfc:not(#rdr-new *),[data-ns="find"]), '
       +'.cap-b:not(.k2r), .card-more summary, .tlv-file a, '
       +'.ssp-info .ssp-acts button:not(.spot-key), .tlv-b .ssp-acts button:not(.spot-key)');

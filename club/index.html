@@ -235,16 +235,11 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
   font:400 11.5px/1.3 var(--mono);text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
 .sfc.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .sfc:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-/* une intention se dit avec le badge : « Fight [Higher] » — un POINT de sa couleur, le mot gris */
-.sfi i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
-.sfi .sfh{display:inline-block;width:38px;height:13px;margin-left:5px;vertical-align:-2px}
 .sfa{justify-content:space-between;margin-top:6px}
 /* 24/11 (Wah) : le REFINE centré comme celui de totehm.com — titres, puces, boxes, ALL · CLOSE au milieu, et les
    intentions une par une, verticalement (la prise de spot garde sa colonne). */
 #rdr-sf .sfg{align-items:center;text-align:center}
 #rdr-sf .sfr{justify-content:center}
-#rdr-sf .sfr:has(.sfi){flex-direction:column;align-items:center;flex-wrap:nowrap}
-#rdr-sf .sfr:has(.sfi) .sfi{min-width:min(62vw,230px);text-align:center}
 #rdr-sf .sfbx{align-items:center;text-align:start}   /* le centrage s'arrête AU BORD des boxes : leur rendu natif (règle n° 1) */
 #rdr-sf .ns-c{align-items:center}
 #rdr-sf .sfa{justify-content:center;gap:10px}
@@ -329,8 +324,6 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .sf-page .sfr{justify-content:center}
 .sf-page .sfl{color:#a7a7b6}
 .sf-page .sfc{padding-inline:10px}
-.sf-page .sfi{position:relative}
-.sf-page .sfi>i{position:absolute;inset:6px auto 6px 0;border-radius:0;width:2px;height:auto;margin:0}
 .sf-reset{margin-top:8px;background:none;color:#b4b4c0;border:0;padding:8px;cursor:pointer;font:400 10px/1 var(--mono);text-transform:uppercase}
 /* ══ L'INVITATION AU SPOT — tools/spot_pass.css ══ */
 /* ══ LE PASS D'UN SPOT · 23/11 ══ une feuille noire posée au centre : le pass de l'abonné, ou les passes du créateur */
@@ -1106,15 +1099,39 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 /* ══ fin paper_ticket.css ══ */
 /* ══ LES CHOIX DES SPOTS — tools/spot_choices.css ══ */
 /* Le filet est imprimé sur la face du papier, sous sa découpe. */
-:is(#lv-sh-sf,#rdr-sf) .sf-nav > .paper-ticket[aria-pressed="true"]:is([data-v="intentions"],[data-v="type"],[data-v="media"])::before{
+:is(#lv-sh-sf,#rdr-sf) :is(.sf-nav > .paper-ticket:is([data-v="intentions"],[data-v="type"],[data-v="media"]),
+  .refine-paper,.sf-int-list .int)[aria-pressed="true"]::before{
   box-shadow:inset 0 0 0 1px #fff}
-:is(#lv-sh-sf,#rdr-sf,#rdr-new) :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
+.refine-int-colors{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
+  width:min(100%,48px);height:7px;margin:3px auto 0}
+:is(#lv-sh-sf,#rdr-sf) .sfc[aria-pressed]{min-height:42px;padding:8px 11px;
+  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper{border:0;border-radius:0;background:none;color:#b0b0b0}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper[aria-pressed="true"]{color:#fff}
+#rdr-new :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
   border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;
   font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
 #rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
-:is(#lv-sh-sf,#rdr-sf) .sfc.is-on,#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
+#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 #rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+/* Les tuiles d'intention du TOTEHM portent leur couleur et leur pilier. */
+.int{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 26%,transparent),transparent);
+  border:none;color:#fff;cursor:pointer;padding:7px 6px;text-align:center;transition:background .18s ease}
+.int:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 46%,transparent),transparent)}
+.int.on{background:var(--ic)}
+.int-n{display:block;font-family:'Quantico',sans-serif;font-weight:400;font-size:12px}
+.int-p{display:block;font-family:'Space Mono',monospace;font-size:7px;
+  letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:2px}
+.int.on .int-p{color:rgba(0,0,0,.55)}
+.ints.sf-int-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:min(75vw,230px);
+  max-height:min(42dvh,268px);padding:3px;overflow-y:auto;overscroll-behavior:contain}
+.sf-int-list .int{min-height:44px;background:none;border-radius:0;touch-action:manipulation}
+.sf-int-list .int.paper-ticket{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 28%,#242429),#242429)}
+.sf-int-list .int.paper-ticket:hover{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 45%,#242429),#242429)}
+.sf-int-list .int.paper-ticket.on{--ticket-gris:var(--ic);color:#000}
+.sf-int-list .int.on .int-p{color:#000}
+.sf-int-list .int:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* Les boxes gardent leur apparence native. La liste se replie autour du choix.
    Le clavier reçoit un repère fin pointillé, sans éclaircir ni repeindre la box. */
 :is(#lv-sh-sf,#rdr-sf,#rdr-new) .sfb.is-on{filter:none;text-decoration:none}
@@ -1222,7 +1239,12 @@ div:not(:has(> :not(br,wbr))):hover,
 #rdr-new .take-stage .sfl:hover,
 #rdr-new .lv-note:hover,
 #cap-note:hover,
-:is(#lv-sh-sf,#rdr-sf,#rdr-new) :where(button.sfc[aria-pressed]):hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper:hover,
+#rdr-new :where(button.sfc[aria-pressed]):hover,
+.int-p:hover,
+.int.on .int-p:hover,
+.sf-int-list .int.paper-ticket.on:hover,
+.sf-int-list .int.on .int-p:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style></head>
@@ -3141,7 +3163,7 @@ const croixClub=attr=>'<button type="button" class="k2 k2-x side-close '+(attr.i
   +attr+' aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>';
 const toucheFermer=attr=>'<button type="button" class="k2 k2-x side-close" data-hover-art '+attr
   +' aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>';
-const INT_ORDRE = ['fight','flow','enrich','love','express','focus','celebrate'];   /* l'ordre de totehm.com */
+const INT_REFINE = Object.entries(INTS).map(([id,{n,c,pillar}])=>({id,name:n,color:c,pillar}));
 const sfCount = () => SF.ints.size + Number(!!SF.type) + Number(!!SF.ou) + Number(!!SF.mode)
   + Number(!!SF.akin) + Number(CLUBSP.pers.length<CLUBSP.ORDRE.length);
 const sfOpts = () => ({ intentions:[...SF.ints], type:SF.type || 'all', scope:SF.ou || 'world', mode:SF.mode || 'all',
@@ -3160,12 +3182,10 @@ function peindreBarre(){
 const boxHabit = x => '<div class="habit">' + tickHTML(x.ints) + '<span class="h-body"><span class="v-col">' + habitInner(x, false) + '</span></span></div>';
 function sfPaint(){
   const p = $('rdr-sf'); if(!p || p.hidden) return;
-  const c = (attr, mot, on, sous) => '<button type="button" class="sfc' + (sous ? ' ns-c' : '') + (on ? ' is-on' : '') + '" ' + attr
+  const forme=styleChoixRefine(SF.etape);
+  const c = (attr, mot, on, sous) => '<button type="button" class="sfc ' + forme + (sous ? ' ns-c' : '') + (on ? ' is-on' : '') + '" ' + attr
     + ' aria-pressed="' + !!on + '">' + esc(mot) + (sous ? '<small>' + esc(sous) + '</small>' : '') + '</button>';
   const g = (lab, inner) => inner ? '<div class="sfg"><div class="sfl">' + esc(lab) + '</div><div class="sfr">' + inner + '</div></div>' : '';
-  const chipInt = i => '<button type="button" class="sfc sfi' + (SF.ints.has(i) ? ' is-on' : '') + '" data-sf="int" data-v="' + i + '"'
-    + ' aria-pressed="' + SF.ints.has(i) + '" style="--c:' + INTS[i].c + '"><i aria-hidden="true"></i>' + esc(INTS[i].n)
-    + '<svg class="sfh" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg></button>';
   let h='';
   switch(SF.etape){
     case 'habit':{
@@ -3188,12 +3208,15 @@ function sfPaint(){
       break;
     case 'together': h=g('Together',c('data-sf="mode" data-v="social"','social',SF.mode==='social','we can talk')
       +c('data-sf="mode" data-v="silent"','silent',SF.mode==='silent','I’m here to focus')); break;
-    case 'intentions': h=g('Intentions',INT_ORDRE.map(chipInt).join('')); break;
+    case 'intentions': h=choixIntentionsRefine(INT_REFINE,SF.ints); break;
     case 'media': h=g('Media',c('data-sf="type" data-v="photo"','photo',SF.type==='photo')+c('data-sf="type" data-v="video"','video',SF.type==='video')); break;
   }
   const focus=p.contains(document.activeElement)?document.activeElement.dataset:null;
-  p.innerHTML=croixClub('data-sf="close"')+railRefine(ETAPES_SF,SF.etape,'club-refine-page',{spots:true})
+  const scrollIntentions=p.querySelector('.sf-int-list')?.scrollTop;
+  p.innerHTML=croixClub('data-sf="close"')+railRefine(ETAPES_SF,SF.etape,'club-refine-page',{spots:true,intentions:INT_REFINE})
     +'<div class="sf-page" id="club-refine-page">'+h+'</div><button type="button" class="sf-reset" data-sf="all">Reset</button>';
+  const intentions=p.querySelector('.sf-int-list');
+  if(intentions&&scrollIntentions) intentions.scrollTop=scrollIntentions;
   if(focus?.sf){
     const b=[...p.querySelectorAll('[data-sf]')].find(n=>n.dataset.sf===focus.sf&&n.dataset.v===focus.v);
     (b||p.querySelector('.sf-nav [aria-pressed="true"]'))?.focus({preventScroll:true});
@@ -3795,12 +3818,29 @@ function contenuToucheSpot(mot,style){
     : '';
   return esc(mot)+contexte;
 }
-function railRefine(etapes,actif,id,{spots=false}={}){
+function styleChoixRefine(etape){
+  if(etape==='media'||etape==='type') return 'refine-paper';
+  return styleEtapeSpot(etape);
+}
+function toucheIntentionTotehm(z,attribut,on){
+  return '<button type="button" class="int'+(on?' on':'')+'" '+attribut
+    +' aria-pressed="'+on+'" style="--ic:'+z.color+'">'
+    +'<span class="int-n">'+esc(z.name)+'</span>'
+    +'<span class="int-p">'+esc(z.pillar)+'</span></button>';
+}
+function choixIntentionsRefine(intentions,choisies){
+  return '<div class="ints sf-int-list" role="group" aria-label="Intentions">'
+    +intentions.map(z=>toucheIntentionTotehm(z,'data-sf="int" data-v="'+z.id+'"',choisies.has(z.id))).join('')
+    +'</div>';
+}
+function railRefine(etapes,actif,id,{spots=false,intentions=[]}={}){
   const classe=spots?'sf-nav spot-refine-rail':'sf-nav';
+  const couleurs='<span class="refine-int-colors" aria-hidden="true">'
+    +intentions.map(z=>'<i style="background:'+z.color+'"></i>').join('')+'</span>';
   const boutons=etapes.map(([cle,mot,style])=>
     '<button type="button" data-sf="etape" data-v="'+cle+'" aria-controls="'+id+'"'
     +' aria-pressed="'+(actif===cle)+'"'+(style?' class="'+style+'"':'')+'>'
-    +contenuToucheSpot(mot,style)+'</button>');
+    +contenuToucheSpot(mot,style)+(cle==='intentions'?couleurs:'')+'</button>');
   return '<nav class="'+classe+'" aria-label="Refine">'+boutons.join('')+'</nav>';
 }
 function railPrise(nom,etapes,actif,action,accessible,occupe=false){
@@ -4700,7 +4740,7 @@ function installerBoutonsPerfo(selecteur){
 /* ══ fin paper_ticket.js ══ */
 
 installerBoutonsPerfo('#cd-cta, .sf-nav button:not(.take-grind,.take-space-time), .take-stage [data-ns="find"], '
-  +'.take-primary, #detail .btn');
+  +'.refine-paper, .sf-int-list .int, .take-primary, #detail .btn');
 
 /* ══ LE DÉMARRAGE ══ */
 window.__totehm_club = () => ({ build:BUILD, mode:MODE.get(), signed_in:!!me, located:!!POS, detail:!!DETAIL,

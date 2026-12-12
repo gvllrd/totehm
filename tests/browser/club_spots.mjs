@@ -145,10 +145,11 @@ try{
   const choix=await pg.locator('#rdr-sf [data-sf="per"]').evaluateAll(es=>es.map(e=>({
     choisi:e.getAttribute('aria-pressed')==='true',
     rayon:getComputedStyle(e).borderRadius,
-    filet:getComputedStyle(e).boxShadow.includes('255, 255, 255, 0.45')
+    pointilles:getComputedStyle(e).borderTopStyle,
+    filet:getComputedStyle(e).borderTopColor==='rgb(255, 255, 255)'
   })));
-  ok(choix.length===3&&choix.every(e=>e.rayon==='10px'&&e.filet===e.choisi),
-     nom+' · les choix de temps reprennent les boutons arrondis et le filet actif d’Add');
+  ok(choix.length===3&&choix.every(e=>e.rayon==='16px'&&e.pointilles==='dashed'&&e.filet===e.choisi),
+     nom+' · les choix de temps reprennent la forme et le filet actif de When');
   await clic(pg,'#rdr-sf [data-sf="per"][data-v="past"]'); await pg.waitForTimeout(500);
   await clic(pg,'#rdr-sf [data-sf="close"]'); await pg.waitForTimeout(500);
   const kin=await pg.evaluate(()=>({k:[...document.querySelectorAll('.tl-kin')].map(e=>e.textContent),
