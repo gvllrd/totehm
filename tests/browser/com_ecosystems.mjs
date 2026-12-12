@@ -30,12 +30,15 @@ try{
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
   if(tel){
     await pg.locator('#lv-great').click();
-    const info=pg.locator('#lvd-info-key');
-    await info.waitFor();
-    await pg.waitForSelector('#lvd[data-tabs-ready]');
+    const info=pg.locator('#lvd-tab-totehm');
+    await pg.waitForSelector('#lvd.is-open:not(.is-arriving)');
+    await pg.keyboard.press('ArrowDown');
+    const texte=pg.locator('#lvd-copy-totehm');
+    await texte.waitFor({state:'visible'});
+    ok(await texte.isVisible(),'GREATNESS · le Paper présente le texte');
     await info.click();
-    ok(await pg.locator('#lvd-info').isVisible()&&await info.locator('.paper-key').count()===1,'GREATNESS · i PS2 ouvre le panneau natif');
-    await capture(pg,'greatness-info-mobile');
+    await texte.waitFor({state:'hidden'});
+    ok(await info.getAttribute('aria-expanded')==='false','GREATNESS · la touche Paper referme le texte');
     await pg.locator('#lvd-x').click();
     await pg.waitForSelector('#lvd',{state:'hidden'});
   }
