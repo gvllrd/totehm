@@ -131,9 +131,21 @@ try{
        formesRefine.set(cle,await formeTouche(categorie(cle)));
      }
      const media=categorie(com?'type':'media');
-     await pg.waitForFunction(e=>getComputedStyle(e,'::before').clipPath.startsWith('path(evenodd,'),await media.elementHandle());
+     const intentions=categorie('intentions');
+     const filet=b=>b.evaluate(e=>getComputedStyle(e,'::before').boxShadow);
+     assert.equal(await filet(media),'none');
+     assert.equal(await filet(intentions),'none');
+     for(const [active,inactive,nom] of [[intentions,media,'intentions'],[media,intentions,'media']]){
+       await agir(active);
+       assert.equal(await active.getAttribute('aria-pressed'),'true');
+       assert.equal(await filet(active),'rgb(255, 255, 255) 0px 0px 0px 1px inset');
+       assert.equal(await filet(inactive),'none');
+       await pg.waitForFunction(e=>getComputedStyle(e,'::before').clipPath.startsWith('path(evenodd,'),await active.elementHandle());
+       await visite('refine-'+nom);
+     }
      await agir(categorie('when'));
      assert.equal(await categorie('when').getAttribute('aria-pressed'),'true');
+     assert.equal(await filet(media),'none');
      whenActif=await etatTouche(categorie('when'));
      choixTemps=await formeTouche(panneau.locator('[data-sf="per"][data-v="now"]'));
      await finTransition(pg.locator(com?'#rdr-sf .sf-stage':'#club-refine-page'));
