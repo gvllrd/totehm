@@ -32,7 +32,9 @@ try{
     await pg.locator('#lv-great').click();
     const info=pg.locator('#lvd-tab-totehm');
     await pg.waitForSelector('#lvd.is-open:not(.is-arriving)');
+    await pg.keyboard.press('ArrowDown');
     const texte=pg.locator('#lvd-copy-totehm');
+    await texte.waitFor({state:'visible'});
     ok(await texte.isVisible(),'GREATNESS · le Paper présente le texte');
     await info.click();
     await texte.waitFor({state:'hidden'});

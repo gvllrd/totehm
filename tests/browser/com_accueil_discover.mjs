@@ -36,7 +36,7 @@ const gestes=async(pg,versHaut)=>{
 };
 async function info(pg,mode){
   const bouton=pg.locator('#lvd-tab-'+mode);
-  const fiche=pg.locator('#lvd-copy-'+mode);
+  const fiche=pg.locator('#'+await bouton.getAttribute('aria-controls'));
   assert(await fiche.isVisible());
   assert.equal(await pg.locator('#lvd .lvh-copy p[aria-hidden="false"]:visible').count(),1);
   await bouton.click();
@@ -121,16 +121,23 @@ try{
       if(duree<1500) throw new Error('Le glissement est trop court');
       animation.currentTime=instant;
       return {premier,milieu,dernier,grindFerme:document.getElementById('lvd-sf').classList.contains('is-logo'),
+        texteMasque:getComputedStyle(document.getElementById('lvd-copy-intro').parentNode).visibility==='hidden',
         fondMasque:getComputedStyle(paper.parentNode,'::after').visibility==='hidden'};
     });
-    assert(voyage.grindFerme&&voyage.fondMasque,JSON.stringify(voyage));
+    assert(voyage.grindFerme&&voyage.texteMasque&&voyage.fondMasque,JSON.stringify(voyage));
     const {premier,milieu,dernier}=voyage;
     assert(Math.abs(premier.x-depart.x)<3&&Math.abs(premier.y-depart.y)<3,JSON.stringify({depart,voyage}));
     assert(Math.abs(dernier.y-premier.y)>20&&Math.abs(milieu.y-premier.y)<Math.abs(dernier.y-premier.y));
     for(const etape of [premier,milieu,dernier]){
       assert(Math.abs(etape.width-commandes.largeur)<.5&&Math.abs(etape.height-commandes.largeur)<.5,JSON.stringify(voyage));
     }
-    await pret(pg,'totehm'); await calme(pg);
+    await pret(pg,'intro'); await calme(pg);
+    const intro=await etat(pg);
+    assert.equal(intro.i,0);
+    assert.equal(intro.n,5);
+    assert(await pg.locator('#lvd-copy-intro').isVisible());
+    assert(await pg.locator('#lvd-sf.is-logo:not(.is-melt)').count());
+    assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'1');
     const tempo=await pg.evaluate(()=>{
       const recit=document.getElementById('lvd');
       return ['.lvh-anchor','.lvh-pp','.lvh-companion'].map(sel=>{
@@ -144,11 +151,18 @@ try{
     assert(await pg.locator('#lvd-x').isVisible());
     assert.equal(await pg.locator('#lvn-dn:visible,#lvd .dc-rail:visible,#lvd .dc-next:visible,#lvd .lvh-title,#lvd .k2l').count(),0);
     assert.equal(await pg.locator('#lvd-tree,#lvd-info-key,#lvd-tab-totehm .lvh-sticker').count(),0);
+    await transitions(pg);
+    await verifierComposition(pg);
+    await photo(pg,'slide-0-intro-'+nom);
+    if(mobile) await gestes(pg,true);
+    else await pg.keyboard.press('ArrowUp');
+    await pret(pg,'totehm');
     await pg.waitForFunction(()=>document.querySelector('#lvd .lvh-ink.is-diffusing')&&
       +document.getElementById('lvd-ink-fibers').getAttribute('scale')>6);
     assert.equal(await pg.locator('#lvd .lvh-ink-mask').evaluate(n=>n.offsetWidth),commandes.largeur);
     await pg.waitForSelector('#lvd-sf.is-logo.is-melt');
     assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'0');
+    assert.equal(await pg.locator('#lvd-sf .sf-lab').innerText(),'My Grind');
     await pg.waitForSelector('#lvd-sf.is-grind');
     assert.equal(await pg.locator('#lvd-sf :is(.sfv-s>.sf-key,.sfv-v>.sf-key,.sfpile .sf-key)').count(),5);
     await pg.waitForFunction(()=>getComputedStyle(document.querySelector('#lvd-sf .sfv-s')).opacity==='1');
@@ -175,7 +189,7 @@ try{
     await pg.waitForSelector('#lvd-sf.is-grind');
     await pg.keyboard.press('ArrowUp');
     await pret(pg,'inspiration');
-    assert.equal((await etat(pg)).i,1);
+    assert.equal((await etat(pg)).i,2);
     assert.equal(await pg.locator('#lvd').getAttribute('data-sticker'),'');
     assert.equal(await pg.locator('#lvd .lvh-nom').innerText(),'kai');
     const nomKai=await pg.locator('#lvd .lvh-nom').evaluate(n=>{
@@ -197,20 +211,20 @@ try{
     await badge(pg,'money');
     assert.equal((await etat(pg)).preview,'money');
     await offre.waitFor({state:'hidden'});
-    assert.match(await pg.locator('#lvd-copy-money').innerText(),/set a yearly price/);
+    assert.match(await pg.locator('#lvd-copy-creators').innerText(),/paid subscription rooted in deliberate practice/);
     assert(await pg.evaluate(()=>window.__papierV31===document.getElementById('gate-logo')));
     assert.equal(new URL(pg.url()).pathname,'/totehm');
     await info(pg,'money');
     await photo(pg,'mode-money-'+nom);
     await transitions(pg);
     await pg.keyboard.press('ArrowUp'); await pret(pg,'higher');
-    assert.equal((await etat(pg)).i,2);
+    assert.equal((await etat(pg)).i,3);
     assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
     assert(await pg.locator('#lvd-copy-higher').isVisible());
     await photo(pg,'slide-3-stoner-'+nom);
     await transitions(pg);
     await pg.keyboard.press('ArrowUp'); await pret(pg,'club');
-    assert.equal((await etat(pg)).i,3);
+    assert.equal((await etat(pg)).i,4);
     assert((await etat(pg)).radar);
     assert(!(await pg.getByRole('button',{name:'Next',exact:true}).isVisible()));
     await transitions(pg);
@@ -221,24 +235,26 @@ try{
     assert(!(await pg.locator('body.is-door').count()));
     if(!mobile){
       await pg.mouse.move(400,370); await pg.mouse.wheel(0,110);
-      await pret(pg,'totehm'); await calme(pg);
+      await pret(pg,'intro'); await calme(pg);
       assert((await etat(pg)).parScroll===1);
       await transitions(pg);
-      await pg.mouse.wheel(0,100); await pret(pg,'inspiration');
+      await pg.mouse.wheel(0,100); await pret(pg,'totehm');
+      await pg.waitForSelector('#lvd-sf.is-grind');
       await transitions(pg);
-      await pg.mouse.wheel(0,-100); await pret(pg,'totehm');
+      await pg.mouse.wheel(0,-100); await pret(pg,'intro');
       await transitions(pg);
+      assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'1');
       await pg.mouse.wheel(0,-100);
       await pg.waitForSelector('body.lv-c:not(.is-dc)');
     }else{
-      await pg.locator('#lv-great').click(); await pret(pg,'totehm'); await calme(pg);
+      await pg.locator('#lv-great').click(); await pret(pg,'intro'); await calme(pg);
       await gestes(pg,false); await pg.waitForSelector('body.lv-c:not(.is-dc)');
     }
     if(!mobile){
       await pg.locator('#lv-great').click();
       await pg.waitForFunction(()=>document.querySelector('#lvd .lvh-travel').getAnimations()[0]?.currentTime>260);
       await retourContinu(pg,{interrompre:true});
-      await pg.locator('#lv-great').click(); await pret(pg,'totehm'); await calme(pg);
+      await pg.locator('#lv-great').click(); await pret(pg,'intro'); await calme(pg);
       await pg.locator('#lvd #gate-enter').click();
     }else await pg.locator('#gate-enter').click();
     await pg.waitForSelector('body.is-door');
@@ -250,7 +266,7 @@ try{
     assert(!log.rpc.some(e=>['creator_page','totehm_read','creator_universe'].includes(e.name)));
     await pg.context().close();
     if(video){const fichier=await video.path();await video.saveAs(join(out,'transitions-'+nom+'.webm'));if(fichier.endsWith('.webm')&&!fichier.endsWith('transitions-'+nom+'.webm')) await video.delete();}
-    console.log('PASS '+nom+' · quatre scènes, cinq modes, géométrie, retour et connexion depuis le Paper');
+    console.log('PASS '+nom+' · ouverture, cinq scènes, cinq vues, géométrie, retour et connexion depuis le Paper');
   }
 
   const tables={profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:[{t:'Walk',is:['flow']}]}]};
@@ -258,16 +274,19 @@ try{
     rpc:{my_landing:{signed_in:true,pseudo:'fixture'},figher_access:{signed_in:true,member:false}}});
   await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.goto(origin+'/totehm'); await pg.waitForSelector('body.member');
-  await pg.locator('#lv-great').click(); await pret(pg,'totehm');
+  await pg.locator('#lv-great').click(); await pret(pg,'intro');
   assert.equal(await pg.locator('#lvd').getAttribute('role'),'dialog');
   assert(await pg.locator('#lvd-x').isVisible());
   assert(await pg.locator('#ast-front #gate-logo').count());
+  await pg.keyboard.press('ArrowDown'); await pret(pg,'totehm');
   await pg.keyboard.press('ArrowDown'); await pret(pg,'inspiration');
   await pg.keyboard.press('ArrowDown'); await pret(pg,'higher');
   assert(await pg.locator('#lvd-copy-higher').isVisible());
   await pg.locator('#lvd-x').click(); await pg.waitForSelector('#lvd',{state:'hidden'});
   await pg.emulateMedia({reducedMotion:'no-preference'});
-  await pg.locator('#lv-great').click(); await pret(pg,'totehm');
+  await pg.locator('#lv-great').click(); await pret(pg,'intro'); await calme(pg);
+  await pg.keyboard.press('ArrowDown'); await pret(pg,'totehm');
+  await transitions(pg);
   await pg.keyboard.press('ArrowDown'); await pret(pg,'inspiration');
   await pg.locator('#lvd-tab-money').click(); await badge(pg,'money');
   await retourContinu(pg);

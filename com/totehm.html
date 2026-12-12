@@ -4610,7 +4610,7 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 #lvd .lvh-ink-mask,#lvd .lvh-ink{position:absolute;inset:0}
 #lvd .lvh-ink-mask{z-index:2;mask:var(--perfo) center/100% 100% no-repeat}
 #lvd .lvh-ink.is-diffusing{filter:url(#lvd-absorption)}
-#lvd .dc-sf .sf-touch .sf-lab{transition:opacity var(--lvh-retrait) ease}
+#lvd .dc-sf .sf-touch .sf-lab{text-transform:none;transition:opacity var(--lvh-retrait) ease}
 /* Le film se cale sur le même carré que le logo. */
 #lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity var(--lvh-fondu) ease;pointer-events:none;
   mask:var(--perfo) center/100% 100% no-repeat}
@@ -5476,8 +5476,14 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       </filter>
     </defs>
   </svg>
-  <div class="dc-hero lvh-anchor"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
+  <div class="dc-hero lvh-anchor"><div class="dc-o" data-o="0 1 2 3 4" id="lvd-o"></div></div>
   <div class="dc-stage">
+    <div class="dc-s lvh-screen" data-scene="intro">
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <div class="lvh-copy">
+        <p id="lvd-copy-intro" aria-hidden="true">You already know the way: greatness isn't taught—you're already on it, and only you hold the answer, while T O T E H M simply makes your edge sharper.</p>
+      </div>
+    </div>
     <div class="dc-s lvh-screen" data-scene="totehm">
       <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       <div class="lvh-tabs" role="group" aria-label="Discover more">
@@ -5492,36 +5498,35 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </button>
       </div>
       <div class="lvh-copy">
-        <p id="lvd-copy-totehm" data-info="totehm" aria-hidden="true">Give your future a shape. Your Story and Vision set the course. Your Grind turns it into objectives, habits and choices you can make every day.</p>
-        <p id="lvd-copy-telegram" data-info="telegram" aria-hidden="true">Bring your TOTEHM into Telegram. When a Habit is due, your Grind reminds you of what you chose and why. Each check-in brings your Vision a little closer.</p>
-        <p id="lvd-copy-chatgpt" data-info="chatgpt" aria-hidden="true">Bring your TOTEHM into ChatGPT. See your progress in context, connect what you do to what you want and find a next move that feels like yours.</p>
+        <p id="lvd-copy-totehm" aria-hidden="true">Sharpen your move by anchoring your Story and Vision into daily habits that turn what matters to you into clear choices every single day, grounded in implementation intentions.</p>
+        <p id="lvd-copy-telegram" aria-hidden="true">Bring your TOTEHM into Telegram so that when a habit is due, your Grind brings back what you chose and why, turning every check-in into steady momentum toward your Vision through implementation intentions.</p>
+        <p id="lvd-copy-chatgpt" aria-hidden="true">Bring your TOTEHM into ChatGPT to see your progress in context, link what you do to what you want, and shape your next move on your own terms through metacognition and self-concordance.</p>
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="inspiration">
       <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       <div class="lvh-tabs lvh-creator-tabs" role="group" aria-label="Discover more">
-        <button class="k2r" id="lvd-tab-inspiration" type="button" data-preview="inspiration" aria-label="Higher my inspiration" aria-controls="lvd-copy-inspiration" aria-expanded="false">
+        <button class="k2r" id="lvd-tab-inspiration" type="button" data-preview="inspiration" aria-label="Higher my inspiration" aria-controls="lvd-copy-creators" aria-expanded="false">
           <span class="k2k paper-key" aria-hidden="true"><svg class="lvh-mark lv-object-glyph" viewBox="0 0 32 32"><use href="#command-inspiration"/></svg><svg class="lvh-sticker" data-badge="inspiration" viewBox="0 0 600 200"><use href="#higher-badge"/></svg></span>
         </button>
-        <button class="k2r" id="lvd-tab-money" type="button" data-preview="money" aria-label="Higher my money" aria-controls="lvd-copy-money" aria-expanded="false">
+        <button class="k2r" id="lvd-tab-money" type="button" data-preview="money" aria-label="Higher my money" aria-controls="lvd-copy-creators" aria-expanded="false">
           <span class="k2k paper-key" aria-hidden="true"><svg class="lvh-mark lv-object-glyph" viewBox="0 0 32 32"><use href="#command-money"/></svg><svg class="lvh-sticker" data-badge="money" viewBox="0 0 600 200"><use href="#higher-badge"/></svg></span>
         </button>
       </div>
       <div class="lvh-copy">
-        <p id="lvd-copy-inspiration" data-info="inspiration" aria-hidden="true">Step inside a creator’s strategy. Follow the Habits behind their craft and find the Spots where you can make that practice your own.</p>
-        <p id="lvd-copy-money" data-info="money" aria-hidden="true">Make the way you work worth sharing. Choose what subscribers can explore in your TOTEHM, set a yearly price and earn from the practice you’ve built.</p>
+        <p id="lvd-copy-creators" aria-hidden="true">Step inside a creator's strategy to compare high-level habits and spots across elite T O T E H M profiles—or turn your own strategy into a paid subscription rooted in deliberate practice.</p>
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="higher">
       <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       <div class="lvh-copy">
-        <p id="lvd-copy-higher" data-info="higher" aria-hidden="true">Open the Stoner Experience with your TotehmPaper. Practise focusing your attention on what you want to grow.</p>
+        <p id="lvd-copy-higher" aria-hidden="true">Open the Stoner Experience with your TotehmPaper to align breath, clarity, and energy—turning Higher and T O T E H M marks and apparel into a conscious cue and unconscious neural anchor for sharp focus on what you grow, backed by neuroscience, attention regulation, and EEG research.</p>
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="club">
       <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       <div class="lvh-copy">
-        <p id="lvd-copy-club" data-info="club" aria-hidden="true">Take your Habits into the world. Find a Spot to practise what matters to you and meet people who share that intention.</p>
+        <p id="lvd-copy-club" aria-hidden="true">Take your habits into the world by stepping into live Spots on your own terms, moving in clean flow, and connecting with peers inside the FYR Club, driven by social facilitation.</p>
       </div>
     </div>
   </div>
@@ -17638,7 +17643,7 @@ function installerBoutonsPerfo(selecteur){
       const courbe=style.getPropertyValue('--lvh-ease').trim();
       const ecrans=[...el.querySelectorAll('.lvh-screen')];
       const apercus=ecrans.map(ecran=>[...ecran.querySelectorAll('[data-preview]')]);
-      const fichesInfo=[...el.querySelectorAll('[data-info]')];
+      const fichesInfo=[...el.querySelectorAll('.lvh-copy p')];
       const choix=new Map(), cadre=el.querySelector('.lvh-anchor'), stage=el.querySelector('.dc-stage');
       const logo=$('gate-logo'), logoOrigine=logo.parentNode, logoSuivant=logo.nextSibling;
       const recitOrigine=el.parentNode, recitSuivant=el.nextSibling;
@@ -17671,7 +17676,7 @@ function installerBoutonsPerfo(selecteur){
             +'<span class="sfv sfv-sq sfv-s blk-w"><span class="k2 sf-key">My Story</span></span>'
             +'<span class="sfv sfv-sq sfv-g">'
               +clonerLogo('lvdl-',' lvh-center-copy')
-              +'<span class="k2 sf-key"><span class="sf-lab">GRIND</span></span><span class="sfpile">'
+              +'<span class="k2 sf-key"><span class="sf-lab">My Grind</span></span><span class="sfpile">'
                 +'<span class="k2 sf-key" data-v="objectives">My Objectives</span>'
                 +'<span class="k2 sf-key" data-v="habits">My Habits</span>'
                 +'<span class="k2 sf-key" data-v="repulsions">My Repulsions</span>'
@@ -17761,7 +17766,7 @@ function installerBoutonsPerfo(selecteur){
         if(vol) return;
         $('lvd-o').innerHTML=HERO();
         vol=el.querySelector('.lvh-travel');
-        apercus[0][0].querySelector('.paper-key').innerHTML=clonerLogo('lvdk-',' lvh-key-logo');
+        $('lvd-tab-totehm').querySelector('.paper-key').innerHTML=clonerLogo('lvdk-',' lvh-key-logo');
       }
       let ouvertureTimer=0, videoTimer=0, sceneActive='';
       const mouvementReduit=()=>RMQ.matches;
@@ -17851,7 +17856,7 @@ function installerBoutonsPerfo(selecteur){
         sceneActive=scene;
         el.dataset.scene=scene;
         el.dataset.preview=apercu;
-        if(spatial()) $('gate-enter').inert=apercu!=='totehm'||el.classList.contains('is-arriving');
+        if(spatial()) $('gate-enter').inert=!['intro','totehm'].includes(apercu)||el.classList.contains('is-arriving');
         clearTimeout(ouvertureTimer);
         if(el.classList.contains('is-arriving')) poserGrind('is-logo');
         else if(apercu==='totehm') deplierGrind(rythme*(precedent==='inspiration'?.42:.18));
@@ -17887,6 +17892,7 @@ function installerBoutonsPerfo(selecteur){
       function peindre(i=dc?.index() ?? 0){
         const scene=ecrans[i].dataset.scene, selection=choix.get(i);
         const touche=selection?.touche||apercus[i][0], mode=touche?.dataset.preview||scene;
+        const fiche=touche?$(touche.getAttribute('aria-controls')):ecrans[i].querySelector('.lvh-copy p');
         const afficher=selection?.afficher??true;
         conter(scene,mode);
         el.dataset.sticker=selection&&mode!=='totehm'?mode:'';
@@ -17894,7 +17900,7 @@ function installerBoutonsPerfo(selecteur){
           bouton.classList.toggle('is-current',bouton===touche);
           bouton.setAttribute('aria-expanded',String(afficher&&bouton===touche));
         }
-        fichesInfo.forEach(n=>n.setAttribute('aria-hidden',String(!afficher||n.dataset.info!==mode)));
+        fichesInfo.forEach(n=>n.setAttribute('aria-hidden',String(!afficher||n!==fiche)));
       }
       let sourdine=0, sourdineFin=0, retourTouche=null, derniereRoue=0, sommeRoue=0;
       const auRetour=[];
@@ -17950,7 +17956,6 @@ function installerBoutonsPerfo(selecteur){
           el.classList.remove('is-arriving');
           bouge=false;
           if(voyage) $('gate-enter').inert=false;
-          deplierGrind();
           dc.activer(true);
           dc.relire();
         });

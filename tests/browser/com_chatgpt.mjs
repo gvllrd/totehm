@@ -54,6 +54,7 @@ try{
     }
     await pg.click('#lv-great');
     await pg.waitForSelector('#lvd.is-overlay.is-open:not(.is-arriving)');
+    await pg.keyboard.press('ArrowDown');
     await pg.click('#lvd-tab-chatgpt');
     ok(await pg.locator('#lvd[data-preview="chatgpt"] #lvd-copy-chatgpt').isVisible()
       &&!await pg.locator('#lvd-cta').count(),sample.name+' · ChatGPT appears inside the story');
