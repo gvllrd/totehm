@@ -60,7 +60,7 @@ seuls `/totehm` et `/totehm.html` autorisent les cadres Telegram (CSP). `overflo
 
 | Entrée | Ce que le visiteur doit comprendre |
 |---|---|
-| Greatness et vue haute | Architecture personnelle, Creator Economy, Stoner, Figher Club. Un texte par mode apparaît en fondu et remonte légèrement. Le texte de contexte emploie Futura, avec Jost en repli. La touche TOTEHM ouvre le sélecteur des cinq vues. Telegram et GPT montrent le Paper fermé à côté du logo du service, auquel le badge Higher se colle à l’appui. |
+| Greatness et vue haute | Architecture personnelle, Creator Economy, Stoner, Figher Club. Le trajet du Paper, ses transformations et les fondus suivent le rythme de la diffusion de l’encre (`--lvh-duree`, 1,55 s). Un texte par mode apparaît en fondu et remonte légèrement. Le texte de contexte emploie Futura, avec Jost en repli. La touche TOTEHM ouvre le sélecteur des cinq vues. Telegram et GPT montrent le Paper fermé à côté du logo du service, auquel le badge Higher se colle à l’appui. |
 | Creator Economy dans Greatness | Le verso de démonstration affiche `kai` en Quantico corail et son offre à 555 € par an dans un encadré noir. Le badge Higher apparaît sur l’ampoule Inspiration ou la liasse Money à l’appui de la touche correspondante. |
 | `/chatgpt` | Le prochain pas, le Grind, le bilan et les Spots sont quatre usages distincts. La commande de connexion est accessible dès le premier écran. |
 | `/@nom` et le Discover du verso | Le créateur montre son TOTEHM, ses Spots et les règles de rencontre. La dernière vue précise le paiement annuel. Le prix et les droits d’accès viennent du serveur. |

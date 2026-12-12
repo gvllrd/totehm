@@ -4552,11 +4552,14 @@ body.no-tree #lv-ram{display:none}
 #lvd{--lvh-art-size:clamp(160px,30dvh,255px);--dc-ill-h:var(--lvh-art-size);--dc-ins-t:42px;--dc-ins-b:42px;
   --lvh-gap:clamp(4px,1.8vw,12px);--lvh-key:clamp(44px,7dvh,60px);
   --lvh-size:var(--gate-size);--lvh-section-gap:clamp(8px,2.1dvh,18px);
-  --lvh-ease:cubic-bezier(.36,.1,.25,1);--lvh-motion:.74s var(--lvh-ease);
+  --lvh-duree:1550ms;--lvh-ease:cubic-bezier(.36,.1,.25,1);
+  --lvh-motion:var(--lvh-duree) var(--lvh-ease);
+  --lvh-fondu:calc(var(--lvh-duree) * .64);--lvh-retrait:calc(var(--lvh-duree) * .38);
+  --lvh-decalage:calc(var(--lvh-duree) * .16);
   --lvh-app:clamp(54px,8.5dvh,70px);--lvh-app-gap:clamp(16px,4vw,25px);
   background-color:transparent}
-#lvd.is-open{background-color:#000;transition:background-color .42s ease}
-#lvd.is-leaving.is-open{background-color:transparent;transition:background-color .56s ease .32s}
+#lvd.is-open{background-color:#000;transition:background-color var(--lvh-fondu) ease}
+#lvd.is-leaving.is-open{background-color:transparent;transition:background-color var(--lvh-fondu) ease var(--lvh-decalage)}
 #lvd.is-leaving.is-arriving.is-open{transition:background-color .28s ease}
 #lvd.is-spatial{position:absolute;pointer-events:auto}
 body.lv-dec #lvjoy{display:none}
@@ -4580,36 +4583,36 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 #lvd .dc-sf :is(.sfv-s,.sfv-v) .sf-key{white-space:normal}
 #lvd .dc-sf .sfv-sq{z-index:0}
 #lvd .dc-sf .sfv-g{z-index:2}
-#lvd .dc-sf .sf-touch .sfv{transition:transform .55s var(--lvh-ease),opacity .38s ease,filter .15s ease}
+#lvd .dc-sf .sf-touch .sfv{transition:transform var(--lvh-motion),opacity var(--lvh-fondu) ease,filter .15s ease}
 /* Story et Vision se replient derrière le Grind. */
 #lvd .dc-sf .sf-touch.is-logo :is(.sfv-s,.sfv-v){visibility:visible}
-#lvd .dc-sf .sf-touch .sfv-g>.sf-key{z-index:1;visibility:visible;opacity:1;transition:opacity .34s ease}
+#lvd .dc-sf .sf-touch .sfv-g>.sf-key{z-index:1;visibility:visible;opacity:1;transition:opacity var(--lvh-retrait) ease}
 #lvd .dc-sf .sf-touch.is-grind-ready .sfv-g>.sf-key{opacity:0}
 #lvd .dc-sf .sf-touch .sfpile{z-index:1;
-  transition:opacity .48s ease,transform .48s cubic-bezier(.22,.61,.36,1),visibility 0s linear .48s}
+  transition:opacity var(--lvh-fondu) ease,transform var(--lvh-motion),visibility 0s linear var(--lvh-fondu)}
 #lvd .dc-sf .sf-touch.is-grind .sfpile{transition-delay:0s}
 #lvd .dc-sf .sf-touch .sf-key{pointer-events:none}
 #lvd .dc-sf .sf-touch.is-grind .sfpile{pointer-events:none}
 #lvd .lvh-travel{position:absolute;inset:0;z-index:1;perspective:920px}
 #lvd .lvh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;
-  transition:opacity .5s ease,scale var(--lvh-motion)}
+  transition:opacity var(--lvh-fondu) ease,scale var(--lvh-motion)}
 #lvd .lvh-pp{opacity:1;rotate:y 0deg;scale:1;translate:0 0;transform-style:preserve-3d;
-  transition:rotate var(--lvh-motion),scale var(--lvh-motion),translate var(--lvh-motion),opacity .55s ease}
+  transition:rotate var(--lvh-motion),scale var(--lvh-motion),translate var(--lvh-motion),opacity var(--lvh-fondu) ease}
 #lvd .lvh-f,#lvd .lvh-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #lvd .lvh-b{transform:rotateY(180deg)}
-#lvd[data-scene="inspiration"]:not(.is-leaving) .lvh-pp{rotate:y 180deg;transition-delay:.12s,0s,0s,0s}
+#lvd[data-scene="inspiration"]:not(.is-leaving) .lvh-pp{rotate:y 180deg}
 #lvd[data-scene="club"]:not(.is-leaving) .lvh-pp{scale:.06;opacity:0}
 #lvd:is([data-preview="telegram"],[data-preview="chatgpt"]):not(.is-leaving) .lvh-pp{
-  translate:calc((var(--lvh-app) + var(--lvh-app-gap)) / -2) 0;transition-delay:0s,0s,.15s,0s}
+  translate:calc((var(--lvh-app) + var(--lvh-app-gap)) / -2) 0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
 #lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
 #lvd .lvh-ink-mask,#lvd .lvh-ink{position:absolute;inset:0}
 #lvd .lvh-ink-mask{z-index:2;mask:var(--perfo) center/100% 100% no-repeat}
 #lvd .lvh-ink.is-diffusing{filter:url(#lvd-absorption)}
-#lvd .dc-sf .sf-touch .sf-lab{transition:opacity .42s ease}
+#lvd .dc-sf .sf-touch .sf-lab{transition:opacity var(--lvh-retrait) ease}
 /* Le film se cale sur le même carré que le logo. */
-#lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .5s ease;pointer-events:none;
+#lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity var(--lvh-fondu) ease;pointer-events:none;
   mask:var(--perfo) center/100% 100% no-repeat}
 #lvd .lvh-vid video{display:block;width:100%;height:100%;object-fit:cover;
   transform-origin:49.6% 40.8%;transform:translate(.4%,9.2%) scale(1.9)}
@@ -4617,60 +4620,63 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 /* Le Paper et le service composent ensemble l'illustration. */
 #lvd .lvh-companion{position:absolute;top:50%;left:calc(50% + (var(--lvh-size) + var(--lvh-app-gap) - var(--lvh-app)) / 2);
   width:var(--lvh-app);aspect-ratio:1;opacity:0;translate:18px -50%;scale:.93;
-  transition:opacity .4s ease,translate .6s var(--lvh-ease),scale .6s var(--lvh-ease);color:#eeedf3}
+  transition:opacity var(--lvh-fondu) ease,translate var(--lvh-motion),scale var(--lvh-motion);color:#eeedf3}
 #lvd .lvh-companion[data-service="telegram"]{color:#a7d6ef}
 #lvd .lvh-companion>.lvh-mark{display:block;width:100%;height:100%;fill:currentColor}
 #lvd[data-preview="telegram"]:not(.is-leaving) [data-service="telegram"],
 #lvd[data-preview="chatgpt"]:not(.is-leaving) [data-service="chatgpt"]{
-  opacity:1;translate:0 -50%;scale:1;transition-delay:.25s,.16s,.16s}
+  opacity:1;translate:0 -50%;scale:1;transition-delay:var(--lvh-decalage),0s,0s}
 /* Le verso rassemble le nom et le prix dans le carré perforé. */
 #lvd .lvh-pap{position:relative;width:var(--lvh-size);aspect-ratio:1;flex:none;color:#fbd5ca;
   font:400 clamp(15px,calc(var(--lvh-size) * .16),18px)/1.1 Quantico,sans-serif}
 #lvd .lvh-verso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;
-  opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+  opacity:0;visibility:hidden;transition:opacity var(--lvh-retrait) ease,visibility 0s linear var(--lvh-retrait)}
 #lvd[data-preview="inspiration"] [data-face="inspiration"],#lvd[data-preview="money"] [data-face="money"]{
-  opacity:1;visibility:visible;transition-delay:.14s,0s}
+  opacity:1;visibility:visible;transition-delay:var(--lvh-decalage),0s}
 #lvd .lvh-offer{min-width:72px;padding:5px 7px;background:#000;display:grid;gap:2px;text-align:center;white-space:nowrap;
   color:#f4f4f6;font:400 clamp(9px,calc(var(--lvh-size) * .1),11px)/1.25 'Space Mono',monospace}
 #lvd .lvh-offer span+span{color:#cbcad3;font-size:.86em}
 #lvd .lvh-rd{scale:.68}
 #lvd[data-scene="club"]:not(.is-leaving) .lvh-rd{opacity:1;scale:1}
 #lvd:focus{outline:none}
-#lvd .lvh-screen{gap:var(--lvh-section-gap)}
+#lvd .lvh-screen{gap:var(--lvh-section-gap);
+  transition:opacity var(--lvh-fondu) ease,transform var(--lvh-motion),visibility 0s linear var(--lvh-fondu)}
+#lvd .lvh-screen.is-on{transition:opacity var(--lvh-fondu) ease var(--lvh-decalage),transform var(--lvh-motion),visibility 0s}
 #lvd .lvh-frame{width:min(100%,390px);height:calc(var(--lvh-size) + 32px)}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-copy{display:grid;width:min(100%,395px);text-align:center;text-wrap:pretty;letter-spacing:.02em;
   color:var(--g-light);font:300 clamp(15px,1.7vw,17px)/1.7 Futura,'Jost',sans-serif;
-  transition:opacity .65s ease .18s,translate .65s var(--lvh-ease) .18s}
+  transition:opacity var(--lvh-fondu) ease var(--lvh-decalage),translate var(--lvh-motion) var(--lvh-decalage)}
 #lvd .lvh-copy p{grid-area:1/1;margin:0;opacity:1;translate:0 0;
-  transition:opacity .65s ease .2s,translate .65s var(--lvh-ease) .2s,visibility 0s}
+  transition:opacity var(--lvh-fondu) ease var(--lvh-retrait),translate var(--lvh-fondu) var(--lvh-ease) var(--lvh-decalage),visibility 0s}
 #lvd .lvh-copy [aria-hidden="true"]{opacity:0;translate:0 14px;visibility:hidden;
-  transition:opacity .25s ease,translate .3s var(--lvh-ease),visibility 0s linear .3s}
+  transition:opacity var(--lvh-retrait) ease,translate var(--lvh-retrait) var(--lvh-ease),visibility 0s linear var(--lvh-retrait)}
 #lvd.is-arriving :is(.lvh-copy,.lvh-tabs){opacity:0;visibility:hidden}
 #lvd:is(.is-arriving,.is-leaving) .lvh-copy{translate:0 14px;transition-delay:0s}
 #lvd.is-leaving :is(.lvh-copy,.lvh-tabs,#lvd-x){opacity:0;pointer-events:none}
 #lvd .lvh-tabs{display:flex;justify-content:center;gap:14px;--k2r-w:var(--lvh-key);--k2r-h:var(--lvh-key);
-  transition:opacity .32s ease}
+  transition:opacity var(--lvh-fondu) ease}
 #lvd .lvh-tabs .k2r{min-height:44px;touch-action:manipulation}
 #lvd .lvh-tabs .k2k{display:grid;place-items:center;border-radius:50%;color:#e4e4eb}
 #lvd .lvh-tabs .lvh-mark{width:56%;height:56%;fill:currentColor;stroke:none}
 #lvd .lvh-tabs .lv-object-glyph{fill:none;stroke:currentColor}
 #lvd .lvh-key-logo{inset:23%;border-radius:0}
 #lvd .lvh-sticker{position:absolute;z-index:2;bottom:20%;left:50%;width:78%;height:auto;opacity:0;pointer-events:none;
-  transform:translate(calc(-50% + 8px),8px) rotate(4deg) scale(1.16);transition:opacity .22s ease,transform .4s var(--lvh-ease)}
+  transform:translate(calc(-50% + 8px),8px) rotate(4deg) scale(1.16);
+  transition:opacity var(--lvh-retrait) ease,transform var(--lvh-fondu) var(--lvh-ease)}
 #lvd .lvh-companion .lvh-sticker{bottom:7%;width:92%}
 #lvd[data-sticker="telegram"]:not(.is-leaving) [data-badge="telegram"],
 #lvd[data-sticker="chatgpt"]:not(.is-leaving) [data-badge="chatgpt"],
 #lvd[data-sticker="inspiration"]:not(.is-leaving) [data-badge="inspiration"],
-#lvd[data-sticker="money"]:not(.is-leaving) [data-badge="money"]{opacity:1;transform:translateX(-50%) rotate(-12deg);transition-delay:.14s}
-#lvd:is([data-sticker="telegram"],[data-sticker="chatgpt"]) .lvh-companion .lvh-sticker{transition-delay:.42s}
+#lvd[data-sticker="money"]:not(.is-leaving) [data-badge="money"]{opacity:1;transform:translateX(-50%) rotate(-12deg);transition-delay:var(--lvh-decalage)}
+#lvd:is([data-sticker="telegram"],[data-sticker="chatgpt"]):not(.is-leaving) .lvh-companion .lvh-sticker{transition-delay:var(--lvh-retrait)}
 #lvd .lvh-tabs .is-current .paper-key{--joy-vue:#333366}
 #lvd-tab-inspiration{--creator-accent:#639922}
 #lvd-tab-money{--creator-accent:#fcbe21}
 #lvd .lvh-creator-tabs .paper-key::before{box-shadow:0 4px 0 color-mix(in srgb,var(--creator-accent) 46%,#0b0b0b),0 6px 5px #0008}
 #lvd .lvh-creator-tabs .is-current .paper-key::before{box-shadow:0 4px 0 var(--creator-accent),0 6px 5px #0008}
 #lvd .lvh-creator-tabs .k2r:is(:active,.is-press,.is-tap)>.paper-key::before{box-shadow:inset 0 1px 2px #000b}
-#lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3;transition:opacity .32s ease}
+#lvd-x.k2{position:absolute;top:12px;right:12px;z-index:3;transition:opacity var(--lvh-retrait) ease}
 @media(max-height:660px){
   #lvd{--dc-ins-t:24px;--dc-ins-b:24px;--lvh-art-size:clamp(112px,28dvh,190px);--lvh-section-gap:10px}
 }
@@ -4679,7 +4685,7 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
   #lvd .lvh-copy{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
-  #lvd:is(.is-open,.is-leaving),#lvd :is(.lvh-anchor,.lvh,.lvh-logo .glayer,.lvh-vid,.lvh-copy,.lvh-copy p,.lvh-tabs,
+  #lvd:is(.is-open,.is-leaving),#lvd :is(.lvh-anchor,.lvh,.lvh-screen,.lvh-logo .glayer,.lvh-vid,.lvh-copy,.lvh-copy p,.lvh-tabs,
     .lvh-companion,.lvh-sticker,.lvh-verso,.dc-sf .sf-touch .sfv,.dc-sf .sf-touch .sfpile,.dc-sf .sfv-g>.sf-key,.dc-sf .sf-lab,#lvd-x){transition:none!important}
 }
 /* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
@@ -17627,6 +17633,9 @@ function installerBoutonsPerfo(selecteur){
     /* Greatness ouvre le récit au-dessus de l'accueil. Les scènes correspondent aux usages dans le menu. */
     const DISC=(()=>{
       const el=$('lvd'), diagD={ouvertures:0, parScroll:0};
+      const style=getComputedStyle(el);
+      const rythme=parseFloat(style.getPropertyValue('--lvh-duree'));
+      const courbe=style.getPropertyValue('--lvh-ease').trim();
       const ecrans=[...el.querySelectorAll('.lvh-screen')];
       const apercus=ecrans.map(ecran=>[...ecran.querySelectorAll('[data-preview]')]);
       const fichesInfo=[...el.querySelectorAll('[data-info]')];
@@ -17692,7 +17701,7 @@ function installerBoutonsPerfo(selecteur){
          exact, ANNEAU = la ville ; les spots NOW ont le même battement que sur le radar et la carte. Il ne tourne que sur son écran, à 30 i/s ;
          mouvement réduit = une image fixe. */
       const RADAR=(()=>{
-        let raf=0, cv=null, last=0;
+        let raf=0, cv=null, last=0, extinction=0;
         const reduit=matchMedia('(prefers-reduced-motion: reduce)');
         /* Un échantillon de chacun des trois temps du Club, en point exact ou en ville. */
         const SPOTS=[
@@ -17738,8 +17747,14 @@ function installerBoutonsPerfo(selecteur){
           if(!reduit.matches) raf=requestAnimationFrame(dessiner);
         }
         reduit.addEventListener('change',()=>{ if(cv&&!raf) raf=requestAnimationFrame(dessiner); });
-        return { on(c){ cv=c; if(!raf) raf=requestAnimationFrame(dessiner); },
-                 off(){ if(raf) cancelAnimationFrame(raf); raf=0; cv=null; },
+        function arreter(){ cancelAnimationFrame(raf); raf=0; cv=null; extinction=0; }
+        return { on(c){ clearTimeout(extinction); extinction=0; cv=c; if(!raf) raf=requestAnimationFrame(dessiner); },
+                 off(delai=0){
+                   if(delai&&extinction&&!reduit.matches) return;
+                   clearTimeout(extinction);
+                   if(cv&&delai&&!reduit.matches) extinction=setTimeout(arreter,delai);
+                   else arreter();
+                 },
                  tourne:()=>!!raf, spots:()=>SPOTS.length };
       })();
       function illustrer(){
@@ -17748,18 +17763,24 @@ function installerBoutonsPerfo(selecteur){
         vol=el.querySelector('.lvh-travel');
         apercus[0][0].querySelector('.paper-key').innerHTML=clonerLogo('lvdk-',' lvh-key-logo');
       }
-      let ouvertureTimer=0, sceneActive='';
+      let ouvertureTimer=0, videoTimer=0, sceneActive='';
       const mouvementReduit=()=>RMQ.matches;
-      function video(on){
+      function video(on,delai=0){
         const w=$('lvd-vid'), v=w?.querySelector('video');
         if(!v) return;
-        if(!on||mouvementReduit()){ v.pause(); return; }
+        if(!on&&delai&&videoTimer&&!mouvementReduit()) return;
+        clearTimeout(videoTimer); videoTimer=0;
+        if(!on||mouvementReduit()){
+          const arreter=()=>{ videoTimer=0; v.pause(); if(v.readyState) v.currentTime=0; };
+          if(delai&&!v.paused&&!mouvementReduit()) videoTimer=setTimeout(arreter,delai);
+          else arreter();
+          return;
+        }
         if(!v.hasAttribute('src')){
           v.addEventListener('loadeddata',()=>w.classList.add('is-pret'),{once:true});
           v.addEventListener('error',()=>w.classList.remove('is-pret'),{once:true});
           v.src=VIDEO;
         }
-        v.currentTime=0;
         v.play().catch(()=>{});
       }
       const encre=(()=>{
@@ -17807,9 +17828,9 @@ function installerBoutonsPerfo(selecteur){
         if(mouvementReduit()){ encre.vers(1,0,ouvrirGrind); return; }
         const fondre=()=>{
           poserGrind('is-logo');
-          encre.vers(1,1550,()=>{
+          encre.vers(1,rythme,()=>{
             poserGrind('is-logo','is-melt');
-            ouvertureTimer=setTimeout(ouvrirGrind,580);
+            ouvertureTimer=setTimeout(ouvrirGrind,rythme*.46);
           });
         };
         if(delai) ouvertureTimer=setTimeout(fondre,delai);
@@ -17819,10 +17840,10 @@ function installerBoutonsPerfo(selecteur){
         clearTimeout(ouvertureTimer);
         const forme=$('lvd-sf').classList;
         const ouvert=forme.contains('is-grind');
-        const retrouver=()=>{ poserGrind('is-logo'); encre.vers(0,680); };
+        const retrouver=()=>{ poserGrind('is-logo'); encre.vers(0,rythme*.73); };
         if(mouvementReduit()||!ouvert){ retrouver(); return; }
         poserGrind('is-logo','is-melt');
-        ouvertureTimer=setTimeout(retrouver,210);
+        ouvertureTimer=setTimeout(retrouver,rythme*.2);
       }
       function conter(scene, apercu){
         if(scene===sceneActive&&apercu===el.dataset.preview) return;
@@ -17833,11 +17854,11 @@ function installerBoutonsPerfo(selecteur){
         if(spatial()) $('gate-enter').inert=apercu!=='totehm'||el.classList.contains('is-arriving');
         clearTimeout(ouvertureTimer);
         if(el.classList.contains('is-arriving')) poserGrind('is-logo');
-        else if(apercu==='totehm') deplierGrind(precedent==='inspiration'?320:150);
+        else if(apercu==='totehm') deplierGrind(rythme*(precedent==='inspiration'?.42:.18));
         else replierGrind();
-        if(scene!=='higher') video(false);
+        if(scene!=='higher') video(false,rythme);
         const radar=scene==='club' && el.querySelector('.dc-radar');
-        if(radar) RADAR.on(radar); else RADAR.off();
+        if(radar) RADAR.on(radar); else RADAR.off(rythme);
       }
       apercus.forEach((touches,index)=>{
         for(const [i,touche] of touches.entries()){
@@ -17887,7 +17908,7 @@ function installerBoutonsPerfo(selecteur){
         trajet=null;
         if(mouvementReduit()||!vol.animate){ fin(); return; }
         const image=p=>({transform:'translate('+p.x+'px,'+p.y+'px)'});
-        const animation=trajet=vol.animate([image(de),image(a)],{duration:duree,easing:'cubic-bezier(.38,0,.24,1)',fill:'both'});
+        const animation=trajet=vol.animate([image(de),image(a)],{duration:duree,easing:courbe,fill:'both'});
         animation.finished.then(()=>{ if(trajet===animation) fin(); },()=>{});
       }
       function ouvrir(parScroll){
@@ -17899,8 +17920,8 @@ function installerBoutonsPerfo(selecteur){
         if(parScroll===true) diagD.parScroll++;
         derniereRoue=sommeRoue=0;
         const maintenant=Date.now();
-        sourdine=maintenant+(parScroll?760:0);
-        sourdineFin=maintenant+(parScroll?1500:0);
+        sourdine=maintenant+(parScroll?rythme:0);
+        sourdineFin=sourdine+(parScroll?rythme*.3:0);
         el.classList.toggle('is-spatial',voyage);
         el.classList.toggle('is-overlay',!voyage);
         el.setAttribute('role',voyage?'region':'dialog');
@@ -17924,7 +17945,7 @@ function installerBoutonsPerfo(selecteur){
         if(voyage) $('gate-enter').inert=true;
         body.classList.add('is-dc'); el.classList.add('is-open');
         el.focus({preventScroll:true});
-        glisser(ecart(de,centre(vol)),{x:0,y:0},1250,()=>{
+        glisser(ecart(de,centre(vol)),{x:0,y:0},rythme,()=>{
           trajet?.cancel(); trajet=null;
           el.classList.remove('is-arriving');
           bouge=false;
@@ -17937,6 +17958,7 @@ function installerBoutonsPerfo(selecteur){
       }
       function rendreAccueil(){
         clearTimeout(ouvertureTimer);
+        RADAR.off(); video(false);
         encre.rendre();
         if(spatial()){
           logoOrigine.insertBefore(logo,logoSuivant);
@@ -17960,7 +17982,7 @@ function installerBoutonsPerfo(selecteur){
         if(el.classList.contains('is-leaving')){ if(then) auRetour.push(then); return; }
         if(!ouvert){ if(then) then(); return; }
         if(then) auRetour.push(then);
-        ouvert=false; bouge=true; dc.activer(false); RADAR.off(); video(false);
+        ouvert=false; bouge=true; dc.activer(false); RADAR.off(rythme); video(false,rythme);
         stage.inert=true;
         if(spatial()) $('gate-enter').inert=true;
         /* Garde le cadre à sa position présente même si les slides sont encore en mouvement. */
@@ -17970,30 +17992,30 @@ function installerBoutonsPerfo(selecteur){
         el.classList.add('is-leaving');
         replierGrind();
         if(spatial()){ vue='c'; poser(vue); socle(vue); }
-        revenir(arrive?Math.max(300,Math.min(temps,1020)):1180);
+        revenir(arrive?Math.max(300,Math.min(temps,rythme*.85)):rythme);
       }
       el.addEventListener('wheel',e=>{
         if(el.classList.contains('is-leaving')){ e.preventDefault(); e.stopImmediatePropagation(); return; }
         if(!ouvert||e.target.closest('[data-dc-libre]')) return;
         const n=Date.now();
         const arrive=el.classList.contains('is-arriving');
-        if(!spatial()&&!arrive&&n>=sourdine) return;
         e.preventDefault(); e.stopImmediatePropagation();
         if(n<sourdine){
           sourdine=Math.max(sourdine,Math.min(n+200,sourdineFin));
           return;
         }
-        if(arrive||!spatial()) return;
+        if(arrive) return;
         const f=e.deltaMode===1?16:e.deltaMode===2?H():1, dy=e.deltaY*f;
         if(Math.abs(dy)<=1.25*Math.abs(e.deltaX*f)) return;
         if(n-derniereRoue>180||sommeRoue*dy<0) sommeRoue=0;
         derniereRoue=n; sommeRoue+=dy;
         if(Math.abs(sommeRoue)<36) return;
         const haut=sommeRoue>0; sommeRoue=0;
-        sourdine=n+600;
+        sourdine=n+(mouvementReduit()?500:rythme);
+        sourdineFin=sourdine+350;
         if(haut) dc.suivant();
         else if(dc.index()>0) dc.precedent();
-        else fermer();
+        else if(spatial()) fermer();
       },{capture:true,passive:false});
       el.addEventListener('touchstart',e=>{
         retourTouche=e.touches.length===1&&!e.target.closest('[data-dc-libre],button')?e.touches[0].clientY:null;

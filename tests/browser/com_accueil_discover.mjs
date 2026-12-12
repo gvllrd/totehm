@@ -12,12 +12,15 @@ const capture=(pg,nom)=>out&&pg.screenshot({path:join(out,nom+'.png')});
 const etat=pg=>pg.evaluate(()=>window.__totehm_discover());
 const pret=(pg,scene)=>pg.waitForSelector('#lvd.is-open[data-scene="'+scene+'"][data-etape="2"]');
 const calme=pg=>pg.waitForFunction(()=>!window.__totehm_lv().bouge);
+const transitions=pg=>pg.waitForFunction(()=>!document.getElementById('lvd').getAnimations({subtree:true})
+  .some(a=>a instanceof CSSTransition&&(a.pending||a.playState==='running')));
 const badge=(pg,mode)=>pg.waitForFunction(mode=>{
   const autocollant=document.querySelector('#lvd [data-badge="'+mode+'"]');
   return getComputedStyle(autocollant).opacity==='1';
 },mode);
 const photo=async(pg,nom)=>{
-  await pg.waitForTimeout(540);
+  if(!out) return;
+  await transitions(pg);
   await capture(pg,nom);
 };
 const host=viewport=>record?{newContext:options=>browser.newContext({...options,recordVideo:{dir:out,size:viewport}})}:browser;
@@ -115,7 +118,7 @@ try{
       };
       const duree=animation.effect.getTiming().duration;
       const premier=lire(0), milieu=lire(duree/2), dernier=lire(duree-1);
-      if(duree<1200) throw new Error('Le glissement est trop court');
+      if(duree<1500) throw new Error('Le glissement est trop court');
       animation.currentTime=instant;
       return {premier,milieu,dernier,grindFerme:document.getElementById('lvd-sf').classList.contains('is-logo'),
         fondMasque:getComputedStyle(paper.parentNode,'::after').visibility==='hidden'};
@@ -128,6 +131,14 @@ try{
       assert(Math.abs(etape.width-commandes.largeur)<.5&&Math.abs(etape.height-commandes.largeur)<.5,JSON.stringify(voyage));
     }
     await pret(pg,'totehm'); await calme(pg);
+    const tempo=await pg.evaluate(()=>{
+      const recit=document.getElementById('lvd');
+      return ['.lvh-anchor','.lvh-pp','.lvh-companion'].map(sel=>{
+        const style=getComputedStyle(recit.querySelector(sel));
+        return style.transitionDuration.split(',').map(d=>parseFloat(d));
+      });
+    });
+    assert(tempo.every(n=>n.includes(1.55)),JSON.stringify(tempo));
     assert(await pg.evaluate(()=>window.__papierV31===document.querySelector('#lvd .sfv-g #gate-logo')));
     assert.equal(await pg.locator('#lv #lvd').getAttribute('role'),'region');
     assert(await pg.locator('#lvd-x').isVisible());
@@ -148,6 +159,7 @@ try{
     for(const mode of ['telegram','chatgpt']){
       await pg.locator('#lvd-tab-'+mode).click(); await pret(pg,'totehm');
       await badge(pg,mode);
+      await transitions(pg);
       assert.equal(await pg.locator('#lvd .lvh-talk').count(),0);
       assert(await pg.locator('#lvd-sf.is-logo:not(.is-melt)').count());
       const liaison=await pg.evaluate(mode=>{
@@ -190,17 +202,18 @@ try{
     assert.equal(new URL(pg.url()).pathname,'/totehm');
     await info(pg,'money');
     await photo(pg,'mode-money-'+nom);
-    await pg.waitForTimeout(700);
+    await transitions(pg);
     await pg.keyboard.press('ArrowUp'); await pret(pg,'higher');
     assert.equal((await etat(pg)).i,2);
     assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
     assert(await pg.locator('#lvd-copy-higher').isVisible());
     await photo(pg,'slide-3-stoner-'+nom);
-    await pg.waitForTimeout(700);
+    await transitions(pg);
     await pg.keyboard.press('ArrowUp'); await pret(pg,'club');
     assert.equal((await etat(pg)).i,3);
     assert((await etat(pg)).radar);
     assert(!(await pg.getByRole('button',{name:'Next',exact:true}).isVisible()));
+    await transitions(pg);
     await photo(pg,'slide-4-figher-'+nom);
     await retourContinu(pg);
     await pg.waitForSelector('body.lv-c:not(.is-dc)');
@@ -210,11 +223,11 @@ try{
       await pg.mouse.move(400,370); await pg.mouse.wheel(0,110);
       await pret(pg,'totehm'); await calme(pg);
       assert((await etat(pg)).parScroll===1);
-      await pg.waitForTimeout(780);
+      await transitions(pg);
       await pg.mouse.wheel(0,100); await pret(pg,'inspiration');
-      await pg.waitForTimeout(700);
+      await transitions(pg);
       await pg.mouse.wheel(0,-100); await pret(pg,'totehm');
-      await pg.waitForTimeout(550);
+      await transitions(pg);
       await pg.mouse.wheel(0,-100);
       await pg.waitForSelector('body.lv-c:not(.is-dc)');
     }else{
