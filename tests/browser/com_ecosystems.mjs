@@ -35,7 +35,8 @@ try{
     const texte=pg.locator('#lvd-copy-totehm');
     ok(await texte.isVisible(),'GREATNESS · le Paper présente le texte');
     await info.click();
-    ok(!await texte.isVisible(),'GREATNESS · la touche Paper referme le texte');
+    await texte.waitFor({state:'hidden'});
+    ok(await info.getAttribute('aria-expanded')==='false','GREATNESS · la touche Paper referme le texte');
     await pg.locator('#lvd-x').click();
     await pg.waitForSelector('#lvd',{state:'hidden'});
   }
