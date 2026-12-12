@@ -9,7 +9,7 @@
 //           l'annonce tant qu'elle est tenue) ;
 //       2 · Stripe Checkout, session de 30 minutes ;
 //       3 · le webhook (`product: resale`) appelle `art_settle` : la
-//           propriété change de main, 7 % de redevance à TOTEHM, 93 % au
+//           propriété change de main, redevance historique des autres œuvres et crédit au
 //           grand livre du vendeur (`member_ledger`), versés par le
 //           virement mensuel existant. Pas de Stripe Connect.
 // what : { url, amount, currency } | { error }
@@ -18,6 +18,7 @@
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, SITE_SPACE } from "../_shared/origins.ts";
+import { paperCheckout, UUID_PATTERN } from "../_shared/paper-checkout.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
 
@@ -28,7 +29,6 @@ const admin = createClient(
 );
 
 const SESSION_MIN = 30;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
   const headers = corsHeaders(req.headers.get("origin"), SITE_SPACE);
@@ -46,7 +46,17 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch (_) { /* body vide */ }
   const edition = typeof body.edition_id === "string" ? body.edition_id : "";
-  if (!UUID.test(edition)) return json({ error: "edition_required" }, 400);
+  if (!UUID_PATTERN.test(edition)) return json({ error: "edition_required" }, 400);
+
+  const { data: existing, error: editionErr } = await admin.from("art_editions")
+    .select("artworks!inner(slug)").eq("id", edition).maybeSingle();
+  if (editionErr) return json({ error: "try_again" }, 503);
+  const artwork = existing?.artworks as unknown as { slug: string } | null | undefined;
+  if (artwork?.slug.startsWith("totehmpaper-")) return json({ error: "paper_resale_closed" }, 503);
+  if (artwork?.slug === "totehmpaper") {
+    const result = await paperCheckout(admin, user.id, edition);
+    return json(result.body, result.status);
+  }
 
   const { data: r, error: rErr } = await admin.rpc("art_resale_reserve", { p_edition: edition, p_buyer: user.id });
   if (rErr) {

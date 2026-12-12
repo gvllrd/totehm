@@ -6,7 +6,7 @@
 
   ⚠️ CETTE PAGE NE DÉCIDE RIEN. Le prix, le stock, la propriété, la
   redevance : la base les dit (`market_view`, `my_collection`), Stripe
-  encaisse (`artwork-checkout`, `market-checkout`, `higher-checkout`), le
+  encaisse (`market-checkout`, `higher-checkout`), le
   webhook règle (`art_settle`). Un faux marché dans le front serait un
   marché qui ment — brief : « ne pas construire de fausse marketplace ».
 
@@ -351,7 +351,7 @@ html{color-scheme:dark}main{max-width:1240px;padding:100px 28px 80px}.gallery-ba
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {createMarketPaperView} from './market-paper-view.mjs';
-import {LISBON_PAPER,readLisbonPaperQuote} from './paper-offer.mjs';
+import {PAPER as THP,LEGACY_LISBON_PAPER,readPaperQuote,readPaperStatus} from './paper-offer.mjs';
 const paperView=createMarketPaperView();
 const SB_URL = 'https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
@@ -519,11 +519,11 @@ async function ssoLogout(sb){
 }
 
 const BUILD='2026-11-10-coin-membre';
-const THP = 'totehmpaper';
-const isPaper=work=>[THP,LISBON_PAPER].includes(work.slug)||work.collection===THP;
-let lisbonQuote=null;
-const S = { me:null, tab:'market', mv:null, mine:null, col:null, detail:null, busy:false, polls:0 };
-let marketSeq=0, mineSeq=0, detailSeq=0, previousFocus=null, originalOverflow='';
+const isPaper=work=>[THP,LEGACY_LISBON_PAPER].includes(work.slug)||work.collection===THP;
+const touchOnly=matchMedia('(pointer:coarse) and (any-hover:none)').matches;
+const canResellPaper=()=>S.paper?.resale_open===true&&S.quote?.resale_open===true;
+const S = { me:null, tab:'market', mv:null, mine:null, col:null, detail:null, busy:false, polls:0, paper:null, quote:null };
+let marketSeq=0, mineSeq=0, detailSeq=0, paperSeq=0, previousFocus=null, originalOverflow='';
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 window.__totehm_market = () => ({ build: BUILD, signed_in: !!S.me, tab: S.tab, collection: S.col,
   can_buy_art: !!S.mv?.can_buy_art, collections: (S.mv?.collections || []).length, works: (S.mv?.works || []).length,
@@ -594,24 +594,26 @@ function listingCard(l){
     '<span class="pr"><b>' + money(l.price_cents, l.currency) + '</b>' + (l.mine ? '<span class="tag dim">mine</span>' : l.reserved ? '<span>held</span>' : '<span>buy</span>') + '</span></div></button>';
 }
 function workCard(w){
-  if(w.preview)return '<button class="card" type="button" data-art="'+LISBON_PAPER+'">'+mediaHTML(w)+
-   '<div class="meta"><span class="ti">'+esc(w.title)+'</span><span class="pr"><b>'+money(w.price_cents,w.currency)+
-   '</b><span>Edition in preparation</span></span></div></button>';
-  const out = w.available <= 0;
+  if(w.slug===THP){
+    const price=S.quote?money(S.quote.amount,S.quote.currency):'—';
+    const open=S.quote?.primary_open===true&&S.quote.left>0;
+    return '<button class="card" type="button" data-art="'+THP+'">'+mediaHTML(w)+
+      '<div class="meta"><span class="ti">TOTEHM Paper</span><span class="pr"><b>'+price+
+      '</b><span>'+(open?'collect':'discover')+'</span></span></div></button>';
+  }
   return '<button class="card" type="button" data-art="' + esc(w.slug) + '">' + mediaHTML(w) +
     '<div class="meta"><span class="co">' + esc(COLNAME(w.collection)) + '</span><span class="ti">' + esc(w.title) + '</span>' +
-    '<span class="cap">' + (out ? 'all owned' : num(w.available) + ' of ' + num(w.edition_total) + ' left') + (w.listed ? ' · ' + w.listed + ' resale' : '') + '</span>' +
-    '<span class="pr"><b>' + (out ? (w.floor_cents ? 'from ' + money(w.floor_cents, w.currency) : '—') : money(w.price_cents, w.currency)) + '</b><span>' + (out ? (w.listed ? 'resale' : 'owned') : 'collect') + '</span></span></div></button>';
+    (w.listed ? '<span class="pr"><span>view resale</span></span>' : '') + '</div></button>';
 }
+
 function renderMarket(){
-  const L = (S.mv.listings || []).filter(l => !S.col || l.collection === S.col), W = (S.mv.works || []).filter(w => !S.col || w.collection === S.col);
-  if(lisbonQuote&&!lisbonQuote.sales_enabled&&!S.col&&!W.some(w=>w.slug===LISBON_PAPER)){
-   W.unshift(lisbonPreview());
-  }
+  const L = (S.mv.listings || []).filter(l => (!S.col || l.collection === S.col) &&
+    (!isPaper(l) || (S.quote?.resale_open===true && l.slug===THP && l.currency==='eur')));
+  const W = (S.mv.works || []).filter(w => (!S.col || w.collection === S.col) && w.slug!==LEGACY_LISBON_PAPER);
   let h = collectionStrip();
 
   if(L.length) h += '<div class="sec"><span class="cap">for resale · <b>' + L.length + '</b></span><div class="grid">' + L.map(listingCard).join('') + '</div></div>';
-  h += '<div class="sec"><span class="cap">collect · <b>' + W.length + '</b></span>' + (W.length ? '<div class="grid">' + W.map(workCard).join('') + '</div>' : '<div class="empty">nothing here yet</div>') + '</div>';
+  h += '<div class="sec"><span class="cap">artworks · <b>' + W.length + '</b></span>' + (W.length ? '<div class="grid">' + W.map(workCard).join('') + '</div>' : '<div class="empty">nothing here yet</div>') + '</div>';
   $('view').innerHTML = h; wakeMedia($('view'));
 }
 
@@ -621,7 +623,7 @@ function renderCollections(){
   $('view').innerHTML = C.length ? '<div class="cols">' + C.map(c => '<button class="col" type="button" data-col="' + esc(c.slug) + '">' +
     mediaHTML((S.mv.works||[]).find(w=>w.collection===c.slug)||{title:c.title,collection:c.slug})+'<span class="cap">' + esc(c.kind || '') + '</span><span class="h">' + esc(c.title) + '</span>' + (c.tagline ? '<p>' + esc(c.tagline) + '</p>' : '') +
     '<span class="nums"><span><b>' + num(c.works) + '</b>works</span><span><b>' + num(c.owned) + '</b>/ ' + num(c.copies) + ' owned</span>' +
-    '<span><b>' + num(c.listed) + '</b>for resale</span><span><b>' + (c.resale ? c.royalty_pct + '%' : '—') + '</b>royalty</span></span></button>').join('') + '</div>'
+    '<span><b>' + num(c.listed) + '</b>for resale</span><span><b>' + (c.slug===THP ? (S.quote?.resale_open===true?'9%':'—') : c.resale ? c.royalty_pct + '%' : '—') + '</b>royalty</span></span></button>').join('') + '</div>'
     : '<div class="empty">no collection yet</div>';
   wakeMedia($('view'));
 }
@@ -634,7 +636,8 @@ function renderMine(){
   let h = '';
   /* Le solde vient du GRAND LIVRE (_balances), par devise — jamais calculé ici. */
   const bal = (Array.isArray(M.balances) ? M.balances : []).filter(b => b.pending_cents || b.earned_cents);
-  h += '<details class="payout"><summary>Payout settings · manual transfer on the 1st</summary><div class="kv">' +
+  const payoutTitle=I.some(isPaper)?'Payout settings':'Payout settings · manual transfer on the 1st';
+  h += '<details class="payout"><summary>'+payoutTitle+'</summary><div class="kv">' +
     (P.method ? '<div><span>' + esc(P.method === 'iban' ? 'IBAN' : 'PayPal') + '</span><b>…' + esc(P.fin || '') + '</b></div>' : '<div><span>no payout method yet — needed to sell</span></div>') +
     bal.map(b => '<div><span>to be paid to me</span><b>' + money(b.pending_cents, b.currency) + '</b></div>').join('') + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><select class="in" id="po-m" style="width:110px"><option value="iban">IBAN</option><option value="paypal">PayPal</option></select>' +
@@ -642,12 +645,15 @@ function renderMine(){
     '<button class="btn" data-po="1" type="button">Save</button></div><div class="note" id="po-n"></div></details>';
   const payoutHTML=h;h='<div class="mine-intro"><b>'+I.length+'</b> '+(I.length===1?'piece':'pieces')+' · my collection</div>';
   h += '<div class="sec"><span class="cap">owned</span>' + (I.length ? '<div class="rows">' + I.map(it => {
-      const L = it.listed, royalty = it.royalty_pct ?? 7;
-      const acts = !it.resale ? '<span class="cap">not for resale</span>'
-        : L ? '<span class="cap">listed · <b>' + money(L.price_cents, L.currency) + '</b>' + (L.reserved ? ' · a buyer is paying' : '') + '</span>' +
+      const L = it.listed, paper = isPaper(it), royalty = paper ? 9 : it.royalty_pct ?? 7;
+      const currency = paper ? 'eur' : it.currency || 'eur';
+      const paused = paper && (it.slug!==THP || !canResellPaper() || !S.paper?.owned);
+      const acts = !it.resale && !L ? '<span class="cap">not for resale</span>'
+        : L ? '<span class="cap">listed · <b>' + money(L.price_cents, L.currency) + '</b>' + (L.reserved ? ' · a buyer is paying' : paper&&(paused||L.currency!=='eur')?' · unavailable for new purchases':'') + '</span>' +
               (L.reserved ? '' : '<button class="btn" data-unlist="' + esc(it.edition_id) + '" type="button">Unlist</button>')
-        : '<input class="in" inputmode="decimal" placeholder="price ' + esc((it.currency || 'eur').toUpperCase()) + '" data-pin="' + esc(it.edition_id) + '">' +
-          '<button class="btn main" data-list="' + esc(it.edition_id) + '" data-roy="' + royalty + '" data-cur="' + esc(it.currency || 'eur') + '" type="button">List for resale</button>';
+        : paused ? '<span class="cap">Paper resale unavailable</span>'
+        : '<input class="in" inputmode="decimal" placeholder="price ' + esc(currency.toUpperCase()) + '" data-pin="' + esc(it.edition_id) + '">' +
+          '<button class="btn main" data-list="' + esc(it.edition_id) + '" data-roy="' + royalty + '" '+(paper?'data-paper-list="1" ':'')+'data-cur="' + esc(currency) + '" type="button">List for resale</button>';
       return '<div class="row"><button class="art-open" type="button" data-art="'+esc(it.slug)+'" aria-label="Open '+esc(it.title).replaceAll('"','&quot;')+'">' + mediaHTML(it) + '</button><div><span class="cap">' + esc(it.collection_title || COLNAME(it.collection)) + '</span>' +
         '<div class="ti">' + esc(it.title) + '</div><span class="cap">№ ' + num(it.edition) + ' / ' + num(it.of) + ' · since ' + esc(new Date(it.acquired_at).toLocaleDateString('en-GB')) +
         (it.paid_cents != null ? ' · paid ' + money(it.paid_cents, it.paid_currency) : '') + '</span>' +
@@ -659,14 +665,11 @@ function renderMine(){
   $('view').innerHTML = h; wakeMedia($('view'));
   $('view').querySelectorAll('[data-pin]').forEach(i => i.addEventListener('input', () => {
     const c = Math.round(parseFloat(i.value.replace(',', '.'))*100), b = $('view').querySelector('[data-list="' + i.dataset.pin + '"]'), n = $('n-' + i.dataset.pin);
-    n.className = 'note'; n.textContent = c > 0 ? 'I receive ' + money(seller(c, +b.dataset.roy), b.dataset.cur) + ' · ' + b.dataset.roy + '% to TOTEHM' : '';
+    n.className = 'note'; n.textContent = c > 0 ? (b.dataset.paperList?'Estimated seller share ':'I receive ') + money(seller(c, +b.dataset.roy), b.dataset.cur) + ' · ' + b.dataset.roy + '% to TOTEHM' : '';
   }));
 }
 
 /* ── LA FICHE ─────────────────────────────────────────────────────── */
-function lisbonPreview(){
- return{slug:LISBON_PAPER,title:lisbonQuote.title,price_cents:lisbonQuote.amount,currency:lisbonQuote.currency,preview:true};
-}
 async function openArt(slug,source=null){
   const seq=++detailSeq, sheet=$('sheet'), opening=!sheet.classList.contains('is-open');
   if(opening){previousFocus=document.activeElement;originalOverflow=document.body.style.overflow;}
@@ -679,9 +682,7 @@ async function openArt(slug,source=null){
   history[opening&&new URL(location.href).searchParams.get('art')!==slug?'pushState':'replaceState'](
    {...history.state,marketSheet:opening?new URL(location.href).searchParams.get('art')!==slug:history.state?.marketSheet},'',u.pathname+u.search);
   $('sheet').classList.toggle('is-loading-from-paper',!!source);
-  const {data,error}=slug===LISBON_PAPER&&lisbonQuote&&!lisbonQuote.sales_enabled
-   ? {data:{...S.mv,detail:lisbonPreview()},error:null}
-   : await sb.rpc('market_view',{p_collection:null,p_slug:slug});
+  const {data,error}=await sb.rpc('market_view',{p_collection:null,p_slug:slug});
   if(seq!==detailSeq||!sheet.classList.contains('is-open'))return;
   sheet.classList.remove('is-loading-from-paper');
   if(error||!data?.detail){if(error)console.error('[market_detail]',error.message);$('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Back</button><div class="empty">'+(error?'this work is unavailable — try again':'this work does not exist')+'</div>';return;}
@@ -692,59 +693,56 @@ async function openArt(slug,source=null){
 
 function paintArt(mv){
   const d = S.detail, thp = isPaper(d), coll = (mv.collections || []).find(c => c.slug === d.collection) || {};
-  const experience=d.slug===LISBON_PAPER?'/get_higher?paper=1&edition=lisbon&from=market':({totehmpaper:'/get_higher?paper=1&from=market',quantum:'/origins','play-the-lisbon-street':'/play_lisbon_street'})[d.collection];
+  const experience=d.slug===LEGACY_LISBON_PAPER?'/get_higher?paper=1&edition=lisbon&from=market':({totehmpaper:'/get_higher?paper=1&from=market',quantum:'/origins','play-the-lisbon-street':'/play_lisbon_street'})[d.collection];
   const O = d.owners || [], forSale = O.filter(o => o.price_cents != null && !o.mine), mine = O.filter(o => o.mine);
-  const waiver = '<label class="waiver"><input type="checkbox" id="wv"> I ask for immediate access to this digital work and give up my 14-day withdrawal right.</label>';
+  const legacyPaper = thp && d.slug!==THP;
+  const paperResale = d.slug===THP && canResellPaper() && S.paper?.owned===false;
   let buy = '';
   if(mine.length) buy += '<span class="tag">owned · № ' + mine.map(o => num(o.edition)).join(', ') + '</span>';
-  if(!d.preview&&d.available>0&&!(d.slug===THP&&mine.length)){
-    const gate = !thp && S.me && !mv.can_buy_art;
-    buy += '<div class="kv"><div><span>from the studio</span><b>' + money(d.price_cents, d.currency) + '</b></div><div><span>left</span><b>' + num(d.available) + ' / ' + num(d.edition_total) + '</b></div></div>' +
-      /* 02/10 — la porte FIGHER : THP + une Habit Box. `mv.door` dit ce qui manque. */
-      (gate ? (mv.door?.thp
-                ? '<span class="cap">one Habit Box is required · <button class="lnk" data-habit="1" type="button">write one Habit Box</button></span>'
-                : '<span class="cap">TOTEHMPAPER is required · <button class="lnk" data-art="' + THP + '" type="button">get my TOTEHMPAPER</button></span>')
-            : S.me ? waiver + '<button class="btn main" data-buy="primary" type="button">Buy · ' + money(d.price_cents, d.currency) + '</button>' : '');
-  } else if(!d.preview&&!mine.length) buy += '<span class="cap">every copy from the studio is owned' + (forSale.length ? ' · buy one on resale below' : '') + '</span>';
-  if(!S.me&&(d.available>0||forSale.length))buy+='<button class="btn main" data-login="1" type="button">Connect</button>';
-  const lisbonStory=d.slug===LISBON_PAPER?'<p class="paper-story">A numbered digital artwork by Wah. Explore the <a href="https://www.higher.boutique/streetwear">Streetwear catalogue</a>. Garments are sold separately.</p>':'';
+  if(thp){
+    if(!legacyPaper){
+      if(S.quote)buy+='<div class="kv"><div><span>from the studio</span><b>'+money(S.quote.amount,S.quote.currency)+'</b></div></div>';
+      if(S.paper?.owned!==true)buy+='<a class="btn main" href="/paper">'+(S.quote?.primary_open===true&&S.quote.left>0?'Get a TOTEHM Paper':'Discover TOTEHM Paper')+'</a>';
+      if(S.quote?.resale_open!==true)buy+='<span class="cap">Paper resale is currently closed</span>';
+    }else buy+='<span class="cap">Historical edition</span>';
+  }else if(forSale.length){
+    buy+='<span class="cap">Resale listings are below</span>';
+  }
+  if(!thp&&!S.me&&forSale.length)buy+='<button class="btn main" data-login="1" type="button">Connect</button>';
   const owners = O.length ? O.map(o => '<div class="own"><span>№ ' + num(o.edition) + ' · <b>' + esc(o.owner) + '</b>' + (o.mine ? ' · mine' : '') + '</span>' +
       (o.price_cents != null ? (o.mine ? '<span class="cap">listed ' + money(o.price_cents, o.currency) + '</span>'
-        : o.reserved||!S.me ? '<span class="cap">'+(o.reserved?'held':money(o.price_cents,o.currency))+'</span>' : '<button class="btn" data-resale="' + esc(o.edition_id) + '" data-p="' + o.price_cents + '" data-c="' + esc(o.currency) + '" type="button">Buy · ' + money(o.price_cents, o.currency) + '</button>')
+        : o.reserved||!S.me||(thp&&(!paperResale||o.currency!=='eur')) ? '<span class="cap">'+(o.reserved?'held':thp&&o.currency!=='eur'?'historical listing':money(o.price_cents,o.currency))+'</span>' : '<button class="btn" data-resale="' + esc(o.edition_id) + '" data-p="' + o.price_cents + '" data-c="' + esc(o.currency) + '" type="button">Buy · ' + money(o.price_cents, o.currency) + '</button>')
       : '<span class="cap">' + esc(new Date(o.since).toLocaleDateString('en-GB')) + '</span>') + '</div>').join('')
     : '<div class="cap">no owner yet</div>';
   const hist = (d.history || []).map(t => '<div><span>' + esc(new Date(t.at).toLocaleDateString('en-GB')) + ' · № ' + num(t.edition) + ' · ' + esc(t.kind) + '</span><b>' + money(t.price_cents, t.currency) + '</b></div>').join('');
   const slugs=artSlugs(),index=slugs.indexOf(d.slug);
   const nav=slugs.length>1&&index>=0?'<nav class="detail-nav" aria-label="Explore artworks"><button class="lnk" type="button" data-step="-1"'+(index===0?' disabled':'')+'>Previous</button><span class="cap">'+(index+1)+' / '+slugs.length+'</span><button class="lnk" type="button" data-step="1"'+(index===slugs.length-1?' disabled':'')+'>Next</button></nav>':'';
   $('sh').innerHTML = '<button class="lnk x" data-x="1" type="button">Back</button>'+nav +
-    '<span class="cap">' + esc(coll.title || COLNAME(d.collection)) + (coll.resale ? ' · resale ' + coll.royalty_pct + '% royalty' : '') + '</span>' +
-    '<h2>' + esc(d.title) + '</h2>' +
-    (d.preview?'<p class="paper-price">'+money(d.price_cents,d.currency)+' · Edition in preparation</p>':'') + mediaHTML(d, true) +(experience?'<a class="lnk" '+(thp?'data-paper-discover href="'+experience+'&discover=1"':'href="'+experience+'"')+'>'+(thp?'Discover':'Experience')+'</a>':'')+lisbonStory+
+    '<span class="cap">' + esc(coll.title || COLNAME(d.collection)) + (d.slug===THP ? (S.quote?.resale_open===true?' · resale 9% commission':'') : coll.resale ? ' · resale ' + coll.royalty_pct + '% royalty' : '') + '</span>' +
+    '<h2>' + esc(d.slug===THP?'TOTEHM Paper':d.title) + '</h2>' +
+    mediaHTML(d, true)+(experience?'<a class="lnk" '+(thp?(touchOnly?'href="/discover"':'data-paper-discover href="'+experience+'&discover=1"'):'href="'+experience+'"')+'>'+(thp?'Discover':'Experience')+'</a>':'')+
     (buy?'<div class="buy">' + buy + '<div class="note" id="buy-n"></div></div>':'') +
     ((forSale.length || O.length) ? '<div><span class="cap">' + (thp ? 'for resale · and mine' : 'owners') + '</span>' + owners + '</div>' : '') +
     (hist ? '<details class="history"><summary>Provenance · history</summary><div class="kv">' + hist + '</div></details>' : '');
   wakeMedia($('sh'));
 }
-async function buy(kind, btn){
-  if(S.busy) return;
-  if(!S.me){ ssoLogin(false); return; }
-  const n = $('buy-n'), wv = $('wv');
-  if(kind === 'primary' && wv && !wv.checked){ n.className = 'note no'; n.textContent = 'tick the box to continue'; return; }
-  const d = S.detail;
-  let fn, body;
-  if(kind === 'primary' && d.slug === THP){ fn = 'higher-checkout'; body = { waiver:true, waiver_ts:new Date().toISOString() }; }
-  else if(kind === 'primary'){ fn = 'artwork-checkout'; body = { slug:d.slug, waiver:true, waiver_ts:new Date().toISOString() }; }
-  else { fn = 'market-checkout'; body = { edition_id: btn.dataset.resale }; }
+async function buyResale(btn){
+  if(S.busy)return;
+  if(!S.me){ssoLogin(false);return;}
+  const n=$('buy-n'),d=S.detail;
+  if(isPaper(d)&&(d.slug!==THP||!canResellPaper()||S.paper?.owned!==false))return;
+  const body={edition_id:btn.dataset.resale};
   S.busy = true; btn.disabled = true; n.className = 'note'; n.textContent = 'opening the payment…';
   try{
     const { data:{ session } } = await sb.auth.getSession();
-    const r = await fetch(FN + fn, { method:'POST', headers:{ 'authorization':'Bearer ' + session.access_token, 'apikey':SB_ANON, 'content-type':'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch(FN + 'market-checkout', { method:'POST', headers:{ 'authorization':'Bearer ' + session.access_token, 'apikey':SB_ANON, 'content-type':'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if(j.url){ location.href = j.url; return; }
+    if(r.ok&&j.url){ location.href = j.url; return; }
     if(j.already){ n.className = 'note ok'; n.textContent = 'already mine'; await refresh(); return; }
     n.className = 'note no';
     n.textContent = ({ thp_required:'to collect art: TOTEHMPAPER + one Habit Box', thp_door:'the TOTEHMPAPER is bought here, once', sold_out:'every copy is owned',
       reserved:'someone is paying for it right now — try in 30 minutes', held:'someone is paying for it right now — try in 30 minutes',
+      paper_resale_closed:'Paper resale is currently closed', already_owns_paper:'you already hold a Paper', listing_terms_changed:'the listing needs to be updated under the current terms',
       own:'this one is already mine', mine:'this one is already mine', no_session:'sign in again', unavailable:'not available any more' })[j.error] || 'the payment did not open — try again';
   }catch(e){ console.error('[buy]', e && e.message || e); n.className = 'note no'; n.textContent = 'the payment did not open — try again'; }
   finally{ S.busy = false; btn.disabled = false; }
@@ -766,7 +764,17 @@ function paint(){
   else renderMarket();
   animateView();
 }
-async function refresh(){ await Promise.all([loadMV(), loadMine()]); paint(); if(S.detail) openArt(S.detail.slug); }
+async function loadPaper(){
+  const seq=++paperSeq;
+  const [rights,quote]=await Promise.all([readPaperStatus(sb),readPaperQuote(FN+'higher-checkout',SB_ANON)]);
+  if(seq!==paperSeq)return;
+  S.paper=rights.paper??null;
+  S.quote=quote;
+}
+async function refresh(){ await Promise.all([loadMV(), loadMine(), loadPaper()]); paint(); if(S.detail) openArt(S.detail.slug); }
+function resumeMarket(){ if(!document.hidden)refresh(); }
+document.addEventListener('visibilitychange',resumeMarket);
+addEventListener('pageshow',event=>{if(event.persisted)resumeMarket();});
 let discoverFrame=null,discoverFocus=null;
 function openMarketDiscover(link){
  if(discoverFrame)return;
@@ -829,11 +837,9 @@ document.addEventListener('click', async e => {
   if(t.closest('[data-x]') || t === $('sheet')){ closeSheet(); return; }
   const step=t.closest('[data-step]');if(step){stepArt(Number(step.dataset.step));return;}
   const a = t.closest('[data-art]'); if(a){ e.preventDefault(); openArt(a.dataset.art,a.querySelector('[data-paper-preview]')); return; }
-  if(t.closest('[data-habit]')){ ssoVersDomaine(sb, 'com', 'https://www.totehm.com/totehm#in'); return; }
   const c = t.closest('[data-col]'); if(c){ S.col=c.dataset.col;if(await loadMV())setTab('market');return; }
   if(t.closest('[data-allcol]')){S.col=null;if(await loadMV())setTab('market');return;}
-  const b = t.closest('[data-buy]'); if(b){ buy('primary', b); return; }
-  const rs = t.closest('[data-resale]'); if(rs){ buy('resale', rs); return; }
+  const rs = t.closest('[data-resale]'); if(rs){ buyResale(rs); return; }
   if(t.closest('[data-po]')){
     const n = $('po-n'), h = $('po-h').value.trim();
     if(!h){ n.className = 'note no'; n.textContent = 'where should I be paid?'; return; }
@@ -851,7 +857,7 @@ document.addEventListener('click', async e => {
     li.disabled = false;
     if(error)console.error('[art_list]',error.message);
     if(error || !data?.ok){ n.className = 'note no'; n.textContent = ({ payout_first:'first: where I am paid (above)', reserved:'a buyer is paying for it',
-      no_resale:'this collection is not for resale', not_owner:'not mine', price: 'price between ' + money(data?.min ?? 100, li.dataset.cur) + ' and ' + money(data?.max ?? 10000000, li.dataset.cur) })[data?.why] || 'not listed'; return; }
+      no_resale:'this collection is not for resale', paper_resale_closed:'Paper resale is currently closed', not_owner:'not mine', price: 'price between ' + money(data?.min ?? 100, li.dataset.cur) + ' and ' + money(data?.max ?? 10000000, li.dataset.cur) })[data?.why] || 'not listed'; return; }
     await refresh(); return;
   }
   const ul = t.closest('[data-unlist]');
@@ -883,10 +889,10 @@ document.addEventListener('pointerdown', e => { if(!e.target.closest('#mmenu,#me
 function paintMember(){ $('member').setAttribute('aria-label',S.me?'Member access':'Connect'); $('member').classList.toggle('is-in', !!S.me); $('member-txt').textContent = S.me ? (S.mine?.pseudo || 'Member') : 'CONNECT';
   $('mmenu').innerHTML = (S.me ? '<button class="m-it" type="button" data-m="mine">My collection</button><button class="m-it" type="button" data-m="console">Console</button><button class="m-it" type="button" data-m="out">Sign out</button>'
     : '') + '<a class="m-it m-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>'; }
-sb.auth.onAuthStateChange(async ev => {
-  if(ev !== 'SIGNED_IN' && ev !== 'SIGNED_OUT') return;
-  const { data:{ session } } = await sb.auth.getSession(); S.me = session?.user || null;
-  await refresh(); paintMember();
+sb.auth.onAuthStateChange((event,session) => {
+  if(!['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED'].includes(event))return;
+  S.me=session?.user||null;
+  setTimeout(async()=>{await refresh();paintMember();},0);
 });
 
 /* ── LE DÉMARRAGE ──────────────────────────────────────────────────── */
@@ -896,14 +902,14 @@ sb.auth.onAuthStateChange(async ev => {
   S.tab = ['collections', 'mine'].includes(q.get('tab')) ? q.get('tab') : 'market';
   S.col = q.get('collection') || null;
   const owned = q.get('owned'), art = q.get('art');
-  await Promise.all([loadMV(), loadMine(),readLisbonPaperQuote(FN+'artwork-checkout',SB_ANON).then(quote=>{lisbonQuote=quote;})]); paintMember();
+  await Promise.all([loadMV(), loadMine(),loadPaper()]); paintMember();
   if(owned){
     /* Retour de Stripe : c'est le WEBHOOK qui écrit la propriété, pas ce
        retour. On attend qu'elle apparaisse — quelques secondes au plus. */
     setTab('mine');
     $('banner').innerHTML = '<div class="banner"><b>Checking my collection</b><span class="cap" id="bn">waiting for the payment confirmation…</span></div>';
-    const has = () => (S.mine?.items || []).some(i => i.slug === owned);
-    for(let k = 0; k < 12 && !has(); k++){ S.polls++; await new Promise(r => setTimeout(r, 2000)); await loadMine(); }
+    const has = () => owned===THP?S.paper?.owned===true:(S.mine?.items || []).some(i => i.slug === owned);
+    for(let k = 0; k < 12 && !has(); k++){ S.polls++; await new Promise(r => setTimeout(r, 2000)); await Promise.all([loadMine(),loadPaper()]); }
     const bn = $('bn'); if(bn) bn.textContent = has() ? 'it is mine · below' : 'payment is still processing — check my collection again shortly';
     const u = new URL(location.href); u.searchParams.delete('owned'); history.replaceState(null, '', u.pathname + u.search);
   }

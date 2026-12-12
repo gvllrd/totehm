@@ -424,12 +424,10 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
     <div id="pt-sell" class="pt-view on">
       <div class="pt-line" id="pt-mode">YOU CAME IN LOW.</div>
       <div class="fg-coral" id="pt-pitch">Ten steps. An artistic and<br>neurological experience of the logo.</div>
-      <div class="pt-line">NUMBERED PLACE &middot; FOR LIFE</div>
+      <div class="pt-line">NUMBERED TOTEHM PAPER</div>
       <button id="fg-buy" class="fg-buy">
         Get <span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>
-        <span class="fg-price">17 &euro;</span>
       </button>
-      <div class="pt-count" id="pt-count">&mdash;&mdash;&mdash;</div>
       <div class="fg-hint">tap outside to return</div>
     </div>
 
@@ -444,6 +442,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Sp
    Le build UMD d'esm.sh n'expose PAS window.supabase — la page
    plantait silencieusement à la première ligne. */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {readPaperStatus} from './paper-offer.mjs';
 import {finishStonerWriting,writeStonerContent} from './stoner-typewriter.mjs';
 /* SB retiré le 01/08/2026 : le bucket stoner-method est passé en NON PUBLIC.
    Tous les steps (0 à 10) passent par les URLs signées de stoner-gate. */
@@ -454,9 +453,7 @@ const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
 const GATE_FN = SB_URL + '/functions/v1/stoner-gate';
 const SP_FN = SB_URL + '/functions/v1/stoner-personalize';
 const DEEP_FROM = 0;          // tout est derrière le mur
-const WALL = '/get_higher?paper=1';
-const PRICE_LABEL = '17 \u20AC';
-const COHORT_MAX  = 777;
+const WALL = '/paper';
 let   ACCESS  = false;        // jamais true par défaut
 let   SIGNED  = {};           // { 7: url, 8: url, ... }
 const sb = createClient(SB_URL, SB_ANON);
@@ -1001,6 +998,7 @@ async function go(idx){
      entendu, l'ancien step reste à l'écran. */
   const cue=setTimeout(()=>btnSlogan.classList.add('busy'),220);
   try{
+    if(!await verifyStonerRight())return;
     const slot=await stage(idx);
     if(slot===null){ showGate(); return; }
     if(slot) await commit(idx,slot);
@@ -1259,19 +1257,6 @@ function showPorte(){
 }
 function showGate(){ showPorte(); }
 
-/* Rareté réelle : un compteur serveur, jamais un chiffre écrit en dur. */
-async function loadCount(){
-  const el = document.getElementById('pt-count');
-  try{
-    const { data, error } = await sb.rpc('higher_count');
-    if(error || data===null) throw error;
-    const left = Math.max(0, COHORT_MAX - data);
-    el.textContent = left>0
-      ? left + ' / ' + COHORT_MAX + ' PLACES LEFT AT ' + PRICE_LABEL
-      : 'FIRST 777 CLOSED';
-  }catch(e){ el.textContent = COHORT_MAX + ' PLACES AT ' + PRICE_LABEL; }
-}
-
 freeGate.addEventListener('click',(e)=>{
   if(e.target.closest('#pt-inner')||e.target.closest('#fg-inner')) return;
   freeGate.classList.remove('visible');
@@ -1347,7 +1332,7 @@ async function gateCall(){
   if(!session) return { access:false,reason:'no_session' };
   const r = await fetch(GATE_FN, {
     method:'POST',signal:AbortSignal.timeout(4500),
-    headers:{ 'Authorization':'Bearer '+session.access_token, 'Content-Type':'application/json' }
+    headers:{ 'Authorization':'Bearer '+session.access_token, apikey:SB_ANON, 'Content-Type':'application/json' }
   });
   return await r.json();
 }
@@ -1360,6 +1345,18 @@ async function checkAccess(){
     return j;
   }catch(e){ console.error('gate:', e); ACCESS=false; SIGNED={};return null; }
 }
+async function verifyStonerRight(){
+  const {state,paper}=await readPaperStatus(sb);
+  if(paper?.stoner===true)return true;
+  if(state==='guest'||paper?.stoner===false){
+    ACCESS=false;SIGNED={};
+    SLOTS.forEach(slot=>{slot.pause();slot.removeAttribute('src');slot.load();});
+    showPorte();
+  }
+  return false;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ACCESS)verifyStonerRight();});
+addEventListener('pageshow',event=>{if(event.persisted&&ACCESS)verifyStonerRight();});
 /* Renouvelle les URLs signées EN COURS DE ROUTE (elles vivent 15 min).
    ⚠️ Ne touche JAMAIS à ACCESS : un réseau qui tousse au milieu de
    l'expérience ne doit pas renvoyer un membre au mur. */
@@ -1372,10 +1369,11 @@ async function resign(){
 }
 btnSlogan.addEventListener('click',nextStep);
 // Tap naturel sur la vidéo : pause / play / replay (sans icône)
-logoBtn.addEventListener('click',()=>{
-  if(vid.ended){ vid.currentTime=0; vid.play(); }
-  else if(vid.paused){ vid.play(); }
-  else { vid.pause(); }
+logoBtn.addEventListener('click',async()=>{
+  if(!vid.paused&&!vid.ended){vid.pause();return;}
+  if(!await verifyStonerRight())return;
+  if(vid.ended)vid.currentTime=0;
+  vid.play();
 });
 
 function openWhy(){

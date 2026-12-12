@@ -105,8 +105,7 @@ try{
     }else assert(!(await pg.locator('#lv-tree-home').isVisible()));
     await photo(pg,'atterrissage-'+nom);
     const depart=await pg.locator('#gate-logo').boundingBox();
-    if(mobile) await gestes(pg,true);
-    else await pg.locator('#lv-great').click();
+    await pg.locator('#lv-great').click();
     const voyage=await pg.evaluate(()=>{
       const paper=document.querySelector('#lvd #gate-logo');
       const animation=document.querySelector('#lvd .lvh-travel').getAnimations()[0];
@@ -134,7 +133,7 @@ try{
     await pret(pg,'intro'); await calme(pg);
     const intro=await etat(pg);
     assert.equal(intro.i,0);
-    assert.equal(intro.n,5);
+    assert.equal(intro.n,7);
     assert(await pg.locator('#lvd-copy-intro').isVisible());
     assert(await pg.locator('#lvd-sf.is-logo:not(.is-melt)').count());
     assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'1');
@@ -187,9 +186,21 @@ try{
     }
     await pg.locator('#lvd-tab-totehm').click(); await pret(pg,'totehm');
     await pg.waitForSelector('#lvd-sf.is-grind');
-    await pg.keyboard.press('ArrowUp');
-    await pret(pg,'inspiration');
-    assert.equal((await etat(pg)).i,2);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'media');
+    assert(await pg.locator('#lvd-copy-media').isVisible());
+    await photo(pg,'slide-2-media-'+nom);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'club');
+    assert((await etat(pg)).radar);
+    await photo(pg,'slide-3-figher-'+nom);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'higher');
+    assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
+    assert(await pg.locator('#lvd-copy-higher').isVisible());
+    await photo(pg,'slide-4-stoner-'+nom);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'artwork');
+    assert(await pg.locator('#lvd-copy-artwork').isVisible());
+    await photo(pg,'slide-5-totehmize-'+nom);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'inspiration');
+    assert.equal((await etat(pg)).i,6);
     assert.equal(await pg.locator('#lvd').getAttribute('data-sticker'),'');
     assert.equal(await pg.locator('#lvd .lvh-nom').innerText(),'kai');
     const nomKai=await pg.locator('#lvd .lvh-nom').evaluate(n=>{
@@ -211,32 +222,21 @@ try{
     await badge(pg,'money');
     assert.equal((await etat(pg)).preview,'money');
     await offre.waitFor({state:'hidden'});
-    assert.match(await pg.locator('#lvd-copy-creators').innerText(),/paid subscription rooted in deliberate practice/);
+    assert.match(await pg.locator('#lvd-copy-creators').innerText(),/own annual price/);
     assert(await pg.evaluate(()=>window.__papierV31===document.getElementById('gate-logo')));
     assert.equal(new URL(pg.url()).pathname,'/totehm');
     await info(pg,'money');
     await photo(pg,'mode-money-'+nom);
     await transitions(pg);
-    await pg.keyboard.press('ArrowUp'); await pret(pg,'higher');
-    assert.equal((await etat(pg)).i,3);
-    assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
-    assert(await pg.locator('#lvd-copy-higher').isVisible());
-    await photo(pg,'slide-3-stoner-'+nom);
-    await transitions(pg);
-    await pg.keyboard.press('ArrowUp'); await pret(pg,'club');
-    assert.equal((await etat(pg)).i,4);
-    assert((await etat(pg)).radar);
     assert(!(await pg.getByRole('button',{name:'Next',exact:true}).isVisible()));
-    await transitions(pg);
-    await photo(pg,'slide-4-figher-'+nom);
     await retourContinu(pg);
     await pg.waitForSelector('body.lv-c:not(.is-dc)');
     assert(await pg.evaluate(()=>window.__papierV31===document.querySelector('#ast-front #gate-logo')));
     assert(!(await pg.locator('body.is-door').count()));
     if(!mobile){
-      await pg.mouse.move(400,370); await pg.mouse.wheel(0,110);
+      await pg.locator('#lv-great').click();
+      await pg.mouse.move(400,370);
       await pret(pg,'intro'); await calme(pg);
-      assert((await etat(pg)).parScroll===1);
       await transitions(pg);
       await pg.mouse.wheel(0,100); await pret(pg,'totehm');
       await pg.waitForSelector('#lvd-sf.is-grind');
@@ -266,7 +266,7 @@ try{
     assert(!log.rpc.some(e=>['creator_page','totehm_read','creator_universe'].includes(e.name)));
     await pg.context().close();
     if(video){const fichier=await video.path();await video.saveAs(join(out,'transitions-'+nom+'.webm'));if(fichier.endsWith('.webm')&&!fichier.endsWith('transitions-'+nom+'.webm')) await video.delete();}
-    console.log('PASS '+nom+' · ouverture, cinq scènes, cinq vues, géométrie, retour et connexion depuis le Paper');
+    console.log('PASS '+nom+' · ouverture, sept scènes, cinq vues, géométrie, retour et connexion depuis le Paper');
   }
 
   const tables={profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:[{t:'Walk',is:['flow']}]}]};
@@ -279,22 +279,24 @@ try{
   assert(await pg.locator('#lvd-x').isVisible());
   assert(await pg.locator('#ast-front #gate-logo').count());
   await pg.keyboard.press('ArrowDown'); await pret(pg,'totehm');
-  await pg.keyboard.press('ArrowDown'); await pret(pg,'inspiration');
-  await pg.keyboard.press('ArrowDown'); await pret(pg,'higher');
+  for(const scene of ['media','club','higher']){ await pg.keyboard.press('ArrowDown'); await pret(pg,scene); }
   assert(await pg.locator('#lvd-copy-higher').isVisible());
   await pg.locator('#lvd-x').click(); await pg.waitForSelector('#lvd',{state:'hidden'});
   await pg.emulateMedia({reducedMotion:'no-preference'});
   await pg.locator('#lv-great').click(); await pret(pg,'intro'); await calme(pg);
   await pg.keyboard.press('ArrowDown'); await pret(pg,'totehm');
   await transitions(pg);
-  await pg.keyboard.press('ArrowDown'); await pret(pg,'inspiration');
+  for(const scene of ['media','club','higher','artwork','inspiration']){
+    await pg.keyboard.press('ArrowDown'); await pret(pg,scene); await transitions(pg);
+  }
   await pg.locator('#lvd-tab-money').click(); await badge(pg,'money');
   await retourContinu(pg);
   await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.locator('#lv-search-k').click();
   await pg.waitForFunction(()=>document.getElementById('lv-m-say').textContent.includes('Figher Club'));
   assert(!await pg.locator('#srch.is-open').count());
-  await pg.locator('#lvn-dn').click(); await pg.waitForSelector('#srch.is-open.is-pret');
+  await pg.locator('#gate-enter').focus(); await pg.keyboard.press('ArrowLeft');
+  await pg.waitForSelector('#srch.is-open.is-pret');
   for(const id of ['#mw-gpt-go','#mw-telegram','#mw-get-higher','#lv-capture-k','#lv-tree-k','#vs-tab-money']){
     assert(await pg.locator(id).isVisible(),id);
   }

@@ -1,13 +1,6 @@
-// TOTEHM · stoner-gate
-// L'unique porte des steps 0 → 10.
-// L'email vient du JWT, JAMAIS du client.
-//
-// Bucket : stoner-method, passé en NON PUBLIC le 01/08/2026.
-// (stoner-deep a été supprimé — plus simple, même résultat.)
+// TOTEHM · Stoner media authorisation uses the same server-side Paper rights as Space.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-// L'expérience et son paywall sont servis par la galerie SPACE.
-// Le registre stoner_access continue seul à décider des droits acquis.
 import { corsHeaders, SITE_SPACE } from "../_shared/origins.ts";
 
 const BUCKET = "stoner-method";
@@ -28,7 +21,7 @@ const DEEP_STEPS: Record<string, string> = {
 };
 
 Deno.serve(async (req) => {
-  const headers = corsHeaders(req.headers.get("origin"), SITE_SPACE);
+  const headers = { ...corsHeaders(req.headers.get("origin"), SITE_SPACE), "Cache-Control": "no-store" };
 
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
@@ -37,6 +30,7 @@ Deno.serve(async (req) => {
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers });
 
+  if (req.method !== "POST") return json({ access: false, reason: "method_not_allowed" }, 405);
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ access: false, reason: "no_session" }, 200);
 
@@ -51,26 +45,20 @@ Deno.serve(async (req) => {
     return json({ access: false, reason: "no_session" }, 200);
   }
 
-  const email = user.email.trim().toLowerCase();
-
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
 
-  const { data: grant, error: dbErr } = await admin
-    .from("stoner_access")
-    .select("source, granted_at")
-    .eq("email", email)
-    .maybeSingle();
+  const { data: rights, error: dbErr } = await admin.rpc("_paper_status", { p_member: user.id });
 
   if (dbErr) {
-    console.error("lecture stoner_access:", dbErr.message);
+    console.error("paper rights unavailable:", dbErr.code);
     return json({ access: false, reason: "error" }, 500);
   }
 
-  if (!grant) {
+  if (rights?.stoner !== true) {
     return json({ access: false, reason: "locked" }, 200);
   }
 
@@ -89,7 +77,7 @@ Deno.serve(async (req) => {
 
   return json({
     access: true,
-    source: grant.source,
+    source: rights.owned ? "paper" : "legacy",
     expires_in: TTL_SECONDS,
     urls,
   }, 200);

@@ -20,7 +20,7 @@ Serveur : `club_spots`, `spot_get`, `spot_rules`, `space_habits`, `spot_create_a
 | quoi | repères |
 |---|---|
 | les commandes | REFINE se centre en haut et SELECT se centre en bas. Le TOTEHM du membre tourne en haut à gauche et ouvre COM. START se place à droite. |
-| le Discover | START (`#club-disc`) ouvre les sept écrans du Club via `tools/discover.*`. La porte affiche CONNECT au visiteur et POST A SPOT au membre (`__totehm_club_discover()`). |
+| le Discover | START (`#club-disc`) ouvre les sept écrans du Club via `tools/discover.*`. Le récit présente la pratique réelle, sociale ou silencieuse. La porte affiche CONNECT au visiteur et POST A SPOT au membre, selon l’adhésion existante (`__totehm_club_discover()`). |
 | les vues | Le Radar s’affiche à l’arrivée. SELECT alterne Radar et Grid. La tuile ADD SPOTS TO GRIND reprend la première place dans les deux modes (`tools/spot_front.*`). |
 | le Radar | La position est demandée dès la lecture de la page, visiteurs compris. Le favicon du Club à 20 px identifie les touches de localisation et marque ma position sur le Radar et le globe. Les spots reprennent leurs points lumineux aux couleurs des intentions, pleins pour un lieu exact et creux pour une ville. La touche de position permet de réessayer. L’anneau et la portée règlent le Radar. Un point ouvre son spot. |
 | la grille | Deux colonnes sur téléphone, quatre à partir de 700 px et cinq à partir de 1 200 px. Les tuiles rondes gardent leur halo d’intention et ouvrent le spot. |

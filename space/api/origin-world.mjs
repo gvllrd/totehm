@@ -15,14 +15,14 @@ export default async function handler(req,res){
  const authorization=req.headers.authorization;
  if(typeof authorization!=='string'||!/^Bearer [^\s]+$/i.test(authorization))return res.status(401).json({state:'guest'});
  try{
-  const response=await fetch(SB_URL+'/rest/v1/rpc/my_landing',{
+  const response=await fetch(SB_URL+'/rest/v1/rpc/paper_status',{
    method:'POST',headers:{authorization,apikey:SB_ANON,'Content-Type':'application/json'},
    body:'{}',signal:AbortSignal.timeout(6000),
   });
   if([401,403].includes(response.status))return res.status(401).json({state:'guest'});
   if(!response.ok)return res.status(503).json({state:'error'});
   const state=originEntitlement(await response.json());
-  if(state!=='owned')return res.status(state==='guest'?401:403).json({state});
+  if(state!=='owned')return res.status(state==='missing'?403:503).json({state});
   const source=await readFile(world,'utf8');
   res.setHeader('Content-Type','text/javascript; charset=utf-8');
   return res.status(200).send(source);

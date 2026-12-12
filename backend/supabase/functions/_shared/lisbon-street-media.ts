@@ -8,8 +8,8 @@ export const LISBON_STREET_MEDIA_IDS=Object.freeze([
 const allowed=new Set(LISBON_STREET_MEDIA_IDS);
 export const LISBON_STREET_MEDIA_TTL=900;
 type Dependencies={
- authenticate:(authorization:string)=>Promise<{email:string}|null>;
- hasAccess:(email:string)=>Promise<boolean>;
+ authenticate:(authorization:string)=>Promise<{id:string}|null>;
+ hasAccess:(memberId:string)=>Promise<boolean>;
  sign:(filename:string,ttl:number)=>Promise<string|null>;
 };
 
@@ -29,9 +29,8 @@ export function createLisbonStreetMediaHandler(deps:Dependencies){
   if(!/^Bearer\s+\S+$/i.test(authorization))return json({access:false,reason:'no_session'},401);
   try{
    const user=await deps.authenticate(authorization);
-   if(!user?.email?.trim())return json({access:false,reason:'no_session'},401);
-   const email=user.email.trim().toLowerCase();
-   if(!await deps.hasAccess(email))return json({access:false,reason:'locked'},403);
+   if(!user?.id)return json({access:false,reason:'no_session'},401);
+   if(!await deps.hasAccess(user.id))return json({access:false,reason:'locked'},403);
    const url=await deps.sign(id+'.mp4',LISBON_STREET_MEDIA_TTL);
    if(!url)return json({access:false,reason:'media_unavailable'},503);
    return json({access:true,url,expires_in:LISBON_STREET_MEDIA_TTL});

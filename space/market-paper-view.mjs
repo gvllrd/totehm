@@ -1,13 +1,21 @@
-import {mountPremiumCase} from './premium-case-view.mjs';
-
 export function createMarketPaperView(){
  const parking=document.createElement('div');
  let viewer,preview,loading,home,animation;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const touchOnly=matchMedia('(pointer:coarse) and (any-hover:none)').matches;
  const hidePreview=(slot,hidden)=>{if(slot)slot.toggleAttribute('data-preview-hidden',hidden);};
  function hydrate(root){
-  if(!root.querySelector('[data-paper-preview]'))return;
-  loading??=Promise.resolve().then(async()=>{
+  const slots=[...root.querySelectorAll('[data-paper-preview]')];
+  if(!slots.length)return;
+  for(const slot of slots){
+   if(slot.querySelector('img'))continue;
+   const image=new Image();
+   image.alt='The original TOTEHM Paper';
+   image.src='/assets/gallery/totehmpaper.png';
+   slot.append(image);
+  }
+  if(touchOnly)return;
+  loading??=import('./premium-case-view.mjs').then(async({mountPremiumCase})=>{
    viewer=mountPremiumCase(parking,{interactive:false,fitHost:true});
    if(!await viewer.ready)throw new Error('Paper textures unavailable');
    preview=viewer.snapshot();
@@ -15,15 +23,14 @@ export function createMarketPaperView(){
   }).catch(()=>false);
   loading.then(ready=>{
    if(!ready)return;
-   for(const slot of root.querySelectorAll('[data-paper-preview]')){
-    if(slot.firstChild)continue;
-    const image=new Image();
-    image.alt='TOTEHM Paper in its original premium glass case';
+   for(const slot of slots){
+    const image=slot.querySelector('img');
+    image.alt='TOTEHM Paper in its original glass case';
     image.src=preview;
-    slot.append(image);
    }
   });
  }
+
  function move(source,target){
   if(!viewer||!preview||!target)return Promise.resolve();
   const canvas=viewer.canvas;

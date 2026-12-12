@@ -4,10 +4,9 @@ import { launch, page } from './harness.mjs';
 const space = 'https://www.totehm.space';
 const paths = [
   '/', '/index.html', '/lisbon-space', '/new-york',
-  '/origin?from=new-york', '/origins?open=1', '/get_higher?case=1',
+  '/origin?from=new-york', '/origins?open=1',
   '/play_lisbon_street?board=1', '/think_same_but_opposite?work=figher',
-  '/discover', '/discover_lisbon', '/same_but_opposite',
-  '/market?tab=mine', '/social', '/stoner', '/stoner_terms'
+  '/discover_lisbon', '/same_but_opposite', '/social'
 ];
 const browser = await launch();
 
@@ -16,8 +15,9 @@ async function assertNotice(pg, network, path) {
   await pg.goto(space + path, { waitUntil:'commit' });
   await pg.waitForURL(space + '/desktop');
   await pg.getByRole('heading', { name:'Open on a computer' }).waitFor();
-  assert.match(await pg.locator('main').innerText(), /artwork, sound and controls/);
+  assert.match(await pg.locator('main').innerText(), /3D galleries, sound and controls/);
   assert.equal(await pg.locator('canvas,video,iframe,script').count(), 0);
+  assert.equal(await pg.getByRole('link', {name:'Discover TOTEHM Paper'}).getAttribute('href'), '/paper');
   assert(!network.some(({ url }) => /\/vendor\/three|\.glb$|\/storage\/v1\/|\/auth\/v1\/|\.mp4$/.test(url.pathname)),
     `Mobile route ${path} must not request the 3D runtime, media, or identity services`);
   console.log('PASS touch-only visitor sees the lightweight desktop notice at ' + path);
@@ -32,6 +32,14 @@ try {
   });
   try {
     for (const path of paths) await assertNotice(phone.pg, network, path);
+    await phone.pg.goto(space + '/get_higher?paper=1');
+    await phone.pg.waitForURL(space + '/paper');
+    await phone.pg.getByRole('heading', {name:'TOTEHM Paper'}).waitFor();
+    for (const path of ['/market?tab=mine','/discover','/stoner_terms']) {
+      await phone.pg.goto(space + path);
+      assert(new URL(phone.pg.url()).pathname !== '/desktop', path);
+    }
+    console.log('PASS mobile can open Paper, Discover, Market and terms');
     await phone.pg.setViewportSize({ width:844, height:390 });
     await assertNotice(phone.pg, network, '/new-york');
   } finally {

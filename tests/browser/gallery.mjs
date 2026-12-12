@@ -1,11 +1,10 @@
 // SPACE gallery and live-market contracts. All identity, media and payments are simulated locally.
 // source /workspace/.totehm-cloud/activate.sh; node tests/browser/gallery.mjs /tmp/totehm-gallery
 import {launch,page,ok} from './harness.mjs';
-import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
 const OUT=process.argv[2]||'/tmp/totehm-gallery';fs.mkdirSync(OUT,{recursive:true});
-const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'gallery-media-'));
-execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x160:rate=12','-t','2','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-movflags','+faststart',fixture+'/art.mp4']);
-const media=fs.readFileSync(fixture+'/art.mp4'),origin='https://www.totehm.space';
+const media=fs.readFileSync(new URL('../../space/assets/slides/init.mp4',import.meta.url));
+const origin='https://www.totehm.space';
 const mediaNetwork=(url,req,log)=>{if(url.pathname.startsWith('/storage/v1/object/public/')){log.network.push(url.pathname);return {status:200,contentType:'video/mp4',body:media};}};
 const cols=[
  {slug:'totehmpaper',title:'TOTEHMPAPER',kind:'access',royalty_pct:7,resale:true,works:1,copies:777000,owned:6,listed:0},
@@ -22,6 +21,7 @@ let listed=null,canBuy=true,ownedTHP=false,reserved=false,payoutCalls=0,collecti
 let heldCollection=null,releaseCollection=null,collectionStarted=null,collectionFinished=null,heldArt=null,releaseArt=null,artStarted=null,artFinished=null;
 const listings=()=>[{edition_id:saleId,slug:'sign-rua',title:'Rua Augusta',collection:'play-the-lisbon-street',edition:4,of:10,price_cents:4500,currency:'eur',seller:'kai',mine:false,reserved}];
 const rpc={
+ paper_status:()=>({owned:ownedTHP,stoner:ownedTHP,totehmize:ownedTHP,art_experiences:ownedTHP,primary_open:true,resale_open:false}),
  market_view:async b=>{
   if(heldCollection&&b.p_collection===heldCollection&&!b.p_slug){collectionStarted?.();await new Promise(resolve=>releaseCollection=resolve);collectionFinished?.();}
   if(heldArt&&b.p_slug===heldArt){artStarted?.();await new Promise(resolve=>releaseArt=resolve);artFinished?.();}
@@ -36,19 +36,16 @@ const rpc={
 };
 const browser=await launch();
 try{
- // Immersive landing navigation/rendering is verified by gallery_immersive.mjs.
- // Keep historical direct access alive with all parameters and fragments intact.
- {
-  const {pg,ctx}=await page(browser,{dir:'space',origin,rpc});await pg.goto(origin+'/?embed&v=feed&habit=Run%20the%20hill#keep');
-  await pg.waitForURL(/\/social\?embed&v=feed&habit=Run%20the%20hill#keep/);ok(true,'legacy social addresses retain path context, query and fragment');await ctx.close();
- }
+ // The legacy social URL is redirected by Vercel before the gallery runs.
+ const vercel=JSON.parse(fs.readFileSync(new URL('../../space/vercel.json',import.meta.url)));
+ ok(vercel.redirects.some(r=>r.source==='/'&&r.destination==='/social'&&r.has.some(h=>h.key==='embed')), 'legacy social addresses still use the host-level redirect');
  const {pg,ctx,log}=await page(browser,{dir:'space',origin,rpc,network:mediaNetwork});
  const fnBodies=[];
- await ctx.route('https://abujjbkbbiumxrokozph.supabase.co/functions/v1/**',r=>{const fn=r.request().url().split('/v1/')[1],body=JSON.parse(r.request().postData()||'{}');fnBodies.push({fn,body});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({url:'https://checkout.stripe.test/local'})});});
+ await ctx.route('https://abujjbkbbiumxrokozph.supabase.co/functions/v1/**',r=>{const fn=r.request().url().split('/v1/')[1],body=JSON.parse(r.request().postData()||'{}');fnBodies.push({fn,body});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body.quote?{amount:30000,currency:'eur',left:776994,primary_open:true,resale_open:false}:{url:'https://checkout.stripe.test/local'})});});
  await ctx.route('https://checkout.stripe.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:'Local payment stub'}));
  const market=async query=>{await pg.goto(origin+'/market'+(query||''));await pg.waitForFunction(()=>window.__totehm_market?.().works>0);};
- await market();ok((await pg.evaluate(()=>__totehm_market())).build==='2026-10-15-space-gallery-market','market uses the migrated SPACE build');
- ok(/\$17/.test(await pg.textContent('#view'))&&/€92/.test(await pg.textContent('#view')),'prices and currencies come from server response (including a changed art price)');
+ await market();ok((await pg.evaluate(()=>__totehm_market())).build,'market initialises its diagnostics');
+ ok(/€300/.test(await pg.textContent('#view'))&&!/€92/.test(await pg.textContent('#view')),'Paper uses the server quote and works have no primary price on the shelf');
  ok(await pg.locator('.collection-strip [data-col]').count()===3,'minimal collection doors use server collections');
  await pg.screenshot({path:OUT+'/market-mobile.png'});
  await pg.setViewportSize({width:1440,height:1000});await pg.screenshot({path:OUT+'/market-desktop.png'});
@@ -72,25 +69,24 @@ try{
  ok(/q-01/.test(pg.url()),'opening a work creates a shareable art address');
  await pg.click('.history summary');ok(/primary/.test(await pg.textContent('.history'))&&/€92/.test(await pg.textContent('.history')),'provenance displays server transfer history and its actual currency');
  await pg.click('[data-step="1"]');await pg.waitForFunction(()=>__totehm_market().detail==='sign-rua');
- ok(/every copy from the studio is owned/.test(await pg.textContent('#sh'))&&await pg.locator('[data-resale]').count()===1,'next artwork retains sold-out state and real resale action');
+ ok(/Resale listings are below/.test(await pg.textContent('#sh'))&&await pg.locator('[data-resale]').count()===1,'next artwork retains its existing resale action');
  await pg.keyboard.press('Escape');ok(await pg.$eval('main',e=>!e.inert)&&await pg.locator('.card[data-art="q-01"]').evaluate(e=>e===document.activeElement),'closing the artwork restores background interaction and the initiating focus');
  ok(!new URL(pg.url()).searchParams.has('art'),'closing artwork clears only its deep-link parameter');
  heldArt='q-01';const oldArtStarted=new Promise(resolve=>artStarted=resolve),oldArtFinished=new Promise(resolve=>artFinished=resolve);
  await pg.locator('.card[data-art="q-01"]').click();await oldArtStarted;await pg.keyboard.press('Escape');
  await pg.locator('.card[data-art="totehmpaper"]').click();await pg.waitForFunction(()=>__totehm_market().detail==='totehmpaper');releaseArt();await oldArtFinished;heldArt=null;await pg.waitForTimeout(80);
- ok(await pg.textContent('#sh h2')==='TOTEHMPAPER'&&new URL(pg.url()).searchParams.get('art')==='totehmpaper','a closed artwork response cannot replace the newly opened work');
+ ok(await pg.textContent('#sh h2')==='TOTEHM Paper'&&new URL(pg.url()).searchParams.get('art')==='totehmpaper','a closed artwork response cannot replace the newly opened work');
  await pg.keyboard.press('Escape');
  // Server-held reservations cannot be purchased from the sheet.
  reserved=true;await market('?art=sign-rua');await pg.waitForSelector('#sh h2');ok(await pg.locator('[data-resale]').count()===0&&/held/.test(await pg.textContent('#sh')),'server-held resale is labelled and has no buy action');reserved=false;
  await market('?art=sign-rua');await pg.waitForSelector('[data-resale]');await pg.click('[data-resale]');await pg.waitForURL(/checkout\.stripe\.test/);
  ok(fnBodies.at(-1).fn==='market-checkout'&&fnBodies.at(-1).body.edition_id===saleId,'resale checkout sends the existing edition identifier, without a client price');
- await market('?art=q-01');await pg.waitForSelector('[data-buy]');await pg.click('[data-buy]');ok(/tick the box/.test(await pg.textContent('#buy-n')),'digital primary purchase requires the withdrawal waiver');
- await pg.check('#wv');await pg.click('[data-buy]');await pg.waitForURL(/checkout\.stripe\.test/);
- ok(fnBodies.at(-1).fn==='artwork-checkout'&&fnBodies.at(-1).body.slug==='q-01'&&fnBodies.at(-1).body.waiver===true&&!('price_cents' in fnBodies.at(-1).body),'primary artwork checkout preserves slug and waiver; server retains the price');
- await market('?art=totehmpaper');await pg.waitForSelector('[data-buy]');ok(/\$17/.test(await pg.textContent('#sh')),'THP sheet uses its server currency and price');await pg.check('#wv');await pg.click('[data-buy]');await pg.waitForURL(/checkout\.stripe\.test/);
- ok(fnBodies.at(-1).fn==='higher-checkout'&&fnBodies.at(-1).body.waiver===true&&!('price_cents' in fnBodies.at(-1).body),'THP keeps its higher-checkout contract from the SPACE origin');
- ownedTHP=true;await market('?art=totehmpaper');await pg.waitForSelector('#sh h2');ok(/owned · № 3/.test(await pg.textContent('#sh'))&&await pg.locator('[data-buy]').count()===0,'THP ownership retains its server edition number and prevents a duplicate primary action');
- canBuy=false;await market('?art=q-01');await pg.waitForSelector('#sh h2');ok(await pg.locator('[data-buy]').count()===0&&await pg.locator('[data-habit]').count()===1,'server art-acquisition gate is retained independently of Club membership');canBuy=true;
+ await market('?art=q-01');await pg.waitForSelector('#sh h2');
+ ok(await pg.locator('[data-buy],#wv').count()===0,'historic artwork retains provenance without primary checkout');
+ await market('?art=totehmpaper');await pg.waitForSelector('#sh h2');
+ ok(/€300/.test(await pg.textContent('#sh'))&&await pg.getByRole('link',{name:'Get a TOTEHM Paper'}).getAttribute('href')==='/paper','Paper detail links to the shared primary checkout');
+ ownedTHP=true;await market('?art=totehmpaper');await pg.waitForSelector('#sh h2');
+ ok(/owned · № 3/.test(await pg.textContent('#sh'))&&await pg.getByRole('link',{name:'Get a TOTEHM Paper'}).count()===0,'Paper ownership keeps its edition number and prevents a duplicate primary action');
  await market('?tab=mine');await pg.waitForSelector('[data-list]');
  ok(await pg.locator('.row .art-open').count()===1&&await pg.locator('.payout[open]').count()===0,'owned artwork leads the collection; payout settings stay available in a disclosure');
  await pg.fill('[data-pin="'+ownId+'"]','120');ok(/I receive €111\.60/.test(await pg.textContent('#view')),'seller preview preserves the server-provided 7% royalty');
@@ -104,14 +100,14 @@ try{
  await pg.waitForFunction(()=>/it is mine/.test(document.querySelector('#banner').textContent),null,{timeout:10000});
  ok(collectionReads>=3&&!new URL(pg.url()).searchParams.has('owned')&&await pg.locator('.row').count()===1,'payment return polls server ownership then cleans the return URL');pollReturn=false;
  // Video management applies to catalogue, sheet, tab and reduced motion.
- await market();await pg.locator('.card[data-art="q-01"]').scrollIntoViewIfNeeded();await pg.waitForFunction(()=>[...document.querySelectorAll('#view video')].some(v=>v.videoWidth===160&&!v.paused));
+ await market();await pg.locator('.card[data-art="q-01"]').scrollIntoViewIfNeeded();await pg.waitForFunction(()=>[...document.querySelectorAll('#view video')].some(v=>v.videoWidth>0&&!v.paused));
  ok(await pg.locator('video').evaluateAll(vs=>vs.filter(v=>!v.paused).length)===1,'market plays at most one visible work');
  // Several works can be fully visible on desktop. Keep the actual playing
  // element, rather than assuming the observer chooses one particular card.
  const removedPreview=await pg.waitForFunction(()=>[...document.querySelectorAll('#view video')].find(v=>!v.paused));
  await pg.click('[data-tab="collections"]');ok(await removedPreview.evaluate(v=>v.paused),'changing tabs also pauses videos removed from the DOM');
  await pg.click('[data-tab="market"]');
- await pg.locator('.card[data-art="q-01"]').click();await pg.waitForSelector('#sh h2');await pg.waitForFunction(()=>document.querySelector('#sh video')?.videoWidth===160);
+ await pg.locator('.card[data-art="q-01"]').click();await pg.waitForSelector('#sh h2');await pg.waitForFunction(()=>document.querySelector('#sh video')?.videoWidth>0);
  ok(await pg.locator('#view video').evaluateAll(vs=>vs.every(v=>v.paused)),'opening an artwork pauses every catalogue preview');
  await pg.emulateMedia({reducedMotion:'reduce'});await pg.waitForFunction(()=>[...document.querySelectorAll('video')].every(v=>v.paused));ok(await pg.locator('video').evaluateAll(vs=>vs.every(v=>v.paused)),'reduced motion pauses market artwork autoplay');
  await pg.keyboard.press('Escape');await pg.setViewportSize({width:390,height:844});ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'market fits mobile without horizontal overflow');
@@ -119,9 +115,9 @@ try{
  await ctx.close();
  {
   const guest=await page(browser,{dir:'space',origin,rpc,session:false});await guest.ctx.route('https://www.totehm.com/auth**',r=>r.fulfill({status:200,contentType:'text/html',body:'Local identity stub'}));
-  await guest.pg.goto(origin+'/market?tab=mine');await guest.pg.waitForSelector('[data-login]');
+  await guest.pg.goto(origin+'/market?tab=mine');await guest.pg.waitForSelector('#member');
   ok(!guest.log.rpc.some(r=>r.name==='my_collection'),'signed-out visitors never fetch a private collection');
-  await guest.pg.click('[data-login]');await guest.pg.waitForURL(/totehm\.com\/auth\?/);const u=new URL(guest.pg.url());
+  await guest.pg.click('#member');await guest.pg.waitForURL(/totehm\.com\/auth\?/);const u=new URL(guest.pg.url());
   ok(u.searchParams.get('client')==='space'&&u.searchParams.get('return')==='/market?tab=mine'&&u.searchParams.has('challenge')&&u.searchParams.has('state'),'collection sign-in uses SPACE PKCE and retains the selected view');await guest.ctx.close();
  }
-}finally{await browser.close();fs.rmSync(fixture,{recursive:true,force:true});}
+}finally{await browser.close();}

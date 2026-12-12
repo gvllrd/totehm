@@ -39,30 +39,30 @@ const vu = pg => pg.evaluate(() => ({ lead: document.querySelector('#hb-hero .hb
   const v = await vu(pg);
   ok(/starts with one box/.test(v.lead) && v.cta[0] === 'Write my first box' && v.onglets.length === 5 && !v.puces.length,
     'TOTEHM vide : « Your TOTEHM starts with one box » et le geste d\'écrire la première ' + JSON.stringify(v));
-  ok(/your first one is a box away/.test(await pg.textContent('#hb-cloths')) && !!(await pg.$('#hb-cloths [data-hb-go="streetwear"]')),
+  ok(/Choose an element from your TOTEHM/.test(await pg.textContent('#hb-cloths')) && !!(await pg.$('#hb-cloths [data-hb-go="streetwear"]')),
     'pas encore de pièce : la page dit comment en avoir une, avec son bouton');
   if(OUT) await pg.screenshot({ path: OUT + '/membre_vide.png' });
   await pg.click('#hb-hero [data-hb-go="write"]');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.on && window.__totehm_boutique().tz.ici === 'left');
+  await pg.waitForFunction(() => window.__totehm_boutique().tz.on && window.__totehm_boutique().tz.ici === 'center');
   ok(!(await pg.evaluate(() => document.getElementById('hb').classList.contains('is-on'))),
     'le geste ferme le tableau et ouvre l\'atelier sur le choix de l\'élément (où vit le +)');
   log.errors = log.errors.filter(x => !/404|Failed to load|net::/.test(x));
   ok(!log.errors.length, 'TOTEHM vide : aucune erreur ' + log.errors.join(' | '));
 }
-// 3 · Connecté, TOTEHM rempli : ce qu'il contient, en COMPTES, et les deux ateliers.
+// 3 · Connecté, TOTEHM rempli : ce qu'il contient, en COMPTES, et le parcours Streetwear.
 {
   const { pg, log } = await ouvrir({ session:true, board:{ signed_in:true, pseudo:'Vallerand', cloths:[], luxury:[] }, totehm:PLEIN });
   const v = await vu(pg);
-  ok(/ready to be worn/.test(v.lead) && v.puces.join() === '1 objective,2 habits,1 vision' && v.cta.join() === 'Totehmize a box,Hand-paint a piece',
-    'TOTEHM rempli : ses boxes en comptes, aux couleurs des vues, et deux gestes ' + JSON.stringify(v));
+  ok(/ready to be worn/.test(v.lead) && v.puces.join() === '1 objective,2 habits,1 vision' && v.cta.join() === 'Request Streetwear',
+    'TOTEHM rempli : ses boxes en comptes, aux couleurs des vues, et un geste ' + JSON.stringify(v));
   await pg.click('[data-hb-tab="account"]');
   ok(!/Vallerand/.test(await pg.textContent('#hb-account')) && /wah@example\.test/.test(await pg.textContent('#hb-account'))
      && (await pg.textContent('#hb-nom')) === 'Vallerand',
     'MY ACCOUNT dit l\'adresse du compte ; le nom reste en tête du verso, seul');
   if(OUT) await pg.screenshot({ path: OUT + '/membre_plein.png' });
-  await pg.click('#hb-hero [data-hb-go="hand"]');
-  await pg.waitForFunction(() => window.__totehm_boutique().tz.on && window.__totehm_boutique().tz.ici === 'left');
-  ok((await pg.evaluate(() => window.__totehm_boutique().tz.kind)) === 'hand', '« Hand-paint a piece » ouvre l\'atelier en Hand Painting');
+  await pg.click('#hb-hero [data-hb-go="streetwear"]');
+  await pg.waitForFunction(() => window.__totehm_boutique().tz.on && window.__totehm_boutique().tz.ici === 'center');
+  ok((await pg.evaluate(() => window.__totehm_boutique().tz.kind)) === 'streetwear', 'Request Streetwear opens the active request flow');
   log.errors = log.errors.filter(x => !/404|Failed to load|net::/.test(x));
   ok(!log.errors.length, 'TOTEHM rempli : aucune erreur ' + log.errors.join(' | '));
 }

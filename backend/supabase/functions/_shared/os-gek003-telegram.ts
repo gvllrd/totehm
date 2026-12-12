@@ -16,7 +16,8 @@ export async function handlePilotUpdate(
   const sender = callback ? callback.from : message?.from;
   const reference = typeof callback?.data === "string" ? callback.data : "";
   const command = typeof message?.text === "string" ? message.text.trim() : "";
-  if (callback ? !reference.startsWith("os:") : !/^\/os(?:@[\w]+)?$/i.test(command)) return false;
+  const requests = /^\/os(?:@[\w]+)?\s+totehmize$/i.test(command);
+  if (callback ? !reference.startsWith("os:") : !requests && !/^\/os(?:@[\w]+)?$/i.test(command)) return false;
 
   if (!founder || !/^[0-9a-f-]{36}$/i.test(founder) || !message || message.forward_origin ||
     message.is_automatic_forward || message.chat?.type !== "private" || !Number.isSafeInteger(sender?.id) ||
@@ -48,6 +49,21 @@ export async function handlePilotUpdate(
     if (!error) {
       await telegram("editMessageReplyMarkup", {
         chat_id: context.chat, message_id: context.message, reply_markup: { inline_keyboard: [] },
+      });
+    }
+    return true;
+  }
+
+  if (requests) {
+    const { data, error } = await db.rpc("os_pilot_actor", { p_founder: founder, p_chat: context.chat });
+    if (!error && data === true) {
+      await telegram("sendMessage", {
+        chat_id: context.chat,
+        text: "Demandes de Totehmisation",
+        protect_content: true,
+        reply_markup: { inline_keyboard: [[{
+          text: "Ouvrir les demandes", url: "https://www.higher.boutique/conquer#request-queue",
+        }]] },
       });
     }
     return true;

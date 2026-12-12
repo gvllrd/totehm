@@ -8,7 +8,7 @@ const urls=Object.fromEntries(Array.from({length:11},(_,step)=>[step,origin+'/qa
 const browser=await launch();
 try{
  const fixture=await page(browser,{dir:'space',origin,viewport:{width:1360,height:900},
-  functions:{'stoner-gate':{access:true,urls,expires_in:900}},
+  functions:{'stoner-gate':{access:true,urls,expires_in:900},'stoner-personalize':{repulsion:'Fixture repulsion'}},
   network:url=>url.pathname.startsWith('/qa-stoner/')?{contentType:'video/mp4',body:film}:null});
  const {pg}=fixture;
  try{
@@ -20,8 +20,7 @@ try{
   assert.ok(Math.abs(left.width/(left.width+right.width)-.7)<.01&&edition.width>420);
   assert.equal(await reader.getAttribute('aria-expanded'),'true');
   assert.ok(await pg.locator('#neuro-content').isVisible());
-  const native=pg.locator('#step0-intro .higher-inline svg');
-  assert.equal(await native.locator('use').getAttribute('href'),'#higher-slogan');
+  assert.match(await pg.locator('#step0-intro').innerText(),/Interact with the logo/);
   assert.ok(await pg.locator('#step0-intro').isVisible());
   assert.ok(await pg.locator('#step0-intro .writing-glyph').count()>0);
   assert.equal(await pg.locator('#neuro-content :is(.writing-word,.writing-glyph,.writing-logo)').count(),0);
@@ -34,8 +33,13 @@ try{
   assert.equal(await reader.getAttribute('aria-expanded'),'false');
   assert.deepEqual(await paper.boundingBox(),edition);
   await pg.locator('#vid-wrap > video.on').evaluate(v=>v.dispatchEvent(new Event('ended')));
-  await pg.locator('#btn-low').click();
+  assert.equal(await pg.locator('#step0-text .higher-inline use').getAttribute('href'),'#higher-slogan');
+  await pg.locator('#zone-minus').click();
+  await pg.locator('#sp-problem').fill('Fixture problem');
+  await pg.locator('#sp-problem').press('Enter');
+  await pg.getByRole('button',{name:'CONFIRM & BEGIN'}).click();
   await pg.waitForFunction(()=>__totehm_stoner().step===1&&!__totehm_stoner().busy);
+  assert(fixture.log.rpc.filter(call=>call.name==='paper_status').length>=2);
   assert.equal(await reader.getAttribute('aria-expanded'),'false');
   assert.equal(await pg.locator('#tech-text .higher-inline use').getAttribute('href'),'#higher-grind');
   await reader.click();

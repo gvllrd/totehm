@@ -2,7 +2,7 @@
 // browsers using a desktop user agent, such as iPad Safari.
 (() => {
   if (!/^(?:www\.)?totehm\.space$/i.test(location.hostname)) return;
-  if (/^\/desktop(?:\.html)?\/?$/.test(location.pathname)) return;
+  if (/^\/(?:desktop|paper|discover|market|stoner|stoner_terms)(?:\.html)?\/?$/.test(location.pathname)) return;
 
   const userAgent = navigator.userAgent;
   const iPadDesktop = /Macintosh/.test(userAgent) && navigator.maxTouchPoints > 1;
@@ -14,5 +14,5 @@
   document.documentElement.style.background = '#000';
   document.documentElement.style.visibility = 'hidden';
   window.stop();
-  location.replace('/desktop');
+  location.replace(/^\/get_higher(?:\.html)?\/?$/.test(location.pathname) ? '/paper' : '/desktop');
 })();

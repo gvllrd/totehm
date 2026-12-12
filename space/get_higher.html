@@ -375,7 +375,6 @@ body.is-discover-open :is(#sdisc-back,#sdisc-board-close,#world-close,#xp-close)
 .mw-signout{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6d6d6d;background:none;border:none;cursor:pointer;padding:2px 0;margin-top:8px}
 .mw-signout:hover{color:#fff}
 /* 30/09 : le prix du THP, posé par le serveur (voir le module). */
-.thp-price::after{content:var(--thp,"")}
 
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Le gris en survol devient blanc. Généré depuis la feuille
@@ -456,9 +455,9 @@ body.is-discover-open :is(#sdisc-back,#sdisc-board-close,#world-close,#xp-close)
 body.is-paper-view #totehm-paper{position:fixed;inset:0;margin:0!important;pointer-events:none}
 #premium-case-back{position:fixed;z-index:30}
 html.is-paper-in-transit,html.is-paper-in-transit :is(body,#stage){background:transparent}
-html.is-paper-in-transit :is(.seq-block>button,#checkout-consent,#checkout-error,#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
+html.is-paper-in-transit :is(.seq-block>button,#case-access-status,#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
 body.is-paper-view .seq-block.active{translate:none}
-body.is-case-reader-open :is(.seq-block>button,#checkout-consent,#checkout-error,#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
+body.is-case-reader-open :is(.seq-block>button,#case-access-status,#premium-case-back,#premium-case-turn,#down-trigger,#terms-link){visibility:hidden}
 #case-reader{position:fixed;inset:0;z-index:85;background:#000}
 #case-reader iframe{width:100%;height:100%;border:0;display:block}
 #case-reader-back{z-index:90}
@@ -476,12 +475,10 @@ body.is-paper-view #down-trigger .trigger-label{display:block}
 body.is-paper-view #down-trigger .chev{display:none}
 @media(max-width:540px){body.is-paper-view #down-trigger{top:36px;transform:none}}
 body.is-paper-view #btn-buy,body.is-paper-view #btn-play-street{position:relative;z-index:1;pointer-events:auto;padding:10px 16px}
-body.is-paper-view #checkout-error:empty{display:none}
-#checkout-consent:not([hidden]){display:flex;align-items:flex-start;gap:8px;max-width:42ch;color:#aaa;text-align:left;font:10px/1.45 'Space Mono',monospace;position:relative;z-index:1;pointer-events:auto}
-#checkout-consent input{margin-top:2px;accent-color:#fff}
+body.is-paper-view #case-access-status:empty{display:none}
 #btn-buy:disabled{opacity:.5;cursor:wait}
 body.is-paper-view #btn-play-street{margin-top:0!important;background:transparent}
-body.is-paper-view:not(.is-paper-entered) :is(.seq-block>button,#checkout-consent,#premium-case-back,#premium-case-turn,#down-trigger){visibility:hidden}
+body.is-paper-view:not(.is-paper-entered) :is(.seq-block>button,#premium-case-back,#premium-case-turn,#down-trigger){visibility:hidden}
 </style>
 </head>
 <body>
@@ -629,38 +626,23 @@ body.is-paper-view:not(.is-paper-entered) :is(.seq-block>button,#checkout-consen
       <div class="vbf vb-front"></div>
     </div>
   </div>
-  <button id="xp-buy" class="btn-sig claimed">Get Higher<span class="thp-price"></span></button>
+  <button id="xp-buy" class="btn-sig claimed">Get Higher</button>
 </div>
 
 
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import {checkLisbonStreetAccess} from './lisbon-street-access.mjs';
-import {LISBON_PAPER,formatPaperPrice,readLisbonPaperQuote} from './paper-offer.mjs';
+import {LEGACY_LISBON_PAPER, readPaperStatus} from './paper-offer.mjs';
+import {paperDiscover} from './paper-discover.mjs';
 import {coverTransform} from './gallery-book-expansion.mjs';
 const SB_URL  = 'https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-const PAY_FN  = SB_URL + '/functions/v1/higher-checkout';
-
-/* 30/09 — LE PRIX DU THP VIENT DU SERVEUR, jamais de la page. La ligne
-   `artworks` totehmpaper le porte (777 000 exemplaires) ; higher-checkout
-   le rend sans session (`quote`). Il se pose dans une variable CSS : les
-   boutons dessinés plus tard le reçoivent aussi (.thp-price). Si la
-   lecture échoue, le bouton ne dit pas de prix — jamais un faux. */
 const paperViewQuery=new URLSearchParams(location.search);
 const lisbonEdition=paperViewQuery.get('edition')==='lisbon';
 const marketDiscover=window.parent!==window&&paperViewQuery.get('embedded')==='market';
-const ART_FN=SB_URL+'/functions/v1/artwork-checkout';
-const lisbonQuote=lisbonEdition?readLisbonPaperQuote(ART_FN,SB_ANON):Promise.resolve(null);
-const quote=lisbonEdition?lisbonQuote:fetch(PAY_FN, {method:'POST',
- headers:{'content-type':'application/json',apikey:SB_ANON,authorization:'Bearer '+SB_ANON},
- body:JSON.stringify({quote:true})
-}).then(response=>response.ok?response.json():null).catch(()=>null);
-quote.then(j=>{
- if(j?.amount!=null&&j.currency)document.documentElement.style.setProperty('--thp','" — '+formatPaperPrice(j.amount,j.currency)+'"');
-});
-const METHOD  = '/stoner';
+const METHOD = '/stoner';
+const COLLECT = '/paper';
 const CASE = '/get_higher?paper=1'+(lisbonEdition?'&edition=lisbon':'')+(paperViewQuery.get('from')==='market'?'&from=market':'');
 const sb = createClient(SB_URL, SB_ANON);
 
@@ -901,9 +883,8 @@ function buildSlide(slide){
             </div>
           </div>
         </div>
-        <label id="checkout-consent" hidden><input id="checkout-waiver" type="checkbox"> I ask for immediate access to this digital work and give up my 14-day withdrawal right.</label>
         <button id="btn-buy" class="btn-sig" type="button" disabled>Checking access…</button>
-        <p id="checkout-error" class="note" role="status" aria-live="polite"></p><button id="btn-play-street" class="btn-sig" style="margin-top:14px;">Make the Lisbon Streets <span class="higher-inline" style="width:54px;height:18px;vertical-align:middle;display:inline-flex;align-items:center;"><svg viewBox="0 0 600 200" style="width:100%;height:100%"><use href="#higher-slogan"></use></svg></span></button>
+        <p id="case-access-status" class="note" role="status" aria-live="polite"></p><button id="btn-play-street" class="btn-sig" style="margin-top:14px;">Make the Lisbon Streets <span class="higher-inline" style="width:54px;height:18px;vertical-align:middle;display:inline-flex;align-items:center;"><svg viewBox="0 0 600 200" style="width:100%;height:100%"><use href="#higher-slogan"></use></svg></span></button>
       `;
     }
   });
@@ -943,7 +924,7 @@ if(!marketDiscover&&paperViewQuery.get('paper')==='1'){
   addEventListener('totehm:paper-enter',()=>document.documentElement.classList.remove('is-paper-in-transit'),{once:true});
  }
  const back=document.createElement('a');back.id='premium-case-back';back.className='experience-back';
- back.href=paperViewQuery.get('from')==='market'?'/market?art='+(lisbonEdition?LISBON_PAPER:'totehmpaper'):'/lisbon-space';back.textContent='BACK';back.setAttribute('data-experience-close','');document.body.append(back);
+ back.href=paperViewQuery.get('from')==='market'?'/market?art='+(lisbonEdition?LEGACY_LISBON_PAPER:'totehmpaper'):'/lisbon-space';back.textContent='BACK';back.setAttribute('data-experience-close','');document.body.append(back);
  const turnButton=document.createElement('button');
  turnButton.id='premium-case-turn';turnButton.type='button';turnButton.textContent='Turn over';
  turnButton.setAttribute('aria-controls','premium-case-canvas');turnButton.hidden=true;document.body.append(turnButton);
@@ -1036,10 +1017,8 @@ function initPaper(){
 
 const getHigherMark='<span class="get-text">Get</span><span class="higher-svg"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>';
 const offer=document.getElementById('btn-buy');
-const consent=document.getElementById('checkout-consent');
-const waiver=document.getElementById('checkout-waiver');
-const checkoutStatus=document.getElementById('checkout-error');
-let checkoutBusy=false;
+const checkoutStatus=document.getElementById('case-access-status');
+let checkingAccess=false;
 
 let caseReader=null;
 function animateCasePaper(from,to){
@@ -1116,84 +1095,48 @@ function navigateFromCase(href){
 }
 
 async function readCaseAccess(){
-  if(lisbonEdition){
-    const proposal=await lisbonQuote;
-    if(!proposal?.sales_enabled||proposal.left<=0){
-      offer.dataset.mode='preview';
-      offer.textContent=proposal?.title||'TOTEHM Paper — Lisbon';
-      if(proposal){const price=document.createElement('span');price.className='thp-price';offer.append(price);}
-      consent.hidden=true;
-      return 'preview';
-    }
-    const {data:{session}}=await sb.auth.getSession();
-    const mode=session?'missing':'guest';
-    offer.dataset.mode=mode;consent.hidden=!session;
-    offer.textContent=session?'Collect':'Connect';
-    if(session){const price=document.createElement('span');price.className='thp-price';offer.append(price);}
-    return mode;
-  }
-  const access=await checkLisbonStreetAccess({client:sb});
-  offer.dataset.mode=access.state;
-  consent.hidden=access.state!=='missing';
-  if(access.owned){
+  const {state,paper}=await readPaperStatus(sb);
+  offer.dataset.mode=paper?.stoner===true?'owned':state;
+  if(paper?.stoner===true){
     offer.setAttribute('aria-label','Get Higher');
-    offer.innerHTML = getHigherMark;
+    offer.innerHTML=getHigherMark;
   }else{
-    const label=access.state==='guest'?'Connect with my TOTEHM':access.state==='error'?'Check access again':'Buy a TotehmPaper {THP}';
     offer.removeAttribute('aria-label');
-    offer.textContent=label;
-    if(access.state==='missing'){const price=document.createElement('span');price.className='thp-price';offer.append(price);}
+    offer.textContent=state==='error'?'Check access again':'Discover TOTEHM Paper';
   }
-  return access.state;
+  if(!checkingAccess)offer.disabled=false;
+  return {state,paper};
 }
-let caseAccess=readCaseAccess().then(state=>{offer.disabled=state==='preview';return state;});
+readCaseAccess();
+sb.auth.onAuthStateChange(event=>{
+  if(['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED'].includes(event))setTimeout(readCaseAccess,0);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)readCaseAccess();});
 
 offer.addEventListener('click',async()=>{
-  if(checkoutBusy)return;
-  checkoutBusy=true;offer.disabled=true;checkoutStatus.textContent='';
+  if(checkingAccess)return;
+  checkingAccess=true;offer.disabled=true;checkoutStatus.textContent='';
   try{
-    let state=await caseAccess;
-    if(state==='error')state=await (caseAccess=readCaseAccess());
-    if(state==='owned'){if(window.__totehm_paper_entry?.().sharedModel)openCaseReader(METHOD,{release:true});else navigateFromCase(METHOD);return;}
-    if(state==='guest'){await ssoLogin(false,CASE);return;}
+    const {state,paper}=await readCaseAccess();
+    if(paper?.stoner===true){
+      if(window.__totehm_paper_entry?.().sharedModel)openCaseReader(METHOD,{release:true});
+      else navigateFromCase(METHOD);
+      return;
+    }
     if(state==='error'){checkoutStatus.textContent='Could not verify access. Try again.';return;}
-    if(!waiver.checked){checkoutStatus.textContent='Confirm immediate access before continuing to checkout.';waiver.focus();return;}
-    const {data:{session}}=await sb.auth.getSession();
-    if(!session){await ssoLogin(false,CASE);return;}
-    const response=await fetch(lisbonEdition?ART_FN:PAY_FN,{
-      method:'POST',
-      headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-      body:JSON.stringify({...(lisbonEdition?{slug:LISBON_PAPER}:{from:'method'}),waiver:waiver.checked,waiver_ts:new Date().toISOString()})
-    });
-    const result=await response.json();
-    if(result.already){navigateFromCase(METHOD);return;}
-    if(response.status===401){await ssoLogin(false,CASE);return;}
-    if(result.error==='sold_out'){checkoutStatus.textContent='This edition is sold out.';return;}
-    if(!response.ok||!result.url)throw Error(result.error||'checkout');
-    navigateFromCase(result.url);
-  }catch(error){
-    console.error('[Totehmpaper checkout]',error);
-    checkoutStatus.textContent='Could not open checkout. Try again.';
-  }finally{checkoutBusy=false;offer.disabled=false;}
+    navigateFromCase(COLLECT);
+  }finally{checkingAccess=false;offer.disabled=false;}
 });
 
 /* ═══ DISCOVER ═══ */
 {
 const CTA_D = {t:"cta"};
 const DSLIDES = lisbonEdition?[
- {parts:[G('Collect'),G('A numbered digital artwork by Wah, rooted in Lisbon.')]},
- {parts:[G('Belong'),G('Play the Lisbon Streets. Explore the <a href="https://www.higher.boutique/streetwear" target="_top">Streetwear catalogue</a>. Garments are sold separately.')]},
- {parts:[G('Transfer'),G('Pass your numbered edition to another collector, subject to the applicable resale terms.'),{t:'lisbon-offer'}]}
-]:[
-  {parts:[G("Most people think they're just losing energy."),G("That it was just a bad day.\nThat tomorrow will be better."),C("They're losing years.")]},
-  {parts:[G("Not to disease.\nNot to age.\nNot to genetics."),C("To internal stress\nand external stimulation.")]},
-  {parts:[C("Inside."),G("Anxiety.\nPressure.\nNegativity.\nOverthinking.\nExcess cortisol."),C("<svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>ime seems to never end.")]},
-  {parts:[C("Outside."),G("Notifications.\nScrolling.\nInstant rewards.\nChemical highs.\nDopamine traps."),C("<svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>ime just vanishes in an instant.")]},
-  {parts:[G("Stress makes the present unbearable.\nStimulation keeps the future perpetually ahead."),C("But neither allows <svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>emporal coherence."),G("Between the past, the present and the future.\nBetween our wisdom, our presence, and our objectives.")]},
-  {parts:[G("When time becomes coherent :"),G("Deep focus lasts.\nDecisions sharpen.\nActions align.\nPerformance follows."),C("Reality becomes playful.")]},
-  {parts:[G("Created by the artist Wah, The Stoner Experience© merges digital art with cognitive optimization."),C("Backed by the most advanced neurological protocols and EEG research,\nit delivers a powerful hourly protocol that primes the brain for peak performance."),G("The artwork is a functional cognitive trigger designed to push you <span class=\"higher-inline\"><svg viewBox=\"0 0 600 200\"><use href=\"#higher-slogan\"></use></svg></span>"),CTA_D]},
-  {parts:[G("From it emerged a brand."),C("A Dope one."),G("Its thinking?"),G("Not differently."),C("Opposite."),G("From traditional branding."),CTA_D]}
-];
+  {parts:[G('Lisbon'),G('A numbered digital artwork by Wah, rooted in Lisbon.')]},
+  {parts:[G('Play the Lisbon Streets'),G('Explore the signs that inspired the artwork.'),CTA_D]}
+]:paperDiscover.map(([title,text],i)=>({
+  parts:[i===2?C(title):G(title),G(text),...(i===paperDiscover.length-1?[CTA_D]:[])]
+}));
 
 function buildDisc(sl){
   const b = document.createElement('div'); b.className = 'disc-block';
@@ -1204,10 +1147,6 @@ function buildDisc(sl){
       btn.innerHTML = getHigherMark;
       btn.onclick = closeDiscover;
       b.appendChild(btn);
-    } else if(p.t==='lisbon-offer'){
-      const label=document.createElement('p');label.className='t-futura';
-      lisbonQuote.then(proposal=>{if(proposal)label.textContent=formatPaperPrice(proposal.amount,proposal.currency);});
-      b.appendChild(label);
     } else {
       const d = document.createElement('div');
       d.className = 't-futura';

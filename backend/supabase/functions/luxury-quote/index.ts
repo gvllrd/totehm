@@ -115,6 +115,9 @@ Deno.serve(async (req) => {
 
   // ── LA DEMANDE — le membre ─────────────────────────────────────────────
   if (action === "request") {
+    if (Deno.env.get("LEGACY_HAND_PAINTING_REQUESTS") !== "enabled") {
+      return json({ error: "totehmization_request_required" }, 410);
+    }
     const { data: o } = await admin.from("luxury_offer")
       .select("active, price_cents, currency").eq("slug", "launch").maybeSingle();
     if (!o?.active) return json({ error: "closed" }, 409);

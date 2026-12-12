@@ -1,5 +1,5 @@
 // FIND A SPOT WITH CHATGPT (05/12, Wah) — la box Habit n'envoie à ChatGPT qu'une référence opaque.
-// Le bouton est dans la box ouverte ; la position se demande au clic (acceptée, refusée) ; la fenêtre part dans le geste ;
+// Le bouton est dans Refine, après le choix de la Habit. La position se demande au clic et la fenêtre part dans le geste.
 // l'URL ne porte ni le texte de la Habit ni une coordonnée ; sans connexion ChatGPT, la page de connexion.
 import { launch, page, ok } from './harness.mjs';
 const OUT = process.argv[2] || '/tmp'; const browser = await launch(); const origin = 'https://www.totehm.com';
@@ -23,12 +23,13 @@ async function essai({ connecte = true, position = true } = {}){
     if(!pos) navigator.geolocation.getCurrentPosition = (ok, ko) => setTimeout(() => ko({ code:1 }), 10);
   }, [position]);
   await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(700);
-  await pg.click('#gate-enter'); await pg.waitForFunction(() => !document.body.classList.contains('gate'), null, { timeout:6000 }).catch(() => {});
-  await pg.waitForTimeout(1200);
-  await clic(pg, '#habits [data-open^="h:"]'); await pg.waitForTimeout(500);
-  const bouton = await pg.evaluate(() => [...document.querySelectorAll('#habits .habit.open .dash')].map(d => d.textContent));
+  await pg.locator('#lvn-rt').click();
+  await pg.waitForFunction(()=>window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge);
+  await pg.locator('#rdr-flt [data-f="sf"]').click();
+  await pg.locator('#rdr-sf [data-sf="box"]').first().click();
+  const bouton = await pg.locator('#rdr-sf [data-sf="chatgpt-spot"]').allTextContents();
   if(!connecte) await pg.route('**/chatgpt', r => r.fulfill({ status:200, contentType:'text/html', body:'<title>connect</title>' }));
-  await clic(pg, '#habits .habit.open [data-gptspot]');
+  await clic(pg, '#rdr-sf [data-sf="chatgpt-spot"]');
   await pg.waitForFunction(() => window.__ouvertes.length > 1 || window.__fermee, null, { timeout:15000 }).catch(() => {});
   await pg.waitForTimeout(400);
   const r = { bouton, appels:log.rpc.filter(c => c.name === 'chatgpt_spot_request').map(c => c.body),
@@ -39,7 +40,7 @@ async function essai({ connecte = true, position = true } = {}){
 }
 try{
   const a = await essai();
-  ok(a.bouton.includes('Find a Spot with ChatGPT'), 'la box Habit ouverte porte [Find a Spot with ChatGPT] → ' + a.bouton.join(' | '));
+  ok(a.bouton.includes('Find a Spot with ChatGPT'), 'Refine propose [Find a Spot with ChatGPT] pour la Habit choisie → ' + a.bouton.join(' | '));
   ok(a.appels.length === 1 && a.appels[0].p_habit === HABIT && Math.abs(a.appels[0].p_lat - 38.7223) < 0.001 && Math.abs(a.appels[0].p_lng + 9.1393) < 0.001,
      'le clic demande la position et crée la demande au serveur (qui arrondit) → ' + JSON.stringify(a.appels));
   const url = a.ouvertes[1] || '';

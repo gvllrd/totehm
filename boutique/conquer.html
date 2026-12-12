@@ -132,6 +132,17 @@ details > *{margin-top:9px}
 .sw{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);cursor:pointer;margin-right:auto}
 .sw input{width:16px;height:16px;accent-color:#fff}
 #gate{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:40px;text-align:center}
+
+#request-editor{margin:auto;max-height:88dvh;overflow:auto;width:min(92vw,460px);padding:16px;background:#15151a;color:#fff;border:1px solid #494950}
+#request-editor::backdrop{background:#000b}
+#request-editor form,#request-inputs{display:grid;gap:10px}
+#request-inputs label{display:grid;gap:6px}
+#request-queue .request-consent,#request-queue .request-material{margin:8px 0}
+.request-material{display:grid;gap:7px;max-width:320px;padding:14px;background:var(--skin);font-family:Quantico,sans-serif;overflow-wrap:anywhere}
+.request-material span{font-size:11px}
+.request-material b{font-size:17px}
+#shelf [data-k="collection"]{display:grid;gap:6px;margin-bottom:8px}
+#cities [data-city]{display:none}
 </style>
 </head>
 <body>
@@ -151,7 +162,11 @@ details > *{margin-top:9px}
   </div>
 
   <div id="board" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <h2>Totehmization requests</h2>
+    <div id="request-queue" style="display:grid;gap:8px"></div>
+    <div id="request-note" class="note" role="status"></div>
     <h2>The shelf</h2>
+    <div id="verified-count" class="note" role="status"></div>
     <p class="say">Every Printful piece lands here off sale. Set its name, photo, units and price, then put it on sale. Sizes come from Printful.</p>
     <div id="shelf" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="note" id="shelf-n"></div>
@@ -159,8 +174,8 @@ details > *{margin-top:9px}
     <div id="hero"><b>0</b><span>cities conquered</span></div>
     <div class="score" id="score"></div>
 
-    <h2>Fire</h2>
-    <div class="row">
+    <h2 hidden>Fire</h2>
+    <div class="row hide">
       <button class="btn go" id="b-first" type="button">Send the next 10</button>
       <button class="btn" id="b-follow" type="button">Follow up</button>
       <button class="btn sm" id="b-test" type="button">Test on me</button>
@@ -211,6 +226,14 @@ details > *{margin-top:9px}
     <div class="log" id="log"></div>
   </div>
 </main>
+
+<dialog id="request-editor" aria-labelledby="request-title">
+  <form><h2 id="request-title"></h2><div id="request-inputs"></div>
+    <div class="note" id="request-action-note" role="status"></div>
+    <div class="row"><button class="btn" id="request-editor-cancel" type="button">Cancel</button>
+      <button class="btn go" type="submit">Confirm</button></div>
+  </form>
+</dialog>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -375,7 +398,7 @@ window.__totehm_conquer = () => ({ build: BUILD, signed_in: !!ME, admin: !!B && 
   score: B?.score || null,
   shelf: (SHELF || []).length, on_sale: (SHELF || []).filter(p => p.active).length });
 
-const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML.replaceAll('"','&quot;').replaceAll("'",'&#39;'); };
 const dit = (id, txt, cls) => { const n = $(id); n.className = 'note ' + (cls || ''); n.textContent = txt; };
 /* LE RANG — il ne monte qu'avec les villes. On ne se félicite pas d'un envoi. */
 const RANGS = [[10,'EMPIRE'],[5,'CONQUEROR'],[3,'ENVOY'],[1,'FIRST BLOOD'],[0,'SCOUT']];
@@ -406,6 +429,7 @@ async function load(){
   $('gate').classList.add('hide'); $('board').classList.remove('hide');
   paint();
   if(!SHELF) loadShelf();
+  loadRequests();
 }
 
 function paint(){
@@ -540,16 +564,93 @@ $('b-words').onclick = async () => {
   await load();
 };
 
+const REQUEST_ACTIONS={requested:[['qualify','Qualify'],['decline','Decline']],
+  qualified:[['accept','Accept qualification'],['propose','Propose alternative'],['decline','Decline']],
+  accepted:[['artist_agreement','Record artist agreement'],['propose','Propose alternative'],['decline','Decline']],
+  alternative:[['decline','Decline']],artist_agreed:[['quote','Validate quote'],['decline','Decline']],
+  quoted:[['quote','Revise quote'],['decline','Decline']],customer_accepted:[['decline','Decline']],
+  paid:[['begin_work','Begin production']],in_production:[['deliver','Record delivery']],
+  delivered:[['publish_decode','Publish Decode'],['withdraw_decode','Withdraw Decode']],suspended:[['decline','Decline']]};
+const QUOTE_FIELDS={artistic_cents:'Artistic fee',support_cents:'Garment or support',delivery_cents:'Delivery',
+  fees_cents:'Fees',intermediary_cents:'Intermediary',vat_cents:'VAT'};
+const euro=c=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'}).format(Number(c)/100);
+function cents(value){
+  const match=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(String(value).trim());
+  if(!match) return null;
+  const n=Number(match[1])*100+Number((match[2]||'').padEnd(2,'0'));
+  return Number.isSafeInteger(n)?n:null;
+}
+let requestRows=[], queueRevision=0;
+async function loadRequests(){
+  const seq=++queueRevision;
+  const {data,error}=await sb.rpc('totehmization_queue');
+  if(seq!==queueRevision) return;
+  if(error||data?.error){ dit('request-note','Requests unavailable','no'); return; }
+  requestRows=Array.isArray(data)?data:[];
+  $('request-queue').innerHTML=requestRows.map(r=>{
+    const kind=r.kind==='artwork'?'Artwork':'Streetwear';
+    const label=r.status.replaceAll('_',' '), style={habit:'#333366',objective:'#36498c',vision:'#36498c',repulsion:'#743169',story:'#743169'};
+    const actions=(REQUEST_ACTIONS[r.status]||[]).filter(([a])=>a!=='publish_decode'||r.creation_name&&r.decode_consent_at&&!r.decode_published_at)
+      .filter(([a])=>a!=='withdraw_decode'||r.decode_published_at);
+    return `<article class="pc" data-request-id="${esc(r.id)}">
+      <div class="n">${esc(r.creation_name||kind)} · ${esc(label)}</div>
+      <div class="m"><span>${esc(kind)} · ${esc(r.artist)} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
+      <div class="request-material" style="--skin:${style[r.box.kind]||'#333366'}">
+        <span>${esc(r.box.kind)} · ${esc((r.box.is||[]).join(' · '))}</span><b>${esc(r.box.text)}</b>
+        ${(r.box.matter||[]).map(o=>`<div>${esc(o.kind)} · ${esc(o.text)}</div>`).join('')}
+      </div>
+      <div class="request-consent">${r.artist_sharing_at?'The member authorized sharing the selected material with this artist.':'Artist sharing awaits the member’s permission.'}</div>
+      ${r.quote?`<div class="request-consent">Quote ${esc(euro(r.quote.total_cents))} including ${esc(euro(r.quote.vat_cents))} VAT · draft TOTEHM commission ${esc(euro(r.quote.commission_cents))}</div>`:''}
+      ${(r.status==='payment_review')?'<div class="request-consent">Reconcile the payment in Stripe before commissioning or delivery.</div>':''}
+      <div class="a">${actions.map(([key,caption])=>`<button class="btn sm" type="button" data-request-do="${key}">${caption}</button>`).join('')}</div>
+    </article>`;
+  }).join('')||'<p class="say">No requests to qualify.</p>';
+}
+const requestEditor=$('request-editor');
+requestEditor.addEventListener('close',()=>{ requestEditor.querySelector('form').reset(); });
+$('request-queue').addEventListener('click',e=>{
+  const button=e.target.closest('[data-request-do]');
+  if(!button) return;
+  const r=requestRows.find(row=>row.id===button.closest('article').dataset.requestId);
+  if(!r) return;
+  const key=button.dataset.requestDo, layout=$('request-inputs');
+  requestEditor.dataset.id=r.id; requestEditor.dataset.action=key;
+  $('request-title').textContent=button.textContent;
+  layout.innerHTML=key==='quote'?Object.entries(QUOTE_FIELDS).map(([field,label])=>
+    `<label>${label} €<input class="field" name="${field}" inputmode="decimal" required value="${(Number(r.quote?.[field]||0)/100).toFixed(2)}"></label>`).join('')
+    +'<label>Final quote terms<textarea class="field" name="terms" minlength="8" maxlength="4000" required>'+esc(r.quote?.terms||'')+'</textarea></label>'
+    :key==='propose'?'<label>Artist<input class="field" name="artist" minlength="2" maxlength="200" required value="'+esc(r.artist)+'"></label>'
+      +'<label>Budget €<input class="field" name="budget" inputmode="decimal" required value="'+esc((r.budget_cents/100).toFixed(2))+'"></label>':'';
+  if(key!=='quote') layout.insertAdjacentHTML('beforeend',`<label>${key==='artist_agreement'?'Confirmed agreement reference':'Decision note'}<textarea class="field" name="note" maxlength="2000" ${key==='artist_agreement'?'required':''}></textarea></label>`);
+  $('request-action-note').textContent='';
+  requestEditor.showModal();
+});
+$('request-editor-cancel').onclick=()=>requestEditor.close();
+requestEditor.querySelector('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.target.querySelector('button[type="submit"]'), {id,action}=requestEditor.dataset;
+  const details=Object.fromEntries(new FormData(e.target));
+  if(action==='quote') for(const field of Object.keys(QUOTE_FIELDS)) details[field]=cents(details[field]);
+  if(action==='propose'){details.budget_cents=cents(details.budget);delete details.budget;}
+  if(Object.values(details).some(v=>v===null)){dit('request-action-note','Use whole euros or two decimal places.','no');return;}
+  button.disabled=true;
+  const {data,error}=await sb.rpc('totehmization_action',{p_id:id,p_action:action,p_details:details});
+  button.disabled=false;
+  if(error||data?.error){ dit('request-action-note',String(data?.error||'Unavailable').replaceAll('_',' '),'no'); return; }
+  requestEditor.close(); loadRequests();
+});
+
 /* ══ LE RAYON ═══════════════════════════════════════════════════════ */
 const MOTS = { no_price:'set a price first', no_units:'set more units than already sold', no_sizes:'Printful sent no size yet',
   no_image:'add a photo first', bad_image:'photo: an https:// link', bad_title:'a name, 120 characters at most', bad_details:'description: 4000 characters at most',
   has_orders:'this piece has orders — take it off sale instead',
   below_sold:'fewer units than already sold', bad_units:'units: a whole number', bad_price:'price: euros, two decimals at most',
   bad_position:'order: 0 to 999', not_found:'this piece is gone', forbidden:'not an administrator' };
-let SSEQ = 0;
+let SSEQ = 0, VERIFIED = new Map();
 async function loadShelf(){
   const seq = ++SSEQ;
-  const { data, error } = await sb.rpc('cloth_shelf');
+  const [{data,error},{data:checks}]=await Promise.all([sb.rpc('cloth_shelf'),sb.rpc('totehmization_verified_supports')]);
+  VERIFIED=new Map((Array.isArray(checks)?checks:[]).map(p=>[p.id,p]));
   if(seq !== SSEQ) return;
   if(error){ console.error('[cloth_shelf]', error.message); dit('shelf-n', 'shelf unavailable — try again', 'no'); return; }
   if(data?.error){ dit('shelf-n', MOTS[data.error] || data.error, 'no'); return; }
@@ -558,9 +659,10 @@ async function loadShelf(){
 }
 function paintShelf(){
   const box = $('shelf');
+  $('verified-count').textContent=VERIFIED.size+' / 5 verified collection supports';
   if(!SHELF.length){ box.innerHTML = '<p class="say">No piece yet. Add one in Printful: it appears here.</p>'; return; }
   box.innerHTML = SHELF.map(p => {
-    const left = Math.max(0, (p.max_pieces || 0) - (p.claimed || 0));
+    const left = Math.max(0, (p.max_pieces || 0) - (p.claimed || 0)), verified=VERIFIED.get(p.id);
     const hint = p.printful_retail ? `Printful ${esc(p.printful_retail)} €` : '';
     return `<div class="pc${p.active ? ' is-on' : ''}" data-id="${esc(p.id)}">
       ${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : '<div class="noimg"></div>'}
@@ -578,6 +680,13 @@ function paintShelf(){
         <label>Units<input class="field" data-k="units" type="number" inputmode="numeric" min="${esc(p.claimed || 0)}" step="1" value="${esc(p.max_pieces ?? 0)}"></label>
         <label>Price €<input class="field" data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(p.price ?? 0)}"></label>
         <label>Order<input class="field" data-k="pos" type="number" inputmode="numeric" min="0" max="999" step="1" value="${esc(p.position ?? 0)}"></label>
+      </div>
+      <div data-k="collection">
+        <label>Verification evidence for real Champion garment, photo, sizes and stock
+          <input class="field" data-k="evidence" maxlength="500" value="${esc(verified?.evidence||'')}">
+        </label>
+        <button class="btn sm" type="button" data-k="verify">${verified?'Update verification':'Verify for collection'}</button>
+        ${verified?'<button class="btn sm" type="button" data-k="unverify">Remove from collection</button>':''}
       </div>
       <div class="a">
         <label class="sw"><input type="checkbox" data-k="on"${p.active ? ' checked' : ''}>On sale</label>
@@ -627,6 +736,17 @@ $('shelf').addEventListener('change', async ev => {
 });
 
 $('shelf').addEventListener('click', async ev => {
+  const check=ev.target.closest('[data-k="verify"],[data-k="unverify"]');
+  if(check){
+    const item=check.closest('.pc'), evidence=item.querySelector('[data-k="evidence"]').value.trim();
+    check.disabled=true;
+    const {data,error}=await sb.rpc('totehmization_verify_support',{p_id:item.dataset.id,
+      p_evidence:check.dataset.k==='verify'?evidence:null});
+    check.disabled=false;
+    if(error||data?.error){ dit('shelf-n',String(data?.error||'Verification unavailable').replaceAll('_',' '),'no'); return; }
+    await loadShelf(); return;
+  }
+
   const ph = ev.target.closest('[data-ph]');
   if(ph && ph.dataset.ph !== 'add'){
     const box = ph.closest('.ph'), fig = ph.closest('figure'), folder = box.dataset.folder, n = fig.dataset.n;

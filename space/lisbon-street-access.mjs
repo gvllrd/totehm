@@ -1,5 +1,7 @@
 // The THP entitlement is decided by the existing server ledger, never by a
 // local flag. Films receive their own short-lived signed URL after that check.
+import {readPaperStatus} from './paper-offer.mjs';
+
 const SB_URL='https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
 export const LISBON_STREET_SIGN_IDS=Object.freeze(['fire_exit','Heli','aed','green_walk','red_walk','pharma','destination','lisboa_city_hall','speed_bump_caution','crosswalk_caution','no_entry','no_parking','hospital','parking','Hotel','dead_end','roundabout','left_or_straight','no_uturn','priority','crosswalk','stop']);
@@ -28,7 +30,12 @@ async function request(endpoint,body,{client,signal}={}){
  }catch(error){if(error?.name!=='AbortError')console.warn('[lisbon access] Verification could not complete');return result('error');}
 }
 export async function checkLisbonStreetAccess(options={}){
- const {state}=await request('stoner-gate',{},options);return result(state);
+ try{
+  if(options.signal?.aborted)return result('error');
+  const {state,paper}=await readPaperStatus(await clientFor(options.client),options);
+  if(options.signal?.aborted)return result('error');
+  return result(paper?(paper.art_experiences?'owned':'missing'):state);
+ }catch{return result('error');}
 }
 export async function requestLisbonStreetMedia(id,options={}){
  if(!ids.has(id))return result('error',{url:null});

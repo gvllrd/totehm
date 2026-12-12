@@ -18,18 +18,30 @@ async function call(name, body, options = {}) {
   const reservation = {ok:true, reservation:'synthetic-reservation', collection:'lisbon', title:'Synthetic work',
     slug:'test/work & sky', currency:'eur', price_cents:2345, edition_total:77, edition_next:3, edition:2};
   const admin = {
-    auth:{getUser:async()=>({data:{user:options.noUser ? null : {id:'synthetic-user', email:'viewer@example.test'}}, error:null})},
+    auth:{getUser:async()=>({data:{user:options.noUser ? null : {
+      id:'synthetic-user', email:'viewer@example.test',
+      email_confirmed_at:options.unverified ? null : '2026-12-12T12:00:00Z',
+    }}, error:null})},
     from(table) {
       const query = {select(){return query;}, eq(){return query;}, async maybeSingle(){
-        if(table === 'artworks') return {data:{price_cents:2345,currency:'eur',edition_total:77,edition_sold:options.soldOut ? 77 : 2}};
-        if(table === 'stoner_access') return {data:options.owned ? {email:'viewer@example.test',source:'existing'} : null};
+        if(table === 'art_editions') return {data:{artworks:{slug:options.paper ? 'totehmpaper' : 'test/work & sky'}}};
         throw Error('Unexpected table: ' + table);
       }};
       return query;
     },
-    async rpc(name, args) { calls.push({name,args}); return {data:options.denied && name.endsWith('_reserve') ? {ok:false,why:'thp_required'} : reservation}; },
+    async rpc(name, args) {
+      calls.push({name,args});
+      if(name === 'paper_quote') return {data:{amount:30000,currency:'eur',left:776992,primary_open:false}};
+      if(name === '_paper_status') return {data:{stoner:!!options.owned,owned:false}};
+      if(options.denied && name.endsWith('_reserve')) return {data:{ok:false,why:'thp_required'}};
+      return {data:reservation};
+    },
     storage:{from:()=>({createSignedUrl:async file=>({data:{signedUrl:'https://synthetic.invalid/'+file}})})},
   };
+  async function paperCheckout(_, buyer, editionId, consentVersion) {
+    calls.push({name:'paperCheckout', args:{buyer, editionId, consentVersion}});
+    return {body:{url:'https://checkout.synthetic.invalid/paper',amount:30000,currency:'eur'},status:200};
+  }
   class Stripe {
     checkout = {sessions:{create:async data=>{
       sessions.push(data);
@@ -40,7 +52,7 @@ async function call(name, body, options = {}) {
   const source = fs.readFileSync(new URL(name + '/index.ts', root), 'utf8').replace(/^import .*\n/gm, '');
   const code = (await transform(source,{loader:'ts',target:'es2022'})).code;
   vm.runInNewContext(code, {
-    ...origins, Stripe, createClient:()=>admin,
+    ...origins, Stripe, createClient:()=>admin, paperCheckout, UUID_PATTERN:/^[0-9a-f-]{36}$/i,
     Deno:{env:{get:()=> 'synthetic-only'},serve:f=>handler=f},
     fetch:()=>{throw Error('Network forbidden in this test');},
     Request, Response, Date, console:{error(){}},
@@ -55,41 +67,45 @@ async function call(name, body, options = {}) {
 
 const verify = (condition, message) => { assert.ok(condition,message); passed++; };
 let r = await call('higher-checkout',{quote:true},{noAuth:true});
-verify(r.body.amount === 2345 && r.body.left === 75 && r.sessions.length === 0,'anonymous quote stays server-priced');
-for(const origin of [SPACE,origins.SITE_BOUT,origins.SITE_CLUB]) {
-  r = await call('higher-checkout',{waiver:true,success_url:'https://untrusted.invalid/'},{origin});
-  const s = r.sessions[0];
-  verify(s.success_url === SPACE+'/market?owned=totehmpaper' && s.cancel_url === SPACE+'/market?art=totehmpaper','new and legacy marketplace origins return to SPACE');
-  verify(s.line_items[0].price_data.unit_amount === 2345 && s.metadata.product === 'higher','THP price and settlement product preserved');
-}
-r = await call('higher-checkout',{waiver:true,from:'method'},{origin:origins.SITE_COM});
-verify(r.sessions[0].success_url === SPACE+'/stoner?checked=1' && r.sessions[0].cancel_url === SPACE+'/get_higher','method purchase returns to its unchanged experience');
-r = await call('higher-checkout',{waiver:true},{owned:true});
-verify(r.body.already === true && !r.sessions.length,'existing THP owner is not charged again');
-r = await call('higher-checkout',{waiver:true},{soldOut:true});
-verify(r.status === 409 && !r.sessions.length,'stock exhaustion is enforced');
+verify(r.body.amount === 30000 && r.body.currency === 'eur' && r.body.left === 776992 &&
+  r.body.primary_open === false && r.sessions.length === 0,'anonymous quote is server-priced and reports staged checkout');
+r = await call('higher-checkout',{waiver:true,consent_version:'paper-immediate-access-2026-12-12',price_cents:1});
+verify(r.status === 200 && r.body.amount === 30000 && r.calls[0].name === 'paperCheckout' &&
+  r.calls[0].args.buyer === 'synthetic-user' && r.calls[0].args.editionId === null && r.calls[0].args.consentVersion === 'paper-immediate-access-2026-12-12',
+  'primary Paper uses the authenticated member and the shared checkout');
 r = await call('higher-checkout',{});
-verify(r.status === 400 && !r.sessions.length,'waiver remains required');
+verify(r.status === 400 && !r.calls.length,'waiver remains required');
+r = await call('higher-checkout',{waiver:true});
+verify(r.status === 400 && r.body.error === 'consent_version_required' && !r.calls.length, 'versioned consent remains required');
 r = await call('higher-checkout',{waiver:true},{noAuth:true});
-verify(r.status === 401 && !r.sessions.length,'checkout still requires authentication');
+verify(r.status === 401 && !r.calls.length,'checkout requires authentication');
+r = await call('higher-checkout',{waiver:true},{unverified:true});
+verify(r.status === 403 && !r.calls.length,'unverified email cannot reserve a Paper');
+r = await call('artwork-checkout',{slug:'test/work & sky'});
+verify(r.status === 410 && !r.sessions.length && !r.calls.length,'artwork primary sale is retired without touching historic sessions');
+r = await call('artwork-checkout',undefined,{method:'OPTIONS',noAuth:true});
+verify(r.status === 200 && r.headers.get('access-control-allow-origin') === SPACE,
+  'retired endpoint still returns the Space CORS preflight');
 
-for(const [name,body,product,reserve] of [
-  ['artwork-checkout',{slug:'test/work & sky'},'artwork','art_primary_reserve'],
-  ['market-checkout',{edition_id:edition},'resale','art_resale_reserve'],
-]) {
-  r = await call(name,body);
-  const s = r.sessions[0];
-  verify(r.status === 200 && s.success_url === SPACE+'/market?owned=test%2Fwork%20%26%20sky' && s.cancel_url === SPACE+'/market?art=test%2Fwork%20%26%20sky','art and resale return paths preserve encoded identity');
-  verify(s.line_items[0].price_data.unit_amount === 2345 && s.metadata.product === product && s.payment_intent_data.metadata === s.metadata,'price and webhook settlement metadata remain server-owned');
-  verify(r.calls[0].name === reserve && r.calls[0].args.p_buyer === 'synthetic-user' && r.calls[1].name === 'art_reservation_session','reservation and session linking remain intact');
-  r = await call(name,body,{denied:true});
-  verify(r.status === 402 && !r.sessions.length,'art acquisition gate is independent of Club membership');
-  r = await call(name,body,{stripeFailure:true});
-  verify(r.status === 502 && r.calls.at(-1).name === 'art_release','failed checkout releases its reservation');
-}
+r = await call('market-checkout',{edition_id:edition},{paper:true});
+verify(r.status === 200 && r.calls[0].name === 'paperCheckout' && r.calls[0].args.editionId === edition,
+  'Paper resale uses the same canonical checkout path');
+
+r = await call('market-checkout',{edition_id:edition});
+const s = r.sessions[0];
+verify(r.status === 200 && s.success_url === SPACE+'/market?owned=test%2Fwork%20%26%20sky' &&
+  s.cancel_url === SPACE+'/market?art=test%2Fwork%20%26%20sky','historical resale return paths preserve encoded identity');
+verify(s.line_items[0].price_data.unit_amount === 2345 && s.metadata.product === 'resale' &&
+  s.payment_intent_data.metadata === s.metadata,'legacy resale price and settlement metadata remain server-owned');
+verify(r.calls[0].name === 'art_resale_reserve' && r.calls[0].args.p_buyer === 'synthetic-user' &&
+  r.calls[1].name === 'art_reservation_session','legacy resale keeps reservation and session linking');
+r = await call('market-checkout',{edition_id:edition},{denied:true});
+verify(r.status === 402 && !r.sessions.length,'art acquisition gate is independent of Club membership');
+r = await call('market-checkout',{edition_id:edition},{stripeFailure:true});
+verify(r.status === 502 && r.calls.at(-1).name === 'art_release','failed legacy resale releases reservation');
 r = await call('stoner-gate',{}, {owned:false});
 verify(r.body.access === false && r.body.reason === 'locked','Club status cannot unlock the paid Stoner experience');
 r = await call('stoner-gate',{}, {owned:true});
-verify(r.body.access === true && Object.keys(r.body.urls).length === 11,'existing Stoner grants retain all eleven signed steps');
+verify(r.body.access === true && Object.keys(r.body.urls).length === 11,'historic Stoner grants retain all eleven signed steps');
 verify(r.headers.get('access-control-allow-origin') === SPACE,'SPACE is accepted by the existing origin policy');
 console.log(`${passed} gallery checkout and acquired-rights checks passed`);

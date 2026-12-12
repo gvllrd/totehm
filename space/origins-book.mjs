@@ -40,7 +40,7 @@ export function createOriginsReader({client,base}={}){
   const video=document.createElement('video');video.id='vid'+i;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='none';video.poster=STILL(n);video.setAttribute('playsinline','');video.setAttribute('aria-label',TITLES[i]);
   video.addEventListener('playing',()=>{if(!opened||current!==n||hidden||paused||turning){video.pause();return;}syncPlay();});video.addEventListener('pause',syncPlay);video.addEventListener('error',()=>{mediaErrors++;syncPlay();});page.append(video);const play=document.createElement('button');play.type='button';play.className='artwork-play';play.setAttribute('aria-controls',video.id);play.setAttribute('aria-label','Play '+TITLES[i]);play.innerHTML='<span>Tap to play the artwork</span>';play.addEventListener('click',()=>togglePlayback());page.append(play);right.append(page);videos.push(video);
   const label=document.createElement('div');label.className='book-meta gl';label.id='gl'+i;label.hidden=true;
-  label.innerHTML='<div class="gl-a">Wah</div><div class="gl-t"></div><div class="gl-m">Quantum series · Digital · 2026</div><div class="gl-d"></div><div class="gl-r"><span class="gl-p">—</span><span class="gl-e">1 / 1</span></div><button class="gl-btn" type="button" disabled>Loading…</button><span class="chapter-number"></span>';
+  label.innerHTML='<div class="gl-a">Wah</div><div class="gl-t"></div><div class="gl-m">Quantum series · Digital · 2026</div><div class="gl-d"></div><div class="gl-r"><span class="gl-e">1 / 1</span></div><button class="gl-btn" type="button" disabled>Loading…</button><span class="chapter-number"></span>';
   label.querySelector('.gl-t').textContent=TITLES[i];label.querySelector('.chapter-number').textContent=String(n).padStart(2,'0')+' / 20';left.append(label);
  }
  function loadVideo(index){if(index<0||index>=20||loaded[index])return;loaded[index]=true;videos[index].src=base+FILES[index];videos[index].load();}
@@ -153,10 +153,9 @@ export function createOriginsReader({client,base}={}){
  addEventListener('pageshow',event=>{if(event.persisted){hidden=document.hidden;paused=false;syncPlay();}});
  function populate(index,art){
   if(!Number.isInteger(index)||index<0||index>=20)return;records.set(index,art);const label=$('gl'+index);if(typeof art.title==='string'&&art.title)label.querySelector('.gl-t').textContent=art.title;
-  const price=label.querySelector('.gl-p');price.textContent=Number.isFinite(art.price_cents)?new Intl.NumberFormat('en',{style:'currency',currency:String(art.currency||'eur').toUpperCase(),minimumFractionDigits:art.price_cents%100?2:0}).format(art.price_cents/100):'—';
-  const button=label.querySelector('.gl-btn');button.disabled=art.status==='sold'||!art.slug;button.textContent=art.status==='sold'?'Sold':art.slug?'Acquire →':'Unavailable';button.onclick=button.disabled?null:()=>location.assign('/market?art='+encodeURIComponent(art.slug));
+  const button=label.querySelector('.gl-btn');button.disabled=!art.slug;button.textContent=art.slug?'View in Market':'Unavailable';button.onclick=button.disabled?null:()=>location.assign('/market?art='+encodeURIComponent(art.slug));
  }
- client.from('artworks').select('id,slug,title,price_cents,currency,status,sort_order').eq('series','quantum').then(({data,error})=>{
+ client.from('artworks').select('id,slug,title,sort_order').eq('series','quantum').then(({data,error})=>{
   if(error)console.warn('[origins] Artwork catalogue unavailable:',error.code||error.name||'request');
   if(data)data.forEach(art=>populate(Number(art.sort_order)-1,art));
  }).catch(error=>{console.warn('[origins] Artwork catalogue unavailable:',error?.name||'request');});

@@ -26,7 +26,7 @@ const BOARD = {
   templates: [{ slug:'gallery_first', subject:'One gallery per city — {{city}}', body:'Hello,\n\nWe are opening {{city}} with one partner gallery. We would like it to be {{name}}.\n\nWah' },
               { slug:'hotel_first', subject:'Something your guests cannot buy — {{city}}', body:'Hello,\n\nFor {{name}} in {{city}}.\n\nWah' }],
 };
-let ADDED = null, MARKED = null, SAVED = null, SENT = null, SHELF_SET = null, SHELF_DEL = [];
+let QUOTE = null, ADDED = null, MARKED = null, SAVED = null, SENT = null, SHELF_SET = null, SHELF_DEL = [];
 /* LE RAYON (06/12) — une pièce vendue, une pièce neuve arrivée de Printful hors vente. */
 const SHELF = [
   { id:'g1', title:'Higher Champion Sweatshirt', details:'Heavy cotton.', image_url:'https://cdn.test/sweat.png', price:170, currency:'€',
@@ -49,6 +49,10 @@ const network = (url, req) => {
   return null;
 };
 const rpc = {
+  totehmization_queue:[{ id:'art-test',kind:'artwork',status:'artist_agreed',artist:'Artist fixture',budget_cents:80000,
+    box:{kind:'habit',text:'Write a page each morning',is:['focus'],matter:[]} }],
+  totehmization_action:body=>{QUOTE=body;return {status:'quoted'};},
+  totehmization_verified_supports:[],
   cloth_shelf: () => ({ pieces: SHELF }),
   cloth_shelf_set: b => { SHELF_SET = b; if(b.p_active && !(b.p_price > 0)) return { error:'no_price' };
     Object.assign(SHELF.find(p => p.id === b.p_id), { title:b.p_title, image_url:b.p_image_url, max_pieces:b.p_max_pieces,
@@ -72,11 +76,10 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   await pg.goto('https://www.higher.boutique/atelier');
   await pg.waitForFunction(() => window.__totehm_atelier);
   const txt = await pg.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
-  ok(/55 %/.test(txt) && /20 %/.test(txt) && /770/.test(txt) && /2 000/.test(txt)
-     && /6 months/.test(txt) && /2 weeks/.test(txt),
-    'la page dit les chiffres qui font dire oui : 55 · 20 · 770 · 2 000 · 6 mois · 2 semaines');
-  ok(/one gallery per city/i.test(txt) && /Not affiliated/i.test(txt),
-    'une seule galerie par ville, et l\'indépendance est écrite');
+  ok(/TOTEHM Paper/.test(txt)&&/Artwork from €700/.test(txt)&&/Streetwear from €300/.test(txt),
+    'the partner page describes the Paper and both request formats');
+  ok(!/55 %|20 %|770 €|city exclusivity|within 48 hours/.test(txt),
+    'the page omits former commercial terms and unconfirmed commitments');
   // ⚠️ RIEN QUI NE SOIT VRAI : pas de nom emprunté, pas de « en pourparler avec ».
   ok(!/in talks|in discussion|partnership with (Herm|Louis|Gucci)|official partner/i.test(txt),
     '12/11 · aucune phrase qui emprunte un nom : la page ne dit que des choses vraies');
@@ -103,7 +106,7 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   ok(APPLY && APPLY.action === 'apply' && APPLY.kind === 'gallery' && APPLY.name === 'Galeria da Porta'
      && APPLY.city === 'Lisbon' && APPLY.email === 'porta@example.test' && APPLY.website === '',
     'une candidature part entière, et le pot de miel part VIDE ' + JSON.stringify({ k: APPLY?.kind, pot: APPLY?.website }));
-  ok(/48 hours/i.test(await pg.textContent('#note')) && (await pg.inputValue('#f-name')) === '',
+  ok(/application received/i.test(await pg.textContent('#note')) && (await pg.inputValue('#f-name')) === '',
     'la page remercie et se vide — on ne renvoie pas deux fois la même candidature');
   await pg.screenshot({ path: OUT + '/atelier.png', fullPage: true });
   log.errors = log.errors.filter(e => !/404|Failed to load/.test(e));
@@ -128,27 +131,17 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   ok(villes[0].nom === 'Lisbon' && villes[0].won && villes[0].etat === 'conquered'
      && !villes[1].won && villes[1].etat === 'in progress',
     'la carte dit l\'état de chaque ville ' + JSON.stringify(villes));
-  // Les boutons disent ce qu'ils vont faire, et se taisent quand il n'y a rien.
-  const btns = await pg.evaluate(() => ({ first: document.querySelector('#b-first').textContent,
-    follow: document.querySelector('#b-follow').textContent,
-    followOff: document.querySelector('#b-follow').disabled }));
-  ok(/Send the next 9/.test(btns.first) && /Follow up · 2/.test(btns.follow) && !btns.followOff,
-    'les boutons disent le nombre exact qui partira ' + JSON.stringify(btns));
-  // UN TAP = UN LOT, et le serveur fait le reste.
-  await pg.click('#b-first');
-  await pg.waitForFunction(() => /sent/.test(document.querySelector('#fire-n').textContent));
-  ok(SENT && SENT.action === 'send' && SENT.kind === 'first' && SENT.limit === 10,
-    'le bouton appelle le serveur, jamais Resend depuis la page ' + JSON.stringify(SENT));
-  // Viser une ville : le même bouton, dans la carte.
-  SENT = null;
-  await pg.click('.city [data-city="Lisbon"]');
-  await pg.waitForTimeout(300);
-  ok(SENT && SENT.city === 'Lisbon' && SENT.kind === 'first', 'une ville se vise depuis sa carte');
-  // La relance.
-  SENT = null;
-  await pg.click('#b-follow');
-  await pg.waitForTimeout(300);
-  ok(SENT && SENT.kind === 'followup', 'la relance est un geste à part');
+  ok(!await pg.locator('#b-first').isVisible() && !await pg.locator('#b-follow').isVisible()
+     && !await pg.locator('.city [data-city="Lisbon"]').isVisible(), 'legacy campaign commands stay closed');
+  await pg.getByRole('button',{name:'Validate quote'}).click();
+  await pg.locator('#request-editor [name="artistic_cents"]').fill('700');
+  await pg.locator('#request-editor [name="vat_cents"]').fill('140');
+  await pg.locator('#request-editor [name="terms"]').fill('Delivery terms agreed in the fixture.');
+  await pg.getByRole('button',{name:'Confirm',exact:true}).click();
+  await pg.waitForFunction(()=>!document.getElementById('request-editor').open);
+  ok(QUOTE?.p_action==='quote' && QUOTE.p_details.artistic_cents===70000 && QUOTE.p_details.vat_cents===14000,
+    'the founder validates the detailed quote in the common queue');
+  ok(!log.functions.some(f=>f.body.action==='send'),'no campaign or artist message was sent');
   // Ajouter des prospects : on colle, on range.
   await pg.click('#d-add summary');
   await pg.selectOption('#a-segment', 'hotel');

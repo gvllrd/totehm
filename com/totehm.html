@@ -2955,7 +2955,7 @@ body.lv-g #lv-proc,body.lv-g #lv-slogan{opacity:0}
 /* → LES SPOTS : le papier est docké en haut comme à gauche ; le processeur et le badge s'effacent. */
 body.lv-d #lv-proc,body.lv-d #lv-slogan{opacity:0}
 body.lv-h #lv-proc,body.lv-h #lv-slogan{opacity:0}
-body.lv-h #gate-enter{visibility:hidden;pointer-events:none}
+body:is(.lv-h,.lv-b) #gate-enter{visibility:hidden;pointer-events:none}
 .lv-pane .lv-act{pointer-events:auto}
 .lv-mono{font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;color:#9a9aa2;text-align:center}
 .lv-h2{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
@@ -3318,7 +3318,7 @@ body.lv-b #rf-gpt{animation-play-state:running}
 #chatgpt-pitch .lvs-sci{margin:0}
 body.lv-membre #rf-me,body.lv-verrou #rf-me{width:58px;height:58px;margin-top:38px}
 body.lv-membre #rf-gpt,body.lv-verrou #rf-gpt{visibility:hidden}
-body.lv-b:not(.lv-membre):not(.lv-verrou) #ast-front{opacity:0;transition:clip-path .75s var(--gate-ease),opacity .55s ease .18s}
+
 body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
 @media(prefers-reduced-motion:reduce){#rf-gpt{animation:none}}
 @media(max-height:600px){#rf-me{width:clamp(110px,25dvh,150px);margin-bottom:12px}#chatgpt-entry{margin-bottom:4px}#chatgpt-pitch{padding:10px 12px}}
@@ -3578,8 +3578,6 @@ body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
 /* ── LE PROFIL : le papier se découpe en disque autour du T (rayon 29,5 %, centre à 36,3 % du haut), le rail et le
    wordmark s'éteignent (sans tourner) ; AUCUN `clip-path` pendant la déconstruction. ── */
 body.gate:not(.entered):not(.folding) #ast-front{clip-path:circle(72% at 50% 50%);transition:clip-path .75s var(--gate-ease)}
-body.gate.lv-b:not(.entered):not(.folding) #ast-front{clip-path:circle(29.5% at 50% 36.3%)}
-body.lv-b #gate-logo #gl-rail,body.lv-b #gate-logo #gl-wm{opacity:0}
 /* ── LE MEMBRE : sa vignette ── */
 /* ⚠️ La vignette a quitté le haut le 16/10 (elle vit au verso, dans le compte) : la règle part avec elle. */
 #srch-res .srch-open{display:flex;align-items:center;text-decoration:none;min-width:0}
@@ -4361,21 +4359,40 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .higher-info p+p{margin-top:8px}
 /* ══ fin LA FICHE i DU DISCOVER ══ */
 
-#lv-h-capture{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
-  width:min(100%,460px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;
-  justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
-#lv-h-media{display:grid;justify-items:center;width:100%}
-#lv-h-media:empty{display:none}
-#prise{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:32px 14px 14px}
-#prise[hidden]{display:none}
-#prise-x{position:absolute;top:0;right:14px}
-#prise-q{margin:0;font:700 12px/1.6 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff}
-#prise-r{display:flex;gap:8px;width:min(92vw,420px)}
-#prise-preview{display:flex;justify-content:center;width:min(92vw,420px)}
-@media(max-height:520px){
-  #lv-h #cap-in{--capk-d:clamp(28px,calc((100dvh - var(--lvj-h) - 140px) / 3),56px)}
-  #lv-h #cap-row .k2r{gap:4px}
-}
+.lv-product{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
+  width:min(calc(100% - 32px),440px);margin-inline:auto;padding:16px 0;overflow:auto;
+  overscroll-behavior:contain;touch-action:pan-y;color:#fff;font:400 12px/1.6 'Space Mono',monospace}
+.lv-product h1,.lv-product h2{margin:0 0 12px;text-align:center}
+.lv-product p{margin:0;text-align:center}
+#tz-panel [hidden],#rf [hidden]{display:none!important}
+.lv-product-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0}
+.lv-product-actions .lv-btn{white-space:normal;text-align:center;min-height:44px;color:#fff}
+.lv-product-actions .lv-btn:disabled{opacity:.55;cursor:default}
+#tz-options button{display:grid;min-width:132px}
+#tz-options small{color:#c4c4cb;font:inherit}
+#tz-steps>label{display:grid;gap:6px;margin:10px auto;max-width:320px}
+#tz-steps :is(input,select){width:100%;min-height:44px;font:inherit;color:#fff;background:#1f1f24;
+  border:1px solid #44444c;border-radius:10px;padding:8px 10px}
+#tz-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:10px auto}
+#tz-list:empty,#tz-panel-status:empty{display:none}
+#tz-list button{border:0;padding:0;background:none;color:inherit;text-align:inherit;font:inherit;cursor:pointer}
+#tz-steps :focus-visible,#rf :focus-visible{outline:1px dashed #fff;outline-offset:3px}
+#tz-chosen{max-width:220px;margin:0 auto 12px}
+#tz-review{margin:0 auto;max-width:320px;overflow-wrap:anywhere}
+#tz-review>div{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
+#tz-review dd{margin:0;text-align:right}
+#tz-panel-status{display:grid;justify-items:center;gap:10px;margin:12px auto}
+#tz-request-list article{margin:12px 0;padding:12px 0;border-bottom:1px solid #44444c;overflow-wrap:anywhere}
+#tz-request-list h3{margin:0 0 8px;text-align:center}
+#tz-request-list dl>div{display:flex;justify-content:space-between;margin:5px auto;max-width:320px}
+#tz-request-list dd{margin:0}
+
+#rf #rf-me{width:clamp(110px,22dvh,180px);margin-bottom:10px}
+#stoner-pitch{text-align:center;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#rf .stoner-title{color:#fbd5ca}
+#rf .lv-product-actions{flex-wrap:wrap}
+body.lv-b:not(.lv-membre):not(.lv-verrou) #ast-front{opacity:1}
+body.lv-b #lv-slogan{opacity:0}
 @media(hover:hover){.cap-b:hover,#cap-x:hover{color:#fff}}
 @media (prefers-reduced-motion: reduce){#cap,#cap-in,.lsh img,.lsh video,.tl-ph img,.tl-ph video,.ssp-m img,.ssp-m video,.tlv-m img,.tlv-m video,.tl-bx,.tl{transition:none!important}
   #lv-sh{scroll-behavior:auto}.tb-attente{animation:none}}
@@ -5438,33 +5455,69 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <div id="mb-lock" aria-live="polite"></div>
     </div>
 
-    <section class="lv-pane" id="lv-h" aria-label="Quick capture" inert>
-      <div id="lv-h-capture" class="lv-act">
-        <div id="lv-h-media"></div>
-        <div id="prise" role="group" aria-labelledby="prise-q" hidden>
-          <div id="prise-preview"></div>
-          <p id="prise-q">Use this capture</p>
-          <div id="prise-r">
-            <button type="button" class="cap-b" data-pr="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>A SPOT</button>
-            <button type="button" class="cap-b" data-pr="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>AN ILLUSTRATION</button>
-          </div>
-          <button type="button" id="prise-x" class="k2 k2-x side-close" data-hover-art data-pr="x" aria-label="Discard this capture"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+    <section class="lv-pane" id="lv-h" aria-label="Totehmize" inert>
+      <div id="tz-panel" class="lv-act lv-product">
+        <h1 class="lv-h2">Totehmize</h1>
+        <div class="lv-product-actions" id="tz-options">
+          <button type="button" class="lv-btn" data-tz="artwork">Artwork<small>From €700</small></button>
+          <button type="button" class="lv-btn" data-tz="streetwear">Streetwear<small>From €300</small></button>
         </div>
+        <div id="tz-panel-status" role="status" aria-live="polite"></div>
+        <div class="lv-product-actions" id="tz-requests-open">
+          <button type="button" class="lv-btn" id="tz-show-requests">My artwork requests</button>
+        </div>
+        <section id="tz-requests" aria-labelledby="tz-requests-title" hidden>
+          <h2 class="lv-h2" id="tz-requests-title" tabindex="-1">My artwork requests</h2>
+          <p id="tz-request-status" role="status" aria-live="polite"></p>
+          <div id="tz-request-list"></div>
+          <div class="lv-product-actions"><button type="button" class="lv-btn" id="tz-requests-close">Back</button></div>
+        </section>
+        <form id="tz-steps" hidden>
+          <h2 class="lv-h2" id="tz-step-title" tabindex="-1"></h2>
+          <div id="tz-chosen" hidden></div>
+          <label id="tz-category-label">Element type
+            <select id="tz-category">
+              <option value="h">Habits</option>
+              <option value="t">Objectives</option>
+              <option value="r">Repulsions</option>
+              <option value="v">Visions</option>
+              <option value="w">My Story</option>
+            </select>
+          </label>
+          <div id="tz-list"></div>
+          <label id="tz-artist-label" hidden>Artist
+            <input id="tz-artist" name="artist" autocomplete="off" required minlength="2" maxlength="200" disabled>
+          </label>
+          <label id="tz-budget-label" hidden>Budget in euros
+            <input id="tz-budget" name="budget" type="number" inputmode="decimal" required min="700" step="0.01" disabled>
+          </label>
+          <dl id="tz-review" hidden>
+            <div><dt>Artist</dt><dd id="tz-review-artist"></dd></div>
+            <div><dt>Budget</dt><dd id="tz-review-budget"></dd></div>
+          </dl>
+          <p id="tz-terms" hidden>Requests depend on the artist’s availability and agreement. Payment follows your acceptance of the final quote.</p>
+          <div class="lv-product-actions">
+            <button type="button" class="lv-btn" id="tz-back">Back</button>
+            <button type="submit" class="lv-btn" id="tz-next" hidden>Continue</button>
+          </div>
+        </form>
       </div>
     </section>
 
-    <!-- ↓ : présentation gratuite de la connexion ChatGPT ; l'offre du membre reste distincte. -->
-    <section class="lv-pane" id="lv-b" aria-label="Higher my ChatGPT">
+    <section class="lv-pane" id="lv-b" aria-label="Get Higher" inert>
       <div id="rf" class="lv-act">
-        <div id="rf-me" aria-hidden="true"><img id="rf-gpt" src="https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/public/com/gpt.png" alt="" width="1024" height="1024"></div>
-        <!-- 16/11 (Wah) : « Your TOTEHM in ChatGPT doit devenir le TITRE, et Higher my ChatGPT plus en mode bouton ». -->
-        <article id="chatgpt-pitch" tabindex="0" aria-labelledby="chatgpt-title">
-          <h1 class="lvs-hook" id="chatgpt-title" data-tw>YOUR TOTEHM IN CHATGPT</h1>
-          <p class="lvs-sci">Ask ChatGPT what to do next. It reads your habits, goals, repulsions, visions and story — and the links between them — plus the members you subscribe to and the Figher Club spots you can access. Free.</p>
+        <div id="rf-me" aria-hidden="true"></div>
+        <article id="stoner-pitch" aria-labelledby="stoner-title">
+          <h1 class="lvs-hook stoner-title" id="stoner-title">Stoner</h1>
+          <p class="lvs-sci">Practise your TOTEHM mentally with the Stoner method.</p>
+          <div class="lv-product-actions">
+            <a class="lv-btn" id="stoner-discover" href="https://www.totehm.space/discover">Discover Stoner</a>
+            <a class="lv-btn" id="stoner-paper" href="https://www.totehm.space/paper">TOTEHM Paper</a>
+            <a class="lv-btn" id="stoner-practise" href="https://www.totehm.space/stoner" hidden>Practise Stoner</a>
+            <button type="button" class="lv-btn" id="stoner-signin" hidden>Sign in</button>
+          </div>
+          <p class="lv-mono" id="stoner-status" role="status" aria-live="polite"></p>
         </article>
-        <div id="chatgpt-entry">
-          <a id="chatgpt-connect" href="/chatgpt" aria-label="Higher my ChatGPT"><svg class="chatgpt-higher" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg><span>my ChatGPT</span></a>
-        </div>
         <div id="mb-offre" aria-live="polite"></div>
       </div>
     </section>
@@ -5552,7 +5605,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
          au centre. Grille à plat (pas de rangée intermédiaire : une grille ne place que ses enfants
          DIRECTS, la leçon de `#joy`). Les identités ne changent pas : `#lvn-*` restent les boutons. -->
     <div id="lvjoy" class="lv-act" role="group" aria-label="Where I am">
-      <button id="lvn-up" class="lvn lv-act" type="button" aria-label="Discover TOTEHM"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg></button>
+      <button id="lvn-up" class="lvn lv-act" type="button" aria-label="Totehmize"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 L8 5 L13 10"/></svg></button>
       <button id="lvn-lf" class="lvn lvn-x lv-act" type="button" aria-label="My media"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg></button>
       <div id="lvj-box" class="k2j" aria-hidden="true"><span id="lvj-stack" class="k2j-c"></span></div>
       <button id="lvn-rt" class="lvn lvn-x lv-act" type="button" aria-label="My spots"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg></button>
@@ -5572,12 +5625,12 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       </filter>
     </defs>
   </svg>
-  <div class="dc-hero lvh-anchor"><div class="dc-o" data-o="0 1 2 3 4" id="lvd-o"></div></div>
+  <div class="dc-hero lvh-anchor"><div class="dc-o" data-o="0 1 2 3 4 5 6" id="lvd-o"></div></div>
   <div class="dc-stage">
     <div class="dc-s lvh-screen" data-scene="intro">
       <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       <div class="lvh-copy">
-        <p id="lvd-copy-intro" aria-hidden="true">You already know the way: greatness isn't taught—you're already on it, and only you hold the answer, while T O T E H M simply makes your edge sharper.</p>
+        <p id="lvd-copy-intro" aria-hidden="true">Your TOTEHM holds the strategy you choose to live.</p>
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="totehm">
@@ -5594,9 +5647,33 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </button>
       </div>
       <div class="lvh-copy">
-        <p id="lvd-copy-totehm" aria-hidden="true">Sharpen your move by anchoring your Story and Vision into daily habits that turn what matters to you into clear choices every single day, grounded in implementation intentions.</p>
+        <p id="lvd-copy-totehm" aria-hidden="true">Build your strategy with Habits, Objectives, Repulsions, Visions and My Story.</p>
         <p id="lvd-copy-telegram" aria-hidden="true">Bring your TOTEHM into Telegram so that when a habit is due, your Grind brings back what you chose and why, turning every check-in into steady momentum toward your Vision through implementation intentions.</p>
         <p id="lvd-copy-chatgpt" aria-hidden="true">Bring your TOTEHM into ChatGPT to see your progress in context, link what you do to what you want, and shape your next move on your own terms through metacognition and self-concordance.</p>
+      </div>
+    </div>
+    <div class="dc-s lvh-screen" data-scene="media">
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <div class="lvh-copy">
+        <p id="lvd-copy-media" aria-hidden="true">Visualise your strategy. Capture or import a photo, video or file and connect it to an element.</p>
+      </div>
+    </div>
+    <div class="dc-s lvh-screen" data-scene="club">
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <div class="lvh-copy">
+        <p id="lvd-copy-club" aria-hidden="true">Put your strategy into practice. Choose a Habit, a place and a time. Meet people or practise quietly through Spots and Figher Club.</p>
+      </div>
+    </div>
+    <div class="dc-s lvh-screen" data-scene="higher">
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <div class="lvh-copy">
+        <p id="lvd-copy-higher" aria-hidden="true">Practise your strategy mentally with Stoner. The numbered TOTEHM Paper gives access to Stoner and the reserved art experiences in TOTEHM Space.</p>
+      </div>
+    </div>
+    <div class="dc-s lvh-screen" data-scene="artwork">
+      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
+      <div class="lvh-copy">
+        <p id="lvd-copy-artwork" aria-hidden="true">Ask an artist to interpret an element as an artwork from €700 or streetwear from €300. The TOTEHM Paper gives you the right to make a request.</p>
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="inspiration">
@@ -5610,19 +5687,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </button>
       </div>
       <div class="lvh-copy">
-        <p id="lvd-copy-creators" aria-hidden="true">Step inside a creator's strategy to compare high-level habits and spots across elite T O T E H M profiles—or turn your own strategy into a paid subscription rooted in deliberate practice.</p>
-      </div>
-    </div>
-    <div class="dc-s lvh-screen" data-scene="higher">
-      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-      <div class="lvh-copy">
-        <p id="lvd-copy-higher" aria-hidden="true">Open the Stoner Experience with your TotehmPaper to align breath, clarity, and energy—turning Higher and T O T E H M marks and apparel into a conscious cue and unconscious neural anchor for sharp focus on what you grow, backed by neuroscience, attention regulation, and EEG research.</p>
-      </div>
-    </div>
-    <div class="dc-s lvh-screen" data-scene="club">
-      <div class="dc-ill lvh-frame" aria-hidden="true"></div>
-      <div class="lvh-copy">
-        <p id="lvd-copy-club" aria-hidden="true">Take your habits into the world by stepping into live Spots on your own terms, moving in clean flow, and connecting with peers inside the FYR Club, driven by social facilitation.</p>
+        <p id="lvd-copy-creators" aria-hidden="true">Share your strategy with subscribers. Set your own annual price and keep 80% before applicable fees and taxes.</p>
       </div>
     </div>
   </div>
@@ -5773,7 +5838,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </section>
       </div>
       <div class="vs-acts srch-after" id="lv-dashboard-tools">
-        <button type="button" class="vs-act" id="lv-capture-k">Quick capture</button>
+        <button type="button" class="vs-act" id="lv-capture-k">Add a media</button>
         <button type="button" class="vs-act" id="lv-tree-k" aria-pressed="false">Tree</button>
       </div>
       <!-- Le compte : des BOUTONS (Delete demande un second tap), puis les conditions, la dernière entrée. -->
@@ -6243,9 +6308,6 @@ let roEnPlace=false;
 let roSeq=0;
 /* Les spaces de SPACE, par habitude (`habit_spaces`) : clé = norm(texte). */
 const HSPACES={seq:0, par:new Map()};
-/* Les Totehm Cloths de higher.boutique, par leçon et par vision
-   (`element_cloths`) : clé = 'w:<id>' ou 'v:<id>'. 08/10/2026 (ter). */
-const ECLOTHS={seq:0, par:new Map()};
 /* L'image libre de MES visions (`my_visions`, 13/10) : id → chemin du seau `moments`. */
 const VISIMG=new Map(); let visImgSeq=0;
 
@@ -6470,7 +6532,7 @@ function poserLecture(data){
   document.title=(data.pseudo||RO)+' · TOTEHM';
   filterF=null;filterI=null;
   renderHabits();
-  loadHabitSpaces(); loadElementCloths();
+  loadHabitSpaces();
   return true;
 }
 /* 18/11 — plus de barre de lecture : un TOTEHM illisible (inconnu, privé, une panne) ne laisse pas une coquille vide à
@@ -6494,7 +6556,7 @@ async function sortirLecture(){
   RO=null; roEnPlace=false;
   document.body.classList.remove('ro');
   document.title='TOTEHM';
-  roSeq++; HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map();
+  roSeq++; HSPACES.seq++; HSPACES.par=new Map();
   MBM.seq++; MBM.nom=null; MBM.items=[];
   ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
   state={habits:[],vis:'private'}; OBJECTIVES=[]; REPULSIONS=[]; STORIES=[]; VIS=[]; OBJ={}; SPOT=Object.create(null);spotSeq++;totehmLoaded=false;
@@ -6683,30 +6745,6 @@ const XO=(()=>{
 /* 18/11 — [Discover] de [Monetize my TOTEHM] : le Discover de la creator economy côté créateur, par-dessus le verso */
 { const b=$('mwc-disc'); if(b) b.onclick=()=>XO.ouvrir('monetize'); }
 
-/* ══ LA BOUTIQUE APPARAÎT DANS WISDOM ET VISION · 08/10/2026 (ter) ══════
-   Wah : « on a lié SPACE à COM ; on devrait faire la même chose avec
-   higher.boutique : la fonction totehmiser devrait aller se caler dans les
-   deux vues ». Un vêtement ne porte qu'une leçon ou une vision (lot du
-   08/10 bis) : c'est là que TOTEHMIZE se pose. Fermée, la boîte dit combien
-   de Cloths la portent (« 2 CLOTHS ») ; ouverte, elle les montre (le nom
-   0.xxx en Quantico Coral, l'étape) et un tap ouvre sa page Decode sur la
-   boutique par le pont ; « + totehmize » (la mienne seulement) part sur
-   la page unique en mode Totehmize avec CET élément déjà choisi. Droits : ceux du serveur
-   (`element_cloths` : les miennes, test compris ; celles d'un autre si je
-   lis son Totehm, jamais un test). Une réponse tardive est jetée. */
-async function loadElementCloths(){
-  if(!me) return;
-  const seq=++ECLOTHS.seq, uid=me.id;
-  const {data,error}=await sb.rpc('element_cloths',{p_pseudo:RO||null});
-  if(seq!==ECLOTHS.seq||uid!==me?.id) return;
-  if(error){ console.error('[element_cloths]',error.message); return; }
-  if(!data||!data.ok) return;
-  /* 12/11 — n'importe quelle box porte un Cloth (08/11, boutique) : les cinq genres sont lus. */
-  const L={habit:'h',objective:'t',repulsion:'r',story:'w',vision:'v', wisdom:'w'};   /* `wisdom` : pont, des Cloths déjà vendus le portent */
-  ECLOTHS.par=new Map((data.elements||[]).filter(x=>L[x.kind]).map(x=>[L[x.kind]+':'+String(x.ref),
-    {total:x.total|0,cloths:Array.isArray(x.cloths)?x.cloths:[]}]));
-  renderZone();
-}
 /* 13/10 — Une vision porte une image libre (générée ailleurs ; « Generate » = lot C). Privée : le seau `moments`
    ne l'ouvre qu'à moi. Lue par `my_visions` ; une réponse tardive est jetée. */
 async function loadVisionImages(){
@@ -6732,20 +6770,6 @@ async function signerPhoto(img){
   SIGNE.set(k,{url:data.signedUrl,at:Date.now()}); if(SIGNE.size>120) SIGNE.delete(SIGNE.keys().next().value);
   img.src=data.signedUrl;
 }
-const ETAT_CLOTH={making:'in the making',production:'in production',shipped:'shipped'};
-const miniCloth=c=>'<button type="button" class="mini m-s m-c" data-cloth="'+esc(String(c.name))+'">'
-  +'<span class="ms-st">'+esc([ETAT_CLOTH[c.stage]||'cloth', c.line==='luxury'?'luxury':'', c.test?'test':''].filter(Boolean).join(' · '))+'</span>'
-  +'<span class="ms-w mc-n">'+esc(c.name)+'</span></button>';
-const clothsDe=(k,id)=>ECLOTHS.par.get(k+':'+String(id))||null;
-const nCloths=n=>n?'<span class="v-dots" role="img" aria-label="'+n+(n>1?' cloths':' cloth')+'">'+'<i></i>'.repeat(Math.min(3,n))+'</span>':'';
-/* ══ TOTEHMISER, DEPUIS N'IMPORTE QUELLE BOX · 12/11 ══════════════════════
-   Wah : « dans toutes les box de chaque vue on doit trouver un totehmiser qui redirige vers
-   higher.boutique avec la box présélectionnée dans la section adéquate du process streetwear ».
-   La boutique sait déjà le faire : `?wear=<kind>:<ref>` → `parseWear` + `applyWant` ouvrent SA vue et
-   choisissent SA box (`streetwear.html`). Il manquait le bouton sur quatre des cinq vues.
-   La RÉFÉRENCE n'est pas la même pour tous : une habit n'a pas d'identifiant, son TEXTE serveur EST sa
-   clé (comme `_box_matter` et `element_media_add`) ; les quatre autres portent leur id. Une box
-   provisoire (créée à l'instant, pas encore en base) n'a rien à totehmiser. */
 const WEAR={h:'habit', t:'objective', r:'repulsion', w:'story', v:'vision'};   /* 19/11 : la boutique lit `story` (et l'ancien `wisdom`) */
 function clefWear(k,x){
   if(!x||!WEAR[k]) return '';
@@ -6754,17 +6778,6 @@ function clefWear(k,x){
   const txt=(k==='t'||k==='r')?String(x.text||''):String(x.t||'');
   return txt.trim()?String(x.id):'';
 }
-/* Le groupe « cloths » d'une boîte ouverte : ses pièces, puis « + totehmize ». */
-function groupeCloths(k,x,ouverte){
-  if(!ouverte) return '';
-  const w=clefWear(k,x);
-  const cl=clothsDe(k,k==='h'?w:x.id), n=cl?cl.total:0;
-  const g=(cl?cl.cloths.map(miniCloth).join(''):'')
-    +((RO||!w)?'':'<button type="button" class="dash" data-totehmize="'+WEAR[k]+':'+esc(w)+'">+ totehmize</button>');
-  return groupe(n?(n>3?'cloths · 3 of '+n:'cloths'):'totehmize it',g);
-}
-
-
 /* ══ LES FICHIERS D'UN ÉLÉMENT · 15/10/2026 ═══════════════════════════════════════════════════════════
    Wah : « capture et import DANS le TOTEHM, depuis l'élément : photo, vidéo, fichier ; pour une Habit, rattachés
    à cette Habit ; ses médias se voient en shorts, les autres fichiers depuis l'élément ; importer n'est pas
@@ -6812,31 +6825,6 @@ function emDe(kind,id){
   if(kind==='h'){ const x=habOf(id), r=x?String(srv(x)||'').trim():''; return r?{k,ref:r}:null; }
   if(estProvisoire(String(id))) return null;
   return {k,ref:String(id)};
-}
-const MOTS_MEDIA={
-  viz:{groupe:'Media for visualization', ajout:'Add a media to visualize it', voir:'Visualize it'},
-  h:  {groupe:'Media of this habit',     ajout:'Add a media', voir:'View it'},
-  r:  {groupe:'Media of this repulsion',  ajout:'Add a media', voir:'View it'},
-  w:  {groupe:'Media of this story',      ajout:'Add a media', voir:'View it'}
-};
-/* Dans une boîte OUVERTE (la mienne) : ses fichiers, et « + » (photo · vidéo · fichier). */
-function fichiersHTML(kind,id){
-  const e=emDe(kind,id); if(!e) return '';
-  /* ⚠️ 12/11 — toutes les puces ont le MÊME format (Wah), mais le genre du fichier reste DIT par le DOM
-     (`data-emk`) : un test, un style ou un futur tri ne doit pas avoir à reconnaître une icône. */
-  /* 22/11 (Wah) : « visualize » n'a de sens que pour une VISION (et un objectif) ; une Habit, une Répulsion, une Story
-     ont leurs médias, qu'on VOIT. Le genre de la box (`kind`) choisit les mots : un seul endroit. */
-  const mots=MOTS_MEDIA[(kind==='v'||kind==='t')?'viz':kind==='h'?'h':kind==='r'?'r':'w'];
-  const puces=mediasDe(e.k,e.ref).map(m=>'<span class="mini m-f" data-emk="'+(emImg(m)?'image':emVid(m)?'video':'file')+'"><button type="button" class="mini-t" data-emo="'+esc(String(m.id))+'">'
-      /* 20/10 — « Visualize it », jamais le nom du fichier (une suite de chiffres et de lettres, illisible).
-         12/11 (Wah) — UN SEUL FORMAT : « les visualize it doivent avoir le même format, celui avec l'icône
-         vidéo ». Le média se VOIT dans la visionneuse ; l'icône ne trie plus les fichiers, elle dit le geste. */
-      +ICO_VIDEO+mots.voir+'</button>'
-      +'<button type="button" class="mf-x" data-emx="'+esc(String(m.id))+'" aria-label="Remove">&times;</button></span>').join('');
-  /* 12/11 (Wah) : « à tous les [Add a media] je veux [Add a media to visualize it] » — le bouton dit ce
-     qu'il DONNE (une visionneuse), pas ce qu'il range. */
-  return groupe(mots.groupe,puces+'<button type="button" class="dash" data-cap="'+esc(e.k+':'+e.ref)+'">'+mots.ajout+'</button>'
-    +(puces?'<span class="mf-note" role="status"></span>':''));
 }
 /* Ouvrir un fichier : la fenêtre part DANS le geste (sinon le navigateur la bloque), l'URL signée la suit. */
 async function emOuvrir(id){
@@ -8876,16 +8864,27 @@ function creerFeed(conf){
             st:String(z.state||'will'), sp:z, bk:'h', vue:'habits', id:mien?String(mien.id):'',
             txt:String(hb.name||z.habit||''), cols:ints.map(intColor), ints};
   }
+  const typeMedia=m=>emVid(m)?'video':emImg(m)?'photo':/^audio\//.test(m.mime||'')?'audio':'file';
   function liste(){
     if(ext) return ext.slice();
     const l=[];
     if(!me) return l;
     /* 20/10 sexies — DANS L'ÉCOSYSTÈME D'UN MEMBRE, SES médias (`member_media` : ceux dont la box m'est partagée). */
     if(conf.src!=='spots') ((RO?MBM.items:EMEDIA.items)||[]).forEach(m=>{
-      if(RO&&m.kind!=='v') return;           /* 22/11 (Wah) : chez un membre, ← ses médias = sa VISION seule */
       const e=de(m.kind,m.ref); if(!e) return;
-      const type=emVid(m)?'video':emImg(m)?'photo':/^audio\//.test(m.mime||'')?'audio':'file';
+      const type=typeMedia(m);
       l.push(Object.assign({cle:'em:'+m.id, src:String(m.path), b:'em', vid:type==='video', type, nom:m.name||'', st:''},e));
+    });
+    if(conf.grille&&!RO) SOURCES.par.forEach((source,key)=>{
+      if(!source.open||!Array.isArray(source.medias)) return;
+      const e=de(source.kind==='t'?'o':source.kind,source.key);
+      if(!e?.id) return;
+      source.medias.forEach(m=>{
+        if(!m.path) return;
+        const type=typeMedia(m);
+        l.push(Object.assign({cle:'source:'+key+':'+m.id,src:String(m.path),b:'source',vid:type==='video',
+          type,nom:m.name||'',st:'',author:source.pseudo},e));
+      });
     });
     /* 20/10 quater — À DROITE, LES SPOTS DU CLUB (`CLUBSP`, `club_spots`) : les miens et ceux que j'ai le droit
        de voir, filtrés par le SERVEUR. Un spot sans média reste dans le fil : il a sa carte, pas d'image. */
@@ -9173,7 +9172,8 @@ function creerFeed(conf){
           +(visibles.length?visibles.map(x=>{ const on=!!b&&b.txt===x.txt, o=objetBox('h',x.ref);
             return '<div class="sfb'+(on?' is-on':'')+'" role="button" tabindex="0" data-sf="box" data-v="'+esc(x.k+'|'+x.ref)+'" aria-pressed="'+on+'">'
               +(boxTotehm('h',o,{})||'<span class="lsh-t">'+esc(x.txt)+'</span>')+'</div>'; }).join('')
-            :'<p class="lv-note">no habit yet</p>')+'</div></div>';
+            :'<p class="lv-note">no habit yet</p>')+'</div>'
+          +(b?.id&&me&&!RO?c('data-sf="chatgpt-spot"','Find a Spot with ChatGPT',false):'')+'</div>';
         break;
       }
       case 'when':
@@ -9399,7 +9399,7 @@ function creerFeed(conf){
       :x.vid?'<img alt="" data-poster="'+esc(x.src)+'" data-b="'+esc(x.b)+'">'
       :'<img alt="" data-sh-src="'+esc(x.src)+'" data-b="'+esc(x.b)+'"'+(u?' src="'+esc(u)+'" data-ok="1"':'')+'>';
     const f=BADGE.de(x.cle)||{x:50,y:50};
-    const rang=me&&!RO?' data-order-id="'+esc(x.cle)+'"':'';
+    const rang=me&&!RO&&x.b!=='source'?' data-order-id="'+esc(x.cle)+'"':'';
     return '<article class="tl" data-pol="'+esc(x.cle)+'" data-lsh-k="'+esc(x.cle)+'"'+rang+' data-i="'+i+'" tabindex="0" role="button"'
       +' aria-label="'+esc((x.type||(x.vid?'video':'photo'))+' · '+(x.txt||''))+'" style="--fx:'+f.x+'%;--fy:'+f.y+'%">'
       +'<div class="tl-ph">'+media+(x.vid?'<span class="tl-v" aria-hidden="true"></span>':'')+'</div>'
@@ -9412,7 +9412,7 @@ function creerFeed(conf){
     etat.total=tout.length; etat.items=L.length; etat.videos=L.filter(x=>x.vid).length;
     etat.filtre=[SF.type,SF.vue,[...sfIntsActives()].join('·'),SF.box?'box':''].filter(Boolean).join('+');
     etat.n=sfCount(); etat.box=SF.box?SF.box.txt:''; etat.panneau=sfOuvert();
-    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-add="" aria-label="Add a Vision to Visualize"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a Vision<br>to Visualize</span></button>':'';
+    const plus=me&&!RO?'<button type="button" class="tl tl-add" data-add="" aria-label="Add a media"><span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a media</span></button>':'';
     /* LA BOX CHOISIE EST REMISE EN TÊTE DES RÉSULTATS (Wah), telle qu'elle est dans le Totehm. */
     const tete=SF.box?'<div class="tl-sel" data-f-sel="1">'+boxTotehm(SF.box.bk,objetBox(SF.box.bk,SF.box.id),{})+'</div>':'';
     b.innerHTML='<div class="tlg">'+plus+tete+L.map(tuile).join('')+'</div>';
@@ -9467,7 +9467,7 @@ function creerFeed(conf){
        la MÊME touche ronde (icône rouge-violet, armée « delete? »), à la MÊME place du losange, au-dessus de la box. */
     if(b&&!b.firstChild) b.innerHTML=(retirable(x)
         ?'<div class="ssp-acts spot-actions tlv-acts">'+toucheSpot('del',x.cle,'delete').replace('<button type="button" ','<button type="button" data-tlv="del" ')+'</div><p class="tlv-note lv-note" role="status"></p>':'')
-      +loupeVue(boxDe(x,false));
+      +(x.author?'<p class="lv-mono">From @'+esc(x.author)+'</p>':'')+loupeVue(boxDe(x,false));
     const m=sec.querySelector('.tlv-m'); if(!m) return;
     let el=m.firstChild;
     if(fichier(x)){
@@ -9881,6 +9881,7 @@ function creerFeed(conf){
       if(!t){ if(e.target===p) sfOpen(false); return; }
       const c=t.dataset.sf, v=t.dataset.v;
       if(c==='close') return sfOpen(false);
+      if(c==='chatgpt-spot'&&conf.src==='spots'&&!RO&&SF.box?.id) return void spotAvecChatGPT(SF.box.id);
       if(c==='etape'){
         if(SF.etape===v) return;
         SF.etape=v; sfPaint(); p.scrollTop=0;
@@ -9985,63 +9986,6 @@ const SH =creerFeed({sc:'lv-sh',  bx:'lv-sh-f',  say:'lv-sh-say', rail:'lv-sh-fl
 const SHS=creerFeed({sc:'rdr-sh', bx:'rdr-sh-f', say:'rdr-say',   rail:'rdr-flt',   src:'spots', vide:'no spot yet',
                      pick:'rdr-pick', panneau:'rdr-sf', boxes:'habits'});
 window.__totehm_sh=()=>Object.assign({},SH.etat(),{capture:CAP.etat(), places:BADGE.etat()});
-
-/* ══ LA PRISE RAPIDE ══ Le losange et l'aperçu vivent dans la vue du haut.
-   Le choix de destination passe par le centre avant de rejoindre le formulaire à gauche ou à droite. */
-const PRISE=(()=>{
-  const p=$('prise'), hote=$('lv-h-media'), diagP={ouvertures:0, spots:0, illustrations:0};
-  const spot=p.querySelector('[data-pr="spot"]'), ill=p.querySelector('[data-pr="ill"]'), preview=$('prise-preview');
-  let m=null;
-  function viderApercu(){
-    p.hidden=true;
-    if(m) URL.revokeObjectURL(m.url);
-    m=null; preview.replaceChildren();
-  }
-  function fermer(){
-    if(CAP.dans(hote)) CAP.fermer();
-    viderApercu();
-  }
-  function demander(f,nom){
-    if(!me||RO||$('lv-h').inert) return {ok:false};
-    const r=fichierPrise(f,nom);
-    if(!r.ok) return r;
-    m=r;
-    spot.hidden=!/^(image|video)\//.test(m.mime);
-    preview.innerHTML=apercuPrise(m.url,m.mime,m.nom);
-    return {ok:true};
-  }
-  function monter(){
-    CAP.ouvrir({hote,tout:true,prendre:demander,fini:()=>{
-      if($('lv-h').inert) return;
-      p.hidden=false;
-      (spot.hidden?ill:spot).focus({preventScroll:true});
-    }});
-  }
-  function ouvrir(){
-    if(!me||RO) return;
-    diagP.ouvertures++;
-    monter();
-  }
-  p.addEventListener('click',e=>{
-    const b=e.target.closest('[data-pr]'); if(!b||b.hidden) return;
-    const c=b.dataset.pr, pris=m;
-    if(c==='x'){
-      viderApercu(); monter();
-      hote.querySelector('[data-capk]')?.focus({preventScroll:true});
-      return;
-    }
-    if(!pris||!lvAller) return;
-    if(c==='spot'){
-      diagP.spots++;
-      lvAller('c',()=>lvAller('d',()=>NSPOT.prise(pris.f)));
-    }else{
-      diagP.illustrations++;
-      lvAller('c',()=>lvAller('g',()=>SH.prise(pris)));
-    }
-  });
-  return {ouvrir,fermer,etat:()=>Object.assign({ouverte:!p.hidden,fichier:!!m},diagP)};
-})();
-window.__totehm_prise=()=>PRISE.etat();
 
 /* ══ → LES SPOTS : MAP · GRID, ET LE POLAROID PAR-DESSUS · 20/10/2026 sexies ══════════════════════════════════
    Wah : « dans la vue de droite on oublie le radar réservé au figher.club ; deux modes, MAP et GRILLE, dans le même
@@ -11226,7 +11170,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-08-discover-info-ps2';
+const BUILD='2026-12-12-five-views-paper';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -11829,10 +11773,8 @@ function boiteHTML(o){
        ligne, avant ses objectifs et ses répulsions. Un lookup, lui,
        concerne les liens : il s'ouvre après eux. */
     + (o.haut||'')
-    /* 12/11 — `o.cloths` vient APRÈS les fichiers : dans les cinq vues, « + totehmize » est le DERNIER
-       groupe de la box, parce que c'est la SORTIE vers higher.boutique. Un même ordre partout. */
-    + ((o.minis||o.cloths||(o.ouverte&&!RO))?'<span class="minis">'+(o.minis||'')+(o.ouverte&&!RO&&o.medias!==false?fichiersHTML(o.kind,o.id):'')
-      +(o.ouverte&&!RO?provenanceHTML(o.kind,o.id):'')+(o.cloths||'')+'</span>':'')
+    + ((o.minis||(o.ouverte&&!RO))?'<span class="minis">'+(o.minis||'')
+      +(o.ouverte&&!RO?provenanceHTML(o.kind,o.id):'')+'</span>':'')
     + (o.bas||'')
     + AUDB.html(o)
     /* [Delete] EST LE DERNIER ENFANT DE LA COLONNE. Posé à côté de la
@@ -11947,20 +11889,7 @@ function sourceDe(kind,id){
 }
 function provenanceHTML(kind,id){
   const s=sourceDe(kind,id); if(!s) return '';
-  const mots=MOTS_MEDIA[(kind==='v'||kind==='t')?'viz':kind==='h'?'h':kind==='r'?'r':'w'];
-  const cle=kind+':'+(kind==='h'?String(srv(habOf(id))||'').trim():String(id));
-  const puces=(Array.isArray(s.medias)?s.medias:[]).map((m,i)=>'<span class="mini m-f" data-emk="'+(emImg(m)?'image':emVid(m)?'video':'file')+'">'
-    +'<button type="button" class="mini-t" data-emc="'+esc(cle)+'|'+i+'">'+ICO_VIDEO+mots.voir+'</button></span>').join('');
-  return groupe('from','<button type="button" class="ssp-by cp-from" data-from="'+esc(String(s.pseudo))+'">@'+esc(String(s.pseudo))+'</button>'+puces);
-}
-/* Le média du créateur s'ouvre comme les miens : la fenêtre part DANS le geste, l'URL signée la suit. */
-async function emcOuvrir(v){
-  const j=v.lastIndexOf('|'), s=SOURCES.par.get(v.slice(0,j)), m=s&&Array.isArray(s.medias)?s.medias[+v.slice(j+1)]:null;
-  if(!m||!m.path) return;
-  diagCopie.medias++;
-  const w=window.open('about:blank','_blank'); if(w) try{ w.opener=null; }catch(_){}
-  const u=await urlEM(String(m.path));
-  if(w){ if(u) w.location.href=u; else w.close(); }
+  return groupe('from','<button type="button" class="ssp-by cp-from" data-from="'+esc(String(s.pseudo))+'">@'+esc(String(s.pseudo))+'</button>');
 }
 /* ══ LA VISIBILITÉ D'UNE BOX · 26/10 ══ Wah : « il faut que chaque box ait un niveau de visibilité : private / my
    subscribers (binaire) ». Une pastille dans la box OUVERTE (la mienne, jamais en lecture) : un tap bascule ; le serveur
@@ -12415,7 +12344,7 @@ function renderZone(){
   SH.maj(); SPOTS.maj();
   window.__totehm_zone={version:BUILD, vue:view, session:!!me, arbre_charge:totehmLoaded, fichiers:EMEDIA.items.length,
     habitudes:(state.habits||[]).length, objectifs:OBJECTIVES.length, repulsions:REPULSIONS.length,
-    lecons:STORIES.length, visions:VIS.length, images:VISIMG.size, cloths:[...ECLOTHS.par.values()].reduce((a,x)=>a+x.total,0),
+    lecons:STORIES.length, visions:VIS.length, images:VISIMG.size,
     filtre:{rythme:!!filterF, intention:!!filterI},
     boite_ouverte:open?open.kind:null, choix:pk?pk.q:null,
     classement:ordering, ordre_du_membre:!!state.ord};
@@ -12481,8 +12410,6 @@ function vueHabitude(x,k){
      habitude ; une habitude sans intention n'en est pas encore une. */
   const lieu = spotDe(x);
   /* 09/10 : le serveur sépare et compte (`habit_spaces_split`) ; la page n'additionne rien. */
-  const sp = spacesDe(x), spaces=sp?.spaces||[], spots=sp?.spots||[], nSp=sp?.nSpaces|0, nSt=sp?.nSpots|0;
-  const compte=(n,mot)=>n+' '+mot+(n>1?'S':'');
   const unit = ouverte&&!RO
     ? intBouton(x,'h')
       +'<button type="button" class="v-b'+(x.f?'':' vit')+'" dir="auto" title="Time Frequency" data-pk="freq:h:'+esc(String(x.id))+'">'
@@ -12491,10 +12418,7 @@ function vueHabitude(x,k){
       +esc(lieu||'where I usually do it')+'</button>'
     : intMots(x)
       +(x.f?'<span class="v-frq">'+esc(flabel(x.f))+'</span>':'')
-      +(lieu?'<span class="v-frq" title="where I usually do it">'+esc(lieu)+'</span>':'')
-      /* 17/11 (Wah) : un space est une VISUALIZATION, et un spot se dit « x SPOTS TO PRACTICE IT » — plus explicite. */
-      +(nSp?'<span class="v-frq v-spc v-ecosystem">'+compte(nSp,'VISUALIZATION')+'</span>':'')
-      +(nSt?'<span class="v-frq v-spc v-ecosystem">'+compte(nSt,'SPOT')+' TO PRACTICE IT</span>':'');
+      +(lieu?'<span class="v-frq" title="where I usually do it">'+esc(lieu)+'</span>':'');
   /* WHY au-dessus des objectifs, PROTECTED BY au-dessus des répulsions :
      la boîte raconte, elle ne liste pas. */
   const gO = ouverte
@@ -12519,22 +12443,7 @@ function vueHabitude(x,k){
         VIS.filter(v=>!v.target_at).map(v=>({id:v.id,txt:v.t})),'a new vision','v') : '';
   const pkR = (ouverte&&pkOn('lien','r',x.id)) ? lienPicker('r',x.id,
       rs.map(r=>String(r.id)), REPULSIONS.map(r=>({id:r.id,txt:r.text})), 'a new repulsion','r') : '';
-  /* ⚠️ 16/10 · PAS D'ICÔNE DANS UNE LISTE (Wah : « [Add a media] c'est mieux, et [Add a spot] pour le
-     figher club, on a supprimé les spaces »). Deux boutons qui DISENT ce qu'ils font, et le groupe
-     SPACES est parti avec les spaces — il ne reste que les SPOTS. `[Add a spot]` s'ouvre DANS la boîte,
-     dans le prolongement de la Habit : plus de détour par une autre page. */
-  /* 27/10 (Wah) : « les médias doivent précéder les spots », et « la prise de spot et de média se fait dans les vues de droite
-     et de gauche » : `[Add a spot]` replie le Totehm et ouvre la prise de spot de la vue de droite, CETTE Habit choisie
-     (`data-spotnew`) ; `[Add a media]` (groupe `files`) fait de même vers la gauche. */
-  /* 12/11 (Wah) — LA STONER METHOD TIENT DANS DEUX MOTS : l'objectif dit POURQUOI l'action (`why`), la
-     répulsion dit QUAND elle se déclenche et à la place de QUOI (`trigger · instead of`) : « à chaque fois
-     que tu veux faire {répulsion}, tu fais {habit} ». Et un spot, c'est cette habit PRATIQUÉE quelque part. */
-  const minis = groupe('why',gO,pkO) + groupe('trigger · instead of',gR,pkR)
-    + (ouverte&&!RO?fichiersHTML('h',x.id):'')
-    + (ouverte&&spots.length?groupe(nSt>3?'I was there to practice it · 3 of '+nSt:'I was there to practice it',spots.map(z=>miniSpace(z,srv(x))).join('')):'')
-    + (ouverte&&!RO?'<button type="button" class="dash" data-spotnew="'+esc(String(x.id))+'">Add a spot</button>':'')
-    /* 05/12 (Wah) — FIND A SPOT WITH CHATGPT : la box ne part pas, seule une référence opaque (`spotAvecChatGPT`). */
-    + (ouverte&&!RO?'<button type="button" class="dash" data-gptspot="'+esc(String(x.id))+'">Find a Spot with ChatGPT</button>':'');
+  const minis = groupe('why',gO,pkO) + groupe('trigger · instead of',gR,pkR);
   let haut='';
   if(ouverte&&pkOn('int','h',x.id))  haut=intPicker(x,'h');
   if(ouverte&&pkOn('freq','h',x.id)) haut=freqPicker(x);
@@ -12542,7 +12451,7 @@ function vueHabitude(x,k){
   /* Un abonné lit les MOTS du créateur ; le propriétaire les a sur son bouton, et lit dessous ce que TotehmBot en fait. */
   if(ouverte&&RO&&x.rhythm_text)haut='<span class="pk-say" dir="auto">'+esc(x.rhythm_text)+'</span>'+haut;
   if(ouverte&&!RO&&!haut&&(x.f||x.rhythm_text))haut='<span class="pk-say" role="status">'+esc(totehmBotAsks(x.f))+'</span>'+haut;
-  return ligne(boiteHTML({kind:'h',id:x.id,titre:x.t,unit,minis,cloths:groupeCloths('h',x,ouverte),ouverte,haut,medias:false,tue:'Delete habit'}),
+  return ligne(boiteHTML({kind:'h',id:x.id,titre:x.t,unit,minis,ouverte,haut,tue:'Delete habit'}),
     ouverte?'open':'', intCols(x), k+1, x.id, k===0, k===NB-1);
 }
 
@@ -12579,7 +12488,7 @@ function vueObjectif(t,k){
       + (date?plus('lien','ov',t.id,'vision'):'')
     : vs.map(v=>mini('v',v.id,v.t)).join(''), pkV);
   let haut=(ouverte&&!RO&&!t.target_at)?'<span class="pk-say">'+esc(SANS_DATE)+'</span>':'', bas='';
-  return ligne(boiteHTML({kind:'t',id:t.id,titre:t.text,unit,minis,cloths:groupeCloths('t',t,ouverte),ouverte,haut,bas,tue:'Delete objective'}),
+  return ligne(boiteHTML({kind:'t',id:t.id,titre:t.text,unit,minis,ouverte,haut,bas,tue:'Delete objective'}),
     ouverte?'open':'', colsHeritees(hs), k+1, t.id, k===0, k===NB-1);
 }
 
@@ -12630,7 +12539,7 @@ function vueRepulsion(r,k){
      lookup ouvert, juste au-dessus de la liste, elle dit ce que le
      doigt s'apprête à faire. */
   let haut='', bas='';
-  return ligne(boiteHTML({kind:'r',id:r.id,titre:r.text,unit,minis,cloths:groupeCloths('r',r,ouverte),ouverte,haut,bas,tue:'Delete repulsion'}),
+  return ligne(boiteHTML({kind:'r',id:r.id,titre:r.text,unit,minis,ouverte,haut,bas,tue:'Delete repulsion'}),
     ouverte?'open':'', colsHeritees(hs), k+1, r.id, k===0, k===NB-1);
 }
 
@@ -12653,7 +12562,6 @@ function intMots(x){ const l=intIds(x);
 function vueStory(w,k){
   const ouverte = !!open && open.kind==='w' && String(open.id)===String(w.id);
   const rs=repsOfStory(w);
-  const unit = nCloths(clothsDe('w',w.id)?.total|0);
   const pkWR = (ouverte&&pkOn('lien','wr',w.id)) ? lienPicker('wr',w.id,
       rs.map(r=>String(r.id)),
       REPULSIONS.map(r=>({id:r.id,txt:r.text})), 'a new repulsion','r') : '';
@@ -12664,7 +12572,7 @@ function vueStory(w,k){
   let haut='', bas='';
   /* Une leçon hérite par ses répulsions, qui héritent de leurs
      habitudes : deux sauts, et le trait reste vrai. */
-  return ligne(boiteHTML({kind:'w',id:w.id,titre:w.t,unit,minis,cloths:groupeCloths('w',w,ouverte),ouverte,haut,bas,tue:'Delete story'}),
+  return ligne(boiteHTML({kind:'w',id:w.id,titre:w.t,minis,ouverte,haut,bas,tue:'Delete story'}),
     ouverte?'open':'',
     colsHeritees(rs.reduce((a,r)=>a.concat(habsOfRep(r)),[])),
     k+1, w.id, k===0, k===NB-1);
@@ -12685,11 +12593,8 @@ function vueVision(v,k){
      vivent avec les Habits). Une date posée ici en fait un objectif (`basculeWhy`), tant qu'aucun objectif n'y
      mène. */
   const ts=objectivesOfVision(v), hs=habsOfObjective(v);   /* 05/12 : les Habits qui la servent en direct */
-  const img = VISIMG.get(String(v.id))||null;
-  const unit = (img ? '<img class="v-img" alt="" data-photo="'+esc(img)+'">' : '')
-    /* 23/11 (Wah) : « avant d'afficher le sélecteur de date, un bouton préalable : Make it into an objective » —
-       la date ne se montre qu'au geste (`VOBJ`), et le sélecteur s'ouvre aussitôt. */
-    + (ouverte&&!RO&&!ts.length ? (VOBJ.has(String(v.id))||v.target_at
+  /* La date se montre au geste. */
+  const unit = (ouverte&&!RO&&!ts.length ? (VOBJ.has(String(v.id))||v.target_at
         ? '<input class="in date" type="date" data-date="'+esc(String(v.id))+'" value="'+esc(dateIn(v.target_at))+'" aria-label="give it a deadline">'
         : '<button type="button" class="dash v-mkobj" data-vobj="'+esc(String(v.id))+'">Make it into an objective</button>') : '');
   const pkVO = (ouverte&&pkOn('lien','vo',v.id)) ? lienObjectif('vo',v.id,ts.map(t=>String(t.id))) : '';
@@ -12698,12 +12603,9 @@ function vueVision(v,k){
       + hs.map(x=>miniDel('h',x.id,x.t,'data-unlink="ho:'+esc(String(v.id))+'|'+esc(String(x.id))+'"')).join('')
       + (v.target_at?'':plus('lien','vo',v.id,'objective'))
     : ts.map(t=>mini('o',t.id,t.text)).join('') + hs.map(x=>mini('h',x.id,x.t)).join(''), pkVO)
-    /* 20/10 — UN SEUL GESTE POUR ILLUSTRER UNE VISION : [Add a media] (le groupe `files`). Le bouton
-       « image » (une pièce jointe de plus, l'image libre de `vision_image_set`) faisait doublon : il est
-       parti. Une image déjà posée reste affichée dans la boîte. */
     ;
   let haut='', bas='';
-  return ligne(boiteHTML({kind:'v',id:v.id,titre:v.t,unit,minis,cloths:groupeCloths('v',v,ouverte),ouverte,haut,bas,tue:'Delete vision'}),
+  return ligne(boiteHTML({kind:'v',id:v.id,titre:v.t,unit,minis,ouverte,haut,bas,tue:'Delete vision'}),
     ouverte?'open':'',
     colsHeritees(habsOfVision(v)),
     k+1, v.id, k===0, k===NB-1);
@@ -13157,7 +13059,7 @@ function cable(box){
        qui les traite existait et n'était jamais atteint. */
     const el=e.target.closest('[data-fint],[data-ffq],[data-fclear],[data-fx],'
       +'[data-open],[data-x],[data-pk],[data-int],[data-mv],[data-go],'
-      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-cloth],[data-totehmize],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-emc],[data-from],[data-cpdate]');
+      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-from],[data-cpdate]');
     if(!el)return;
     const d=el.dataset;
     if(d.vobj){ e.stopPropagation(); if(RO) return; VOBJ.add(d.vobj); renderZone();
@@ -13169,7 +13071,6 @@ function cable(box){
     /* la date d'une copie se choisit dans son champ : le tap n'ouvre ni ne ferme la box */
     if(d.cpdate!==undefined){ e.stopPropagation(); return; }
     /* 01/12 — « from @créateur » : son média (à SON droit), ou son écosystème (sa page s'il faut s'abonner). */
-    if(d.emc){ e.stopPropagation(); emcOuvrir(d.emc); return; }
     if(d.from){ e.stopPropagation(); const p=d.from;
       foldToGate(()=>{ if(lvVersMembre) lvVersMembre(p).then(ok=>{ if(!ok) XO.univers(p); }); else XO.univers(p); }); return; }
     /* 27/10 (Wah) : « la prise de média se fait dans la vue de gauche ; depuis la box d'un Totehm, on est redirigé vers
@@ -13201,9 +13102,6 @@ function cable(box){
     if(d.spotnew!==undefined){ e.stopPropagation(); if(RO) return; const h=habOf(d.spotnew)||(state.habits||[]).find(z=>String(z.id)===d.spotnew);
       const t=h?String(srv(h)||h.t||'').trim():''; if(!t) return;
       foldToGate(()=>{ if(lvAller) lvAller('d',()=>NSPOT.ouvrir(t)); }); return; }
-    /* Un Cloth s'ouvre sur sa page Decode ; « + totehmize » part avec CET élément. */
-    if(d.cloth){ e.stopPropagation(); ssoVersDomaine(sb,'boutique','https://www.higher.boutique/?decode='+encodeURIComponent(d.cloth)); return; }
-    if(d.totehmize){ e.stopPropagation(); if(!RO) ssoVersDomaine(sb,'boutique','https://www.higher.boutique/?mode=totehmize&wear='+encodeURIComponent(d.totehmize)); return; }
     if(RO&&!['open','go','x','fint','ffq','fclear','fx'].some(k=>d[k]!==undefined))return;
 
     /* ⚠️ ON PEUT OUVRIR UNE BOÎTE EN MODE CLASSEMENT · 09/09/2026.
@@ -15087,9 +14985,9 @@ let sesSeq=0;
 function quitter(){
   SPOT=Object.create(null);spotSeq++;
   trackingControls.reset();
-  roSeq++; HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map(); visImgSeq++; VISIMG.clear(); ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
+  roSeq++; HSPACES.seq++; HSPACES.par=new Map(); visImgSeq++; VISIMG.clear(); ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
   state={habits:[],vis:'private'}; myProfile=null; cloudMode=false; LAND=null; if(lvQuitter) lvQuitter();
-  RANG.vider(); EMEDIA.seq++; EMEDIA.items=[]; EMEDIA.par=new Map(); EMEDIA.retraits.clear(); EMEDIA.charge=false; EMEDIA.erreur=false; SIGNE_EM.clear(); SH.vider(); SHS.vider(); BADGE.vider(); CAP.fermer(); PRISE.fermer();
+  RANG.vider(); EMEDIA.seq++; EMEDIA.items=[]; EMEDIA.par=new Map(); EMEDIA.retraits.clear(); EMEDIA.charge=false; EMEDIA.erreur=false; SIGNE_EM.clear(); SH.vider(); SHS.vider(); BADGE.vider(); CAP.fermer();
   SOURCES.seq++; SOURCES.par=new Map();
   OBJECTIVES=[]; REPULSIONS=[]; STORIES=[]; VIS=[]; OBJ={}; totehmLoaded=false; AUDB.vider();
   cacheOublier();
@@ -15139,7 +15037,7 @@ async function sessionLoad(){
   }
   if(n!==sesSeq) return;
   memberPaint(); paint(); if(lvPeindre) lvPeindre();   /* la carte suit l'état TOUT DE SUITE, pas après `my_landing` */
-  if(inscrit()&&!RO){loadTotehm(true);loadHabitSpaces();loadElementCloths();loadVisionImages();loadElementMedia();chargerSources();BADGE.charger();}
+  if(inscrit()&&!RO){loadTotehm(true);loadHabitSpaces();loadVisionImages();loadElementMedia();chargerSources();BADGE.charger();}
   garde();
   if(n===sesSeq&&lvRefresh) lvRefresh();
   const payments=new URLSearchParams(location.search).get('payments');
@@ -16639,10 +16537,9 @@ window.addEventListener('pageshow',e=>{
        Les deux n'existent que pour un membre (il n'y a pas « mes shorts » sans Totehm) et jamais dans la
        galaxie, où l'horizontale fait tourner les étoiles : `voisin()` les éteint, les chevrons suivent. */
     /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
-    /* La direction basse ouvre le tableau de bord sur le verso du même papier.
-       ECO pilote son demi-tour à la molette ou au doigt. SELECT ouvre le verso de recherche. */
-    const VOISINS={c:{h:'ouvrir',b:'tableau',g:'g',d:'d'}, dec:{b:'c'}, h:{b:'c'}, b:{b:'c'}, g:{d:'c'}, d:{g:'c'}};
-    const NOMS={c:'My TOTEHM', dec:'Greatness', ouvrir:'Open my TOTEHM', tableau:'My dashboard', h:'Quick capture', b:'Higher my ChatGPT', g:'Media', d:'Spots'};
+    /* SELECT ouvre le verso de recherche. Le Paper retourne toujours vers le tableau de bord. */
+    const VOISINS={c:{h:'h',b:'b',g:'g',d:'d'}, dec:{b:'c'}, h:{b:'c'}, b:{h:'c'}, g:{d:'c'}, d:{g:'c'}};
+    const NOMS={c:'My TOTEHM', dec:'Greatness', h:'Totehmize', b:'Get Higher', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
           sock=$('lv-socket'), BG=$('gl-bg');
     const W=()=>innerWidth, H=()=>innerHeight;
@@ -16662,7 +16559,7 @@ window.addEventListener('pageshow',e=>{
     const libreMb=()=>mode!=='members'||!!MB.nom||!!MB.verrou;
     const voisin=k=>{
       if(vue==='dec') return VOISINS.dec[k]||null;
-      if(!inscrit()) return null;   /* 18/11 (Wah) : sans compte, pas de croix — le scroll ouvre le Discover (`scrollDiscover`) */
+
       /* 18/11 (Wah : « la vue d'en haut et d'en bas ne sont pas nécessaires, elles sont propres à [Mine] ; le joystick dans
          la vue [Member] seulement gauche, centrale, droite ») : chez un membre, ← ses médias · ● son TOTEHM · → ses spots. */
       if(mode==='members'&&(k==='h'||k==='b')) return null;
@@ -16731,13 +16628,14 @@ window.addEventListener('pageshow',e=>{
       const vis=visiteurAuCentre();
       $('gate-enter').setAttribute('aria-label',mode==='members'?'Open this TOTEHM':vue==='c'||vue==='dec'?'Build your strategy':'Open my TOTEHM');
       [[nUp,'h'],[nDn,'b'],[nLf,'g'],[nRt,'d']]
-        .forEach(([b,d])=>{ if(!b) return; const v=vis?(d==='h'?'dec':VOISINS.c[d]):voisin(d); b.classList.toggle('is-mort',!v); b.tabIndex=v?0:-1;
-          if(v){ const nom=vue==='dec'?'Return to TOTEHM':v==='b'&&mode==='members'?'Member offer':NOMS[v]; b.setAttribute('aria-label',nom); b.title=nom; }
+        .forEach(([b,d])=>{ if(!b) return; const v=vis?VOISINS.c[d]:voisin(d); b.classList.toggle('is-mort',!v); b.tabIndex=v?0:-1;
+          if(v){ const nom=v==='c'?'Return to TOTEHM':v==='b'&&mode==='members'?'Member offer':NOMS[v]; b.setAttribute('aria-label',nom); b.title=nom; }
           else b.removeAttribute('title'); });
     }
     function poser(v){
       ['c','h','b','g','d','dec'].forEach(k=>body.classList.toggle('lv-'+k,k===v));
       $('lv-h').inert=v!=='h';
+      $('lv-b').inert=v!=='b';
       /* Dans les vues latérales, un tap sur le papier le ramène au centre et le déploie. */
       body.classList.toggle('papier-haut',v==='h'||v==='g'||v==='d');
       sloganPour(v); peindreNav();
@@ -16747,7 +16645,7 @@ window.addEventListener('pageshow',e=>{
     }
 
     /* ── LE SOCLE suit le papier : `--skx/--sky/--sks` (la transition CSS fait le reste) ── */
-    function cibleProfil(){ const p=profil(), w=PAPIER.chez().w||110, s=p.d/(.59*w); return {x:p.x, y:p.y+(.5-.363)*w*s, s}; }
+    function cibleProfil(){ const p=profil(), w=PAPIER.chez().w||110; return {x:p.x, y:p.y, s:p.d/w}; }
     /* ── LE TOTEHM SORT DU CENTRE ET SE CALE EN HAUT, CENTRÉ (Wah, 19/10 quater, d'après
        figher.club) : sur mes shorts ET sur mes spots, c'est le MÊME objet qui voyage — comme il
        devient un profil en bas, comme il se pose sur la langue en haut. Un tap dessus ouvre le
@@ -16829,8 +16727,7 @@ window.addEventListener('pageshow',e=>{
       if(!libre()) return refus('libre:'+pasLibre());
       /* on revient au centre : le geste ne se met PAS en file — le centre s'atteint et s'arrête */
       if(vers==='c') return refus('centre:'+d);
-      if(visiteurAuCentre()){
-        if(d==='h'){ if(!DU_LVJ) POUSSE_LVJ?.(d); return DISC.ouvrir(); }
+      if(visiteurAuCentre()&&(d==='g'||d==='d')){
         if(!DU_LVJ) POUSSE_LVJ?.(d);
         if(!ouvrirPorte(null)) return false;
         LA_PORTE.reste=()=>demander(d);
@@ -16855,13 +16752,11 @@ window.addEventListener('pageshow',e=>{
     /* ── ALLER : une vue voisine, ou le centre ── */
     function aller(v,then){
       if(vue==='dec'&&v==='c') return DISC.fermer(then);
-      if(v==='ouvrir') return void enter();
-      if(v==='tableau') return void ouvrirTableau();
       if(v===vue){ if(then) then(); return; }
       if(bouge||open||moving||sMoving||sOpen) return void refus('aller:'+(open?'ouvert':sOpen?'verso':quiOccupe()));
       if(body.classList.contains('is-door')||!body.classList.contains('gate')) return void refus('aller:porte');
       if(v!=='c'&&!(v==='h'&&vue==='c'&&mode==='mine')&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
-      if((v==='g'||v==='d'||v==='h')&&!inscrit()) return void refus('aller:sans-totehm');
+      if((v==='g'||v==='d')&&!inscrit()) return void refus('aller:sans-totehm');
       if(v==='h'&&RO) return void refus('aller:lecture');
       if(!libreMb()) return void refus('aller:recherche');                          /* la recherche MEMBERS se termine d'abord */
       if(PAPIER.occupe()&&!PAPIER.vue()) return void refus('aller:papier-'+PAPIER.quoi());
@@ -16871,16 +16766,16 @@ window.addEventListener('pageshow',e=>{
       if(v==='b'&&!moi) OFFRE.ouvrir(MB.nom||MB.verrou);
       bouge=true; const de=vue; vue=v; vers=v;
       const fini=garde(()=>{ bouge=false; vers=null; peindreNav(); sloganPour(vue);
-        if(de==='h') PRISE.fermer();
+        if(de==='h'){ ARTWORK.reset(); TOTEHMIZE.reset(); }
         /* arrivé au CENTRE : la file est vidée — on ne traverse jamais le milieu (14/11) */
         if(v==='c'){ attente=null; clearTimeout(guetT); }
         if(then) then(); reprendre(); },900);
       try{
         /* Un moteur ne tourne que dans sa vue : on ferme celui d'où l'on part, on ouvre celui où l'on va. */
         if(de==='g') SH.fermer(); else if(de==='d') SPOTS.fermer();
-        if(v==='g') SH.ouvrir(); else if(v==='d') SPOTS.ouvrir();
+        if(v==='g'){ SH.ouvrir(); if(!RO) chargerSources(); } else if(v==='d') SPOTS.ouvrir();
         poser(v); socle(v);
-        if(v==='h') PRISE.ouvrir();
+        if(v==='b') PAPER.refresh();
         let parti;
         /* En haut et sur les côtés, le papier quitte le centre pour la même position. */
         if(v==='c'||v==='g'||v==='d'||v==='h'){
@@ -16897,7 +16792,7 @@ window.addEventListener('pageshow',e=>{
     /* ── MINE · MEMBERS (20/10 sexies) ─────────────────────────────────────────────────────────────────────────── */
     function peindreMode(){
       $('lv-m-sel').classList.toggle('hide',mode!=='members');
-      $('lv-b').setAttribute('aria-label',mode==='members'?'Member offer':'Higher my ChatGPT');
+      $('lv-b').setAttribute('aria-label',mode==='members'?'Member offer':'Get Higher');
       $('lv-m-who').textContent=MB.nom||MB.verrou||'';
       if(CLUB.member&&$('lv-m-say').textContent===HORS_CLUB) direMembers('');
       { const f=$('fold-flip'); if(f) f.setAttribute('aria-label',mode==='members'?'Turn it over · their subscription':'Turn it over · my settings'); }
@@ -16937,7 +16832,7 @@ window.addEventListener('pageshow',e=>{
       deverrouiller();
       const nom=String(data.pseudo||'');
       RO=nom; roEnPlace=true; roSeq++; ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
-      HSPACES.seq++; HSPACES.par=new Map(); ECLOTHS.seq++; ECLOTHS.par=new Map();
+      HSPACES.seq++; HSPACES.par=new Map();
       poserLecture(data);
       try{ history.replaceState(null,'','/totehm?ro='+encodeURIComponent(nom)); }catch(_){}
       entrerChez(nom);
@@ -16999,10 +16894,6 @@ window.addEventListener('pageshow',e=>{
     let sayT=0;
     function direMembers(t){ clearTimeout(sayT); $('lv-m-say').textContent=t||''; if(t) sayT=setTimeout(()=>direMembers(''),6000); }
     lvDire=t=>direMembers(t);   /* 18/11 — une lecture refusée le dit ici (plus de barre de lecture) */
-    function ouvrirTableau(){
-      if(vue!=='c'||mode!=='mine'||RO||!inscrit()) return false;
-      return ouvrirVerso({retourAccueil:true});
-    }
     function chercherDepuisAccueil(){
       if(vue!=='c'||mode!=='mine'||RO||!libre()) return;
       if(body.classList.contains('ses-attente')){ sesWait().then(chercherDepuisAccueil); return; }
@@ -17010,25 +16901,6 @@ window.addEventListener('pageshow',e=>{
       quandLibre(()=>{ if(vue==='c'&&mode==='mine'&&!RO&&libre()&&!occupe()) chercherIci(); });
     }
     $('lv-search-k').onclick=chercherDepuisAccueil;
-    /* La molette et le doigt pilotent le même demi-tour que le clavier et le manche. */
-    const ECO=(()=>{
-      let q=0, vu=0, on=false, t=0, fini=false, raf=0;
-      /* la molette arrive par crans : l'angle les rejoint en douceur, image par image (le doigt, lui, est suivi au pixel) */
-      const lisser=()=>{ raf=0; if(!on) return; vu+=(q-vu)*.32; if(Math.abs(q-vu)<.002) vu=q; PAPIER.piloter(vu); if(vu!==q) raf=requestAnimationFrame(lisser); };
-      const peut=()=>voisin('b')==='tableau'&&!RO&&!RMQ.matches&&!bouge&&!open&&!moving&&!sOpen&&!sMoving;
-      function demarrer(){ if(on) return true; if(!peut()||!PAPIER.piloter(0)) return false; on=true; fini=false; q=0; vu=0; return true; }
-      function lacher(maintenir=true){ clearTimeout(t); if(!on) return; if(raf){ cancelAnimationFrame(raf); raf=0; } PAPIER.piloter(vu); on=false; const ok=maintenir&&q>=.5; q=0; vu=0; fini=ok;
-        if(!ok||!ouvrirTableau()) PAPIER.poser(); }
-      return {
-        actif:()=>on, fini:()=>fini,
-        /* la molette : des pas qui s'ajoutent ; une pause de 220 ms vaut un lâcher */
-        suivre(dq){ if(!demarrer()) return false; q=Math.min(1,q+dq); if(!raf) raf=requestAnimationFrame(lisser); clearTimeout(t);
-          if(q>=1){ t=setTimeout(lacher,120); return true; } t=setTimeout(lacher,260); return true; },
-        /* le doigt : une position absolue */
-        tirer(v){ if(!demarrer()) return; q=vu=Math.min(1,v); PAPIER.piloter(q); },
-        lacher
-      };
-    })();
     function chercherIci(nom,o){
       if(!inscrit()){ refus('members:sans-totehm'); if(typeof ouvrirPorte==='function') ouvrirPorte(null); return false; }
       /* La recherche est au FIGHER CLUB. Hors du Club : une ligne, et on relit le serveur (une Habit, un objectif ou une
@@ -17077,9 +16949,264 @@ window.addEventListener('pageshow',e=>{
       if(action!=='setup')CREA.retourStripe(action);
     });
 
-    /* ── GET HIGHER : posé sur la langue, il est avalé (la suite du 03/10), puis la boutique par le pont ;
-       `?from=com` : la langue a déjà eu lieu ici, la boutique ne la rejoue pas. ── */
-    const GET_HIGHER='https://www.higher.boutique/get_higher?from=com';
+    const SPACE = 'https://www.totehm.space';
+    const BOUTIQUE = 'https://www.higher.boutique';
+    function signinFrom(direction, after) {
+      quandLibre(()=>aller('c',()=>{
+        if(guest()) { $('lv-guest').click(); return; }
+        if(ouvrirPorte(null)) LA_PORTE.reste=()=>aller(direction,after);
+      }));
+    }
+    function ssoLinks(container) {
+      container.addEventListener('click',e=>{
+        const link=e.target.closest('a[data-space-sso]');
+        if(!link||!me||guest()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+        e.preventDefault();
+        ssoVersDomaine(sb,'space',link.href);
+      });
+    }
+    const PAPER=(()=>{
+      const status=$('stoner-status'), buy=$('stoner-paper'), practice=$('stoner-practise'), signin=$('stoner-signin');
+      let seq=0, rights=null;
+      function paint(note=''){
+        const eligible=rights?.stoner===true;
+        practice.hidden=!eligible;
+        buy.hidden=eligible;
+        signin.hidden=!!me&&!guest();
+        status.textContent=note;
+      }
+      function reset(){ seq++; rights=null; paint(); }
+      async function refresh(){
+        const n=++seq, uid=me?.id;
+        rights=null;
+        if(!uid||guest()){ paint(); return; }
+        paint('Checking Paper access…');
+        const {data,error}=await sb.rpc('paper_status');
+        if(n!==seq||uid!==me?.id) return;
+        if(!error&&data&&typeof data.stoner==='boolean') rights=data;
+        paint(rights?'':'Paper access could not be checked. Try again.');
+      }
+      ssoLinks($('stoner-pitch'));
+      for(const link of [buy,practice,$('stoner-discover')]) link.dataset.spaceSso='';
+      signin.addEventListener('click',()=>signinFrom('b'));
+      function visible(){ if(vue==='b'&&document.visibilityState==='visible') refresh(); }
+      document.addEventListener('visibilitychange',visible);
+      window.addEventListener('focus',visible);
+      return {refresh,reset,owned:()=>rights?.owned===true};
+    })();
+    const TOTEHMIZE=(()=>{
+      const form=$('tz-steps'), options=$('tz-options'), status=$('tz-panel-status'), title=$('tz-step-title');
+      const category=$('tz-category'), list=$('tz-list'), preview=$('tz-chosen'), next=$('tz-next');
+      const artist=$('tz-artist'), budget=$('tz-budget');
+      const VIEWS={h:'habits',t:'objectives',r:'repulsions',v:'visions',w:'stories'};
+      const TITLES={artwork:'Artwork',streetwear:'Streetwear'};
+      let kind='', step='box', selected=null, selectables=[], busy=false, seq=0;
+      const message=(text,paper=false)=>{
+        status.replaceChildren(document.createTextNode(text));
+        if(paper){
+          const link=document.createElement('a');
+          link.href=SPACE+'/paper'; link.className='lv-btn'; link.dataset.spaceSso='';
+          link.textContent='Discover TOTEHM Paper'; status.append(link);
+        }
+      };
+      function renderList(){
+        const k=category.value;
+        selectables=listeDe(VIEWS[k]).filter(box=>clefWear(k,box));
+        list.innerHTML=selectables.map((box,i)=>'<button type="button" data-tz-box="'+i+'">'
+          +boxTotehm(k,box,{sansLoupe:true})+'</button>').join('');
+        if(!selectables.length) list.innerHTML='<p class="lv-mono">No saved elements of this type.</p>';
+      }
+      function paint(focus=false){
+        options.hidden=!!kind;
+        $('tz-requests-open').hidden=!!kind;
+        form.hidden=!kind;
+        if(!kind) return;
+        const choosing=step==='box', details=step==='details', reviewing=step==='review';
+        title.textContent=TITLES[kind]+' · '+({box:'Choose an element',details:'Artist and budget',review:'Review'})[step];
+        $('tz-category-label').hidden=list.hidden=!choosing;
+        preview.hidden=choosing;
+        if(choosing) renderList();
+        else preview.innerHTML=boxTotehm(selected.k,selected.box,{sansLoupe:true});
+        for(const [input,label] of [[artist,$('tz-artist-label')],[budget,$('tz-budget-label')]]){
+          label.hidden=input.disabled=!details;
+        }
+        $('tz-terms').hidden=$('tz-review').hidden=!reviewing;
+        next.hidden=choosing;
+        next.disabled=busy;
+        next.textContent=reviewing?(kind==='artwork'?'Submit request':'Continue to Higher Boutique'):'Review request';
+        $('tz-back').disabled=busy;
+        if(focus) title.focus({preventScroll:true});
+      }
+      function reset(){
+        seq++; kind=''; step='box'; selected=null; busy=false; selectables=[];
+        form.reset(); list.replaceChildren(); preview.replaceChildren();
+        message(''); paint();
+      }
+      async function start(type){
+        if(!me||guest()||!inscrit()){ signinFrom('h',()=>start(type)); return; }
+        const n=++seq, uid=me.id;
+        message('Loading your TOTEHM…');
+        await loadTotehm(false);
+        if(n!==seq||uid!==me?.id||vue!=='h') return;
+        if(!totehmLoaded){ message('Your TOTEHM could not be loaded. Try again.'); return; }
+        kind=type; message(''); paint(true);
+      }
+      options.addEventListener('click',e=>{
+        const button=e.target.closest('button[data-tz]'); if(button) start(button.dataset.tz);
+      });
+      category.addEventListener('change',renderList);
+      list.addEventListener('click',e=>{
+        const button=e.target.closest('[data-tz-box]');
+        if(!button) return;
+        const k=category.value, box=selectables[Number(button.dataset.tzBox)], ref=clefWear(k,box);
+        if(!ref) return;
+        selected={k,box,ref};
+        step=kind==='artwork'?'details':'review';
+        if(kind==='streetwear'){
+          form.requestSubmit();
+          return;
+        }
+        paint(true);
+      });
+      $('tz-back').addEventListener('click',()=>{
+        message('');
+        if(step==='box'){ const previous=kind; reset(); options.querySelector('[data-tz="'+previous+'"]')?.focus(); return; }
+        step=step==='review'&&kind==='artwork'?'details':'box'; paint(true);
+      });
+      form.addEventListener('submit',async e=>{
+        e.preventDefault();
+        if(busy||!selected||!me||RO||vue!=='h') return;
+        const cents=Math.round(budget.valueAsNumber*100), artistName=artist.value.trim();
+        if(kind==='artwork'&&(!artistName||!Number.isSafeInteger(cents)||cents<70000)){
+          message('Enter an artist and a valid budget of at least €700.'); return;
+        }
+        if(step==='details'){
+          $('tz-review-artist').textContent=artistName;
+          $('tz-review-budget').textContent=new Intl.NumberFormat('en',{style:'currency',currency:'EUR'}).format(cents/100);
+          step='review'; message(''); paint(true); return;
+        }
+        if(step!=='review') return;
+        const payload={p_box_kind:WEAR[selected.k],p_box_ref:selected.ref};
+        const street=kind==='streetwear', uid=me.id, n=++seq;
+        busy=true;
+        message(street?'Opening Higher Boutique…':'Submitting your request…');
+        paint();
+        if(street){ $('tz-review').hidden=true; $('tz-terms').hidden=true; }
+        const {data,error}=street?await sb.rpc('totehmization_handoff',payload):await sb.rpc('totehmization_submit',{
+          ...payload,p_kind:'artwork',p_artist:artistName,p_budget_cents:cents
+        });
+        if(n!==seq||uid!==me?.id||vue!=='h') return;
+        if(street&&typeof data?.token==='string'&&!error){
+          ssoVersDomaine(sb,'boutique',BOUTIQUE+'/?request='+encodeURIComponent(data.token));
+          return;
+        }
+        if(!street&&data?.id&&!data.error&&!error){ reset(); message('Artwork request sent.'); return; }
+        busy=false;
+        const reason=data?.error||error?.message;
+        if(street){ step='box'; paint(true); } else paint();
+        message(({paper_required:'A confirmed TOTEHM Paper is required to submit this request.',
+          active_request:'You already have an active Totehmization request.',
+          box_unavailable:'This element is no longer available. Choose another.',
+          signin:'Sign in again before continuing.'})[reason]||'Could not continue. Try again.',reason==='paper_required');
+      });
+      ssoLinks($('tz-panel'));
+      return {reset};
+    })();
+    const ARTWORK=(()=>{
+      const panel=$('tz-requests'), list=$('tz-request-list'), status=$('tz-request-status');
+      const stages={requested:'Request received',qualified:'Qualified',accepted:'Accepted for review',
+        alternative:'Alternative proposed',artist_agreed:'Artist agreed',quoted:'Quote ready',customer_accepted:'Quote accepted',
+        paid:'Paid',in_production:'In production',delivered:'Delivered',declined:'Declined',cancelled:'Cancelled',
+        suspended:'Paper access needs review',payment_review:'Payment under review'};
+      const costs={artistic_cents:'Artistic work',support_cents:'Materials',delivery_cents:'Delivery',
+        fees_cents:'Fees',intermediary_cents:'Intermediary',vat_cents:'VAT',total_cents:'Total'};
+      const euros=new Intl.NumberFormat('en',{style:'currency',currency:'EUR'});
+      let rows=[], seq=0, busy=false, enabled=false;
+      const terminal=new Set(['paid','in_production','delivered','declined','cancelled','payment_review']);
+      const button=(action,label)=>'<button type="button" class="lv-btn" data-tz-action="'+action+'">'+label+'</button>';
+      const amount=cents=>euros.format(cents/100);
+      function paint(){
+        list.innerHTML=rows.map((request,i)=>{
+          const stage=request.status, proposal=stage==='alternative'&&request.proposal;
+          const quote=['quoted','customer_accepted','paid','in_production','delivered'].includes(stage)&&request.quote;
+          const choices=[];
+          if(proposal) choices.push(button('accept_proposal','Accept alternative'));
+          if(stage==='quoted'&&quote) choices.push(button('accept_quote','Accept this quote'));
+          if(stage==='customer_accepted'&&enabled) choices.push(button('payment','Pay accepted quote'));
+          if(stage==='suspended') choices.push(button('resume','Verify Paper access'));
+          if(!terminal.has(stage)) choices.push(button('cancel','Cancel request'));
+          if(request.artist_sharing_at) choices.push(button('withdraw_artist_sharing','Withdraw artist access'));
+          else if(!['suspended','declined','cancelled','delivered','payment_review'].includes(stage))
+            choices.push(button('share_with_artist','Allow sharing this element with the artist'));
+          return '<article data-tz-request="'+i+'"><h3>'+esc(stages[stage]||'Status unavailable')+'</h3>'
+            +'<p>'+esc(request.artist)+' · '+amount(request.budget_cents)+'</p>'
+            +(proposal?'<p>'+esc(proposal.artist)+' · '+amount(proposal.budget_cents)+'</p><p>'+esc(proposal.note||'')+'</p>':'')
+            +(quote?'<dl>'+Object.entries(costs).map(([field,label])=>'<div><dt>'+label+'</dt><dd>'
+              +amount(quote[field]||0)+'</dd></div>').join('')+'</dl><p>'+esc(quote.terms)+'</p>':'')
+            +(stage==='customer_accepted'&&!enabled?'<p>Payment is currently unavailable.</p>':'')
+            +'<div class="lv-product-actions">'+choices.join('')+'</div></article>';
+        }).join('');
+        if(!rows.length) list.innerHTML='<p>No artwork requests yet.</p>';
+      }
+      async function refresh(note=''){
+        const n=++seq, uid=me?.id;
+        status.textContent=note||'Opening your artwork requests…';
+        const {data,error}=await sb.rpc('totehmization_mine');
+        if(n!==seq||uid!==me?.id||vue!=='h') return;
+        if(error||!Array.isArray(data)){
+          rows=[]; list.replaceChildren(); status.textContent='Requests are unavailable. Try again.'; return;
+        }
+        rows=data.filter(row=>row.kind==='artwork');
+        enabled=false;
+        if(rows.some(row=>row.status==='customer_accepted')){
+          const mode=await sb.functions.invoke('totehmization-checkout',{body:{action:'status'}});
+          if(n!==seq||uid!==me?.id||vue!=='h') return;
+          enabled=!mode.error&&mode.data?.enabled===true;
+        }
+        paint(); status.textContent=note;
+      }
+      function reset(){
+        seq++; rows=[]; enabled=false; busy=false; panel.hidden=true;
+        $('tz-requests-open').hidden=false;
+        list.replaceChildren(); status.textContent='';
+      }
+      function open(note=''){
+        if(!me||guest()||!inscrit()){ signinFrom('h',()=>open(note)); return; }
+        TOTEHMIZE.reset();
+        $('tz-options').hidden=true; $('tz-requests-open').hidden=true; panel.hidden=false;
+        $('tz-requests-title').focus({preventScroll:true});
+        refresh(note);
+      }
+      $('tz-show-requests').addEventListener('click',()=>open());
+      $('tz-requests-close').addEventListener('click',()=>{ reset(); TOTEHMIZE.reset(); $('tz-show-requests').focus(); });
+      list.addEventListener('click',async e=>{
+        const control=e.target.closest('button[data-tz-action]');
+        const request=control&&rows[Number(control.closest('[data-tz-request]').dataset.tzRequest)];
+        if(!request||busy||!me||guest()||RO||vue!=='h') return;
+        const action=control.dataset.tzAction, uid=me.id, n=++seq;
+        if(action==='cancel'&&!window.confirm('Cancel this artwork request?')) return;
+        busy=true; control.disabled=true; status.textContent='Updating…';
+        let note='';
+        if(action==='payment'){
+          const {data,error}=await sb.functions.invoke('totehmization-checkout',{body:{request_id:request.id}});
+          if(n!==seq||uid!==me?.id||vue!=='h') return;
+          let redirect;
+          try { redirect=new URL(data?.url); } catch(_){}
+          if(!error&&redirect?.origin==='https://checkout.stripe.com') { location.assign(redirect.href); return; }
+          note='Checkout is unavailable. Try again.';
+        }else{
+          const {data,error}=await sb.rpc('totehmization_action',{
+            p_id:request.id,p_action:action,p_details:action==='accept_quote'?{quote:request.quote}:{}
+          });
+          if(n!==seq||uid!==me?.id||vue!=='h') return;
+          note=data?.error==='paper_required'?'Confirm your Paper access before continuing.'
+            :(error||data?.error)?'The request could not be updated. Try again.':'';
+        }
+        busy=false; control.disabled=false;
+        refresh(note);
+      });
+      return {open,reset};
+    })();
     /* Retourner le papier : chez moi, mes réglages ; chez un membre, SON verso (18/11) — son offre ou mon année chez lui,
        et la saisie pour chercher un autre écosystème. */
     PAPIER.surVerso=()=>{ if(vue!=='c') return; if(mode==='mine') ouvrirVerso(); else if(MB.nom) chercherIci(MB.nom); };
@@ -17096,7 +17223,7 @@ window.addEventListener('pageshow',e=>{
     /* L'espace membre (hors de ce module) ouvre ou ferme mes réglages par ici. */
     lvReglages={ouvrir:()=>versMine(()=>ouvrirVerso()), fermer:f=>{ if(sOpen) fermerVerso(f); else f(); }};
     function reset(){
-      bouge=false; vue='c'; calme(); SH.fermer(); SPOTS.fermer(); PRISE.fermer();
+      bouge=false; vue='c'; calme(); SH.fermer(); SPOTS.fermer(); ARTWORK.reset(); TOTEHMIZE.reset();
       poser('c'); socle('c');
     }
     window.addEventListener('pageshow',e=>{ if(e.persisted){ PAPIER.remettre(); reset(); } });
@@ -17119,7 +17246,7 @@ window.addEventListener('pageshow',e=>{
       &&!sOpen&&!sMoving&&!$('member-window').classList.contains('show')&&!body.classList.contains('is-xo')
       &&!body.matches('.is-tlv,.is-nspot,.is-media-take')
       &&!body.classList.contains('is-dc');                                              /* le Discover tient ses propres gestes */
-    const scrollDiscover=d=>(d==='h'||(d==='b'&&porteOuverte()))&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
+    const scrollDiscover=d=>(d==='h'||d==='b')&&porteOuverte()&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
     const porteOuverte=()=>body.classList.contains('is-door')&&!inscrit()&&body.classList.contains('gate')&&!body.classList.contains('entered')&&!body.classList.contains('is-dc');
     const discoverDepuisPorte=()=>{ document.activeElement?.blur(); fermerPorte(); DISC.ouvrir(true); };
     const saisie=t=>!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable));
@@ -17127,7 +17254,7 @@ window.addEventListener('pageshow',e=>{
       &&!body.matches('.is-xo,.is-tlv,.is-nspot,.is-media-take,.is-dc');
     const zoneRetour=t=>t?.closest?.('#srch-bg,#self-h,#srch-ui')&&!t.closest('button,a,input,textarea,select,[contenteditable]')
       &&(t.closest('#srch-bg,#self-h')||sUi.scrollHeight<=sUi.clientHeight+2);
-    const LISTES='#chatgpt-pitch,#lv-sh,#rdr-g,#rdr-sh,#lv-h-capture,.lsh-sf';
+    const LISTES='#stoner-pitch,#lv-sh,#rdr-g,#rdr-sh,#tz-panel,.lsh-sf';
     const filDefile=(t,dy)=>{ if(!t||!t.closest||!t.closest(LISTES)) return false;
       const el=t.closest(LISTES); if(el.scrollHeight<=el.clientHeight+2) return false;
       return dy>0 ? el.scrollTop+el.clientHeight<el.scrollHeight-1 : el.scrollTop>1; };
@@ -17190,7 +17317,7 @@ window.addEventListener('pageshow',e=>{
       }
       if(!libre()||saisie(e.target)||e.metaKey||e.ctrlKey||e.altKey) return;
       if(e.key==='ArrowUp'||e.key==='ArrowDown'){
-        if(e.target.closest?.('#chatgpt-pitch')&&filDefile(e.target,e.key==='ArrowUp'?-1:1)) return;
+        if(e.target.closest?.('#stoner-pitch,#tz-panel')&&filDefile(e.target,e.key==='ArrowUp'?-1:1)) return;
         const d=e.key==='ArrowUp'?'h':'b', v=voisin(d);
         if(v||visiteurAuCentre()){ e.preventDefault(); demander(d); return; }
         sansVoisin(d);
@@ -17209,7 +17336,7 @@ window.addEventListener('pageshow',e=>{
           if(MB.nom){ e.preventDefault(); chercherIci(MB.nom); return; } }
         const d=e.key==='ArrowLeft'?'g':'d'; if(voisin(d)||visiteurAuCentre()){ e.preventDefault(); demander(d); } else sansVoisin(d);
         return; }
-      if(e.key==='Escape'){ if(vue==='h') return;
+      if(e.key==='Escape'){
         if(vue!=='c'){ e.preventDefault(); aller('c'); }
         else if(mode==='members'){ e.preventDefault(); choisirMode('mine'); } }
     },{capture:true});
@@ -17239,8 +17366,6 @@ window.addEventListener('pageshow',e=>{
         const d=hor?(x>0?'g':'d'):(y>0?'h':'b'), disc=!hor&&scrollDiscover(d), v=disc||(!porte&&(voisin(d)||visiteurAuCentre())); if(!v) return;
         const now=Date.now();
         e.preventDefault();
-        /* ↓ ouvre le tableau de bord en retournant le papier sous le geste. */
-        if(!disc&&v==='tableau'&&(ECO.actif()||now>=verrou)&&ECO.suivre(Math.min(80,Math.abs(y))/220)){ if(ECO.fini()) verrou=now+700; return; }
         if(bouge||now<verrou){ verrou=now+260; return; }
         if(now-last>180||d!==sens) sum=0;
         sens=d; last=now; sum+=Math.min(160,Math.abs(hor?x:y));
@@ -17253,7 +17378,6 @@ window.addEventListener('pageshow',e=>{
       let p=null;
       window.addEventListener('touchstart',e=>{
         const t=e.target;
-        if(p?.eco) ECO.lacher(false);
         p=null;
         if(retourPossible()&&zoneRetour(t)&&e.touches.length===1){
           p={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),retour:true};
@@ -17270,16 +17394,8 @@ window.addEventListener('pageshow',e=>{
         if(t&&t.closest&&t.closest('#gate-asteroid')&&PAPIER.saisit()) return;
         p={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now(), el:t, porte};
       },{passive:true,capture:true});
-      /* ↓ au doigt : le TOTEHM se retourne en suivant le doigt (240 px pour le demi-tour) */
-      window.addEventListener('touchmove',e=>{
-        if(!p||p.porte||p.retour||e.touches.length>1) return;
-        const dx=e.touches[0].clientX-p.x, dy=e.touches[0].clientY-p.y;
-        if(!p.eco&&(dy<18||Math.abs(dy)<Math.abs(dx)*1.3||voisin('b')!=='tableau'||filDefile(p.el,-dy))) return;
-        ECO.tirer(Math.max(0,dy)/240); p.eco=ECO.actif();
-      },{passive:true,capture:true});
       window.addEventListener('touchend',e=>{
         const q=p; p=null; if(!q) return;
-        if(q.eco){ ECO.lacher(); return; }
         if(q.retour){
           const dx=e.changedTouches[0].clientX-q.x, dy=e.changedTouches[0].clientY-q.y;
           if(retourPossible()&&Date.now()-q.t<=900&&dy< -60&&-dy>Math.abs(dx)*1.3) fermerVerso();
@@ -17297,7 +17413,6 @@ window.addEventListener('pageshow',e=>{
         if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3) demander(dx<0?'g':'d');
       },{passive:true,capture:true});
       window.addEventListener('touchcancel',()=>{
-        if(p?.eco) ECO.lacher(false);
         p=null;
       },{passive:true,capture:true});
     })();
@@ -18047,7 +18162,7 @@ function installerBoutonsPerfo(selecteur){
         if(spatial()) $('gate-enter').inert=!['intro','totehm'].includes(apercu)||el.classList.contains('is-arriving');
         clearTimeout(ouvertureTimer);
         if(el.classList.contains('is-arriving')) poserGrind('is-logo');
-        else if(apercu==='totehm') deplierGrind(rythme*(precedent==='inspiration'?.42:.18));
+        else if(apercu==='totehm'||apercu==='media') deplierGrind(rythme*(precedent==='inspiration'?.42:.18));
         else replierGrind();
         if(scene!=='higher') video(false,rythme);
         const radar=scene==='club' && el.querySelector('.dc-radar');
@@ -18226,7 +18341,7 @@ function installerBoutonsPerfo(selecteur){
         revenir(Math.max(180,restant));
       });
       $('lvd-x').addEventListener('click',()=>fermer());
-      $('mw-get-higher').onclick=()=>ssoVersDomaine(sb,'boutique',GET_HIGHER);
+      $('mw-get-higher').onclick=()=>ssoVersDomaine(sb,'space',SPACE+'/paper');
       window.addEventListener('keydown',e=>{
         if(!ouvert) return;
         if(e.key==='Escape'){
@@ -18277,7 +18392,8 @@ function installerBoutonsPerfo(selecteur){
     $('lv-great').onclick=()=>{ if(libre()&&vue==='c') DISC.ouvrir(); };
     $('lv-capture-k').onclick=()=>{
       if(vue!=='c'||mode!=='mine'||RO||!inscrit()||!sOpen||sMoving||enRecherche()) return;
-      fermerVerso(()=>{ if(open) foldToGate(()=>aller('h')); else aller('h'); });
+      const media=()=>aller('g',()=>SH.ajouter());
+      fermerVerso(()=>{ if(open) foldToGate(media); else media(); });
     };
 
     /* ── LE NOM ET QUI LIT MON TOTEHM (mes réglages) — nœuds déplacés de l'espace membre (15/10) ── */
@@ -18557,6 +18673,7 @@ function installerBoutonsPerfo(selecteur){
     if(window.ResizeObserver){ let t=0; new ResizeObserver(()=>{ cancelAnimationFrame(t);
       t=requestAnimationFrame(()=>{ if(document.body.classList.contains('is-door')&&lvPorte) lvPorte(); }); }).observe($('gate-door')); }
     lvRefresh=async()=>{
+      if(vue==='b') PAPER.refresh();
       const seq=++landSeq, uid=me?me.id:null;
       const {data,error}=await sb.rpc('my_landing');
       if(seq!==landSeq||(me?me.id:null)!==uid) return;
@@ -18566,10 +18683,11 @@ function installerBoutonsPerfo(selecteur){
     };
     lvQuitter=()=>{ landSeq++;
                     visSeq++; CREA.vider(); OFFRE.vider(); CLUBSP.vider();
-                    if(!RO){ MB.nom=null; mode='mine'; body.classList.remove('lv-mb','lv-membre'); peindreMode(); } };
+                    ARTWORK.reset(); TOTEHMIZE.reset(); PAPER.reset();
+      if(!RO){ MB.nom=null; mode='mine'; body.classList.remove('lv-mb','lv-membre'); peindreMode(); } };
     window.__totehm_lv=()=>({build:BUILD, vue, mode, bouge, vers, attente:attente?attente.d:null, allers:diag.allers, modes:diag.modes, papier:PAPIER.vue(),
       debloques:diag.debloques, enAttente:diag.enAttente, refus:{...diag.refus}, dernierRefus:diag.dernier, haut:diagHaut,
-      membre:inscrit(), higher:!!(LAND&&LAND.higher&&LAND.higher.active), thp:!!(LAND&&LAND.thp),
+      membre:inscrit(), higher:!!(LAND&&LAND.higher&&LAND.higher.active), thp:PAPER.owned(),
       chatgpt:{setup:'/chatgpt'},
       membre:{chez:!!MB.nom, verrou:MB.verrou, medias:MBM.items.length, offre:OFFRE.etat()}, ramifications:RAM.etat(), tours:diag.tours, tourne:!!tour,
       shorts:SH.etat(), spots:SPOTS.etat(),
@@ -18598,6 +18716,16 @@ function installerBoutonsPerfo(selecteur){
           else aller('d',()=>NSPOT.ouvrir(null,false,mode));
         };
         setTimeout(ouvrirPriseBoutique,0);
+      }
+    }
+
+    {
+      const url=new URL(location.href), payment=url.searchParams.get('request_payment');
+      if(payment==='complete'||payment==='cancelled'){
+        url.searchParams.delete('request_payment');
+        history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+        sesWait().then(()=>quandLibre(()=>aller('h',()=>ARTWORK.open(payment==='complete'
+          ?'Payment status updates after Stripe confirms it.':'Payment cancelled.'))));
       }
     }
 
@@ -18764,7 +18892,7 @@ function installerBoutonsPerfo(selecteur){
   /* ⚠️ 23/11 (Wah : « quand on appuie sur le petit Totehm tout en haut dans la vue de gauche et de droite, ça ne doit PAS
      afficher le filtre — seulement réservé au bouton [Refine] — mais ça DOIT ouvrir le TOTEHM au même titre que la page
      centrale ; le Totehm doit être accessible presque partout ») : docké en haut, un tap le ramène au centre et le DÉPLOIE. */
-  const dock=()=>{ if(body.classList.contains('lv-h')) return true;
+  const dock=()=>{ if(body.matches('.lv-h,.lv-b')) return true;
                    if(!body.classList.contains('papier-haut')) return false;
                    enter(); return true; };   /* `enter` revient lui-même au centre (`LV.aller('c')`) avant de déployer */
   /* ⚠️ LE DOCK D'ABORD : déplacé en haut, le papier est « occupé » en permanence — tester `occupe()`

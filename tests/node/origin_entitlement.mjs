@@ -19,23 +19,23 @@ const realFetch=globalThis.fetch;
 let calls=0,response;
 globalThis.fetch=async (url,options)=>{
  calls++;
- assert.equal(new URL(url).pathname,'/rest/v1/rpc/my_landing');
+ assert.equal(new URL(url).pathname,'/rest/v1/rpc/paper_status');
  assert.equal(options.headers.authorization,'Bearer fixture');
  assert.equal(options.body,'{}');
  return response;
 };
 try{
- assert.equal(originEntitlement({signed_in:true,thp:'true'}),'missing');
- assert.equal(originEntitlement({signed_in:false,thp:true}),'guest');
+ assert.equal(originEntitlement({owned:true,art_experiences:'true'}),'error');
+ assert.equal(originEntitlement({owned:false,legacy_stoner:true,stoner:true,art_experiences:false}),'missing');
  assert.equal((await request('GET')).status,405);
  assert.equal((await request('POST')).status,401);
  assert.equal(calls,0,'Anonymous requests never fetch or receive the world');
  for(const [fixture,status] of [
   [new Response('',{status:401}),401],
-  [Response.json({signed_in:false,thp:true}),401],
-  [Response.json({signed_in:true,thp:false}),403],
+  [Response.json({owned:false,stoner:true,legacy_stoner:true,art_experiences:false}),403],
+  [Response.json({owned:true}),503],
   [new Response('',{status:503}),503],
-  [Response.json({signed_in:true,thp:true}),200],
+  [Response.json({owned:true,art_experiences:true}),200],
  ]){
   response=fixture;
   const result=await request('POST','Bearer fixture');

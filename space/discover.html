@@ -64,6 +64,7 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
 .line-input{font-family:'Quantico',sans-serif;font-weight:400;font-size:14px;letter-spacing:0;color:#fff;background:#1f1f24;outline:none;border:6px solid transparent;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;padding:0 6px;text-align:center;caret-color:var(--coral);min-width:260px;border-radius:10px}
 .line-input::placeholder{color:rgba(255,255,255,.33)}
 
+#practice-summary { color:#b8b8c5; font: .78rem/1.6 'Space Mono',monospace; text-align:center; padding:0 12px; margin:0 0 15px; }
 /* --- GLASS DISPLAY CASE ---
    Box: 180×180px front/back, 50px depth.
    D/2=25  W-D/2=155 */
@@ -221,7 +222,6 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
 
 
 /* 30/09 : le prix du THP, posé par le serveur (voir le module). */
-.thp-price::after{content:var(--thp,"")}
 
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Le gris en survol devient blanc. Généré depuis la feuille
@@ -301,7 +301,7 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
   </defs>
 </svg>
 
-<a id="terms-link" href="/stoner_terms" target="_blank">Simple terms of sale</a>
+<a id="terms-link" href="/stoner_terms" target="_blank">Simple terms of use</a>
 
 <div id="stage"></div>
 <div id="vhint" class="gone">&darr;</div>
@@ -324,24 +324,12 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
 
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {readPaperStatus} from './paper-offer.mjs';
+import {paperDiscover} from './paper-discover.mjs';
 const SB_URL  = 'https://abujjbkbbiumxrokozph.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-const GATE_FN = SB_URL + '/functions/v1/stoner-gate';
-const PAY_FN  = SB_URL + '/functions/v1/higher-checkout';
-
-/* 30/09 — LE PRIX DU THP VIENT DU SERVEUR, jamais de la page. La ligne
-   `artworks` totehmpaper le porte (777 000 exemplaires) ; higher-checkout
-   le rend sans session (`quote`). Il se pose dans une variable CSS : les
-   boutons dessinés plus tard le reçoivent aussi (.thp-price). Si la
-   lecture échoue, le bouton ne dit pas de prix — jamais un faux. */
-fetch(PAY_FN, { method:'POST', headers:{ 'content-type':'application/json', 'apikey':SB_ANON, 'authorization':'Bearer ' + SB_ANON },
-  body: JSON.stringify({ quote:true }) })
-  .then(r => r.ok ? r.json() : null)
-  .then(j => { if(j && j.amount != null && j.currency){
-    const p = new Intl.NumberFormat('en', { style:'currency', currency:String(j.currency).toUpperCase(), minimumFractionDigits: j.amount % 100 ? 2 : 0 }).format(j.amount/100);
-    document.documentElement.style.setProperty('--thp', '" — ' + p + '"'); } })
-  .catch(() => {});
-const METHOD  = '/stoner';
+const METHOD = '/stoner';
+const COLLECT = '/paper';
 const sb = createClient(SB_URL, SB_ANON);
 
 /* ══ LE PONT SSO — LE BLOC À COPIER · v2 · 30/09/2026 ═════════════════
@@ -565,7 +553,8 @@ function buildSlide(slide){
             </div>
           </div>
         </div>
-        <button id="btn-buy" class="btn-sig">Buy a TotehmPaper {THP}<span class="thp-price"></span></button>
+        <p id="practice-summary">Stoner is the mental practice of your TOTEHM.</p>
+        <button id="btn-buy" class="btn-sig">Discover TOTEHM Paper</button>
       `;
     }
   });
@@ -680,79 +669,29 @@ function initPaper(){
   scene.addEventListener('touchend', grabEnd, {passive:true});
 }
 
-async function hasAccess(){
-  try{
-    const { data:{ session } } = await sb.auth.getSession();
-    if(!session) return false;
-    const r = await fetch(GATE_FN,{ method:'POST',
-      headers:{ 'Authorization':'Bearer '+session.access_token,
-                'Content-Type':'application/json' }});
-    const j = await r.json();
-    return j.access === true;
-  }catch(e){ return false; }
+async function paintPractice(){
+  const {paper}=await readPaperStatus(sb);
+  const btn=document.getElementById('btn-buy');
+  btn.textContent=paper?.stoner===true?'Practise with Stoner':'Discover TOTEHM Paper';
 }
-
-(async function boot(){
-  if(!(await hasAccess())) return;
-  const btn = document.getElementById('btn-buy');
-  if(!btn) return;
-  btn.dataset.mode = 'owned';
-  btn.setAttribute('aria-label', 'Get Higher');
-  btn.innerHTML = '<span style="font-family:\'Quantico\',sans-serif;font-weight:700;color:var(--coral);letter-spacing:.02em">Get</span> <span class="higher-inline"><svg viewBox="0 0 600 200"><use href="#higher-slogan"></use></svg></span>';
-})();
-
-async function toStripe(){
-  const err = document.getElementById('checkout-error');
-  try{
-    const { data:{ session } } = await sb.auth.getSession();
-    if(!session){ await ssoLogin(false); return; }
-    const r = await fetch(PAY_FN, {
-      method:'POST',
-      headers:{ 'Authorization':'Bearer '+session.access_token,
-                'Content-Type':'application/json' },
-      body: JSON.stringify({ geo: 'global', from: 'method', waiver: true, waiver_ts: new Date().toISOString() })
-    });
-    const j = await r.json();
-    if(j.already){ (window.top || window).location.replace(METHOD); return; }
-    if(!j.url) throw new Error(j.error || 'no url');
-    /* get_higher.html peut être affiché DANS l'iframe de totehm.html.
-       Une redirection window.location vers Stripe y est bloquée
-       (Stripe envoie X-Frame-Options) : le navigateur annule en
-       silence, rien dans la console. On sort donc vers le haut. */
-    try{ (window.top || window).location.href = j.url; }
-    catch(e){ window.open(j.url, '_blank'); }
-  }catch(e){
-    console.error('checkout:', e);
-    if(err) err.textContent = 'Could not open checkout. Try again.';
-  }
-}
-
-/* Délégation sur document plutôt que getElementById à 100 ms.
-   Si l'élément n'existait pas encore à cet instant, le `if(btnBuy)`
-   avalait l'erreur en silence : bouton visible, aucun écouteur,
-   rien dans la console. La délégation ne peut pas rater. */
-document.addEventListener('click', async (ev) => {
-  const t = ev.target.closest('#btn-buy');
-  if(!t) return;
-  if(t.dataset.mode === 'owned'){ (window.top || window).location.href = METHOD; return; }
-  const { data:{ session } } = await sb.auth.getSession();
-  if(session?.user?.email){ toStripe(); return; }
-  await ssoLogin(false);
+paintPractice();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintPractice();});
+sb.auth.onAuthStateChange(event=>{
+  if(['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED'].includes(event))setTimeout(paintPractice,0);
+});
+document.addEventListener('click',async event=>{
+  if(!event.target.closest('#btn-buy'))return;
+  const {paper}=await readPaperStatus(sb);
+  const href=new URL(paper?.stoner===true?METHOD:COLLECT,location.origin);
+  window.top.location.href=href.href;
 });
 
 /* ═══ DISCOVER ═══ */
 {
 const CTA_D = {t:"cta"};
-const DSLIDES = [
-  {parts:[G("Most people think they're just losing energy."),G("That it was just a bad day.\nThat tomorrow will be better."),C("They're losing years.")]},
-  {parts:[G("Not to disease.\nNot to age.\nNot to genetics."),C("To internal stress\nand external stimulation.")]},
-  {parts:[C("Inside."),G("Anxiety.\nPressure.\nNegativity.\nOverthinking.\nExcess cortisol."),C("<svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>ime seems to never end.")]},
-  {parts:[C("Outside."),G("Notifications.\nScrolling.\nInstant rewards.\nChemical highs.\nDopamine traps."),C("<svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>ime just vanishes in an instant.")]},
-  {parts:[G("Stress makes the present unbearable.\nStimulation keeps the future perpetually ahead."),C("But neither allows <svg style='display:inline-block;height:.82em;width:auto;vertical-align:-.1em' viewBox='0 0 624 636' aria-hidden='true'><use href='#t-glyph'/></svg>emporal coherence."),G("Between the past, the present and the future.\nBetween our wisdom, our presence, and our objectives.")]},
-  {parts:[G("When time becomes coherent :"),G("Deep focus lasts.\nDecisions sharpen.\nActions align.\nPerformance follows."),C("Reality becomes playful.")]},
-  {parts:[G("Created by the artist Wah, The Stoner Experience© merges digital art with cognitive optimization."),C("Backed by the most advanced neurological protocols and EEG research,\nit delivers a powerful hourly protocol that primes the brain for peak performance."),G("The artwork is a functional cognitive trigger designed to push you <span class=\"higher-inline\"><svg viewBox=\"0 0 600 200\"><use href=\"#higher-slogan\"></use></svg></span>"),CTA_D]},
-  {parts:[G("From it emerged a brand."),C("A Dope one."),G("Its thinking?"),G("Not differently."),C("Opposite."),G("From traditional branding."),CTA_D]}
-];
+const DSLIDES = paperDiscover.map(([title,text],i)=>({
+  parts:[i===2?C(title):G(title),G(text),...(i===paperDiscover.length-1?[CTA_D]:[])]
+}));
 
 const CHAR_MS = 48;
 function wrapChars(html, ci){

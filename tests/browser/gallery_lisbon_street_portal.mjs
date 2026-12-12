@@ -13,7 +13,7 @@ async function fixture({session=false,owned=false,gateError=false,viewport={widt
  const value=await page(browser,{dir:'space',origin,session,viewport,hasTouch:viewport.width<650,
   functions:{'stoner-gate':{access:owned},'higher-checkout':{amount:1700,currency:'eur'}},
   network:(url,request)=>{
-   if(gateError&&url.pathname==='/functions/v1/stoner-gate')return{status:503,contentType:'application/json',body:JSON.stringify({access:false,reason:'error'})};
+   if(gateError&&url.pathname==='/rest/v1/rpc/paper_status')return{status:503,contentType:'application/json',body:JSON.stringify({access:false,reason:'error'})};
    if(url.pathname==='/functions/v1/lisbon-street-media'){
     let body={};try{body=JSON.parse(request.postData()||'{}');}catch{}
     signedCalls.push(body);
@@ -57,7 +57,16 @@ try{
   try{
    await owner.pg.goto(origin+'/play_lisbon_street?discover=1',{waitUntil:'domcontentloaded'});await ready(owner.pg,'owned');
    check(owner.mediaCalls.length===0&&owner.signedCalls.length===0,'The owner can read the full Discover without starting video at '+viewport.width);
-   await owner.pg.locator('#sdisc-cover-next').click();for(let step=1;step<9;step++){await owner.pg.locator('#sdisc-trig').click();await owner.pg.waitForFunction(next=>__totehm_lisbon().step===next,step);}await owner.pg.locator('.disc-block.active [data-street-enter]').click();await owner.pg.waitForFunction(()=>__totehm_lisbon().board,null,{timeout:20000});
+   if(await owner.pg.locator('body').evaluate(body=>body.classList.contains('is-street-front'))){
+    await owner.pg.locator('#sdisc-cover-next').click();
+   }
+   const firstStep=await owner.pg.evaluate(()=>__totehm_lisbon().step);
+   for(let step=firstStep+1;step<9;step++){
+    await owner.pg.locator('#sdisc-trig').click();
+    await owner.pg.waitForFunction(next=>__totehm_lisbon().step===next,step);
+   }
+   await owner.pg.locator('.disc-block.active [data-street-enter]').click();
+   await owner.pg.waitForFunction(()=>__totehm_lisbon().board,null,{timeout:20000});
    check(await owner.pg.evaluate(()=>__totehm_lisbon().rocks===22),'The original PlayStation layout still contains all twenty-two cues at '+viewport.width);
    await owner.pg.screenshot({path:OUT+'/'+viewport.width+'-controller.png'});
    await owner.pg.goto(origin+'/play_lisbon_street?sign=priority&play=1&from=space',{waitUntil:'domcontentloaded'});await ready(owner.pg,'owned');

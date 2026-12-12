@@ -41,6 +41,8 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - Les 24 fiches représentent des identités et compétences. **Elles ne prouvent pas l'existence de 24 processus autonomes ou exécuteurs connectés**.
 
 ## Dossier et signature
+
+- [Master Directive Paper et Totehmisation](TOTEHM_OS/DOS-PAPER-MASTER-DIRECTIVE.md) consigne le lot local, la décision de mise en service et les preuves à réunir.
 - Format obligatoire : `TOTEHM_OS/DOSSIER.md`.
 - **Interface décisionnelle obligatoire** : pour chaque proposition, commencer par une carte **WHY → HOW → WHAT / SIGNATURE** : pourquoi maintenant, comment l'équipe exécute concrètement après accord, et quel résultat/document/version/périmètre exacts le fondateur signe. Trois explications ultra-courtes, un aperçu visuel authentique du livrable, puis `Approuver`, `Retoucher`, `Refuser` si les contrôles d'approbation sont réellement connectés.
 - Le recto de la carte est minimaliste et compréhensible sans jargon; les preuves, textes intégrals, lois, métriques et objections restent accessibles en détails avant tout accord. Ne jamais simplifier au point de masquer une condition essentielle ou le coût. Illustration utile uniquement (email réel, maquette, avant/après, graphique vérifié, document annoté), jamais image décorative inventée.

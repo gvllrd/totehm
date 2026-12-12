@@ -114,6 +114,7 @@ Deno.serve(async (req) => {
   if (isAdmin !== true) return json({ error: "forbidden" }, 403);
 
   if (action === "send") {
+    if (Deno.env.get("TOTEHM_OUTREACH_APPROVED") !== "enabled") return json({ error: "outreach_paused" }, 409);
     const kind = body.kind === "followup" ? "followup" : "first";
     const city = clean(body.city, 80) || null;
     // ⚠️ VINGT AU PLUS, PAR TAP. Au-delà, le domaine se fait classer en

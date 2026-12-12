@@ -1,24 +1,4 @@
 <!DOCTYPE html>
-<!--
-  ══ higher.boutique/atelier — UNE GALERIE PAR VILLE · 12/11/2026 ═════════
-  Wah : « crée-moi un système qui va vendre la solution ».
-
-  C'est la page qu'on met dans un email de prospection. Elle s'adresse à DEUX
-  métiers et à personne d'autre : une GALERIE (l'intermédiaire officiel, qui
-  garde la pièce et touche 20 %) et un ARTISTE (qui peint, et touche 55 %).
-
-  ⚠️ ELLE NE DIT QUE DES CHOSES VRAIES. Pas de « en pourparler avec », pas de
-  nom emprunté : ce qui tient, c'est qu'une machine tourne déjà (un acompte
-  encaissé, une étude de matière automatique, une chaîne qui fabrique et
-  expédie) et qu'il n'y a QU'UNE place par ville. La rareté vaut mieux qu'un
-  nom qu'on n'a pas. Les marques ne sont que des NOMS de pièces qu'on peint,
-  jamais des partenaires : la mention d'indépendance reste en bas.
-
-  ⚠️ PORTE OUVERTE : une galerie n'a pas de TOTEHM et ne peut pas se connecter.
-  La page n'a donc NI session NI client Supabase — un seul appel, `atelier`
-  (action `apply`), avec la clé anonyme. Tout est validé par le serveur.
-  Diagnostic : __totehm_atelier().
--->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -26,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <title>Atelier · HIGHER.BOUTIQUE</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<meta name="description" content="One gallery per city. We bring the client and the commission, your artist paints, the piece never leaves your gallery.">
+<meta name="description" content="Explore TOTEHM Paper distribution and artist commissions with TOTEHM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -105,78 +85,38 @@ details .say + .say{margin-top:7px}
 <body>
 <header id="top">
   <a class="btn-back" href="/">Back</a>
-  <a class="btn-back" href="/luxury">See it as a client</a>
+  <a class="btn-back" href="https://www.totehm.space/paper">Discover the Paper</a>
 </header>
 <main>
   <div class="kicker">TOTEHM · Atelier</div>
-  <h1>One gallery<br>per city</h1>
-  <p class="say mid">We hand-paint one element of a person's life onto a luxury piece they already own — an Hermès, a Louis Vuitton, a Gucci. The artist always lives in the owner's city, and the gallery is the only intermediary.</p>
-
-  <div class="nums">
-    <div class="num"><b>55 %</b><span>to the artist</span></div>
-    <div class="num"><b>20 %</b><span>to the gallery</span></div>
-    <div class="num"><b>6 months</b><span>city exclusivity</span></div>
-    <div class="num"><b>770 €</b><span>deposit, paid upfront</span></div>
-    <div class="num"><b>from 2 000 €</b><span>per artwork</span></div>
-    <div class="num"><b>2 weeks</b><span>to paint it</span></div>
-  </div>
-
+  <h1>For galleries and artists</h1>
+  <p class="say mid">A TOTEHM turns a person’s habits, objectives and stories into a strategy they can see, practise and share. An artist can interpret one element of that strategy.</p>
   <details name="atelier">
-    <summary>For a gallery</summary>
-    <ul>
-      <li><span class="pin">Paid commissions, not projects.</span> The client pays a 770 € deposit before anything starts. Nobody is asked to work on a maybe.</li>
-      <li><span class="pin">The artist is one of yours.</span> We bring the brief and the budget; you choose the name that fits it.</li>
-      <li><span class="pin">The piece never travels blind.</span> The owner deposits it at your gallery, it is worked on, and it is collected there.</li>
-      <li><span class="pin">One gallery per city</span>, six months of exclusivity, renewed as long as pieces are made.</li>
-      <li>We handle the client, the brief, the material study, the payment and the after-sale. You bring the artist and the address.</li>
-    </ul>
+    <summary>For galleries</summary>
+    <p class="say">The numbered TOTEHM Paper opens artistic experiences and the Stoner practice. It gives the holder the right to request an Artwork or Streetwear commission.</p>
+    <p class="say">Tell us if you would like to discuss offering the Paper to your audience. Distribution terms are agreed directly with each gallery.</p>
+    <p class="say"><a class="pin" href="https://www.totehm.space/paper">Discover the TOTEHM Paper →</a></p>
   </details>
-
   <details name="atelier">
-    <summary>For an artist</summary>
-    <ul>
-      <li><span class="pin">55 % of the artwork</span>, paid through the gallery, on a piece that already has a buyer.</li>
-      <li><span class="pin">A brief with a story.</span> Every commission comes from one element of the owner's life — a habit, a vision, a story they wrote. You are not decorating a bag, you are painting someone.</li>
-      <li><span class="pin">The material is studied before you touch it</span>: grain, coating, finish, the primer that holds, the pigments that bend. You get the answer, not the problem.</li>
-      <li>Two weeks per piece, from the day the brief is signed.</li>
-      <li>Your name travels with the work, on the piece's certificate.</li>
-    </ul>
+    <summary>For artists</summary>
+    <p class="say">A member proposes an element of their TOTEHM, an artist and a budget. A qualified commission moves forward once the artist agrees to the brief and the member accepts the final quote.</p>
+    <p class="say">The artist is free to interpret the element. We agree the scope, schedule and publication rights before any work begins.</p>
   </details>
-
   <details name="atelier">
-    <summary>How a commission runs</summary>
-  <ol>
-    <li>An owner deposits a project and pays <span class="pin">770 €</span>. Photo or video of the piece, the exact product, their city, their budget, and the element of their life to paint.</li>
-    <li>The material is read automatically, then by us. If the piece cannot take the work, the deposit is refunded in full and nothing else happens.</li>
-    <li>We brief the partner gallery of that city. The gallery proposes an artist for the budget and the style.</li>
-    <li>The owner deposits the piece at the gallery. The artist paints it there, or at their studio under the gallery's responsibility.</li>
-    <li>Two weeks later the work is back at the gallery, photographed and certified.</li>
-    <li>The owner collects it. The artist and the gallery are paid on the artwork, the deposit counts towards it.</li>
-  </ol>
+    <summary>Request a commission</summary>
+    <p class="say">Request Artwork from €700 on <a class="pin" href="https://www.totehm.com/totehm">totehm.com</a> or Streetwear from €300 on <a class="pin" href="/?mode=totehmize">Higher Boutique</a>. Payment follows acceptance of the final quote.</p>
   </details>
-
-  <details name="atelier">
-    <summary>The agreement, in one page</summary>
-    <p class="say">We sign one page, by email, and it says exactly this:</p>
-    <p class="say">· <span class="pin">The gallery</span> is the sole intermediary for TOTEHM in its city for <span class="pin">six months</span>, renewed tacitly as long as at least one piece is made per period.</p>
-    <p class="say">· <span class="pin">The money.</span> The artwork is invoiced by TOTEHM to the owner. The artist receives 55 % and the gallery 20 % of the artwork, paid within 14 days of the owner collecting the piece. The 770 € deposit is TOTEHM's and counts towards the artwork.</p>
-    <p class="say">· <span class="pin">The piece.</span> It is deposited at the gallery by its owner and stays under the gallery's custody and insurance for the duration of the work, as for any work on consignment. TOTEHM is not the custodian.</p>
-    <p class="say">· <span class="pin">The work.</span> Two weeks from the signed brief. The artist keeps authorship; TOTEHM and the gallery may photograph and show the finished piece.</p>
-    <p class="say">· <span class="pin">Leaving.</span> Either side can end it with 30 days' notice. Commissions already started are finished and paid.</p>
-    <p class="say">· TOTEHM is independent and is not affiliated with, endorsed by or connected to any of the brands whose pieces are painted.</p>
-  </details>
-
   <div class="sep"></div>
 
   <h2 id="apply">Come in</h2>
-  <p class="say">Tell us who you are. We answer every message from a gallery or an artist, including the no.</p>
+  <p class="say">Tell us about your gallery or your work.</p>
   <div class="doors" role="radiogroup" aria-label="I am">
     <button class="door is-on" id="d-gallery" type="button" data-k="gallery" role="radio" aria-checked="true">I am a gallery</button>
     <button class="door" id="d-artist" type="button" data-k="artist" role="radio" aria-checked="false">I am an artist</button>
   </div>
   <input class="field" id="f-name" maxlength="120" placeholder="Gallery name" autocomplete="organization">
   <input class="field" id="f-city" maxlength="80" placeholder="City" autocomplete="address-level2" aria-describedby="f-city-why">
-  <p class="why" id="f-city-why">One gallery per city: the owners of your city come to you.</p>
+  <p class="why" id="f-city-why">Your city helps us understand where you work.</p>
   <input class="field" id="f-email" maxlength="160" type="email" placeholder="Email" autocomplete="email" inputmode="email">
   <input class="field" id="f-link" maxlength="300" placeholder="Website or Instagram" inputmode="url">
   <textarea class="field" id="f-word" maxlength="600" placeholder="A word about your artists — or about your work"></textarea>
@@ -185,8 +125,7 @@ details .say + .say{margin-top:7px}
   <div class="note" id="note"></div>
 
   <div class="sep"></div>
-  <div class="legal">TOTEHM is independent. Not affiliated with Hermès, Louis Vuitton or Gucci.<br>
-    <a href="/terms_of_sale">Simple terms of sale</a> · <a href="/luxury">higher.boutique/luxury</a></div>
+  <div class="legal"><a href="/terms_of_sale">Terms for existing orders</a> · <a href="/?mode=totehmize">Streetwear</a></div>
 </main>
 
 <script type="module">
@@ -205,8 +144,8 @@ window.__totehm_atelier = () => ({ build: BUILD, kind: KIND, sent: SENT, busy: B
 
 /* DEUX PORTES, UN SEUL FORMULAIRE : seuls les mots changent. */
 const MOTS = {
-  gallery: { name:'Gallery name', word:'A word about your artists', go:'Send', city:'One gallery per city: the owners of your city come to you.' },
-  artist:  { name:'Your name',    word:'A word about your work',    go:'Send', city:'So we find you, through the partner gallery of your city.' },
+  gallery: { name:'Gallery name', word:'A word about your artists', go:'Send', city:'Your city helps us understand where you work.' },
+  artist:  { name:'Your name',    word:'A word about your work',    go:'Send', city:'Your city helps us understand where you work.' },
 };
 function porte(k){
   KIND = k;
@@ -242,7 +181,7 @@ $('go').onclick = async () => {
   if(d.ok){
     SENT = true;
     ['f-name','f-city','f-email','f-link','f-word'].forEach(i => $(i).value = '');
-    dit('received — we answer within 48 hours', 'ok');
+    dit('Application received', 'ok');
     return;
   }
   dit(({ name:'your name, please', city:'which city?', email:'an email we can answer',

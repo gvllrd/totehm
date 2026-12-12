@@ -1,4 +1,4 @@
-// Le geste bas pilote le verso du tableau de bord. SELECT ouvre le verso de recherche selon les droits Figher Club.
+// Get Higher et le tableau de bord ont leurs propres gestes. SELECT vérifie les droits Figher Club.
 import {mkdir} from "node:fs/promises";
 import {launch,page,ok} from './harness.mjs';
 const origin='https://www.totehm.com', UID='11111111-1111-4111-8111-111111111111';
@@ -9,12 +9,20 @@ const rpc={my_landing:{signed_in:true,pseudo:'wah',visibility:'private',offer:{e
   figher_access:{signed_in:true,member:true}, creator_page:b=>String(b.p_pseudo).toLowerCase()==='gva'?GVA:{ok:false,why:'nobody'},
   totehm_read:b=>b.p_pseudo==='gva'?LU:{ok:false,why:'subscribe'},
   my_console:{signed_in:true,offer:{enabled:false},subscriptions:[{creator:'gva',status:'active',price_cents:8400,currency:'eur'},{creator:'old',status:'canceled'}]}};
-const angle=pg=>pg.evaluate(()=>{const m=(document.getElementById('gate-card').style.transform||'').match(/rotateY\(([-\d.]+)deg\)/);return m?+m[1]:0;});
 const ouvert=pg=>pg.waitForFunction(()=>{const c=window.__totehm_cherche&&window.__totehm_cherche();return c&&c.ouvert;},null,{timeout:8000}).then(()=>true,()=>false);
 const browser=await launch();
 const out=process.argv[2];
 if(out) await mkdir(out,{recursive:true});
 const dashboard=pg=>pg.waitForSelector('#srch.is-open.is-pret:not(.is-cherche)[data-tab="higher"]');
+const turn=async pg=>{
+  const paper=pg.locator('#gate-enter');
+  await pg.waitForFunction(()=>document.getElementById('gate-enter').checkVisibility() && !document.getElementById('gate-enter').inert
+    && !document.getElementById('member-window').classList.contains('show') && !document.body.classList.contains('folding'));
+  await paper.focus();
+  await pg.keyboard.press('ArrowLeft');
+  await dashboard(pg);
+};
+const idle=(pg,v)=>pg.waitForFunction(v=>window.__totehm_lv().vue===v&&!window.__totehm_lv().bouge,v);
 const closed=pg=>pg.waitForFunction(()=>!document.querySelector('#srch').classList.contains('is-on')&&!document.body.classList.contains('searching'));
 const capture=(pg,name)=>out&&pg.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:88});
 
@@ -43,36 +51,25 @@ try{
     await pg.waitForSelector('#lvd',{state:'hidden'});
   }
   const nav=await pg.evaluate(()=>document.getElementById('lvn-dn').getAttribute('aria-label'));
-  ok(nav==='My dashboard',nom+' · ↓ ouvre le tableau de bord → '+nav);
+  ok(nav==='Get Higher',nom+' · ↓ ouvre Get Higher');
   if(!tel){
-    /* la molette vers le bas du manche (deltaY < 0) : le papier tourne PAR PAS, puis s'arrête et REVIENT si on lâche tôt */
     await pg.mouse.move(640,400);
-    for(let k=0;k<2;k++){ await pg.mouse.wheel(0,-40); await pg.waitForTimeout(30); }
-    const a1=await angle(pg);
-    await pg.waitForTimeout(900);
-    const a2=await angle(pg), c0=await pg.evaluate(()=>window.__totehm_cherche().ouvert);
-    ok(a1>15&&a1<90&&a2<1&&!c0,nom+' · la molette RETOURNE le TOTEHM sous le geste ('+a1.toFixed(0)+'°), lâché tôt il revient ('+a2.toFixed(0)+'°)');
-    for(let k=0;k<6;k++){ await pg.mouse.wheel(0,-60); await pg.waitForTimeout(30); }
-    await dashboard(pg);
-    ok(!await pg.locator('#mb-q').isVisible(),nom+' · le geste complet ouvre le tableau de bord, sans formulaire de recherche');
-  } else {
-    /* le doigt vers le bas : le papier suit, puis le verso */
+    await pg.mouse.wheel(0,-95);
+  }else{
     const cdp=await pg.context().newCDPSession(pg);
-    const tp=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:(type==='touchEnd'||type==='touchCancel')?[]:[{x:195,y}]});
-    await tp('touchStart',260);for(const y of [300,340,380]){ await tp('touchMove',y); await pg.waitForTimeout(30); }
-    const a1=await angle(pg);
-    for(const y of [440,500]){ await tp('touchMove',y); await pg.waitForTimeout(30); }
-    await tp('touchCancel',500);
-    await pg.waitForFunction(()=>!document.querySelector('#srch').classList.contains('is-on')&&Math.abs(parseFloat(document.getElementById('gate-card').style.transform.match(/rotateY\(([-\d.]+)/)?.[1]||0))<1);
+    const tp=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:70,y}]});
     await tp('touchStart',260);
     for(const y of [300,340,380,440,500]) await tp('touchMove',y);
     await tp('touchEnd',500);
-    await dashboard(pg);
-    ok(a1>40&&a1<150&&!await pg.locator('#mb-q').isVisible(),nom+' · interruption puis nouveau geste : un seul verso, après le demi-tour ('+a1.toFixed(0)+'°)');
   }
+  await idle(pg,'b');
+  ok(await pg.locator('#stoner-title').isVisible(),nom+' · le mouvement ouvre Stoner');
+  await pg.keyboard.press('ArrowUp');
+  await idle(pg,'c');
+  await turn(pg);
+  ok(!await pg.locator('#mb-q').isVisible(),nom+' · le retournement ouvre le tableau de bord');
   await capture(pg,tel?'dashboard-mobile':'dashboard-ordinateur');
-  if(tel) await pg.keyboard.press('Escape');
-  else await pg.keyboard.press('ArrowUp');
+  await pg.keyboard.press('Escape');
   await closed(pg);
   const key=pg.locator('#lv-search-k');
   const box=await key.boundingBox();
@@ -99,14 +96,8 @@ try{
   await pg.click('#mb-clear');
   await pg.click('#srch-x');
   await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-cherche'));
-  await pg.keyboard.press('ArrowDown');
-  await dashboard(pg);
-  ok(!await pg.locator('#mb-q').isVisible(),nom+' · au clavier, ↓ retourne le TOTEHM vers le tableau de bord');
-  await pg.keyboard.press('Escape');
-  await closed(pg);
-  ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur '+log.errors.join(' | '));
-  await pg.keyboard.press('ArrowDown');
-  await dashboard(pg);
+  await turn(pg);
+  ok(!await pg.locator('#mb-q').isVisible(),nom+' · le retournement clavier ouvre le tableau de bord');
   await pg.locator('#vs-tab-money').click();
   await pg.waitForSelector('#srch.is-open.is-pret[data-tab="money"]');
   ok(await pg.locator('#vs-tab-money[aria-selected="true"]').isVisible(),nom+' · Monetize reste accessible au verso');
@@ -119,11 +110,12 @@ try{
     ok(await pg.locator('#lv-tree-k').getAttribute('aria-pressed')==='true',nom+' · Tree conserve son réglage');
   }
   await pg.locator('#lv-capture-k').click();
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='h'&&!window.__totehm_lv().bouge);
-  ok(await pg.locator('#lv-h #cap-in.is-inline').isVisible(),nom+' · la Capture rapide garde son propre panneau');
+  await idle(pg,'g');
+  ok(await pg.locator('#lv-g #cap-in.is-inline').isVisible(),nom+' · Add a media ouvre la capture');
   await capture(pg,tel?'capture-mobile':'capture-ordinateur');
-  await pg.keyboard.press('ArrowDown');
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
+  await pg.locator('#lv-sh-sf').getByRole('button',{name:'Close',exact:true}).click();
+  await pg.keyboard.press('ArrowRight');
+  await idle(pg,'c');
   for(const [key,vue] of [['ArrowLeft','g'],['ArrowRight','d']]){
     await pg.locator('body').focus();
     await pg.keyboard.press(key);
@@ -133,13 +125,17 @@ try{
     await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
   }
   await pg.keyboard.press('ArrowUp');
+  await idle(pg,'h');
+  ok(await pg.getByRole('button',{name:/Artwork/}).isVisible(),nom+' · ↑ ouvre Totehmize');
+  await pg.keyboard.press('ArrowDown');
+  await idle(pg,'c');
+  await pg.locator('#gate-enter').click();
   await pg.waitForSelector('body:not(.gate)');
-  ok(await pg.locator('#box-add').isVisible(),nom+' · le mouvement haut ouvre le TOTEHM éditable');
+  ok(await pg.locator('#box-add').isVisible(),nom+' · le Paper ouvre le TOTEHM éditable');
   await capture(pg,tel?'haut-mobile':'haut-ordinateur');
   await pg.locator('#fold-x').click();
   await pg.waitForSelector('body.gate:not(.entered)');
-  await pg.keyboard.press('ArrowDown');
-  await dashboard(pg);
+  await turn(pg);
   await pg.locator('#mw-gpt-go').click();
   await pg.waitForURL(origin+'/chatgpt');
   ok(!log.errors.some(e=>e.startsWith('pageerror')),nom+' · la touche GPT ouvre le parcours natif sans erreur JavaScript');
@@ -161,10 +157,11 @@ try{
    await capture(pg,profil+'-accueil');
    await pg.keyboard.press('ArrowDown');
    if(!session){
-     await pg.waitForSelector('body.is-door');
-     ok(!await pg.locator('#srch.is-on').count(),profil+' · la direction basse conserve la porte');
-     await capture(pg,profil+'-porte');
-     await pg.locator('#mw-tname').press('Escape');
+     await idle(pg,'b');
+     ok(await pg.locator('#stoner-paper').isVisible(),profil+' · le Paper est découvrable depuis Get Higher');
+     await capture(pg,profil+'-get-higher');
+     await pg.keyboard.press('ArrowUp');
+     await idle(pg,'c');
      await pg.locator('#lv-search-k').click();
      await pg.waitForSelector('body.is-door');
      ok(!await pg.locator('#srch.is-on').count(),profil+' · le SELECT visible demande la connexion');
@@ -181,8 +178,11 @@ try{
      ok(!await pg.locator('#box-add').isVisible()&&!await pg.locator('#habits [contenteditable]').count(),profil+' · recto en lecture');
      await capture(pg,profil+'-recto');
    }else{
-     await dashboard(pg);
+     await idle(pg,'b');
      await pg.keyboard.press('ArrowUp');
+     await idle(pg,'c');
+     await turn(pg);
+     await pg.keyboard.press('Escape');
      await closed(pg);
      await pg.locator('#lv-search-k').click();
      await pg.waitForFunction(()=>document.getElementById('lv-m-say').textContent.length>0);
@@ -204,9 +204,8 @@ try{
   await capture(pg,'monetize-tablette');
   await pg.locator('#srch-x').click();
   await closed(pg);
-  await pg.locator('#lvn-dn').click();
-  await dashboard(pg);
-  ok(await pg.locator('#vs-tab-higher[aria-selected="true"]').isVisible(),'tablette · la direction basse conserve Go Higher comme onglet initial');
+  await turn(pg);
+  ok(await pg.locator('#vs-tab-higher[aria-selected="true"]').isVisible(),'tablette · Go Higher reste l’onglet initial du verso');
   await capture(pg,'dashboard-tablette');
   await pg.context().close();
  }

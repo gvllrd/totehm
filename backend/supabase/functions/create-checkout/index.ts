@@ -71,6 +71,10 @@ function epochPrefix(): string {
 Deno.serve(async (req) => {
   const cors = corsHeaders(req.headers.get('origin'), SITE_BOUT);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  // In-flight Checkout sessions still settle through stripe-webhook.
+  if (Deno.env.get('LEGACY_STREETWEAR_CHECKOUT') !== 'enabled') {
+    return Response.json({ error: 'totehmization_request_required' }, { status: 410, headers: cors });
+  }
 
   const { data: { user }, error: authErr } = await sb.auth.getUser(
     (req.headers.get('authorization') ?? '').replace('Bearer ', ''),

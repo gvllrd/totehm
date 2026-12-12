@@ -28,9 +28,9 @@ Deno.serve(async (req:Request)=>{
     const {data:{user},error:authError}=await userClient.auth.getUser();
     if(authError||!user?.email)return json({error:"sign_in_required"},401,origin);
     const admin=createClient(PROJECT,SERVICE,{auth:{persistSession:false}});
-    const {data:grant,error:grantError}=await admin.from("stoner_access").select("source").eq("email",user.email.trim().toLowerCase()).maybeSingle();
+    const {data:rights,error:grantError}=await admin.rpc("_paper_status",{p_member:user.id});
     if(grantError)return json({error:"access_check_failed"},503,origin);
-    if(!grant)return json({error:"stoner_access_required"},403,origin);
+    if(rights?.stoner!==true)return json({error:"stoner_access_required"},403,origin);
     let body:Record<string,unknown>;
     try{body=await req.json()}catch{return json({error:"bad_json"},400,origin)}
     const clean=(v:unknown)=>typeof v==="string"?v.trim().slice(0,500):"";

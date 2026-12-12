@@ -65,8 +65,10 @@ export async function page(browser, { dir, origin, rpc = {}, tables = {}, functi
       if(p.startsWith('/rest/v1/rpc/')){
         const name = p.slice(13); let body = {}; try{ body = JSON.parse(req.postData() || '{}'); }catch(_){}
         log.rpc.push({ name, body });
+        const fixtureOwned = session && (totehmPaper || functions['stoner-gate']?.access === true);
         const h = Object.hasOwn(rpc,name) ? rpc[name] :
-          dir==='space'&&name==='my_landing'&&totehmPaper ? {signed_in:session,thp:session} : undefined;
+          dir==='space'&&name==='my_landing'&&totehmPaper ? {signed_in:session,thp:session} :
+          dir==='space'&&name==='paper_status' ? {owned:fixtureOwned,stoner:fixtureOwned,totehmize:fixtureOwned,art_experiences:fixtureOwned} : undefined;
         const data = typeof h === 'function' ? await h(body, log) : h;
         if(h === undefined){ log.other.push('rpc:' + name); return route.fulfill({ status:200, contentType:'application/json', body:'null' }); }
         return route.fulfill({ status:200, contentType:'application/json', body: JSON.stringify(data ?? null) });

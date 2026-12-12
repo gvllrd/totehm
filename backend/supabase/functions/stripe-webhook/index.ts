@@ -31,6 +31,7 @@
 // verify_jwt = false (Stripe n'a pas de JWT Supabase)
 
 import { connectEventResponse } from "../_shared/creator-connect-events.ts";
+import { paperWebhook } from "../_shared/paper-webhook.ts";
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { creatorCheckoutCompleted, creatorInvoicePaid, creatorSubscriptionChanged, invoiceSubscriptionId, periodEndOf,
@@ -613,6 +614,7 @@ Deno.serve(async (req) => {
   // TEST (mode test Stripe, pour les essais de la boutique). Une signature
   // valide pour l'un ou l'autre ; rien d'autre ne passe.
   let event: Stripe.Event;
+  let signedWithTestSecret = false;
   try {
     event = await stripe.webhooks.constructEventAsync(
       raw, signature, Deno.env.get("STRIPE_WEBHOOK_SECRET")!, undefined, cryptoProvider,
@@ -622,6 +624,7 @@ Deno.serve(async (req) => {
     try {
       if (!testSecret) throw err;
       event = await stripe.webhooks.constructEventAsync(raw, signature, testSecret, undefined, cryptoProvider);
+      signedWithTestSecret = true;
     } catch (_) {
       console.error("signature invalide:", err instanceof Error ? err.message : "unknown");
       return new Response("invalid signature", { status: 400 });
@@ -629,7 +632,73 @@ Deno.serve(async (req) => {
   }
 
   // Connected-account objects belong exclusively to the Connect destinations.
-  if (event.account) return new Response("wrong source", { status: 400 });
+  if (event.account || (event.livemode && signedWithTestSecret)) {
+    return new Response("wrong source", { status: 400 });
+  }
+
+  // Paper idempotence is transactional in SQL. It never uses the shared
+  // dispatcher mark, which is written before business processing.
+  try {
+    const paperResponse = await paperWebhook(admin, event);
+    if (paperResponse) return paperResponse;
+  } catch (error) {
+    console.error("Paper webhook unavailable", event.id, event.type, error instanceof Error ? error.message : "unknown");
+    return new Response("handler error", { status: 500 });
+  }
+
+  // The shared manual request has its own idempotent settlement. Never send it to the cloth pipeline.
+  const requestSession = event.data.object as Stripe.Checkout.Session;
+  if (event.type.startsWith('checkout.session.') && requestSession.metadata?.product === 'totehmization') {
+    const production = new URL(Deno.env.get('SUPABASE_URL')!).hostname === 'abujjbkbbiumxrokozph.supabase.co';
+    if (production && !event.livemode) return new Response('test ignored');
+    const requestId = requestSession.metadata.request_id;
+    if (!requestId || requestSession.livemode !== event.livemode) return new Response('invalid request', { status: 400 });
+    if ((event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed')) {
+      const { error } = await admin.rpc('totehmization_checkout_expire', {
+        p_request: requestId, p_session: requestSession.id, p_live: event.livemode,
+      });
+      return new Response(error ? 'retry' : 'ok', { status: error ? 503 : 200 });
+    }
+    if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded')
+        && requestSession.payment_status === 'paid' && requestSession.mode === 'payment') {
+      const intent = typeof requestSession.payment_intent === 'string'
+        ? requestSession.payment_intent : requestSession.payment_intent?.id;
+      if (!intent) return new Response('missing payment intent', { status: 400 });
+      const stripeKey = Deno.env.get(event.livemode ? 'STRIPE_SECRET_KEY' : 'STRIPE_TEST_SECRET_KEY');
+      if (!stripeKey) return new Response('retry', { status: 503 });
+      let charge: Stripe.Charge | null = null;
+      try {
+        const pi = await new Stripe(stripeKey).paymentIntents.retrieve(intent, { expand: ['latest_charge'] });
+        if (pi.status !== 'succeeded' || pi.livemode !== event.livemode) return new Response('retry', { status: 503 });
+        charge = typeof pi.latest_charge === 'string' ? null : pi.latest_charge;
+      } catch (_) {
+        return new Response('retry', { status: 503 });
+      }
+      if (!charge) return new Response('retry', { status: 503 });
+      const { data, error } = await admin.rpc('totehmization_payment_settle', {
+        p_request: requestId, p_session: requestSession.id, p_intent: intent,
+        p_amount: requestSession.amount_total, p_currency: requestSession.currency, p_live: event.livemode,
+        p_clear: !charge.disputed && charge.amount_refunded === 0,
+      });
+      if (error || data?.error) {
+        console.warn('[totehmization] settlement needs review', event.id, data?.error ?? error?.code);
+        return new Response('retry', { status: 503 });
+      }
+      return new Response('ok');
+    }
+    return new Response('ignored');
+  }
+  if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') {
+    const object = event.data.object as Stripe.Charge | Stripe.Dispute;
+    const intent = typeof object.payment_intent === 'string' ? object.payment_intent : object.payment_intent?.id;
+    if (intent) {
+      const { data, error } = await admin.rpc('totehmization_payment_review', {
+        p_intent: intent, p_live: event.livemode, p_reason: event.type, p_event_id: event.id,
+      });
+      if (error) return new Response('retry', { status: 503 });
+      if (data === true) return new Response('ok');
+    }
+  }
 
   // ⚠️ UN ÉVÉNEMENT DE TEST N'OUVRE RIEN DE RÉEL. En mode test, seuls les
   // essais de la boutique (`cloth`, `luxury`) s'écrivent — marqués `test`.

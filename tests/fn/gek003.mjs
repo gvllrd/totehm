@@ -33,6 +33,25 @@ Deno.test("secret comparison and reserved Telegram namespace", async () => {
   } }, none, founder), true);
 });
 
+Deno.test("Private founder command links to the authenticated Totehmization queue", async () => {
+  const update = { message: { text: "/os totehmize", from: user, chat, message_id: 8 } };
+  const deliveries = [];
+  const deliver = async (method, body) => deliveries.push({ method, body });
+  const db = { async rpc(name, args) {
+    assert.equal(name, "os_pilot_actor");
+    assert.deepEqual(args, { p_founder: founder, p_chat: "123" });
+    return { data: true, error: null };
+  } };
+  assert.equal(await handlePilotUpdate(db, update, deliver), true);
+  assert.equal(await handlePilotUpdate({ async rpc() { return { data: false, error: null }; } }, update, deliver, founder), true);
+  assert.equal(deliveries.length, 0);
+  assert.equal(await handlePilotUpdate(db, update, deliver, founder), true);
+  assert.equal(deliveries.length, 1);
+  assert.equal(deliveries[0].method, "sendMessage");
+  assert.equal(deliveries[0].body.protect_content, true);
+  assert.equal(deliveries[0].body.reply_markup.inline_keyboard[0][0].url, "https://www.higher.boutique/conquer#request-queue");
+});
+
 Deno.test("Telegram acknowledges only after a durable decision and recovers after ack failure", async () => {
   const calls = [];
   let ok = false;

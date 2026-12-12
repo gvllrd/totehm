@@ -8,16 +8,16 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),body=document.body;
 const place=location.pathname.replace(/\/+$/,'')==='/new-york'?'new-york':'lisbon';
 body.dataset.place=place;
 document.title='TOTEHM.SPACE — '+(place==='new-york'?'New York':'Lisbon');
-document.getElementById('space').setAttribute('aria-label',(place==='lisbon'?'An open-air Lisbon lounge on the calçada. Sit in the leather armchair. Click the suspended cinema screen to discover Lisbon Streets, the controller to play, or a TotehmPaper case to inspect it. Board the saucer to Origins. ':'An open-air New York lounge on an ancient stone terrace. Sit on the leather sofa, select any of the six suspended works, or inspect a TotehmPaper in its premium case. Board the saucer to Origins. ')+'Original artworks above the storm sea. Drag to look, tap the floor to walk. WASD to walk, Space to jump.');
+document.getElementById('space').setAttribute('aria-label',(place==='lisbon'?'An open-air Lisbon lounge on the calçada. Sit in the leather armchair. Click the suspended cinema screen to discover Lisbon Streets, the controller to play, or a TotehmPaper case to inspect it. Board the saucer to Origins. ':'An open-air New York lounge on an ancient stone terrace. Sit on the leather sofa, select any of the six suspended works, or inspect a TotehmPaper in its glass case. Board the saucer to Origins. ')+'Original artworks above the storm sea. Drag to look, tap the floor to walk. WASD to walk, Space to jump.');
 document.getElementById('building-levels')?.remove();
 document.querySelector('#origins .origins-grid')?.remove();const originLink=document.querySelector('#origins .room-actions a');if(originLink)originLink.href='/origin?from='+place;const originCaption=document.querySelector('#origins .caption>p');if(originCaption)originCaption.textContent='Wah · The original volume';
 if(place==='lisbon'){document.querySelector('.tour [data-room="4"]')?.remove();document.getElementById('same-but-opposite')?.remove();}
 else{for(const index of [3,4])document.querySelector('.tour [data-room="'+index+'"]')?.remove();for(const id of ['stoner','same-but-opposite'])document.getElementById(id)?.remove();document.querySelector('.tour [data-room="2"]').lastChild.textContent='Think same but opposite';}
 const ROOMS=[
- {title:'TotehmPaper {THP}',kind:'The Stoner Experience',path:'/get_higher?paper=1',collect:'/market?art=totehmpaper',action:'Inspect the premium case',note:'The original paper in its premium glass case.'},
+ {title:'TOTEHM Paper',kind:'The Stoner Experience',path:'/get_higher?paper=1',collect:'/paper',action:'Inspect the glass case',note:'The original paper in its glass case.'},
  {title:'Origins',kind:'The original book',path:'/origin?from='+place,collect:'/market?collection=quantum',action:'Board the saucer',note:place==='lisbon'?'Through the galaxy. Beyond the event horizon.':'Twenty works. Turn the pages.'},
  {title:'Play the Lisbon Street',kind:'Neuro Street Art Digital',path:'/play_lisbon_street',collect:'/market?collection=play-the-lisbon-street',action:place==='lisbon'?'Discover the experience':'PLAY ↗',note:place==='lisbon'?'A TotehmPaper is your key. Get Higher through Stoner, then enter the 22 Lisbon works.':'Choose a sign. Play the street.'},
- {title:'The Stoner Experience',kind:'TotehmPaper {THP}',path:'/get_higher?paper=1',collect:'/market?art=totehmpaper',action:'Enter the experience ↗',note:place==='lisbon'?'The original paper, in its premium case on the antique stone table.':'The original paper, in its premium case on the stone table.'},
+ {title:'The Stoner Experience',kind:'TOTEHM Paper',path:'/get_higher?paper=1',collect:'/paper',action:'Enter the experience ↗',note:place==='lisbon'?'The original paper, in its glass case on the antique stone table.':'The original paper, in its glass case on the stone table.'},
  {title:'Same but opposite',kind:'Video artwork · Wah',path:'/same_but_opposite',action:'PLAY ↗',note:'Tap to play the artwork in its own full-screen experience.'}
 ];
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('.tour [data-room]')],info=$('work-info');
@@ -103,7 +103,7 @@ function showOriginsAccess(state){
  links.querySelector('[data-origin-access]')?.remove();
  if(state==='guest'||state==='missing'){
   const link=document.createElement('a');link.dataset.originAccess=state;
-  link.href=state==='guest'?ROOMS[1].path:'/get_higher?paper=1';
+  link.href=state==='guest'?ROOMS[1].path:'/paper';
   link.textContent=state==='guest'?'Connect with my TOTEHM':'Get a TotehmPaper';links.append(link);
  }
 }
@@ -130,7 +130,7 @@ function controls(){
  $('leave-station').hidden=!arrived;
  $('enter-experience').disabled=(!arrived&&!fallback)||(room===1&&!!station?.book?.opening);
  if(room===1)$('enter-experience').textContent=station?.book?.opening?'Opening…':ROOMS[1].action;
- if(room>=0)$('work-note').textContent=arrived?ROOMS[room].note:'Walking to the '+['counter','book',place==='lisbon'?'cinema screen':'projection','premium cases','Same but opposite screen'][room]+'…';
+ if(room>=0)$('work-note').textContent=arrived?ROOMS[room].note:'Walking to the '+['counter','book',place==='lisbon'?'cinema screen':'projection','glass cases','Same but opposite screen'][room]+'…';
 }
 function choose(index,{hash=true}={}){
  if(index===1){showDestinations();return;}
