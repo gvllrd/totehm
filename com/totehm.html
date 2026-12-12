@@ -4639,7 +4639,7 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 #lvd .lvh-frame{width:min(100%,390px);height:calc(var(--lvh-size) + 32px)}
 #lvd [data-scene="club"] .lvh-frame{height:var(--lvh-art-size)}
 #lvd .lvh-copy{display:grid;width:min(100%,395px);text-align:center;text-wrap:pretty;letter-spacing:.02em;
-  color:#e0e0e0;font:300 clamp(15px,1.7vw,17px)/1.7 Futura,'Jost',sans-serif;
+  color:var(--g-light);font:300 clamp(15px,1.7vw,17px)/1.7 Futura,'Jost',sans-serif;
   transition:opacity .65s ease .18s,translate .65s var(--lvh-ease) .18s}
 #lvd .lvh-copy p{grid-area:1/1;margin:0;opacity:1;translate:0 0;
   transition:opacity .65s ease .2s,translate .65s var(--lvh-ease) .2s,visibility 0s}
@@ -4655,13 +4655,13 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 #lvd .lvh-tabs .lvh-mark{width:56%;height:56%;fill:currentColor;stroke:none}
 #lvd .lvh-tabs .lv-object-glyph{fill:none;stroke:currentColor}
 #lvd .lvh-key-logo{inset:23%;border-radius:0}
-#lvd .lvh-sticker{position:absolute;z-index:2;bottom:12%;left:40%;width:62%;height:auto;opacity:0;pointer-events:none;
-  transform:translate(8px,8px) rotate(4deg) scale(1.16);transition:opacity .22s ease,transform .4s var(--lvh-ease)}
-#lvd .lvh-companion .lvh-sticker{bottom:0;left:43%;width:73%}
+#lvd .lvh-sticker{position:absolute;z-index:2;bottom:20%;left:50%;width:78%;height:auto;opacity:0;pointer-events:none;
+  transform:translate(calc(-50% + 8px),8px) rotate(4deg) scale(1.16);transition:opacity .22s ease,transform .4s var(--lvh-ease)}
+#lvd .lvh-companion .lvh-sticker{bottom:7%;width:92%}
 #lvd[data-sticker="telegram"]:not(.is-leaving) [data-badge="telegram"],
 #lvd[data-sticker="chatgpt"]:not(.is-leaving) [data-badge="chatgpt"],
 #lvd[data-sticker="inspiration"]:not(.is-leaving) [data-badge="inspiration"],
-#lvd[data-sticker="money"]:not(.is-leaving) [data-badge="money"]{opacity:1;transform:rotate(-12deg);transition-delay:.14s}
+#lvd[data-sticker="money"]:not(.is-leaving) [data-badge="money"]{opacity:1;transform:translateX(-50%) rotate(-12deg);transition-delay:.14s}
 #lvd:is([data-sticker="telegram"],[data-sticker="chatgpt"]) .lvh-companion .lvh-sticker{transition-delay:.42s}
 #lvd .lvh-tabs .is-current .paper-key{--joy-vue:#333366}
 #lvd-tab-inspiration{--creator-accent:#639922}
