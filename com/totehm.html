@@ -4604,9 +4604,10 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
   translate:calc((var(--lvh-app) + var(--lvh-app-gap)) / -2) 0;transition-delay:0s,0s,.15s,0s}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
 #lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
-#lvd .lvh-logo .glayer{transition:opacity .64s cubic-bezier(.4,0,.2,1),filter .7s ease,transform .7s ease}
-#lvd .sfcmd.is-melt .lvh-logo :is(.g-rail,.g-t,.g-wm,#gl-rail,#gl-t,#gl-wm){
-  opacity:0;filter:blur(9px);transform:scale(1.14)}
+#lvd .lvh-ink-mask,#lvd .lvh-ink{position:absolute;inset:0}
+#lvd .lvh-ink-mask{z-index:2;mask:var(--perfo) center/100% 100% no-repeat}
+#lvd .lvh-ink.is-diffusing{filter:url(#lvd-absorption)}
+#lvd .dc-sf .sf-touch .sf-lab{transition:opacity .42s ease}
 /* Le film se cale sur le même carré que le logo. */
 #lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .5s ease;pointer-events:none;
   mask:var(--perfo) center/100% 100% no-repeat}
@@ -5460,6 +5461,15 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
 <!-- Le Discover de Greatness. Le TOTEHM ouvre le récit, accompagne les usages et rejoint le radar du Club. -->
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-x" id="lvd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="lvd-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="lvd-ink-wet" stdDeviation="0" result="wet"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
+        <feDisplacementMap id="lvd-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
   <div class="dc-hero lvh-anchor"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
   <div class="dc-stage">
     <div class="dc-s lvh-screen" data-scene="totehm">
@@ -17752,14 +17762,55 @@ function installerBoutonsPerfo(selecteur){
         v.currentTime=0;
         v.play().catch(()=>{});
       }
+      const encre=(()=>{
+        const mouille=$('lvd-ink-wet'), fibres=$('lvd-ink-fibers');
+        let masque=null, couche=null, phase=0, raf=0;
+        function peindre(p){
+          phase=p;
+          couche.style.opacity=1-Math.pow(p,1.35);
+          couche.classList.toggle('is-diffusing',p>0&&p<1);
+          // La diffusion prend de l'ampleur avant que la trace se fonde dans le navy.
+          mouille.setAttribute('stdDeviation',(p*3.4).toFixed(2));
+          fibres.setAttribute('scale',(Math.sin(p*Math.PI/2)*15).toFixed(2));
+        }
+        function poser(papier){
+          masque=document.createElement('span'); masque.className='lvh-ink-mask';
+          couche=document.createElement('span'); couche.className='lvh-ink';
+          const glyphes=papier.querySelectorAll('.glayer:not(#gl-bg,.g-bg)');
+          glyphes[0].before(masque); masque.append(couche); couche.append(...glyphes);
+          peindre(0);
+        }
+        function vers(cible,ms,fin){
+          cancelAnimationFrame(raf);
+          const depart=phase, duree=ms*Math.abs(cible-depart);
+          if(!duree||mouvementReduit()){ peindre(cible); fin?.(); return; }
+          const debut=performance.now();
+          function image(temps){
+            const p=Math.max(0,Math.min(1,(temps-debut)/duree));
+            peindre(depart+(cible-depart)*p);
+            if(p<1) raf=requestAnimationFrame(image);
+            else fin?.();
+          }
+          raf=requestAnimationFrame(image);
+        }
+        function rendre(){
+          cancelAnimationFrame(raf);
+          masque.replaceWith(...couche.children);
+          masque=couche=null;
+        }
+        return {poser,vers,rendre};
+      })();
       const poserGrind=(...etats)=>{ $('lvd-sf').className=['sfcmd','sf-touch',...etats].join(' '); };
       const ouvrirGrind=()=>poserGrind('is-melt','is-split','is-grind-ready','is-grind');
       function deplierGrind(delai=0){
         clearTimeout(ouvertureTimer);
-        if(mouvementReduit()){ ouvrirGrind(); return; }
+        if(mouvementReduit()){ encre.vers(1,0,ouvrirGrind); return; }
         const fondre=()=>{
-          poserGrind('is-logo','is-melt');
-          ouvertureTimer=setTimeout(ouvrirGrind,390);
+          poserGrind('is-logo');
+          encre.vers(1,1550,()=>{
+            poserGrind('is-logo','is-melt');
+            ouvertureTimer=setTimeout(ouvrirGrind,580);
+          });
         };
         if(delai) ouvertureTimer=setTimeout(fondre,delai);
         else fondre();
@@ -17767,10 +17818,11 @@ function installerBoutonsPerfo(selecteur){
       function replierGrind(){
         clearTimeout(ouvertureTimer);
         const forme=$('lvd-sf').classList;
-        if(mouvementReduit()||!forme.contains('is-melt')){ poserGrind('is-logo'); return; }
         const ouvert=forme.contains('is-grind');
+        const retrouver=()=>{ poserGrind('is-logo'); encre.vers(0,680); };
+        if(mouvementReduit()||!ouvert){ retrouver(); return; }
         poserGrind('is-logo','is-melt');
-        ouvertureTimer=setTimeout(()=>poserGrind('is-logo'),ouvert?240:130);
+        ouvertureTimer=setTimeout(retrouver,210);
       }
       function conter(scene, apercu){
         if(scene===sceneActive&&apercu===el.dataset.preview) return;
@@ -17863,6 +17915,7 @@ function installerBoutonsPerfo(selecteur){
         el.hidden=false; illustrer();
         sceneActive='';
         if(voyage) $('lvd-sf').querySelector('.sfv-g').prepend(logo);
+        encre.poser(voyage?logo:el.querySelector('.lvh-center-copy'));
         if(!dc){
           dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
           el.querySelectorAll('.dc-rail,.dc-next').forEach(n=>n.classList.add('lvh-nav'));
@@ -17883,6 +17936,8 @@ function installerBoutonsPerfo(selecteur){
         return true;
       }
       function rendreAccueil(){
+        clearTimeout(ouvertureTimer);
+        encre.rendre();
         if(spatial()){
           logoOrigine.insertBefore(logo,logoSuivant);
           logo.classList.remove('lvh-logo');

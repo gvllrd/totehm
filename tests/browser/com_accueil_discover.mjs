@@ -133,6 +133,11 @@ try{
     assert(await pg.locator('#lvd-x').isVisible());
     assert.equal(await pg.locator('#lvn-dn:visible,#lvd .dc-rail:visible,#lvd .dc-next:visible,#lvd .lvh-title,#lvd .k2l').count(),0);
     assert.equal(await pg.locator('#lvd-tree,#lvd-info-key,#lvd-tab-totehm .lvh-sticker').count(),0);
+    await pg.waitForFunction(()=>document.querySelector('#lvd .lvh-ink.is-diffusing')&&
+      +document.getElementById('lvd-ink-fibers').getAttribute('scale')>6);
+    assert.equal(await pg.locator('#lvd .lvh-ink-mask').evaluate(n=>n.offsetWidth),commandes.largeur);
+    await pg.waitForSelector('#lvd-sf.is-logo.is-melt');
+    assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'0');
     await pg.waitForSelector('#lvd-sf.is-grind');
     assert.equal(await pg.locator('#lvd-sf :is(.sfv-s>.sf-key,.sfv-v>.sf-key,.sfpile .sf-key)').count(),5);
     await pg.waitForFunction(()=>getComputedStyle(document.querySelector('#lvd-sf .sfv-s')).opacity==='1');
