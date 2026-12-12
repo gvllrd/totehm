@@ -53,9 +53,10 @@ try{
       await ctx.close(); continue;
     }
     await pg.click('#lv-great');
-    await pg.waitForSelector('#lvd[data-tabs-ready].is-overlay.is-open');
+    await pg.waitForSelector('#lvd.is-overlay.is-open:not(.is-arriving)');
+    await pg.keyboard.press('ArrowDown');
     await pg.click('#lvd-tab-chatgpt');
-    ok(await pg.locator('#lvd[data-preview="chatgpt"] [data-talk="chatgpt"]').isVisible()
+    ok(await pg.locator('#lvd[data-preview="chatgpt"] #lvd-copy-chatgpt').isVisible()
       &&!await pg.locator('#lvd-cta').count(),sample.name+' · ChatGPT appears inside the story');
     await pg.screenshot({path:OUT+'/'+sample.name+'.png'});
     await pg.click('#lvd-x');
