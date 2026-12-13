@@ -1958,7 +1958,7 @@ body.ro .h-text{pointer-events:none}
 #gate-hero{width:100%;min-height:100dvh;
   display:flex;flex-direction:column;align-items:center;
   position:relative;justify-content:flex-start;
-  padding:max(76px,13vh) 0 max(24px,env(safe-area-inset-bottom,0));overflow:hidden}
+  padding:var(--gate-hero-top) 0 max(24px,env(safe-area-inset-bottom,0));overflow:hidden}
 body.gate.entered #gate,body.gate.folding #gate{overflow:hidden;scroll-behavior:auto}
 body:not(.gate) #gate{display:none}
 #gate.gate-off{opacity:0;pointer-events:none}
@@ -2014,8 +2014,7 @@ body:not(.gate) #gate{display:none}
    peut plus s'ouvrir SOUS lui (le clavier la couvrirait) : elle s'ouvre
    AU-DESSUS, à la place de la bouche, qui se retire pendant ce temps
    (`#gate-door`, absolue : le papier ne bouge toujours pas). */
-#gate-top-row{margin:0;gap:0;
-  margin-top:max(0px,calc(60dvh - var(--gate-size) / 2 - max(76px,13dvh)))}
+#gate-top-row{margin:0;gap:0}
 #gate-asteroid{z-index:2;
   position:relative;flex-shrink:0;
   width:var(--gate-size);height:var(--gate-size);
@@ -2200,9 +2199,6 @@ body.gate.entered #gate-door{opacity:0;visibility:hidden}
   cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;
   transition:opacity .25s ease}
 
-#gate-build{display:none;position:absolute;inset:-18px 50% auto auto;transform:translateX(50%);
-  color:#fff;font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
-body.gate.lv-c:not(.is-door,.lv-mb,.entered,.paysage,.is-aspire) #gate-build{display:block}
 #gate-logo:has(#gate-enter:is(:active,.is-press)) .glayer{translate:0 2px;filter:brightness(.85)}
 
 /* Deux chemins des l'arrivee, le payant d'abord : la communaute d'un
@@ -2900,9 +2896,9 @@ body.is-xo{overflow:hidden}
                     ramifications de mes intentions (les 7 couleurs) ; Mine · Others (la galaxie)
      ↓ CHATGPT      tout se condense : le socle devient un anneau, le papier un profil (seul #gl-bg tourne)
    Chaque vue est un panneau plein écran qui se fond et glisse dans son sens (jamais display) ; aucun flou. */
-:root{--lv-y:40dvh;--sk:calc(var(--gate-size) + 6px)}   /* 25/10 : le TOTEHM est le boîtier, `--sk` le serre à 3 px */
+:root{--lv-y:36dvh;--gate-hero-top:max(64px,12dvh);--sk:calc(var(--gate-size) + 6px)}
 #gate{overflow:hidden}
-#gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - max(76px,13dvh)))}
+#gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - var(--gate-hero-top)))}
 /* ── LA BOUCHE n'existe que là-haut : opacité seule, sa boîte ne bouge pas (`BOUCHE.geo()` la mesure). ── */
 #gate-mouth{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 #lv{position:fixed;inset:0;z-index:5;pointer-events:none}
@@ -3161,30 +3157,26 @@ body.gate.lv-c:not(.entered):not(.is-aspire):not(.folding):not(.ram-morph) #gate
 .lvs-hook{margin:0;font:700 13px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff}
 .lvs-sci{margin:0;font:400 11.5px/1.65 'Space Mono',monospace;color:#9a9aa2}
 .lvs-sci b{font-weight:700;color:#fbd5ca}
-/* Les commandes de l’accueil restent au centre. */
-#lv-c-acts{position:absolute;left:0;right:0;margin-inline:auto;top:calc(var(--lv-y) + var(--sk) / 2 + 18px);
+/* Search et Greatness forment la rangée au-dessus de Tree. */
+#lv-c-acts{position:absolute;left:0;right:0;margin-inline:auto;top:max(46dvh,calc(var(--lv-y) + var(--sk) / 2 + 18px));
   z-index:7;visibility:hidden;
   display:flex;flex-direction:column;align-items:center;gap:12px;width:min(94vw,460px)}
-body.gate:not(.member):not(.ses-attente){--lv-y:32dvh}
+body.gate:not(.member):not(.ses-attente){--lv-y:28dvh}
 @media(min-height:741px) and (max-width:699px){
- body.gate:not(.member):not(.ses-attente){--lv-y:28dvh}
+ body.gate:not(.member):not(.ses-attente){--lv-y:25dvh}
 }
 @media(max-height:740px){
- body.gate.member,body.gate.ses-attente{--lv-y:28dvh}
- body.gate:not(.member):not(.ses-attente){--lv-y:22dvh}
+ body.gate.member,body.gate.ses-attente{--lv-y:24dvh}
+ body.gate:not(.member):not(.ses-attente){--lv-y:19dvh}
 }
 @media(max-height:620px) and (max-width:649px){
- body.gate.member,body.gate.ses-attente{--lv-y:23dvh}
- body.gate:not(.member):not(.ses-attente){--gate-size:90px;--lv-y:16dvh}
- body.gate:not(.member):not(.ses-attente) #gate-hero{padding-top:52px}
- body.gate:not(.member):not(.ses-attente) #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - 52px))}
+ body.gate.member,body.gate.ses-attente{--lv-y:21dvh}
+ body.gate:not(.member):not(.ses-attente){--gate-size:90px;--lv-y:15dvh;--gate-hero-top:44px}
  body:not(.member) #lv-c-acts{gap:8px}
 }
 @media(max-height:520px) and (min-width:650px){
- body.gate,body.gate.member,body.gate.ses-attente,body.gate:not(.member):not(.ses-attente){--lv-y:20dvh}
- #gate-hero{padding-top:20px}
- #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - 20px))}
- #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:98px;width:244px;gap:8px}
+ body.gate,body.gate.member,body.gate.ses-attente,body.gate:not(.member):not(.ses-attente){--lv-y:18dvh;--gate-hero-top:14px}
+ #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:44dvh;width:244px;gap:8px}
 }
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
@@ -3193,18 +3185,14 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 .lv-object-glyph{stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
 .lv-object-glyph .lv-object-edge{fill:#4a4a50}
 .lv-object-glyph .lv-object-top{fill:#64646a}
-#lv-aux-keys{display:contents;--lv-aux-offset:calc(var(--gate-size)/2 + 50px)}
-#lv-aux-keys button{position:absolute;top:calc(-1 * var(--gate-size)/2 - 39px);
-  translate:-50% 0;min-height:44px;min-width:44px;padding:4px;justify-content:center;touch-action:manipulation}
-#lv-search-k{left:calc(50% - var(--lv-aux-offset))}
-#lv-great{left:calc(50% + var(--lv-aux-offset))}
+#lv-aux-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));place-items:start center;
+  width:min(100%,calc(var(--gate-size) * 2 + 200px))}
+#lv-aux-keys button{min-height:44px;min-width:48px;padding:4px;touch-action:manipulation}
+#lv-search-k{grid-column:1}
+#lv-great{grid-column:2}
 #lv-aux-keys .k2l{font-size:8px;letter-spacing:.07em;color:#d2d2da}
 body.lv-mb :is(#lv-search-k,#lv-tree-home){display:none}
 #lv-tree-k[aria-pressed="true"],#lv-tree-home[aria-pressed="true"] .k2l{color:#fff}
-@media(max-height:520px) and (min-width:650px){
-  #lv-aux-keys{display:flex;align-items:center;gap:16px}
-  #lv-aux-keys button{position:static;translate:none}
-}
 
 /* ══ LES COMMANDES DE LA VUE SPOTS — tools/spot_front.css ══ */
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select{
@@ -5439,7 +5427,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <svg class="glayer" id="gl-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"    aria-hidden="true"><defs><clipPath id="tgr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="tgr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#tgr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#tgr_95349ecf51)"><g clip-path="url(#tgr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></svg>
           <svg class="glayer" id="gl-t"    viewBox="79.832 47.921 66.789 66.932"    preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tgt_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="tgt_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="tgt_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="tgt_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="tgt_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#tgt_ffb4264ddd)"><g clip-path="url(#tgt_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#tgt_0eae0d8cca)"><g clip-path="url(#tgt_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#tgt_92fddf9f0e)"><g clip-path="url(#tgt_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#tgt_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#tgt_7d4c700d36)"><g clip-path="url(#tgt_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></svg>
           <svg class="glayer" id="gl-wm"   viewBox="74.997 121.602 77.584 46.683"   preserveAspectRatio="none" aria-hidden="true"><defs><g/><clipPath id="tgw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#tgw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></svg>
-          <button id="gate-enter" class="k2r" type="button" aria-label="Build your strategy"></button>
+          <button id="gate-enter" class="k2r" type="button" aria-label="Open my TOTEHM"></button>
         </div><!-- /#gate-logo -->
         <!-- 12/10 : le NOM, écrit sur le papier, dans son navy (Wah). Hors des quatre calques :
              la déconstruction ne le mesure pas, il s'efface quand elle part. -->
@@ -5460,7 +5448,6 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <div class="ast-light"></div>
       </div>
     </div><!-- /#gate-card -->
-    <span aria-hidden="true" id="gate-build">Build your strategy</span>
   </div><!-- /#gate-asteroid -->
 
 
@@ -5566,8 +5553,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     <div id="lv-c-acts" class="lv-act">
       <button type="button" id="lv-m-sel" class="hide" data-hover-art aria-label="Return to Mine"><span class="lvm-lab">Mine</span><span class="lvm-who" id="lv-m-who"></span></button>
       <div id="lv-aux-keys">
-        <button type="button" id="lv-search-k" class="k2r is-select" data-hover-art aria-label="Search a TOTEHM">
-          <span class="k2k" aria-hidden="true"></span><span class="k2l">Search a TOTEHM</span>
+        <button type="button" id="lv-search-k" class="k2r is-select" data-hover-art>
+          <span class="k2k" aria-hidden="true"></span><span class="k2l">Search</span>
         </button>
         <button type="button" id="lv-great" class="k2r is-start" aria-label="Discover your greatness" data-hover-art>
           <span class="k2k" aria-hidden="true"></span><span class="k2l">Greatness</span>
@@ -11275,7 +11262,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-13-artwork-space';
+const BUILD='2026-12-13-accueil-espacement';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -16817,7 +16804,7 @@ const TOTEHM_VIEWS=(()=>{
     function visiteurAuCentre(){ return !inscrit()&&vue==='c'; }
     function peindreNav(){
       const vis=visiteurAuCentre();
-      $('gate-enter').setAttribute('aria-label',mode==='members'?'Open this TOTEHM':vue==='c'||vue==='dec'?'Build your strategy':'Open my TOTEHM');
+      $('gate-enter').setAttribute('aria-label',mode==='members'?'Open this TOTEHM':'Open my TOTEHM');
       [[nUp,'h'],[nDn,'b'],[nLf,'g'],[nRt,'d']]
         .forEach(([b,d])=>{ if(!b) return; const v=vis?VOISINS.c[d]:voisin(d); b.classList.toggle('is-mort',!v); b.tabIndex=v?0:-1;
           if(v){ const nom=v==='c'?'Return to TOTEHM':v==='b'&&mode==='members'?'Member offer':NOMS[v]; b.setAttribute('aria-label',nom); b.title=nom; }

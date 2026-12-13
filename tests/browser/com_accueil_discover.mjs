@@ -86,16 +86,21 @@ try{
     await pg.goto(origin+'/totehm'); await pg.waitForSelector('body.lv-c:not(.ses-attente)');
     await pg.evaluate(()=>{window.__papierV31=document.getElementById('gate-logo');});
     assert.equal(await pg.locator('#lv-keys, #lvd-cta, #lvd .dc-sig').count(),0);
-    assert(await pg.getByText('Build your strategy',{exact:true}).isVisible());
+    assert.equal(await pg.getByText('Build your strategy',{exact:true}).count(),0);
+    assert(await pg.getByRole('button',{name:'Search',exact:true}).isVisible());
     assert(await pg.locator('#lv-great.is-start .k2k').isVisible());
-    const commandes=await pg.evaluate(()=>{
+    const {largeur,...commandes}=await pg.evaluate(()=>{
       const rect=id=>document.getElementById(id).getBoundingClientRect();
-      const paper=rect('gate-logo'), select=rect('lv-search-k'), play=rect('lv-great');
-      return {autour:select.right<paper.left&&paper.right<play.left,
-        symetrie:Math.abs(select.left+select.right+play.left+play.right-2*(paper.left+paper.right))<2,
-        niveau:Math.abs(select.top-play.top)<1, largeur:document.getElementById('gate-logo').offsetWidth};
+      const paper=rect('gate-logo'), select=rect('lv-search-k'), play=rect('lv-great'), tree=rect('lv-tree-home');
+      const centre=r=>(r.left+r.right)/2;
+      return {largeur:document.getElementById('gate-logo').offsetWidth,
+        sousPapier:Math.min(select.top,play.top)>paper.bottom,
+        symetrie:Math.abs(centre(select)+centre(play)-2*centre(paper))<2,
+        niveau:Math.abs(select.top-play.top)<1,
+        tree:tree.height===0||(tree.top>Math.max(select.bottom,play.bottom)&&Math.abs(centre(tree)-centre(paper))<1),
+        auDessusDuManche:Math.max(select.bottom,play.bottom,tree.bottom)<rect('lvjoy').top};
     });
-    assert(commandes.autour&&commandes.niveau&&commandes.symetrie,JSON.stringify(commandes));
+    assert(Object.values(commandes).every(Boolean),JSON.stringify(commandes));
     if(!mobile){
       await pg.locator('#lv-tree-home').click();
       assert(await pg.locator('#lv-ram').isVisible());
@@ -128,7 +133,7 @@ try{
     assert(Math.abs(premier.x-depart.x)<3&&Math.abs(premier.y-depart.y)<3,JSON.stringify({depart,voyage}));
     assert(Math.abs(dernier.y-premier.y)>20&&Math.abs(milieu.y-premier.y)<Math.abs(dernier.y-premier.y));
     for(const etape of [premier,milieu,dernier]){
-      assert(Math.abs(etape.width-commandes.largeur)<.5&&Math.abs(etape.height-commandes.largeur)<.5,JSON.stringify(voyage));
+      assert(Math.abs(etape.width-largeur)<.5&&Math.abs(etape.height-largeur)<.5,JSON.stringify(voyage));
     }
     await pret(pg,'intro'); await calme(pg);
     const intro=await etat(pg);
@@ -158,7 +163,7 @@ try{
     await pret(pg,'totehm');
     await pg.waitForFunction(()=>document.querySelector('#lvd .lvh-ink.is-diffusing')&&
       +document.getElementById('lvd-ink-fibers').getAttribute('scale')>6);
-    assert.equal(await pg.locator('#lvd .lvh-ink-mask').evaluate(n=>n.offsetWidth),commandes.largeur);
+    assert.equal(await pg.locator('#lvd .lvh-ink-mask').evaluate(n=>n.offsetWidth),largeur);
     await pg.waitForSelector('#lvd-sf.is-logo.is-melt');
     assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'0');
     assert.equal(await pg.locator('#lvd-sf .sf-lab').innerText(),'My Grind');
@@ -180,7 +185,7 @@ try{
         const a=paper.getBoundingClientRect(), b=logo.getBoundingClientRect();
         return {width:a.width,cote:a.right<b.left,alignes:Math.abs(a.y+a.height/2-(b.y+b.height/2))<1};
       },mode);
-      assert(liaison.cote&&liaison.alignes&&Math.abs(liaison.width-commandes.largeur)<.5,JSON.stringify(liaison));
+      assert(liaison.cote&&liaison.alignes&&Math.abs(liaison.width-largeur)<.5,JSON.stringify(liaison));
       await info(pg,mode);
       await photo(pg,'mode-'+mode+'-'+nom);
     }
@@ -193,7 +198,7 @@ try{
     assert((await etat(pg)).radar);
     await photo(pg,'slide-3-figher-'+nom);
     await pg.keyboard.press('ArrowUp'); await pret(pg,'higher');
-    assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),commandes.largeur);
+    assert.equal(await pg.locator('#lvd .lvh-vid').evaluate(e=>e.offsetWidth),largeur);
     assert(await pg.locator('#lvd-copy-higher').isVisible());
     await photo(pg,'slide-4-stoner-'+nom);
     await pg.keyboard.press('ArrowUp'); await pret(pg,'artwork');
@@ -212,7 +217,7 @@ try{
     assert(await offre.isVisible());
     assert.match(await offre.innerText(),/555€ \/ year/);
     assert.equal(await offre.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(0, 0, 0)');
-    assert.equal(await pg.locator('#lvd .lvh-pap').evaluate(e=>e.offsetWidth),commandes.largeur);
+    assert.equal(await pg.locator('#lvd .lvh-pap').evaluate(e=>e.offsetWidth),largeur);
     await verifierComposition(pg);
     await pg.locator('#lvd-tab-inspiration').click();
     await badge(pg,'inspiration');

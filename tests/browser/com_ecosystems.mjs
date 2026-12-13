@@ -32,7 +32,7 @@ try{
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
   ok(!await pg.locator('#lv-keys, #lv-money-k, #lv-gpt-k, #lv-telegram-k, #lv-inspiration-k').count(),
     nom+' · accueil sans les quatre raccourcis du lot précédent');
-  ok(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).isVisible(),
+  ok(await pg.getByRole('button',{name:'Search',exact:true}).isVisible(),
     nom+' · le SELECT de recherche membre reste accessible');
   ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
@@ -189,7 +189,7 @@ try{
      ok(!await pg.locator('#srch.is-on').count(),profil+' · dashboard accessible, recherche soumise au Club');
      await pg.locator('#gate-enter').click();
      await pg.waitForSelector('body:not(.gate)');
-     ok(await pg.locator('#box-add').isVisible(),profil+' · Build your strategy ouvre le recto éditable');
+     ok(await pg.locator('#box-add').isVisible(),profil+' · le Paper ouvre le recto éditable');
      await capture(pg,profil+'-recto');
    }
    ok(!log.errors.some(e=>e.startsWith('pageerror')),profil+' · aucune erreur JavaScript');
