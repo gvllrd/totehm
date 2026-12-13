@@ -10988,7 +10988,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-13-vues-simples';
+const BUILD='2026-12-13-vues-simples-arret';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -16228,7 +16228,7 @@ window.addEventListener('pageshow',e=>{
         if(de==='g') SH.fermer(); else if(de==='d') SPOTS.fermer();
         if(v==='g'){ SH.ouvrir(); if(!RO) chargerSources(); } else if(v==='d') SPOTS.ouvrir();
         poser(v); socle(v);
-        const cible=v==='b'?cibleProfil():v==='g'||v==='d'?cibleHaut():null;
+        const cible=v==='b'?cibleProfil():v==='c'?null:cibleHaut();
         const parti=PAPIER.glisser(cible,{ms:v==='b'?820:de==='b'?720:640,fin:fini});
         if(!parti){ console.warn('[lv] aller: le papier refuse le voyage ('+de+' → '+v+')'); fini(); }
       }catch(err){ console.error('[lv] aller '+de+' → '+v,err); fini(); }
@@ -16430,6 +16430,7 @@ window.addEventListener('pageshow',e=>{
       sloganPour(vue); socle(vue);
       RAM.peindre(vue);          /* le réseau est en pixels : il se refait */
       if(vue==='b') PAPIER.glisser(cibleProfil(),{ms:1});
+      else if(vue==='h') PAPIER.glisser(cibleHaut(),{ms:1});
     });
 
     /* ── LES GESTES : flèches ↑ ↓ et Échap, trackpad et molette, doigt, deux chevrons — sur tout l'atterrissage,

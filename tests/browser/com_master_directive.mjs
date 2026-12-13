@@ -32,7 +32,8 @@ try{
         tables:{profiles:[{pseudo:'tester'}],totehms:[{user_id:USER.id,habits:[habit],vis:'private'}]},
         rpc:{...shared,my_landing:{signed_in:mode==='artwork',pseudo:'tester'}},
         functions:{'sso-mint':{code:'a'.repeat(64)}},
-        network:url=>url.origin===dest?{status:200,contentType:'text/html',body:'<!doctype html><title>Destination fixture</title>'}:null});
+        network:(url,req)=>url.origin===dest&&req.isNavigationRequest()
+          ?{status:200,contentType:'text/html',body:'<!doctype html><title>Destination fixture</title>'}:null});
       await pg.goto(COM+'/totehm');
       await pg.waitForSelector('body.lv-c:not(.ses-attente)');
       const paper=await pg.locator('#gate-asteroid').elementHandle();
@@ -65,6 +66,13 @@ try{
       assert.equal(await pg.locator('#lv-h :is(form,input,button)').count(),0);
       await pg.waitForFunction(()=>getComputedStyle(document.getElementById('gate-asteroid')).opacity==='0');
       await take(pg,'com-totehmize-'+device);
+      await pg.locator('#lvn-dn').click();
+      await pg.waitForTimeout(80);
+      await pg.keyboard.press('ArrowDown');
+      await pg.waitForFunction(()=>!window.__totehm_lv()?.bouge);
+      assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'c');
+      await pg.locator('#lvn-up').click();
+      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
       const navigation=pg.waitForURL(url=>url.origin===dest);
       await pg.getByRole('link',{name:mode==='artwork'?'Artwork':'Streetwear',exact:true}).click();
       await navigation;
