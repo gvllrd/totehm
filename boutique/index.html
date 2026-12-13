@@ -1753,6 +1753,7 @@ const SSO_KNOWN = 'totehm_sso_known';   // localStorage : ce navigateur s'est d�
 const SSO_TRIED = 'totehm_sso_tried';   // sessionStorage : l'aller-retour silencieux a eu lieu
 const SSO_PKCE  = 'totehm_sso_pkce';    // sessionStorage : { verifier, state } le temps du voyage
 const SSO_EPOCH = 'totehm_sso_epoch';  // localStorage : le numero de sortie vu en entrant
+const HANDOFF_GARMENT='totehm_handoff_garment';
 
 const ssoB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const ssoStore = (s, k, v) => { try{ v === null ? s.removeItem(k) : s.setItem(k, v); }catch(_){} };
@@ -1793,11 +1794,16 @@ async function ssoArrivee(sb){
 
 
 async function ssoLogin(silent, retour){
+  // The authentication return accepts a path and query only. Keep the public catalogue preference in this tab.
+  const request=new URLSearchParams(location.search).get('request');
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  const garment=fragment.get('garment'), size=fragment.get('size');
+  if(request&&garment&&size) ssoStore(sessionStorage,HANDOFF_GARMENT,JSON.stringify({request,garment,size}));
+  const ret = retour || (location.pathname + location.search);
   const v = ssoB64(crypto.getRandomValues(new Uint8Array(32)));
   const c = ssoB64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
   const st = ssoB64(crypto.getRandomValues(new Uint8Array(16)));
   ssoStore(sessionStorage, SSO_PKCE, JSON.stringify({ verifier: v, state: st }));
-  const ret = retour || (location.pathname + location.search);
   location.href = SSO_AUTH + '?client=' + SSO_CLIENT + '&challenge=' + c + '&state=' + st +
                   '&return=' + encodeURIComponent(ret) + (silent ? '&prompt=none' : '');
 }
@@ -1886,7 +1892,13 @@ async function ssoLogout(sb){
   try{ await sb.auth.signOut({ scope:'local' }); }catch(_){}
 }
 
-return {login:ssoLogin, logout:() => ssoLogout(sb)};
+function garmentPreference(request){
+  let saved;
+  try{ saved=JSON.parse(ssoRead(sessionStorage,HANDOFF_GARMENT)); }catch(_){}
+  ssoStore(sessionStorage,HANDOFF_GARMENT,null);
+  return saved?.request===request?saved:null;
+}
+return {login:ssoLogin, logout:() => ssoLogout(sb), garmentPreference};
 })();
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-eco-connect],#mw-login,#btn-send,#pt-send')){
@@ -3189,6 +3201,32 @@ const PAPER=(()=>{
 })();
 
 /* Les vues du losange ont une position spatiale et un ordre de lecture au scroll. */
+/* ══ Catalogue Streetwear · source commune COM et Boutique ══ */
+const STREETWEAR_CATALOG=(()=>{
+  const order=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
+  const remaining=row=>Math.max((row?.max_pieces||0)-(row?.claimed||0),0);
+  const sizes=row=>Object.keys(row?.printful_variant_map||{}).sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  function available(row,size){
+    const variant=Object.hasOwn(row?.printful_variant_map||{},size)&&row.printful_variant_map[size];
+    return remaining(row)>0&&!!variant&&(!variant.availability||variant.availability==='active');
+  }
+  async function images(sb,row,subfolder=''){
+    if(!row.storage_folder) return [];
+    const folder=row.storage_folder+(subfolder?'/'+subfolder:'');
+    const storage=sb.storage.from('totehm-cloth-support');
+    try{
+      const {data,error}=await storage.list(folder,{sortBy:{column:'name',order:'asc'}});
+      if(error) throw error;
+      return (Array.isArray(data)?data:[]).filter(file=>/\.(png|jpe?g|webp)$/i.test(file.name))
+        .map(file=>storage.getPublicUrl(folder+'/'+file.name).data.publicUrl);
+    }catch(error){
+      console.error('[cloth images]',folder,error.message);
+      return [];
+    }
+  }
+  return {remaining,sizes,available,images};
+})();
+/* ══ fin Catalogue Streetwear ══ */
 const TZ=(()=>{
   const el=$('tz'), roll=$('tz-roll'), element=$('tzv-element'), anchor=$('higher-anchor'), higher=$('hi');
   const accueil=higher.getAttribute('aria-label');
@@ -3200,7 +3238,6 @@ const TZ=(()=>{
   const PARCOURS=['center','up','left','right','name','down'];
   const CHOIX=['up','left','right','name'];
   const suites=[...el.querySelectorAll('[data-next]')];
-  const SIZES=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 
   const SKIN_BOX={story:'#743169',vision:'#36498c',objective:'#36498c',habit:'#333366',repulsion:'#743169'};
   const FLOW='totehm_cloth_flow';
@@ -3215,15 +3252,13 @@ const TZ=(()=>{
   const F={kind:'streetwear',support:null,size:'',artist:'',budget:'',
            nameRaw:'',nameOk:false,photo:null,media:null,mediaKind:'photo',want:null};
   const hp=()=>F.kind==='hand';
-  const dispo=s=>Math.max((s?.max_pieces||0)-(s?.claimed||0),0);
+  const {remaining:dispo,sizes:tailles,available:tailleDisponible,images:photosSupport}=STREETWEAR_CATALOG;
   const prix=s=>Number(s?.price||0)+' €';
   const vues=s=>s?(IMG[s.id]||(s.image_url?[s.image_url]:[])):[];
-  const tailles=s=>Object.keys(s?.printful_variant_map||{}).sort((a,b)=>(SIZES.indexOf(a)+1||99)-(SIZES.indexOf(b)+1||99));
   const mot=(id,cls,t)=>{const n=$(id);n.className='tz-note '+(cls||'');n.textContent=t||'';};
 
   /* ── CE QUI EST PRÊT ─────────────────────────────────────────────────────────────────────────── */
-  const aCloth=()=>{ const v=F.support?.printful_variant_map?.[F.size];
-    return dispo(F.support)>0&&!!v&&(!v.availability||v.availability==='active'); };
+  const aCloth=()=>tailleDisponible(F.support,F.size);
   const choixCloth=()=>aCloth()&&F.support.id===courant()?.id;
   const villeRenseignee=()=>$('tz-city').value.trim().length>1;
   const aPiece=()=>!!F.photo&&villeRenseignee();
@@ -3691,18 +3726,9 @@ const TZ=(()=>{
       const {data,error}=await sb.from('totehm_cloth_support').select('*').eq('active',true).order('position');
       if(error) console.error('[totehm_cloth_support]',error.message);
       support=data||[];
-      const lister=async(s,sous)=>{
-        try{
-          const d=s.storage_folder+(sous?'/'+sous:'');
-          const {data:f,error:e}=await sb.storage.from('totehm-cloth-support').list(d,{sortBy:{column:'name',order:'asc'}});
-          if(e){ console.error('[cloth images]',d,e.message); return []; }
-          return (Array.isArray(f)?f:[]).filter(x=>/\.(png|jpe?g|webp)$/i.test(x.name||''))
-            .map(x=>sb.storage.from('totehm-cloth-support').getPublicUrl(d+'/'+x.name).data.publicUrl);
-        }catch(e){ console.error('[cloth images]',e&&e.message||e); return []; }
-      };
       await Promise.all(support.map(async s=>{
         if(!s.storage_folder) return;
-        const [gen,imp]=await Promise.all([lister(s,''),lister(s,'print')]);
+        const [gen,imp]=await Promise.all([photosSupport(sb,s),photosSupport(sb,s,'print')]);
         if(gen.length) IMG[s.id]=gen;
         if(imp.length) PRINT[s.id]=imp;
       }));
@@ -3746,9 +3772,8 @@ const TZ=(()=>{
   /* 02/11 (Wah) : LA TAILLE EST UNE PROPRIÉTÉ DU VÊTEMENT — un modèle n'a pas les tailles d'un autre. */
   function peindreTailles(){
     const s=courant(), box=$('tz-cl-sizes'); if(!s) return;
-    const vm=s.printful_variant_map||{};
     box.innerHTML=tailles(s).map(x=>{
-      const off=dispo(s)<=0||(vm[x]?.availability&&vm[x].availability!=='active');
+      const off=!tailleDisponible(s,x);
       const on=F.support?.id===s.id&&F.size===x;
       return '<button type="button" class="tz-sz'+(on?' is-on':'')+'" data-sz="'+esc(x)+'" role="radio" aria-checked="'
         +on+'"'+(off?' disabled':'')+'>'+esc(x)+'</button>'; }).join('')
@@ -3970,6 +3995,17 @@ const TZ=(()=>{
   }
   const lireFlow=()=>{ try{ return JSON.parse(sessionStorage.getItem(FLOW)||'null'); }catch(_){ return null; } };
   const effacerFlow=()=>{ try{ sessionStorage.removeItem(FLOW); }catch(_){} };
+  async function choisirSupportTransmis(id,size,uid){
+    await chargerSupports();
+    if(!ouvert||hp()||uid!==ME?.id||F.support) return;
+    const index=support.findIndex(row=>String(row.id)===id&&tailleDisponible(row,size));
+    if(index<0){
+      mot('tz-cl-note','no','This size is unavailable. Choose another.');
+      return;
+    }
+    ci=index; ai=ANG[ci]||0; F.support=support[ci]; F.size=size;
+    placerViewer(); peindreCloth(); peindre(); garder();
+  }
   async function reprendreFlow(f){
     if(!f||!ME) return false;
     F.size=f.sz||''; F.artist=typeof f.artist==='string'?f.artist:''; F.budget=typeof f.bg==='string'?f.bg:'';
@@ -4062,6 +4098,9 @@ const TZ=(()=>{
       }
       if(token){
         if(!ME){ ECO_AUTH.login(false,'/?request='+encodeURIComponent(token)); return true; }
+        const fragment=new URLSearchParams(url.hash.slice(1));
+        const preference=ECO_AUTH.garmentPreference(token);
+        const garment=fragment.get('garment')||preference?.garment, size=fragment.get('size')||preference?.size;
         placer('left',false);
         if(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)){
           const uid=ME.id;
@@ -4069,6 +4108,7 @@ const TZ=(()=>{
             if(error||ME?.id!==uid||!data?.kind||!data?.ref) return;
             F.want=data;
             if(boites) prendreWant(); else chargerTotehm();
+            if(garment&&size) choisirSupportTransmis(garment,size,uid);
           });
         }
       }else if(veut&&ME){
@@ -4091,7 +4131,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-13-boutique-native-artist';
+const BUILD='2026-12-13-streetwear-handoff';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

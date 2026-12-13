@@ -4368,16 +4368,69 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .lv-product-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0}
 .lv-product-actions .lv-btn{white-space:normal;text-align:center;min-height:44px;color:#fff}
 .lv-product-actions .lv-btn:disabled{opacity:.55;cursor:default}
-#tz-options button{display:grid;min-width:132px}
 #tz-options small{color:#c4c4cb;font:inherit}
-#tz-reveal{max-width:36ch;margin-inline:auto;color:#c4c4cb}
+#tz-mode button[aria-pressed="false"]{color:#b8b8c2}
+#tz-mode button[aria-pressed="true"]{color:#fff;border-bottom-color:#fff}
+#tz-options #tz-artwork{min-height:44px}
+#tz-streetwear,#tz-hand{margin-inline:auto;text-align:center}
+#tz-collection,#tz-garment-title{margin:0;color:#fff;text-transform:uppercase}
+#tz-collection-stock,#tz-garment-stock{color:#b8b8c2;text-transform:uppercase;letter-spacing:.08em}
+#tz-gallery{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin:6px auto;max-width:380px}
+#tz-gallery button,#tz-mode button,#tz-sizes button{border:0;background:none;color:#b8b8c2;font:inherit;cursor:pointer;min-height:44px}
+#tz-mode button{border-bottom:1px solid transparent;text-transform:uppercase;padding-inline:12px}
+#tz-gallery button:disabled,#tz-sizes button:disabled{opacity:.42;cursor:default}
+#tz-gallery .tz-gallery-arrow{font-size:20px}
+#tz-garment-image{display:grid;place-items:center;min-width:0;height:clamp(124px,27dvh,250px);padding:0;touch-action:pan-y}
+#tz-garment-image img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
+#tz-garment-image:disabled{opacity:1}
+#tz-sizes{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:4px 0}
+#tz-sizes button{min-width:44px;min-height:44px;padding:0 6px}
+#tz-sizes button[aria-checked="true"]{color:#fff;background:var(--navy);box-shadow:inset 0 -2px #b8b8c2}
+#tz-panel:has(#tz-steps:not([hidden])) >h1{display:none}
+#tz-steps{padding-top:clamp(4px,3dvh,26px)}
 #tz-steps>label{display:grid;gap:6px;margin:10px auto;max-width:320px}
-#tz-steps :is(input,select){width:100%;min-height:44px;font:inherit;color:#fff;background:#1f1f24;
+#tz-steps input{width:100%;min-height:44px;font:inherit;color:#fff;background:#1f1f24;
   border:1px solid #44444c;border-radius:10px;padding:8px 10px}
-#tz-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:10px auto}
+#tz-panel :focus-visible,#rf :focus-visible{outline:1px dashed #fff;outline-offset:3px}
+#tz-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:14px auto}
 #tz-list:empty,#tz-panel-status:empty{display:none}
 #tz-list button{border:0;padding:0;background:none;color:inherit;text-align:inherit;font:inherit;cursor:pointer}
-#tz-steps :focus-visible,#rf :focus-visible{outline:1px dashed #fff;outline-offset:3px}
+#tz-list .lv-mono{grid-column:1/-1}
+
+#tz-picker{--gap:clamp(7px,2.5vw,14px);--unfold:1060ms cubic-bezier(.22,.62,.20,1);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);isolation:isolate;
+  width:min(94%,408px);margin:clamp(20px,5dvh,44px) auto 22px}
+.tz-paper{position:relative;min-width:0;aspect-ratio:1;isolation:isolate;
+  transition:transform var(--unfold),opacity var(--unfold)}
+.tz-paper::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper-color);
+  mask:var(--perfo) center/100% 100% no-repeat;pointer-events:none}
+.tz-paper-story{--paper-color:var(--rep);transition-delay:60ms}
+.tz-paper-grind{--paper-color:var(--navy);z-index:2}
+.tz-paper-vision{--paper-color:var(--blue);transition-delay:135ms}
+#tz-picker:not(.is-split) .tz-paper-story{opacity:0;transform:translateX(calc(100% + var(--gap))) scale(.88)}
+#tz-picker:not(.is-split) .tz-paper-vision{opacity:0;transform:translateX(calc(-100% - var(--gap))) scale(.88)}
+#tz-picker:not(.is-split) .tz-paper-grind{transform:scale(1.30)}
+#tz-picker button{border:0;background:none;color:#fff;cursor:pointer;touch-action:manipulation;
+  font:400 clamp(9px,2.55vw,12px)/1.2 'Space Mono',monospace;text-transform:uppercase}
+#tz-picker button[aria-pressed="true"] span{box-shadow:0 1px #fff;padding-bottom:2px}
+.tz-paper > button{position:absolute;inset:0;width:100%;height:100%;padding:0 6px}
+.tz-paper-mask,.tz-paper-ink{position:absolute;inset:0;pointer-events:none}
+.tz-paper-mask{mask:var(--perfo) center/100% 100% no-repeat}
+.tz-paper-ink.is-diffusing{filter:url(#tz-absorption)}
+.tz-paper-ink svg{position:absolute;display:block;fill:#fff}
+.tz-paper-ink .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
+.tz-paper-ink .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
+.tz-paper-ink .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
+#tz-grind-views{position:absolute;left:8%;right:8%;top:50%;translate:0 -50%;
+  display:grid;opacity:0;visibility:hidden;transform:scale(.76) translateY(8px);pointer-events:none;
+  transition:opacity var(--unfold),transform var(--unfold)}
+#tz-picker.is-grind-open #tz-grind-views{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+#tz-grind-views button{position:relative;min-height:28px;padding:2px;font-size:clamp(8px,2.25vw,10px);
+  background:var(--paper-color);box-shadow:0 2px 3px #0007}
+#tz-grind-views [data-tz-view="t"]{--paper-color:var(--blue)}
+#tz-grind-views [data-tz-view="h"]{--paper-color:var(--navy);z-index:1}
+#tz-grind-views [data-tz-view="r"]{--paper-color:var(--rep)}
+@media(prefers-reduced-motion:reduce){.tz-paper,#tz-grind-views{transition:none}}
 #tz-chosen{max-width:220px;margin:0 auto 12px}
 #tz-review{margin:0 auto;max-width:320px;overflow-wrap:anywhere}
 #tz-review>div{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
@@ -5460,12 +5513,39 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <div id="tz-panel" class="lv-act lv-product">
         <h1 class="lv-h2">Totehmize</h1>
         <div id="tz-options">
-          <p>Give the artist complete creative freedom.</p>
-          <div class="lv-product-actions">
-            <button type="button" class="lv-btn" data-tz="artwork">Artwork<small>From €700</small></button>
-            <button type="button" class="lv-btn" data-tz="streetwear" aria-describedby="tz-reveal">Streetwear<small>From €300</small></button>
+          <div class="lv-product-actions" id="tz-mode" role="group" aria-label="Garment type">
+            <button type="button" data-tz-mode="streetwear" aria-pressed="true">Streetwear</button>
+            <button type="button" data-tz-mode="hand" aria-pressed="false">Hand Painting</button>
           </div>
-          <p id="tz-reveal">Discover the artist’s creation when your garment arrives.</p>
+          <section id="tz-streetwear" aria-label="Streetwear collection">
+            <p id="tz-collection">Champion garments · 2026</p>
+            <p id="tz-collection-stock" role="status"></p>
+            <div id="tz-garment" hidden>
+              <div id="tz-gallery" aria-label="Collection">
+                <button type="button" class="tz-gallery-arrow" id="tz-garment-prev" aria-label="Previous garment">‹</button>
+                <button type="button" id="tz-garment-image" aria-label="Next garment image" aria-disabled="true" tabindex="-1">
+                  <img alt="" draggable="false" hidden>
+                </button>
+                <button type="button" class="tz-gallery-arrow" id="tz-garment-next" aria-label="Next garment">›</button>
+              </div>
+              <p id="tz-garment-title"></p>
+              <p id="tz-garment-stock"></p>
+              <div id="tz-sizes" role="radiogroup" aria-label="Size"></div>
+              <div class="lv-product-actions">
+                <button type="button" class="lv-btn" data-tz="streetwear" disabled>Choose an element</button>
+              </div>
+            </div>
+            <button type="button" class="lv-btn" id="tz-retry-stock" hidden>Retry</button>
+          </section>
+          <section id="tz-hand" aria-label="Hand Painting" hidden>
+            <p>Bring your own garment or accessory. An artist in your city paints your element by hand.</p>
+            <div class="lv-product-actions">
+              <a class="lv-btn" href="https://www.higher.boutique/luxury" id="tz-hand-link">Open Hand Painting</a>
+            </div>
+          </section>
+          <div class="lv-product-actions">
+            <button type="button" class="lv-btn" data-tz="artwork">Artwork <small>From €700</small></button>
+          </div>
         </div>
         <div id="tz-panel-status" role="status" aria-live="polite"></div>
         <div class="lv-product-actions" id="tz-requests-open">
@@ -5480,15 +5560,39 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <form id="tz-steps" hidden>
           <h2 class="lv-h2" id="tz-step-title" tabindex="-1"></h2>
           <div id="tz-chosen" hidden></div>
-          <label id="tz-category-label">Element type
-            <select id="tz-category">
-              <option value="h">Habits</option>
-              <option value="t">Objectives</option>
-              <option value="r">Repulsions</option>
-              <option value="v">Visions</option>
-              <option value="w">My Story</option>
-            </select>
-          </label>
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <defs>
+              <filter id="tz-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feGaussianBlur id="tz-ink-wet" stdDeviation="0" result="wet"/>
+                <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
+                <feDisplacementMap id="tz-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+          </svg>
+          <div id="tz-picker" role="group" aria-label="TOTEHM views">
+            <div class="tz-paper tz-paper-story" inert>
+              <button type="button" data-tz-view="w" aria-pressed="false" aria-controls="tz-list"><span>My Story</span></button>
+            </div>
+            <div class="tz-paper tz-paper-grind">
+              <span class="tz-paper-mask" aria-hidden="true">
+                <span class="tz-paper-ink">
+                  <svg class="g-rail"><use href="#lg-rail"/></svg>
+                  <svg class="g-t"><use href="#lg-t"/></svg>
+                  <svg class="g-wm"><use href="#lg-wm"/></svg>
+                </span>
+              </span>
+              <button type="button" id="tz-unfold" aria-label="Unfold my TOTEHM" aria-expanded="false"></button>
+              <button type="button" id="tz-grind" aria-expanded="false" aria-controls="tz-grind-views" hidden>My Grind</button>
+              <div id="tz-grind-views" role="group" aria-label="My Grind" inert>
+                <button type="button" data-tz-view="t" aria-pressed="false" aria-controls="tz-list"><span>Objectives</span></button>
+                <button type="button" data-tz-view="h" aria-pressed="false" aria-controls="tz-list"><span>Habits</span></button>
+                <button type="button" data-tz-view="r" aria-pressed="false" aria-controls="tz-list"><span>Repulsions</span></button>
+              </div>
+            </div>
+            <div class="tz-paper tz-paper-vision" inert>
+              <button type="button" data-tz-view="v" aria-pressed="false" aria-controls="tz-list"><span>My Vision</span></button>
+            </div>
+          </div>
           <div id="tz-list"></div>
           <label id="tz-artist-label" hidden>Artist
             <input id="tz-artist" name="artist" autocomplete="off" required minlength="2" maxlength="200" disabled>
@@ -11175,7 +11279,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-12-five-views-paper';
+const BUILD='2026-12-13-streetwear-paper';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -16533,6 +16637,39 @@ window.addEventListener('pageshow',e=>{
        b  CHATGPT      en bas : le papier devient profil ; pitch gratuit, sans conversation locale
      UNE table (`VOISINS`), UNE fonction (`aller`) : le doigt, le trackpad, la molette, les flèches et les deux
      chevrons y mènent tous. Une transition à la fois (`bouge`) : jamais deux navigations, jamais une saisie perdue. */
+/* ══ Catalogue Streetwear · source commune COM et Boutique ══ */
+const STREETWEAR_CATALOG=(()=>{
+  const order=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
+  const remaining=row=>Math.max((row?.max_pieces||0)-(row?.claimed||0),0);
+  const sizes=row=>Object.keys(row?.printful_variant_map||{}).sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  function available(row,size){
+    const variant=Object.hasOwn(row?.printful_variant_map||{},size)&&row.printful_variant_map[size];
+    return remaining(row)>0&&!!variant&&(!variant.availability||variant.availability==='active');
+  }
+  async function images(sb,row,subfolder=''){
+    if(!row.storage_folder) return [];
+    const folder=row.storage_folder+(subfolder?'/'+subfolder:'');
+    const storage=sb.storage.from('totehm-cloth-support');
+    try{
+      const {data,error}=await storage.list(folder,{sortBy:{column:'name',order:'asc'}});
+      if(error) throw error;
+      return (Array.isArray(data)?data:[]).filter(file=>/\.(png|jpe?g|webp)$/i.test(file.name))
+        .map(file=>storage.getPublicUrl(folder+'/'+file.name).data.publicUrl);
+    }catch(error){
+      console.error('[cloth images]',folder,error.message);
+      return [];
+    }
+  }
+  return {remaining,sizes,available,images};
+})();
+/* ══ fin Catalogue Streetwear ══ */
+  function peindreEncre(couche,mouille,fibres,phase){
+    couche.style.opacity=1-Math.pow(phase,1.35);
+    couche.classList.toggle('is-diffusing',phase>0&&phase<1);
+    // L’encre gonfle dans les fibres du papier avant de se fondre dans le navy.
+    mouille.setAttribute('stdDeviation',(phase*3.4).toFixed(2));
+    fibres.setAttribute('scale',(Math.sin(phase*Math.PI/2)*15).toFixed(2));
+  }
   const LV=(()=>{
     /* ⚠️ 16/10 bis · CINQ VUES, QUATRE VOISINS. Wah : « sur la page d'atterrissage tu me remets une vue
        shorts en mode tiktok sur la vue de gauche et sur la vue de droite tu me mets la vue radar avec tous
@@ -16781,6 +16918,7 @@ window.addEventListener('pageshow',e=>{
         if(v==='g'){ SH.ouvrir(); if(!RO) chargerSources(); } else if(v==='d') SPOTS.ouvrir();
         poser(v); socle(v);
         if(v==='b') PAPER.refresh();
+        if(v==='h') CATALOGUE.load();
         let parti;
         /* En haut et sur les côtés, le papier quitte le centre pour la même position. */
         if(v==='c'||v==='g'||v==='d'||v==='h'){
@@ -16999,13 +17137,153 @@ window.addEventListener('pageshow',e=>{
       window.addEventListener('focus',visible);
       return {refresh,reset,owned:()=>rights?.owned===true};
     })();
+    const CATALOGUE=(()=>{
+      const host=$('tz-options'), collection=$('tz-streetwear'), hand=$('tz-hand');
+      const garment=$('tz-garment'), cover=$('tz-garment-image'), image=cover.querySelector('img');
+      const prev=$('tz-garment-prev'), next=$('tz-garment-next'), sizes=$('tz-sizes');
+      const cta=host.querySelector('[data-tz="streetwear"]'), stock=$('tz-collection-stock'), retry=$('tz-retry-stock');
+      const {remaining,available,sizes:orderedSizes,images}=STREETWEAR_CATALOG;
+      const photos=new Map();
+      let rows=[], index=0, angle=0, size='', pending=null, loaded=false, grip=null, swipedAt=-Infinity;
+      const current=()=>rows[index];
+      const offer=()=>available(current(),size)?{garment:String(current().id),size}:null;
+      function choose(button){
+        size=button.dataset.size;
+        for(const candidate of sizes.children){
+          candidate.setAttribute('aria-checked',String(candidate===button));
+          candidate.tabIndex=candidate===button?0:-1;
+        }
+        cta.disabled=!offer();
+      }
+      function paintPhoto(){
+        const row=current(), slides=photos.get(row.id)||[];
+        const source=slides[angle]||row.image_url;
+        image.hidden=!source;
+        if(source) image.src=source;
+        else image.removeAttribute('src');
+        image.alt=row.title+(angle?' · view '+(angle+1):'');
+        cover.tabIndex=slides.length>1?0:-1;
+        cover.setAttribute('aria-disabled',String(slides.length<2));
+      }
+      function show(row){
+        if(!row) return;
+        $('tz-garment-title').textContent=row.title;
+        const left=remaining(row);
+        $('tz-garment-stock').textContent=left?left+' / '+row.max_pieces+' pieces left':'Sold out';
+        prev.disabled=index===0; next.disabled=index===rows.length-1;
+        const buttons=orderedSizes(row).map(value=>{
+          const button=document.createElement('button');
+          button.type='button'; button.dataset.size=button.textContent=value;
+          button.disabled=!available(row,value);
+          button.setAttribute('role','radio');
+          button.setAttribute('aria-checked',String(!button.disabled&&value===size));
+          button.tabIndex=-1;
+          return button;
+        });
+        const tab=buttons.find(b=>b.getAttribute('aria-checked')==='true')||buttons.find(b=>!b.disabled);
+        if(tab) tab.tabIndex=0;
+        sizes.replaceChildren(...buttons);
+        cta.disabled=!offer();
+        paintPhoto();
+        if(photos.has(row.id)) return;
+        photos.set(row.id,[]);
+        images(sb,row).then(slides=>{
+          photos.set(row.id,slides);
+          if(row===current()) paintPhoto();
+        });
+      }
+      function move(delta){
+        const position=index+delta;
+        if(position<0||position>=rows.length) return;
+        index=position; angle=0; size=''; show(current());
+      }
+      async function load(){
+        if(loaded||pending) return pending;
+        retry.hidden=true;
+        stock.textContent='Loading collection…';
+        pending=(async()=>{
+          const {data,error}=await sb.from('totehm_cloth_support')
+            .select('id,title,image_url,storage_folder,max_pieces,claimed,printful_variant_map')
+            .eq('active',true).order('position');
+          if(error){
+            console.error('[totehm_cloth_support]',error.message);
+            stock.textContent='The collection could not be loaded.';
+            retry.hidden=false;
+            return;
+          }
+          loaded=true;
+          rows=data||[];
+          const left=rows.reduce((total,row)=>total+remaining(row),0);
+          stock.textContent=left?left+' pieces left':rows.length?'Sold out':'No garments available.';
+          garment.hidden=!rows.length;
+          show(current());
+        })().finally(()=>{pending=null;});
+        return pending;
+      }
+      function mode(value){
+        const street=value==='streetwear';
+        collection.hidden=!street; hand.hidden=street;
+        for(const button of $('tz-mode').children) button.setAttribute('aria-pressed',String(button.dataset.tzMode===value));
+        if(street) load();
+      }
+      $('tz-mode').addEventListener('click',e=>{
+        const button=e.target.closest('[data-tz-mode]');
+        if(button) mode(button.dataset.tzMode);
+      });
+      $('tz-hand-link').addEventListener('click',e=>{
+        if(!me||guest()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+        e.preventDefault();
+        ssoVersDomaine(sb,'boutique',e.currentTarget.href);
+      });
+      retry.onclick=load;
+      prev.onclick=()=>move(-1); next.onclick=()=>move(1);
+      cover.onclick=()=>{
+        const slides=photos.get(current()?.id)||[];
+        if(slides.length<2||performance.now()-swipedAt<350) return;
+        angle=(angle+1)%slides.length; paintPhoto();
+      };
+      // A horizontal stroke changes garment while vertical scrolling stays in the form.
+      const gallery=$('tz-gallery');
+      gallery.addEventListener('pointerdown',e=>{
+        if(e.button!==0||e.target.closest('.tz-gallery-arrow')) return;
+        grip={id:e.pointerId,x:e.clientX,y:e.clientY};
+      });
+      gallery.addEventListener('pointercancel',()=>{grip=null;});
+      gallery.addEventListener('pointerup',e=>{
+        if(grip?.id!==e.pointerId) return;
+        const dx=e.clientX-grip.x, dy=e.clientY-grip.y;
+        grip=null;
+        if(Math.abs(dx)<42||Math.abs(dx)<=Math.abs(dy)*1.3) return;
+        swipedAt=performance.now();
+        move(dx<0?1:-1);
+      });
+      sizes.addEventListener('click',e=>{
+        const button=e.target.closest('[data-size]');
+        if(button&&!button.disabled) choose(button);
+      });
+      sizes.addEventListener('keydown',e=>{
+        const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];
+        if(!delta) return;
+        const enabled=[...sizes.children].filter(button=>!button.disabled);
+        const index=enabled.indexOf(e.target);
+        if(index<0) return;
+        e.preventDefault(); e.stopPropagation();
+        const button=enabled[(index+delta+enabled.length)%enabled.length];
+        choose(button); button.focus();
+      });
+      return {load,offer};
+    })();
     const TOTEHMIZE=(()=>{
       const form=$('tz-steps'), options=$('tz-options'), status=$('tz-panel-status'), title=$('tz-step-title');
-      const category=$('tz-category'), list=$('tz-list'), preview=$('tz-chosen'), next=$('tz-next');
+      const picker=$('tz-picker'), unfold=$('tz-unfold'), grind=$('tz-grind'), layers=$('tz-grind-views');
+      const wings=[picker.querySelector('.tz-paper-story'),picker.querySelector('.tz-paper-vision')];
+      const viewButtons=[...picker.querySelectorAll('[data-tz-view]')];
+      const ink=picker.querySelector('.tz-paper-ink'), wet=$('tz-ink-wet'), fibers=$('tz-ink-fibers');
+      const list=$('tz-list'), preview=$('tz-chosen'), next=$('tz-next');
       const artist=$('tz-artist'), budget=$('tz-budget');
       const VIEWS={h:'habits',t:'objectives',r:'repulsions',v:'visions',w:'stories'};
       const TITLES={artwork:'Artwork',streetwear:'Streetwear'};
-      let kind='', step='box', selected=null, selectables=[], busy=false, seq=0;
+      let kind='', step='box', view='', selected=null, garment=null, selectables=[], busy=false, seq=0, frame=0;
       const message=(text,paper=false)=>{
         status.replaceChildren(document.createTextNode(text));
         if(paper){
@@ -17015,62 +17293,101 @@ window.addEventListener('pageshow',e=>{
         }
       };
       function renderList(){
-        const k=category.value;
-        selectables=listeDe(VIEWS[k]).filter(box=>clefWear(k,box));
+        selectables=view?listeDe(VIEWS[view]).filter(box=>clefWear(view,box)):[];
         list.innerHTML=selectables.map((box,i)=>'<button type="button" data-tz-box="'+i+'">'
-          +boxTotehm(k,box,{sansLoupe:true})+'</button>').join('');
-        if(!selectables.length) list.innerHTML='<p class="lv-mono">No saved elements of this type.</p>';
+          +boxTotehm(view,box,{sansLoupe:true})+'</button>').join('');
+        if(view&&!selectables.length) list.innerHTML='<p class="lv-mono">No saved elements in this view.</p>';
       }
+      function fold(){
+        cancelAnimationFrame(frame); frame=0;
+        view=''; picker.classList.remove('is-split','is-grind-open');
+        for(const wing of wings) wing.inert=true;
+        for(const button of viewButtons) button.setAttribute('aria-pressed','false');
+        layers.inert=true; grind.hidden=true; grind.setAttribute('aria-expanded','false');
+        unfold.inert=false; unfold.setAttribute('aria-expanded','false');
+        peindreEncre(ink,wet,fibers,0);
+      }
+      function split(focus){
+        picker.classList.add('is-split');
+        for(const wing of wings) wing.inert=false;
+        grind.hidden=false; unfold.inert=true; unfold.setAttribute('aria-expanded','true');
+        if(focus) grind.focus({preventScroll:true});
+      }
+      unfold.addEventListener('click',e=>{
+        if(frame||picker.classList.contains('is-split')) return;
+        const focus=e.detail===0;
+        if(RMQ.matches){ peindreEncre(ink,wet,fibers,1); split(focus); return; }
+        const start=performance.now(), duration=1150;
+        function drift(now){
+          const phase=Math.min(1,(now-start)/duration);
+          peindreEncre(ink,wet,fibers,phase);
+          if(phase>=.63&&!picker.classList.contains('is-split')) split(focus);
+          frame=phase<1?requestAnimationFrame(drift):0;
+        }
+        frame=requestAnimationFrame(drift);
+      });
+      grind.addEventListener('click',e=>{
+        layers.inert=false; picker.classList.add('is-grind-open');
+        grind.setAttribute('aria-expanded','true'); grind.hidden=true;
+        if(e.detail===0) layers.querySelector('[data-tz-view="h"]').focus({preventScroll:true});
+      });
+      picker.addEventListener('click',e=>{
+        const button=e.target.closest('[data-tz-view]');
+        if(!button) return;
+        view=button.dataset.tzView;
+        for(const candidate of viewButtons) candidate.setAttribute('aria-pressed',String(candidate===button));
+        renderList();
+      });
       function paint(focus=false){
         options.hidden=!!kind;
         $('tz-requests-open').hidden=!!kind;
         form.hidden=!kind;
         if(!kind) return;
         const choosing=step==='box', details=step==='details', reviewing=step==='review';
-        title.textContent=TITLES[kind]+' · '+({box:'Select an element',details:'Artist and budget',review:'Review'})[step];
-        $('tz-category-label').hidden=list.hidden=!choosing;
+        title.textContent=TITLES[kind]+' · '+({box:'Choose an element',details:'Artist and budget',review:'Review'})[step];
+        picker.hidden=list.hidden=!choosing;
         preview.hidden=choosing;
         if(choosing) renderList();
         else preview.innerHTML=boxTotehm(selected.k,selected.box,{sansLoupe:true});
         for(const [input,label] of [[artist,$('tz-artist-label')],[budget,$('tz-budget-label')]]){
           label.hidden=input.disabled=!details;
         }
-        $('tz-terms').hidden=$('tz-review').hidden=!reviewing;
+        $('tz-terms').hidden=$('tz-review').hidden=!reviewing||kind!=='artwork';
         next.hidden=choosing;
         next.disabled=busy;
         next.textContent=reviewing?(kind==='artwork'?'Submit request':'Continue to Higher Boutique'):'Review request';
         $('tz-back').disabled=busy;
-        if(focus) title.focus({preventScroll:true});
+        if(focus){ $('tz-panel').scrollTop=0; title.focus({preventScroll:true}); }
       }
       function reset(){
-        seq++; kind=''; step='box'; selected=null; busy=false; selectables=[];
-        form.reset(); list.replaceChildren(); preview.replaceChildren();
+        seq++; kind=''; step='box'; selected=null; garment=null; busy=false; selectables=[];
+        fold(); form.reset(); list.replaceChildren(); preview.replaceChildren();
         message(''); paint();
       }
-      async function start(type){
-        if(!me||guest()||!inscrit()){ signinFrom('h',()=>start(type)); return; }
+      async function start(type,offer){
+        if(!me||guest()||!inscrit()){ signinFrom('h',()=>start(type,offer)); return; }
         const n=++seq, uid=me.id;
         message('Loading your TOTEHM…');
         await loadTotehm(false);
         if(n!==seq||uid!==me?.id||vue!=='h') return;
         if(!totehmLoaded){ message('Your TOTEHM could not be loaded. Try again.'); return; }
-        kind=type; message(''); paint(true);
+        kind=type; garment=offer; message(''); paint(true);
       }
       options.addEventListener('click',e=>{
-        const button=e.target.closest('button[data-tz]'); if(button) start(button.dataset.tz);
+        const button=e.target.closest('button[data-tz]');
+        if(!button) return;
+        const type=button.dataset.tz, offer=type==='streetwear'?CATALOGUE.offer():null;
+        if(type==='streetwear'&&!offer) return;
+        start(type,offer);
       });
-      category.addEventListener('change',renderList);
       list.addEventListener('click',e=>{
         const button=e.target.closest('[data-tz-box]');
         if(!button) return;
-        const k=category.value, box=selectables[Number(button.dataset.tzBox)], ref=clefWear(k,box);
+        const box=selectables[Number(button.dataset.tzBox)], ref=clefWear(view,box);
         if(!ref) return;
-        selected={k,box,ref};
+        selected={k:view,box,ref};
         step=kind==='artwork'?'details':'review';
-        if(kind==='streetwear'){
-          form.requestSubmit();
-          return;
-        }
+        if(kind==='streetwear'){ form.requestSubmit(); return; }
         paint(true);
       });
       $('tz-back').addEventListener('click',()=>{
@@ -17096,19 +17413,22 @@ window.addEventListener('pageshow',e=>{
         busy=true;
         message(street?'Opening Higher Boutique…':'Submitting your request…');
         paint();
-        if(street){ $('tz-review').hidden=true; $('tz-terms').hidden=true; }
         const {data,error}=street?await sb.rpc('totehmization_handoff',payload):await sb.rpc('totehmization_submit',{
           ...payload,p_kind:'artwork',p_artist:artistName,p_budget_cents:cents
         });
         if(n!==seq||uid!==me?.id||vue!=='h') return;
         if(street&&typeof data?.token==='string'&&!error){
-          ssoVersDomaine(sb,'boutique',BOUTIQUE+'/?request='+encodeURIComponent(data.token));
+          const url=new URL('/',BOUTIQUE);
+          url.searchParams.set('request',data.token);
+          if(garment) url.hash=new URLSearchParams(garment).toString();
+          ssoVersDomaine(sb,'boutique',url.href);
           return;
         }
         if(!street&&data?.id&&!data.error&&!error){ reset(); message('Artwork request sent.'); return; }
         busy=false;
+        if(street) step='box';
+        paint(street);
         const reason=data?.error||error?.message;
-        if(street){ step='box'; paint(true); } else paint();
         message(({paper_required:'A confirmed TOTEHM Paper is required to submit this request.',
           active_request:'You already have an active Totehmization request.',
           box_unavailable:'This element is unavailable. Select another.',
@@ -18101,11 +18421,7 @@ function installerBoutonsPerfo(selecteur){
         let masque=null, couche=null, phase=0, raf=0;
         function peindre(p){
           phase=p;
-          couche.style.opacity=1-Math.pow(p,1.35);
-          couche.classList.toggle('is-diffusing',p>0&&p<1);
-          // La diffusion prend de l'ampleur avant que la trace se fonde dans le navy.
-          mouille.setAttribute('stdDeviation',(p*3.4).toFixed(2));
-          fibres.setAttribute('scale',(Math.sin(p*Math.PI/2)*15).toFixed(2));
+          peindreEncre(couche,mouille,fibres,p);
         }
         function poser(papier){
           masque=document.createElement('span'); masque.className='lvh-ink-mask';

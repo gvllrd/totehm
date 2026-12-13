@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { launch, page, USER } from './harness.mjs';
 
@@ -8,8 +8,23 @@ const out = process.argv[2];
 if (out) await mkdir(out, { recursive: true });
 const browser = await launch();
 const habit = { id: 'sunrise', t: 'Run before sunrise', t0: 'Run before sunrise', is: ['flow'] };
-const tables = { profiles: [{ pseudo: 'tester' }], totehms: [{ user_id: USER.id, habits: [habit], vis: 'private' }] };
+const photo = await readFile(new URL('../../boutique/assets/discover/cloth-front.webp', import.meta.url));
+const photoUrl = 'https://www.higher.boutique/catalog-fixture.webp';
+const garment = { id: '10000000-0000-4000-8000-000000000001', title: 'Higher Champion Sweatshirt',
+  image_url: photoUrl, max_pieces: 177, claimed: 0, printful_variant_map: { L: { availability: 'active' }, S: {}, M: {}, XL: {}, '2XL': {} } };
+const second = { id: '10000000-0000-4000-8000-000000000002', title: "Men's Champion T-Shirt",
+  max_pieces: 155, claimed: 5, printful_variant_map: { S: { availability: 'inactive' }, XL: {} } };
+const tables = { totehm_cloth_support: [garment, second], profiles: [{ pseudo: 'tester' }], totehms: [{ user_id: USER.id, habits: [habit], vis: 'private' }] };
 const take = (page, name) => out && page.screenshot({ path: join(out, name + '.png') });
+const openPicker = async (pg, motion = false) => {
+  await pg.getByRole('button', { name: 'Unfold my TOTEHM' }).click();
+  if (motion) {
+    await pg.waitForFunction(() => Number(document.querySelector('#tz-ink-fibers').getAttribute('scale')) > 0);
+    await take(pg, 'com-paper-ink');
+  }
+  await pg.getByRole('button', { name: 'My Grind', exact: true }).click();
+  await pg.getByRole('button', { name: 'Habits', exact: true }).click();
+};
 const idle = (page, view) => page.waitForFunction(view => window.__totehm_lv?.().vue === view && !window.__totehm_lv().bouge, view);
 
 try {
@@ -19,6 +34,12 @@ try {
       intermediary_cents: 0, vat_cents: 7550, total_cents: 84050, terms: 'Delivery after a signed proof.' };
     const { pg, log, ctx } = await page(browser, {
       dir: 'com', origin, tables, viewport, hasTouch,
+      network: url => {
+        if (url.href === photoUrl) return { status: 200, contentType: 'image/webp', body: photo };
+        if (url.hostname === 'www.higher.boutique' && url.pathname === '/')
+          return { status: 200, contentType: 'text/html', body: '<!doctype html><title>Higher fixture</title>' };
+        return null;
+      },
       rpc: {
         figher_access: { signed_in: true, member: true },
         my_landing: { signed_in: true, pseudo: 'tester', thp: true },
@@ -56,7 +77,31 @@ try {
     await idle(pg, 'c');
     await pg.keyboard.press('ArrowUp');
     await idle(pg, 'h');
-    await pg.getByRole('button', { name: /Artwork/ }).click();
+    if (device === 'desktop') await pg.emulateMedia({ reducedMotion: 'reduce' });
+    await pg.getByText(garment.title, { exact: true }).waitFor();
+    assert.equal(await pg.locator('#tz-collection-stock').textContent(), '327 pieces left');
+    assert.equal(await pg.locator('#tz-garment-stock').textContent(), '177 / 177 pieces left');
+    assert.deepEqual(await pg.getByRole('radio').allTextContents(), ['S', 'M', 'L', 'XL', '2XL']);
+    await pg.waitForFunction(() => document.querySelector('#tz-garment-image img').naturalWidth > 0);
+    await take(pg, `com-streetwear-${device}`);
+    await pg.getByRole('button', { name: 'Next garment', exact: true }).click();
+    await pg.getByText(second.title, { exact: true }).waitFor();
+    assert.equal(await pg.getByRole('radio', { name: 'S', exact: true }).isDisabled(), true);
+    await pg.getByRole('button', { name: 'Previous garment' }).click();
+    await pg.getByRole('button', { name: 'Hand Painting', exact: true }).click();
+    assert.equal(await pg.getByRole('link', { name: 'Open Hand Painting' }).getAttribute('href'), 'https://www.higher.boutique/luxury');
+    await pg.getByRole('button', { name: 'Streetwear', exact: true }).click();
+    await pg.locator('[data-tz="artwork"]').click();
+    await openPicker(pg, device === 'mobile');
+    if (device === 'desktop') assert.equal(await pg.locator('#tz-ink-fibers').getAttribute('scale'), '15.00');
+    for (const label of ['Objectives', 'Repulsions', 'My Story', 'My Vision']) {
+      const view = pg.getByRole('button', { name: label, exact: true });
+      await view.click();
+      assert.equal(await view.getAttribute('aria-pressed'), 'true');
+      await pg.getByText('No saved elements in this view.').waitFor();
+    }
+    await pg.getByRole('button', { name: 'Habits', exact: true }).click();
+    await take(pg, `com-paper-views-${device}`);
     await pg.locator('#tz-list').getByRole('button', { name: /Run before sunrise/ }).click();
     await pg.getByLabel('Artist').fill('An artist selected by the member');
     await pg.getByLabel('Budget in euros').fill('840.50');
@@ -110,11 +155,16 @@ try {
     await pg.waitForSelector('body.gate:not(.entered):not(.folding)');
     await pg.locator('#lvn-up').click();
     await idle(pg, 'h');
-    await pg.getByRole('button', { name: /Streetwear/ }).click();
-    const handoff = pg.waitForRequest(request => new URL(request.url()).hostname === 'www.higher.boutique');
+    await pg.getByRole('radio', { name: 'M', exact: true }).click();
+    await pg.getByRole('button', { name: 'Choose an element', exact: true }).click();
+    await openPicker(pg);
+    const handoff = pg.waitForURL(url => url.hostname === 'www.higher.boutique', { waitUntil: 'commit' });
     await pg.locator('#tz-list').getByRole('button', { name: /Run before sunrise/ }).click();
-    const next = new URL((await handoff).url());
+    await handoff;
+    const next = new URL(pg.url());
     assert.deepEqual([...next.searchParams], [['request', 'opaque-fixture']]);
+    assert.deepEqual([...new URLSearchParams(next.hash.slice(1))].filter(([key])=>key!=='sso'),
+      [['garment', garment.id], ['size', 'M']]);
     assert.deepEqual(log.rpc.find(entry => entry.name === 'totehmization_handoff').body, { p_box_kind: 'habit', p_box_ref: habit.t });
     console.log(`PASS ${device} · Paper, Artwork, native central boxes, Media, Spots and opaque handoff`);
     await ctx.close();
@@ -125,7 +175,7 @@ try {
   await pg.locator('#lvn-up').click();
   await idle(pg, 'h');
   await pg.getByRole('button', { name: /Streetwear/ }).waitFor();
-  await pg.getByRole('button', { name: /Artwork/ }).click();
+  await pg.locator('[data-tz="artwork"]').click();
   await pg.waitForSelector('body.is-door');
   console.log('PASS guest · discovers Totehmize before sign-in');
   await ctx.close();
