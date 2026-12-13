@@ -26,7 +26,7 @@ async function unfold(pg,view='habits'){
 try{
   for(const [device,viewport,hasTouch] of [['desktop',{width:1280,height:840},false],['mobile',{width:390,height:844},true]]){
     const settings={viewport,hasTouch};
-    for(const mode of ['artwork','streetwear']){
+    for(const mode of ['artwork','streetwear','luxury']){
       const dest=mode==='artwork'?SPACE:HIGHER;
       const {pg,log,ctx}=await page(browser,{...settings,dir:'com',origin:COM,session:mode==='artwork',
         tables:{profiles:[{pseudo:'tester'}],totehms:[{user_id:USER.id,habits:[habit],vis:'private'}]},
@@ -60,11 +60,33 @@ try{
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!window.__totehm_lv().bouge);
       await pg.locator('#lvn-up').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
-      const keys=pg.locator('#lv-h .k2r');
-      assert.deepEqual(await keys.allTextContents().then(labels=>labels.map(s=>s.trim())),['Streetwear','Artwork']);
-      assert.equal(await pg.locator('#lv-h .k2k svg').count(),2);
-      assert.equal(await pg.locator('#lv-h :is(form,input,button)').count(),0);
-      await pg.waitForFunction(()=>getComputedStyle(document.getElementById('gate-asteroid')).opacity==='0');
+      assert.equal(await pg.locator('#lv-h .k2k.paper-key svg').count(),4);
+      assert.equal(await pg.locator('#lv-h :is(form,input)').count(),0);
+      assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €700/);
+      assert.match(await pg.locator('#lv-tz-streetwear').innerText(),/TOTEHM × Champion\s+From €300/);
+      assert.match(await pg.locator('#lv-tz-hand').innerText(),/Hermès · Louis Vuitton · Gucci\s+Preview · from €500/);
+      const diamond=await pg.evaluate(()=>{
+        const centre=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];};
+        const caps=[...document.querySelectorAll('#lv-totehmize .paper-key')];
+        const [info,art,street,hand]=caps.map(centre);
+        const el=document.getElementById('gate-asteroid'), [x,y]=centre(el);
+        const near=(a,b)=>Math.abs(a-b)<1.5;
+        return {
+          round:caps.every(cap=>getComputedStyle(cap).borderRadius==='50%'&&near(cap.offsetWidth,cap.offsetHeight)),
+          sides:art[0]<x&&x<street[0]&&near(art[1],y)&&near(street[1],y)&&near(art[0]+street[0],2*x),
+          vertical:info[1]<y&&y<hand[1]&&near(info[0],x)&&near(hand[0],x)&&near(info[1]+hand[1],2*y),
+          visible:getComputedStyle(el).opacity==='1'
+        };
+      });
+      assert(Object.values(diamond).every(Boolean),JSON.stringify(diamond));
+      assert(await paper.evaluate(el=>el===document.getElementById('gate-asteroid')));
+      const info=pg.getByRole('button',{name:'What is Totehmization?'});
+      await info.click();
+      assert.equal(await info.getAttribute('aria-expanded'),'true');
+      assert(await pg.getByRole('region',{name:'What is Totehmization?'}).isVisible());
+      await pg.keyboard.press('Escape');
+      assert.equal(await info.getAttribute('aria-expanded'),'false');
+      assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'h');
       await take(pg,'com-totehmize-'+device);
       await pg.locator('#lvn-dn').click();
       await pg.waitForTimeout(80);
@@ -74,16 +96,16 @@ try{
       await pg.locator('#lvn-up').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
       const navigation=pg.waitForURL(url=>url.origin===dest);
-      await pg.getByRole('link',{name:mode==='artwork'?'Artwork':'Streetwear',exact:true}).click();
+      await pg.locator(mode==='luxury'?'#lv-tz-hand':'#lv-tz-'+mode).click();
       await navigation;
       const url=new URL(pg.url());
       assert.equal(url.pathname,mode==='artwork'?'/artwork':'/');
-      assert.deepEqual([...url.searchParams],mode==='streetwear'?[['mode','streetwear']]:[]);
+      assert.deepEqual([...url.searchParams],mode==='artwork'?[]:[['mode',mode]]);
       assert.equal(new URLSearchParams(url.hash.slice(1)).get('sso'),mode==='artwork'?'a'.repeat(64):null);
       assert.equal(log.rpc.some(x=>x.name==='totehmization_handoff'||x.name==='totehmization_submit'),false);
       assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
       await ctx.close();
-      console.log('PASS COM → '+mode+' · '+device+' · deux touches et sélection sur le domaine de commande');
+      console.log('PASS COM → '+mode+' · '+device+' · losange, Paper posé, fiche i et destination');
     }
 
     for(const direct of [false,true]){

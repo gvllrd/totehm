@@ -126,7 +126,7 @@ try{
   }
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'h');
-  ok(await pg.getByRole('link',{name:'Artwork',exact:true}).isVisible(),nom+' · ↑ ouvre Totehmize');
+  ok(await pg.getByRole('link',{name:/on artwork/i}).isVisible(),nom+' · ↑ ouvre Totehmize');
   await pg.keyboard.press('ArrowDown');
   await idle(pg,'c');
   await pg.locator('#gate-enter').click();

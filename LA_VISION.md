@@ -24,7 +24,7 @@ Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel 
 
 | domaine | dossier | fonction |
 |---|---|---|
-| totehm.com | `com/` | l'écosystème : les 5 vues, la creator economy (s'abonner à un membre = entrer dans son écosystème), la recherche d'un ÉCOSYSTÈME ; ↑ Totehmize : deux touches ouvrent Space pour Artwork et HIGHER pour Streetwear. Le membre choisit l’élément de son TOTEHM sur le domaine de commande. |
+| totehm.com | `com/` | l'écosystème : les 5 vues, la creator economy (s'abonner à un membre = entrer dans son écosystème), la recherche d'un ÉCOSYSTÈME ; ↑ Totehmize : le Paper rejoint un losange de quatre touches. Artwork ouvre Space, Streetwear ouvre HIGHER, Hand-painting présente les pièces éligibles et la touche i explique le principe. Le choix de l’élément se fait sur le domaine de commande. |
 | figher.club | `club/` | le prolongement de la vue de droite de totehm.com, référence sur ordinateur et mobile. Radar remplace Map, Grid et les commandes gardent leur architecture. START ouvre le Discover du Club. My Grind retrouve des Habits semblables et leur stratégie |
 | higher.boutique | `boutique/` | Streetwear Totehmisé sur une page. Centre TOTEHM · ← Cloth · → Artist · ↑ Name · ↓ Budget. Un artiste interprète l’élément choisi après accord. Decode conserve la signature et les droits de publication. Les commandes historiques se poursuivent. |
 | totehm.space | `space/` | Lisbonne, New York et Origins forment l’expérience artistique. Le TOTEHM Paper est un exemplaire numéroté à 300 € en vente primaire après validation. La cible de tirage est de 777 000. Découverte, achat et Stoner sont accessibles sur mobile. Les scènes immersives restent sur ordinateur. |

@@ -195,16 +195,17 @@ try{
   await pg.click('#lvn-lf');await vers(pg,'c');ok((await lv(pg)).vue==='c','le chevron ← ramène au centre');
   ok(!erreurs(log).length,'doigt : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 3 · EN HAUT : les deux touches de Totehmize ; choix des éléments sur les sites de destination.
+ // ── 3 · EN HAUT : le Paper rejoint les quatre touches de Totehmize.
  for(const reduit of [false,true]){
   const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   if(reduit) await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
   await pg.locator('#lvn-up').click();await vers(pg,'h');
   const links=pg.locator('#lv-h a');
-  ok(await links.count()===2&&await links.nth(0).getAttribute('href')==='https://www.higher.boutique/?mode=streetwear'
-    &&await links.nth(1).getAttribute('href')==='https://www.totehm.space/artwork',
-    '↑ Totehmize : Streetwear et Artwork ouvrent leur domaine');
+  ok(await links.count()===3&&await links.nth(0).getAttribute('href')==='https://www.totehm.space/artwork'
+    &&await links.nth(1).getAttribute('href')==='https://www.higher.boutique/?mode=streetwear'
+    &&await links.nth(2).getAttribute('href')==='https://www.higher.boutique/?mode=luxury',
+    '↑ Totehmize : Artwork, Streetwear et Hand-painting');
   ok((await lv(pg)).ramifications.pistes===0,'le Tree se retire de la vue du haut');
   await pg.locator('#lvn-dn').click();await vers(pg,'c');
   ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');

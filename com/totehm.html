@@ -2187,7 +2187,7 @@ body.gate.entered #gate-door{opacity:0;visibility:hidden}
   letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.62);
   margin-top:2px;animation:breathe 4.2s ease-in-out infinite}
 body.paysage #gate-open{display:none}
-body.paysage #gate-turn{display:block}
+body.paysage:not(.lv-h) #gate-turn{display:block}
 body.paysage #gate-enter{pointer-events:none}
 /* La phrase « By opening your Totehm… » sous le bouton faisait lire un
    contrat au moment d'entrer. Le lien reste — obligation — mais au coin,
@@ -2907,7 +2907,6 @@ body.folding.is-pose #lv{opacity:1}
 body.gate.folding.is-pose:not(.is-aspire) #lv-ram{opacity:1;transition:opacity .45s ease,transform .7s cubic-bezier(.15,.65,.3,1)}
 .lv-pane{position:absolute;inset:0;opacity:0;visibility:hidden;
   transition:opacity .4s ease,transform .55s var(--gate-ease),visibility 0s linear .55s}
-#lv-h{transform:translateY(12px)}
 #lv-g{transform:translateX(-22px)}#lv-d{transform:translateX(22px)}
 body.lv-h #lv-h,body.lv-b #lv-b,body.lv-g #lv-g,body.lv-d #lv-d{opacity:1;visibility:visible;transform:none;
   transition:opacity .45s ease .16s,transform .6s var(--gate-ease) .1s}
@@ -2920,7 +2919,7 @@ body.lv-g #lv-g,body.lv-d #lv-d{transition:opacity .4s ease .62s,transform .5s v
 body.lv-g #lv-proc,body.lv-g #lv-slogan{opacity:0}
 /* → LES SPOTS : le papier est docké en haut comme à gauche ; le processeur et le badge s'effacent. */
 body.lv-d #lv-proc,body.lv-d #lv-slogan{opacity:0}
-body.lv-h #lv-proc,body.lv-h #lv-slogan,body.lv-h #gate-asteroid{opacity:0;pointer-events:none}
+body.lv-h #lv-proc,body.lv-h #lv-slogan{opacity:0;pointer-events:none}
 body:is(.lv-h,.lv-b) #gate-enter{visibility:hidden;pointer-events:none}
 .lv-pane .lv-act{pointer-events:auto}
 .lv-mono{font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;color:#9a9aa2;text-align:center}
@@ -2939,11 +2938,29 @@ body.lv-b.lv-mb #lv-slogan{opacity:0}
 
 #lv-totehmize,#lv-get-higher{position:absolute;inset:max(12px,env(safe-area-inset-top)) 0 var(--lvj-h);
   width:max-content;height:max-content;margin:auto}
-#lv-totehmize{display:flex;align-items:center;gap:clamp(28px,10vw,94px)}
-#lv-totehmize .k2r{gap:9px;padding:8px;min-width:76px;text-decoration:none}
-#lv-totehmize .k2k{--k2r-w:clamp(44px,9vw,54px);--k2r-h:var(--k2r-w);
-  display:grid;place-items:center;color:#8a8a92}
-#lv-totehmize svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:square;stroke-linejoin:miter}
+#lv-totehmize{--tz-key:clamp(56px,16vw,68px);--tz-step:clamp(94px,12vw,118px);--tz-paper:clamp(62px,18vw,82px);
+  display:grid;grid-template-columns:repeat(3,max(80px,var(--tz-step)));grid-template-rows:repeat(2,var(--tz-step)) auto;
+  justify-items:center;align-items:start}
+#lv-totehmize .k2r{--k2r-w:var(--tz-key);--k2r-h:var(--tz-key);gap:7px;min-width:44px;min-height:44px;
+  justify-content:flex-start;text-align:center;text-decoration:none;touch-action:manipulation}
+#lv-totehmize .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
+#lv-totehmize .paper-key>svg:not(.higher-info-icon){width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.6}
+#lv-totehmize .paper-key>.higher-info-icon{width:60%;height:60%}
+#lv-totehmize .k2l{display:block;--com-key-label:#e4e4ed;letter-spacing:.08em;line-height:1.3}
+#lv-totehmize .tz-key-detail{display:block;color:#a6a6b0;font:400 10px/1.35 'Space Mono',monospace}
+#lv-tz-streetwear .tz-key-detail{white-space:nowrap}
+#lv-tz-info-key{grid-area:1/2}
+#lv-tz-artwork{grid-area:2/1}
+#lv-tz-streetwear{grid-area:2/3}
+#lv-tz-hand{grid-column:1/-1;grid-row:3}
+#lv-tz-paper{grid-area:2/2;width:var(--tz-paper);aspect-ratio:1;margin-top:calc((var(--tz-key) - var(--tz-paper)) / 2)}
+#lv-tz-info{inset:calc(var(--tz-key) + 12px) 0 auto;margin-inline:auto;width:min(100%,340px);
+  color:#e4e4ed;font:400 11px/1.55 'Space Mono',monospace}
+@media(max-height:520px){
+  #lv-totehmize{--tz-key:clamp(34px,10dvh,46px);--tz-step:clamp(52px,calc((100dvh - var(--lvj-h) - 96px) / 2),104px);
+    --tz-paper:clamp(44px,12dvh,60px)}
+  #lv-totehmize .k2r{gap:4px}
+}
 #lv-get-higher{display:grid;justify-items:center;gap:clamp(6px,1.8dvh,14px);
   padding:10px;color:#8a8a92;text-decoration:none}
 #lv-get-higher:focus-visible,#lv-totehmize .k2r:focus-visible{outline:1px solid #8a8a92;outline-offset:3px}
@@ -5325,14 +5342,30 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
     <section class="lv-pane" id="lv-h" aria-label="Totehmize" inert>
       <div id="lv-totehmize">
-        <a class="k2r lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
-          <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg></span>
-          <span class="k2l">Streetwear</span>
+        <button id="lv-tz-info-key" class="k2r lv-act higher-info-key" type="button" aria-label="What is Totehmization?"
+          aria-expanded="false" aria-controls="lv-tz-info">
+          <span class="k2k paper-key" aria-hidden="true"></span>
+        </button>
+        <a id="lv-tz-artwork" class="k2r lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
+          <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM6 16l4-4 3 3 2-2 3 3M15 8h1"/></svg></span>
+          <span class="k2l">Totehmization<br>on artwork</span>
+          <span class="tz-key-detail">From €700</span>
         </a>
-        <a class="k2r lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
-          <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM6 16l4-4 3 3 2-2 3 3M15 8h1"/></svg></span>
-          <span class="k2l">Artwork</span>
+        <span id="lv-tz-paper" aria-hidden="true"></span>
+        <a id="lv-tz-streetwear" class="k2r lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
+          <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg></span>
+          <span class="k2l">Totehmization<br>on streetwear</span>
+          <span class="tz-key-detail">TOTEHM × Champion<br>From €300</span>
         </a>
+        <a id="lv-tz-hand" class="k2r lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=luxury">
+          <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 13 8-8a2 2 0 0 1 3 3l-8 8m-3-3 3 3m-3-3c-3 0-5 2-5 6 4 0 8-1 8-3"/></svg></span>
+          <span class="k2l">Hand-painting</span>
+          <span class="tz-key-detail">Hermès · Louis Vuitton · Gucci<br>Preview · from €500</span>
+        </a>
+        <div id="lv-tz-info" class="higher-info lv-act" role="region" aria-label="What is Totehmization?" hidden>
+          <p>Choose an element of your TOTEHM. An artist interprets it as an original artwork, on a Champion garment, or by hand-painting a piece you own.</p>
+          <p>Hand-painting is a preview. Higher Boutique handles existing projects.</p>
+        </div>
       </div>
     </section>
 
@@ -10988,7 +11021,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-13-vues-simples-arret';
+const BUILD='2026-12-13-totehmize-losange';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -16075,6 +16108,8 @@ window.addEventListener('pageshow',e=>{
       return v;
     };
     body.classList.add('lv-c');
+    const tzInfoKey=$('lv-tz-info-key'), tzInfoPanel=$('lv-tz-info');
+    const tzInfo=creerInfoHigher($('lv-totehmize'),tzInfoKey,tzInfoPanel,{placementCSS:true});
 
     function cadrer(el){
       const r=el.getBoundingClientRect();
@@ -16103,6 +16138,7 @@ window.addEventListener('pageshow',e=>{
       $('lv-h').inert=v!=='h';
       $('lv-b').inert=v!=='b';
       $('gate-asteroid').inert=v==='h'||v==='b';
+      if(v!=='h') tzInfo.fermer();
       /* Dans les vues latérales, un tap sur le papier le ramène au centre et le déploie. */
       body.classList.toggle('papier-haut',v==='g'||v==='d');
       sloganPour(v); peindreNav();
@@ -16110,12 +16146,12 @@ window.addEventListener('pageshow',e=>{
     }
 
     /* ── LE SOCLE suit le papier : `--skx/--sky/--sks` (la transition CSS fait le reste) ── */
-    function cibleProfil(){ const p=profil(), w=PAPIER.chez().w||110; return {x:p.x, y:p.y, s:p.d/w}; }
-    /* ── LE TOTEHM SORT DU CENTRE ET SE CALE EN HAUT, CENTRÉ (Wah, 19/10 quater, d'après
-       figher.club) : sur mes shorts ET sur mes spots, c'est le MÊME objet qui voyage — comme il
-       devient un profil en bas, comme il se pose sur la langue en haut. Un tap dessus ouvre le
-       choix d'une Box : les CINQ vues à gauche (un média s'attribue à n'importe quel élément),
-       les HABITS seules à droite (un spot n'appartient qu'à une Habit). */
+    function ciblePapier(v){
+      if(v==='c') return null;
+      if(v==='g'||v==='d') return cibleHaut();
+      const p=v==='h'?cadrer($('lv-tz-paper')):profil(), w=PAPIER.chez().w||110;
+      return {x:p.x,y:p.y,s:p.d/w};
+    }
     const DOCK_Y=34;
     function cibleHaut(){ const w=(PAPIER.chez()||{}).w||110;
       return {x:W()/2, y:DOCK_Y+6, s:Math.max(.18,44/w)}; }
@@ -16228,8 +16264,7 @@ window.addEventListener('pageshow',e=>{
         if(de==='g') SH.fermer(); else if(de==='d') SPOTS.fermer();
         if(v==='g'){ SH.ouvrir(); if(!RO) chargerSources(); } else if(v==='d') SPOTS.ouvrir();
         poser(v); socle(v);
-        const cible=v==='b'?cibleProfil():v==='c'?null:cibleHaut();
-        const parti=PAPIER.glisser(cible,{ms:v==='b'?820:de==='b'?720:640,fin:fini});
+        const parti=PAPIER.glisser(ciblePapier(v),{ms:v==='b'?820:de==='b'?720:640,fin:fini});
         if(!parti){ console.warn('[lv] aller: le papier refuse le voyage ('+de+' → '+v+')'); fini(); }
       }catch(err){ console.error('[lv] aller '+de+' → '+v,err); fini(); }
     }
@@ -16429,8 +16464,7 @@ window.addEventListener('pageshow',e=>{
       if(bouge) return;
       sloganPour(vue); socle(vue);
       RAM.peindre(vue);          /* le réseau est en pixels : il se refait */
-      if(vue==='b') PAPIER.glisser(cibleProfil(),{ms:1});
-      else if(vue==='h') PAPIER.glisser(cibleHaut(),{ms:1});
+      if(vue==='b'||vue==='h') PAPIER.glisser(ciblePapier(vue),{ms:1});
     });
 
     /* ── LES GESTES : flèches ↑ ↓ et Échap, trackpad et molette, doigt, deux chevrons — sur tout l'atterrissage,
@@ -16530,6 +16564,7 @@ window.addEventListener('pageshow',e=>{
         const d=e.key==='ArrowLeft'?'g':'d'; if(voisin(d)||visiteurAuCentre()){ e.preventDefault(); demander(d); } else sansVoisin(d);
         return; }
       if(e.key==='Escape'){
+        if(!tzInfoPanel.hidden){ e.preventDefault(); tzInfo.fermer(); tzInfoKey.focus({preventScroll:true}); return; }
         if(vue!=='c'){ e.preventDefault(); aller('c'); }
         else if(mode==='members'){ e.preventDefault(); choisirMode('mine'); } }
     },{capture:true});
