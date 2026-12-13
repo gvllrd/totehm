@@ -3190,9 +3190,8 @@ body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-aux-keys button{min-height:44px;min-width:48px;padding:4px;touch-action:manipulation}
 #lv-search-k{grid-column:1}
 #lv-great{grid-column:2}
-#lv-aux-keys .k2l{font-size:8px;letter-spacing:.07em;color:#d2d2da}
 body.lv-mb :is(#lv-search-k,#lv-tree-home){display:none}
-#lv-tree-k[aria-pressed="true"],#lv-tree-home[aria-pressed="true"] .k2l{color:#fff}
+#lv-tree-k[aria-pressed="true"]{color:#fff}
 
 /* ══ LES COMMANDES DE LA VUE SPOTS — tools/spot_front.css ══ */
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select{
@@ -11262,7 +11261,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-13-accueil-espacement';
+const BUILD='2026-12-13-accueil-libelles';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
