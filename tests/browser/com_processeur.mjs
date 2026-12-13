@@ -57,8 +57,8 @@ try{
       mine:q('#lv-m-sel').getClientRects().length>0,
       /* 18/10 : le nom a quitté l'atterrissage — il ne vit QUE sur la face verso du papier (Wah). */
       sigAbs:!q('#ast-sig'),connAbs:!q('#conn-bar'),
-      actions:[...document.querySelectorAll('#lv-keys .k2r')].filter(b=>b.getClientRects().length).length,
-      bouche:getComputedStyle(q('#gate-mouth')).opacity,
+      actions:[...document.querySelectorAll('#lv-c-acts .k2r')].filter(b=>b.getClientRects().length).length,
+      bouche:!!q('#gate-mouth'),
       /* Les pointes hautes touchent l'écran ; au repos le tronc descend DROIT (19/11 : plus d'image ADVISORY, la porte prend
          sa place quand elle s'ouvre — com_porte_tronc) et les racines enveloppent les côtés et le dessous de la manette. */
       arbre:(()=>{const P=q('#gate-asteroid').getBoundingClientRect(),jb=q('#lvj-box').getBoundingClientRect(),J={x:jb.x+jb.width/2,y:jb.y+jb.height/2};
@@ -118,7 +118,7 @@ try{
   ok(!c.partis.length,'plus de manette, plus de galaxie, plus de radar (balisage retiré) '+c.partis.join(','));
   ok(c.cotes===2&&c.up==='Quick capture'&&c.dn==='My dashboard'&&c.lf==='Media'&&c.rt==='Spots'&&!c.mine,
      'les quatre chevrons de navigation, sans retour à Mine sur son propre atterrissage');
-  ok(c.sigAbs&&c.connAbs&&c.actions===(tel?2:3)&&c.bouche==='0',
+  ok(c.sigAbs&&c.connAbs&&c.actions===(tel?2:3)&&!c.bouche,
     'le nom reste au verso et Tree et Greatness sont disponibles au centre');
   await pg.screenshot({path:OUT+'/proc_centre_'+(tel?'tel':'ordi')+'.png'});
   await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:8000}).catch(()=>{});
@@ -195,45 +195,20 @@ try{
   await pg.click('#lvn-lf');await vers(pg,'c');ok((await lv(pg)).vue==='c','le chevron ← ramène au centre');
   ok(!erreurs(log).length,'doigt : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 3 · EN HAUT : GET HIGHER, la bouche du 12/10 — le papier sur la langue, « Get [Higher] » l'avale → la boutique ──
+ // ── 3 · EN HAUT : les deux touches de Totehmize ; choix des éléments sur les sites de destination.
  for(const reduit of [false,true]){
   const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   if(reduit) await pg.emulateMedia({reducedMotion:'reduce'});
-  /* 26/11 : l'arbre part ÉTEINT (Wah) — ce test MESURE son dessin, il l'allume donc. */
-  await pg.addInitScript(()=>{ try{ localStorage.setItem('totehm_tree','1'); }catch(_){} });
-  await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1000);
-  await pg.click('#lvn-dn');await vers(pg,'h');await pg.waitForTimeout(500);
-  const h=await pg.evaluate(()=>{const q=s=>document.querySelector(s),m=q('#gate-mouth').getBoundingClientRect(),p=q('#gate-asteroid').getBoundingClientRect(),g=q('#lv-slogan').getBoundingClientRect();
-    return {op:getComputedStyle(q('#gate-mouth')).opacity,ouverte:window.__totehm_lsd.bouche,haut:m.top<120,
-      papier:p.top>m.top&&p.bottom<m.bottom+30&&p.width<60,get:q('#lv-slogan .lvs-get').textContent,getOp:getComputedStyle(q('#lv-slogan .lvs-get')).opacity,
-      dessous:g.top>p.bottom,badge:!!q('#lv-slogan use[href="#higher-badge"]'),socle:getComputedStyle(q('#lv-socket')).opacity,tab:q('#lv-slogan').tabIndex};});
-  ok(h.op==='1'&&h.ouverte&&h.haut&&h.papier,(reduit?'mouvement réduit · ':'')+'↑ Get Higher : la bouche EN HAUT, ouverte, le papier rapetissé sur la langue');
-  ok(h.get==='Get'&&h.getOp==='1'&&h.badge&&h.dessous&&h.tab===0&&h.socle==='0','« Get [Higher] » sous la langue (le badge SVG), LE bouton ; le socle s\'efface '+JSON.stringify(h));
-  /* 20/10 septies — LE CERVEAU VIBRE : les sept couleurs pleines, rouge lent et ample → violet rapide et fin ;
-     placé SOUS la vente, au-dessus de la manette ; immobile si le mouvement est réduit. */
-  const cv=async()=>pg.evaluate(()=>{const g=[...document.querySelectorAll('#lv-ram g')],r=window.__totehm_lv().ramifications,
-    se=document.getElementById('lv-sell').getBoundingClientRect(),jo=document.getElementById('lvj-box').getBoundingClientRect(),
-    ys=g.flatMap(e=>e.querySelector('path').getAttribute('d').split(/[ML]/).filter(Boolean).map(t=>+t.trim().split(' ')[1]));
-    return {r,d:g.map(e=>e.querySelector('path').getAttribute('d')),cols:g.map(e=>e.querySelector('path').getAttribute('stroke')),
-      ops:g.map(e=>getComputedStyle(e).opacity),haut:Math.min(...ys),bas:Math.max(...ys),sell:se.bottom,joy:jo.top,
-      contour:document.querySelectorAll('#lv-ram .sk-c').length,puls:[...document.querySelectorAll('#lv-ram .puls')].map(e=>getComputedStyle(e).opacity)};});
-  await pg.waitForFunction(()=>!window.__totehm_lv().ramifications.enCours,null,{timeout:3000}).catch(()=>{});
-  const c1=await cv();await pg.waitForTimeout(300);const c2=await cv();
-  const fs=c1.r.ondes.map(o=>o.f), amps=c1.r.ondes.map(o=>o.amp);
-  ok(c1.r.vue==='h'&&c1.cols.length===7&&c1.cols.join()==='#E24B4A,#e48b31,#fcbe21,#639922,#1D9E75,#378ADD,#7F77DD'&&c1.ops.every(o=>o==='1')&&c1.contour===2,
-    (reduit?'mouvement réduit · ':'')+'20/10 septies · le cerveau : sept ondes, les sept couleurs PLEINES, deux hémisphères → '+JSON.stringify({c:c1.cols,o:c1.ops}));
-  ok(fs.every((f,i)=>!i||f>fs[i-1])&&fs[0]<.5&&fs[6]>3&&c1.r.ondes[6].cyc>c1.r.ondes[0].cyc*4,'20/10 septies · rouge = basse fréquence, violet = haute fréquence → '+JSON.stringify(fs));
-  ok(c1.haut>c1.sell&&c1.bas<c1.joy,'20/10 septies · le cerveau vit ENTRE la vente et la manette → '+JSON.stringify({haut:c1.haut,sell:c1.sell,bas:c1.bas,joy:c1.joy}));
-  ok(c1.puls.every(o=>o==='0'),'20/10 septies · pas d\'impulsion dans le cerveau : c\'est l\'onde qui vit');
-  if(reduit) ok(!c2.r.vibre&&c1.d.join()===c2.d.join(),'mouvement réduit · le cerveau est immobile (aucun rAF)');
-  else ok(c2.r.vibre&&c2.r.vibrations>c1.r.vibrations&&c1.d.join()!==c2.d.join(),'20/10 septies · il VIBRE (les ondes bougent d\'une image à l\'autre) → '+c2.r.vibrations);
-  if(!reduit) await pg.screenshot({path:OUT+'/proc_get_higher.png'});
-  const req=pg.waitForRequest(r=>r.url().startsWith('https://www.higher.boutique/get_higher'),{timeout:9000}).catch(()=>null);
-  await pg.click('#lv-slogan');
-  if(!reduit){await pg.waitForTimeout(900);ok((await pg.evaluate(()=>window.__totehm_lsd.langue||window.__totehm_lsd.extase)),'clic : le papier est avalé (la langue rentre avec lui)');}
-  const r=await req;
-  ok(!!r&&/\/get_higher\?from=com/.test(r.url()),'puis higher.boutique/get_higher?from=com, par le pont ('+(r&&r.url())+')');
-  ok(!erreurs(log).length,'Get Higher : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
+  await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
+  await pg.locator('#lvn-up').click();await vers(pg,'h');
+  const links=pg.locator('#lv-h a');
+  ok(await links.count()===2&&await links.nth(0).getAttribute('href')==='https://www.higher.boutique/?mode=streetwear'
+    &&await links.nth(1).getAttribute('href')==='https://www.totehm.space/artwork',
+    '↑ Totehmize : Streetwear et Artwork ouvrent leur domaine');
+  ok((await lv(pg)).ramifications.pistes===0,'le Tree se retire de la vue du haut');
+  await pg.locator('#lvn-dn').click();await vers(pg,'c');
+  ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');
+  await pg.context().close();}
 
  // ── 4 · L'ÉCOSYSTÈME D'UN MEMBRE · 18/11 ─────────────────────────────────────────────────────────────────
  // Wah : « quand l'utilisateur clique sur [Members], le verso du TOTEHM s'affiche avec le mode recherche » · « le
@@ -281,7 +256,7 @@ try{
   const e=await pg.evaluate(()=>{const q=s=>document.querySelector(s),d=window.__totehm_lv(),p=q('#gate-asteroid').getBoundingClientRect();
     return {d,pw:p.width,dos:q('#gate-card').classList.contains('is-back'),ro:document.body.classList.contains('ro'),qui:q('#lv-m-who').textContent,
       quiVu:getComputedStyle(q('#lv-m-who')).display!=='none',couleur:getComputedStyle(q('#lv-m-who')).color,
-      actions:[...document.querySelectorAll('#lv-keys .k2r')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')),
+      actions:[...document.querySelectorAll('#lv-c-acts .k2r')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')),
       pales:document.querySelectorAll('#lv-ram g.r-0').length};});
   ok(e.ro&&e.d.mode==='members'&&e.d.membre.chez&&/[?&]ro=kai3/.test(pg.url()),
     'on habite SON écosystème, sur place ('+pg.url().replace(origin,'')+')');
@@ -359,36 +334,21 @@ try{
   ok(gl.ram==='0'&&gl.run<30,'20/10 septies · arrivé : les méridiens ont quitté le globe (réseau à 0, plus longue ligne colorée '+gl.run+' px)');
   ok(!erreurs(log).length,'transformations : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 5 · EN BAS : LA CONDENSATION — seul #gl-bg tourne ; le socle devient un anneau (7 couleurs) ; le profil ──
+ // ── 5 · EN BAS : le Paper et Higher de l’accueil rejoignent la composition.
  {const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
-  /* 26/11 : l'arbre part ÉTEINT (Wah) — ce test MESURE son dessin, il l'allume donc. */
-  await pg.addInitScript(()=>{ try{ localStorage.setItem('totehm_tree','1'); }catch(_){} });
-  await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1000);
-  await pg.click('#lvn-up');await pg.waitForTimeout(260);
-  /* les ROTATIONS seules (les fondus du rail et du wordmark sont des transitions d'opacité) */
-  const mi=await pg.evaluate(()=>['gl-bg','gl-rail','gl-t','gl-wm'].map(i=>document.getElementById(i).getAnimations()
-    .filter(a=>a.effect&&a.effect.getKeyframes().some(k=>/rotate/.test(k.transform||''))).length));
-  ok(mi[0]===1&&mi[1]===0&&mi[2]===0&&mi[3]===0,'pendant la condensation, SEUL #gl-bg tourne (animations : '+mi.join(',')+')');
-  await vers(pg,'b');await pg.waitForTimeout(900);
-  const b=await pg.evaluate(()=>{const q=s=>document.querySelector(s),sk=q('#lv-socket'),cs=getComputedStyle(sk),me=q('#rf-me').getBoundingClientRect(),sr=sk.getBoundingClientRect();
-    return {tours:window.__totehm_lv().tours,rayon:cs.borderTopLeftRadius,anneau:getComputedStyle(q('#lv-socket .sk-ring')).opacity,
-      points:[...document.querySelectorAll('#lv-socket .sk-ring b')].map(b=>getComputedStyle(b).backgroundColor),
-      centre:Math.abs(sr.x+sr.width/2-(me.x+me.width/2))<3&&Math.abs(sr.y+sr.height/2-(me.y+me.height/2))<3,
-      clip:getComputedStyle(q('#ast-front')).clipPath,rail:getComputedStyle(q('#gl-rail')).opacity,wm:getComputedStyle(q('#gl-wm')).opacity,
-      t:getComputedStyle(q('#gl-t')).opacity,ram:getComputedStyle(q('#lv-ram')).opacity,slogan:getComputedStyle(q('#lv-slogan')).opacity,
-      higherCentre:(()=>{const r=q('#lv-slogan').getBoundingClientRect();return Math.abs(r.x+r.width/2-(me.x+me.width/2))<2&&Math.abs(r.y+r.height/2-(me.y+me.height/2))<2;})(),
-      tourne:q('#gl-bg').getAnimations().filter(a=>a.effect&&a.effect.getKeyframes().some(k=>/rotate/.test(k.transform||''))).length};});
-  ok(b.tours===1&&b.tourne===0,'il a tourné une fois, puis s\'est posé d\'aplomb');
-  ok(b.rayon==='50%'&&b.anneau==='1'&&b.centre&&b.points.length===7,'le socle s\'est condensé en ANNEAU autour du profil, sept points aux couleurs des intentions');
-  ok(/circle\(29\.5%/.test(b.clip)&&b.rail==='0'&&b.wm==='0'&&b.t==='1'&&b.ram==='0','le papier : un profil autour du T (le même objet), le rail et le wordmark éteints sans tourner ; les ramifications résorbées');
-  ok(b.slogan==='1'&&b.higherCentre,'le même badge Higher a voyagé du centre et reste fixe au cœur du GPT');
-  await pg.screenshot({path:OUT+'/proc_chatgpt.png'});
-  await pg.click('#lvn-dn');await pg.waitForTimeout(240);
-  const ret=await pg.evaluate(()=>document.getElementById('gl-bg').getAnimations().filter(a=>a.effect&&a.effect.getKeyframes().some(k=>/rotate/.test(k.transform||''))).length);
-  await vers(pg,'c');await pg.waitForTimeout(900);
-  const c=await pg.evaluate(()=>({clip:getComputedStyle(document.getElementById('ast-front')).clipPath,r:getComputedStyle(document.getElementById('lv-socket')).borderTopLeftRadius,ram:getComputedStyle(document.getElementById('lv-ram')).opacity}));
-  ok(ret===1&&c.r==='0px'&&c.ram==='1'&&!/29\.5/.test(c.clip),'le retour aussi est animé (#gl-bg tourne à l\'envers) : le socle carré, les ramifications');
-  ok(!erreurs(log).length,'condensation : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
+  await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
+  await pg.locator('#lvn-dn').click();await vers(pg,'b');
+  const b=await pg.evaluate(()=>{
+    const rect=id=>document.getElementById(id).getBoundingClientRect();
+    const meme=(i,j)=>{const a=rect(i),b=rect(j);return ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<2);};
+    return meme('lv-slogan','lv-higher-slot')&&meme('gate-asteroid','lv-paper-slot');
+  });
+  ok(b&&await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).getAttribute('href')==='https://www.totehm.space/stoner',
+    '↓ Get Higher : la composition ouvre Stoner et les deux objets sont posés');
+  await pg.screenshot({path:OUT+'/proc_get_higher.png'});
+  await pg.locator('#lvn-up').click();await vers(pg,'c');
+  ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');
+  await pg.context().close();}
 
  // Le pitch gratuit, les états de compte et les retours Higher sont vérifiés dans com_chatgpt.mjs.
  // Le chat retiré n'a plus de saisie, quota, ajout de Habit ou publication Spot dans cette vue.
@@ -400,12 +360,12 @@ try{
   await pg.addInitScript(()=>{ try{ localStorage.setItem('totehm_tree','1'); }catch(_){} });
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(900);
   const tr=await pg.evaluate(()=>['lv-socket','lv-b'].map(i=>getComputedStyle(document.getElementById(i)).transitionDuration));
-  await pg.keyboard.press('ArrowUp');await vers(pg,'b');
-  const b=await pg.evaluate(()=>({tours:window.__totehm_lv().tours,anim:document.getElementById('gl-bg').getAnimations().filter(a=>a.effect&&a.effect.getKeyframes().some(k=>/rotate/.test(k.transform||''))).length}));
-  await pg.keyboard.press('ArrowDown');await vers(pg,'c');
+  await pg.keyboard.press('ArrowDown');await vers(pg,'b');
+  const b=await pg.evaluate(()=>document.getElementById('gl-bg').getAnimations().length);
+  await pg.keyboard.press('ArrowUp');await vers(pg,'c');
   await pg.click('#lvn-dn');await calme(pg);await pg.waitForTimeout(600);
   const g=await lv(pg);
-  ok(tr.every(t=>/^0s/.test(t))&&b.tours===0&&b.anim===0,'mouvement réduit : aucune transition, #gl-bg ne tourne pas ('+tr.join(' ')+')');
+  ok(tr.every(t=>/^0s/.test(t))&&b===0,'mouvement réduit : aucune transition, #gl-bg ne tourne pas ('+tr.join(' ')+')');
   ok(await pg.evaluate(()=>window.__totehm_cherche().ouvert&&document.activeElement.id==='mb-q')&&!g.ramifications.enCours,'MEMBERS : le verso en recherche, la saisie est là, sans animation');
   ok(!erreurs(log).length,'mouvement réduit : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 

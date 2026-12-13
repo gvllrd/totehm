@@ -2008,18 +2008,13 @@ body:not(.gate) #gate{display:none}
    garde tout dans ses 500 premiers pixels. La colonne est ancrée en
    haut : ouvrir ou fermer la porte ne déplace pas le papier — `measure()`
    doit lire un logo immobile. */
-/* ⚠️ 04/10 : LA BOUCHE EN HAUT, LE TOTEHM PLUS BAS (Wah). Le centre du
-   papier passe à 60 % de la hauteur : au-dessus, la bouche et la place de
-   sa langue ; on monte le papier vers elle. La porte d'inscription ne
-   peut plus s'ouvrir SOUS lui (le clavier la couvrirait) : elle s'ouvre
-   AU-DESSUS, à la place de la bouche, qui se retire pendant ce temps
-   (`#gate-door`, absolue : le papier ne bouge toujours pas). */
 #gate-top-row{margin:0;gap:0}
 #gate-asteroid{z-index:2;
   position:relative;flex-shrink:0;
   width:var(--gate-size);height:var(--gate-size);
   perspective:480px;cursor:grab;touch-action:none;
-  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:opacity .25s ease}
 #gate-asteroid.tenu{cursor:grabbing}
 #gate-asteroid:has(#gate-enter:focus-visible) #gate-logo,#gate-asteroid:has(#gate-search-go:focus-visible) #gate-logo{filter:brightness(1.4)}
 @media(prefers-reduced-motion:reduce){#gate-asteroid{cursor:pointer}}
@@ -2102,30 +2097,7 @@ body.gate.entered .ast-back{visibility:hidden}
    en haut au centre (`#conn-bar`). Deux endroits pour un nom, c'est deux valeurs à tenir d'accord.
    Le VERSO garde `#ast-name` : ce n'est pas la même chose — c'est le nom qui grandit et devient la saisie.
 
-/* ══ LA BOUCHE · 15/10 : celle du 12/10 (lot A), restaurée telle quelle, EN HAUT (la vue Get Higher). ══
-   Les gris de la bouche sont ceux du dessin de Wah, au code près. Elle est dessinée par le moteur
-   (`BOUCHE`, points interpolés entre fermée et ouverte) : une transition CSS de `d` n'existe pas sur
-   Safari. Le balisage porte déjà la bouche FERMÉE. La boîte réserve la place de la langue tirée :
-   fermée, la bouche occupe son haut. Seules les lèvres sont touchables. */
-:root{--mouth-w:clamp(140px,28dvh,240px)}   /* 06/10 (ter) : toute la bouche ×1,27 */
-#gate-mouth{position:absolute;left:50%;z-index:1;
-  top:var(--mouth-top,max(52px,6dvh));   /* 21/10 : `posHaut()` la remonte et la règle sur l'écran */
-  width:var(--mouth-w);height:calc(var(--mouth-w) * 1.2353);transform:translateX(-50%);
-  background:none;border:none;padding:0;margin:0;pointer-events:none;outline:none;
-  -webkit-tap-highlight-color:transparent;transition:opacity .3s ease}
-#gate-mouth svg{display:block;width:100%;height:100%;overflow:visible}
-#m-lips{pointer-events:visiblePainted;cursor:pointer}
-#gate-mouth:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-/* La porte d'inscription ouverte, le Totehm déplié : la bouche se retire. */
-body.is-door #gate-mouth,body.gate.entered #gate-mouth{opacity:0;visibility:hidden;
-  transition:opacity .3s ease,visibility 0s linear .3s}
-body.is-door #m-lips,body.gate.entered #m-lips{pointer-events:none}
-body.paysage #gate-mouth{display:none}
-/* Pris : il passe devant tout, et l'appui long n'appelle aucun menu. */
-#gate-asteroid{-webkit-touch-callout:none}
-#gate-asteroid.is-pris{cursor:grabbing;z-index:5}
 #gate-top-row{position:relative}
-/* 07/10 : « Get [Higher] » n'apparaît plus à la place du papier — le slogan voyage (`#lv-slogan`). */
 
 /* ══ LA PORTE · 27/09/2026 ═══════════════════════════════════════════
    Pas inscrit, rien n'est permis. Elle n'existe que demandée (le tap
@@ -2899,15 +2871,13 @@ body.is-xo{overflow:hidden}
 :root{--lv-y:36dvh;--gate-hero-top:max(64px,12dvh);--sk:calc(var(--gate-size) + 6px)}
 #gate{overflow:hidden}
 #gate-top-row{margin-top:max(0px,calc(var(--lv-y) - var(--gate-size) / 2 - var(--gate-hero-top)))}
-/* ── LA BOUCHE n'existe que là-haut : opacité seule, sa boîte ne bouge pas (`BOUCHE.geo()` la mesure). ── */
-#gate-mouth{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 #lv{position:fixed;inset:0;z-index:5;pointer-events:none}
 body:not(.gate) #lv,body.entered #lv{display:none}
 /* ⚠️ 14/11 (Wah) : « quand je fais un [sign in] dans totehm.com, je veux que ce soit EN BAS DU TOTEHM, SANS
    ENLEVER LE CURSEUR qui accompagne les traits d'intention dans le tree ». `#lv` RESTE, et seuls les textes de
    l'atterrissage s'effacent — en `visibility`, jamais en `display` : la GÉOMÉTRIE ne bouge pas d'un pixel, donc
    `manche()` garde la manette à sa place ; depuis le 19/11 la porte elle-même est DANS le tronc (`placerPorte()`). */
-body.is-door #lv-c-acts,body.is-door #lv-slogan,body.is-door #lv-sell{
+body.is-door #lv-c-acts,body.is-door #lv-slogan{
   visibility:hidden;pointer-events:none}
 body.is-door #lv{pointer-events:none}
 /* ⚠️ 23/10 — LE REPLI EST LE DÉPLOIEMENT À L'ENVERS : au départ, l'atterrissage (légende, MINE/MEMBERS, badge, manette)
@@ -2937,52 +2907,53 @@ body.folding.is-pose #lv{opacity:1}
 body.gate.folding.is-pose:not(.is-aspire) #lv-ram{opacity:1;transition:opacity .45s ease,transform .7s cubic-bezier(.15,.65,.3,1)}
 .lv-pane{position:absolute;inset:0;opacity:0;visibility:hidden;
   transition:opacity .4s ease,transform .55s var(--gate-ease),visibility 0s linear .55s}
-#lv-h{transform:translateY(22px)}#lv-b{transform:translateY(-22px)}
+#lv-h{transform:translateY(12px)}
 #lv-g{transform:translateX(-22px)}#lv-d{transform:translateX(22px)}
 body.lv-h #lv-h,body.lv-b #lv-b,body.lv-g #lv-g,body.lv-d #lv-d{opacity:1;visibility:visible;transform:none;
   transition:opacity .45s ease .16s,transform .6s var(--gate-ease) .1s}
 /* ⚠️ 20/10 sexies — LES VUES DE CÔTÉ SONT LA TRANSFORMATION DU CENTRE (Wah : « on doit voir en transition, de part et
    d'autre, les 7 traits d'intention, et évidemment le Totehm »). Le contenu de ← et → n'entre donc qu'APRÈS le
    voyage : d'abord le papier qui se cale en haut et les sept traits qui se plient (`RAM.morph`), puis la vue. */
-body.lv-g #lv-g,body.lv-d #lv-d,body.lv-h #lv-h{transition:opacity .4s ease .62s,transform .5s var(--gate-ease) .55s}
+body.lv-g #lv-g,body.lv-d #lv-d{transition:opacity .4s ease .62s,transform .5s var(--gate-ease) .55s}
 /* ← MES SHORTS prend tout l'écran : le processeur et le badge s'effacent. Le NOM, lui, ne bouge jamais.
    → LES SPOTS (20/10 sexies) : le papier est docké en haut, la carte ou la grille prennent l'écran. */
 body.lv-g #lv-proc,body.lv-g #lv-slogan{opacity:0}
 /* → LES SPOTS : le papier est docké en haut comme à gauche ; le processeur et le badge s'effacent. */
 body.lv-d #lv-proc,body.lv-d #lv-slogan{opacity:0}
-body.lv-h #lv-proc,body.lv-h #lv-slogan{opacity:0}
+body.lv-h #lv-proc,body.lv-h #lv-slogan,body.lv-h #gate-asteroid{opacity:0;pointer-events:none}
 body:is(.lv-h,.lv-b) #gate-enter{visibility:hidden;pointer-events:none}
 .lv-pane .lv-act{pointer-events:auto}
 .lv-mono{font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;color:#9a9aa2;text-align:center}
-.lv-h2{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .lv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;inline-size:fit-content;padding:11px 18px;border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;font:400 12px/1.4 'Space Mono',monospace;text-decoration:none;white-space:nowrap;cursor:pointer}
 .lv-btn:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 .lv-btn svg{width:48px;height:16px;flex:none}
 .lv-note{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#6d6d74;min-height:12px;text-align:center}
-/* ── LE SLOGAN : [Higher] voyage du centre à « Get [Higher] » sous la langue (LE bouton). Posé par `sloganPour()` ; invisible tant que le module ne l'a pas posé (09/10). ── */
+/* Le même Higher passe du coin du Paper à la composition de la vue du bas. */
 #lv-slogan{position:fixed;left:0;top:0;z-index:6;width:96px;height:32px;
-  transform-origin:50% 50%;transition:transform .7s var(--gate-ease),opacity .45s ease;
-  background:none;border:0;padding:0;margin:0;color:#fff;pointer-events:none;-webkit-tap-highlight-color:transparent}
-#lv-slogan.no-anim,#lv-slogan.no-anim *{transition:none!important;animation:none!important}
+  transition:transform .7s var(--gate-ease),opacity .45s ease;pointer-events:none}
+#lv-slogan svg{display:block;width:100%;height:100%}
+#lv-slogan.no-anim{transition:none!important}
 #lv-slogan:not(.is-pose){visibility:hidden}
-#lv-slogan svg{display:block;width:96px;height:32px}
-.lvs-pre{position:absolute;top:50%;right:calc(100% + 8px);white-space:nowrap;transform:translateY(-50%)}
-.lvs-pre>span{position:absolute;top:50%;right:0;transform:translateY(-50%);opacity:0;transition:opacity .35s ease}
-.lvs-get{font-family:'Quantico',sans-serif;font-size:24px;color:#fbd5ca}
-#lv-slogan.is-h .lvs-get{opacity:1;transition-delay:.3s}
-/* « with your [TOTEHM] » : la suite du slogan, dans la vue du bas seulement (la pièce `data-tw` tourne comme partout). */
-.lvs-post{position:absolute;top:50%;left:calc(100% + 8px);white-space:nowrap;transform:translateY(-50%);opacity:0;transition:opacity .35s ease;
-  display:flex;align-items:center;font-family:'Quantico',sans-serif;font-weight:400;font-size:24px;line-height:1;color:#fff}
-.lvs-post .lvs-with{display:block;line-height:32px}
-.lvs-get{font-weight:400;line-height:32px}
-#lv-slogan.is-h .lvs-post{opacity:1;transition-delay:.3s}
-@media(max-width:360px){.lvs-post{font-size:20px}}
-body.lv-b #lv-slogan{opacity:1;pointer-events:none}
-body.lv-membre.lv-b #lv-slogan,body.lv-verrou.lv-b #lv-slogan{opacity:0}
-#lv-slogan.is-h{pointer-events:auto;cursor:pointer}
-#lv-slogan:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-#lv-slogan.is-c{opacity:.45;pointer-events:none}
-#lv-slogan.is-c .lvs-pre{opacity:0}
+#lv-slogan.is-c{opacity:.45}
+body.lv-b.lv-mb #lv-slogan{opacity:0}
+
+#lv-totehmize,#lv-get-higher{position:absolute;inset:max(12px,env(safe-area-inset-top)) 0 var(--lvj-h);
+  width:max-content;height:max-content;margin:auto}
+#lv-totehmize{display:flex;align-items:center;gap:clamp(28px,10vw,94px)}
+#lv-totehmize .k2r{gap:9px;padding:8px;min-width:76px;text-decoration:none}
+#lv-totehmize .k2k{--k2r-w:clamp(44px,9vw,54px);--k2r-h:var(--k2r-w);
+  display:grid;place-items:center;color:#8a8a92}
+#lv-totehmize svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:square;stroke-linejoin:miter}
+#lv-get-higher{display:grid;justify-items:center;gap:clamp(6px,1.8dvh,14px);
+  padding:10px;color:#8a8a92;text-decoration:none}
+#lv-get-higher:focus-visible,#lv-totehmize .k2r:focus-visible{outline:1px solid #8a8a92;outline-offset:3px}
+#lv-get-line{display:flex;align-items:center;gap:7px}
+#lv-get-word{font:400 clamp(24px,4vw,32px)/1 'Quantico',sans-serif;color:#fbd5ca}
+#lv-higher-slot{width:clamp(72px,13vw,96px);aspect-ratio:3}
+#lv-with-my{font:300 12px/1 Futura,'Jost',sans-serif;color:#8a8a92}
+#lv-paper-slot{width:clamp(48px,12dvh,88px);aspect-ratio:1}
+body.lv-mb #lv-get-higher{display:none}
+
 /* ══ LA MANETTE DE L'ATTERRISSAGE · 18/10/2026 ══════════════════════════════════════════════════
    Wah : « je veux que tu remettes le joystick sur la page d'atterrissage tout en bas centré ».
    C'est LE MÊME OBJET que dans le Totehm — quatre chevrons autour d'un manche —, et ce sont les
@@ -3039,7 +3010,7 @@ body.lv-h #lv-socket{opacity:0}
    LA GRAMMAIRE DU TRAIT D'INTENTION PUBLIÉ, À L'ÉCHELLE DE L'ÉCRAN. Dans le Totehm, une Habit porte son
    `.tick` : 2 px, plat, les sept couleurs exactes. Ici c'est la même ligne, mais elle sort du papier et
    file jusqu'aux bords : une piste par intention, ses nœuds = MES Habits de cette intention. Le réseau
-   occupe tout l'écran et se RECONFIGURE d'une vue à l'autre (centre : le circuit ; haut : le cerveau).
+   occupe tout l'écran au centre et accompagne la transition vers les vues latérales.
    **Connecté, ça vit** : une impulsion circule sur chaque piste à la période RÉELLE de son Habit (`--p`,
    sa Time frequency) — c'est le Totehm qui tourne. **Déconnecté, c'est atténué et immobile.**
    Aucun flou, aucune image, aucun rAF : deux tracés et un `stroke-dashoffset`. ── */
@@ -3078,19 +3049,14 @@ body.gate.lv-c #lv-ram circle{opacity:1;transition:opacity .35s ease calc(var(--
 body.gate:not(.member) #lv-ram .r-0{opacity:.62} /* sans compte, rien n'est un trou : le réseau est en veille */
 #lv-ram .r-0 rect{display:none}
 #lv-ram .r-0 rect.pin{display:inline}            /* une broche existe même sans Habit : la piste est branchée */
-#lv-ram .sk{stroke:#4a4a52}                      /* l'anatomie (scissure, tronc) : gris, jamais une intention */
-#lv-ram .sk-c{stroke:#2e2e34;stroke-width:1.5}    /* 20/10 septies : le contour des deux hémisphères, en retrait */
-/* LE CERVEAU (20/10 septies) : les sept couleurs PLEINES — le creux s'y dit par une onde à demi-amplitude, pas par une
-   couleur éteinte ; et pas d'impulsion : c'est l'onde qui vit. */
-body.gate.lv-h #lv-ram .r-0{opacity:1}
 /* Tirées : en entrant dans la vue, chaque piste se dessine depuis le papier. */
-body.gate.lv-c #lv-ram path,body.gate.lv-h #lv-ram path,body.gate.lv-g #lv-ram path,body.gate.lv-d #lv-ram path,body.gate.lv-b #lv-ram path{stroke-dashoffset:0;
+body.gate.lv-c #lv-ram path,body.gate.lv-g #lv-ram path,body.gate.lv-d #lv-ram path,body.gate.lv-b #lv-ram path{stroke-dashoffset:0;
   transition:stroke-dashoffset .95s var(--gate-ease) calc(var(--i) * 50ms + .1s)}
 /* 01/11 — l'arbre POUSSE depuis le TOTEHM : la tige d'abord, puis chaque fourche à son tour, jusqu'aux pointes */
 body.gate.lv-c #lv-ram .fk{transition-duration:.7s;transition-delay:calc(var(--i) * 50ms + .45s)}
 body.gate.lv-c #lv-ram .fk.f2{transition-delay:calc(var(--i) * 50ms + .7s)}
 body.gate.lv-c #lv-ram .fk.f3{transition-delay:calc(var(--i) * 50ms + .95s)}
-body.gate.lv-c #lv-ram rect,body.gate.lv-h #lv-ram rect{opacity:1;
+body.gate.lv-c #lv-ram rect{opacity:1;
   transition:opacity .35s ease calc(var(--i) * 50ms + .8s)}
 /* L'impulsion · 18/10 : LES SEPT PISTES VIVENT. Une intention habitée porte une impulsion ÉPAISSE
    à la période RÉELLE de son Habit ; une intention vide porte une VEILLE — fine, lente, la même
@@ -3150,13 +3116,6 @@ body.gate.lv-c:not(.entered):not(.is-aspire):not(.folding):not(.ram-morph) #gate
   transition:background .2s ease}
 .lvp-cta:hover{background:#3a3a42}
 .lvp-cta:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-/* ── LA VENTE DE GET HIGHER (vue du haut), au-dessus du cerveau ── */
-#lv-sell{position:absolute;left:50%;top:var(--sell-top,calc(49% + var(--tn-h) / 2));transform:translateX(-50%);width:min(92vw,560px);
-  text-align:center;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;
-  background:rgba(0,0,0,.78);border-radius:10px;padding:14px 16px;transition:opacity .45s ease}
-.lvs-hook{margin:0;font:700 13px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff}
-.lvs-sci{margin:0;font:400 11.5px/1.65 'Space Mono',monospace;color:#9a9aa2}
-.lvs-sci b{font-weight:700;color:#fbd5ca}
 /* Search et Greatness forment la rangée au-dessus de Tree. */
 #lv-c-acts{position:absolute;left:0;right:0;margin-inline:auto;top:max(46dvh,calc(var(--lv-y) + var(--sk) / 2 + 18px));
   z-index:7;visibility:hidden;
@@ -3263,14 +3222,10 @@ body.rdr-grid #rdr-plus{display:none}
 body.lv-membre .lvm-who{display:inline}
 body.lv-membre .lvm-lab{display:none}
 /* En bas, chez un membre : SON profil et SON offre — la présentation ChatGPT reste chez moi. */
-body.lv-membre #chatgpt-pitch,body.lv-membre #chatgpt-entry{display:none}
-body.lv-membre.lv-b #lv-slogan{opacity:0}
 /* 25/10 — un Totehm à abonnement, trouvé en recherche (`lv-verrou`) : son nom sur [Members], son offre sous le papier, et
    en bas son offre encore — la présentation ChatGPT reste chez moi. */
 body.lv-verrou .lvm-who{display:inline}
 body.lv-verrou .lvm-lab{display:none}
-body.lv-verrou #chatgpt-pitch,body.lv-verrou #chatgpt-entry{display:none}
-body.lv-verrou.lv-b #lv-slogan{opacity:0}
 body.lv-verrou #mb-offre{display:flex}
 #mb-lock{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-top:14px}
 body.lv-verrou #mb-lock{display:flex}
@@ -3285,30 +3240,13 @@ body.lv-membre #mb-offre{display:flex}
 #mb-offre .mbo-n{font:400 20px/1.2 'Quantico',sans-serif;color:#fbd5ca;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mb-offre .mbo-p{font:700 11px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#b0b0b0}
 #mb-offre .mbo-s{font:400 10px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7c7c84}
-/* ↓ Higher my ChatGPT : même échelle que la langue ; un seul badge Higher voyage du centre. */
-#rf{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:min(92vw,560px);
- display:flex;flex-direction:column;align-items:center;min-height:0;padding:max(12px,1.8dvh) 0 calc(var(--lvj-h) + 16px)}
-#rf-me{position:relative;width:clamp(140px,28dvh,240px);aspect-ratio:1;align-self:center;flex:none;margin-bottom:22px}
-#rf-gpt{display:block;width:100%;height:100%;object-fit:contain;animation:cg-orbit 30s linear infinite;animation-play-state:paused}
-body.lv-b #rf-gpt{animation-play-state:running}
-@keyframes cg-orbit{to{transform:rotate(360deg)}}
-#chatgpt-entry{flex:none;text-align:center;margin:12px 0 0}
-/* 16/11 — un BOUTON normal (gris, 10 px de rayon), le badge Higher dedans ; le titre de la vue est au-dessus. */
-#chatgpt-connect{display:inline-flex;align-items:center;justify-content:center;gap:.5em;color:#fff;background:#2a2a31;border-radius:10px;padding:10px 20px;text-decoration:none;
- font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;transition:background .2s ease}
-#chatgpt-connect .chatgpt-higher{display:block;width:4.8em;height:1.6em;flex:none}
-#chatgpt-connect:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-@media(hover:hover) and (pointer:fine){#chatgpt-connect:hover{background:#3a3a42}}
-#chatgpt-title{font-size:clamp(14px,2.2vw,19px);line-height:1.6}
-#chatgpt-pitch{width:100%;text-align:center;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
- display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.78);border-radius:10px;padding:14px 16px}
-#chatgpt-pitch .lvs-sci{margin:0}
-body.lv-membre #rf-me,body.lv-verrou #rf-me{width:58px;height:58px;margin-top:38px}
-body.lv-membre #rf-gpt,body.lv-verrou #rf-gpt{visibility:hidden}
+/* Le papier et l’offre dans le parcours membre. */
+#rf{position:absolute;inset:0;margin-inline:auto;width:min(92vw,560px);
+  display:none;flex-direction:column;align-items:center;padding-top:50px}
+body.lv-mb #rf{display:flex}
+#rf-me{width:58px;aspect-ratio:1;margin-bottom:10px}
+body.lv-b:not(.lv-mb) #lv-socket{opacity:0}
 
-body.lv-b:not(.lv-membre):not(.lv-verrou) #lv-socket{opacity:0}
-@media(prefers-reduced-motion:reduce){#rf-gpt{animation:none}}
-@media(max-height:600px){#rf-me{width:clamp(110px,25dvh,150px);margin-bottom:12px}#chatgpt-entry{margin-bottom:4px}#chatgpt-pitch{padding:10px 12px}}
 /* ── MES RÉGLAGES (le verso déplié, `#srch`) : le nom en grand, puis le panneau du même objet. ── */
 /* ⚠️ 18/10 — LE NOM EST UN IDENTIFIANT, ET IL TIENT LE HAUT DU VERSO (Wah : « affiché en haut du
    Totehm seulement sur la face verso, en mode FIXE et dans une police PLUS PETITE SANS RETOUR DE
@@ -3569,7 +3507,7 @@ body.gate:not(.entered):not(.folding) #ast-front{clip-path:circle(72% at 50% 50%
 /* ⚠️ La vignette a quitté le haut le 16/10 (elle vit au verso, dans le compte) : la règle part avec elle. */
 #srch-res .srch-open{display:flex;align-items:center;text-decoration:none;min-width:0}
 #srch-res .srch-sub{flex:none;font:400 10.5px/1.3 'Space Mono',monospace;color:#b0b0b0;background:#1f1f24;border-radius:10px;padding:7px 10px;text-decoration:none;white-space:nowrap}
-@media (prefers-reduced-motion: reduce){#lv-slogan,#lv-slogan *,.lv-pane,#ast-front,#lv-proc,#lv-socket,#lv-socket *,#lv-ram,#lv-ram path,#lv-ram rect,#gate-mouth{transition:none!important}
+@media (prefers-reduced-motion: reduce){#lv-slogan,#lv-slogan *,.lv-pane,#gate-asteroid,#ast-front,#lv-proc,#lv-socket,#lv-socket *,#lv-ram,#lv-ram path,#lv-ram rect{transition:none!important}
   .lv-pane,#lv-h,#lv-b{transform:none!important}}
 /* ══ L'ATTERRISSAGE : MES SHORTS (gauche) ET MES SPOTS (droite) · 16/10/2026 bis ═════════════════════
    Wah : « non on garde seulement le mode liste [dans le Totehm] … sinon ça pète toute la structure.
@@ -3744,7 +3682,6 @@ body.is-tlv :is(#gate-asteroid,#lvjoy){opacity:0;visibility:hidden;pointer-event
 .lsh-sf .sfcmd{--q:min(156px,30vw);display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--q);width:100%;transform-origin:50% 50%}
 .lsh-sf .sf-aj{margin:0;font-size:10px;color:#d8d8dd}
 body.lv-g.papier-haut.sf-nait #gate-asteroid{opacity:0}
-body.papier-haut #gate-asteroid{transition:opacity .25s ease}
 .lsh-sf .sfv-sq{flex:0 0 var(--q);width:var(--q);height:var(--q);min-width:0;padding:0 7px;
   /* ⚠️ un padding en POURCENTAGE se mesure sur le panneau, pas sur le papier : à 14 % il
      dépassait la largeur du carré sur ordinateur (117,6 px pour 114) et le papier n'était
@@ -4345,169 +4282,6 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .higher-info p+p{margin-top:8px}
 /* ══ fin LA FICHE i DU DISCOVER ══ */
 
-.lv-product{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 58px)) 0 var(--lvj-h);
-  width:min(calc(100% - 32px),440px);margin-inline:auto;padding:16px 0;overflow:auto;
-  overscroll-behavior:contain;touch-action:pan-y;color:#fff;font:400 12px/1.6 'Space Mono',monospace}
-.lv-product h1,.lv-product h2{margin:0 0 12px;text-align:center}
-.lv-product p{margin:0;text-align:center}
-#tz-panel [hidden],#rf [hidden]{display:none!important}
-.lv-product-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0}
-.lv-product-actions .lv-btn{white-space:normal;text-align:center;min-height:44px;color:#fff}
-.lv-product-actions .lv-btn:disabled{opacity:.55;cursor:default}
-#tz-mode{display:flex;justify-content:center;margin:10px auto 18px}
-.tz-history{border:0;background:none;color:#b8b8c2;font:inherit;min-height:44px;cursor:pointer}
-#tz-mode .k2l{white-space:nowrap}
-#tz-picker{margin:28px auto 12px}
-#tz-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:12px auto}
-#tz-list:empty,#tz-panel-status:empty{display:none}
-#tz-list button{border:0;padding:0;background:none;color:inherit;text-align:inherit;font:inherit;cursor:pointer}
-#tz-list .lv-mono{grid-column:1/-1}
-/* ══ Sélecteur natif à cinq vues ══ */
-.totehm-views{--navy:#333366;--perfo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E");}
-.totehm-views .sfv{border:0;border-radius:0;cursor:pointer;background:var(--skin,var(--navy));color:#fff;padding:0 8px;
-  font:700 10.5px/1.15 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:filter .15s;
-  display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
-/* 23/11 (Wah) : « en full-color sans transparence (= les 3 couleurs d'origine brandées) » — plus d'assombrissement ;
-   le choisi se dit en GRANDISSANT un peu, jamais par un trait blanc (Wah, 10/11). */
-.totehm-views .sfcmd.is-split .sfv.is-on{transform:scale(1.07);z-index:1}
-/* 24/10 (Wah) : « fusionne le filtre avec le logo, mais avant réduis la longueur des
-   rectangles-couleurs de my objectives, my habits et my repulsions ». Les deux demandes
-   n'en font qu'une : les trois rectangles rentrent DANS le papier du milieu, donc ils
-   sont courts ; et les trois papiers, posés l'un sur l'autre, redeviennent le LOGO.
-   Un tap le décompose — le fond prend le dessus, le rail, le T et le mot fondent. */
-.totehm-views .sfcmd{--q:min(156px,30vw);display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--q);width:100%;transform-origin:50% 50%}
-.totehm-views .sf-aj{margin:0;font-size:10px;color:#d8d8dd}
-.totehm-views .sfv-sq{flex:0 0 var(--q);width:var(--q);height:var(--q);min-width:0;padding:0 7px;
-  /* ⚠️ un padding en POURCENTAGE se mesure sur le panneau, pas sur le papier : à 14 % il
-     dépassait la largeur du carré sur ordinateur (117,6 px pour 114) et le papier n'était
-     plus carré. En pixels, les trois papiers restent carrés partout. */
-  -webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
-.totehm-views .sfcmd .sfv{transition:transform .5s cubic-bezier(.22,.61,.36,1),opacity .4s ease,filter .15s}
-.totehm-views .sfv-g{position:relative;overflow:visible}
-/* 0 · les deux côtés sont POSÉS sur le centre : on ne voit qu'un logo */
-.totehm-views .sfcmd.is-logo .sfv{filter:none}
-.totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{opacity:0;pointer-events:none}
-.totehm-views .sfcmd.is-logo .sfv-s{transform:translateX(calc(100% + 3px))}
-.totehm-views .sfcmd.is-logo .sfv-v{transform:translateX(calc(-100% - 3px))}
-/* 1 · le fond prend le dessus : le rail, le T et le mot fondent */
-.totehm-views .sf-lg{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease,filter .5s ease,transform .5s ease}
-.totehm-views .sf-lg .gl{position:absolute;display:block;overflow:visible;fill:#fff}
-.totehm-views .sf-lg .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
-.totehm-views .sf-lg .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
-.totehm-views .sf-lg .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
-.totehm-views .sfcmd.is-melt .sf-lg{opacity:0;filter:blur(9px);transform:scale(1.14)}
-.totehm-views .sf-lab{opacity:0;transition:opacity .4s ease}
-.totehm-views .sfcmd.is-melt .sf-lab{opacity:1}
-.totehm-views .sfcmd.is-grind .sf-lab{opacity:0}
-/* 2 · les trois boutons, empilés AU CENTRE du navy — c'est là qu'ils raccourcissent */
-.totehm-views .sfpile{position:absolute;left:7%;right:7%;top:50%;display:flex;flex-direction:column;gap:3px;
-  opacity:0;transform:translateY(-50%) scale(.9);pointer-events:none;transition:opacity .3s ease,transform .36s cubic-bezier(.22,.61,.36,1)}
-.totehm-views .sfcmd.is-grind .sfpile{opacity:1;transform:translateY(-50%);pointer-events:auto}
-.totehm-views .sfpile i{display:block;font:700 9px/1.2 'Space Mono',monospace;letter-spacing:0;text-transform:uppercase;font-style:normal;
-  padding:3px 1px;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;cursor:pointer;transition:filter .2s ease}
-.totehm-views .sfpile i[data-v=objectives]{background:#36498c}
-.totehm-views .sfpile i[data-v=habits]{background:#3a3a70}
-.totehm-views .sfpile i[data-v=repulsions]{background:#743169}
-/* le choisi garde sa couleur pleine, les deux autres s'assombrissent — la règle des carrés, sans trait blanc */
-@media(hover:hover){.totehm-views .sfpile i:hover{filter:brightness(1.25)}}
-@media(prefers-reduced-motion:reduce){.totehm-views .sfcmd .sfv,.totehm-views .sf-lg,.totehm-views .sfpile,.totehm-views .sf-lab{transition:none}}
-/* Même sélecteur dans Refine et le Discover. Le relief de la face et du socle
-   donne le toucher de la manette sans modifier les carrés ni leurs perforations. */
-.totehm-views .sfcmd.sf-touch{--gap:clamp(10px,3.5vw,16px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  --sf-finish:linear-gradient(180deg,rgba(255,255,255,.11),transparent 34%,transparent 58%,rgba(0,0,0,.23));
-  width:min(100%,460px);height:auto;gap:var(--gap);isolation:isolate;margin-bottom:4px}
-.totehm-views .sf-touch .sfv-sq{position:relative;width:100%;height:auto;aspect-ratio:1;padding:0;
-  --sf-press-y:0px;background:none;-webkit-mask:none;mask:none;isolation:isolate;filter:none}
-.totehm-views .sf-touch .sfv-sq::before,.totehm-views .sf-touch .sfv-sq::after{content:"";position:absolute;inset:0;
-  z-index:-1;pointer-events:none;-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
-.totehm-views .sf-touch .sfv-sq::before{background:color-mix(in srgb,var(--skin,var(--navy)) 62%,#000);transform:translateY(4px)}
-.totehm-views .sf-touch .sfv-sq::after{background-color:var(--skin,var(--navy));transform:translateY(var(--sf-press-y));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
-  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
-.totehm-views .sf-touch.is-split .sfv-sq::after{background-image:var(--sf-finish);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.36)}
-.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{box-shadow:inset 0 1px 4px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.09)}
-.totehm-views .sf-touch .sfv-g{z-index:2;cursor:default}
-.totehm-views .sf-touch.is-split .sfv-sq.is-on:not(.sfv-g){transform:scale(1.035)}
-.totehm-views .sf-touch.is-split .sfv-g.is-on{transform:none;z-index:2}
-.totehm-views .sf-touch.is-logo .sfv-s{transform:translateX(calc(100% + var(--gap)));visibility:hidden}
-.totehm-views .sf-touch.is-logo .sfv-v{transform:translateX(calc(-100% - var(--gap)));visibility:hidden}
-.totehm-views .sf-touch .sf-key{width:100%;height:100%;border-radius:0;padding:0 4px;background:none;box-shadow:none;filter:none;
-  transform:none;touch-action:manipulation;font:700 clamp(9px,2.6vw,11px)/1.15 'Space Mono',monospace;
-  letter-spacing:.065em;text-transform:uppercase;color:#fff}
-.totehm-views .sf-touch .sfv-g>.sf-key{position:absolute;inset:0}
-.totehm-views .sf-touch.is-split.is-grind .sfv-g>.sf-key{visibility:hidden}
-.totehm-views .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press)){--sf-press-y:3px}
-.totehm-views .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press))::after{filter:brightness(.94);transition-duration:.055s}
-.totehm-views .sf-touch .sf-key>span:not(.sf-lg){transform:translateY(var(--sf-press-y));
-  transition:transform .12s ease,opacity .26s ease;pointer-events:none}
-.totehm-views .sf-touch .sf-key:is(:active,.is-press)>span:not(.sf-lg){transition-duration:.055s}
-.totehm-views .sf-touch .sfpile{inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
-  transform:scale(.9);visibility:hidden}
-.totehm-views .sf-touch.is-split.is-grind .sfpile{opacity:1;transform:none;visibility:visible;pointer-events:auto}
-.totehm-views .sf-touch .sfpile .sf-key{position:relative;isolation:isolate;min-width:0;min-height:0;padding:0 1px;--sf-press-y:0px;
-  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap}
-.totehm-views .sf-touch .sfpile .sf-key::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background-color:var(--skin);background-image:var(--sf-finish);transform:translateY(var(--sf-press-y));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -1px 0 rgba(0,0,0,.35),
-    0 2px 0 color-mix(in srgb,var(--skin) 55%,#000),0 3px 4px rgba(0,0,0,.27);
-  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
-.totehm-views .sf-touch .sfpile [data-v=objectives]{--skin:#36498c}
-.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#3a3a70}
-.totehm-views .sf-touch .sfpile [data-v=repulsions]{--skin:#743169}
-.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]{--sf-press-y:1px}
-.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{box-shadow:inset 0 2px 4px rgba(0,0,0,.48)}
-.totehm-views .sf-touch .sfpile .sf-key:is(:active,.is-press){--sf-press-y:2px}
-.totehm-views .sf-touch .sfpile .sf-key:is(:active,.is-press)::before{box-shadow:inset 0 2px 5px rgba(0,0,0,.57);
-  filter:brightness(.94);transition-duration:.055s}
-.totehm-views .sf-touch .sf-key:focus-visible{outline:none}
-.totehm-views .sf-touch .sfv-sq:has(>.sf-key:focus-visible)::after,.totehm-views .sf-touch .sfpile .sf-key:focus-visible{filter:brightness(1.3)}
-@media(hover:hover){.totehm-views .sf-touch .sfv-sq:hover{filter:none}
-  .totehm-views .sf-touch .sfv-sq:has(>.sf-key:hover:not(:active,.is-press))::after{filter:brightness(1.1)}
-  .totehm-views .sf-touch .sfpile .sf-key:hover:not(:active,.is-press)::before{filter:brightness(1.1)}}
-@media(prefers-reduced-motion:reduce){
-  .totehm-views .sf-touch .sfv-sq::after,.totehm-views .sf-touch .sf-key::before,.totehm-views .sf-touch .sf-key>span{transition:none}
-}
-
-.totehm-views .sfcmd{margin-inline:auto}
-.totehm-views .sf-key{border:0;cursor:pointer}
-.totehm-views .sf-key[hidden]{display:none!important}
-.totehm-views .sfv-s{--skin:#743169}
-.totehm-views .sfv-v{--skin:#36498c}
-.totehm-views .sf-lg.is-diffusing{filter:url(#selector-absorption)}
-.totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{visibility:visible}
-.totehm-views .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-6px}
-/* Face plate du Paper Discover. Le focus clavier reste un contour, sans souligner les libellés. */
-.totehm-views .sf-touch .sfv-sq::before{display:none}
-.totehm-views .sf-touch .sfv-sq::after,
-.totehm-views .sf-touch.is-split .sfv-sq::after,
-.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none;filter:none}
-.totehm-views .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
-.totehm-views .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(82%,105px);translate:-50% -50%;
-  grid-template-rows:repeat(3,24px);gap:0}
-.totehm-views .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04}
-.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#333366;z-index:1}
-.totehm-views .sf-touch .sfpile .sf-key::before,
-.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{background-image:none;box-shadow:0 1px 2px #0006;filter:none}
-.totehm-views .sf-touch .sfpile [data-v=habits]::before,
-.totehm-views .sf-touch .sfpile [data-v=habits][aria-pressed="true"]::before{box-shadow:0 2px 0 #202040,0 4px 5px #0009}
-.totehm-views .sf-touch .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-5px}
-/* ══ fin Sélecteur natif à cinq vues ══ */
-#tz-review{margin:0 auto;max-width:320px;overflow-wrap:anywhere}
-#tz-review>div{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
-#tz-review dd{margin:0;text-align:right}
-#tz-panel-status{display:grid;justify-items:center;gap:10px;margin:12px auto}
-#tz-request-list article{margin:12px 0;padding:12px 0;border-bottom:1px solid #44444c;overflow-wrap:anywhere}
-#tz-request-list h3{margin:0 0 8px;text-align:center}
-#tz-request-list dl>div{display:flex;justify-content:space-between;margin:5px auto;max-width:320px}
-#tz-request-list dd{margin:0}
-
-#rf #rf-me{width:clamp(110px,22dvh,180px);margin-bottom:10px}
-#stoner-pitch{text-align:center;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#rf .stoner-title{color:#fbd5ca}
-#rf .lv-product-actions{flex-wrap:wrap}
-body.lv-b:not(.lv-membre):not(.lv-verrou) #ast-front{opacity:1}
-body.lv-b #lv-slogan{opacity:0}
 @media(hover:hover){.cap-b:hover,#cap-x:hover{color:#fff}}
 @media (prefers-reduced-motion: reduce){#cap,#cap-in,.lsh img,.lsh video,.tl-ph img,.tl-ph video,.ssp-m img,.ssp-m video,.tlv-m img,.tlv-m video,.tl-bx,.tl{transition:none!important}
   #lv-sh{scroll-behavior:auto}.tb-attente{animation:none}}
@@ -5522,29 +5296,9 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
   </div><!-- /gate-top-row -->
 
-  <!-- ══ GET HIGHER · la bouche du 12/10 (lot A), restaurée telle quelle, EN HAUT (15/10) ══
-       La vue du haut : le papier monte se poser sur la langue tirée pendant que la bouche s'ouvre ;
-       « Get [Higher] » (`#lv-slogan`) sous la langue l'avale, puis higher.boutique par le pont.
-       Les chemins ci-dessous sont la bouche FERMÉE ; le moteur `BOUCHE` les redessine. -->
-  <button id="gate-mouth" type="button" aria-label="Get Higher">
-    <svg viewBox="30 310 1020 1260" aria-hidden="true">
-      <defs><clipPath id="m-clip"><path id="m-clip-p" d="M110,740C125,737.3 168.3,729 200,724C231.7,719 263.3,713.7 300,710C336.7,706.3 380,701.3 420,702C460,702.7 500,714 540,714C580,714 620,702.7 660,702C700,701.3 743.3,706.3 780,710C816.7,713.7 848.3,719 880,724C911.7,729 955,737.3 970,740L1050,1570L30,1570Z"/></clipPath></defs>
-      <path id="m-lips" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="18" stroke-linejoin="round" d="M47,740C55,728 77.8,694.7 95,668C112.2,641.3 131.7,609.7 150,580C168.3,550.3 186.3,518.3 205,490C223.7,461.7 243.2,432.5 262,410C280.8,387.5 298.7,367.7 318,355C337.3,342.3 354.3,335.5 378,334C401.7,332.5 433,341.7 460,346C487,350.3 513.3,360 540,360C566.7,360 593,350.3 620,346C647,341.7 678.3,332.5 702,334C725.7,335.5 742.7,342.3 762,355C781.3,367.7 799.2,387.5 818,410C836.8,432.5 856.3,461.7 875,490C893.7,518.3 911.7,550.3 930,580C948.3,609.7 967.8,641.3 985,668C1002.2,694.7 1025,728 1033,740L1033,740C1024.2,750 1000.5,778.7 980,800C959.5,821.3 937.5,847 910,868C882.5,889 853.3,910.3 815,926C776.7,941.7 725.8,954.3 680,962C634.2,969.7 586.7,972 540,972C493.3,972 445.8,969.7 400,962C354.2,954.3 303.3,941.7 265,926C226.7,910.3 197.5,889 170,868C142.5,847 120.5,821.3 100,800C79.5,778.7 55.8,750 47,740Z"/>
-      <path id="m-cav" fill="#111111" stroke="#111111" stroke-width="10" stroke-linejoin="round" d="M110,740C125,737.3 168.3,729 200,724C231.7,719 263.3,713.7 300,710C336.7,706.3 380,701.3 420,702C460,702.7 500,714 540,714C580,714 620,702.7 660,702C700,701.3 743.3,706.3 780,710C816.7,713.7 848.3,719 880,724C911.7,729 955,737.3 970,740L970,740C955,737.3 911.7,729 880,724C848.3,719 816.7,713.7 780,710C743.3,706.3 700,701.3 660,702C620,702.7 580,714 540,714C500,714 460,702.7 420,702C380,701.3 336.7,706.3 300,710C263.3,713.7 231.7,719 200,724C168.3,729 125,737.3 110,740Z"/>
-      <g clip-path="url(#m-clip)"><g id="m-tongue" transform="translate(0,-960)">
-        <path fill="#2a2a2a" d="M540,762C505,738 460,727 410,727C300,727 207,770 207,880L207,1190C207,1390 360,1540 540,1540C720,1540 872,1390 872,1190L872,880C872,770 780,727 670,727C620,727 575,738 540,762Z"/>
-        <path fill="none" stroke="#232323" stroke-width="10" stroke-linecap="round" d="M540,792L540,1340"/>
-      </g></g>
-      <path id="m-teeth" fill="#3c3c3c" d="M300,710C320,708.7 380,701.3 420,702C460,702.7 500,714 540,714C580,714 620,702.7 660,702C700,701.3 760,708.7 780,710L780,710C760,708.7 700,701.3 660,702C620,702.7 580,714 540,714C500,714 460,702.7 420,702C380,701.3 320,708.7 300,710Z"/>
-    </svg>
-  </button>
 </section>
 
-  <!-- ══ LE PROCESSEUR · 15/10/2026 ══════════════════════════════════════════
-       Trois vues VERTICALES (Wah) : ↑ GET HIGHER · MY TOTEHM · ↓ HIGHER MY CHATGPT. Le papier (`#gate-asteroid`)
-       voyage de l'une à l'autre ; chaque panneau ne porte que ce qui lui est propre. Au centre, deux modes :
-       Mine (le processeur dans son socle) et Members (20/10 sexies : le papier grandit, se retourne, on tape un nom). Plus de manette, plus de
-       gauche ni de droite : le doigt, le trackpad, la molette, les flèches et deux chevrons discrets. -->
+  <!-- Les cinq vues de l’atterrissage. -->
   <div id="lv">
     <!-- ══ 20/10 sexies · MEMBERS ══ Wah : « quand on cherche un Totehm, on oublie la galaxie : on agrandit le TOTEHM et
          son socle processor tout en retournant le totehm en mode verso, avec l'invitation directe à entrer un
@@ -5570,45 +5324,26 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     </div>
 
     <section class="lv-pane" id="lv-h" aria-label="Totehmize" inert>
-      <div id="tz-panel" class="lv-act lv-product">
-        <h1 class="lv-h2">Totehmize</h1>
-        <div id="tz-options">
-          <div id="tz-mode"><button type="button" class="k2r is-select" id="tz-select" aria-label="Switch to Streetwear" aria-pressed="false">
-            <span class="k2k" aria-hidden="true"></span><span class="k2l" id="tz-mode-text">Artwork</span>
-          </button></div>
-          <p id="tz-mode-note">Give the artist complete creative freedom.</p>
-        </div>
-        <div id="tz-panel-status" role="status" aria-live="polite"></div>
-        <section id="tz-requests" aria-labelledby="tz-requests-title" hidden>
-          <h2 class="lv-h2" id="tz-requests-title" tabindex="-1">My artwork requests</h2>
-          <p id="tz-request-status" role="status" aria-live="polite"></p>
-          <div id="tz-request-list"></div>
-          <div class="lv-product-actions"><button type="button" class="lv-btn" id="tz-requests-close">Back</button></div>
-        </section>
-        <section id="tz-steps" aria-label="Select an element of your TOTEHM">
-          <div id="tz-picker"></div>
-          <div id="tz-list"></div>
-        </section>
-        <div class="lv-product-actions" id="tz-requests-open">
-          <button type="button" class="tz-history" id="tz-show-requests">My artwork requests</button>
-        </div>
+      <div id="lv-totehmize">
+        <a class="k2r lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
+          <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg></span>
+          <span class="k2l">Streetwear</span>
+        </a>
+        <a class="k2r lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
+          <span class="k2k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM6 16l4-4 3 3 2-2 3 3M15 8h1"/></svg></span>
+          <span class="k2l">Artwork</span>
+        </a>
       </div>
     </section>
 
     <section class="lv-pane" id="lv-b" aria-label="Get Higher" inert>
+      <a id="lv-get-higher" class="lv-act" data-lv-sso="space" href="https://www.totehm.space/stoner" aria-label="Get Higher with my TOTEHM">
+        <span id="lv-get-line" aria-hidden="true"><span id="lv-get-word">Get</span><span id="lv-higher-slot"></span></span>
+        <span id="lv-with-my">with my</span>
+        <span id="lv-paper-slot" aria-hidden="true"></span>
+      </a>
       <div id="rf" class="lv-act">
         <div id="rf-me" aria-hidden="true"></div>
-        <article id="stoner-pitch" aria-labelledby="stoner-title">
-          <h1 class="lvs-hook stoner-title" id="stoner-title">Stoner</h1>
-          <p class="lvs-sci">Practise your TOTEHM mentally with the Stoner method.</p>
-          <div class="lv-product-actions">
-            <a class="lv-btn" id="stoner-discover" href="https://www.totehm.space/discover">Discover Stoner</a>
-            <a class="lv-btn" id="stoner-paper" href="https://www.totehm.space/paper">TOTEHM Paper</a>
-            <a class="lv-btn" id="stoner-practise" href="https://www.totehm.space/stoner" hidden>Practise Stoner</a>
-            <button type="button" class="lv-btn" id="stoner-signin" hidden>Sign in</button>
-          </div>
-          <p class="lv-mono" id="stoner-status" role="status" aria-live="polite"></p>
-        </article>
         <div id="mb-offre" aria-live="polite"></div>
       </div>
     </section>
@@ -5681,16 +5416,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
       <p class="lv-note" id="rdr-say" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- Le slogan qui voyage : en haut, LE bouton « Get [Higher] » ; en bas, « [Higher] Self » sous le profil. -->
-    <button id="lv-slogan" class="is-c" type="button" tabindex="-1" aria-label="Get Higher with your TOTEHM">
-      <span class="lvs-pre"><span class="lvs-get">Get</span></span><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"></use></svg><span class="lvs-post"><span class="lvs-with">with your</span><span data-tw>TOTEHM</span></span>
-    </button>
-    <!-- ══ GET HIGHER · ce que ça fait au cerveau ══ La phrase du produit, telle qu'elle est écrite dans
-         BRAND.md : des techniques de performance mentale éclairées par la recherche, EEG compris, pour
-         mettre le cerveau en condition d'AGIR. Visible dans la vue du haut, au-dessus du cerveau. -->
-    <div id="lv-sell" class="lv-act" aria-hidden="true">
-      <p class="lvs-hook">Neuroscience, not motivation.</p>
-      <p class="lvs-sci">The TotehmPaper <b>THP</b> distills selected mental-performance techniques informed by modern neuroscience research, including EEG studies, into an experience designed to prepare your brain for efficient action.</p>
+    <div id="lv-slogan" class="is-c" aria-hidden="true">
+      <svg viewBox="0 0 600 200"><use href="#higher-badge"></use></svg>
     </div>
     <!-- ⚠️ LA MANETTE DE L'ATTERRISSAGE · 18/10/2026 — les quatre chevrons entourent le manche, en bas
          au centre. Grille à plat (pas de rangée intermédiaire : une grille ne place que ses enfants
@@ -11261,7 +10988,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-13-accueil-libelles';
+const BUILD='2026-12-13-vues-simples';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -15336,162 +15063,19 @@ window.addEventListener('pageshow',e=>{
 
      Mouvement réduit : aucun geste n'est écouté ; le mot du bas et les
      taps retournent le papier sans animation. */
-  /* UNE SEULE FONCTION FAIT LE RESSORT (amorti-critique), pour le papier
-     comme pour la bouche : seuls `k,z` (raideur, amortissement) changent. */
+  /* Ressort de l’inclinaison du Paper pendant le geste. */
   function ressort(x,v,g,k,z,dt){ const a=k*(g-x)-2*z*Math.sqrt(k)*v; v+=a*dt; return [x+v*dt,v]; }
-
-  /* ══ LA BOUCHE — SON MOTEUR · 03/10 → 04/10/2026 ═════════════════════
-     Deux nombres la décrivent : `o` (la mâchoire, 0 fermée → 1 ouverte)
-     et `t` (la langue, 0 rentrée → 1 tirée). Chaque bord — le haut des
-     lèvres, l'intérieur de la lèvre du haut, celui du bas, le bas des
-     lèvres — est une suite de points interpolée entre FERMÉE et OUVERTE
-     (le dessin de Wah, ses gris au code près), puis lissée (Catmull-Rom →
-     Bézier). La langue ne se déforme pas : elle GLISSE hors de la bouche,
-     découpée sous la lèvre du haut (`#m-clip`), devant la lèvre du bas,
-     derrière les dents — elle sort par sa pointe. Jamais plus tirée que la
-     bouche n'est ouverte.
-
-     ⚠️ L'HISTOIRE, EN QUATRE TEMPS (04/10, Wah : « on fait plus simple »).
-     1. À l'arrivée, elle tire la langue UNE fois (`indice(1,1,650,fin)`).
-     2. Puis elle est FERMÉE, immobile — zéro rAF.
-     3. Le Totehm approche : elle s'ouvre, la langue se tire (`viser`).
-     4. Avalé, la langue rentrée : la bouche SEULE bouge, comme une femme
-        qui jouit (`jouir(s)`, 3,6 s, conduit par le papier), puis on part.
-     La transe au clic du 04/10 (bis) est retirée : un tap sur les lèvres
-     rejoue seulement le 1. Ses ressorts ne vivent que le temps d'aller
-     vers leur cible ; pendant qu'on avale, c'est le papier qui la conduit
-     (`forcer`) : une seule ligne de temps pour les deux. */
-  /* 15/10 — LA BOUCHE REVIENT (Wah : « restaure Get Higher exactement comme dans mon avant-dernière
-     modification ») : le moteur du 12/10 (lot A, `daa48d9`), tel quel ; elle vit EN HAUT (la vue Get Higher). */
-  const BOUCHE=(()=>{
-    const btn=$('gate-mouth');
-    const api={dispo:()=>false, geo:()=>null, viser:()=>({arme:false,p:0}), etat:()=>[0,0],
-               relacher(){}, forcer(){}, remettre(){}, indice(){}, jouir:()=>null, JOUIR:0};
-    const pL=$('m-lips'), pC=$('m-cav'), pT=$('m-teeth'), pK=$('m-clip-p'), gL=$('m-tongue');
-    if(!btn||!pL||!pC||!pT||!pK||!gL) return api;
-    const VX=30, VY=310, VW=1020;               /* le viewBox */
-    const TOP=[[47,740],[95,668],[150,580],[205,490],[262,410],[318,355],[378,334],[460,346],[540,360],
-               [620,346],[702,334],[762,355],[818,410],[875,490],[930,580],[985,668],[1033,740]];
-    const U0=[[110,740],[200,724],[300,710],[420,702],[540,714],[660,702],[780,710],[880,724],[970,740]];
-    const U1=[[110,740],[195,694],[285,648],[405,590],[540,608],[675,590],[795,648],[885,694],[970,740]];
-    const D1=[[110,740],[200,786],[290,826],[400,852],[540,862],[680,852],[790,826],[880,786],[970,740]];
-    const B0=[[47,740],[100,800],[170,868],[265,926],[400,962],[540,972],[680,962],[815,926],[910,868],[980,800],[1033,740]];
-    const B1=[[47,740],[92,825],[140,915],[195,1005],[300,1080],[540,1120],[780,1080],[885,1005],[940,915],[988,825],[1033,740]];
-    /* 06/10 (ter) — Wah : « pas la langue seule : l'ensemble, la bouche ET la
-       langue ». Le dessin garde ses proportions ; c'est la boîte qui grandit
-       (`--mouth-w`). Le point de pose, la course et la zone suivent d'eux-mêmes. */
-    const DENTS=[0,80,72,80,0], LONG=960, POSE=[540,1150];
-    const mix=(A,B,u)=>A.map((p,i)=>[p[0]+(B[i][0]-p[0])*u, p[1]+(B[i][1]-p[1])*u]);
-    const f=n=>Math.round(n*10)/10, rev=P=>P.slice().reverse();
-    function courbe(P,debut){
-      let s=(debut?'M':'L')+f(P[0][0])+','+f(P[0][1]);
-      for(let i=0;i<P.length-1;i++){
-        const a=P[i-1]||P[i], b=P[i], c=P[i+1], d=P[i+2]||c;
-        s+='C'+f(b[0]+(c[0]-a[0])/6)+','+f(b[1]+(c[1]-a[1])/6)+' '+f(c[0]-(d[0]-b[0])/6)+','
-              +f(c[1]-(d[1]-b[1])/6)+' '+f(c[0])+','+f(c[1]);
-      }
-      return s;
-    }
-    let o=0, vo=0, t=0, vt=0, go=0, gt=0, raf=0, last=0, conduite=false, tIndice=0, auRepos=null;
-    /* La suite d'un `indice` ne part qu'une fois la bouche VRAIMENT au repos,
-       fermée — pas sur une minuterie : la langue a de l'élan. */
-    function reposee(){ if(auRepos&&go===0&&gt===0&&!raf){ const f_=auRepos; auRepos=null; f_(); } }
-    function dessiner(){
-      const oo=Math.max(0,Math.min(1.08,o));
-      const U=mix(U0,U1,oo), D=mix(U0,D1,oo), B=mix(B0,B1,oo);
-      const haut=U.slice(2,7), bas=haut.map((p,i)=>[p[0],p[1]+DENTS[i]*oo]);
-      pL.setAttribute('d',courbe(TOP,1)+courbe(rev(B),0)+'Z');
-      pC.setAttribute('d',courbe(U,1)+courbe(rev(D),0)+'Z');
-      pT.setAttribute('d',courbe(haut,1)+courbe(rev(bas),0)+'Z');
-      pK.setAttribute('d',courbe(U,1)+'L1050,1570L30,1570Z');
-      gL.setAttribute('transform','translate(0,'+f(-(1-Math.min(t,oo*1.1))*LONG)+')');
-      const d=window.__totehm_lsd; if(d) d.bouche=oo>.02;
-    }
-    function kick(){ if(!raf){ last=0; raf=requestAnimationFrame(pas); } }
-    function pas(now){
-      raf=0; if(conduite) return;
-      const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000)); last=now;
-      [o,vo]=ressort(o,vo,go,150,.8,dt);
-      [t,vt]=ressort(t,vt,gt,120,.55,dt);      /* la langue : un rien d'élan */
-      if(Math.abs(o-go)+Math.abs(t-gt)+Math.abs(vo)+Math.abs(vt)<1e-3){ o=go; t=gt; vo=vt=0; dessiner(); reposee(); return; }
-      dessiner();
-      if(!document.hidden) raf=requestAnimationFrame(pas);
-    }
-    const lisse=u=>u*u*(3-2*u);
-    /* Les repères, en pixels d'écran : la bouche ne bouge pas pendant un
-       geste, on les lit UNE fois quand on prend le papier. */
-    api.geo=()=>{
-      const r=btn.getBoundingClientRect(); if(!r.width) return null;
-      const k=r.width/VW, X=x=>r.left+(x-VX)*k, Y=y=>r.top+(y-VY)*k;
-      return {lx:X(POSE[0]), ly:Y(POSE[1]), mx:X(540), my:Y(740), long:LONG*k, large:665*k,
-              entree:Y(770), zone:{l:X(117), r:X(962), t:Y(760), b:Y(1600)}};
-    };
-    api.dispo=()=>btn.getBoundingClientRect().width>0;
-    /* Le papier approche : à 70 % du chemin la bouche s'entrouvre, la
-       langue suit ; au-dessus de la langue, il est « posé » (`arme`). */
-    api.viser=(x,y,g,D0)=>{
-      if(!g) return {arme:false,p:0};
-      const z=g.zone, arme=x>=z.l&&x<=z.r&&y>=z.t&&y<=z.b;
-      const r0=g.large*.6, loin=Math.max(r0+60,D0*.72);
-      const p=arme?1:Math.max(0,Math.min(1,1-(Math.hypot(x-g.mx,y-g.my)-r0)/(loin-r0)));
-      go=arme?1:lisse(Math.min(1,p/.8)); gt=arme?1:Math.max(0,Math.min(1,(p-.45)/.55));
-      conduite=false; kick();
-      return {arme,p};
-    };
-    api.etat=()=>[o,t];
-    api.relacher=()=>{ conduite=false; go=0; gt=0; kick(); };
-    api.forcer=(o2,t2)=>{ conduite=true; if(raf){ cancelAnimationFrame(raf); raf=0; }
-                          o=go=o2; t=gt=t2; vo=vt=0; dessiner(); };
-    api.remettre=()=>{ conduite=false; if(raf){ cancelAnimationFrame(raf); raf=0; }
-                       o=t=vo=vt=go=gt=0; dessiner(); reposee(); };
-    /* La langue tirée : à l'arrivée (une fois), puis à chaque tap sur les
-       lèvres — grande ouverte, langue au bout, refermée. */
-    api.indice=(o2=1,t2=1,ms=650,fin)=>{
-      if(conduite) return;
-      go=o2; gt=t2; kick(); clearTimeout(tIndice);
-      tIndice=setTimeout(()=>{ if(fin) auRepos=fin;
-                               if(!conduite){ go=0; gt=0; kick(); } },ms);
-    };
-    /* ══ ELLE JOUIT · 04/10 ══ La bouche seule, la langue rentrée (elle
-       vient d'avaler). `jouir(s)` rend l'ouverture à l'instant `s` (en
-       secondes), `null` quand c'est fini. Quatre temps, irréguliers comme
-       un souffle : les lèvres s'entrouvrent (une inspiration) · des
-       halètements qui s'accélèrent et s'amplifient · le « O » tenu, un
-       frisson · le relâchement, un dernier souffle, fermée. */
-    api.JOUIR=3.6;
-    /* Les halètements : 2 → 4,4 Hz, la bouche de moins en moins fermée
-       entre deux souffles, de plus en plus grande à chaque souffle. */
-    const halete=k=>{
-      const ph=2*Math.PI*(2*k+1.2*k*k)*1.7, v=Math.pow(.5-.5*Math.cos(ph),1.4);
-      const bas=.24+.12*k, haut=.62+.26*k+.05*Math.sin(ph*.37);
-      return bas+(haut-bas)*v;
-    };
-    const O22=halete(1);
-    api.jouir=s=>{
-      if(s>=api.JOUIR) return null;
-      if(s<.5) return .24*lisse(s/.5);                                  /* l'inspiration */
-      if(s<2.2) return halete((s-.5)/1.7);                              /* les halètements */
-      if(s<2.9){ const e=lisse(Math.min(1,(s-2.2)/.18));                /* le « O », un frisson */
-                 return O22+(.94-O22)*e+.025*Math.sin(2*Math.PI*10*(s-2.2))*e; }
-      const k=(s-2.9)/(api.JOUIR-2.9);                                  /* le relâchement */
-      return Math.max(0,.94*(1-lisse(k))+.12*Math.sin(Math.PI*Math.min(1,k*1.6))*(1-k));
-    };
-    return api;
-  })();
-
 
   const PAPIER=(()=>{
     const scene=$('gate-asteroid'), card=$('gate-card');
     const RM=window.matchMedia('(prefers-reduced-motion: reduce)');
     /* Le diagnostic : des booléens et des compteurs, jamais une valeur. */
-    const diag={tenu:false, gestes:0, retournements:0, face:0, recherche:false, resultats:0, reduit:RM.matches,
-                pris:false, prises:0, langue:false, avale:0, bouche:false, extase:false, accueil:0};
+    const diag={tenu:false, gestes:0, retournements:0, face:0, recherche:false, reduit:RM.matches};
     window.__totehm_lsd=diag;
     const api={poser:f=>{ if(f) f(); }, poserDos:f=>{ if(f) f(); }, retourner:f=>{ if(f) f(); },
-               reveiller(){}, face:()=>0, occupe:()=>false, surVerso:null, surFace:null,
-               offrir:()=>false, remettre(){}, surLangue:null,
-               prise:false, glisser:(c,o)=>{ if(o&&o.fin) o.fin(); return true; }, tourner(){}, arreter:f=>{ if(f) f(); },
-               vue:()=>false, quoi:()=>'plat', saisit:()=>false, chez:()=>null, cibleLangue:()=>null, avalerIci:()=>false};
+               reveiller(){}, face:()=>0, occupe:()=>false, surVerso:null, surFace:null, remettre(){},
+               glisser:(c,o)=>{ if(o&&o.fin) o.fin(); return true; },
+               vue:()=>false, quoi:()=>'plat', saisit:()=>false, chez:()=>null};
     if(!scene||!card) return api;
     const lights=[...card.querySelectorAll('.ast-light')];   /* [face, dos] */
     const elF=$('ast-front'), elB=$('ast-back');
@@ -15501,28 +15085,16 @@ window.addEventListener('pageshow',e=>{
     let mode='plat', raf=0, last=0, face=0;
     let th=0, om=0, rx=0, vrx=0, sc=1, vsc=0;
     let appui=null, aGlisse=false, pose=null;
-    /* PORTÉ (03/10) : `porte` n'existe que pendant qu'on le porte, qu'il
-       rentre ou qu'il est avalé. Il déplace la SCÈNE (`#gate-asteroid`),
-       jamais la carte : la carte reste posée, sur sa face, sans rotation. */
     let porte=null;
-    /* TAB : le buvard = 28,5 % de la largeur de la langue (36 % avant le 06/10 ter :
-       la bouche a grandi ×1,27, le buvard garde ses 44 px au téléphone). */
-    const HOLD=380, TAB=.285, gget=$('gate-get');
-
-    function kick(){ if(!raf&&mode!=='plat'&&mode!=='parti') raf=requestAnimationFrame(frame); }
+    function kick(){ if(!raf&&mode!=='plat') raf=requestAnimationFrame(frame); }
     function frame(now){
       raf=0;
       const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000)); last=now;
-      if(mode==='tenu') tenirPas(dt); else if(mode==='pose') poserPas(now);
-      else if(mode==='pris') prisPas(dt); else if(mode==='rentre') rentrePas(now);
-      else if(mode==='avale') avalePas(now);
+      if(mode==='tenu') tenirPas(dt);
+      else if(mode==='pose') poserPas(now);
       else if(mode==='glisse') glissePas(now);
-      else if(mode==='tourne') th+=dt*TOUR;
-      else if(mode==='freine') freinePas(now);
-      if(mode==='plat'||mode==='parti') return;
-      if(porte) peindrePorte();
-      if(!porte||mode==='tourne'||mode==='freine') peindre();
-      if(mode==='vue') return;                       /* posée dans sa vue : zéro rAF */
+      if(mode==='plat'||mode==='vue') return;
+      if(!porte) peindre();
       if(!document.hidden) raf=requestAnimationFrame(frame);
     }
     function tenirPas(dt){
@@ -15564,9 +15136,7 @@ window.addEventListener('pageshow',e=>{
     function quitterRepos(){ card.classList.remove('is-flat','is-back'); th=face?180:0; rx=0; vrx=0; sc=1; vsc=0; }
     function atterrir(cible, cb){
       cible=cible?1:0;
-      /* Porté, rentrant ou avalé : on le remet chez lui d'abord, sans
-         animation — `enter()` doit toujours partir d'un papier À PLAT. */
-      if(porte||mode==='parti') lacherTout();
+      if(porte) finPorte();
       /* Un atterrissage déjà en route : on enchaîne, on ne perd jamais une
          suite (sinon `enter()` resterait bloqué sur `moving`). */
       if(mode==='pose'){ const prev=pose.cb; pose.cb=()=>{ if(prev) prev(); atterrir(cible,cb); }; return; }
@@ -15601,140 +15171,26 @@ window.addEventListener('pageshow',e=>{
       }
     }
 
-    /* ══ ON LE PORTE À LA BOUCHE · 03/10/2026 ═══════════════════════════
-       Trois temps, comme le retournement :
-       1. PRIS (`'pris'`) — un appui de 380 ms SANS bouger (un glissé avant,
-          c'est le retournement). Il se soulève (×1,08) et suit le doigt AU
-          PIXEL, depuis le point où on l'a pris, borné à l'écran ; il
-          s'incline un peu dans le sens où on le tire. La bouche le regarde
-          venir (`BOUCHE.viser`) : elle s'ouvre, la langue se tire ; posé
-          sur la langue (`arme`), il rapetisse à la largeur de la langue et
-          « Get [Higher] » apparaît là où il reposait.
-       2. LÂCHÉ AILLEURS (`'rentre'`) — il rentre à sa place (420 ms), la
-          bouche se referme. On peut le reprendre au vol, sans attendre.
-       3. LÂCHÉ SUR LA LANGUE (`'avale'`) — une seule ligne de temps conduit
-          le papier ET la bouche : il se pose au milieu de la langue, un
-          temps, puis la langue rentre avec lui (il s'efface en passant les
-          lèvres), la bouche se ferme → `surLangue()` : [Get Higher].
-          Ensuite `'parti'` : plus rien ne bouge, on change de page.
-       Le retour arrière du navigateur (bfcache) le remet chez lui. */
+    /* La scène voyage à sa destination puis retrouve son point de départ. */
     const lisse=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-    const ent=u=>Math.max(0,Math.min(1,u));
     function chezLui(){
-      const r=scene.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, g=BOUCHE.geo();
-      return {hx:x, hy:y, x, y, w:r.width, s:1, vs:0, rz:0, vrz:0, a:1, arme:false, g,
-              D0:g?Math.hypot(g.mx-x,g.my-y):400};
-    }
-    function prendre(){
-      if(!appui||appui.on) return;
-      appui.tHold=0;
-      if(!BOUCHE.dispo()) return;
-      if(!porte){ if(mode!=='plat') return; porte=chezLui(); if(!porte.g){ porte=null; return; } }
-      appui.pris=true; aGlisse=true;
-      porte.dx=porte.x-appui.cx; porte.dy=porte.y-appui.cy; porte.px=appui.cx; porte.py=appui.cy;
-      mode='pris'; diag.pris=true; diag.prises++;
-      scene.classList.add('is-pris');
-      fermerPorte();                       /* la porte d'inscription s'efface : la bouche revient */
-      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){}
-      last=0; kick();
-    }
-    function prisPas(dt){
-      const x=borne(porte.px+porte.dx,16,innerWidth-16), y=borne(porte.py+porte.dy,16,innerHeight-16);
-      const vx=dt>0?(x-porte.x)/dt:0; porte.x=x; porte.y=y;
-      const b=BOUCHE.viser(x,y,porte.g,porte.D0);
-      porte.arme=b.arme; diag.langue=b.arme;
-      if(gget) gget.classList.toggle('is-on',b.arme);
-      /* Sur la langue : un buvard, à 36 % de sa largeur (04/10, Wah :
-         « rétrécir encore » — 60 % le 03/10). En approchant, il rapetisse
-         déjà, comme une feuille qui s'éloigne de l'œil. */
-      const sT=b.arme ? porte.g.large*TAB/porte.w : 1.06-.36*Math.pow(b.p,1.5);
-      [porte.s,porte.vs]=ressort(porte.s,porte.vs,sT,170,.62,dt);
-      [porte.rz,porte.vrz]=ressort(porte.rz,porte.vrz,b.arme?0:borne(vx*.012,-10,10),110,.55,dt);
-    }
-    function peindrePorte(){
-      scene.style.transform='translate3d('+(porte.x-porte.hx).toFixed(1)+'px,'+(porte.y-porte.hy).toFixed(1)
-        +'px,0) rotate('+porte.rz.toFixed(2)+'deg) scale('+porte.s.toFixed(4)+')';
-      scene.style.opacity=porte.a<1?porte.a.toFixed(3):'';
-    }
-    function rentrer(){
-      BOUCHE.relacher(); if(gget) gget.classList.remove('is-on');
-      diag.langue=false; scene.classList.remove('is-pris');
-      porte.r={t0:performance.now(), x0:porte.x, y0:porte.y, s0:porte.s, rz0:porte.rz, a0:porte.a};
-      mode='rentre'; kick();
-    }
-    function rentrePas(now){
-      const r=porte.r, u=ent((now-r.t0)/420), e=1-Math.pow(1-u,3);
-      porte.x=r.x0+(porte.hx-r.x0)*e; porte.y=r.y0+(porte.hy-r.y0)*e;
-      porte.s=r.s0+(1-r.s0)*e; porte.rz=r.rz0*(1-e); porte.a=r.a0+(1-r.a0)*e;
-      if(u>=1) finPorte();
-    }
-    /* `depuisChezLui` : le clavier (et le lecteur d'écran) n'a pas de main
-       pour le porter — le bouton de la bouche l'y envoie de lui-même. */
-    function avaler(depuisChezLui){
-      const [o0,l0]=BOUCHE.etat();
-      porte.v={t0:performance.now(), A:depuisChezLui?820:300, x0:porte.x, y0:porte.y, s0:porte.s, rz0:porte.rz,
-               o0, l0, k:porte.g.large*TAB/porte.w};
-      mode='avale'; scene.classList.remove('is-pris');
-      if(gget) gget.classList.add('is-on'); diag.langue=true; kick();
-    }
-    function avalePas(now){
-      const v=porte.v, g=porte.g, ms=now-v.t0, TIENT=220, RENTRE=600;
-      if(ms<v.A){                               /* il se pose sur la langue */
-        const u=ms/v.A, e=lisse(u);
-        porte.x=v.x0+(g.lx-v.x0)*e; porte.y=v.y0+(g.ly-v.y0)*e;
-        porte.s=v.s0+(v.k-v.s0)*e; porte.rz=v.rz0*(1-e);
-        BOUCHE.forcer(v.o0+(1-v.o0)*lisse(ent(u/.6)), v.l0+(1-v.l0)*lisse(ent((u-.2)/.7)));
-      } else if(ms<v.A+TIENT){                  /* un temps, posé */
-        porte.x=g.lx; porte.y=g.ly; porte.s=v.k; porte.rz=0; BOUCHE.forcer(1,1);
-      } else if(ms<v.A+TIENT+RENTRE){           /* la langue rentre avec lui */
-        const u=ent((ms-v.A-TIENT)/RENTRE), lt=1-lisse(u);
-        BOUCHE.forcer(u<.5?1:1-lisse((u-.5)/.5), lt);
-        porte.x=g.lx; porte.y=g.ly-(1-lt)*g.long;
-        porte.a=ent((porte.y-g.entree)/(g.ly-g.entree)); porte.s=v.k*(.7+.3*porte.a);
-      } else {                                  /* avalé : elle jouit, la bouche seule */
-        if(!v.avale){ v.avale=true; porte.a=0; diag.avale++; diag.langue=false; diag.extase=true; }
-        const o=BOUCHE.jouir((ms-v.A-TIENT-RENTRE)/1000);
-        if(o!==null){ BOUCHE.forcer(o,0); return; }
-        BOUCHE.forcer(0,0); peindrePorte(); mode='parti'; diag.extase=false;
-        if(typeof api.surLangue==='function') api.surLangue();
-      }
+      const r=scene.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+      return {hx:x, hy:y, x, y, w:r.width, s:1};
     }
     function finPorte(){
-      porte=null; scene.style.transform=''; scene.style.opacity='';
-      scene.classList.remove('is-pris'); if(gget) gget.classList.remove('is-on');
-      diag.pris=false; diag.langue=false; diag.extase=false;
+      porte=null;
+      scene.style.transform='';
       aPlat(face);
     }
-    function lacherTout(){
-      if(appui&&appui.tHold) clearTimeout(appui.tHold);
-      appui=null; BOUCHE.remettre(); finPorte();
-    }
-
-    /* ══ LA CROIX DE L'ATTERRISSAGE · 07/10/2026 ══════════════════════
-       Le papier voyage d'une vue à l'autre : la SCÈNE se déplace et
-       rapetisse (translate + scale), la carte reste posée sur sa face.
-       `porte` (03/10) garde la position, la bouche suit LE MÊME temps (vers
-       le haut : elle s'ouvre et la langue se tire pendant qu'il monte).
-       Modes : `glisse` (il voyage) · `vue` (posé dans sa vue, zéro rAF) ·
-       `tourne` (à droite, il tourne comme sur SPACE) · `freine` (il finit
-       son tour, face logo). Un retour chez lui efface tout (`finPorte`). */
-    const TOUR=24;                                  /* degrés par seconde */
-    let fr=null;
     function glissePas(now){
-      const g=porte.gl, u=ent((now-g.t0)/g.D), e=lisse(u);
+      const g=porte.gl, u=Math.min(1,(now-g.t0)/g.D), e=lisse(u);
       porte.x=g.x0+(g.x1-g.x0)*e; porte.y=g.y0+(g.y1-g.y0)*e; porte.s=g.s0+(g.s1-g.s0)*e;
-      if(g.bouche) BOUCHE.forcer(g.o0+(g.o1-g.o0)*lisse(ent(u/.8)), g.l0+(g.l1-g.l0)*lisse(ent((u-.2)/.8)));
+      scene.style.transform='translate3d('+(porte.x-porte.hx)+'px,'+(porte.y-porte.hy)+'px,0) scale('+porte.s+')';
       if(u<1) return;
-      const fin=g.fin; porte.gl=null;
-      if(g.retour){ finPorte(); if(g.bouche) BOUCHE.remettre(); }
+      porte.gl=null;
+      if(g.retour) finPorte();
       else mode='vue';
-      if(fin) fin();
-    }
-    function freinePas(now){
-      const u=ent((now-fr.t0)/fr.D), e=1-Math.pow(1-u,3);
-      th=fr.th0+(fr.th1-fr.th0)*e;
-      if(u<1) return;
-      const cb=fr.cb; fr=null; aPlat(0); mode='vue'; if(cb) cb();
+      if(g.fin) g.fin();
     }
 
     api.poser=cb=>atterrir(0,cb);
@@ -15744,7 +15200,7 @@ window.addEventListener('pageshow',e=>{
        bouge sans le doigt. La fin du geste se pose avec `poser` (il revient) ou `poserDos` (le verso, sans saut : la
        pose part de l'angle atteint). */
     api.piloter=p=>{
-      if(porte||mode==='parti'||mode==='pose'||mode==='glisse'||mode==='vue') return false;
+      if(porte||mode==='pose') return false;
       if(mode==='plat'){ if(face!==0) return false; quitterRepos(); }
       mode='pilote'; om=0; const q=borne(p,0,1);
       th=q*180; rx=-Math.sin(q*Math.PI)*9; sc=1+Math.sin(q*Math.PI)*.04;
@@ -15755,55 +15211,25 @@ window.addEventListener('pageshow',e=>{
     api.face=()=>mode==='pose'||mode==='tenu'?(Math.cos(th*R)<0?1:0):face;
     api.occupe=()=>mode!=='plat';
     api.reveiller=()=>{ if(typeof paintAsteroid==='function') paintAsteroid(); };
-    /* La bouche, au clavier ou sans mouvement : le papier y va de lui-même
-       (mouvement réduit : [Get Higher] tout de suite, sans animation). */
-    api.prise=false;
-    api.offrir=()=>{
-      if(mode!=='plat'||!BOUCHE.dispo()) return false;
-      if(RM.matches){ if(typeof api.surLangue==='function') api.surLangue(); return true; }
-      porte=chezLui(); if(!porte.g){ porte=null; return false; }
-      diag.prises++; avaler(true); return true;
-    };
-    api.remettre=()=>{ fr=null; if(porte||mode==='parti') lacherTout(); else if(mode!=='plat') aPlat(face); };
-    /* La croix (07/10). `cible` = {x, y, s} à l'écran, ou null : chez lui.
-       `bouche` = [ouverture, langue] à atteindre pendant le voyage. */
+    api.remettre=()=>{ if(porte) finPorte(); else if(mode!=='plat') aPlat(face); };
     api.glisser=(cible,opt={})=>{
-      if(mode==='tourne'){ api.arreter(()=>api.glisser(cible,opt)); return true; }
-      /* 21/10 — un papier qui freine ENCHAÎNE, un papier en voyage se RECIBLE depuis là où il est (sa suite part
-         avec lui) : avant, les deux répondaient « non » et le geste qui l'avait demandé restait verrouillé. */
-      if(mode==='freine'&&fr){ const cb0=fr.cb; fr.cb=()=>{ if(cb0) cb0(); api.glisser(cible,opt); }; return true; }
-      if(mode==='glisse'&&porte&&porte.gl){ const f0=porte.gl.fin; porte.gl=null; mode='vue'; if(f0) f0(); }
+      if(mode==='glisse'&&porte?.gl){
+        const fin=porte.gl.fin; porte.gl=null; mode='vue';
+        if(fin) fin();
+      }
       if(mode!=='plat'&&mode!=='vue') return false;
-      if(!porte){ if(!cible){ if(opt.fin) opt.fin(); return true; } porte=chezLui(); }
-      const [o0,l0]=BOUCHE.etat(), b=opt.bouche;
-      porte.gl={t0:performance.now(), D:RM.matches?1:(opt.ms||720), x0:porte.x, y0:porte.y, s0:porte.s,
-                x1:cible?cible.x:porte.hx, y1:cible?cible.y:porte.hy, s1:cible?cible.s:1,
-                bouche:!!b||(!cible&&(o0>.001||l0>.001)), o0, l0, o1:b?b[0]:0, l1:b?b[1]:0, retour:!cible, fin:opt.fin};
+      if(!porte){
+        if(!cible){ if(opt.fin) opt.fin(); return true; }
+        porte=chezLui();
+      }
+      porte.gl={t0:performance.now(),D:RM.matches?1:(opt.ms||720),x0:porte.x,y0:porte.y,s0:porte.s,
+        x1:cible?cible.x:porte.hx,y1:cible?cible.y:porte.hy,s1:cible?cible.s:1,retour:!cible,fin:opt.fin};
       mode='glisse'; last=0; kick(); return true;
     };
-    api.tourner=()=>{ if(mode!=='vue'||RM.matches) return false; quitterRepos(); mode='tourne'; last=0; kick(); return true; };
-    api.arreter=cb=>{
-      if(mode!=='tourne'){ if(cb) cb(); return; }
-      const th1=360*Math.ceil((th+1)/360);
-      fr={t0:performance.now(), D:Math.max(260,(th1-th)/360*900), th0:th, th1, cb};
-      mode='freine'; kick();
-    };
-    api.vue=()=>mode==='vue'||mode==='tourne'||mode==='glisse'||mode==='freine';
+    api.vue=()=>mode==='vue'||mode==='glisse';
     api.quoi=()=>mode;
-    /* Le doigt posé sur lui le TIENT (il se retourne) seulement chez lui, au repos : ailleurs, il est un décor. */
-    api.saisit=()=>!RM.matches&&(mode==='plat'||mode==='rentre');
-    /* Où il habite (centre et largeur AU REPOS), même s'il est en voyage. */
-    api.chez=()=>{ if(porte) return {x:porte.hx, y:porte.hy, w:porte.w};
-                   const r=scene.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, w:r.width}; };
-    /* Le point de pose sur la langue, et sa taille de buvard. */
-    api.cibleLangue=()=>{ const g=BOUCHE.geo(); if(!g) return null; const w=api.chez().w||1;
-                          return {x:g.lx, y:g.ly, s:g.large*TAB/w, bas:g.zone.b}; };
-    /* [Get Higher] : posé sur la langue, il est avalé (la suite du 03/10). */
-    api.avalerIci=()=>{
-      if(mode!=='vue'||!porte||!porte.g) return false;
-      if(RM.matches){ if(typeof api.surLangue==='function') api.surLangue(); return true; }
-      avaler(false); return true;
-    };
+    api.saisit=()=>!RM.matches&&mode==='plat';
+    api.chez=()=>{ const p=porte||chezLui(); return {x:p.hx,y:p.hy,w:p.w}; };
     aPlat(0);
     if(RM.matches) return api;
 
@@ -15814,26 +15240,17 @@ window.addEventListener('pageshow',e=>{
        seul chemin pour le doigt et la souris. */
     scene.addEventListener('pointerdown',e=>{
       if(appui||(e.pointerType==='mouse'&&e.button!==0)) return;
-      if(mode!=='plat'&&mode!=='rentre') return;
-      appui={id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, cx:e.clientX, cy:e.clientY,
-             t:performance.now(), on:false, rx:0, tHold:0, pris:false};
+      if(mode!=='plat') return;
+      appui={id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,rx:0};
       aGlisse=false;
       try{ scene.setPointerCapture(e.pointerId); }catch(_){}
-      /* Il rentrait : on le reprend au vol, sans attendre. Au repos : un
-         appui qui dure sans bouger le PREND (un glissé le retourne). */
-      if(mode==='rentre'){ aGlisse=true; prendre(); return; }
-      /* 07/10 : on ne le porte plus à la bouche — la vue du haut l'y pose. */
-      if(api.prise&&BOUCHE.dispo()) appui.tHold=setTimeout(prendre,HOLD);
     });
     /* L'appui long d'Android appelle un menu : pas sur le papier. */
     scene.addEventListener('contextmenu',e=>e.preventDefault());
     scene.addEventListener('pointermove',e=>{
       if(!appui||e.pointerId!==appui.id) return;
-      appui.cx=e.clientX; appui.cy=e.clientY;
-      if(appui.pris){ if(porte){ porte.px=e.clientX; porte.py=e.clientY; } return; }
       if(!appui.on){
         if(Math.hypot(e.clientX-appui.x0,e.clientY-appui.y0)<7) return;
-        if(appui.tHold){ clearTimeout(appui.tHold); appui.tHold=0; }
         appui.on=true; aGlisse=true; diag.tenu=true; diag.gestes++;
         if(mode==='plat') quitterRepos();
         appui.th0=th; appui.hist=[]; om=0;
@@ -15857,12 +15274,6 @@ window.addEventListener('pageshow',e=>{
     }
     const lacher=e=>{
       if(!appui||e.pointerId!==appui.id) return;
-      if(appui.tHold){ clearTimeout(appui.tHold); appui.tHold=0; }
-      if(appui.pris){                               /* porté : sur la langue, ou chez lui */
-        appui=null; if(!porte) return;
-        if(e.type==='pointerup'&&porte.arme&&BOUCHE.dispo()) avaler(false); else rentrer();
-        return;
-      }
       if(!appui.on){ appui=null; return; }          /* un tap : le clic s'en charge */
       /* ⚠️ 21/10 — UN GLISSÉ VERTICAL SUR LE PAPIER CHANGE DE VUE (Wah : « quelquefois les mouvements ne
          fonctionnent pas ») : le doigt partait sur le papier, l'inclinait, et le geste se perdait. Il ne
@@ -15919,7 +15330,6 @@ window.addEventListener('pageshow',e=>{
     if(LV.verrou()&&!then){ LV.offrir(); return; }
     if(LV.mode()==='members'&&!LV.membre()){ LV.versMine(()=>enter(then)); return; }
     if(LV.vue()!=='c'){ LV.aller('c',()=>enter(then)); return; }
-    LV.calme();
     /* ⚠️ PAS INSCRIT, RIEN N'EST PERMIS · 27/09/2026. Le papier ne
        s'ouvre pas : la porte s'ouvre sous lui, et c'est elle qui
        rappellera `enter(then)` une fois le nom posé. */
@@ -16299,7 +15709,6 @@ window.addEventListener('pageshow',e=>{
     /* 18/11 — chez un membre aussi : c'est SON TOTEHM (en lecture, `LV.entrer`) qui se déploie sous le verso */
     if(open||moving||!inscrit()||PAYSAGE.matches||LV.vue()!=='c'||(LV.mode()!=='mine'&&!LV.membre())) return false;
     diagP.dessous++;
-    LV.calme();
     VERSO.ligner(false); PAPIER.poser(paintFlip);
     try{ LV.deployer(); }catch(err){ console.error('[déploiement]',err); }
     clearTimeout(timer);
@@ -16619,85 +16028,6 @@ window.addEventListener('pageshow',e=>{
        b  CHATGPT      en bas : le papier devient profil ; pitch gratuit, sans conversation locale
      UNE table (`VOISINS`), UNE fonction (`aller`) : le doigt, le trackpad, la molette, les flèches et les deux
      chevrons y mènent tous. Une transition à la fois (`bouge`) : jamais deux navigations, jamais une saisie perdue. */
-/* ══ Commandes du sélecteur natif ══ */
-const TOTEHM_VIEWS=(()=>{
-  const names={stories:'My Story',objectives:'Objectives',habits:'Habits',repulsions:'Repulsions',visions:'My Vision'};
-  const grindViews=['objectives','habits','repulsions'];
-  const ids={stories:' id="bv-story"',visions:' id="bv-vision"'};
-  const touch=view=>'<button type="button" class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></button>';
-  function mount(host,{onView,onUnfold=()=>true,onOpen=()=>{}}={}){
-    host.classList.add('totehm-views');
-    host.innerHTML=`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="selector-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feGaussianBlur id="selector-ink-wet" stdDeviation="0" result="wet"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
-        <feDisplacementMap id="selector-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-      </filter></defs></svg>
-      <div class="sfcmd sf-touch" role="group" aria-label="My TOTEHM">
-        <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
-        <div class="sfv sfv-sq sfv-g">
-          <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
-          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Grind</span></button>
-          <div class="sfpile" id="bv-grind-views" aria-label="Grind views" role="group">${grindViews.map(touch).join('')}</div>
-        </div>
-        <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
-      </div>`;
-    const q=s=>host.querySelector(s), shape=q('.sfcmd'), logo=q('#tz-totem'), ink=q('.sf-lg');
-    const sides=[q('.sfv-s'),q('.sfv-v')], layers=q('.sfpile'), grind=q('#bv-grind-toggle');
-    const wet=q('#selector-ink-wet'), fibers=q('#selector-ink-fibers');
-    const buttons=[...host.querySelectorAll('[data-bv-view]')];
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let opened=false, layered=false, chosen='', frame=0;
-    function paint(){
-      shape.classList.toggle('is-logo',!opened);
-      shape.classList.toggle('is-split',opened);
-      shape.classList.toggle('is-grind',opened&&layered);
-      host.classList.toggle('is-grind-open',opened&&layered);
-      host.classList.toggle('is-split',opened);
-      sides.forEach(el=>{el.inert=!opened;});
-      logo.inert=opened;
-      logo.setAttribute('aria-expanded',String(opened));
-      grind.hidden=!opened||layered;
-      grind.setAttribute('aria-expanded',String(layered));
-      layers.inert=!(opened&&layered);
-      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.bvView===chosen));
-    }
-    function phase(value){
-      ink.style.opacity=1-Math.pow(value,1.35);
-      ink.classList.toggle('is-diffusing',value>0&&value<1);
-      wet.setAttribute('stdDeviation',(value*3.4).toFixed(2));
-      fibers.setAttribute('scale',(Math.sin(value*Math.PI/2)*15).toFixed(2));
-    }
-    function set({open=false,layer=false,view=''}={}){
-      cancelAnimationFrame(frame); frame=0;
-      opened=open; layered=layer; chosen=view;
-      phase(open?1:0); paint();
-    }
-    logo.addEventListener('click',e=>{
-      if(opened||frame||onUnfold()===false) return;
-      const keyboard=e.detail===0;
-      if(reduced.matches){set({open:true,layer:layered,view:chosen}); onOpen(); if(keyboard)grind.focus(); return;}
-      const start=performance.now();
-      function tick(now){
-        const p=Math.min(1,(now-start)/1050);
-        phase(p);
-        if(p>=.68&&!opened){ opened=true; paint(); onOpen(); if(keyboard)grind.focus(); }
-        frame=p<1?requestAnimationFrame(tick):0;
-      }
-      frame=requestAnimationFrame(tick);
-    });
-    grind.addEventListener('click',e=>{
-      layered=true; paint();
-      if(e.detail===0) q('[data-bv-view="habits"]').focus();
-    });
-    for(const button of buttons) button.addEventListener('click',()=>{
-      chosen=button.dataset.bvView; paint(); onView(chosen);
-    });
-    set();
-    return {set,state:()=>({open:opened,layer:layered,view:chosen})};
-  }
-  return {mount,grindViews};
-})();
-/* ══ fin Commandes du sélecteur natif ══ */
   function peindreEncre(couche,mouille,fibres,phase){
     couche.style.opacity=1-Math.pow(phase,1.35);
     couche.classList.toggle('is-diffusing',phase>0&&phase<1);
@@ -16718,11 +16048,11 @@ const TOTEHM_VIEWS=(()=>{
     const VOISINS={c:{h:'h',b:'b',g:'g',d:'d'}, dec:{b:'c'}, h:{b:'c'}, b:{h:'c'}, g:{d:'c'}, d:{g:'c'}};
     const NOMS={c:'My TOTEHM', dec:'Greatness', h:'Totehmize', b:'Get Higher', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
-          sock=$('lv-socket'), BG=$('gl-bg');
+          sock=$('lv-socket');
     const W=()=>innerWidth, H=()=>innerHeight;
     const ordi=()=>window.matchMedia('(hover:hover) and (pointer:fine)').matches;
     const lisse=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-    const diag={allers:0, modes:0, tours:0};
+    const diag={allers:0, modes:0};
     let vue='c', mode='mine', bouge=false;
     /* ══ MEMBERS · 20/10/2026 sexies ══ Wah : « les 5 vues (surtout les 4, celle du haut est la même pour tout le monde)
        forment L'ÉCOSYSTÈME TOTEHM. Quand on cherche un Totehm (MEMBERS), on oublie la galaxie : on agrandit le
@@ -16746,58 +16076,17 @@ const TOTEHM_VIEWS=(()=>{
     };
     body.classList.add('lv-c');
 
-    /* ── LE SLOGAN : « Get [Higher] » sous la langue ; la vue ChatGPT porte son propre CTA. ── */
-    function placer(el,x,y,w){
-      const k=(w||96)/96;
-      el.style.transform='translate('+(x-48).toFixed(1)+'px,'+(y-16).toFixed(1)+'px) scale('+k.toFixed(3)+')';
+    function cadrer(el){
+      const r=el.getBoundingClientRect();
+      return {x:r.left+r.width/2,y:r.top+r.height/2,d:r.width};
     }
-    /* Le profil : centré, sous le chevron du haut (mesuré sans les transformations du panneau). */
-    function profil(){ const m=$('rf-me'), rf=$('rf'); return {x:W()/2, y:rf.offsetTop+m.offsetTop+m.offsetHeight/2, d:m.offsetHeight||64}; }
-    function sloganPour(v0){
-      /* Mes shorts et mes spots gardent la pose du CENTRE : le badge se range au coin du socle (en shorts,
-         la CSS l'efface — le feed prend tout l'écran). Un seul [Higher], une seule grammaire. */
-      const v=(v0==='g'||v0==='d'||v0==='h')?'c':v0;
-      ['c','h','b'].forEach(k=>slo.classList.toggle('is-'+k,k===v));
-      /* 23/11 : plus de titre au centre — au centre, le badge se range toujours au coin du socle. */
+    function profil(){ return cadrer($(mode==='members'?'rf-me':'lv-paper-slot')); }
+    function sloganPour(v){
+      slo.classList.toggle('is-c',v!=='b');
       slo.classList.add('is-pose');
-      slo.tabIndex=-1;
-      if(v==='b'){
-        /* Le MÊME badge glisse au centre du GPT ; seul le PNG derrière lui tourne. */
-        const p=profil();
-        placer(slo,p.x,p.y,p.d*.94);
-      } else {
-        /* AU CENTRE, le badge ne s'éteint pas : il se pose en petit au coin du processeur — 25/10 : le TOTEHM est le
-           boîtier, le badge se range donc CONTRE son coin bas-droit, dehors (sur le papier, il en couvrait le coin). */
-        const c=PAPIER.chez()||{x:W()/2,y:H()*.4,w:110}, sk=(sock.offsetWidth||143)/2;
-        placer(slo, c.x+sk+21, c.y+sk-7, 34);
-      }
-    }
-    /* ⚠️ 21/10 — LA VUE DU HAUT SE RÈGLE SUR L'ÉCRAN (Wah : « il faut remonter la langue et le TotehmPaper puisque
-       l'on ne voit pas le cerveau formé avec les 7 traits »). De haut en bas : la bouche (et le papier sur la langue),
-       « Get [Higher] », la vente, LE CERVEAU, la manette. La bouche monte contre le haut ; si le cerveau n'a pas encore
-       sa hauteur, elle RÉTRÉCIT (jamais sous 110 px) ; la vente se pose juste sous le slogan. Mesuré, jamais deviné :
-       la langue est lue par `PAPIER.cibleLangue()`, la vente et la manette par leur rectangle. */
-    let diagHaut=null;
-    function posHaut(){
-      const m=$('gate-mouth'), se=$('lv-sell'), jb=$('lvn-up')||$('lvj-box')||$('lvjoy'), rs=document.documentElement.style;   /* 16/11 : Get Higher est EN BAS, son chevron ↑ (le retour) est allumé — il borne la vue */
-      if(!m||!se||!jb||!m.offsetParent) return;
-      const h=H(), op=m.offsetParent.getBoundingClientRect();
-      const haut=Math.max(12,Math.round(h*.018));
-      rs.setProperty('--mouth-top',Math.round(haut-op.top)+'px');
-      const base=Math.max(140,Math.min(240,h*.28)), jt=jb.getBoundingClientRect().top||h-120;
-      const sh=se.offsetHeight||150, mini=Math.round(Math.max(130,Math.min(240,h*.22)));
-      let w=base, l=null;
-      for(let i=0;i<4;i++){
-        rs.setProperty('--mouth-w',Math.round(w)+'px');
-        l=PAPIER.cibleLangue(); if(!l) break;
-        const reste=(jt-10)-(l.bas+52+sh+16);
-        if(reste>=mini-1||w<=110) break;
-        w=Math.max(110,w-(mini-reste)*(w/Math.max(1,l.bas-haut))-1);
-      }
-      if(!l) return;
-      const sp=se.offsetParent?se.offsetParent.getBoundingClientRect().top:0;
-      rs.setProperty('--sell-top',Math.round(l.bas+52-sp)+'px');
-      diagHaut={bouche:Math.round(w), cerveau:Math.round((jt-10)-(l.bas+52+sh+16))};
+      const c=PAPIER.chez()||{x:W()/2,y:H()*.4}, sk=(sock.offsetWidth||143)/2;
+      const p=v==='b'&&mode==='mine'?cadrer($('lv-higher-slot')):{x:c.x+sk+21,y:c.y+sk-7,d:34};
+      slo.style.transform='translate('+(p.x-48)+'px,'+(p.y-16)+'px) scale('+p.d/96+')';
     }
     /* Les quatre directions restent visibles à la première visite et ouvrent la porte après le geste. */
     function visiteurAuCentre(){ return !inscrit()&&vue==='c'; }
@@ -16813,12 +16102,11 @@ const TOTEHM_VIEWS=(()=>{
       ['c','h','b','g','d','dec'].forEach(k=>body.classList.toggle('lv-'+k,k===v));
       $('lv-h').inert=v!=='h';
       $('lv-b').inert=v!=='b';
+      $('gate-asteroid').inert=v==='h'||v==='b';
       /* Dans les vues latérales, un tap sur le papier le ramène au centre et le déploie. */
-      body.classList.toggle('papier-haut',v==='h'||v==='g'||v==='d');
+      body.classList.toggle('papier-haut',v==='g'||v==='d');
       sloganPour(v); peindreNav();
-      /* Le réseau se TRANSFORME vers la vue (20/10 sexies : « les 4 vues adjacentes sont le résultat de la transformation
-         de la vue centrale ») : circuit → cerveau en haut, → rail à gauche, → méridiens autour du monde à droite. */
-      RAM.peindre(v,{anime:true});      /* ↓ aussi (22/10) : les pistes se replient en les sept traits de l'anneau du profil */
+      RAM.peindre(v,{anime:true});
     }
 
     /* ── LE SOCLE suit le papier : `--skx/--sky/--sks` (la transition CSS fait le reste) ── */
@@ -16834,21 +16122,10 @@ const TOTEHM_VIEWS=(()=>{
     function socle(v){
       const st=sock.style, c=PAPIER.chez()||{x:W()/2,y:H()*.4}, sk=sock.offsetWidth||143;
       let x=0, y=0, s=1;
-      if(v==='b'){ const p=profil(); x=p.x-c.x; y=p.y-c.y; s=(p.d+18)/sk; }
-      else if(v==='h'||v==='g'||v==='d'){ const t=cibleHaut(); x=t.x-c.x; y=t.y-c.y; s=.3; }
+      if(v==='b'&&mode==='members'){ const p=profil(); x=p.x-c.x; y=p.y-c.y; s=(p.d+18)/sk; }
+      else if(v==='g'||v==='d'){ const t=cibleHaut(); x=t.x-c.x; y=t.y-c.y; s=.3; }
       st.setProperty('--skx',x.toFixed(1)+'px'); st.setProperty('--sky',y.toFixed(1)+'px'); st.setProperty('--sks',s.toFixed(4));
     }
-
-    /* ── SEUL #gl-bg TOURNE (Wah) : vite, puis il ralentit et se pose d'aplomb (un nombre entier de tours) ;
-       le rail, le T et le wordmark ne tournent jamais. Annulé avant toute mesure (`calme`). ── */
-    let tour=null;
-    function tourner(sens,ms){
-      if(!BG||!BG.animate||RMQ.matches) return;
-      calme(); diag.tours++;
-      tour=BG.animate([{transform:'rotate(0deg)'},{transform:'rotate('+(sens*1080)+'deg)'}],{duration:ms||1150,easing:'cubic-bezier(.16,.7,.26,1)'});
-      tour.onfinish=()=>{ tour=null; };
-    }
-    function calme(){ if(tour){ try{ tour.cancel(); }catch(_){} tour=null; } }
 
     /* ⚠️ 21/10 — LE VERROU SE REND TOUJOURS (Wah : « quelquefois les mouvements pour passer d'une vue à l'autre ne
        fonctionnent pas »). `bouge` se fermait avant le voyage et ne se rouvrait que par SA fin : une exception en route,
@@ -16938,12 +16215,11 @@ const TOTEHM_VIEWS=(()=>{
       if(!libreMb()) return void refus('aller:recherche');                          /* la recherche MEMBERS se termine d'abord */
       if(PAPIER.occupe()&&!PAPIER.vue()) return void refus('aller:papier-'+PAPIER.quoi());
       diag.allers++;
-      /* Chez moi : HIGHER MY CHATGPT ; chez un membre : son offre. */
+      /* En bas, le membre lu garde sa propre offre. */
       const moi=mode==='mine';
       if(v==='b'&&!moi) OFFRE.ouvrir(MB.nom||MB.verrou);
       bouge=true; const de=vue; vue=v; vers=v;
       const fini=garde(()=>{ bouge=false; vers=null; peindreNav(); sloganPour(vue);
-        if(de==='h'){ ARTWORK.reset(); TOTEHMIZE.reset(); }
         /* arrivé au CENTRE : la file est vidée — on ne traverse jamais le milieu (14/11) */
         if(v==='c'){ attente=null; clearTimeout(guetT); }
         if(then) then(); reprendre(); },900);
@@ -16952,16 +16228,8 @@ const TOTEHM_VIEWS=(()=>{
         if(de==='g') SH.fermer(); else if(de==='d') SPOTS.fermer();
         if(v==='g'){ SH.ouvrir(); if(!RO) chargerSources(); } else if(v==='d') SPOTS.ouvrir();
         poser(v); socle(v);
-        if(v==='b') PAPER.refresh();
-        let parti;
-        /* En haut et sur les côtés, le papier quitte le centre pour la même position. */
-        if(v==='c'||v==='g'||v==='d'||v==='h'){
-          if(de==='b') tourner(-1,760);
-          parti=PAPIER.glisser(v==='c'?null:cibleHaut(),{ms:de==='b'?720:640,fin:fini});
-        } else {
-          tourner(1);
-          parti=PAPIER.glisser(cibleProfil(),{ms:820,fin:fini});
-        }
+        const cible=v==='b'?cibleProfil():v==='g'||v==='d'?cibleHaut():null;
+        const parti=PAPIER.glisser(cible,{ms:v==='b'?820:de==='b'?720:640,fin:fini});
         if(!parti){ console.warn('[lv] aller: le papier refuse le voyage ('+de+' → '+v+')'); fini(); }
       }catch(err){ console.error('[lv] aller '+de+' → '+v,err); fini(); }
     }
@@ -17127,202 +16395,12 @@ const TOTEHM_VIEWS=(()=>{
     });
 
     const SPACE = 'https://www.totehm.space';
-    const BOUTIQUE = 'https://www.higher.boutique';
-    function signinFrom(direction, after) {
-      quandLibre(()=>aller('c',()=>{
-        if(guest()) { $('lv-guest').click(); return; }
-        if(ouvrirPorte(null)) LA_PORTE.reste=()=>aller(direction,after);
-      }));
-    }
-    function ssoLinks(container) {
-      container.addEventListener('click',e=>{
-        const link=e.target.closest('a[data-space-sso]');
-        if(!link||!me||guest()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
-        e.preventDefault();
-        ssoVersDomaine(sb,'space',link.href);
-      });
-    }
-    const PAPER=(()=>{
-      const status=$('stoner-status'), buy=$('stoner-paper'), practice=$('stoner-practise'), signin=$('stoner-signin');
-      let seq=0, rights=null;
-      function paint(note=''){
-        const eligible=rights?.stoner===true;
-        practice.hidden=!eligible;
-        buy.hidden=eligible;
-        signin.hidden=!!me&&!guest();
-        status.textContent=note;
-      }
-      function reset(){ seq++; rights=null; paint(); }
-      async function refresh(){
-        const n=++seq, uid=me?.id;
-        rights=null;
-        if(!uid||guest()){ paint(); return; }
-        paint('Checking Paper access…');
-        const {data,error}=await sb.rpc('paper_status');
-        if(n!==seq||uid!==me?.id) return;
-        if(!error&&data&&typeof data.stoner==='boolean') rights=data;
-        paint(rights?'':'Paper access could not be checked. Try again.');
-      }
-      ssoLinks($('stoner-pitch'));
-      for(const link of [buy,practice,$('stoner-discover')]) link.dataset.spaceSso='';
-      signin.addEventListener('click',()=>signinFrom('b'));
-      function visible(){ if(vue==='b'&&document.visibilityState==='visible') refresh(); }
-      document.addEventListener('visibilitychange',visible);
-      window.addEventListener('focus',visible);
-      return {refresh,reset,owned:()=>rights?.owned===true};
-    })();
-    const TOTEHMIZE=(()=>{
-      const status=$('tz-panel-status'), list=$('tz-list'), toggle=$('tz-select');
-      const views={habits:'h',objectives:'t',repulsions:'r',visions:'v',stories:'w'};
-      let kind='artwork', view='', elements=[], seq=0, busy=false;
-      const pick=TOTEHM_VIEWS.mount($('tz-picker'),{onUnfold(){
-        if(me&&!guest()&&inscrit()) return true;
-        const mode=kind;
-        signinFrom('h',()=>{modeTo(mode); $('tz-totem').focus();});
-        return false;
-      },onView(value){view=value; read();}});
-      function modeTo(mode){
-        kind=mode;
-        const street=kind==='streetwear';
-        toggle.setAttribute('aria-pressed',String(street));
-        toggle.setAttribute('aria-label','Switch to '+(street?'Artwork':'Streetwear'));
-        $('tz-mode-text').textContent=street?'Streetwear':'Artwork';
-        $('tz-mode-note').textContent=street?'Discover the artist’s creation when your garment arrives.':'Give the artist complete creative freedom.';
-      }
-      toggle.onclick=()=>{if(!busy) modeTo(kind==='artwork'?'streetwear':'artwork');};
-      async function read(){
-        const n=++seq, uid=me?.id, k=views[view];
-        if(!k||!uid||guest()||RO) return;
-        elements=[]; list.replaceChildren(); status.textContent='Loading your TOTEHM…';
-        await loadTotehm(false);
-        if(n!==seq||uid!==me?.id||vue!=='h') return;
-        if(!totehmLoaded){status.textContent='Your TOTEHM could not be loaded. Select a view to try again.'; return;}
-        status.textContent='';
-        elements=listeDe(view).filter(box=>clefWear(k,box));
-        list.innerHTML=elements.map((box,i)=>'<button type="button" data-tz-box="'+i+'">'
-          +boxTotehm(k,box,{sansLoupe:true})+'</button>').join('');
-        if(!elements.length) list.innerHTML='<p class="lv-mono">No saved elements in this view.</p>';
-      }
-      list.addEventListener('click',async e=>{
-        const choice=e.target.closest('[data-tz-box]');
-        if(!choice||busy||RO||vue!=='h') return;
-        const k=views[view], ref=clefWear(k,elements[Number(choice.dataset.tzBox)]);
-        if(!ref) return;
-        const uid=me?.id, n=++seq, street=kind==='streetwear';
-        busy=true; toggle.disabled=true; $('tz-picker').inert=true;
-        status.textContent=street?'Opening Higher Boutique…':'Opening TOTEHM Space…';
-        const {data,error}=await sb.rpc('totehmization_handoff',{p_box_kind:WEAR[k],p_box_ref:ref});
-        if(n!==seq||uid!==me?.id||vue!=='h') return;
-        if(!error&&typeof data?.token==='string'){
-          const url=new URL(street?BOUTIQUE:SPACE+'/artwork');
-          url.searchParams.set('request',data.token);
-          ssoVersDomaine(sb,street?'boutique':'space',url.href);
-          return;
-        }
-        busy=false; toggle.disabled=false; $('tz-picker').inert=false;
-        status.textContent=data?.error==='box_unavailable'?'This element is unavailable. Select another.':'Could not continue. Try again.';
-      });
-      function reset(){
-        seq++; view=''; elements=[]; busy=false; toggle.disabled=false; $('tz-picker').inert=false;
-        pick.set(); list.replaceChildren(); status.textContent=''; modeTo('artwork');
-      }
-      return {reset};
-    })();
-    const ARTWORK=(()=>{
-      const panel=$('tz-requests'), list=$('tz-request-list'), status=$('tz-request-status');
-      const stages={requested:'Request received',qualified:'Qualified',accepted:'Accepted for review',
-        alternative:'Alternative proposed',artist_agreed:'Artist agreed',quoted:'Quote ready',customer_accepted:'Quote accepted',
-        paid:'Paid',in_production:'In production',delivered:'Delivered',declined:'Declined',cancelled:'Cancelled',
-        suspended:'Paper access needs review',payment_review:'Payment under review'};
-      const costs={artistic_cents:'Artistic work',support_cents:'Materials',delivery_cents:'Delivery',
-        fees_cents:'Fees',intermediary_cents:'Intermediary',vat_cents:'VAT',total_cents:'Total'};
-      const euros=new Intl.NumberFormat('en',{style:'currency',currency:'EUR'});
-      let rows=[], seq=0, busy=false, enabled=false;
-      const terminal=new Set(['paid','in_production','delivered','declined','cancelled','payment_review']);
-      const button=(action,label)=>'<button type="button" class="lv-btn" data-tz-action="'+action+'">'+label+'</button>';
-      const amount=cents=>euros.format(cents/100);
-      function paint(){
-        list.innerHTML=rows.map((request,i)=>{
-          const stage=request.status, proposal=stage==='alternative'&&request.proposal;
-          const quote=['quoted','customer_accepted','paid','in_production','delivered'].includes(stage)&&request.quote;
-          const choices=[];
-          if(proposal) choices.push(button('accept_proposal','Accept alternative'));
-          if(stage==='quoted'&&quote) choices.push(button('accept_quote','Accept this quote'));
-          if(stage==='customer_accepted'&&enabled) choices.push(button('payment','Pay accepted quote'));
-          if(stage==='suspended') choices.push(button('resume','Verify Paper access'));
-          if(!terminal.has(stage)) choices.push(button('cancel','Cancel request'));
-          if(request.artist_sharing_at) choices.push(button('withdraw_artist_sharing','Withdraw artist access'));
-          else if(!['suspended','declined','cancelled','delivered','payment_review'].includes(stage))
-            choices.push(button('share_with_artist','Allow sharing this element with the artist'));
-          return '<article data-tz-request="'+i+'"><h3>'+esc(stages[stage]||'Status unavailable')+'</h3>'
-            +'<p>'+esc(request.artist)+' · '+amount(request.budget_cents)+'</p>'
-            +(proposal?'<p>'+esc(proposal.artist)+' · '+amount(proposal.budget_cents)+'</p><p>'+esc(proposal.note||'')+'</p>':'')
-            +(quote?'<dl>'+Object.entries(costs).map(([field,label])=>'<div><dt>'+label+'</dt><dd>'
-              +amount(quote[field]||0)+'</dd></div>').join('')+'</dl><p>'+esc(quote.terms)+'</p>':'')
-            +(stage==='customer_accepted'&&!enabled?'<p>Payment is currently unavailable.</p>':'')
-            +'<div class="lv-product-actions">'+choices.join('')+'</div></article>';
-        }).join('');
-        if(!rows.length) list.innerHTML='<p>No artwork requests yet.</p>';
-      }
-      async function refresh(note=''){
-        const n=++seq, uid=me?.id;
-        status.textContent=note||'Opening your artwork requests…';
-        const {data,error}=await sb.rpc('totehmization_mine');
-        if(n!==seq||uid!==me?.id||vue!=='h') return;
-        if(error||!Array.isArray(data)){
-          rows=[]; list.replaceChildren(); status.textContent='Requests are unavailable. Try again.'; return;
-        }
-        rows=data.filter(row=>row.kind==='artwork');
-        enabled=false;
-        if(rows.some(row=>row.status==='customer_accepted')){
-          const mode=await sb.functions.invoke('totehmization-checkout',{body:{action:'status'}});
-          if(n!==seq||uid!==me?.id||vue!=='h') return;
-          enabled=!mode.error&&mode.data?.enabled===true;
-        }
-        paint(); status.textContent=note;
-      }
-      function reset(){
-        seq++; rows=[]; enabled=false; busy=false; panel.hidden=true;
-        $('tz-requests-open').hidden=false; $('tz-options').hidden=false; $('tz-steps').hidden=false;
-        list.replaceChildren(); status.textContent='';
-      }
-      function open(note=''){
-        if(!me||guest()||!inscrit()){ signinFrom('h',()=>open(note)); return; }
-        TOTEHMIZE.reset();
-        $('tz-options').hidden=true; $('tz-steps').hidden=true; $('tz-requests-open').hidden=true; panel.hidden=false;
-        $('tz-requests-title').focus({preventScroll:true});
-        refresh(note);
-      }
-      $('tz-show-requests').addEventListener('click',()=>open());
-      $('tz-requests-close').addEventListener('click',()=>{ reset(); TOTEHMIZE.reset(); $('tz-show-requests').focus(); });
-      list.addEventListener('click',async e=>{
-        const control=e.target.closest('button[data-tz-action]');
-        const request=control&&rows[Number(control.closest('[data-tz-request]').dataset.tzRequest)];
-        if(!request||busy||!me||guest()||RO||vue!=='h') return;
-        const action=control.dataset.tzAction, uid=me.id, n=++seq;
-        if(action==='cancel'&&!window.confirm('Cancel this artwork request?')) return;
-        busy=true; control.disabled=true; status.textContent='Updating…';
-        let note='';
-        if(action==='payment'){
-          const {data,error}=await sb.functions.invoke('totehmization-checkout',{body:{request_id:request.id}});
-          if(n!==seq||uid!==me?.id||vue!=='h') return;
-          let redirect;
-          try { redirect=new URL(data?.url); } catch(_){}
-          if(!error&&redirect?.origin==='https://checkout.stripe.com') { location.assign(redirect.href); return; }
-          note='Checkout is unavailable. Try again.';
-        }else{
-          const {data,error}=await sb.rpc('totehmization_action',{
-            p_id:request.id,p_action:action,p_details:action==='accept_quote'?{quote:request.quote}:{}
-          });
-          if(n!==seq||uid!==me?.id||vue!=='h') return;
-          note=data?.error==='paper_required'?'Confirm your Paper access before continuing.'
-            :(error||data?.error)?'The request could not be updated. Try again.':'';
-        }
-        busy=false; control.disabled=false;
-        refresh(note);
-      });
-      return {open,reset};
-    })();
+    $('lv').addEventListener('click',e=>{
+      const link=e.target.closest('a[data-lv-sso]');
+      if(!link||!me||guest()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+      e.preventDefault();
+      ssoVersDomaine(sb,link.dataset.lvSso,link.href);
+    });
     /* Retourner le papier : chez moi, mes réglages ; chez un membre, SON verso (18/11) — son offre ou mon année chez lui,
        et la saisie pour chercher un autre écosystème. */
     PAPIER.surVerso=()=>{ if(vue!=='c') return; if(mode==='mine') ouvrirVerso(); else if(MB.nom) chercherIci(MB.nom); };
@@ -17339,20 +16417,19 @@ const TOTEHM_VIEWS=(()=>{
     /* L'espace membre (hors de ce module) ouvre ou ferme mes réglages par ici. */
     lvReglages={ouvrir:()=>versMine(()=>ouvrirVerso()), fermer:f=>{ if(sOpen) fermerVerso(f); else f(); }};
     function reset(){
-      bouge=false; vue='c'; calme(); SH.fermer(); SPOTS.fermer(); ARTWORK.reset(); TOTEHMIZE.reset();
+      bouge=false; vue='c'; SH.fermer(); SPOTS.fermer();
       poser('c'); socle('c');
     }
     window.addEventListener('pageshow',e=>{ if(e.persisted){ PAPIER.remettre(); reset(); } });
     /* ⚠️ LE PREMIER RENDU ATTEND LA PLACE DU PAPIER. Le réseau part de `PAPIER.chez()` : dessiné avant la
        mesure (les polices chargent encore), il s'accrochait à un papier qui n'était pas encore là. */
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ posHaut(); RAM.oublie(); RAM.peindre(vue); }));
-    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(bouge) return; posHaut(); sloganPour(vue); RAM.oublie(); RAM.peindre(vue); });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ RAM.oublie(); RAM.peindre(vue); }));
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(bouge) return; sloganPour(vue); RAM.oublie(); RAM.peindre(vue); });
     window.addEventListener('resize',()=>{
       if(bouge) return;
-      posHaut(); sloganPour(vue); socle(vue);
+      sloganPour(vue); socle(vue);
       RAM.peindre(vue);          /* le réseau est en pixels : il se refait */
       if(vue==='b') PAPIER.glisser(cibleProfil(),{ms:1});
-      else if(vue==='h') PAPIER.glisser(cibleHaut(),{ms:1});
     });
 
     /* ── LES GESTES : flèches ↑ ↓ et Échap, trackpad et molette, doigt, deux chevrons — sur tout l'atterrissage,
@@ -17370,7 +16447,7 @@ const TOTEHM_VIEWS=(()=>{
       &&!body.matches('.is-xo,.is-tlv,.is-nspot,.is-media-take,.is-dc');
     const zoneRetour=t=>t?.closest?.('#srch-bg,#self-h,#srch-ui')&&!t.closest('button,a,input,textarea,select,[contenteditable]')
       &&(t.closest('#srch-bg,#self-h')||sUi.scrollHeight<=sUi.clientHeight+2);
-    const LISTES='#stoner-pitch,#lv-sh,#rdr-g,#rdr-sh,#tz-panel,.lsh-sf';
+    const LISTES='#lv-sh,#rdr-g,#rdr-sh,.lsh-sf';
     const filDefile=(t,dy)=>{ if(!t||!t.closest||!t.closest(LISTES)) return false;
       const el=t.closest(LISTES); if(el.scrollHeight<=el.clientHeight+2) return false;
       return dy>0 ? el.scrollTop+el.clientHeight<el.scrollHeight-1 : el.scrollTop>1; };
@@ -17433,7 +16510,6 @@ const TOTEHM_VIEWS=(()=>{
       }
       if(!libre()||saisie(e.target)||e.metaKey||e.ctrlKey||e.altKey) return;
       if(e.key==='ArrowUp'||e.key==='ArrowDown'){
-        if(e.target.closest?.('#stoner-pitch,#tz-panel')&&filDefile(e.target,e.key==='ArrowUp'?-1:1)) return;
         const d=e.key==='ArrowUp'?'h':'b', v=voisin(d);
         if(v||visiteurAuCentre()){ e.preventDefault(); demander(d); return; }
         sansVoisin(d);
@@ -17550,7 +16626,7 @@ const TOTEHM_VIEWS=(()=>{
     const RAM=(()=>{
       const svg=$('lv-ram'); let sig='', cur=null, raf=0;
       const N=24;                                   /* chaque branche, rééchantillonnée : la même forme se TRANSFORME */
-      const diagR={morphs:0, vib:0, traces:0, respirations:0};
+      const diagR={morphs:0, traces:0, respirations:0};
       /* Par intention : combien d'Habits, et la PLUS FRÉQUENTE — c'est elle qui donne le rythme. */
       /* 25/10 — un Totehm fermé (abonnement) : ses traits sont sa PALETTE (`creator_page`), rien de son contenu. */
       let pal=null;
@@ -17703,61 +16779,6 @@ const TOTEHM_VIEWS=(()=>{
           return {i, x, q:n[x.id], a:seg, b:seg.map(q=>q.slice()), nodes:[]};
         });
       }
-      /* ── LE CERVEAU (vue du haut) · 20/10 septies — Wah : « les couleurs des 7 traits, qui VIBRENT, basse fréquence pour
-         le rouge, haute fréquence pour le violet, tout en formant un cerveau ». Sept ondes, une par intention, la même des
-         deux côtés de la scissure ; la largeur de chacune suit la silhouette d'un hémisphère. Rouge (fight) : lente et ample
-         (delta) ; violet (celebrate) : rapide et fine (gamma) — l'EEG que cite la vente. Une intention sans Habit vibre à
-         demi-amplitude, dans SA couleur. La scissure, le contour et le tronc restent gris (l'anatomie n'est pas une
-         intention). Placé ENTRE la vente (`#lv-sell`) et la manette : rien ne le recouvre. ── */
-      function onde(v,dir,s,g){
-        const p=[], M=Math.max(24,Math.ceil(v.cyc*14));
-        for(let z=0;z<=M;z++){ const u=z/M, env=Math.min(1,u*5)*(1-.3*u);
-          p.push([v.bx+dir*(v.gap+(v.hw-v.gap)*u), v.y+g*v.amp*env*Math.sin(2*Math.PI*(v.cyc*u-v.f*s))]); }
-        return p;
-      }
-      function cerveau(n){
-        const w=W(), h=H(), se=$('lv-sell'), jo=$('lvn-up')||$('lvj-box')||$('lvjoy');   /* 16/11 : le chevron ↑ de la manette (le retour au centre, allumé dans cette vue) borne le cerveau */
-        const rs=se&&se.getBoundingClientRect(), rj=jo&&jo.getBoundingClientRect();
-        const bas=rj&&rj.height?rj.top-10:h-120;
-        let haut=rs&&rs.height?rs.bottom+16:h*.6;
-        if(bas-haut<110) haut=bas-Math.max(110,h*.28);
-        const B=Math.round((bas-haut)/2), A=Math.round(Math.min(w*.42,B*1.6,240));
-        const bx=Math.round(w/2), by=Math.round(haut+B), sp=2*B/7, pad=Math.max(6,sp*.45);
-        /* La silhouette : arrondie devant et derrière (une super-ellipse), un peu plus large à l'arrière. */
-        const sil=t=>Math.pow(Math.max(0,1-Math.pow(Math.abs(2*t-1),2.4)),1/2.4)*(.9+.15*t);
-        const l=INTS.map((x,i)=>{
-          const t=(i+.5)/7, q=n[x.id];
-          const v={bx, y:by-B+2*B*t, gap:5, hw:A*sil(t),
-            cyc:1.2+i*.95, f:.35*Math.pow(3.2/.35,i/6), amp:sp*(.44-.04*i)*(q.n?1:.5)};
-          return {i, x, q, v, a:onde(v,-1,0,0), b:onde(v,1,0,0), nodes:[]};
-        });
-        l.vib=true;
-        const lg=PAPIER.cibleLangue&&PAPIER.cibleLangue(), ty=Math.max(0,lg?lg.y:h*.3);
-        const bord=dir=>{ let d=''; for(let z=0;z<=28;z++){ const t=z/28;
-          d+=(z?'L':'M')+r1(bx+dir*(2+(A+pad)*sil(t)))+' '+r1(by-B-pad+(2*B+2*pad)*t); } return d; };
-        l.anat='<path class="sk" pathLength="1" style="--i:7" d="M'+bx+' '+Math.round(by-B-pad)+'V'+Math.round(by+B+pad)+'"/>'
-          +'<path class="sk" pathLength="1" style="--i:8" d="M'+bx+' '+Math.round(by-B-pad)+'V'+Math.round(ty)+'"/>'
-          +'<path class="sk sk-c" pathLength="1" style="--i:9" d="'+bord(-1)+'"/><path class="sk sk-c" pathLength="1" style="--i:9" d="'+bord(1)+'"/>';
-        return l;
-      }
-      /* LA VIBRATION : un rAF SEULEMENT dans la vue du haut, page visible, mouvement permis ; l'amplitude monte en 0,6 s
-         à l'arrivée (le cerveau se forme à plat, puis il vibre). Ailleurs, elle s'arrête d'elle-même. */
-      let vraf=0, GH=null;
-      function vibrer(){
-        if(vraf||!GH||RMQ.matches) return;
-        const t0=performance.now(), gs=[...svg.querySelectorAll('g')];
-        const pas=now=>{
-          const bd=document.body;
-          if(GH!==cur||!bd.classList.contains('lv-h')||bd.classList.contains('entered')||document.hidden){ vraf=0; return; }
-          const s=now/1000, g=Math.min(1,(now-t0)/600);
-          GH.forEach((o,i)=>{ const e=gs[i]; if(!e) return; const d=dDe({a:onde(o.v,-1,s,g), b:onde(o.v,1,s,g)});
-            e.querySelectorAll('path').forEach(pa=>pa.setAttribute('d',d)); });
-          diagR.vib++;
-          vraf=requestAnimationFrame(pas);
-        };
-        vraf=requestAnimationFrame(pas);
-      }
-      document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&GH===cur) vibrer(); });
       /* ── ← LE CADRE (26/10, Wah : « les 7 traits d'intention, de la vue centrale à la vue de gauche, doivent ENCADRER
          l'écran en transition ») : pendant que le papier monte se docker, l'arbre se replie en SEPT CADRES emboîtés au bord
          de l'écran, un par intention (3 px d'écart, du dehors vers le dedans). Chaque trait fait le tour entier : sa
@@ -17781,7 +16802,7 @@ const TOTEHM_VIEWS=(()=>{
         });
       }
       function forme(v,n,c,S,J,A){
-        const l=v==='h'?cerveau(n):v==='g'?rail(n):v==='d'?meridiens(n):v==='b'?anneau(n):circuit(n,c,S,J,A);
+        const l=v==='g'?rail(n):v==='d'?meridiens(n):v==='b'?anneau(n):circuit(n,c,S,J,A);
         /* l'échantillon (N points) sert la TRANSFORMATION d'une vue à l'autre ; le dessin posé garde le tracé d'origine (`A`, `B`) :
            les coins à 45° de l'arbre restent nets */
         l.forEach(o=>{ o.A=o.a; o.B=o.b; o.a=reech(o.a); o.b=reech(o.b); });
@@ -17789,12 +16810,10 @@ const TOTEHM_VIEWS=(()=>{
       }
       const dDe=o=>'M'+o.a.map(p=>r1(p[0])+' '+r1(p[1])).join('L')+'M'+o.b.map(p=>r1(p[0])+' '+r1(p[1])).join('L');
       function balisage(G){
-        let out=G.anat||'';
+        let out='';
         G.forEach(o=>{
-          /* Habitée : la période RÉELLE de son Habit. Vide : la veille, lente et commune. Le cerveau : ses ondes
-             (immobiles si le mouvement est réduit, à plat sinon — la vibration les lève). */
           const st=' style="--i:'+o.i+';--p:'+(o.q.n?periode(o.q.w):'6.2')+'s;--d:'+(o.i*.42).toFixed(2)+'s"',
-            d=o.v?dDe({a:onde(o.v,-1,0,RMQ.matches?1:0), b:onde(o.v,1,0,RMQ.matches?1:0)}):dDe(o.A?{a:o.A,b:o.B}:o);
+            d=dDe(o.A?{a:o.A,b:o.B}:o);
           out+='<g'+(o.q.n?'':' class="r-0"')+st+'>'
             +'<path pathLength="1" d="'+d+'" stroke="'+o.x.color+'"/>'
             +'<path class="puls'+(o.q.n?'':' veille')+'" pathLength="1" d="'+d+'" stroke="'+o.x.color+'"/>'
@@ -17813,7 +16832,6 @@ const TOTEHM_VIEWS=(()=>{
       }
       function dessiner(G){
         svg.innerHTML=balisage(G); cur=G;
-        if(G.vib){ GH=G; vibrer(); } else GH=null;
       }
       /* LA TRANSFORMATION : chaque point de chaque piste va de sa place à sa nouvelle place (≈ 0,7 s, la course du papier).
          Les nœuds attendent l'arrivée ; une transformation interrompue repart de là où elle en était. */
@@ -17906,15 +16924,21 @@ const TOTEHM_VIEWS=(()=>{
         return {ouvert, left:ouvert?c.x-w/2-6:c.x, right:ouvert?c.x+w/2+6:c.x, top:y-4, bottom:y+h+4, width:ouvert?w+12:0, height:h+8};
       }
       function peindre(v,o){
-        if(!svg||v==='h') return;
+        if(!svg) return;
+        if(v==='h'||(v==='b'&&mode==='mine')){
+          if(raf) cancelAnimationFrame(raf);
+          raf=0; sig=''; cur=null;
+          body.classList.remove('ram-morph','ram-trace');
+          svg.replaceChildren();
+          return;
+        }
         o=o||{};
-        const vu=(v==='h'||v==='g'||v==='d'||v==='b')?v:'c', n=compte(), c=o.papier||PAPIER.chez()||{x:W()/2,y:H()*.55,w:110}, S=boite(c,o), J=manche();
+        const vu=(v==='g'||v==='d'||v==='b')?v:'c', n=compte(), c=o.papier||PAPIER.chez()||{x:W()/2,y:H()*.55,w:110}, S=boite(c,o), J=manche();
         if(vu==='c')sloganPour('c');
         const A=vu==='c'?placerPorte(c,J):null;
         const s=vu+'|'+W()+'x'+H()+'|'+INTS.map(x=>n[x.id].n+':'+n[x.id].w).join(',')+'|'+Math.round(c.x)+','+Math.round(c.y)+','+Math.round(c.w||110)+','+Math.round(S)+'|'+Math.round(J.x)+','+Math.round(J.y)+','+Math.round(J.w)+','+Math.round(J.h)+'|'+(A?(A.ouvert?'o':'f')+[A.left,A.top,A.width,A.height].map(Math.round).join(','):'');
-        if(s===sig&&svg.childNodes.length){ if(vu==='h') vibrer(); return; }
+        if(s===sig&&svg.childNodes.length) return;
         const avant=sig.split('|')[0]; sig=s;
-        if(vraf){ cancelAnimationFrame(vraf); vraf=0; }
         svg.setAttribute('viewBox','0 0 '+W()+' '+H());
         const G=forme(vu,n,c,S,J,A);
         /* la porte s'ouvre ou se ferme : seul le tronc s'écarte ou se resserre — la couronne et les racines ne bougent pas */
@@ -17927,8 +16951,7 @@ const TOTEHM_VIEWS=(()=>{
                    noeuds:svg?svg.querySelectorAll('rect').length:0,
                    impulsions:svg?svg.querySelectorAll('.puls').length:0,
                    creux:svg?svg.querySelectorAll('.r-0').length:0, vue:sig.split('|')[0]||'', habits:sig.split('|')[2]||'',
-                   morphs:diagR.morphs, respirations:diagR.respirations, enCours:!!raf, vibre:!!vraf, vibrations:diagR.vib, traces:diagR.traces,
-                   ondes:GH?GH.map(o=>({c:o.x.id, f:Math.round(o.v.f*100)/100, cyc:Math.round(o.v.cyc*100)/100, amp:Math.round(o.v.amp*10)/10})):[]})};
+                   morphs:diagR.morphs, respirations:diagR.respirations, enCours:!!raf, traces:diagR.traces})};
     })();
 
     /* ══ EN BAS, CHEZ UN MEMBRE : LUI, ET SON OFFRE · 20/10/2026 sexies ══════════════════════════════════════════
@@ -18785,7 +17808,6 @@ function installerBoutonsPerfo(selecteur){
     if(window.ResizeObserver){ let t=0; new ResizeObserver(()=>{ cancelAnimationFrame(t);
       t=requestAnimationFrame(()=>{ if(document.body.classList.contains('is-door')&&lvPorte) lvPorte(); }); }).observe($('gate-door')); }
     lvRefresh=async()=>{
-      if(vue==='b') PAPER.refresh();
       const seq=++landSeq, uid=me?me.id:null;
       const {data,error}=await sb.rpc('my_landing');
       if(seq!==landSeq||(me?me.id:null)!==uid) return;
@@ -18795,13 +17817,12 @@ function installerBoutonsPerfo(selecteur){
     };
     lvQuitter=()=>{ landSeq++;
                     visSeq++; CREA.vider(); OFFRE.vider(); CLUBSP.vider();
-                    ARTWORK.reset(); TOTEHMIZE.reset(); PAPER.reset();
       if(!RO){ MB.nom=null; mode='mine'; body.classList.remove('lv-mb','lv-membre'); peindreMode(); } };
     window.__totehm_lv=()=>({build:BUILD, vue, mode, bouge, vers, attente:attente?attente.d:null, allers:diag.allers, modes:diag.modes, papier:PAPIER.vue(),
-      debloques:diag.debloques, enAttente:diag.enAttente, refus:{...diag.refus}, dernierRefus:diag.dernier, haut:diagHaut,
-      membre:inscrit(), higher:!!(LAND&&LAND.higher&&LAND.higher.active), thp:PAPER.owned(),
+      debloques:diag.debloques, enAttente:diag.enAttente, refus:{...diag.refus}, dernierRefus:diag.dernier,
+      membre:inscrit(), higher:!!(LAND&&LAND.higher&&LAND.higher.active), thp:LAND?.thp===true,
       chatgpt:{setup:'/chatgpt'},
-      membre:{chez:!!MB.nom, verrou:MB.verrou, medias:MBM.items.length, offre:OFFRE.etat()}, ramifications:RAM.etat(), tours:diag.tours, tourne:!!tour,
+      membre:{chez:!!MB.nom, verrou:MB.verrou, medias:MBM.items.length, offre:OFFRE.etat()}, ramifications:RAM.etat(),
       shorts:SH.etat(), spots:SPOTS.etat(),
       visibilite:LAND?LAND.visibility:null, createur:CREA.etat(), reglages:sOpen});
     window.__lvAller=v=>aller(v);
@@ -18828,16 +17849,6 @@ function installerBoutonsPerfo(selecteur){
           else aller('d',()=>NSPOT.ouvrir(null,false,mode));
         };
         setTimeout(ouvrirPriseBoutique,0);
-      }
-    }
-
-    {
-      const url=new URL(location.href), payment=url.searchParams.get('request_payment');
-      if(payment==='complete'||payment==='cancelled'||url.searchParams.get('artwork_requests')==='1'){
-        url.searchParams.delete('request_payment'); url.searchParams.delete('artwork_requests');
-        history.replaceState(history.state,'',url.pathname+url.search+url.hash);
-        sesWait().then(()=>quandLibre(()=>aller('h',()=>ARTWORK.open(payment==='complete'
-          ?'Payment status updates after Stripe confirms it.':payment==='cancelled'?'Payment cancelled.':''))));
       }
     }
 
@@ -18882,7 +17893,7 @@ function installerBoutonsPerfo(selecteur){
             /* 18/11 — le verso en recherche (`CHERCHE`) : entrer chez le membre trouvé (sa lecture déjà faite), son nom, s'abonner */
             entrer:data=>{ if(data&&data.pseudo&&!(RO===data.pseudo&&MB.nom===data.pseudo)) activer(data,true); },
             nomMembre:()=>MB.nom||'', abonner:(nom,dire,depuis)=>OFFRE.abonner(nom,dire,depuis),
-            aller, choisirMode, versMine, poser, reset, calme, deployer, aspirer,
+            aller, choisirMode, versMine, poser, reset, deployer, aspirer,
             revenu(){ RAM.peindre(vue); socle('c'); aspirer(false); }};
   })();
 

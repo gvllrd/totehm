@@ -28,31 +28,54 @@ try{
     const settings={viewport,hasTouch};
     for(const mode of ['artwork','streetwear']){
       const dest=mode==='artwork'?SPACE:HIGHER;
-      const {pg,log,ctx}=await page(browser,{...settings,dir:'com',origin:COM,
+      const {pg,log,ctx}=await page(browser,{...settings,dir:'com',origin:COM,session:mode==='artwork',
         tables:{profiles:[{pseudo:'tester'}],totehms:[{user_id:USER.id,habits:[habit],vis:'private'}]},
-        rpc:{...shared,figher_access:{signed_in:true,member:true},my_landing:{signed_in:true,pseudo:'tester'},totehmization_handoff:{token}},
+        rpc:{...shared,my_landing:{signed_in:mode==='artwork',pseudo:'tester'}},
         functions:{'sso-mint':{code:'a'.repeat(64)}},
         network:url=>url.origin===dest?{status:200,contentType:'text/html',body:'<!doctype html><title>Destination fixture</title>'}:null});
       await pg.goto(COM+'/totehm');
-      await pg.waitForSelector('body.member:not(.ses-attente)');
+      await pg.waitForSelector('body.lv-c:not(.ses-attente)');
+      const paper=await pg.locator('#gate-asteroid').elementHandle();
+      const higher=await pg.locator('#lv-slogan').elementHandle();
+      const badge=await higher.boundingBox();
+      await pg.locator('#lvn-dn').click();
+      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='b'&&!window.__totehm_lv().bouge);
+      const getHigher=pg.getByRole('link',{name:'Get Higher with my TOTEHM'});
+      assert.equal(await getHigher.getAttribute('href'),SPACE+'/stoner');
+      assert.equal(await getHigher.locator('#lv-with-my').textContent(),'with my');
+      assert(await paper.evaluate(el=>el===document.getElementById('gate-asteroid')));
+      assert(await higher.evaluate(el=>el===document.getElementById('lv-slogan')));
+      const aligned=await pg.evaluate(()=>{
+        const rect=id=>document.getElementById(id).getBoundingClientRect();
+        const matches=(a,b)=>['x','y','width','height'].every(key=>Math.abs(a[key]-b[key])<1.5);
+        return matches(rect('gate-asteroid'),rect('lv-paper-slot'))&&matches(rect('lv-slogan'),rect('lv-higher-slot'))
+          &&rect('lv-with-my').bottom<rect('gate-asteroid').top&&rect('gate-asteroid').bottom<rect('lvjoy').top;
+      });
+      assert(aligned);
+      assert((await higher.boundingBox()).width>badge.width);
+      assert.equal(log.rpc.some(x=>x.name==='paper_status'),false);
+      await take(pg,'com-get-higher-'+device);
+      await pg.keyboard.press('Escape');
+      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!window.__totehm_lv().bouge);
       await pg.locator('#lvn-up').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
-      assert.equal(await pg.locator('#tz-select').evaluate(e=>e.classList.contains('k2r')&&e.classList.contains('is-select')),true);
-      assert.equal(await pg.locator('#tz-panel').getByRole('img',{name:/Champion/}).count(),0);
-      if(mode==='streetwear') await pg.locator('#tz-select').click();
-      await unfold(pg);
-      await take(pg,'com-'+mode+'-'+device);
+      const keys=pg.locator('#lv-h .k2r');
+      assert.deepEqual(await keys.allTextContents().then(labels=>labels.map(s=>s.trim())),['Streetwear','Artwork']);
+      assert.equal(await pg.locator('#lv-h .k2k svg').count(),2);
+      assert.equal(await pg.locator('#lv-h :is(form,input,button)').count(),0);
+      await pg.waitForFunction(()=>getComputedStyle(document.getElementById('gate-asteroid')).opacity==='0');
+      await take(pg,'com-totehmize-'+device);
       const navigation=pg.waitForURL(url=>url.origin===dest);
-      await pg.locator('#tz-list').getByRole('button',{name:new RegExp(habit.t)}).click();
+      await pg.getByRole('link',{name:mode==='artwork'?'Artwork':'Streetwear',exact:true}).click();
       await navigation;
       const url=new URL(pg.url());
       assert.equal(url.pathname,mode==='artwork'?'/artwork':'/');
-      assert.deepEqual([...url.searchParams],[['request',token]]);
-      assert.equal(new URLSearchParams(url.hash.slice(1)).get('sso'),'a'.repeat(64));
-      assert.deepEqual(log.rpc.find(x=>x.name==='totehmization_handoff').body,{p_box_kind:'habit',p_box_ref:habit.t});
-      assert.equal(log.rpc.some(x=>x.name==='totehmization_submit'),false);
+      assert.deepEqual([...url.searchParams],mode==='streetwear'?[['mode','streetwear']]:[]);
+      assert.equal(new URLSearchParams(url.hash.slice(1)).get('sso'),mode==='artwork'?'a'.repeat(64):null);
+      assert.equal(log.rpc.some(x=>x.name==='totehmization_handoff'||x.name==='totehmization_submit'),false);
+      assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
       await ctx.close();
-      console.log('PASS COM → '+mode+' · '+device+' · native SELECT, element and opaque handoff');
+      console.log('PASS COM → '+mode+' · '+device+' · deux touches et sélection sur le domaine de commande');
     }
 
     for(const direct of [false,true]){
@@ -111,6 +134,31 @@ try{
     await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.element==='story');
     await ctx.close();
     console.log('PASS Higher direct · '+device+' · native selection');
+  }
+  {
+    const quote={artistic_cents:80000,total_cents:80000,terms:'Fixture quote'};
+    let status='quoted';
+    const {pg,log,ctx}=await page(browser,{dir:'space',origin:SPACE,rpc:{...shared,
+      totehmization_mine:()=>[
+        {id:'artwork-fixture',kind:'artwork',status,artist:'Artwork fixture',budget_cents:80000,quote},
+        {id:'streetwear-fixture',kind:'streetwear',status:'requested',artist:'Streetwear fixture',budget_cents:30000}
+      ],
+      totehmization_action:()=>{status='customer_accepted';return {ok:true};}
+    },functions:{'totehmization-checkout':{enabled:true}}});
+    await pg.goto(SPACE+'/artwork?requests=1&request_payment=cancelled');
+    await pg.getByText('Payment cancelled.',{exact:true}).waitFor();
+    await pg.getByText('Fixture quote',{exact:true}).waitFor();
+    assert.equal(await pg.getByText('Streetwear fixture').count(),0);
+    assert.equal(await pg.locator('#art-form').isVisible(),false);
+    await pg.getByRole('button',{name:'Accept this quote'}).click();
+    await pg.getByRole('button',{name:'Pay accepted quote'}).waitFor();
+    assert.deepEqual(log.rpc.find(x=>x.name==='totehmization_action').body,{
+      p_id:'artwork-fixture',p_action:'accept_quote',p_details:{quote}
+    });
+    assert.deepEqual(log.functions.filter(x=>x.name==='totehmization-checkout').map(x=>x.body),[{action:'status'}]);
+    assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
+    await ctx.close();
+    console.log('PASS Space · suivi Artwork, retour paiement et devis actuel');
   }
   let research=null;
   const {pg,log,ctx}=await page(browser,{dir:'boutique',origin:HIGHER,viewport:{width:1280,height:840},

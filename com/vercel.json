@@ -112,6 +112,24 @@
   ],
   "redirects": [
     {
+      "source": "/totehm",
+      "has": [{ "type": "query", "key": "request_payment", "value": "complete" }],
+      "destination": "https://www.totehm.space/artwork?requests=1&request_payment=complete",
+      "permanent": false
+    },
+    {
+      "source": "/totehm",
+      "has": [{ "type": "query", "key": "request_payment", "value": "cancelled" }],
+      "destination": "https://www.totehm.space/artwork?requests=1&request_payment=cancelled",
+      "permanent": false
+    },
+    {
+      "source": "/totehm",
+      "has": [{ "type": "query", "key": "artwork_requests", "value": "1" }],
+      "destination": "https://www.totehm.space/artwork?requests=1",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {

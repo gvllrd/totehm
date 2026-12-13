@@ -63,7 +63,7 @@ try{
     await tp('touchEnd',500);
   }
   await idle(pg,'b');
-  ok(await pg.locator('#stoner-title').isVisible(),nom+' · le mouvement ouvre Stoner');
+  ok(await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).isVisible(),nom+' · le mouvement ouvre Stoner');
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'c');
   await turn(pg);
@@ -126,7 +126,7 @@ try{
   }
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'h');
-  ok(await pg.getByRole('button',{name:/Artwork/}).isVisible(),nom+' · ↑ ouvre Totehmize');
+  ok(await pg.getByRole('link',{name:'Artwork',exact:true}).isVisible(),nom+' · ↑ ouvre Totehmize');
   await pg.keyboard.press('ArrowDown');
   await idle(pg,'c');
   await pg.locator('#gate-enter').click();
@@ -158,7 +158,7 @@ try{
    await pg.keyboard.press('ArrowDown');
    if(!session){
      await idle(pg,'b');
-     ok(await pg.locator('#stoner-paper').isVisible(),profil+' · le Paper est découvrable depuis Get Higher');
+     ok(await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).isVisible(),profil+' · Get Higher mène à Stoner');
      await capture(pg,profil+'-get-higher');
      await pg.keyboard.press('ArrowUp');
      await idle(pg,'c');
