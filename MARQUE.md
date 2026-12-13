@@ -50,6 +50,19 @@ PRIVATE · MY SUBSCRIBERS · FIGHER CLUB. Le point exact d’un spot suit sa por
 Sur l’atterrissage de totehm.com, le Paper natif porte Build Your Strategy. Play ouvre Greatness. Le sélecteur Creator Economy réemploie les deux touches rondes du lot local, l’ampoule à ombre vert Love `#639922` et la liasse d’euros à ombre or Enrich `#fcbe21`. Les autres commandes du récit gardent les glyphes et badges intégrés à leur fonction. Le **i Higher** est en Montserrat Bold Italic. Sa fiche noire et son placement près de la touche viennent du Discover (`tools/discover_info.*`). Dans le losange de capture, i a les mêmes dimensions que PHOTO, VIDEO et IMPORT et ouvre la fiche au clic, au toucher, au survol ou au focus clavier. Le verso d’exemple réemploie la tuile perforée, le nom Quantico corail et le circuit natif. Les lignes de prix, de conditions et de stratégie sont en Space Mono à l’échelle des Soundviews.
 
 ## Le ton
+
+**Règle éditoriale permanente du Président**
+
+Le vocabulaire de TOTEHM est positif, artistique, luxueux, scientifique et minimaliste. Les termes fortement négatifs sont exclusivement réservés à l'expression du problème auquel répond l'expérience. Toute affirmation scientifique doit être rigoureuse et vérifiable.
+
+Chaque mot doit contribuer à la désirabilité, à la précision ou à la compréhension. Aucun jargon technique superflu.
+
+À l'écran : « element », jamais « box ».
+
+Les Créatifs et les Persuasifs contrôlent systématiquement cette règle avant chaque livraison, notamment à chaque H.
+
+*Référence Supabase — événement 79.*
+
 **underground · street · neurological · minimalist · rebellious · provocative · artistic · culturally intelligent ·
 useful.** Quelque chose qu'on découvre, pas qu'une entreprise annonce. Jamais une app de productivité, de
 développement personnel, un réseau social classique, une marque streetwear classique.
@@ -58,8 +71,8 @@ développement personnel, un réseau social classique, une marque streetwear cla
 - Chaque punchline atterrit sur une idée concrète. *Don't perform your life. · Your clothes should mean something.* - **Préférer** : GET HIGHER · BUILD YOUR SYSTEM · DECODE · TOTEHMIZE · WRITE IT · WEAR IT · PLAY THE STREET · **YOUR GREATNESS** (24/11, le fil conducteur du Discover : toujours *your*, jamais *the* — elle lui appartient). **Jamais** :
   platform · solution · innovative · seamless · empower · next-generation · AI-powered · community-driven.
 - Interface en anglais, **le moins de mots possible : le design parle** ; un mot qu'une autre ligne dit déjà s'efface,
-  et une expérience ne s'explique pas (ni « how it works », ni titre qui répète le nom de la collection). À l'écran « element », jamais « Box » ;
-  la 5e box est **STORY** — « MY STORY », « Delete story », `stories` en base : un seul mot, partout (19/11) ; « Higher » est toujours le SVG ; « Simple terms of use » = dernière entrée du menu, ou tout en bas, discret, jamais sur une vue qui défile.
+  et une expérience ne s'explique pas (ni « how it works », ni titre qui répète le nom de la collection).
+  La 5e box est **STORY** — « MY STORY », « Delete story », `stories` en base : un seul mot, partout (19/11) ; « Higher » est toujours le SVG ; « Simple terms of use » = dernière entrée du menu, ou tout en bas, discret, jamais sur une vue qui défile.
 - Un pitch vrai : jamais un chiffre non mesuré, jamais de fausse rareté, jamais « Harvard ».
 
 ## Ce qu'on voit

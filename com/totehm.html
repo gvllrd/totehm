@@ -4370,6 +4370,7 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 .lv-product-actions .lv-btn:disabled{opacity:.55;cursor:default}
 #tz-options button{display:grid;min-width:132px}
 #tz-options small{color:#c4c4cb;font:inherit}
+#tz-reveal{max-width:36ch;margin-inline:auto;color:#c4c4cb}
 #tz-steps>label{display:grid;gap:6px;margin:10px auto;max-width:320px}
 #tz-steps :is(input,select){width:100%;min-height:44px;font:inherit;color:#fff;background:#1f1f24;
   border:1px solid #44444c;border-radius:10px;padding:8px 10px}
@@ -5458,9 +5459,13 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     <section class="lv-pane" id="lv-h" aria-label="Totehmize" inert>
       <div id="tz-panel" class="lv-act lv-product">
         <h1 class="lv-h2">Totehmize</h1>
-        <div class="lv-product-actions" id="tz-options">
-          <button type="button" class="lv-btn" data-tz="artwork">Artwork<small>From €700</small></button>
-          <button type="button" class="lv-btn" data-tz="streetwear">Streetwear<small>From €300</small></button>
+        <div id="tz-options">
+          <p>Give the artist complete creative freedom.</p>
+          <div class="lv-product-actions">
+            <button type="button" class="lv-btn" data-tz="artwork">Artwork<small>From €700</small></button>
+            <button type="button" class="lv-btn" data-tz="streetwear" aria-describedby="tz-reveal">Streetwear<small>From €300</small></button>
+          </div>
+          <p id="tz-reveal">Discover the artist’s creation when your garment arrives.</p>
         </div>
         <div id="tz-panel-status" role="status" aria-live="polite"></div>
         <div class="lv-product-actions" id="tz-requests-open">
@@ -17022,7 +17027,7 @@ window.addEventListener('pageshow',e=>{
         form.hidden=!kind;
         if(!kind) return;
         const choosing=step==='box', details=step==='details', reviewing=step==='review';
-        title.textContent=TITLES[kind]+' · '+({box:'Choose an element',details:'Artist and budget',review:'Review'})[step];
+        title.textContent=TITLES[kind]+' · '+({box:'Select an element',details:'Artist and budget',review:'Review'})[step];
         $('tz-category-label').hidden=list.hidden=!choosing;
         preview.hidden=choosing;
         if(choosing) renderList();
@@ -17106,7 +17111,7 @@ window.addEventListener('pageshow',e=>{
         if(street){ step='box'; paint(true); } else paint();
         message(({paper_required:'A confirmed TOTEHM Paper is required to submit this request.',
           active_request:'You already have an active Totehmization request.',
-          box_unavailable:'This element is no longer available. Choose another.',
+          box_unavailable:'This element is unavailable. Select another.',
           signin:'Sign in again before continuing.'})[reason]||'Could not continue. Try again.',reason==='paper_required');
       });
       ssoLinks($('tz-panel'));
