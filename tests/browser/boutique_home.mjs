@@ -80,7 +80,7 @@ await pg.screenshot({ path: OUT + '/bq_dos.png' });
 await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique && /47 pieces left/.test(document.querySelector('#sw-col-sold').textContent));
 ok(await pg.locator('#higher-btn,#lisbon-btn,a[href="/market"],a[href="/origins"]').count()===0 && d.club_links === 0,
   'the physical homepage keeps its Cloth paths: no digital-art detour, no Club link');
-ok(d.collab && d.logos === 0, 'Totehm x Champion 2026, written, no logo');
+ok(d.champion && d.logos === 0, 'Champion garments named without a collaboration mark');
 await pg.screenshot({ path: OUT + '/bq_landing.png' });
 await pg.click('#bq-select');   /* 03/12 · ▭ : le premier appui ouvre SEARCH (le Decode) */
 await pg.waitForFunction(() => document.activeElement === document.querySelector('#decode-q'));
