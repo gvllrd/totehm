@@ -1,0 +1,131 @@
+/* ══ Sélecteur natif à cinq vues ══ */
+.totehm-views{--navy:#333366;--perfo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E");}
+.totehm-views .sfv{border:0;border-radius:0;cursor:pointer;background:var(--skin,var(--navy));color:#fff;padding:0 8px;
+  font:700 10.5px/1.15 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:filter .15s;
+  display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
+/* 23/11 (Wah) : « en full-color sans transparence (= les 3 couleurs d'origine brandées) » — plus d'assombrissement ;
+   le choisi se dit en GRANDISSANT un peu, jamais par un trait blanc (Wah, 10/11). */
+.totehm-views .sfcmd.is-split .sfv.is-on{transform:scale(1.07);z-index:1}
+/* 24/10 (Wah) : « fusionne le filtre avec le logo, mais avant réduis la longueur des
+   rectangles-couleurs de my objectives, my habits et my repulsions ». Les deux demandes
+   n'en font qu'une : les trois rectangles rentrent DANS le papier du milieu, donc ils
+   sont courts ; et les trois papiers, posés l'un sur l'autre, redeviennent le LOGO.
+   Un tap le décompose — le fond prend le dessus, le rail, le T et le mot fondent. */
+.totehm-views .sfcmd{--q:min(156px,30vw);display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--q);width:100%;transform-origin:50% 50%}
+.totehm-views .sf-aj{margin:0;font-size:10px;color:#d8d8dd}
+.totehm-views .sfv-sq{flex:0 0 var(--q);width:var(--q);height:var(--q);min-width:0;padding:0 7px;
+  /* ⚠️ un padding en POURCENTAGE se mesure sur le panneau, pas sur le papier : à 14 % il
+     dépassait la largeur du carré sur ordinateur (117,6 px pour 114) et le papier n'était
+     plus carré. En pixels, les trois papiers restent carrés partout. */
+  -webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
+.totehm-views .sfcmd .sfv{transition:transform .5s cubic-bezier(.22,.61,.36,1),opacity .4s ease,filter .15s}
+.totehm-views .sfv-g{position:relative;overflow:visible}
+/* 0 · les deux côtés sont POSÉS sur le centre : on ne voit qu'un logo */
+.totehm-views .sfcmd.is-logo .sfv{filter:none}
+.totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{opacity:0;pointer-events:none}
+.totehm-views .sfcmd.is-logo .sfv-s{transform:translateX(calc(100% + 3px))}
+.totehm-views .sfcmd.is-logo .sfv-v{transform:translateX(calc(-100% - 3px))}
+/* 1 · le fond prend le dessus : le rail, le T et le mot fondent */
+.totehm-views .sf-lg{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease,filter .5s ease,transform .5s ease}
+.totehm-views .sf-lg .gl{position:absolute;display:block;overflow:visible;fill:#fff}
+.totehm-views .sf-lg .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
+.totehm-views .sf-lg .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
+.totehm-views .sf-lg .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
+.totehm-views .sfcmd.is-melt .sf-lg{opacity:0;filter:blur(9px);transform:scale(1.14)}
+.totehm-views .sf-lab{opacity:0;transition:opacity .4s ease}
+.totehm-views .sfcmd.is-melt .sf-lab{opacity:1}
+.totehm-views .sfcmd.is-grind .sf-lab{opacity:0}
+/* 2 · les trois boutons, empilés AU CENTRE du navy — c'est là qu'ils raccourcissent */
+.totehm-views .sfpile{position:absolute;left:7%;right:7%;top:50%;display:flex;flex-direction:column;gap:3px;
+  opacity:0;transform:translateY(-50%) scale(.9);pointer-events:none;transition:opacity .3s ease,transform .36s cubic-bezier(.22,.61,.36,1)}
+.totehm-views .sfcmd.is-grind .sfpile{opacity:1;transform:translateY(-50%);pointer-events:auto}
+.totehm-views .sfpile i{display:block;font:700 9px/1.2 'Space Mono',monospace;letter-spacing:0;text-transform:uppercase;font-style:normal;
+  padding:3px 1px;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;cursor:pointer;transition:filter .2s ease}
+.totehm-views .sfpile i[data-v=objectives]{background:#36498c}
+.totehm-views .sfpile i[data-v=habits]{background:#3a3a70}
+.totehm-views .sfpile i[data-v=repulsions]{background:#743169}
+/* le choisi garde sa couleur pleine, les deux autres s'assombrissent — la règle des carrés, sans trait blanc */
+@media(hover:hover){.totehm-views .sfpile i:hover{filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){.totehm-views .sfcmd .sfv,.totehm-views .sf-lg,.totehm-views .sfpile,.totehm-views .sf-lab{transition:none}}
+/* Même sélecteur dans Refine et le Discover. Le relief de la face et du socle
+   donne le toucher de la manette sans modifier les carrés ni leurs perforations. */
+.totehm-views .sfcmd.sf-touch{--gap:clamp(10px,3.5vw,16px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  --sf-finish:linear-gradient(180deg,rgba(255,255,255,.11),transparent 34%,transparent 58%,rgba(0,0,0,.23));
+  width:min(100%,460px);height:auto;gap:var(--gap);isolation:isolate;margin-bottom:4px}
+.totehm-views .sf-touch .sfv-sq{position:relative;width:100%;height:auto;aspect-ratio:1;padding:0;
+  --sf-press-y:0px;background:none;-webkit-mask:none;mask:none;isolation:isolate;filter:none}
+.totehm-views .sf-touch .sfv-sq::before,.totehm-views .sf-touch .sfv-sq::after{content:"";position:absolute;inset:0;
+  z-index:-1;pointer-events:none;-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
+.totehm-views .sf-touch .sfv-sq::before{background:color-mix(in srgb,var(--skin,var(--navy)) 62%,#000);transform:translateY(4px)}
+.totehm-views .sf-touch .sfv-sq::after{background-color:var(--skin,var(--navy));transform:translateY(var(--sf-press-y));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
+  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
+.totehm-views .sf-touch.is-split .sfv-sq::after{background-image:var(--sf-finish);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.36)}
+.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{box-shadow:inset 0 1px 4px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.09)}
+.totehm-views .sf-touch .sfv-g{z-index:2;cursor:default}
+.totehm-views .sf-touch.is-split .sfv-sq.is-on:not(.sfv-g){transform:scale(1.035)}
+.totehm-views .sf-touch.is-split .sfv-g.is-on{transform:none;z-index:2}
+.totehm-views .sf-touch.is-logo .sfv-s{transform:translateX(calc(100% + var(--gap)));visibility:hidden}
+.totehm-views .sf-touch.is-logo .sfv-v{transform:translateX(calc(-100% - var(--gap)));visibility:hidden}
+.totehm-views .sf-touch .sf-key{width:100%;height:100%;border-radius:0;padding:0 4px;background:none;box-shadow:none;filter:none;
+  transform:none;touch-action:manipulation;font:700 clamp(9px,2.6vw,11px)/1.15 'Space Mono',monospace;
+  letter-spacing:.065em;text-transform:uppercase;color:#fff}
+.totehm-views .sf-touch .sfv-g>.sf-key{position:absolute;inset:0}
+.totehm-views .sf-touch.is-split.is-grind .sfv-g>.sf-key{visibility:hidden}
+.totehm-views .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press)){--sf-press-y:3px}
+.totehm-views .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press))::after{filter:brightness(.94);transition-duration:.055s}
+.totehm-views .sf-touch .sf-key>span:not(.sf-lg){transform:translateY(var(--sf-press-y));
+  transition:transform .12s ease,opacity .26s ease;pointer-events:none}
+.totehm-views .sf-touch .sf-key:is(:active,.is-press)>span:not(.sf-lg){transition-duration:.055s}
+.totehm-views .sf-touch .sfpile{inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
+  transform:scale(.9);visibility:hidden}
+.totehm-views .sf-touch.is-split.is-grind .sfpile{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+.totehm-views .sf-touch .sfpile .sf-key{position:relative;isolation:isolate;min-width:0;min-height:0;padding:0 1px;--sf-press-y:0px;
+  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap}
+.totehm-views .sf-touch .sfpile .sf-key::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-color:var(--skin);background-image:var(--sf-finish);transform:translateY(var(--sf-press-y));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -1px 0 rgba(0,0,0,.35),
+    0 2px 0 color-mix(in srgb,var(--skin) 55%,#000),0 3px 4px rgba(0,0,0,.27);
+  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
+.totehm-views .sf-touch .sfpile [data-v=objectives]{--skin:#36498c}
+.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#3a3a70}
+.totehm-views .sf-touch .sfpile [data-v=repulsions]{--skin:#743169}
+.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]{--sf-press-y:1px}
+.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{box-shadow:inset 0 2px 4px rgba(0,0,0,.48)}
+.totehm-views .sf-touch .sfpile .sf-key:is(:active,.is-press){--sf-press-y:2px}
+.totehm-views .sf-touch .sfpile .sf-key:is(:active,.is-press)::before{box-shadow:inset 0 2px 5px rgba(0,0,0,.57);
+  filter:brightness(.94);transition-duration:.055s}
+.totehm-views .sf-touch .sf-key:focus-visible{outline:none}
+.totehm-views .sf-touch .sfv-sq:has(>.sf-key:focus-visible)::after,.totehm-views .sf-touch .sfpile .sf-key:focus-visible{filter:brightness(1.3)}
+@media(hover:hover){.totehm-views .sf-touch .sfv-sq:hover{filter:none}
+  .totehm-views .sf-touch .sfv-sq:has(>.sf-key:hover:not(:active,.is-press))::after{filter:brightness(1.1)}
+  .totehm-views .sf-touch .sfpile .sf-key:hover:not(:active,.is-press)::before{filter:brightness(1.1)}}
+@media(prefers-reduced-motion:reduce){
+  .totehm-views .sf-touch .sfv-sq::after,.totehm-views .sf-touch .sf-key::before,.totehm-views .sf-touch .sf-key>span{transition:none}
+}
+
+.totehm-views .sfcmd{margin-inline:auto}
+.totehm-views .sf-key{border:0;cursor:pointer}
+.totehm-views .sf-key[hidden]{display:none!important}
+.totehm-views .sfv-s{--skin:#743169}
+.totehm-views .sfv-v{--skin:#36498c}
+.totehm-views .sf-lg.is-diffusing{filter:url(#selector-absorption)}
+.totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{visibility:visible}
+.totehm-views .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+/* Face plate du Paper Discover. Le focus clavier reste un contour, sans souligner les libellés. */
+.totehm-views .sf-touch .sfv-sq::before{display:none}
+.totehm-views .sf-touch .sfv-sq::after,
+.totehm-views .sf-touch.is-split .sfv-sq::after,
+.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none;filter:none}
+.totehm-views .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
+.totehm-views .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(82%,105px);translate:-50% -50%;
+  grid-template-rows:repeat(3,24px);gap:0}
+.totehm-views .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04}
+.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#333366;z-index:1}
+.totehm-views .sf-touch .sfpile .sf-key::before,
+.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{background-image:none;box-shadow:0 1px 2px #0006;filter:none}
+.totehm-views .sf-touch .sfpile [data-v=habits]::before,
+.totehm-views .sf-touch .sfpile [data-v=habits][aria-pressed="true"]::before{box-shadow:0 2px 0 #202040,0 4px 5px #0009}
+.totehm-views .sf-touch .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+/* ══ fin Sélecteur natif à cinq vues ══ */

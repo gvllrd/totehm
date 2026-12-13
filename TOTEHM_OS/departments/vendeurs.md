@@ -16,3 +16,7 @@
 ## GEK-003 — premier dossier Creator Economy
 
 Une mission et un dossier Vendeurs v1 sont enregistrés et attendent une décision du fondateur. Le mandat couvre le contrôle interne uniquement. L’approbation du dossier déclenche au plus une exécution Codex et la validation du rapport ne crée aucune tâche. Le [compte-rendu et les preuves](robots.md#gek-003--compte-rendu-aux-geeks-à-la-direction-et-aux-vendeurs) donnent l’état de production et le retour arrière.
+
+## Intermédiation artistique
+
+Pour une demande Artwork validée, identifier l’artiste et son représentant. Lorsqu’une galerie le représente effectivement, lui donner la priorité. Préparer l’approche et la soumettre à autorisation avant tout contact ou partage du brief et du budget. Le partage cible Paper en galerie est 50/50 selon conditions approuvées.

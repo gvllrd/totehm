@@ -8,6 +8,7 @@ Règle indispensable : l’œuvre exposée EST la première page canonique de so
 
 | fichier | rôle |
 |---|---|
+| `artwork.html` · `/artwork` | Demande artistique privée sur mobile et ordinateur, sans 3D. Sélecteur natif à cinq vues. Le jeton COM conserve le choix au retour SSO et l’élément reste modifiable. L’artiste est en saisie libre, le budget part de 700 €, le récapitulatif envoie la demande à la file commune, sous contrôle du Paper et de la propriété de l’élément côté serveur. |
 | `index.html` · `gallery-ui.mjs` · `gallery.css` | entrée immersive, liste accessible et connexion COM |
 | `gallery-lisbon-urbex.mjs` · `gallery-lisbon-urbex-layout.mjs` | salon ouvert, sol unique, fauteuil en cuir, table antique et coffrets ; positions et collisions |
 | `gallery-castle-plan.mjs` · `gallery-castle-fabric.mjs` | château de New York : murs épais, donjon, arches réellement ouvertes et collisions correspondantes |

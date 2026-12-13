@@ -19,6 +19,10 @@
 
 Lire l'index puis seulement les documents utiles, pas toute la base à chaque cycle. Rattacher toute recommandation à une source et à une version/commit; un MD décrit une intention ou un état documenté, **pas** la preuve qu'un envoi, paiement, déploiement ou changement a réussi. En cas de contradiction, citer les deux documents et escalader la décision; ne pas fabriquer une règle ou écraser silencieusement un MD.
 
+## Lots en validation
+
+- [Totehmize et Artwork Space](TOTEHM_OS/DOS-PAPER-MASTER-DIRECTIVE.md#correctif-du-13-décembre--artwork-dans-space) · décisions Supabase 77 à 81 · branche `codex/directive-artwork-space`. La validation porte sur les trois interfaces et la recherche interne. L’activation commerciale du Paper suit son lot propre.
+
 ## Les huit équipes
 
 | Équipe | Mandat | Fiche |

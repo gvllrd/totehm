@@ -21,3 +21,7 @@
 - Le lot `a5f187e` livre le Discover PS2 de totehm.com et configure les quatre sites en workspaces npm. Les déploiements Git automatiques partent de `main`. Les branches de travail héritent du réglage lorsqu’elles intègrent `main`. [Configuration Git Vercel](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled)
 - Garder les commits validés en local, rafraîchir `origin/main`, tester l’ensemble et faire un seul push fast-forward si le quota est sous 90. Compter aussi les annulations et les déploiements Club visibles dans les statuts GitHub. [La vision](../../LA_VISION.md)
 - Vérifier le Discover sur le domaine public et le réglage **Skip deployment** de chaque projet. Sur le prochain vrai changement limité à `com/`, compter les déploiements créés pour le SHA. Les quatre projets peuvent être affectés par un changement à la racine. [Filtrage des workspaces](https://vercel.com/docs/monorepos#skipping-unaffected-projects)
+
+## Intermédiation artistique
+
+Totehmize transmet la référence par le jeton à usage unique existant, lié au membre et relu au retour SSO. Space Artwork et HIGHER réutilisent les demandes et devis. La recherche d’artiste reste visible dans la file fondateur uniquement. Aucun contact externe ne part d’une demande.

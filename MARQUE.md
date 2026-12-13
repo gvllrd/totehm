@@ -94,6 +94,10 @@ La soucoupe tourne et projette un écran de cinéma suspendu. L’écran affiche
 New York garde le château et sa statue submergée. Sa soucoupe en rotation projette les six Think same but opposite. Le même rendu de première page se transforme sans saut vers le Discover. Chaque vaisseau conduit par un trou noir uni vers Origin puis revient à sa ville de départ.
 Origins présente un seul livre noir sur son socle cérémoniel, au bout du couloir vitré sans traits. Les sept filaments néon restent dans la couverture commune à la 3D et au lecteur. Les premières images des vingt films habitent les deux faces des pages tournantes. Les formes natives, perforations et proportions de TOTEHM et Higher restent intactes.
 
+## Totehmize
+
+Sur COM, une touche SELECT PS2 native alterne Artwork et Streetwear. Elle précède le sélecteur à cinq vues. Le même papier, les mêmes couleurs natives, la dissolution des glyphes et le rendu des éléments se retrouvent sur COM, Space Artwork et HIGHER. Aucun mot ni libellé de vue ne se souligne ou se surligne. À l’écran, écrire « Element » et « Select ». Sur Space Artwork, le noir, le navy et Space Mono portent la demande privée. Les photos et tailles Streetwear vivent dans HIGHER. Une galerie se mentionne lorsqu’elle représente effectivement l’artiste. L’artiste conserve sa liberté d’interprétation et de décision.
+
 ## Les vêtements
 Le Streetwear Totehmisé part d’une box, d’un vêtement vérifié, d’un nom unique, d’un artiste choisi et d’un budget dès 300 €. L’artiste interprète librement la box. Le losange de higher.boutique garde TOTEHM au centre, Cloth à gauche, Artist à droite, Name en haut et Budget en bas. **DEUX PIÈCES, DEUX MODES, JAMAIS DÉFORMÉES.** Le **[Higher]** (600 × 200,
 ratio 3, **18 trous**) : recto = le slogan, la marque ; **verso = le NOM D'UN CLOTH**, Quantico coral. Le **[TOTEHM]**

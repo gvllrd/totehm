@@ -12,3 +12,7 @@
 - [Paula Scher](../agents/paula-scher.md) — Système d'identité graphique
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## Intermédiation artistique
+
+Totehmize utilise la touche SELECT PS2 native sur COM puis le même sélecteur sans surlignement sur COM, Space Artwork et HIGHER. Space Artwork reprend noir, navy, Space Mono et les éléments natifs. Les vêtements vivent dans HIGHER.

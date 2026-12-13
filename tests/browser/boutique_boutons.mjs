@@ -47,17 +47,18 @@ try{
   await pg.waitForFunction(()=>document.getElementById('tz-papers').classList.contains('is-grind-open'));
   ok(await pg.locator('#tz-papers').evaluate(papers=>{
     const views=[...papers.querySelectorAll('[data-bv-view]')];
-    return views.length===5 && views.every(view=>!view.classList.contains('k2')) && [...papers.querySelectorAll('.bv-paper')].every(paper=>{
-      const face=getComputedStyle(paper,'::before');
-      return face.maskImage!=='none' && face.transform==='none' && getComputedStyle(paper,'::after').content==='none';
-    });
+    return views.length===5 && [...papers.querySelectorAll('.sfv-sq')].length===3 &&
+      [...papers.querySelectorAll('.sfv-sq')].every(paper=>{
+        const face=getComputedStyle(paper,'::after');
+        return face.maskImage!=='none' && face.transform==='none' && face.boxShadow==='none';
+      });
   }), 'les cinq vues sont inscrites sur les trois papiers perforés');
   ok(await pg.locator('#bv-grind-views').evaluate(pile=>{
     const buttons=[...pile.children];
     const [objective,habit,repulsion]=buttons.map(button=>getComputedStyle(button,'::before'));
     return objective.backgroundColor==='rgb(54, 73, 140)' && habit.backgroundColor==='rgb(51, 51, 102)' &&
       repulsion.backgroundColor==='rgb(116, 49, 105)' &&
-      buttons.map(button=>button.textContent.trim()).join('|')==='My objectives|My habits|My repulsions' &&
+      buttons.map(button=>button.textContent.trim()).join('|')==='Objectives|Habits|Repulsions' &&
       Math.abs(parseFloat(objective.height)-parseFloat(habit.height))<.1 && Math.abs(parseFloat(repulsion.height)-parseFloat(habit.height))<.1 &&
       getComputedStyle(buttons[1]).zIndex==='1' && habit.boxShadow!=='none' && habit.boxShadow!==objective.boxShadow;
   }), 'les trois rectangles TOTEHM ont la même hauteur, avec Habits surélevé');
@@ -69,7 +70,8 @@ try{
   const story=pg.locator('#bv-story');
   const paperStyle=view=>view.evaluate(button=>{
     const label=getComputedStyle(button.firstElementChild);
-    const paper=getComputedStyle(button.classList.contains('bv-grind-view')?button:button.parentElement,'::before');
+    const stacked=button.closest('.sfpile');
+    const paper=getComputedStyle(stacked?button:button.parentElement,stacked?'::before':'::after');
     const control=getComputedStyle(button);
     return [label.color,label.textDecorationLine,paper.filter,paper.backgroundColor,paper.boxShadow,control.outlineStyle,control.backgroundColor];
   });

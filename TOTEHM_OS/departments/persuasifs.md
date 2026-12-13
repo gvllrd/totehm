@@ -12,3 +12,7 @@
 - [Rory Sutherland](../agents/rory-sutherland.md) — Psychologie et valeur perçue
 
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
+
+## Intermédiation artistique
+
+Présenter l’intermédiation à la demande et les budgets libres, dès 700 € pour Artwork et 300 € pour Streetwear. Le Paper est une offre distincte. Employer Element et Select, sans présumer une affiliation, une disponibilité ou une acceptation. Le devis définitif vient après la demande privée.

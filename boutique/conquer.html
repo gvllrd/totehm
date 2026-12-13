@@ -571,6 +571,8 @@ const REQUEST_ACTIONS={requested:[['qualify','Qualify'],['decline','Decline']],
   quoted:[['quote','Revise quote'],['decline','Decline']],customer_accepted:[['decline','Decline']],
   paid:[['begin_work','Begin production']],in_production:[['deliver','Record delivery']],
   delivered:[['publish_decode','Publish Decode'],['withdraw_decode','Withdraw Decode']],suspended:[['decline','Decline']]};
+const RESEARCH={researching:'Researching',identified:'Representative identified',contacted:'Contacted',
+  awaiting_reply:'Awaiting reply',closed:'Research closed'};
 const QUOTE_FIELDS={artistic_cents:'Artistic fee',support_cents:'Garment or support',delivery_cents:'Delivery',
   fees_cents:'Fees',intermediary_cents:'Intermediary',vat_cents:'VAT'};
 const euro=c=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'}).format(Number(c)/100);
@@ -599,10 +601,12 @@ async function loadRequests(){
         <span>${esc(r.box.kind)} · ${esc((r.box.is||[]).join(' · '))}</span><b>${esc(r.box.text)}</b>
         ${(r.box.matter||[]).map(o=>`<div>${esc(o.kind)} · ${esc(o.text)}</div>`).join('')}
       </div>
+      ${r.proposal?`<div class="request-consent">Alternative · ${esc(r.proposal.artist)} · ${esc(euro(r.proposal.budget_cents))} · ${esc(r.proposal.note||'')}</div>`:''}
+      ${r.research?`<div class="request-consent">${esc(RESEARCH[r.research.status]||'')} · ${esc(r.research.representative||'')} · ${esc(r.research.note||'')}</div>`:''}
       <div class="request-consent">${r.artist_sharing_at?'The member authorized sharing the selected material with this artist.':'Artist sharing awaits the member’s permission.'}</div>
       ${r.quote?`<div class="request-consent">Quote ${esc(euro(r.quote.total_cents))} including ${esc(euro(r.quote.vat_cents))} VAT · draft TOTEHM commission ${esc(euro(r.quote.commission_cents))}</div>`:''}
       ${(r.status==='payment_review')?'<div class="request-consent">Reconcile the payment in Stripe before commissioning or delivery.</div>':''}
-      <div class="a">${actions.map(([key,caption])=>`<button class="btn sm" type="button" data-request-do="${key}">${caption}</button>`).join('')}</div>
+      <div class="a"><button class="btn sm" type="button" data-request-do="research">Artist research</button>${actions.map(([key,caption])=>`<button class="btn sm" type="button" data-request-do="${key}">${caption}</button>`).join('')}</div>
     </article>`;
   }).join('')||'<p class="say">No requests to qualify.</p>';
 }
@@ -616,12 +620,17 @@ $('request-queue').addEventListener('click',e=>{
   const key=button.dataset.requestDo, layout=$('request-inputs');
   requestEditor.dataset.id=r.id; requestEditor.dataset.action=key;
   $('request-title').textContent=button.textContent;
-  layout.innerHTML=key==='quote'?Object.entries(QUOTE_FIELDS).map(([field,label])=>
+  layout.innerHTML=key==='research'?
+    '<label>Gallery or representative<input class="field" name="representative" maxlength="250" value="'+esc(r.research?.representative||'')+'"></label>'
+    +'<label>Research and contact status<select class="field" name="status">'
+    +Object.entries(RESEARCH).map(([v,label])=>'<option value="'+v+'"'+(r.research?.status===v?' selected':'')+'>'+label+'</option>').join('')
+    +'</select></label><label>Private research note<textarea name="note" class="field" maxlength="2000">'+esc(r.research?.note||'')+'</textarea></label>'
+    :key==='quote'?Object.entries(QUOTE_FIELDS).map(([field,label])=>
     `<label>${label} €<input class="field" name="${field}" inputmode="decimal" required value="${(Number(r.quote?.[field]||0)/100).toFixed(2)}"></label>`).join('')
     +'<label>Final quote terms<textarea class="field" name="terms" minlength="8" maxlength="4000" required>'+esc(r.quote?.terms||'')+'</textarea></label>'
     :key==='propose'?'<label>Artist<input class="field" name="artist" minlength="2" maxlength="200" required value="'+esc(r.artist)+'"></label>'
       +'<label>Budget €<input class="field" name="budget" inputmode="decimal" required value="'+esc((r.budget_cents/100).toFixed(2))+'"></label>':'';
-  if(key!=='quote') layout.insertAdjacentHTML('beforeend',`<label>${key==='artist_agreement'?'Confirmed agreement reference':'Decision note'}<textarea class="field" name="note" maxlength="2000" ${key==='artist_agreement'?'required':''}></textarea></label>`);
+  if(key!=='quote'&&key!=='research') layout.insertAdjacentHTML('beforeend',`<label>${key==='artist_agreement'?'Confirmed agreement reference':'Decision note'}<textarea class="field" name="note" maxlength="2000" ${key==='artist_agreement'?'required':''}></textarea></label>`);
   $('request-action-note').textContent='';
   requestEditor.showModal();
 });
@@ -634,7 +643,9 @@ requestEditor.querySelector('form').addEventListener('submit',async e=>{
   if(action==='propose'){details.budget_cents=cents(details.budget);delete details.budget;}
   if(Object.values(details).some(v=>v===null)){dit('request-action-note','Use whole euros or two decimal places.','no');return;}
   button.disabled=true;
-  const {data,error}=await sb.rpc('totehmization_action',{p_id:id,p_action:action,p_details:details});
+  const {data,error}=action==='research'?
+    await sb.rpc('totehmization_save_research',{p_id:id,p_status:details.status,p_representative:details.representative,p_note:details.note}):
+    await sb.rpc('totehmization_action',{p_id:id,p_action:action,p_details:details});
   button.disabled=false;
   if(error||data?.error){ dit('request-action-note',String(data?.error||'Unavailable').replaceAll('_',' '),'no'); return; }
   requestEditor.close(); loadRequests();
