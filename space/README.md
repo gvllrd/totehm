@@ -8,7 +8,7 @@ Règle indispensable : l’œuvre exposée EST la première page canonique de so
 
 | fichier | rôle |
 |---|---|
-| `artwork.html` · `/artwork` | Demande artistique privée sur mobile et ordinateur, sans 3D. Sélecteur natif à cinq vues. La sélection se fait sur Space. Les anciens jetons présélectionnent toujours l’élément au retour SSO. `/artwork?requests=1` ouvre le suivi des demandes et devis Artwork, y compris au retour d’un paiement. L’artiste est en saisie libre, le budget part de 700 €, le récapitulatif envoie la demande à la file commune, sous contrôle du Paper et de la propriété de l’élément côté serveur. |
+| `artwork.html` · `/artwork` | Œuvre originale dès 700 €, sans référence ni objet imposé. Le sélecteur natif accepte le jeton de COM. Artiste libre, galerie, brief, format, dimensions, support et technique, signature Higher, budget et revue privée. Le Paper à 300 € est distinct et le serveur le vérifie à la soumission. `/artwork?requests=1` ouvre suivi, contre-proposition, devis et autorisations Decode. [Lot local](../TOTEHM_OS/TOTEHMISATION_V2.md). |
 | `index.html` · `gallery-ui.mjs` · `gallery.css` | entrée immersive, liste accessible et connexion COM |
 | `gallery-lisbon-urbex.mjs` · `gallery-lisbon-urbex-layout.mjs` | salon ouvert, sol unique, fauteuil en cuir, table antique et coffrets ; positions et collisions |
 | `gallery-castle-plan.mjs` · `gallery-castle-fabric.mjs` | château de New York : murs épais, donjon, arches réellement ouvertes et collisions correspondantes |

@@ -155,3 +155,9 @@ Depuis la racine, le test local du pilote s’exécute avec `deno test --node-mo
 1. Désactiver `OS_GEK003_TELEGRAM_ENABLED` et définir `OS_GEK003_GATEWAY_ENABLED=false` si l’accès à la configuration le permet. Faire expirer les lignes actives de `os_pilot_capabilities` pour couper immédiatement les nouveaux jetons. Dépublier uniquement le workflow pilote. Arrêter et désactiver son timer et son service Oracle, puis révoquer les quatre capacités si nécessaire.
 2. En cas de régression membre, restaurer le bundle `bot-reply` v45 (snapshot opérateur local `~/.local/state/totehm/gek003-rollback/bot-reply-v45.json`) au même endpoint, avec sa configuration JWT précédente. Vérifier `getWebhookInfo` via la sonde de santé existante, sans reconfigurer le webhook Telegram. `os-commercial` v2 maintient la séparation des lectures historiques. Son bundle v1 est conservé pour comparaison et ne doit être restauré qu’avec protection équivalente des dossiers pilotes.
 3. Conserver les migrations et toutes les preuves. Corriger la base par migration additive. Maintenir le verrou historique `sales_send` et vérifier que les workflows non pilotes gardent leur état.
+
+## Demandes artistiques V2
+
+`workflows/n8n_creation_review.json` est un sous-workflow inactif, sans identifiant de connexion ni destination externe. Entrée par décision issue de `creation_tasks` avec le rôle serveur. Il prépare une tâche humaine identifiée par `creation:<event_id>`. Il ne contacte personne. Le consommateur devra mémoriser les clés traitées, relire les consentements et contrôler le dossier signé avant toute exécution. Recette avec `node tests/n8n/creation-review.mjs`.
+
+Les flux historiques A à F, L et M restent indépendants. Le transfert d’une illustration approuvée vers la fabrication Streetwear attend une validation distincte. [Procédure et limites](../../TOTEHM_OS/TOTEHMISATION_V2.md).

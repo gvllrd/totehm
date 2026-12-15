@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+const read=name=>readFile(new URL('../../'+name,import.meta.url),'utf8');
+
+export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,action,decode,mine,submit}){
+  await as(null,'postgres');
+  await db.exec(`
+    create schema storage;
+    create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+    create table storage.objects(bucket_id text,name text,metadata jsonb);
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to anon,authenticated;
+    grant select,insert on storage.objects to anon,authenticated;
+    create table profiles(id uuid,pseudo text);
+    create function _paper_status(uuid) returns jsonb language sql as $f$
+      select jsonb_build_object('edition_id',id) from public.art_editions where owner_id=$1 and paper_state='confirmed'
+    $f$;
+    create function _box_shots(uuid,text,text) returns jsonb language sql as $f$ select '[{"id":"ok"}]'::jsonb $f$;
+    update totehmization_requests set status='cancelled' where status not in ('delivered','declined','cancelled');
+    update art_editions set paper_state='confirmed',owner_id='${member}';
+    update totehm_cloth_support set claimed=0,active=true;
+    insert into profiles values ('${member}','Fixture');
+  `);
+  for(const name of ['20261215120000_creation_v2','20261215121000_creation_decode']){
+    await db.exec(await read('backend/supabase/migrations/'+name+'.sql'));
+  }
+  const limits=vm.runInNewContext(await read('tools/creation_budget.js')+'\nCREATION_BUDGET',{document:{querySelectorAll:()=>[]}});
+  await as(founder);
+  await val("select totehmization_verify_support($1,'Fixture verification')",[cloth]);
+  await as(member);
+  await assert.rejects(submit('artwork','mine'),/permission denied/);
+  const photo=slot=>({path:member+'/'+slot+'/'+edition+'.jpg',height:300,width:400});
+  const brief={title:'Fixture',reference:photo('reference'),support:photo('support'),shots:['ok','wrong']};
+  for(const slot of ['reference','support']) await sql(`insert into storage.objects values('creation-originals',$1,'{"size":2000,"mimetype":"image/jpeg"}')`,[photo(slot).path]);
+  const send=(kind,cents,b=brief)=>val("select totehmization_submit_v2($1,'habit','mine','Artist',$2,$1,$3,1234,'[]',$4)",[kind,cents,cloth,JSON.stringify(b)]);
+  await as(other);
+  assert.equal(await val('select count(*)::int from storage.objects'),0);
+  assert.equal((await send('luxury',70000)).error,'paper_required');
+  await as(member);
+  assert.equal((await send('luxury',70000,{...brief,support:brief.reference})).error,'invalid_media');
+  for(const kind of ['streetwear','artwork','luxury']){
+    const min=Number(await val('select totehmization_minimum($1)',[kind]));
+    assert.equal(min,limits.minimum[kind]);
+    assert.equal(limits.parse(kind,String((min-1)/100)),null);
+    assert.equal((await send(kind,min-1)).error,'budget_too_low');
+    const req=await send(kind,min,kind==='artwork'?{}:brief);
+    assert.equal(req.status,'requested',JSON.stringify(req));
+    assert.equal((await send(kind,min)).error,'active_request');
+    if(kind!=='luxury'){await action(req.id,'cancel');continue;}
+    const id=req.id, name=(await mine()).find(r=>r.id===id).creation_name;
+    assert.equal((await action(id,'qualify')).error,'invalid_transition');
+    await assert.rejects(sql('select * from creation_tasks()'),/permission denied/);
+    await as(null,'service_role');
+    const tasks=await sql('select * from creation_tasks()');
+    assert(tasks.rows.some(x=>x.action==='submit'&&x.request_id===id));
+    assert(!JSON.stringify(tasks.rows).includes('Artist'));
+    await as(founder);
+    await action(id,'qualify');
+    assert.equal((await action(id,'propose',{budget_cents:69999})).error,'invalid_proposal');
+    await as(null,'postgres');
+    assert.equal(await val('select paper_id from totehmization_requests where id=$1',[id]),edition);
+    assert.deepEqual(await val("select box_snapshot->'shots' from totehmization_requests where id=$1",[id]),[{id:'ok'}]);
+    await as(founder);
+    assert.equal((await action(id,'propose',{budget_cents:80000})).status,'alternative');
+    await as(member);
+    assert.equal((await action(id,'accept_proposal')).status,'accepted');
+    await as(founder);
+    assert.equal((await action(id,'artist_agreement',{note:'Manual agreement reference'})).status,'artist_agreed');
+    const offer={artistic_cents:80000,support_cents:0,delivery_cents:0,fees_cents:0,intermediary_cents:0,vat_cents:0,terms:'Approved scope and return'};
+    assert.equal((await action(id,'quote',{...offer,artistic_cents:69999})).error,'invalid_quote');
+    const {quote}=await action(id,'quote',offer);
+    await as(member);
+    assert.equal((await action(id,'accept_quote',{quote})).status,'customer_accepted');
+    await as(null,'service_role');
+    const ticket=await val('select totehmization_checkout_begin($1,$2,true)',[member,id]);
+    assert.equal(ticket.amount,80000);
+    assert.equal(await val("select totehmization_checkout_bind($1,$2,$3,'cs_local')",[member,id,ticket.attempt]),true);
+    assert.equal((await val("select totehmization_payment_settle($1,'cs_local','pi_local',80000,'eur',true)",[id])).status,'paid');
+    await as(founder);
+    assert.equal((await action(id,'begin_work')).error,'invalid_transition');
+    for(const a of ['arrange_collection','receive_piece','begin_work','complete','return_piece','deliver']){
+      assert.equal((await action(id,a,{note:'Human decision'})).error,undefined,a);
+    }
+    await as(member);await action(id,'consent_decode');
+    await as(founder);await action(id,'publish_decode');
+    await as(null,'anon');
+    const pub=await decode(name);
+    assert(pub.found&&!pub.exhibits&&!pub.owner&&!pub.artist&&!pub.matter&&!pub.budget_cents&&!pub.brief);
+    await as(member);
+    assert.equal((await val('select creation_dope($1)',[name])).count,1);
+    const path=pub.public_id+'/approved.jpg';
+    const release=()=>val("select creation_exhibit($1,'reference',$2,'Fixture license',$3)",
+      [id,path,JSON.stringify({reference_artist:'Approved credit',contact:'PRIVATE'})]);
+    assert.equal(await release(),false);
+    await as(null,'postgres');
+    await sql(`insert into storage.objects values('creation-gallery',$1,'{"size":2000,"mimetype":"image/jpeg"}')`,[path]);
+    await as(founder);
+    assert.equal(await val("select count(*)::int from storage.objects where bucket_id='creation-originals'"),2);
+    assert.equal(await release(),true);
+    assert.equal((await decode(name)).found,false);
+    await action(id,'publish_decode');
+    await as(null,'anon');
+    const released=await decode(name);
+    assert.equal(released.exhibits.reference,path);
+    assert.equal(released.reference_artist,'Approved credit');
+    assert(!JSON.stringify(released).includes('PRIVATE'));
+    assert.equal(await val("select count(*)::int from storage.objects"),1);
+    await as(member);
+    await action(id,'withdraw_decode_consent');
+    await as(null,'anon');
+    assert.equal(await val("select count(*)::int from storage.objects"),0);
+    await as(member);
+    assert.equal((await decode(name)).found,false);
+    assert.equal((await val('select creation_dope($1)',[name])).ok,false);
+  }
+  await as(null,'postgres');
+  await db.exec(await read('backend/supabase/rollback/20261215120000_creation_v2.sql'));
+  await as(member);
+  await assert.rejects(send('artwork',70000,{}),/permission denied/);
+  assert((await mine()).some(r=>r.kind==='luxury'&&r.status==='delivered'));
+  console.log('PASS V2 budgets, Paper, files, legacy closure, private snapshots, logistics, Decode and Dope');
+}

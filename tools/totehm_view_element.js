@@ -10,6 +10,21 @@ function render(o){
   return (tick?'<span class="tick">'+tick+'</span>':'')+'<div class="nm">'+esc(o.text)+'</div>'
     +(i0?'<div class="sb"><span style="color:'+marks[i0][1]+';font-weight:700">'+marks[i0][0]+'</span><span>'+marks[i0][2]+'</span></div>':'');
 }
-return {render};
+const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
+const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
+function groups(matter){
+  return Object.entries(matter||{}).filter(([,items])=>Array.isArray(items)&&items.length).map(([key,items])=>{
+    const view=key==='wisdom'?'stories':key;
+    if(!Object.hasOwn(DC_MW,view))return '';
+    return '<div class="dc-grp"><span class="grp-label">'+DC_MW[view]+'</span>'
+      +items.map(item=>'<span class="dc-mi '+DC_MI[view]+'">'+esc(item?.text)+'</span>').join('')+'</div>';
+  }).join('');
+}
+function selected(items){
+  const matter=Object.create(null);
+  for(const item of items)(matter[item.kind]??=[]).push(item);
+  return groups(matter);
+}
+return {render,groups,selected};
 })();
 /* ══ fin Corps natif de l’élément artistique ══ */

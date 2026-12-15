@@ -23,7 +23,7 @@ try{
       rpc:{sso_epoch:1,totehmization_redeem:{kind:'habit',ref:text},
         my_totehm:{habits:[{t:text,is:['focus']},{t:changed,is:['focus']}]},
         my_box_matter:args=>({kind:'habit',text:args.p_ref||text,is:['focus'],matter:{}}),
-        name_available:true,totehmization_submit:mobile?{error:'paper_required'}:{id:'fixture',status:'requested'}}});
+        totehmization_supports:[garment],paper_status:{totehmize:true},name_available:true,totehmization_submit_v2:mobile?{error:'paper_required'}:{id:'fixture',status:'requested'}}});
     const {pg,log}=app;
     if(mobile) await app.ctx.addInitScript(user=>{
       if(!new URLSearchParams(location.search).has('signed-fixture')) return;
@@ -48,20 +48,16 @@ try{
     await pg.locator('#tz-boxes [data-tz-kind="habit"]').filter({hasText:changed}).click();
     ok((await pg.locator('#tz-chantier').innerText()).includes(changed),'the preselected element can be changed');
     await pg.locator('#tz-chantier [data-bp="continue"]').click();
-    await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='up');
-    await pg.getByRole('radio',{name:'M',exact:true}).click();
-    await pg.locator('#tz-cl-next').click();
-    await pg.getByLabel('Artist',{exact:true}).fill('Artist fixture');
-    await pg.getByLabel('Budget in euros',{exact:true}).fill('10000000,37');
-    if(OUT) await pg.screenshot({path:OUT+'/boutique-artist-'+(mobile?'mobile':'desktop')+'.png',animations:'disabled'});
-    await pg.getByRole('button',{name:'Continue to the name',exact:true}).click();
-    await pg.waitForFunction(()=>document.activeElement?.id==='nm-q'&&!window.__totehm_boutique().higher.tourne);
-    await pg.locator('#nm-q').fill('sunrise');
-    await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.named);
-    await pg.getByRole('button',{name:'Review my piece',exact:true}).click();
-    await pg.getByRole('button',{name:'Send request',exact:true}).click();
-    await pg.getByText(mobile?'A current TOTEHM Paper is required.':'Request sent. Follow it in My Totehmizations.',{exact:true}).waitFor();
-    const call=log.rpc.find(r=>r.name==='totehmization_submit');
+    const next=()=>pg.locator('.cv-primary').click();
+    await pg.locator('[name=artist]').fill('Artist fixture');await next();
+    await pg.locator('[name=title]').fill('Work');
+    await pg.locator('[data-slot=reference] input').first().setInputFiles('boutique/assets/discover/cloth-front.webp');
+    await pg.locator('[data-slot=reference] img').waitFor();await next();
+    await pg.locator('.creation [name=size]').selectOption('M');await next();
+    await pg.locator('[name=signature]').fill('sunrise');await next();
+    await pg.locator('[name=budget]').fill('10000000,37');await next();await next();
+    await pg.getByText(mobile?'A confirmed TOTEHM Paper is required.':'Request sent. Follow it in My Totehmizations.',{exact:true}).waitFor();
+    const call=log.rpc.find(r=>r.name==='totehmization_submit_v2');
     ok(call?.body.p_box_ref===changed&&call.body.p_budget_cents===1000000037&&call.body.p_artist==='Artist fixture'
       &&call.body.p_variant_id===5556763047&&call.body.p_creation_name==='sunrise','server receives references, artist and the requested budget');
     ok(!log.functions.some(f=>['create-checkout','luxury-checkout','style-preview'].includes(f.name)),

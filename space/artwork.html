@@ -175,34 +175,76 @@
 .dc-bx .nm{font:400 15px/1.5 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;word-break:break-word}
 .dc-bx .sb{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(255,255,255,.74);margin-top:5px;display:flex;flex-wrap:wrap;gap:0 10px}
-  </style>
+  /* ══ Présentation de la demande artistique ══ */
+.creation{position:fixed;inset:0;background:#000;color:#fff;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overscroll-behavior:contain;
+  font:400 14px/1.65 'Space Mono',monospace;text-align:center;overflow:auto;touch-action:pan-y}
+.creation::backdrop{background:#000}
+.creation form{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;width:min(88%,440px);min-height:100%;margin:auto;padding:44px 0;box-sizing:border-box}
+.creation [hidden]{display:none!important}
+.creation section,.creation .cv-review,.creation label,.creation .cv-snap{display:grid;justify-items:center;gap:14px;width:100%;min-width:0;overflow-wrap:anywhere}
+.creation h2{color:#fff;font:400 clamp(18px,5vw,24px)/1.35 'Space Mono',monospace;margin:0 0 12px}
+.creation p,.creation output,.creation small{color:#bdbdc6;font:400 12px/1.65 'Space Mono',monospace;margin:0}
+.creation output:empty{display:none}
+.creation label{font-size:12px;gap:4px;color:#ceced6}
+.creation input,.creation textarea,.creation select{width:100%;min-width:0;padding:12px;box-sizing:border-box;border:none;background:#151515;border-radius:10px;color:white;text-align:center;font:400 16px/1.5 'Space Mono',monospace}
+.creation button,.creation a{font:400 13px/1.5 'Space Mono',monospace;color:#fff;background:#252525;border:none;border-radius:10px;cursor:pointer;padding:12px 16px}
+.creation button:disabled{opacity:.55}
+.creation .cv-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.creation [data-back],.creation [data-remove],.creation [data-camera]{background:none;color:#ccc}
+.creation .cv-primary{background:#eee;color:#111}
+.creation .cv-sign{position:relative;display:grid;place-items:center;width:186px;aspect-ratio:3;margin:auto;font:700 13px/1 Quantico,sans-serif;color:#fbd5ca}
+.creation .cv-sign svg{position:absolute;width:100%;inset:0}
+.creation .cv-sign span{position:relative}
+.creation .cv-photo{display:grid;place-items:center;width:min(100%,300px);padding:0;border-radius:0;background:none;color:#e0e0e0;touch-action:manipulation;
+ font:700 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.creation .cv-photo>*{grid-area:1/1;pointer-events:none;width:100%}
+.creation .cv-photo span{position:relative}
+.creation img{display:block;width:auto;height:auto;max-width:100%;max-height:34svh;object-fit:contain}
+.creation .dc-bx{box-sizing:border-box;text-align:left}
+.creation .cv-review{gap:20px}
+.creation .cv-review strong{font-weight:400;font-size:18px}
+.creation .cv-gallery{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.creation .cv-gallery img{max-height:23svh;max-width:45%}
+.creation .cv-gallery img:only-child{max-width:100%}
+.creation .cv-close{position:fixed;top:8px;right:8px;z-index:2;font-size:20px;padding:4px 12px;color:#babac4;background:#000}
+.creation .cv-choices button[aria-pressed=true]{background:var(--mini)}
+.creation [data-box]{width:100%;min-width:0}
+.creation .cv-choices:empty,.creation .cv-gallery:empty{display:none}
+.creation .cv-review:has(.cv-gallery:empty){gap:16px}
+.creation .cv-choices{display:grid;gap:8px}
+.creation .cv-choices button{font:400 15px/1.5 Quantico,sans-serif}
+body:has(.creation[open]){overflow:hidden}
+.dc-grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:9px}
+.dc-grp .grp-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.5);margin-right:3px}
+.dc-mi{font-family:'Quantico',sans-serif;font-size:11px;color:#fff;padding:2px 7px;background:var(--navy,#333366);max-width:100%;overflow-wrap:anywhere}
+.dc-mi.o{background:var(--blue,#36498c)}.dc-mi.r{background:var(--rep,#743169)}.dc-mi.w{background:var(--rep,#743169)}.dc-mi.v{background:var(--blue,#36498c)}
+.dc-mi.s{background:rgba(0,0,0,.35);font-size:10px}
+/* ══ fin Présentation de la demande artistique ══ */
+</style>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="lg-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"><defs><clipPath id="sfr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="sfr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="sfr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#sfr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#sfr_95349ecf51)"><g clip-path="url(#sfr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></symbol><symbol id="lg-t" viewBox="79.832 47.921 66.789 66.932" preserveAspectRatio="none"><defs><clipPath id="sft_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="sft_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="sft_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="sft_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="sft_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="sft_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="sft_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="sft_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="sft_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="sft_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#sft_ffb4264ddd)"><g clip-path="url(#sft_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#sft_0eae0d8cca)"><g clip-path="url(#sft_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#sft_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#sft_92fddf9f0e)"><g clip-path="url(#sft_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#sft_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#sft_7d4c700d36)"><g clip-path="url(#sft_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></symbol><symbol id="lg-wm" viewBox="74.997 121.602 77.584 46.683" preserveAspectRatio="none"><defs><g/><clipPath id="sfw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#sfw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></symbol></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
+      <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+      <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+      <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+    </mask>
+    <!-- LE DOS : la MÊME pièce, le MÊME masque, sans l'encre. -->
+    <symbol id="higher-dos" viewBox="0 0 600 200">
+      <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
+    </symbol></defs></svg>
   <main>
     <h1>Artwork</h1>
     <p id="art-intro">Give the artist complete creative freedom.</p>
     <button class="action" id="art-login" type="button" hidden>Connect with my TOTEHM</button>
     <form id="art-form" hidden>
-      <h2 tabindex="-1" id="art-step">Select an element of your TOTEHM.</h2>
+      <h2 tabindex="-1" id="art-step">Choose your box</h2>
       <div id="art-picked" hidden></div>
       <fieldset id="art-select">
         <div id="art-views"></div>
         <div id="art-elements"></div>
       </fieldset>
-      <fieldset id="art-details" hidden disabled>
-        <label>Artist<input name="artist" minlength="2" maxlength="200" required></label>
-        <label>Budget in euros<input name="budget" inputmode="decimal" placeholder="From €700" required></label>
-      </fieldset>
-      <section id="art-review" hidden>
-        <dl><div><dt>Artist</dt><dd id="art-review-artist"></dd></div><div><dt>Budget</dt><dd id="art-review-budget"></dd></div></dl>
-        <p>We look for your chosen artist or their representative. Your request is private. Payment follows your acceptance of a final quote.</p>
-      </section>
-      <div class="actions">
-        <button class="action secondary" type="button" id="art-change" hidden>Select another element</button>
-        <button class="action secondary" type="button" id="art-edit" hidden>Edit artist and budget</button>
-        <button class="action" type="submit" id="art-next" hidden>Review request</button>
-      </div>
     </form>
     <section id="art-requests" aria-labelledby="art-requests-title" hidden>
       <h2 id="art-requests-title">My artwork requests</h2>
@@ -219,6 +261,235 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SB_URL,SB_ANON} from '/lisbon-street-access.mjs';
 const SSO_FN=SB_URL+'/functions/v1/';
+/* ══ Budgets artistiques ══ */
+const CREATION_BUDGET=(()=>{
+  // Cents. Contract checked against totehmization_minimum in the SQL tests.
+  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:70000});
+  const from=kind=>'From €'+minimum[kind]/100;
+  const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
+  function parse(kind,raw){
+    const m=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(raw.trim());
+    if(!m) return null;
+    const cents=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'));
+    return Number.isSafeInteger(cents)&&cents>=minimum[kind]?cents:null;
+  }
+  return {minimum,from,error,parse};
+})();
+document.querySelectorAll('[data-minimum]').forEach(el=>el.textContent=CREATION_BUDGET.from(el.dataset.minimum));
+/* ══ fin Budgets artistiques ══ */
+/* ══ Demande artistique ══ */
+function creationRequest({sb,kind,uid,box,renderBox,picks=[],shots=[],selectedPhotos=[],onSuccess}){
+  if(document.querySelector('.creation[open]')) return;
+  const original=kind==='artwork', street=kind==='streetwear';
+  const dialog=document.createElement('dialog');
+  dialog.className='creation';
+  dialog.setAttribute('aria-label','Totehmization request');
+  const input=(key,title,attrs='')=>`<label>${title}<input name="${key}" maxlength="200" ${attrs}></label>`;
+  const snap=(role,title)=>`<div class="cv-snap" data-slot="${role}">
+    <img hidden alt="${title}">
+    <button class="cv-photo" type="button"><svg viewBox="0 0 600 200" aria-hidden="true">
+      <g mask="url(#hmask)"><rect width="600" height="200" fill="#fff" fill-opacity=".075"/>
+      <rect x="18" y="18" width="564" height="164" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/></g>
+    </svg><span>${title}</span></button>
+    <div class="cv-controls"><button type="button" data-camera>Take a photo</button><button type="button" hidden data-remove>Remove</button></div>
+    <input type="file" accept="image/jpeg,image/png,image/webp" hidden><input type="file" accept="image/*" capture="environment" hidden>
+    <small>JPEG, PNG or WebP · up to 12 MB · private</small></div>`;
+  const signature='<div class="cv-sign"><svg viewBox="0 0 600 200"><use href="#higher-dos"/></svg><span></span></div>';
+  dialog.innerHTML=`<form novalidate>
+    <button type="button" class="cv-close" aria-label="Close">×</button>
+    <small>${({artwork:'Artwork',luxury:'Luxury · Hand-painting',streetwear:'Streetwear'})[kind]} · ${CREATION_BUDGET.from(kind)}</small>
+    <section><h2>Choose your artist</h2><div data-box></div><div class="cv-choices"></div>
+      ${input('artist','Artist name','required minlength="2"')}${input('gallery','Gallery or representative (optional)')}
+      <p>We can approach any artist, directly or through their gallery.</p></section>
+    ${original?'':`<section><h2>Choose your artwork</h2>${input('title','Artwork title','required')}${snap('reference','Upload artwork')}${input('url','Source URL (optional)','type="url"')}</section>`}
+    <section><h2>Choose your support</h2>
+      ${street?`<img data-cloth hidden alt="Selected garment"><label>Garment<select name="garment" required></select></label>
+        <label>Size<select name="size" required></select></label>${input('preferences','Preferences (optional)')}
+        <p>Your artist creates a digital illustration and confirms the piece from our curation before printing.</p>`:
+        original?`<p>An original work inspired by your TOTEHM.</p><label>Artistic brief (optional)<textarea name="brief" maxlength="1800"></textarea></label>
+        ${input('format','Format (optional)')}${input('dimensions','Dimensions (optional)')}${input('medium','Support (optional)')}${input('technique','Technique (optional)')}`:
+        `${snap('support','Snap your piece')}${input('brand','Brand (optional)')}${input('model','Model (optional)')}${input('category','Category (optional)')}
+        <p>Your artist arranges collection, paints your piece by hand, applies the signature patch and returns it to you.</p>`}
+    </section>
+    <section><h2>Name your creation</h2>${signature}${input('signature','Creation name','required pattern="[a-zA-Z0-9_\\-]{2,14}"')}<p>2–14 letters, numbers, underscores or hyphens.</p></section>
+    <section><h2>Set your budget</h2>${input('budget','Artistic budget in euros','required inputmode="decimal" placeholder="'+CREATION_BUDGET.from(kind)+'"')}
+      <p>Your artist can accept, decline or propose a different budget. The €300 TOTEHM Paper is separate.</p></section>
+    <section><h2>Review your request</h2><div class="cv-review"></div><p data-right></p>
+      <a href="https://www.totehm.space/paper" target="_blank" rel="noopener" hidden>Discover TOTEHM Paper</a>
+      <p>Your request is subject to the artist’s acceptance and your approval of the final quote. No payment is taken now.</p></section>
+    <output role="status"></output><div class="cv-controls"><button type="button" data-back>Back</button><button class="cv-primary">Continue</button></div>
+  </form>`;
+  document.body.append(dialog);
+  const el=q=>dialog.querySelector(q),form=el('form'),fields=form.elements;
+  const sections=[...form.querySelectorAll('section')],next=el('.cv-primary'),note=el('output');
+  const images=new Map(), selected=[...picks];
+  let step=0,busy=false,pending=0,garment;
+  const value=k=>fields.namedItem(k)?.value.trim()||'';
+  const date=new Date(), prefix=Math.max(0,date.getUTCFullYear()-2026-(date.getUTCMonth()<5?1:0))+'.';
+  const sign=()=>el('.cv-sign span').textContent=prefix+value('signature').toLowerCase();
+  fields.signature.oninput=sign; sign();
+  const paintBox=()=>{el('[data-box]').innerHTML=renderBox(selected);};
+  paintBox();
+  if(original) sb.rpc('my_box_matter',{p_kind:box.kind,p_ref:box.ref}).then(({data})=>{
+    for(const [kind,items] of Object.entries(data?.matter||{})) for(const item of items){
+      const b=document.createElement('button'),pick={kind,text:item.text};
+      b.type='button'; b.textContent=item.text;
+      b.style.setProperty('--mini',({stories:'#743169',repulsions:'#743169',objectives:'#36498c',visions:'#36498c'})[kind]||'#333366'); b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{
+        if(selected.includes(pick)) selected.splice(selected.indexOf(pick),1); else selected.push(pick);
+        b.setAttribute('aria-pressed',String(selected.includes(pick))); paintBox();
+      };
+      el('.cv-choices').append(b);
+    }
+  });
+  async function preview(photo){
+    if(!['element-media','moments'].includes(photo.bucket)||!photo.path)return null;
+    const {data}=await sb.storage.from(photo.bucket).createSignedUrl(photo.path,300);
+    if(!data?.signedUrl)return null;
+    const img=new Image();img.src=data.signedUrl;img.alt='Selected photo';
+    return img;
+  }
+  if(original)sb.rpc('my_box_shots',{p_kind:box.kind,p_ref:box.ref}).then(async({data})=>{
+    if(!Array.isArray(data))return;
+    for(const photo of data.slice(0,24)){
+      if(!dialog.open)return;
+      const image=await preview(photo);
+      if(!image)continue;
+      const button=document.createElement('button');
+      button.type='button';button.setAttribute('aria-pressed','false');
+      button.append(image);
+      button.onclick=()=>{
+        const i=shots.indexOf(photo.id);
+        if(i===-1){shots.push(photo.id);selectedPhotos.push(photo);}
+        else{shots.splice(i,1);selectedPhotos.splice(i,1);}
+        button.setAttribute('aria-pressed',String(i===-1));
+      };
+      el('.cv-choices').append(button);
+    }
+  });
+  const clean=()=>{for(const photo of images.values()) URL.revokeObjectURL(photo.src);dialog.remove();};
+  dialog.onclose=clean;
+  dialog.oncancel=e=>{if(busy)e.preventDefault();};
+  el('.cv-close').onclick=()=>{if(!busy)dialog.close();};
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  dialog.addEventListener('wheel',e=>e.stopPropagation());
+  for(const slot of dialog.querySelectorAll('[data-slot]')){
+    const role=slot.dataset.slot,photo=slot.querySelector('img'),button=slot.querySelector('.cv-photo');
+    const [file,camera]=slot.querySelectorAll('input'),remove=slot.querySelector('[data-remove]'),label=button.querySelector('span'),initial=label.textContent;
+    let version=0;
+    button.onclick=()=>file.click();
+    slot.querySelector('[data-camera]').onclick=()=>camera.click();
+    remove.onclick=()=>{
+      version++; URL.revokeObjectURL(photo.src); images.delete(role); photo.removeAttribute('src');
+      photo.hidden=remove.hidden=true; label.textContent=initial; note.textContent='';
+    };
+    file.onchange=camera.onchange=async e=>{
+      const f=e.target.files[0]; e.target.value=''; if(!f)return;
+      const n=++version,ext=({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'})[f.type];
+      if(!ext||!f.size||f.size>12582912){note.textContent='Choose a JPEG, PNG or WebP up to 12 MB.';return;}
+      const src=URL.createObjectURL(f),img=new Image(); img.src=src;pending++;
+      try{
+        await img.decode();
+        if(n!==version||!dialog.open){URL.revokeObjectURL(src);return;}
+        URL.revokeObjectURL(photo.src); photo.src=src; photo.hidden=remove.hidden=false; label.textContent='Replace image';
+        images.set(role,{src,file:f,width:img.naturalWidth,height:img.naturalHeight,path:uid+'/'+role+'/'+crypto.randomUUID()+'.'+ext});
+        note.textContent='';
+      }catch{URL.revokeObjectURL(src);note.textContent='This image cannot be opened.';}finally{pending--;}
+    };
+  }
+  if(street) sb.rpc('totehmization_supports').then(({data})=>{
+    const rows=Array.isArray(data)?data:[],g=fields.garment,s=fields.size;
+    g.replaceChildren(...rows.map(r=>new Option(r.title,r.id)));
+    g.onchange=()=>{
+      garment=rows[g.selectedIndex]; if(!garment)return;
+      el('[data-cloth]').src=garment.image_url; el('[data-cloth]').hidden=!garment.image_url;
+      s.replaceChildren(new Option('Choose a size',''),...STREETWEAR_CATALOG.sizes(garment)
+        .filter(size=>STREETWEAR_CATALOG.available(garment,size)).map(size=>new Option(size,size)));
+    };
+    if(rows.length) g.onchange(); else g.add(new Option('No verified garments available',''));
+  });
+  async function rights(){
+    const {data,error}=await sb.rpc('paper_status');
+    if(error){el('[data-right]').textContent='Paper status unavailable.';return null;}
+    el('[data-right]').textContent='TOTEHM Paper · €300 · '+(data?.totehmize?'Confirmed':'Required to submit');
+    el('a').hidden=!!data?.totehmize;
+    return !!data?.totehmize;
+  }
+  function review(){
+    const target=el('.cv-review');
+    target.replaceChildren(el('[data-box]').cloneNode(true));
+    function line(text){const p=document.createElement('div');p.textContent=text;target.append(p);}
+    if(selectedPhotos.length){
+      const strip=document.createElement('div'); strip.className='cv-gallery';target.append(strip);
+      for(const photo of selectedPhotos)preview(photo).then(img=>{if(img)strip.append(img);});
+    }
+    line([value('artist'),value('gallery'),value('title'),value('url')].filter(Boolean).join(' · '));
+    const gallery=document.createElement('div'); gallery.className='cv-gallery';target.append(gallery);
+    for(const img of dialog.querySelectorAll('section:not(:last-of-type) img:not([hidden])')) gallery.append(img.cloneNode());
+    line(street?[garment.title,value('size'),value('preferences')].filter(Boolean).join(' · '):
+      ['brand','model','category','brief','format','dimensions','medium','technique'].map(value).filter(Boolean).join(' · '));
+    target.append(el('.cv-sign').cloneNode(true));
+    line('Proposed budget · €'+value('budget')); rights();
+  }
+  function show(n){
+    step=n; note.textContent='';
+    sections.forEach((s,i)=>s.hidden=i!==n);
+    next.textContent=n===sections.length-1?'Submit your request':n===sections.length-2?'Review your request':'Continue';
+    if(n===sections.length-1) review();
+    dialog.scrollTop=0;
+    const h=sections[n].querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});
+  }
+  el('[data-back]').onclick=()=>{if(!busy){if(step)show(step-1);else dialog.close();}};
+  form.onsubmit=async e=>{
+    e.preventDefault(); if(busy||pending)return;
+    const section=sections[step],amount=CREATION_BUDGET.parse(kind,value('budget'));
+    note.textContent='';
+    if(section.contains(fields.budget)&&!amount){note.textContent=CREATION_BUDGET.error(kind);return;}
+    if(section.contains(fields.artist)&&value('artist').length<2){note.textContent='Enter the artist’s name.';return;}
+    for(const field of section.querySelectorAll('input,select')){
+      if(!field.checkValidity()||(field.required&&!field.value.trim())){note.textContent='Check your '+field.parentElement.firstChild.textContent.toLowerCase()+'.';field.focus();return;}
+    }
+    if(section.contains(fields.signature)){
+      const candidate=prefix+value('signature').toLowerCase();
+      busy=next.disabled=true;
+      const {data,error}=await sb.rpc('name_available',{candidate});
+      busy=next.disabled=false;
+      if(candidate!==prefix+value('signature').toLowerCase())return;
+      if(error||data!==true){note.textContent=data===false?'This signature is already taken. Choose another.':'Could not check the signature. Try again.';return;}
+    }
+    const slot=section.querySelector('[data-slot]');
+    if(slot&&!images.has(slot.dataset.slot)){note.textContent='Choose an image to continue.';return;}
+    if(step<sections.length-1){show(step+1);return;}
+    busy=next.disabled=true; note.textContent='Checking your request…';
+    try{
+      const access=await rights();
+      if(access===null)throw new Error('Paper unavailable');
+      if(!access){note.textContent='A confirmed TOTEHM Paper is required to submit.';return;}
+      const brief=Object.fromEntries(['title','url','brand','model','category','preferences','gallery','format','dimensions','medium','technique','brief'].filter(value).map(k=>[k,value(k)]));
+      brief.shots=shots;
+      for(const [role,image] of images){
+        const {path,width,height,file}=image;
+        if(!image.saved){
+          const {error}=await sb.storage.from('creation-originals').upload(path,file,{contentType:file.type});
+          if(error)throw error;
+          image.saved=true;
+        }
+        brief[role]={path,width,height};
+      }
+      const {data,error}=await sb.rpc('totehmization_submit_v2',{p_kind:kind,p_box_kind:box.kind,p_box_ref:String(box.ref),
+        p_artist:value('artist'),p_budget_cents:amount,p_creation_name:value('signature'),p_pick:selected,p_brief:brief,
+        p_support_id:garment?.id||null,p_variant_id:garment?.printful_variant_map[value('size')]?.sync_variant_id||null});
+      if(error)throw error;
+      if(data?.id){dialog.close();onSuccess();return;}
+      note.textContent=({active_request:'You already have an active request.',name_taken:'This signature is already taken. Choose another.',
+        invalid_media:'Check the images you selected.',invalid_brief:'Check your artwork details and source URL.',
+        paper_required:'A confirmed TOTEHM Paper is required.',support_unavailable:'This garment or size is unavailable.',
+        box_unavailable:'Choose an available element.',budget_too_low:CREATION_BUDGET.error(kind)})[data?.error]||'Check your request and try again.';
+    }catch{note.textContent='Could not submit your request. Try again.';}finally{busy=next.disabled=false;}
+  };
+  dialog.showModal();show(0);
+}
+/* ══ fin Demande artistique ══ */
 const sb=createClient(SB_URL,SB_ANON);
 // Central PKCE and logout epoch from tools/sso_snippet.js.
 const SSO_CLIENT = 'space';
@@ -400,12 +671,27 @@ function render(o){
   return (tick?'<span class="tick">'+tick+'</span>':'')+'<div class="nm">'+esc(o.text)+'</div>'
     +(i0?'<div class="sb"><span style="color:'+marks[i0][1]+';font-weight:700">'+marks[i0][0]+'</span><span>'+marks[i0][2]+'</span></div>':'');
 }
-return {render};
+const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
+const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
+function groups(matter){
+  return Object.entries(matter||{}).filter(([,items])=>Array.isArray(items)&&items.length).map(([key,items])=>{
+    const view=key==='wisdom'?'stories':key;
+    if(!Object.hasOwn(DC_MW,view))return '';
+    return '<div class="dc-grp"><span class="grp-label">'+DC_MW[view]+'</span>'
+      +items.map(item=>'<span class="dc-mi '+DC_MI[view]+'">'+esc(item?.text)+'</span>').join('')+'</div>';
+  }).join('');
+}
+function selected(items){
+  const matter=Object.create(null);
+  for(const item of items)(matter[item.kind]??=[]).push(item);
+  return groups(matter);
+}
+return {render,groups,selected};
 })();
 /* ══ fin Corps natif de l’élément artistique ══ */
 const $=id=>document.getElementById(id);
-const form=$('art-form'), details=$('art-details'), feedback=$('art-status'), title=$('art-step');
-const elements=$('art-elements'), artist=form.elements.artist, budget=form.elements.budget;
+const form=$('art-form'), feedback=$('art-status');
+const elements=$('art-elements');
 const views={habits:'habit',objectives:'objective',repulsions:'repulsion',visions:'vision',stories:'story'};
 const colors={habit:'#333366',objective:'#36498c',repulsion:'#743169',vision:'#36498c',story:'#743169'};
 const euros=new Intl.NumberFormat('en',{style:'currency',currency:'EUR'});
@@ -414,76 +700,28 @@ const payment=params.get('request_payment');
 const requestsPage=params.get('requests')==='1'||payment==='complete'||payment==='cancelled';
 $('art-intro').hidden=requestsPage;
 const picker=TOTEHM_VIEWS.mount($('art-views'),{onView:renderElements});
-let rows={}, chosen=null, stage='element', busy=false, authenticated=null;
-const nativeElement=row=>'<div class="dc-bx" style="--skin:'+colors[row.kind]+'">'+TOTEHM_ELEMENT.render(row)+'</div>';
+let rows={}, chosen=null, authenticated=null;
+const nativeElement=(row,items=[])=>'<div class="dc-bx" style="--skin:'+colors[row.kind]+'">'+TOTEHM_ELEMENT.render(row)+TOTEHM_ELEMENT.selected(items)+'</div>';
 function renderElements(view){
   const items=rows[view]||[];
   elements.replaceChildren(...items.map(row=>{
     const button=document.createElement('button');
     button.type='button';
     button.innerHTML=nativeElement(row);
-    button.onclick=()=>{chosen=row;paint('details');};
+    button.onclick=()=>{chosen=row;openArtwork();};
     return button;
   }));
   if(!items.length){const p=document.createElement('p');p.textContent='No saved elements in this view.';elements.append(p);}
 }
-function paint(target,focus=true){
-  stage=target;
-  const selecting=stage==='element', reviewing=stage==='review';
-  title.textContent=selecting?'Select an element of your TOTEHM.':reviewing?'Request':'Select an artist. Set your budget.';
-  $('art-select').hidden=selecting===false;
-  $('art-picked').hidden=selecting;
-  $('art-picked').innerHTML=chosen?nativeElement(chosen):'';
-  details.hidden=details.disabled=stage!=='details';
-  $('art-review').hidden=!reviewing;
-  $('art-next').hidden=selecting; $('art-next').textContent=reviewing?'Send private request':'Review request';
-  $('art-edit').hidden=!reviewing; $('art-change').hidden=selecting;
-  if(focus) title.focus();
+function openArtwork(){
+  if(!authenticated||!chosen) return;
+  const row=chosen;
+  creationRequest({sb,kind:'artwork',uid:authenticated,box:row,renderBox:items=>nativeElement(row,items),
+    onSuccess(){
+      form.hidden=true;chosen=null;rows={};elements.replaceChildren();
+      feedback.textContent='Your private request has been sent to TOTEHM.';
+    }});
 }
-$('art-change').onclick=()=>{
-  feedback.textContent=''; paint('element');
-  if(chosen){
-    const view=Object.keys(views).find(key=>views[key]===chosen.kind);
-    picker.set({open:true,layer:TOTEHM_VIEWS.grindViews.includes(view),view});
-    renderElements(view);
-  }
-};
-$('art-edit').onclick=()=>paint('details');
-function cents(raw){
-  const match=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(raw.trim());
-  if(!match) return null;
-  const amount=Number(match[1])*100+Number((match[2]||'').padEnd(2,'0'));
-  return Number.isSafeInteger(amount)&&amount>=70000?amount:null;
-}
-form.onsubmit=async e=>{
-  e.preventDefault();
-  if(!chosen||busy||!authenticated||stage==='element') return;
-  const amount=cents(budget.value), name=artist.value.trim();
-  if(name.length<2||amount===null){feedback.textContent='Enter an artist and a budget of at least €700.';return;}
-  if(stage==='details'){
-    $('art-review-artist').textContent=name; $('art-review-budget').textContent=euros.format(amount/100);
-    feedback.textContent=''; paint('review'); return;
-  }
-  busy=true;
-  $('art-next').disabled=$('art-edit').disabled=$('art-change').disabled=true;
-  feedback.textContent='Sending your request…';
-  const uid=authenticated;
-  const {data,error}=await sb.rpc('totehmization_submit',{p_kind:'artwork',p_box_kind:chosen.kind,p_box_ref:chosen.ref,p_artist:name,p_budget_cents:amount});
-  if(authenticated!==uid) return;
-  if(!error&&data?.id&&!data.error){
-    form.reset(); form.hidden=true; chosen=null; rows={}; elements.replaceChildren();
-    $('art-picked').replaceChildren(); $('art-review-artist').textContent=''; $('art-review-budget').textContent='';
-    $('art-paper').hidden=true; $('art-follow').hidden=false;
-    feedback.textContent='Your private request has been sent to TOTEHM.';
-    return;
-  }
-  busy=false;
-  $('art-next').disabled=$('art-edit').disabled=$('art-change').disabled=false;
-  $('art-paper').hidden=data?.error!=='paper_required';
-  feedback.textContent=({paper_required:'A confirmed TOTEHM Paper is required to send this request.',
-    active_request:'You already have an active Totehmization request.',
-    box_unavailable:'This element is unavailable. Select another.'})[data?.error]||'The request could not be sent. Try again.';
-};
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const requests=(()=>{
   const list=$('art-request-list'), status=feedback;
@@ -502,6 +740,10 @@ const requests=(()=>{
       const stage=request.status, proposal=stage==='alternative'&&request.proposal;
       const quote=['quoted','customer_accepted','paid','in_production','delivered'].includes(stage)&&request.quote;
       const choices=[];
+      if(stage==='delivered'&&request.creation_name) choices.push(request.decode_consent_at?
+        button('withdraw_decode_consent','Withdraw Decode permission'):button('consent_decode','Allow public Decode of the main element'));
+      if(request.decode_consent_at&&!request.attribution_at) choices.push(button('credit_member','Show my TOTEHM name on Decode'));
+      if(request.decode_consent_at&&!request.mini_consent_at&&request.box?.matter?.length) choices.push(button('share_minis','Show selected related elements on Decode'));
       if(proposal) choices.push(button('accept_proposal','Accept alternative'));
       if(stage==='quoted'&&quote) choices.push(button('accept_quote','Accept this quote'));
       if(stage==='customer_accepted'&&enabled) choices.push(button('payment','Pay accepted quote'));
@@ -510,7 +752,7 @@ const requests=(()=>{
       if(request.artist_sharing_at) choices.push(button('withdraw_artist_sharing','Withdraw artist access'));
       else if(!['suspended','declined','cancelled','delivered','payment_review'].includes(stage))
         choices.push(button('share_with_artist','Allow sharing this element with the artist'));
-      return '<article data-art-request="'+i+'"><h3>'+escapeText(stages[stage]||'Status unavailable')+'</h3>'
+      return '<article data-art-request="'+i+'"><h3>'+escapeText(request.creation_name||'Artwork')+' · '+escapeText(request.fulfillment?.replaceAll('_',' ')||stages[stage]||'Status unavailable')+'</h3>'
         +'<p>'+escapeText(request.artist)+' · '+amount(request.budget_cents)+'</p>'
         +(proposal?'<p>'+escapeText(proposal.artist)+' · '+amount(proposal.budget_cents)+'</p><p>'+escapeText(proposal.note||'')+'</p>':'')
         +(quote?'<dl>'+Object.entries(costs).map(([field,label])=>'<div><dt>'+label+'</dt><dd>'
@@ -609,15 +851,15 @@ async function start(){
     }
     const selected=result.data;
     chosen=Object.values(rows).flat().find(row=>row.kind===selected?.kind&&row.ref===selected?.ref)||null;
-    if(!chosen) note='The previous selection is unavailable. Select an element of your TOTEHM.';
+    if(!chosen) note='The previous selection is unavailable. Choose your box';
   }
-  form.hidden=false; feedback.textContent=note; paint(chosen?'details':'element',false);
+  form.hidden=false; feedback.textContent=note; if(chosen) openArtwork();
 }
 sb.auth.onAuthStateChange((event,session)=>{
   if(!authenticated||session?.user.id===authenticated) return;
   authenticated=null; chosen=null; rows={}; form.reset(); form.hidden=true;
   elements.replaceChildren(); $('art-picked').replaceChildren();
-  $('art-review-artist').textContent=''; $('art-review-budget').textContent='';
+  document.querySelector('.creation[open]')?.close();
   $('art-paper').hidden=true; $('art-follow').hidden=true; $('art-login').hidden=false;
   $('art-requests').hidden=true; requests.reset();
   feedback.textContent='';

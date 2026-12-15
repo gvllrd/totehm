@@ -1,6 +1,6 @@
 import Stripe from 'npm:stripe@14';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders, SITE_BOUT, SITE_COM } from '../_shared/origins.ts';
+import { corsHeaders, SITE_BOUT, SITE_SPACE } from '../_shared/origins.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   { auth: { persistSession: false } });
@@ -48,13 +48,13 @@ Deno.serve(async (req) => {
       if (quote.expires_at < Math.floor(Date.now() / 1000) + 30 * 60) {
         return json({ error: 'checkout_pending' }, 409);
       }
-      const returnPage = quote.kind === 'artwork' ? SITE_COM + '/totehm' : SITE_BOUT + '/';
+      const returnPage = quote.kind === 'artwork' ? SITE_SPACE + '/artwork' : SITE_BOUT + '/';
       const metadata = { product: 'totehmization', request_id: id };
       session = await stripe.checkout.sessions.create({
         mode: 'payment', expires_at: quote.expires_at,
         customer_email: user.email ?? undefined,
         line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: quote.amount,
-          product_data: { name: quote.kind === 'streetwear' ? 'Streetwear Totehmization' : 'Artwork Totehmization' } } }],
+          product_data: { name: quote.kind === 'streetwear' ? 'Streetwear Totehmization' : quote.kind === 'luxury' ? 'Luxury Totehmization' : 'Artwork Totehmization' } } }],
         metadata, payment_intent_data: { metadata },
         success_url: returnPage + '?request_payment=complete', cancel_url: returnPage + '?request_payment=cancelled',
       }, { idempotencyKey: `totehmization:${quote.attempt}` });

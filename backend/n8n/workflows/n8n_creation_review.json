@@ -1,0 +1,48 @@
+{
+  "name": "TOTEHM — Creation review (offline)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "e7199067-795a-4518-856b-526d414a30bf",
+      "name": "Decision",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "307c0866-a4a6-42bb-a2c7-b153fac17e1e",
+      "name": "Prepare human review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const routes = {\n  submit:'Review request', qualify:'Find artist or gallery', accept:'Prepare brief and proposed budget',\n  founder_research:'Review representation', share_with_artist:'Check sharing permission before contact',\n  artist_agreement:'Check agreement and reproduction terms', decline:'Prepare decline notice',\n  propose:'Prepare counterproposal for member', accept_proposal:'Confirm new scope with artist',\n  quote:'Prepare final quote for member', accept_quote:'Review payment status', paid:'Prepare production dossier',\n  begin_work:'Follow creation', arrange_collection:'Verify handover', receive_piece:'Verify condition',\n  complete:'Review finished work', return_piece:'Track return', deliver:'Confirm receipt',\n  cancel:'Stop processing', withdraw_artist_sharing:'Stop artist sharing', withdraw_decode_consent:'Verify removal'\n};\nconst research = {researching:'Find artist or gallery',identified:'Verify representative and prepare outreach',\n  contacted:'Track artist response',awaiting_reply:'Review pending reply',closed:'Check artist decision'};\nreturn $input.all().flatMap(({json:e})=>{\n  if(!/^[1-9][0-9]*$/.test(String(e.event_id)) || !/^[0-9a-f-]{36}$/i.test(e.request_id)\n    || !['streetwear','artwork','luxury'].includes(e.kind) || !Object.hasOwn(routes,e.action)) return [];\n  let task=routes[e.action];\n  if(e.action==='founder_research' && Object.hasOwn(research,e.research)) task=research[e.research];\n  if(e.kind==='luxury' && e.action==='paid') task='Prepare collection terms';\n  if(e.kind==='streetwear' && e.action==='paid') task='Check artist garment approval and prepare print dossier';\n  return [{json:{key:'creation:'+e.event_id,request:e.request_id,task,requiresHumanReview:true,dispatch:false}}];\n});"
+      }
+    }
+  ],
+  "connections": {
+    "Decision": {
+      "main": [
+        [
+          {
+            "node": "Prepare human review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -2938,28 +2938,171 @@ body.lv-b.lv-mb #lv-slogan{opacity:0}
 
 #lv-totehmize,#lv-get-higher{position:absolute;inset:max(12px,env(safe-area-inset-top)) 0 var(--lvj-h);
   width:max-content;height:max-content;margin:auto}
-#lv-totehmize{--tz-key:clamp(56px,16vw,68px);--tz-step:clamp(94px,12vw,118px);--tz-paper:clamp(62px,18vw,82px);
-  display:grid;grid-template-columns:repeat(3,max(80px,var(--tz-step)));grid-template-rows:repeat(2,var(--tz-step)) auto;
-  justify-items:center;align-items:start}
-#lv-totehmize .k2r{--k2r-w:var(--tz-key);--k2r-h:var(--tz-key);gap:7px;min-width:44px;min-height:44px;
-  justify-content:flex-start;text-align:center;text-decoration:none;touch-action:manipulation}
-#lv-totehmize .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
-#lv-totehmize .paper-key>svg:not(.higher-info-icon){width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.6}
-#lv-totehmize .paper-key>.higher-info-icon{width:60%;height:60%}
-#lv-totehmize .k2l{display:block;--com-key-label:#e4e4ed;letter-spacing:.08em;line-height:1.3}
-#lv-totehmize .tz-key-detail{display:block;color:#a6a6b0;font:400 10px/1.35 'Space Mono',monospace}
-#lv-tz-streetwear .tz-key-detail{white-space:nowrap}
-#lv-tz-info-key{grid-area:1/2}
-#lv-tz-artwork{grid-area:2/1}
-#lv-tz-streetwear{grid-area:2/3}
-#lv-tz-hand{grid-column:1/-1;grid-row:3}
-#lv-tz-paper{grid-area:2/2;width:var(--tz-paper);aspect-ratio:1;margin-top:calc((var(--tz-key) - var(--tz-paper)) / 2)}
-#lv-tz-info{inset:calc(var(--tz-key) + 12px) 0 auto;margin-inline:auto;width:min(100%,340px);
-  color:#e4e4ed;font:400 11px/1.55 'Space Mono',monospace}
-@media(max-height:520px){
-  #lv-totehmize{--tz-key:clamp(34px,10dvh,46px);--tz-step:clamp(52px,calc((100dvh - var(--lvj-h) - 96px) / 2),104px);
-    --tz-paper:clamp(44px,12dvh,60px)}
-  #lv-totehmize .k2r{gap:4px}
+/* ══ Sélecteur natif à cinq vues ══ */
+.totehm-views{--navy:#333366;--perfo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E");}
+.totehm-views .sfv{border:0;border-radius:0;cursor:pointer;background:var(--skin,var(--navy));color:#fff;padding:0 8px;
+  font:700 10.5px/1.15 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:filter .15s;
+  display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
+/* 23/11 (Wah) : « en full-color sans transparence (= les 3 couleurs d'origine brandées) » — plus d'assombrissement ;
+   le choisi se dit en GRANDISSANT un peu, jamais par un trait blanc (Wah, 10/11). */
+.totehm-views .sfcmd.is-split .sfv.is-on{transform:scale(1.07);z-index:1}
+/* 24/10 (Wah) : « fusionne le filtre avec le logo, mais avant réduis la longueur des
+   rectangles-couleurs de my objectives, my habits et my repulsions ». Les deux demandes
+   n'en font qu'une : les trois rectangles rentrent DANS le papier du milieu, donc ils
+   sont courts ; et les trois papiers, posés l'un sur l'autre, redeviennent le LOGO.
+   Un tap le décompose — le fond prend le dessus, le rail, le T et le mot fondent. */
+.totehm-views .sfcmd{--q:min(156px,30vw);display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--q);width:100%;transform-origin:50% 50%}
+.totehm-views .sf-aj{margin:0;font-size:10px;color:#d8d8dd}
+.totehm-views .sfv-sq{flex:0 0 var(--q);width:var(--q);height:var(--q);min-width:0;padding:0 7px;
+  /* ⚠️ un padding en POURCENTAGE se mesure sur le panneau, pas sur le papier : à 14 % il
+     dépassait la largeur du carré sur ordinateur (117,6 px pour 114) et le papier n'était
+     plus carré. En pixels, les trois papiers restent carrés partout. */
+  -webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
+.totehm-views .sfcmd .sfv{transition:transform .5s cubic-bezier(.22,.61,.36,1),opacity .4s ease,filter .15s}
+.totehm-views .sfv-g{position:relative;overflow:visible}
+/* 0 · les deux côtés sont POSÉS sur le centre : on ne voit qu'un logo */
+.totehm-views .sfcmd.is-logo .sfv{filter:none}
+.totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{opacity:0;pointer-events:none}
+.totehm-views .sfcmd.is-logo .sfv-s{transform:translateX(calc(100% + 3px))}
+.totehm-views .sfcmd.is-logo .sfv-v{transform:translateX(calc(-100% - 3px))}
+/* 1 · le fond prend le dessus : le rail, le T et le mot fondent */
+.totehm-views .sf-lg{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease,filter .5s ease,transform .5s ease}
+.totehm-views .sf-lg .gl{position:absolute;display:block;overflow:visible;fill:#fff}
+.totehm-views .sf-lg .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
+.totehm-views .sf-lg .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
+.totehm-views .sf-lg .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
+.totehm-views .sfcmd.is-melt .sf-lg{opacity:0;filter:blur(9px);transform:scale(1.14)}
+.totehm-views .sf-lab{opacity:0;transition:opacity .4s ease}
+.totehm-views .sfcmd.is-melt .sf-lab{opacity:1}
+.totehm-views .sfcmd.is-grind .sf-lab{opacity:0}
+/* 2 · les trois boutons, empilés AU CENTRE du navy — c'est là qu'ils raccourcissent */
+.totehm-views .sfpile{position:absolute;left:7%;right:7%;top:50%;display:flex;flex-direction:column;gap:3px;
+  opacity:0;transform:translateY(-50%) scale(.9);pointer-events:none;transition:opacity .3s ease,transform .36s cubic-bezier(.22,.61,.36,1)}
+.totehm-views .sfcmd.is-grind .sfpile{opacity:1;transform:translateY(-50%);pointer-events:auto}
+.totehm-views .sfpile i{display:block;font:700 9px/1.2 'Space Mono',monospace;letter-spacing:0;text-transform:uppercase;font-style:normal;
+  padding:3px 1px;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;cursor:pointer;transition:filter .2s ease}
+.totehm-views .sfpile i[data-v=objectives]{background:#36498c}
+.totehm-views .sfpile i[data-v=habits]{background:#3a3a70}
+.totehm-views .sfpile i[data-v=repulsions]{background:#743169}
+/* le choisi garde sa couleur pleine, les deux autres s'assombrissent — la règle des carrés, sans trait blanc */
+@media(hover:hover){.totehm-views .sfpile i:hover{filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){.totehm-views .sfcmd .sfv,.totehm-views .sf-lg,.totehm-views .sfpile,.totehm-views .sf-lab{transition:none}}
+/* Même sélecteur dans Refine et le Discover. Le relief de la face et du socle
+   donne le toucher de la manette sans modifier les carrés ni leurs perforations. */
+.totehm-views .sfcmd.sf-touch{--gap:clamp(10px,3.5vw,16px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  --sf-finish:linear-gradient(180deg,rgba(255,255,255,.11),transparent 34%,transparent 58%,rgba(0,0,0,.23));
+  width:min(100%,460px);height:auto;gap:var(--gap);isolation:isolate;margin-bottom:4px}
+.totehm-views .sf-touch .sfv-sq{position:relative;width:100%;height:auto;aspect-ratio:1;padding:0;
+  --sf-press-y:0px;background:none;-webkit-mask:none;mask:none;isolation:isolate;filter:none}
+.totehm-views .sf-touch .sfv-sq::before,.totehm-views .sf-touch .sfv-sq::after{content:"";position:absolute;inset:0;
+  z-index:-1;pointer-events:none;-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
+.totehm-views .sf-touch .sfv-sq::before{background:color-mix(in srgb,var(--skin,var(--navy)) 62%,#000);transform:translateY(4px)}
+.totehm-views .sf-touch .sfv-sq::after{background-color:var(--skin,var(--navy));transform:translateY(var(--sf-press-y));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.22);
+  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
+.totehm-views .sf-touch.is-split .sfv-sq::after{background-image:var(--sf-finish);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.36)}
+.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{box-shadow:inset 0 1px 4px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.09)}
+.totehm-views .sf-touch .sfv-g{z-index:2;cursor:default}
+.totehm-views .sf-touch.is-split .sfv-sq.is-on:not(.sfv-g){transform:scale(1.035)}
+.totehm-views .sf-touch.is-split .sfv-g.is-on{transform:none;z-index:2}
+.totehm-views .sf-touch.is-logo .sfv-s{transform:translateX(calc(100% + var(--gap)));visibility:hidden}
+.totehm-views .sf-touch.is-logo .sfv-v{transform:translateX(calc(-100% - var(--gap)));visibility:hidden}
+.totehm-views .sf-touch .sf-key{width:100%;height:100%;border-radius:0;padding:0 4px;background:none;box-shadow:none;filter:none;
+  transform:none;touch-action:manipulation;font:700 clamp(9px,2.6vw,11px)/1.15 'Space Mono',monospace;
+  letter-spacing:.065em;text-transform:uppercase;color:#fff}
+.totehm-views .sf-touch .sfv-g>.sf-key{position:absolute;inset:0}
+.totehm-views .sf-touch.is-split.is-grind .sfv-g>.sf-key{visibility:hidden}
+.totehm-views .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press)){--sf-press-y:3px}
+.totehm-views .sf-touch .sfv-sq:has(>.sf-key:is(:active,.is-press))::after{filter:brightness(.94);transition-duration:.055s}
+.totehm-views .sf-touch .sf-key>span:not(.sf-lg){transform:translateY(var(--sf-press-y));
+  transition:transform .12s ease,opacity .26s ease;pointer-events:none}
+.totehm-views .sf-touch .sf-key:is(:active,.is-press)>span:not(.sf-lg){transition-duration:.055s}
+.totehm-views .sf-touch .sfpile{inset:10% 8%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.75vw,9px);
+  transform:scale(.9);visibility:hidden}
+.totehm-views .sf-touch.is-split.is-grind .sfpile{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+.totehm-views .sf-touch .sfpile .sf-key{position:relative;isolation:isolate;min-width:0;min-height:0;padding:0 1px;--sf-press-y:0px;
+  font-size:clamp(8.5px,2.45vw,10px);letter-spacing:0;white-space:nowrap}
+.totehm-views .sf-touch .sfpile .sf-key::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-color:var(--skin);background-image:var(--sf-finish);transform:translateY(var(--sf-press-y));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -1px 0 rgba(0,0,0,.35),
+    0 2px 0 color-mix(in srgb,var(--skin) 55%,#000),0 3px 4px rgba(0,0,0,.27);
+  transition:transform .12s ease,box-shadow .12s ease,filter .16s ease}
+.totehm-views .sf-touch .sfpile [data-v=objectives]{--skin:#36498c}
+.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#3a3a70}
+.totehm-views .sf-touch .sfpile [data-v=repulsions]{--skin:#743169}
+.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]{--sf-press-y:1px}
+.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{box-shadow:inset 0 2px 4px rgba(0,0,0,.48)}
+.totehm-views .sf-touch .sfpile .sf-key:is(:active,.is-press){--sf-press-y:2px}
+.totehm-views .sf-touch .sfpile .sf-key:is(:active,.is-press)::before{box-shadow:inset 0 2px 5px rgba(0,0,0,.57);
+  filter:brightness(.94);transition-duration:.055s}
+.totehm-views .sf-touch .sf-key:focus-visible{outline:none}
+.totehm-views .sf-touch .sfv-sq:has(>.sf-key:focus-visible)::after,.totehm-views .sf-touch .sfpile .sf-key:focus-visible{filter:brightness(1.3)}
+@media(hover:hover){.totehm-views .sf-touch .sfv-sq:hover{filter:none}
+  .totehm-views .sf-touch .sfv-sq:has(>.sf-key:hover:not(:active,.is-press))::after{filter:brightness(1.1)}
+  .totehm-views .sf-touch .sfpile .sf-key:hover:not(:active,.is-press)::before{filter:brightness(1.1)}}
+@media(prefers-reduced-motion:reduce){
+  .totehm-views .sf-touch .sfv-sq::after,.totehm-views .sf-touch .sf-key::before,.totehm-views .sf-touch .sf-key>span{transition:none}
+}
+
+.totehm-views .sfcmd{margin-inline:auto}
+.totehm-views .sf-key{border:0;cursor:pointer}
+.totehm-views .sf-key[hidden]{display:none!important}
+.totehm-views .sfv-s{--skin:#743169}
+.totehm-views .sfv-v{--skin:#36498c}
+.totehm-views .sf-lg.is-diffusing{filter:url(#selector-absorption)}
+.totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{visibility:visible}
+.totehm-views .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+/* Face plate du Paper Discover. Le focus clavier reste un contour, sans souligner les libellés. */
+.totehm-views .sf-touch .sfv-sq::before{display:none}
+.totehm-views .sf-touch .sfv-sq::after,
+.totehm-views .sf-touch.is-split .sfv-sq::after,
+.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none;filter:none}
+.totehm-views .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
+.totehm-views .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(82%,105px);translate:-50% -50%;
+  grid-template-rows:repeat(3,24px);gap:0}
+.totehm-views .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04}
+.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#333366;z-index:1}
+.totehm-views .sf-touch .sfpile .sf-key::before,
+.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{background-image:none;box-shadow:0 1px 2px #0006;filter:none}
+.totehm-views .sf-touch .sfpile [data-v=habits]::before,
+.totehm-views .sf-touch .sfpile [data-v=habits][aria-pressed="true"]::before{box-shadow:0 2px 0 #202040,0 4px 5px #0009}
+.totehm-views .sf-touch .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+/* ══ fin Sélecteur natif à cinq vues ══ */
+
+#lv-totehmize{--side:min(29vw,14svh,148px);--tz-paper:min(17vw,9svh,84px);
+ display:grid;grid-template-columns:repeat(3,var(--side));justify-items:center;align-items:center;
+ gap:clamp(6px,1.6svh,22px) 2vw;text-align:center;font:400 12px/1.5 'Space Mono',monospace;color:#eee}
+#lv-totehmize header{grid-area:1/1/2/4;font:inherit;max-width:440px}
+#lv-totehmize header strong{font:400 clamp(17px,2.4svh,24px)/1.4 'Space Mono',monospace}
+#lv-totehmize header p{color:#babac4;margin:8px 0}
+#lv-totehmize a{display:grid;justify-items:center;text-decoration:none;color:white;line-height:1.45}
+#lv-totehmize a svg{width:var(--side);height:var(--side);display:block;margin-bottom:4px}
+#lv-totehmize a small{font-size:10px;color:#bebec7}
+#lv-tz-artwork{grid-area:2/2}
+#lv-tz-streetwear{grid-area:3/1}
+#lv-tz-back{grid-area:3/3}
+#lv-tz-hand{grid-area:4/1/5/4}
+#lv-tz-paper{grid-area:3/2;width:var(--tz-paper);aspect-ratio:1}
+#lv-tz-info-key{grid-area:3/2;transform:translate(120%,-145%);--k2r-w:28px;--k2r-h:28px}
+#lv-tz-info-key .higher-info-icon{width:18px;height:18px}
+#lv-tz-info{inset:30% auto auto 50%;translate:-50% 0;width:min(92vw,340px);font:400 12px/1.6 'Space Mono',monospace;background:black;z-index:10}
+#tz-choose,#tz-picker-close{background:#202020;color:white;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit}
+#tz-source{background:black;color:white;border:none;width:min(94vw,480px);max-height:85svh;margin:auto;padding:20px;text-align:center;overscroll-behavior:contain}
+#tz-source::backdrop{background:#000e}
+#tz-source-list{display:grid;gap:12px}
+#tz-source-list button{all:unset;display:block;text-align:left;cursor:pointer}
+#tz-source-list button>*{pointer-events:none}
+#tz-picker{margin:22px auto}
+@media(max-height:700px){
+ #lv-totehmize{--side:min(22vw,11svh);font-size:10px;gap:6px 6vw}
+ #lv-totehmize header p{margin:4px}
+}
+@media(max-height:510px){
+ #lv-totehmize{grid-template-columns:36vw repeat(3,14vw);gap:2px;--side:10svh}
+ #lv-totehmize header{grid-area:2/1/5/2}
+ #lv-tz-artwork{grid-area:2/3}#lv-tz-streetwear{grid-area:3/2}#lv-tz-back{grid-area:3/4}
+ #lv-tz-hand{grid-area:4/3}#lv-tz-paper,#lv-tz-info-key{grid-area:3/3}
 }
 #lv-get-higher{display:grid;justify-items:center;gap:clamp(6px,1.8dvh,14px);
   padding:10px;color:#8a8a92;text-decoration:none}
@@ -5346,25 +5489,36 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           aria-expanded="false" aria-controls="lv-tz-info">
           <span class="k2k paper-key" aria-hidden="true"></span>
         </button>
-        <a id="lv-tz-artwork" class="k2r lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
-          <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM6 16l4-4 3 3 2-2 3 3M15 8h1"/></svg></span>
-          <span class="k2l">Totehmization<br>on artwork</span>
-          <span class="tz-key-detail">From €700</span>
-        </a>
+        <header><strong>Materialize your TOTEHM</strong><p>Turn one of your boxes into streetwear, a hand-painted luxury piece, or an original work of art.</p>
+          <button type="button" class="lv-act" id="tz-choose">Choose your box</button></header>
         <span id="lv-tz-paper" aria-hidden="true"></span>
-        <a id="lv-tz-streetwear" class="k2r lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
-          <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg></span>
-          <span class="k2l">Totehmization<br>on streetwear</span>
-          <span class="tz-key-detail">TOTEHM × Champion<br>From €300</span>
-        </a>
-        <a id="lv-tz-hand" class="k2r lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=luxury">
-          <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 13 8-8a2 2 0 0 1 3 3l-8 8m-3-3 3 3m-3-3c-3 0-5 2-5 6 4 0 8-1 8-3"/></svg></span>
-          <span class="k2l">Hand-painting</span>
-          <span class="tz-key-detail">Hermès · Louis Vuitton · Gucci<br>Preview · from €500</span>
-        </a>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <radialGradient id="tz-cosmos" cx=".35" cy=".35" r=".8"><stop stop-color="#8573c7"/><stop offset=".45" stop-color="#413779"/><stop offset="1" stop-color="#0a112c"/></radialGradient>
+          <linearGradient id="tz-ink" x2="1" y2="1"><stop stop-color="#47475a"/><stop offset=".5" stop-color="#191926"/><stop offset="1" stop-color="#333142"/></linearGradient>
+          <symbol id="tz-hourglass" viewBox="0 0 120 120">
+            <g stroke="#ffdf92" fill="none"><ellipse cx="60" cy="60" rx="56" ry="22" transform="rotate(-36 60 60)" opacity=".55"/>
+              <path d="M32 17H88M32 103H88M37 20C37 52 59 50 59 60S37 68 37 100M83 20C83 52 61 50 61 60S83 68 83 100" stroke-width="2"/></g>
+            <path fill="#f3c679" d="M43 35Q60 41 77 35L60 57ZM40 97Q60 72 80 97Z"/>
+            <path stroke="#fff0bd" stroke-width="2" stroke-dasharray="2 4" d="M60 58V86"/>
+            <path fill="#fff" d="M92 25l2 8 7 2-7 2-2 8-2-8-7-2 7-2zM20 63l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+          </symbol>
+          <path id="tz-shirt" fill="url(#tz-ink)" stroke="#676574" d="M42 8Q60 18 78 8L99 16 117 45 97 55 90 44 92 110H28L30 44 23 55 3 45 21 16Z"/>
+        </defs></svg>
+        <a id="lv-tz-artwork" class="lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Artwork"><rect x="10" width="100" height="120" fill="url(#tz-cosmos)"/><use href="#tz-hourglass"/></svg>
+          Artwork<small data-minimum="artwork"></small></a>
+        <a id="lv-tz-streetwear" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Champion front"><use href="#tz-shirt"/><path d="M42 8Q60 37 78 8" stroke="#79778a" fill="#060610"/><use href="#tz-hourglass" x="61" y="33" width="26" height="26"/></svg>
+          Streetwear<small data-minimum="streetwear"></small></a>
+        <a id="lv-tz-back" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Champion back"><use href="#tz-shirt"/><rect x="36" y="26" width="48" height="68" fill="url(#tz-cosmos)"/><use href="#tz-hourglass" x="30" y="30" width="60" height="60"/></svg>
+          Streetwear<small data-minimum="streetwear"></small></a>
+        <a id="lv-tz-hand" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=luxury">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Luxury · Hand-painted"><rect x="41" y="15" width="38" height="26" rx="9" stroke="#bf955f" stroke-width="5"/><rect x="3" y="29" width="114" height="78" fill="url(#tz-cosmos)" stroke="#bf955f" stroke-width="3"/><path d="M17 29V107M103 29V107" stroke="#bf955f" stroke-width="4"/><use href="#tz-hourglass" x="22" y="30" width="76" height="76"/></svg>
+          Luxury · Hand-painted<small data-minimum="luxury"></small></a>
         <div id="lv-tz-info" class="higher-info lv-act" role="region" aria-label="What is Totehmization?" hidden>
           <p>Choose an element of your TOTEHM. An artist interprets it as an original artwork, on a Champion garment, or by hand-painting a piece you own.</p>
-          <p>Hand-painting is a preview. Higher Boutique handles existing projects.</p>
+          <p>Streetwear and hand-painting start with a reference artwork. Artwork starts from scratch. A €300 TOTEHM Paper lets you submit a request. The artistic budget is separate.</p>
         </div>
       </div>
     </section>
@@ -5891,6 +6045,10 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   </div>
 </div>
 
+<dialog id="tz-source" aria-label="Choose your box">
+  <button type="button" id="tz-picker-close">Back</button>
+  <div id="tz-picker"></div><div id="tz-source-list"></div><p role="status" id="tz-source-note"></p>
+</dialog>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseElementLink, resolveElementLink } from '/totehm-link.mjs';
@@ -5923,6 +6081,101 @@ function fetchSupabase(entree,options){
     clearTimeout(timer); signal?.removeEventListener('abort',interrompre);
   });
 }
+/* ══ Budgets artistiques ══ */
+const CREATION_BUDGET=(()=>{
+  // Cents. Contract checked against totehmization_minimum in the SQL tests.
+  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:70000});
+  const from=kind=>'From €'+minimum[kind]/100;
+  const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
+  function parse(kind,raw){
+    const m=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(raw.trim());
+    if(!m) return null;
+    const cents=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'));
+    return Number.isSafeInteger(cents)&&cents>=minimum[kind]?cents:null;
+  }
+  return {minimum,from,error,parse};
+})();
+document.querySelectorAll('[data-minimum]').forEach(el=>el.textContent=CREATION_BUDGET.from(el.dataset.minimum));
+/* ══ fin Budgets artistiques ══ */
+/* ══ Commandes du sélecteur natif ══ */
+const TOTEHM_VIEWS=(()=>{
+  const names={stories:'My Story',objectives:'Objectives',habits:'Habits',repulsions:'Repulsions',visions:'My Vision'};
+  const grindViews=['objectives','habits','repulsions'];
+  const ids={stories:' id="bv-story"',visions:' id="bv-vision"'};
+  const touch=view=>'<button type="button" class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></button>';
+  function mount(host,{onView,onUnfold=()=>true,onOpen=()=>{}}={}){
+    host.classList.add('totehm-views');
+    host.innerHTML=`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="selector-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="selector-ink-wet" stdDeviation="0" result="wet"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
+        <feDisplacementMap id="selector-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+      </filter></defs></svg>
+      <div class="sfcmd sf-touch" role="group" aria-label="My TOTEHM">
+        <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
+        <div class="sfv sfv-sq sfv-g">
+          <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
+          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Grind</span></button>
+          <div class="sfpile" id="bv-grind-views" aria-label="Grind views" role="group">${grindViews.map(touch).join('')}</div>
+        </div>
+        <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
+      </div>`;
+    const q=s=>host.querySelector(s), shape=q('.sfcmd'), logo=q('#tz-totem'), ink=q('.sf-lg');
+    const sides=[q('.sfv-s'),q('.sfv-v')], layers=q('.sfpile'), grind=q('#bv-grind-toggle');
+    const wet=q('#selector-ink-wet'), fibers=q('#selector-ink-fibers');
+    const buttons=[...host.querySelectorAll('[data-bv-view]')];
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let opened=false, layered=false, chosen='', frame=0;
+    function paint(){
+      shape.classList.toggle('is-logo',!opened);
+      shape.classList.toggle('is-split',opened);
+      shape.classList.toggle('is-grind',opened&&layered);
+      host.classList.toggle('is-grind-open',opened&&layered);
+      host.classList.toggle('is-split',opened);
+      sides.forEach(el=>{el.inert=!opened;});
+      logo.inert=opened;
+      logo.setAttribute('aria-expanded',String(opened));
+      grind.hidden=!opened||layered;
+      grind.setAttribute('aria-expanded',String(layered));
+      layers.inert=!(opened&&layered);
+      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.bvView===chosen));
+    }
+    function phase(value){
+      ink.style.opacity=1-Math.pow(value,1.35);
+      ink.classList.toggle('is-diffusing',value>0&&value<1);
+      wet.setAttribute('stdDeviation',(value*3.4).toFixed(2));
+      fibers.setAttribute('scale',(Math.sin(value*Math.PI/2)*15).toFixed(2));
+    }
+    function set({open=false,layer=false,view=''}={}){
+      cancelAnimationFrame(frame); frame=0;
+      opened=open; layered=layer; chosen=view;
+      phase(open?1:0); paint();
+    }
+    logo.addEventListener('click',e=>{
+      if(opened||frame||onUnfold()===false) return;
+      const keyboard=e.detail===0;
+      if(reduced.matches){set({open:true,layer:layered,view:chosen}); onOpen(); if(keyboard)grind.focus(); return;}
+      const start=performance.now();
+      function tick(now){
+        const p=Math.min(1,(now-start)/1050);
+        phase(p);
+        if(p>=.68&&!opened){ opened=true; paint(); onOpen(); if(keyboard)grind.focus(); }
+        frame=p<1?requestAnimationFrame(tick):0;
+      }
+      frame=requestAnimationFrame(tick);
+    });
+    grind.addEventListener('click',e=>{
+      layered=true; paint();
+      if(e.detail===0) q('[data-bv-view="habits"]').focus();
+    });
+    for(const button of buttons) button.addEventListener('click',()=>{
+      chosen=button.dataset.bvView; paint(); onView(chosen);
+    });
+    set();
+    return {set,state:()=>({open:opened,layer:layered,view:chosen})};
+  }
+  return {mount,grindViews};
+})();
+/* ══ fin Commandes du sélecteur natif ══ */
 const sb=createClient('https://abujjbkbbiumxrokozph.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us',{global:{fetch:fetchSupabase}});
 
 /* ══ LE PONT SSO — LE BLOC À COPIER · 17/09/2026 ══════════════════════
@@ -16430,11 +16683,52 @@ window.addEventListener('pageshow',e=>{
     });
 
     const SPACE = 'https://www.totehm.space';
-    $('lv').addEventListener('click',e=>{
+    const source=$('tz-source'), choices=$('tz-source-list'), choose=$('tz-choose');
+    let selection=null, reading=0, passing=false;
+    const sourcePicker=TOTEHM_VIEWS.mount($('tz-picker'),{async onView(view){
+      const k=({habits:'h',objectives:'t',visions:'v',repulsions:'r',stories:'w'})[view],n=++reading,uid=me?.id;
+      choices.replaceChildren();
+      if(!k||!uid||RO)return;
+      await loadTotehm(false);
+      if(!source.open||n!==reading||uid!==me?.id)return;
+      const boxes=listeDe(view).filter(o=>clefWear(k,o));
+      $('tz-source-note').textContent=boxes.length?'':'No saved elements in this view.';
+      for(const o of boxes){
+        const button=document.createElement('button');
+        button.type='button';button.innerHTML=boxTotehm(k,o,{sansLoupe:true});
+        button.onclick=()=>{
+          selection={uid,kind:WEAR[k],ref:clefWear(k,o)};
+          choose.textContent='Change your box · '+view.replace('stories','My Story');
+          source.close();
+        };
+        choices.append(button);
+      }
+    }});
+    choose.onclick=()=>{
+      if(!me||guest()){
+        aller('c',()=>{if(ouvrirPorte(null))LA_PORTE.reste=()=>aller('h',()=>choose.click());});
+        return;
+      }
+      source.showModal();sourcePicker.set();choices.replaceChildren();$('tz-source-note').textContent='';
+    };
+    $('tz-picker-close').onclick=()=>source.close();
+    source.addEventListener('keydown',e=>e.stopPropagation());
+
+    $('lv').addEventListener('click',async e=>{
       const link=e.target.closest('a[data-lv-sso]');
       if(!link||!me||guest()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
       e.preventDefault();
-      ssoVersDomaine(sb,link.dataset.lvSso,link.href);
+      const url=new URL(link.href);
+      if(selection&&selection.uid===me.id&&link.closest('#lv-totehmize')){
+        if(passing)return;
+        passing=true;
+        const pending=selection;
+        const {data,error}=await sb.rpc('totehmization_handoff',{p_box_kind:pending.kind,p_box_ref:pending.ref});
+        passing=false;
+        if(error||!data?.token||vue!=='h'||selection!==pending||selection.uid!==me?.id){choose.textContent='Choose your box again';return;}
+        url.searchParams.set('request',data.token);
+      }
+      ssoVersDomaine(sb,link.dataset.lvSso,url.href);
     });
     /* Retourner le papier : chez moi, mes réglages ; chez un membre, SON verso (18/11) — son offre ou mon année chez lui,
        et la saisie pour chercher un autre écosystème. */

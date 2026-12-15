@@ -169,4 +169,5 @@ const researchRollback=await readFile(new URL('../../backend/supabase/rollback/2
 await db.exec(researchRollback);
 assert.equal(await val("select count(*)::int from totehmization_decisions where action='founder_research'"),1);
 console.log('PASS founder research is private, audited and preserved by rollback');
+await (await import('./creation-v2.mjs')).testV2({db,as,sql,val,member,founder,other,edition,cloth,action,decode,mine,submit});
 await db.close();

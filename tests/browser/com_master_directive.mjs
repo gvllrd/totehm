@@ -7,7 +7,7 @@ const token='00112233-4455-6677-8899-aabbccddeeff';
 const habit={t:'Run before sunrise',t0:'Run before sunrise',is:['flow']};
 const story={id:'11111111-2222-4333-8444-555555555555',text:'Learning to slow down',is:['focus']};
 const totehm={signed_in:true,habits:[habit],objectives:[],objs:{},repulsions:[],stories:[story],visions:[]};
-const shared={my_totehm:totehm,sso_epoch:1,
+const shared={name_available:true,my_totehm:totehm,sso_epoch:1,
   totehmization_redeem:{kind:'habit',ref:habit.t},my_box_matter:{kind:'habit',text:habit.t,is:habit.is,matter:{}}};
 const out=process.argv[2];
 if(out) await mkdir(out,{recursive:true});
@@ -60,21 +60,19 @@ try{
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!window.__totehm_lv().bouge);
       await pg.locator('#lvn-up').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
-      assert.equal(await pg.locator('#lv-h .k2k.paper-key svg').count(),4);
+      assert.equal(await pg.locator('#lv-totehmize a svg').count(),4);
       assert.equal(await pg.locator('#lv-h :is(form,input)').count(),0);
       assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €700/);
-      assert.match(await pg.locator('#lv-tz-streetwear').innerText(),/TOTEHM × Champion\s+From €300/);
-      assert.match(await pg.locator('#lv-tz-hand').innerText(),/Hermès · Louis Vuitton · Gucci\s+Preview · from €500/);
+      assert.match(await pg.locator('#lv-tz-streetwear').innerText(),/From €300/);
+      assert.match(await pg.locator('#lv-tz-hand').innerText(),/From €700/);
       const diamond=await pg.evaluate(()=>{
         const centre=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];};
-        const caps=[...document.querySelectorAll('#lv-totehmize .paper-key')];
-        const [info,art,street,hand]=caps.map(centre);
+        const [info,art,street,hand]=['artwork','streetwear','back','hand'].map(id=>centre(document.getElementById('lv-tz-'+id)));
         const el=document.getElementById('gate-asteroid'), [x,y]=centre(el);
         const near=(a,b)=>Math.abs(a-b)<1.5;
         return {
-          round:caps.every(cap=>getComputedStyle(cap).borderRadius==='50%'&&near(cap.offsetWidth,cap.offsetHeight)),
           sides:art[0]<x&&x<street[0]&&near(art[1],y)&&near(street[1],y)&&near(art[0]+street[0],2*x),
-          vertical:info[1]<y&&y<hand[1]&&near(info[0],x)&&near(hand[0],x)&&near(info[1]+hand[1],2*y),
+          vertical:info[1]<y&&y<hand[1]&&near(info[0],x)&&near(hand[0],x),
           visible:getComputedStyle(el).opacity==='1'
         };
       });
@@ -112,7 +110,7 @@ try{
       const disconnected=!direct&&hasTouch;
       let owned=direct;
       const {pg,log,ctx}=await page(browser,{...settings,dir:'space',origin:SPACE,session:!disconnected,
-        rpc:{...shared,totehmization_submit:()=>owned?{id:'artwork-fixture'}:{error:'paper_required'}},
+        rpc:{...shared,paper_status:()=>({totehmize:owned}),totehmization_submit_v2:()=>owned?{id:'artwork-fixture'}:{error:'paper_required'}},
         network:url=>disconnected&&url.origin===COM&&url.pathname==='/auth'
           ?{status:200,contentType:'text/html',body:'<!doctype html><title>Sign-in fixture</title>'}:null});
       if(disconnected) await ctx.addInitScript(user=>{
@@ -130,26 +128,27 @@ try{
       }
       if(direct) await unfold(pg,'stories');
       else{
-        await pg.locator('#art-picked').getByText(habit.t).waitFor();
+        await pg.locator('.creation [data-box]').getByText(habit.t).waitFor();
         assert.equal(new URL(pg.url()).searchParams.has('request'),false);
-        await pg.getByRole('button',{name:'Select another element'}).click();
+        await pg.locator('.cv-close').click();await pg.locator('#tz-totem').click();
         await pg.locator('[data-bv-view="stories"]').click();
       }
       await take(pg,'space-selector-'+(direct?'direct':'handoff')+'-'+device);
       await pg.locator('#art-elements').getByRole('button',{name:new RegExp(story.text)}).click();
-      await pg.getByLabel('Artist',{exact:true}).fill('Artist selected by the member');
-      await pg.getByLabel('Budget in euros',{exact:true}).fill('350000,50');
-      await pg.getByRole('button',{name:'Review request'}).click();
-      await pg.getByText('€350,000.50',{exact:true}).waitFor();
+      await pg.getByLabel('Artist name',{exact:true}).fill('Artist selected by the member');
+      const next=()=>pg.locator('.cv-primary').click();
+      await next();await next();await pg.locator('[name=signature]').fill('sunrise');await next();
+      await pg.locator('[name=budget]').fill('350000,50');await next();
+      await pg.getByText('Proposed budget · €350000,50',{exact:true}).waitFor();
       await take(pg,'space-review-'+device);
-      await pg.getByRole('button',{name:'Send private request'}).click();
+      await pg.getByRole('button',{name:'Submit your request'}).click();
       if(!owned){
-        await pg.getByText('A confirmed TOTEHM Paper is required to send this request.',{exact:true}).waitFor();
-        owned=true; await pg.getByRole('button',{name:'Send private request'}).click();
+        await pg.getByText('A confirmed TOTEHM Paper is required to submit.',{exact:true}).waitFor();
+        owned=true; await pg.getByRole('button',{name:'Submit your request'}).click();
       }
       await pg.getByText('Your private request has been sent to TOTEHM.',{exact:true}).waitFor();
-      assert.deepEqual(log.rpc.filter(x=>x.name==='totehmization_submit').at(-1).body,{
-        p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050});
+      assert.deepEqual(log.rpc.filter(x=>x.name==='totehmization_submit_v2').at(-1).body,{
+        p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050,p_creation_name:'sunrise',p_pick:[],p_brief:{shots:[]},p_support_id:null,p_variant_id:null});
       assert.equal(log.functions.some(f=>f.name.includes('checkout')),false);
       assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
       await ctx.close();
