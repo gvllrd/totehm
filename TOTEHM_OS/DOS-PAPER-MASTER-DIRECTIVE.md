@@ -1,5 +1,7 @@
 # DOS-PAPER-MASTER-DIRECTIVE — lancement du TOTEHM Paper
 
+> **Cible du 15 décembre 2026.** Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan. Artwork démarre à 900 € dans la [directive commune](../MARQUE.md#signatures-de-la-totehmisation). Les anciennes recettes à 700 € pour Artwork restent historiques. Vérifier l’alignement avant toute annonce.
+
 **Version 1 · Direction, Geeks, Financiers, Avocats, Vendeurs et Robots · validation de mise en service en attente**
 
 **WHY** — Le tarif public de référence est de 17 USD. Six numéros existent, dont cinq issus de sessions Stripe de test sans compte propriétaire rattaché. Le lot prépare une vente à 300 € et des droits vérifiables par les quatre domaines.

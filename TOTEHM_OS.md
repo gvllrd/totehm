@@ -2,6 +2,10 @@
 
 > Point d'entrée commun pour la Direction, les huit équipes et les IA qui rejoignent TOTEHM. Les règles produit vivent dans [La vision](LA_VISION.md) et les README des domaines. Les règles de marque vivent dans [La marque](MARQUE.md).
 
+## H du 15 décembre 2026 · Totehmisation
+
+Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan. Lire la [règle commune](MARQUE.md#signatures-de-la-totehmisation) et la fiche de son département. Au prochain H, vérifier les supports concernés, actualiser la mémoire de l’équipe et consigner la preuve ou l’écart restant dans le registre. Distinguer les cibles produit des versions effectivement déployées.
+
 ## Mandat du fondateur
 - Le fondateur garde la vision artistique, le branding, la validation des textes externes et les décisions stratégiques sensibles.
 - Le fondateur **ne prospecte pas**, ne rédige pas les premiers jets, n'effectue ni saisie, ni relance, ni envoi opérationnel. Les équipes préparent et exécutent, sous réserve des outils et autorisations disponibles.

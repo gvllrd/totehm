@@ -25,3 +25,9 @@
 ## Intermédiation artistique
 
 Totehmize transmet la référence par le jeton à usage unique existant, lié au membre et relu au retour SSO. Space Artwork et HIGHER réutilisent les demandes et devis. La recherche d’artiste reste visible dans la file fondateur uniquement. Aucun contact externe ne part d’une demande.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Contrôler les trois boîtes, le retournement du S149, les deux zooms et le seuil Artwork de 900 € côté interface et serveur. Tester sur mobile et ordinateur en local.

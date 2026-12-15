@@ -8,7 +8,7 @@ Règle indispensable : l’œuvre exposée EST la première page canonique de so
 
 | fichier | rôle |
 |---|---|
-| `artwork.html` · `/artwork` | Œuvre originale dès 700 €, sans référence ni objet imposé. Le sélecteur natif accepte le jeton de COM. Artiste libre, galerie, brief, format, dimensions, support et technique, signature Higher, budget et revue privée. Le Paper à 300 € est distinct et le serveur le vérifie à la soumission. `/artwork?requests=1` ouvre suivi, contre-proposition, devis et autorisations Decode. [Lot local](../TOTEHM_OS/TOTEHMISATION_V2.md). |
+| `artwork.html` · `/artwork` | [Cible du 15 décembre](../MARQUE.md#signatures-de-la-totehmisation) — œuvre originale dès 900 €, sans référence ni objet imposé, patch TOTEHM sur le cadre et dans le zoom. Artiste, ville et pays requis, galerie facultative. **Ancienne version à aligner** (700 € et signature Higher). Le sélecteur natif accepte le jeton de COM. Artiste libre, galerie, brief, format, dimensions, support et technique, budget et revue privée. Le Paper à 300 € est distinct et le serveur le vérifie à la soumission. `/artwork?requests=1` ouvre suivi, contre-proposition, devis et autorisations Decode. [Lot local](../TOTEHM_OS/TOTEHMISATION_V2.md). |
 | `index.html` · `gallery-ui.mjs` · `gallery.css` | entrée immersive, liste accessible et connexion COM |
 | `gallery-lisbon-urbex.mjs` · `gallery-lisbon-urbex-layout.mjs` | salon ouvert, sol unique, fauteuil en cuir, table antique et coffrets ; positions et collisions |
 | `gallery-castle-plan.mjs` · `gallery-castle-fabric.mjs` | château de New York : murs épais, donjon, arches réellement ouvertes et collisions correspondantes |

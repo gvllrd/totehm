@@ -1,6 +1,6 @@
 # Higher Boutique
 
-Higher Boutique opens Streetwear and Luxury requests on one page. The native five-view selector leads into the shared form in `tools/creation.js`. Artwork opens on Space. All three use the same private queue.
+Higher Boutique opens Streetwear and Luxury requests on one page. The native five-view selector leads into the shared form in `tools/creation.js`. Artwork opens on Space. Under the [15 December brand decision](../MARQUE.md#signatures-de-la-totehmisation), Higher signs both Boutique patches. Artwork uses TOTEHM on the frame and in the detail view. All three use the same private queue.
 
 Streetwear starts at €300. The artist interprets the chosen element and reference artwork digitally and confirms a garment from the verified curation before print. Luxury starts at €700. The member provides a separate photo of their object and its brand. The artist arranges collection, paints it, applies the patch and returns the piece. Members choose any artist, name the creation, propose a budget and review the request. The €300 Paper grants submission rights. The artist can accept, decline or counter. Payment follows approval of the final quote.
 

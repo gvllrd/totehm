@@ -14,3 +14,9 @@
 **Autorité.** Pas d'envoi externe, de dépense, de changement de tarif, de publication brandée ni de modification de règle stratégique sans autorisation du fondateur portant sur la version et le périmètre exacts. La présence d'une fiche ne prouve pas qu'un bot est actif.
 
 **COM-02.** [Dossier Stripe Connect Creator Economy](../COM-02-STRIPE-CONNECT.md). Incidence réelle des frais, rapprochement des commissions et reprise des engagements historiques à vérifier avant activation.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Distinguer le Paper de 300 € du budget proposé et du devis accepté. Seuils cibles de 300 € en Streetwear, 700 € en Luxury et 900 € en Artwork.

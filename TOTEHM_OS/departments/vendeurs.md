@@ -20,3 +20,9 @@ Une mission et un dossier Vendeurs v1 sont enregistrés et attendent une décisi
 ## Intermédiation artistique
 
 Pour une demande Artwork validée, identifier l’artiste et son représentant. Lorsqu’une galerie le représente effectivement, lui donner la priorité. Préparer l’approche et la soumettre à autorisation avant tout contact ou partage du brief et du budget. Le partage cible Paper en galerie est 50/50 selon conditions approuvées.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Présenter les trois exemples comme des simulations. Vérifier la localisation pour Luxury et Artwork, puis la galerie éventuelle et l’accord du membre avant transmission.

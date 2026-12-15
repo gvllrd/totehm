@@ -1,5 +1,7 @@
 # Geeks · Fondations de la Totehmisation V2
 
+> **Cible du 15 décembre 2026.** Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan. Artwork démarre à 900 € dans la [directive commune](../MARQUE.md#signatures-de-la-totehmisation). Les anciennes recettes à 700 € pour Artwork restent historiques. Vérifier l’alignement avant toute annonce.
+
 **WHY** Un membre matérialise une box personnelle grâce au travail d’un artiste de son choix.
 
 **HOW** Trois parcours partagent la sélection, la demande privée, le devis et les autorisations. Une copie préparée pour Decode reste distincte des originaux.

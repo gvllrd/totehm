@@ -15,4 +15,10 @@
 
 ## Intermédiation artistique
 
-Présenter l’intermédiation à la demande et les budgets libres, dès 700 € pour Artwork et 300 € pour Streetwear. Le Paper est une offre distincte. Employer Element et Select, sans présumer une affiliation, une disponibilité ou une acceptation. Le devis définitif vient après la demande privée.
+Présenter l’intermédiation à la demande et les budgets libres, dès 900 € pour Artwork, 700 € pour Luxury et 300 € pour Streetwear. Le Paper est une offre distincte. Employer Element et Select, sans présumer une affiliation, une disponibilité ou une acceptation. Le devis définitif vient après la demande privée.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Dans le i, expliquer le rôle de la marque, du membre et de l’artiste. Séparer le crédit de référence du crédit de réalisation.

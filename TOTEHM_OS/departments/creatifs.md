@@ -16,3 +16,9 @@
 ## Intermédiation artistique
 
 Totehmize utilise la touche SELECT PS2 native sur COM puis le même sélecteur sans surlignement sur COM, Space Artwork et HIGHER. Space Artwork reprend noir, navy, Space Mono et les éléments natifs. Les vêtements vivent dans HIGHER.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Corriger les deux vues de 0.road sans toucher à la toile. Préparer le détail de 0.timekiller et conserver le retournement en grand du S149 0.forever.

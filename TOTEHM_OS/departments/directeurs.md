@@ -20,3 +20,9 @@ Lors d’une convocation, identifier chaque profil méthodologique et sa spécia
 ## GEK-003 — premier dossier Creator Economy
 
 Une mission et un dossier Vendeurs v1 sont enregistrés et attendent une décision du fondateur. Le mandat couvre le contrôle interne uniquement. L’approbation du dossier déclenche au plus une exécution Codex et la validation du rapport ne crée aucune tâche. Le [compte-rendu et les preuves](robots.md#gek-003--compte-rendu-aux-geeks-à-la-direction-et-aux-vendeurs) donnent l’état de production et le retour arrière.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Contrôler les huit retours au prochain H. Distinguer lecture de la consigne, correction des supports et validation du rendu.

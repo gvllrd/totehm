@@ -28,3 +28,9 @@
 **Sécurité.** Aucune donnée personnelle ou clé dans les MD publics; privilégier les textes génériques et les pointeurs internes autorisés.
 
 **COM-02.** [Dossier Stripe Connect Creator Economy](../COM-02-STRIPE-CONNECT.md). Qualification du vendeur, TVA et version finale des CGU/CGV à valider avant activation.
+
+## Mémoire H · 15 décembre 2026
+
+[Signatures de la Totehmisation](../../MARQUE.md#signatures-de-la-totehmisation). Higher pour Streetwear et Luxury Hand-painting. TOTEHM seul sur le patch du cadre Artwork, y compris en gros plan.
+
+Vérifier séparément les droits sur la référence, les crédits de réalisation et les autorisations Decode. Écarter toute mention de partenariat non confirmé.
