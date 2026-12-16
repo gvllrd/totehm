@@ -15,21 +15,28 @@
     a{color:inherit;text-underline-offset:4px}
     :focus-visible{outline:2px solid #fff;outline-offset:3px}
     .space-order-header{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto;z-index:42;
+      width:min(calc(100% - 24px),540px);margin-inline:auto;
       display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;pointer-events:none}
-    .space-order-header>a{min-height:44px;display:grid;align-content:center;justify-self:start;pointer-events:auto;font-size:11px}
-    .space-order-header .order-track{justify-self:end;text-align:right}
-    .space-order-header h1{font:400 16px/1.3 'Space Mono',monospace;margin:7px 0 0}
-    .space-order-header .heading-note{margin:0;color:#b9b9c9;font-size:11px}
-    .space-brand{display:block;width:52px;aspect-ratio:1;margin:auto;position:relative;isolation:isolate}
+    .space-order-header>a{min-height:44px;justify-self:start;pointer-events:auto;text-decoration:none}
+    .space-order-header .order-track{justify-self:end}
+    .space-order-header h1{font:400 12px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;margin:8px 0 0}
+    .space-order-header .heading-note{margin:2px 0 0;color:#a6a6b0;font-size:10px}
+    .space-brand{display:block;width:40px;aspect-ratio:1;margin:auto;position:relative;isolation:isolate;
+      transition:opacity .22s ease,transform .38s cubic-bezier(.22,.61,.36,1)}
     .space-brand::before{content:'';position:absolute;inset:0;background:#333366;mask:var(--perfo) 0 0/100% 100%}
     .space-brand .sf-lg{z-index:1}
-    .space-brand .sf-lg .g-rail{left:10%;width:7%;height:100%;top:0}
-    .space-brand .sf-lg .g-t{left:24%;width:52%;height:55%;top:10%}
-    .space-brand .sf-lg .g-wm{left:23%;width:54%;height:30%;top:62%}
-    #art-plan{--td-top:calc(max(12px,env(safe-area-inset-top)) + 98px)}
+    body:has(#art-plan[data-view=center]:not([hidden])) .space-brand{opacity:0;transform:translateY(9px)}
+    #art-plan{--td-top:calc(max(12px,env(safe-area-inset-top)) + 87px)}
     #art-plan h2{margin:0;font:400 15px/1.4 'Space Mono',monospace}
     #art-plan .te-example h2{font-size:17px}
-    #art-step{margin:0}
+    #art-step{margin:0;color:#b9b9c1}
+    #art-stage{display:flex;flex-direction:column;align-items:center;gap:12px;margin-block:auto}
+    #art-stage>*{width:100%;flex:none}
+    #art-stage :is(#art-login,[data-source-change]){width:auto}
+    #art-stage:has(.sfcmd.is-logo):not(:has(#art-picked:not([hidden]))) #art-views{max-width:510px}
+    #art-stage :is(.action,.td-source-link){background:#22222e;border-bottom:2px solid #626286}
+    #art-stage :is(.action,.td-source-link):active{transform:translateY(2px)}
+    @media(prefers-reduced-motion:reduce){.space-brand{transition:none}}
     [data-source-note]{margin:0;color:#c5c5d0}
     [data-source-note]:empty{display:none}
     .action{min-height:44px;padding:8px 13px;color:#fff;background:#23232c;border:0;font:inherit;cursor:pointer}
@@ -260,6 +267,18 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 .td-joy :is(.td-key,.td-stick):focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.td-roll{transition:none}}
 /* ══ fin Losange Totehmize · fe83626 ══ */
+#art-joy{grid-template-rows:40px 48px 40px;gap:0 12px}
+#art-joy .td-key{min-height:44px;gap:6px;border-radius:0;letter-spacing:.14em}
+#art-joy .td-key svg{width:17px;height:17px;padding:8px;stroke:#b0b0ba;
+  background:linear-gradient(#404053 0%,#262634 48%,#171721 100%);
+  box-shadow:inset 0 1px 0 #ffffff35,inset 0 -2px 3px #000b,0 3px 0 #10101b,0 4px 5px #0009;
+  transition:transform .12s,box-shadow .12s}
+#art-joy .td-key:is(:active,.is-press) svg{transform:translateY(3px);
+  box-shadow:inset 0 1px 3px #000a,0 1px 0 #11111d}
+#art-joy .td-key:is([aria-current=true],.is-aimed) svg{stroke:#fff}
+#art-joy [data-dir=up]{align-self:end}
+#art-joy [data-dir=down]{align-self:start}
+@media(prefers-reduced-motion:reduce){#art-joy .td-key svg{transition:none}}
 /* ══ Présentation des trois exemples Totehmize ══ */
 .te-picture{position:relative;display:block;width:fit-content;max-width:100%;margin-inline:auto}
 .te-picture>img{display:block;width:100%;height:auto;object-fit:contain}
@@ -483,28 +502,44 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 .dc-mi.o{background:var(--blue,#36498c)}.dc-mi.r{background:var(--rep,#743169)}.dc-mi.w{background:var(--rep,#743169)}.dc-mi.v{background:var(--blue,#36498c)}
 .dc-mi.s{background:rgba(0,0,0,.35);font-size:10px}
 /* ══ fin Présentation de la demande artistique ══ */
+/* Inputs and confirmation use the Boutique atelier treatment. */
+#art-plan .creation :is(input:not([type=radio]),textarea,select){
+  min-height:40px;width:min(100%,300px);padding:9px 11px;border:0;border-bottom:1px solid #626286;
+  background:#1b1b20;color:#fff;text-align:center;border-radius:0;font-family:'Space Mono',monospace}
+#art-plan .creation :is(input:not([type=radio]),textarea,select):focus{background:#242429}
+#art-plan .creation .cv-primary{min-height:44px;width:min(100%,280px);border-bottom:2px solid #626286;
+  background:#22222e;color:#fff;font:700 11px/1.25 'Space Mono',monospace}
+#art-plan .creation .cv-primary:not(:disabled):active{transform:translateY(2px)}
+#art-plan .creation .cv-photo.totehm-views::before{
+  background:linear-gradient(180deg,#454576 0%,#333366 46%,#25254e 100%)}
 </style>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="lg-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"><defs><clipPath id="sfr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="sfr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="sfr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#sfr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#sfr_95349ecf51)"><g clip-path="url(#sfr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></symbol><symbol id="lg-t" viewBox="79.832 47.921 66.789 66.932" preserveAspectRatio="none"><defs><clipPath id="sft_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="sft_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="sft_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="sft_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="sft_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="sft_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="sft_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="sft_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="sft_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="sft_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#sft_ffb4264ddd)"><g clip-path="url(#sft_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#sft_0eae0d8cca)"><g clip-path="url(#sft_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#sft_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#sft_92fddf9f0e)"><g clip-path="url(#sft_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#sft_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#sft_7d4c700d36)"><g clip-path="url(#sft_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></symbol><symbol id="lg-wm" viewBox="74.997 121.602 77.584 46.683" preserveAspectRatio="none"><defs><g/><clipPath id="sfw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#sfw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></symbol></defs></svg>
   <header class="space-order-header">
-    <a id="art-back-com" href="https://www.totehm.com/totehm?view=totehmize">Totehmize</a>
+    <a class="k2r is-select" id="art-back-com" href="https://www.totehm.com/totehm?view=totehmize">
+      <i class="k2k" aria-hidden="true"></i><span class="k2l">Totehmize</span>
+    </a>
     <div><span class="space-brand totehm-views" aria-hidden="true"><span class="sf-lg">
       <svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg>
     </span></span><h1 id="art-heading">Artwork</h1><p class="heading-note" id="art-minimum"></p></div>
-    <a class="order-track" id="art-follow" href="?requests=1">My requests</a>
+    <a class="k2r is-select order-track" id="art-follow" href="?requests=1">
+      <i class="k2k" aria-hidden="true"></i><span class="k2l">My requests</span>
+    </a>
   </header>
   <main>
     <div class="td-plan" id="art-plan" aria-label="Totehmize">
       <div class="td-roll">
         <section class="td-panel" id="art-form" data-pos="center" tabindex="-1" aria-label="Choose your Element">
-          <h2 id="art-step">Choose your Element</h2>
-          <div id="art-views" data-source-paper></div>
-          <div id="art-elements" data-source-list aria-label="My Elements"></div>
-          <div id="art-picked" data-source-editor class="bp-project" hidden></div>
-          <button type="button" class="td-source-link" data-source-change hidden>Change Element</button>
-          <p data-source-note role="status"></p>
-          <button class="action" id="art-login" type="button" hidden>Connect with my TOTEHM</button>
+          <div id="art-stage">
+            <h2 id="art-step">Choose your Element</h2>
+            <div id="art-views" data-source-paper></div>
+            <div id="art-elements" data-source-list aria-label="My Elements"></div>
+            <div id="art-picked" data-source-editor class="bp-project" hidden></div>
+            <button type="button" class="td-source-link" data-source-change hidden>Change Element</button>
+            <p data-source-note role="status"></p>
+            <button class="action" id="art-login" type="button" hidden>Connect with my TOTEHM</button>
+          </div>
         </section>
         <section class="td-panel" id="art-piece" data-pos="left" tabindex="-1" aria-label="Piece">
           <div id="art-example"></div><div class="creation"></div>
@@ -1641,7 +1676,7 @@ document.title=label+' · TOTEHM.SPACE';
 $('art-heading').textContent=label;
 $('art-minimum').textContent=CREATION_BUDGET.from(kind);
 $('art-follow').href=route+(requestsPage?'':'?requests=1');
-$('art-follow').textContent=requestsPage?'New request':'My requests';
+$('art-follow').querySelector('.k2l').textContent=requestsPage?'New request':'My requests';
 $('art-requests-title').textContent='My '+kind+' requests';
 $('art-new').href=route;
 $('art-new').textContent=luxury?'Request hand-painting':'Request an artwork';
@@ -1666,7 +1701,7 @@ const diamond=TOTEHM_DIAMOND.mount({plan,nav:joy,labels:{up:'Name',left:'Piece',
 });
 plan.addEventListener('creation-go',event=>diamond.go(event.detail));
 $('art-login').onclick=login;
-const BUILD='2026-12-16-space-diamond';
+const BUILD='2026-12-16-space-atelier';
 window.__totehm_space_order=()=>({build:BUILD,kind,view:diamond.view(),element:source.selection()?.project.box.kind||null});
 
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));

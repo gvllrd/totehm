@@ -18,9 +18,11 @@ Streetwear accueille un artiste local ou international. Luxury et Artwork passen
 
 ## Référence visuelle et interaction
 
-Le dernier losange à chevrons cliquables se lit dans `boutique/index.html` au commit `fe83626` du 4 décembre. `607e040` retire ces touches du parcours en faveur du scroll. La disposition de `fe83626` place Name en haut, Cloth à gauche, Style à droite et Order en bas. Le manche de 48 px ramène à l’Element au centre. Cette géométrie, les quatre tracés et la transition de 420 ms se retrouvent en Boutique et sur les deux routes de Space. Artist reprend la position de Style. Piece remplace Cloth sur Space. Les en-têtes restent ancrés au-dessus des formulaires.
+La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Artist et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Cloth accueille l’œuvre de référence sur la touche Snap.
 
-Les touches conservent le relief et l’appui PS2 de `tools/ps2.*`. Le manche, le glissé, le clavier et la molette ramènent par le centre. Les vues hors écran sont inertes et la sélection conserve ses mini-boxes et ses médias pendant le déplacement. Le TOTEHM à cinq vues monte depuis `tools/totehm_views.*`. Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique de 15 minutes. La destination vérifie la propriété et laisse le choix modifiable.
+Sur Space, Luxury et Artwork reprennent le fond noir, la typographie et les touches en relief de la Boutique. Leur Paper TOTEHM déplie l’Element au centre. Les chevrons du losange historique de `fe83626` ouvrent Name en haut, Piece à gauche, Artist à droite et Order en bas. Le manche de 48 px, le glissé, le clavier et la molette ramènent au même Element. Les vues hors écran sont inertes.
+
+Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique de 15 minutes. La destination vérifie la propriété et laisse le choix modifiable avec ses mini-boxes et ses médias.
 
 ## Médias et crédits
 
@@ -42,9 +44,10 @@ Chaque média de démonstration garde ses proportions, y compris au zoom. `patch
 
 ```sh
 python3 tools/recopier.py --check
+node tests/browser/boutique_pochette.mjs
 node tests/fn/totehmization-sql.mjs
 node tests/browser/totehm-diamond.mjs /tmp/totehm-diamond
 node tests/browser/creation-v2.mjs /tmp/totehm-decode
 ```
 
-Le harnais sert les pages des trois origines localement, simule Supabase et SSO et enregistre la navigation Chromium. Les captures correspondent aux fenêtres 390 × 844 et 1280 × 840. La capture Space en mouvement suit les touches et les retours du même navigateur tactile.
+Le harnais sert les pages des trois origines localement, simule Supabase et SSO, compare la pochette à `1b53fa8` et enregistre la navigation Chromium. Les captures correspondent aux fenêtres 390 × 844 et 1280 × 840. La capture Space en mouvement suit les touches et les retours du même navigateur tactile.
