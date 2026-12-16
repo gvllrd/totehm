@@ -91,7 +91,7 @@ try{
   /* Le sélecteur se déplie en animant ses papiers : on attend la fin, sinon la liste bouge sous le doigt. */
   await pg.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'));
   await pg.locator('#tz-boxes .bv-bx').click();
-  await pg.waitForSelector('#tz-chantier .bp-box');
+  await pg.waitForSelector('#tz-chantier .bp-pic');
   const titre = await pg.locator('#tz-chantier').evaluate(panel=>getComputedStyle(panel.querySelector('h2')).clipPath);
   const avance=await pg.locator('#tz-chantier [data-bp="continue"]').evaluate(b=>({
     triangle:b.querySelector('path').getAttribute('d')==='M3 5h10l-5 8Z'&&getComputedStyle(b).getPropertyValue('--key-color').trim()==='#333366',
@@ -100,27 +100,23 @@ try{
   await capture(pg, '1_box');
   ok(titre==='inset(50%)','le titre du chantier reste réservé aux lecteurs d’écran');
   ok(avance.triangle && avance.nom==='Continue with this Totehm element' && !avance.texte && avance.hauteur===40,
-    'le chantier utilise la touche navy avec triangle et garde son libellé accessible');
+    'le chantier utilise la touche navy avec triangle et garde son libellé accessible '+JSON.stringify(avance));
   ok(await pg.locator('#tz-chantier .bp-actions > button').count()===1,
     'le chantier propose une seule action pour continuer');
-  await pg.click('#tz-totem');
+  await pg.getByRole('button',{name:'Change Element'}).click();
   await pg.locator('#tz-chantier').waitFor({state:'hidden'});
   await pg.locator('#tz-boxes .bv-bx').waitFor();
   ok(await pg.locator('#tz-totem').getAttribute('aria-expanded')==='true',
-    'un appui sur le Totehm replie le chantier et rouvre le sélecteur');
+    'Change Element replie le chantier et rouvre le sélecteur');
   await pg.locator('#tz-boxes .bv-bx').click();
   await pg.waitForSelector('#tz-chantier .bp-pic');
   ok(await pg.locator('#tz-chantier input[type=file], #tz-chantier [data-bp="pick-file"]').count()===0,
-    'le chantier ne propose que les photos liées à la box');
+    'le chantier propose les photos liées à la box');
   await pg.click('#tz-chantier [data-bp="continue"]');
-  const select=pg.locator('#tz-kind');
-  ok((await select.textContent()).includes('Streetwear')&&(await select.textContent()).includes('Hand Painting')
-    &&await select.getAttribute('aria-pressed')==='false','une touche Select affiche les deux options');
-  ok(await pg.locator('#tz-piece-title').textContent()==='Choose a cloth support'
-    && await pg.locator('#tz-sw').evaluate(n=>n.children[0].id==='collab'&&n.children[1].id==='sw-col-sold'),
-    'le titre, la collaboration et le stock ouvrent la vue Streetwear');
-  await select.click();
-  ok(await select.getAttribute('aria-pressed')==='true'
-    &&await pg.locator('#tz-piece-title').textContent()==='Choose your own cloth or accessory','la touche Select change le mode et le titre');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
+  ok((await pg.locator('#tz-example h2').innerText()).includes('TOTEHM × Champion 2026')&&await pg.getByText('Choose your garment').isVisible(),
+    'le losange mène à la collection et au choix du vêtement');
+  await pg.locator('#tz-joy .td-stick').tap();
+  ok(await pg.locator('#tz-chantier .bp-box').isVisible(),'le manche ramène au même choix');
   ok(!log.errors.length, 'aucune erreur de page ' + log.errors.slice(0, 2).join(' | '));
 }finally{ await browser.close(); }

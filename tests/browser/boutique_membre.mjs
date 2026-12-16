@@ -39,7 +39,7 @@ const vu = pg => pg.evaluate(() => ({ lead: document.querySelector('#hb-hero .hb
   const v = await vu(pg);
   ok(/starts with one box/.test(v.lead) && v.cta[0] === 'Write my first box' && v.onglets.length === 5 && !v.puces.length,
     'TOTEHM vide : « Your TOTEHM starts with one box » et le geste d\'écrire la première ' + JSON.stringify(v));
-  ok(/Choose an element from your TOTEHM/.test(await pg.textContent('#hb-cloths')) && !!(await pg.$('#hb-cloths [data-hb-go="streetwear"]')),
+  ok(/Choose an element, an artist and a name/.test(await pg.textContent('#hb-cloths')) && !!(await pg.$('#hb-cloths [data-hb-go="streetwear"]')),
     'pas encore de pièce : la page dit comment en avoir une, avec son bouton');
   if(OUT) await pg.screenshot({ path: OUT + '/membre_vide.png' });
   await pg.click('#hb-hero [data-hb-go="write"]');
@@ -53,7 +53,7 @@ const vu = pg => pg.evaluate(() => ({ lead: document.querySelector('#hb-hero .hb
 {
   const { pg, log } = await ouvrir({ session:true, board:{ signed_in:true, pseudo:'Vallerand', cloths:[], luxury:[] }, totehm:PLEIN });
   const v = await vu(pg);
-  ok(/ready to be worn/.test(v.lead) && v.puces.join() === '1 objective,2 habits,1 vision' && v.cta.join() === 'Request Streetwear',
+  ok(/ready to be worn/.test(v.lead) && v.puces.join() === '1 objective,2 habits,1 vision' && v.cta.join() === 'Totehmize a box,Hand-paint a piece',
     'TOTEHM rempli : ses boxes en comptes, aux couleurs des vues, et un geste ' + JSON.stringify(v));
   await pg.click('[data-hb-tab="account"]');
   ok(!/Vallerand/.test(await pg.textContent('#hb-account')) && /wah@example\.test/.test(await pg.textContent('#hb-account'))

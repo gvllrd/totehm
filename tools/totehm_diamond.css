@@ -1,0 +1,40 @@
+/* ══ Losange Totehmize · fe83626 ══ */
+.td-plan{position:fixed;inset:0;overflow:hidden;--td-top:120px;--td-bottom:max(10px,env(safe-area-inset-bottom))}
+.td-roll{position:absolute;inset:0;transform:translate3d(calc(var(--kx,0) * 100vw),calc(var(--ky,0) * 100dvh),0);
+  transition:transform .42s cubic-bezier(.22,.61,.36,1)}
+.td-plan.is-instant .td-roll{transition:none}
+.td-panel{position:absolute;inset:var(--td-top) 0 calc(var(--td-bottom) + 128px);
+  display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 16px 24px;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none;
+  transform:translate3d(calc(var(--vx,0) * 100vw),calc(var(--vy,0) * 100dvh),0)}
+.td-panel:not(.is-shown){visibility:hidden}
+.td-panel>*{width:100%;max-width:540px;flex:none}
+.td-panel[data-pos="up"]{--vy:-1}
+.td-panel[data-pos="left"]{--vx:-1}
+.td-panel[data-pos="right"]{--vx:1}
+.td-panel[data-pos="down"]{--vy:1}
+.td-joy{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:40;
+  display:grid;grid-template-columns:minmax(74px,1fr) 48px minmax(74px,1fr);grid-template-rows:38px 48px 38px;
+  gap:0 9px;justify-items:center;align-items:center;text-align:center;pointer-events:none}
+.td-joy .td-key:is(:active,.is-press){box-shadow:none;transform:none}
+.td-joy[hidden]{display:none}
+.td-joy .td-key{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:44px;min-height:44px;
+  margin:0;padding:4px 6px;border:0;background:none;box-shadow:none;border-radius:4px;color:#b9b9cf;cursor:pointer;pointer-events:auto;
+  font:400 9px/1.2 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;touch-action:manipulation}
+.td-key::before{display:none}
+.td-key svg{width:18px;height:18px;padding:2px;box-sizing:content-box;flex:none;fill:none;stroke:#a8a8cd;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;
+  background:radial-gradient(circle at 42% 27%,#353548,#17171f 76%);box-shadow:0 2px 0 #09090d}
+.td-joy [data-dir="up"]{grid-area:1/2;flex-direction:column;gap:2px}
+.td-joy [data-dir="down"]{grid-area:3/2;flex-direction:column-reverse;gap:2px}
+.td-joy [data-dir="left"]{grid-area:2/1;justify-self:end}
+.td-joy [data-dir="right"]{grid-area:2/3;justify-self:start;flex-direction:row-reverse}
+.td-joy [aria-disabled="true"]{opacity:.55}
+.td-joy :is(.td-key:hover,[aria-current="true"],.is-aimed){color:white}
+.td-joy :is([aria-current="true"],.is-aimed) svg{stroke:white}
+.td-joy .td-key.is-press svg{transform:translateY(1px);background:#262632;box-shadow:none}
+.td-joy .td-stick{--k2j-d:48px;grid-area:2/2;position:relative;width:48px;height:48px;padding:0;
+  border:0;background:none;border-radius:50%;pointer-events:auto}
+.td-joy :is(.td-key,.td-stick):focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.td-roll{transition:none}}
+/* ══ fin Losange Totehmize · fe83626 ══ */

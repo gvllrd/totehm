@@ -35,7 +35,7 @@ MY STORY. Chacun porte une ou plusieurs des sept intentions :
 | Love | `#639922` | Contemplate life through connection & beauty. | SPIRIT |
 
 ## Les 5 vues de totehm.com
-↑ **Totehmize** place le Paper au centre du même losange que la capture Média d’un Spot. Quatre visuels issus de la même box entourent le Paper, près du i Higher. Artwork en haut, Streetwear recto et verso à gauche et à droite, Luxury en bas. Streetwear et Hand-painting ouvrent higher.boutique, Artwork ouvre totehm.space. ↓ **Get Higher with my TOTEHM** assemble le Higher et le Paper de l’accueil. « Get » est en Quantico corail et « with my » en petit Futura gris.
+↑ **Totehmize** projette trois boxes avec leurs visuels détourés autour du Paper animé. Artwork en haut, Streetwear et Luxury sous le centre, de part et d’autre. Streetwear ouvre higher.boutique, Luxury et Artwork ouvrent totehm.space. Le i TOTEHM près du Paper donne le comparatif et les règles de la demande.
 ← **Media** réunit les médias, Add a media, Capture et Refine. La grille et la capture gardent leurs perforations et leurs intentions. → **Spots** conserve Map, Grid, Refine et Add Spots to Grind, avec Figher Club. ● **TOTEHM** s’ouvre par son Paper et montre ses cinq catégories de boxes et leurs relations. Les traits décoratifs des intentions restent réservés à l’ordinateur.
 Le Paper et le manche conservent leurs transitions entre les vues. Search a TOTEHM, Greatness et Tree ont leurs propres touches. Le retournement du Paper ouvre le tableau de bord au verso, avec Go Higher, Higher GPT, TotehmBot et Monetize my TOTEHM. Le nom y reste en Quantico corail.
 On navigue comme avec un MANCHE : le geste va où il pousse (vers le haut, la vue du haut), au doigt, au trackpad et à la souris. Dans une liste du TOTEHM, le défilement vertical reste dans la vue en cours, du premier au dernier élément et aux deux extrémités. Le MANCHE est celui d'une manette de console (`tools/ps2.css`, `.k2j`) : le DÔME, peu de blanc, et RIEN autour — ni cerclage, ni puits, ni ombre portée ; les quatre flèches ne le touchent jamais, même tiré à fond, et sa course SE VOIT (15 px) ; dans le TOTEHM déployé il garde son dessin propre — un gros point plein de la couleur de la vue, trois points verticaux dedans, bleu · navy · rouge-violet. On navigue au MANCHE, et on COMMANDE à la TOUCHE (`tools/ps2.css`, la seule source) — gris-noir bombée, légèrement 3D, le glyphe seul coloré. Une CROIX (rouge-violet `#743169`) ferme, efface, supprime ; la FORME dit la touche, son mot est imprimé DESSOUS en Space Mono (les mots s'alignent, pas les formes) : SELECT et MODE sont des RECTANGLES à ANGLES DROITS (Mine ⇄ Members, Map ⇄ Grid · Tree, ordinateur seulement, et l'arbre part ÉTEINT), START est un TRIANGLE (Greatness, qui ouvre le Discover) — rectangle et triangle gardent la même hauteur d’œil. **La touche s'ENFONCE** sous le doigt comme sous la souris (`tools/ps2.js`). **Elle ne vit QUE sur le front des cinq vues** : l'atterrissage et le TOTEHM déployé (où elle est NAVY) ; dans un panneau de détail — un questionnaire, un filtre, une box — ce sont les boutons du panneau. **Les BOXES n'héritent de rien** : leur rendu reste intact (règle n° 1).
@@ -57,7 +57,7 @@ Le vocabulaire de TOTEHM est positif, artistique, luxueux, scientifique et minim
 
 Chaque mot doit contribuer à la désirabilité, à la précision ou à la compréhension. Aucun jargon technique superflu.
 
-À l’écran, employer « element ». La consigne locale V2 emploie explicitement « Choose your box » et « Turn one of your boxes… » dans Totehmize.
+À l’écran, employer « Element » pour le point de départ de la demande. Le sous-titre de Totehmize parle des boxes du membre.
 
 Les Créatifs et les Persuasifs contrôlent systématiquement cette règle avant chaque livraison, notamment à chaque H.
 
@@ -96,14 +96,14 @@ Origins présente un seul livre noir sur son socle cérémoniel, au bout du coul
 
 ## Totehmize
 
-Sur COM, les images du losange portent les budgets artistiques dès 700 € pour Artwork et Luxury et 300 € pour Streetwear. Le Paper à 300 € ouvre la demande. Sur ces domaines, le sélecteur à cinq vues reprend le même papier, les couleurs natives, la dissolution des glyphes et le rendu des éléments. Aucun mot ni libellé de vue ne se souligne ou se surligne. À l’écran, écrire « Element » et « Select ». Sur Space Artwork, le noir, le navy et Space Mono portent la demande privée. Les photos et tailles Streetwear vivent dans HIGHER. Une galerie se mentionne lorsqu’elle représente effectivement l’artiste. L’artiste conserve sa liberté d’interprétation et de décision.
+Sur COM, les trois boxes portent les budgets artistiques dès 300 € pour Streetwear, 700 € pour Luxury et 900 € pour Artwork. Le Paper à 300 € ouvre la demande. Les commandes reprennent le losange historique de la Boutique, avec l’Element au centre et les quatre touches directionnelles autour du manche. Le papier déplié à cinq vues garde ses couleurs et la dissolution des glyphes.
 
 ## Les vêtements
-Le Streetwear Totehmisé part d’une box, d’un vêtement vérifié, d’un nom unique, d’un artiste choisi et d’un budget dès 300 €. L’artiste interprète librement la box. La signature Higher précède le budget. Dans Decode, les œuvres gardent leurs proportions sur fond noir. La lecture est verticale. **DEUX PIÈCES, DEUX MODES, JAMAIS DÉFORMÉES.** Le **[Higher]** (600 × 200,
+Le Streetwear Totehmisé part d’un Element, d’une œuvre de référence et d’un vêtement vérifié. Higher signe l’illustration textile assistée par IA. L’artiste peut être local ou international. Dans Decode, les œuvres gardent leurs proportions sur fond noir. La lecture est verticale.
 ratio 3, **18 trous**) : recto = le slogan, la marque ; **verso = le NOM D'UN CLOTH**, Quantico coral. Le **[TOTEHM]**
 (carré, **12 trous**) : recto = le logo ; **verso = le NOM D'UN MEMBRE, coral, sur TOUT le carré** ; zoomé = son tableau de bord.
 Le nom du Cloth s'affiche toujours au centre du verso navy perforé du Higher, en Quantico 700 coral, 13 px et sur une ligne.
-Ce format s'applique à la confirmation Streetwear après paiement, aux projets Luxury et au Decode. La signature « Totehmized by »
+Ce format signe le Streetwear. Luxury et Artwork portent la signature TOTEHM sur le papier carré, avec les patchs TOTEHM approuvés. La signature « Totehmized by »
 porte le nom coral du membre, centré sur le verso du TOTEHM carré. En saisie, `0.` seul est centré et reste collé au nom quand on tape.
 La forme et les trous ne changent JAMAIS ; les trous laissent voir derrière. Un nom de membre ne rétrécit plus, **il se RÉPARTIT**, lu
 gauche → droite (≤ 5 lettres une ligne, 4 colonnes, 5 au-delà de 16 ; son décalage vient du nom, donc son dessin ne change pas —

@@ -93,7 +93,7 @@ try{
     await film.stop();
     const e=await releve(pg), noir=await noires(browser,film.images);
     await planche(browser,'glisse',film.images,t0);
-    const xs=e.map(p=>p[1]), pas=xs.slice(1).map((x,i)=>Math.abs(x-xs[i]));
+    const xs=e.map(p=>p[0]), pas=xs.slice(1).map((x,i)=>Math.abs(x-xs[i]));
     const etapes=new Set(xs).size, saut=Math.max(0,...pas);
     ok(e.length>20&&etapes>=8,'§6 · le plan GLISSE : '+etapes+' positions différentes en '+e.length+' images, jamais un saut sec');
     ok(saut<=200,'§6 · aucun saut : le plus grand pas d’une image à l’autre vaut '+saut+' px');
@@ -110,7 +110,7 @@ try{
     await pg.waitForFunction(()=>window.__totehm_boutique&&window.__totehm_boutique().tz.on);
     await pg.click('#tz-totem');
     await pg.waitForFunction(()=>document.getElementById('tz-papers').classList.contains('is-split'));
-    await pg.getByRole('button',{name:'My story',exact:true}).click();
+    await pg.getByRole('button',{name:'My Story',exact:true}).click();
     await pg.waitForSelector('#tz-boxes .bv-bx');
     await pg.locator('#tz-boxes .bv-bx').click();
     const chantier=pg.locator('#tz-chantier');
@@ -120,7 +120,7 @@ try{
     lent=700;
     const avant=pg.url(), film=await filmer(ctx,pg), t0=Date.now();
     await chantier.getByRole('button',{name:'Continue with this Totehm element'}).click();
-    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='up');
+    await pg.waitForFunction(()=>window.__totehm_boutique().tz.ici==='left');
     await pg.waitForTimeout(500);
     await film.stop(); lent=0;
     const noir=await noires(browser,film.images), d=await passage(pg);

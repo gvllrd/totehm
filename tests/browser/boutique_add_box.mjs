@@ -22,7 +22,7 @@ const browser = await launch();
 const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
 const D = () => pg.evaluate(() => window.__totehm_boutique().tz);
 await pg.goto('https://www.higher.boutique/?mode=streetwear&view=box');
-await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='left');
+await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='center');
 await pg.click('#tz-totem'); await pg.waitForTimeout(700);
 await pg.click('#bv-grind-toggle'); await pg.waitForTimeout(400);
 await pg.click('[data-bv-view="habits"]');
@@ -65,7 +65,7 @@ ok((await D()).project === 'box' && !(await pg.evaluate(() => document.getElemen
 await pg.evaluate(() => window.__test_reset = 1);
 const { pg: p2, log: l2 } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
 await p2.goto('https://www.higher.boutique/?mode=streetwear&view=box');
-await p2.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='left');
+await p2.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='center');
 await p2.click('#tz-totem'); await p2.waitForTimeout(700);
 await p2.click('#bv-grind-toggle'); await p2.waitForTimeout(400);
 await p2.click('[data-bv-view="objectives"]');

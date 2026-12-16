@@ -1,0 +1,34 @@
+/* ══ Présentation des trois exemples Totehmize ══ */
+.te-picture{position:relative;display:block;width:fit-content;max-width:100%;margin-inline:auto}
+.te-picture>img{display:block;width:100%;height:auto;object-fit:contain}
+.te-patch{position:absolute;display:block;overflow:hidden;border-radius:1px;background:#28283a;box-shadow:0 0 1px #12121a}
+.te-patch img{display:block;width:100%;height:100%;object-fit:contain}
+.te-example{width:100%;margin:0 auto;text-align:center;color:#fff;font:400 13px/1.55 'Space Mono',monospace}
+.te-example figcaption{display:grid;justify-items:center;gap:8px;margin:12px auto 0}
+.te-example figcaption>*{margin:0}
+.te-example h2{font:400 17px/1.3 'Space Mono',monospace;color:#fff}
+.te-example .te-credit{font-size:11px;color:#b9b9c9}
+.te-example a{color:#ddd;text-underline-offset:3px}
+.te-view,.te-detail,.te-tools button{-webkit-tap-highlight-color:transparent;cursor:pointer;color:#fff;border:0;background:#202027;font:inherit;min-height:44px;padding:8px 12px}
+.te-detail{display:flex;align-items:center;gap:8px}
+.te-detail .te-picture{width:44px;flex:none}
+.te-view{display:block;margin:auto;background:none;padding:0;max-width:100%;width:min(100%,260px)}
+.te-view .te-picture{width:100%}
+.te-zoom{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;border:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  background:#000;color:#fff;font:400 13px/1.45 'Space Mono',monospace;text-align:center}
+.te-zoom[open]{display:flex;flex-direction:column;gap:12px}
+.te-tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.te-image-window{flex:1;min-height:0;display:grid;place-items:safe center;overflow:auto;overscroll-behavior:contain;perspective:1200px}
+.te-image-stage{display:grid;justify-items:center;width:min(100%,64vh,560px);
+  transform-style:preserve-3d;transition:transform .48s cubic-bezier(.22,.61,.36,1)}
+.te-image-stage .te-picture{width:100%;grid-area:1/1}
+.te-image-stage .te-picture>img{width:100%;height:auto}
+.te-image-window.is-enlarged .te-image-stage{width:min(200vw,1200px)}
+.te-zoom.is-flip :is(.te-front,.te-back){backface-visibility:hidden}
+.te-zoom.is-flip .te-back{transform:rotateY(180deg)}
+.te-zoom.is-flip.is-back .te-image-stage{transform:rotateY(180deg)}
+.te-zoom:not(.is-flip) .te-picture[aria-hidden="true"]{display:none}
+.te-caption{color:#d2d2db}
+@media(prefers-reduced-motion:reduce){.te-image-stage{transition:none}}
+/* ══ fin Présentation des trois exemples Totehmize ══ */

@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       if (quote.expires_at < Math.floor(Date.now() / 1000) + 30 * 60) {
         return json({ error: 'checkout_pending' }, 409);
       }
-      const returnPage = quote.kind === 'artwork' ? SITE_SPACE + '/artwork' : SITE_BOUT + '/';
+      const returnPage = quote.kind === 'streetwear' ? SITE_BOUT + '/' : SITE_SPACE + '/' + quote.kind;
       const metadata = { product: 'totehmization', request_id: id };
       session = await stripe.checkout.sessions.create({
         mode: 'payment', expires_at: quote.expires_at,

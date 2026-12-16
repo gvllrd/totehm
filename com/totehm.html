@@ -3070,23 +3070,86 @@ body.lv-b.lv-mb #lv-slogan{opacity:0}
 .totehm-views .sf-touch .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-5px}
 /* ══ fin Sélecteur natif à cinq vues ══ */
 
-#lv-totehmize{--side:min(29vw,14svh,148px);--tz-paper:min(17vw,9svh,84px);
- display:grid;grid-template-columns:repeat(3,var(--side));justify-items:center;align-items:center;
- gap:clamp(6px,1.6svh,22px) 2vw;text-align:center;font:400 12px/1.5 'Space Mono',monospace;color:#eee}
-#lv-totehmize header{grid-area:1/1/2/4;font:inherit;max-width:440px}
-#lv-totehmize header strong{font:400 clamp(17px,2.4svh,24px)/1.4 'Space Mono',monospace}
-#lv-totehmize header p{color:#babac4;margin:8px 0}
-#lv-totehmize a{display:grid;justify-items:center;text-decoration:none;color:white;line-height:1.45}
-#lv-totehmize a svg{width:var(--side);height:var(--side);display:block;margin-bottom:4px}
-#lv-totehmize a small{font-size:10px;color:#bebec7}
-#lv-tz-artwork{grid-area:2/2}
-#lv-tz-streetwear{grid-area:3/1}
-#lv-tz-back{grid-area:3/3}
-#lv-tz-hand{grid-area:4/1/5/4}
-#lv-tz-paper{grid-area:3/2;width:var(--tz-paper);aspect-ratio:1}
-#lv-tz-info-key{grid-area:3/2;transform:translate(120%,-145%);--k2r-w:28px;--k2r-h:28px}
-#lv-tz-info-key .higher-info-icon{width:18px;height:18px}
-#lv-tz-info{inset:30% auto auto 50%;translate:-50% 0;width:min(92vw,340px);font:400 12px/1.6 'Space Mono',monospace;background:black;z-index:10}
+/* ══ Présentation des trois exemples Totehmize ══ */
+.te-picture{position:relative;display:block;width:fit-content;max-width:100%;margin-inline:auto}
+.te-picture>img{display:block;width:100%;height:auto;object-fit:contain}
+.te-patch{position:absolute;display:block;overflow:hidden;border-radius:1px;background:#28283a;box-shadow:0 0 1px #12121a}
+.te-patch img{display:block;width:100%;height:100%;object-fit:contain}
+.te-example{width:100%;margin:0 auto;text-align:center;color:#fff;font:400 13px/1.55 'Space Mono',monospace}
+.te-example figcaption{display:grid;justify-items:center;gap:8px;margin:12px auto 0}
+.te-example figcaption>*{margin:0}
+.te-example h2{font:400 17px/1.3 'Space Mono',monospace;color:#fff}
+.te-example .te-credit{font-size:11px;color:#b9b9c9}
+.te-example a{color:#ddd;text-underline-offset:3px}
+.te-view,.te-detail,.te-tools button{-webkit-tap-highlight-color:transparent;cursor:pointer;color:#fff;border:0;background:#202027;font:inherit;min-height:44px;padding:8px 12px}
+.te-detail{display:flex;align-items:center;gap:8px}
+.te-detail .te-picture{width:44px;flex:none}
+.te-view{display:block;margin:auto;background:none;padding:0;max-width:100%;width:min(100%,260px)}
+.te-view .te-picture{width:100%}
+.te-zoom{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;border:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  background:#000;color:#fff;font:400 13px/1.45 'Space Mono',monospace;text-align:center}
+.te-zoom[open]{display:flex;flex-direction:column;gap:12px}
+.te-tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.te-image-window{flex:1;min-height:0;display:grid;place-items:safe center;overflow:auto;overscroll-behavior:contain;perspective:1200px}
+.te-image-stage{display:grid;justify-items:center;width:min(100%,64vh,560px);
+  transform-style:preserve-3d;transition:transform .48s cubic-bezier(.22,.61,.36,1)}
+.te-image-stage .te-picture{width:100%;grid-area:1/1}
+.te-image-stage .te-picture>img{width:100%;height:auto}
+.te-image-window.is-enlarged .te-image-stage{width:min(200vw,1200px)}
+.te-zoom.is-flip :is(.te-front,.te-back){backface-visibility:hidden}
+.te-zoom.is-flip .te-back{transform:rotateY(180deg)}
+.te-zoom.is-flip.is-back .te-image-stage{transform:rotateY(180deg)}
+.te-zoom:not(.is-flip) .te-picture[aria-hidden="true"]{display:none}
+.te-caption{color:#d2d2db}
+@media(prefers-reduced-motion:reduce){.te-image-stage{transition:none}}
+/* ══ fin Présentation des trois exemples Totehmize ══ */
+
+#lv-totehmize{
+  --tz-tile:min(42vw,206px);--tz-shot:clamp(54px,17svh,148px);--tz-paper:min(16vw,9svh,75px);
+  display:grid;grid-template-columns:repeat(2,var(--tz-tile));justify-items:center;align-items:center;
+  gap:clamp(4px,1.1svh,12px) clamp(10px,4vw,36px);
+  text-align:center;font:400 12px/1.5 'Space Mono',monospace;color:#eee}
+#lv-totehmize header{grid-area:1/1/2/3;width:min(92vw,460px)}
+#lv-totehmize h1{font:400 clamp(17px,2.7svh,24px)/1.4 'Space Mono',monospace;margin:0}
+#lv-totehmize header p{color:#babac4;margin:6px auto;max-width:49ch}
+#lv-totehmize .tz-card{position:relative;width:100%;min-width:0}
+#lv-totehmize .tz-card>a{display:grid;justify-items:center;text-decoration:none;color:#fff;line-height:1.45}
+#lv-totehmize .tz-card>a:focus-visible,#lv-totehmize button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#lv-totehmize .tz-card small{font-size:10px;color:#c5c5ce}
+#lv-totehmize .tz-image{height:var(--tz-shot);width:100%;display:grid;place-items:center}
+#lv-totehmize .te-picture>img{max-width:100%;width:auto;height:auto;max-height:var(--tz-shot)}
+#lv-totehmize .te-picture{max-width:100%;filter:drop-shadow(0 10px 12px #020205)}
+#lv-totehmize .tz-plinth{width:min(100%,176px);height:10px;display:block;margin:4px auto 6px;border-radius:4px;
+  background:linear-gradient(180deg,#383854,#212131);border:1px solid #505077;
+  box-shadow:0 3px 0 #121221;transform:perspective(70px) rotateX(18deg)}
+#lv-totehmize .tz-card[data-example="artwork"]{grid-area:2/1/3/3;width:var(--tz-tile);--delay:.08s}
+#lv-totehmize .tz-card[data-example="streetwear"]{grid-area:4/1;--delay:.18s}
+#lv-totehmize .tz-card[data-example="luxury"]{grid-area:4/2;--delay:.28s}
+body.lv-h #lv-totehmize .tz-card{animation:tz-project .6s cubic-bezier(.22,.61,.36,1) var(--delay,0s) both}
+@keyframes tz-project{from{opacity:0;transform:translateY(14px) scale(.93)}to{opacity:1;transform:none}}
+#lv-tz-paper{grid-area:3/1/4/3;width:var(--tz-paper);aspect-ratio:1}
+#lv-tz-info-key{grid-area:3/1/4/3;transform:translateX(calc(var(--tz-paper)/2 + 25px));
+  display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:white;cursor:pointer}
+#lv-tz-info-key .k2k{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 42% 25%,#33333e,#15151a 85%);box-shadow:0 2px 0 #0c0c10}
+#lv-tz-info-key.is-press .k2k{transform:translateY(2px);box-shadow:none}
+#lv-totehmize [data-tz-zoom]{position:absolute;right:0;top:calc(var(--tz-shot) - 36px);
+  display:grid;place-items:center;width:44px;height:44px;cursor:pointer;background:none;color:#eee;border:0}
+#lv-totehmize [data-tz-zoom] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;
+  background:#171720;box-shadow:0 1px 5px #000b;border-radius:50%;box-sizing:content-box;padding:5px}
+#lv-tz-info{margin:auto;box-sizing:border-box;width:min(96vw,730px);max-height:92svh;padding:clamp(12px,3vw,26px);
+  border:1px solid #444459;background:#08080b;color:#eee;font:400 12px/1.6 'Space Mono',monospace;overscroll-behavior:contain}
+#lv-tz-info::backdrop{background:#000d}
+#lv-tz-info h2{margin:0;padding-right:44px;font:400 clamp(17px,5vw,25px)/1.4 'Space Mono',monospace}
+#lv-tz-info .tz-info-close{float:right;min-width:44px;min-height:44px;color:#fff;background:#23232d;border:0;cursor:pointer;font:inherit}
+#lv-tz-info table{width:100%;margin:16px 0;border-collapse:collapse;table-layout:fixed;font-size:clamp(9px,2.65vw,12px)}
+#lv-tz-info :is(th,td){overflow-wrap:anywhere;vertical-align:top;text-align:left;padding:7px 4px;border-bottom:1px solid #343443}
+#lv-tz-info th:first-child{width:21%}
+#lv-tz-info thead th:nth-child(2){width:29%}
+#lv-tz-info thead th{color:#fff;font-weight:700}
+#lv-tz-info tbody th{color:#cbcbd6;font-weight:400}
+#lv-tz-info a{color:#eeedf6;text-underline-offset:2px}
 #tz-choose,#tz-picker-close{background:#202020;color:white;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit}
 #tz-source{background:black;color:white;border:none;width:min(94vw,480px);max-height:85svh;margin:auto;padding:20px;text-align:center;overscroll-behavior:contain}
 #tz-source::backdrop{background:#000e}
@@ -3095,15 +3158,19 @@ body.lv-b.lv-mb #lv-slogan{opacity:0}
 #tz-source-list button>*{pointer-events:none}
 #tz-picker{margin:22px auto}
 @media(max-height:700px){
- #lv-totehmize{--side:min(22vw,11svh);font-size:10px;gap:6px 6vw}
- #lv-totehmize header p{margin:4px}
+ #lv-totehmize{--tz-shot:clamp(44px,13.4svh,100px);font-size:11px;gap:4px 12px}
+ #lv-totehmize header p{margin:4px auto}
 }
-@media(max-height:510px){
- #lv-totehmize{grid-template-columns:36vw repeat(3,14vw);gap:2px;--side:10svh}
- #lv-totehmize header{grid-area:2/1/5/2}
- #lv-tz-artwork{grid-area:2/3}#lv-tz-streetwear{grid-area:3/2}#lv-tz-back{grid-area:3/4}
- #lv-tz-hand{grid-area:4/3}#lv-tz-paper,#lv-tz-info-key{grid-area:3/3}
+@media(max-height:505px) and (orientation:landscape){
+ #lv-totehmize{grid-template-columns:min(27vw,210px) repeat(3,min(19vw,154px));--tz-shot:17svh;gap:4px 12px}
+ #lv-totehmize header{grid-area:2/1/4/2;width:100%}
+ #lv-totehmize .tz-card[data-example]{grid-row:3;width:100%}
+ #lv-totehmize .tz-card[data-example="streetwear"]{grid-column:2}
+ #lv-totehmize .tz-card[data-example="artwork"]{grid-column:3}
+ #lv-totehmize .tz-card[data-example="luxury"]{grid-column:4}
+ #lv-tz-paper,#lv-tz-info-key{grid-area:2/3}
 }
+@media(prefers-reduced-motion:reduce){body.lv-h #lv-totehmize .tz-card{animation:none}}
 #lv-get-higher{display:grid;justify-items:center;gap:clamp(6px,1.8dvh,14px);
   padding:10px;color:#8a8a92;text-decoration:none}
 #lv-get-higher:focus-visible,#lv-totehmize .k2r:focus-visible{outline:1px solid #8a8a92;outline-offset:3px}
@@ -5485,40 +5552,34 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
     <section class="lv-pane" id="lv-h" aria-label="Totehmize" inert>
       <div id="lv-totehmize">
-        <button id="lv-tz-info-key" class="k2r lv-act higher-info-key" type="button" aria-label="What is Totehmization?"
-          aria-expanded="false" aria-controls="lv-tz-info">
-          <span class="k2k paper-key" aria-hidden="true"></span>
-        </button>
-        <header><strong>Materialize your TOTEHM</strong><p>Turn one of your boxes into streetwear, a hand-painted luxury piece, or an original work of art.</p>
-          <button type="button" class="lv-act" id="tz-choose">Choose your box</button></header>
+        <header><h1>Materialize your TOTEHM</h1>
+          <p>Turn one of your boxes into streetwear, a hand-painted luxury piece, or an original work of art.</p>
+          <button type="button" class="lv-act" id="tz-choose">Choose your Element</button></header>
         <span id="lv-tz-paper" aria-hidden="true"></span>
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-          <radialGradient id="tz-cosmos" cx=".35" cy=".35" r=".8"><stop stop-color="#8573c7"/><stop offset=".45" stop-color="#413779"/><stop offset="1" stop-color="#0a112c"/></radialGradient>
-          <linearGradient id="tz-ink" x2="1" y2="1"><stop stop-color="#47475a"/><stop offset=".5" stop-color="#191926"/><stop offset="1" stop-color="#333142"/></linearGradient>
-          <symbol id="tz-hourglass" viewBox="0 0 120 120">
-            <g stroke="#ffdf92" fill="none"><ellipse cx="60" cy="60" rx="56" ry="22" transform="rotate(-36 60 60)" opacity=".55"/>
-              <path d="M32 17H88M32 103H88M37 20C37 52 59 50 59 60S37 68 37 100M83 20C83 52 61 50 61 60S83 68 83 100" stroke-width="2"/></g>
-            <path fill="#f3c679" d="M43 35Q60 41 77 35L60 57ZM40 97Q60 72 80 97Z"/>
-            <path stroke="#fff0bd" stroke-width="2" stroke-dasharray="2 4" d="M60 58V86"/>
-            <path fill="#fff" d="M92 25l2 8 7 2-7 2-2 8-2-8-7-2 7-2zM20 63l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-          </symbol>
-          <path id="tz-shirt" fill="url(#tz-ink)" stroke="#676574" d="M42 8Q60 18 78 8L99 16 117 45 97 55 90 44 92 110H28L30 44 23 55 3 45 21 16Z"/>
-        </defs></svg>
-        <a id="lv-tz-artwork" class="lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
-          <svg viewBox="0 0 120 120" role="img" aria-label="Artwork"><rect x="10" width="100" height="120" fill="url(#tz-cosmos)"/><use href="#tz-hourglass"/></svg>
-          Artwork<small data-minimum="artwork"></small></a>
-        <a id="lv-tz-streetwear" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
-          <svg viewBox="0 0 120 120" role="img" aria-label="Champion front"><use href="#tz-shirt"/><path d="M42 8Q60 37 78 8" stroke="#79778a" fill="#060610"/><use href="#tz-hourglass" x="61" y="33" width="26" height="26"/></svg>
-          Streetwear<small data-minimum="streetwear"></small></a>
-        <a id="lv-tz-back" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=streetwear">
-          <svg viewBox="0 0 120 120" role="img" aria-label="Champion back"><use href="#tz-shirt"/><rect x="36" y="26" width="48" height="68" fill="url(#tz-cosmos)"/><use href="#tz-hourglass" x="30" y="30" width="60" height="60"/></svg>
-          Streetwear<small data-minimum="streetwear"></small></a>
-        <a id="lv-tz-hand" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/?mode=luxury">
-          <svg viewBox="0 0 120 120" role="img" aria-label="Luxury · Hand-painted"><rect x="41" y="15" width="38" height="26" rx="9" stroke="#bf955f" stroke-width="5"/><rect x="3" y="29" width="114" height="78" fill="url(#tz-cosmos)" stroke="#bf955f" stroke-width="3"/><path d="M17 29V107M103 29V107" stroke="#bf955f" stroke-width="4"/><use href="#tz-hourglass" x="22" y="30" width="76" height="76"/></svg>
-          Luxury · Hand-painted<small data-minimum="luxury"></small></a>
-        <div id="lv-tz-info" class="higher-info lv-act" role="region" aria-label="What is Totehmization?" hidden>
-          <p>Choose an element of your TOTEHM. An artist interprets it as an original artwork, on a Champion garment, or by hand-painting a piece you own.</p>
-          <p>Streetwear and hand-painting start with a reference artwork. Artwork starts from scratch. A €300 TOTEHM Paper lets you submit a request. The artistic budget is separate.</p>
+        <button id="lv-tz-info-key" class="k2r lv-act" type="button" aria-label="What is Totehmization?"
+          aria-haspopup="dialog" aria-expanded="false" aria-controls="lv-tz-info">
+          <span class="k2k" aria-hidden="true">i</span>
+        </button>
+        <div class="tz-card" data-example="artwork">
+          <a id="lv-tz-artwork" class="lv-act" data-lv-sso="space" href="https://www.totehm.space/artwork">
+            <span class="tz-image"></span><span class="tz-plinth" aria-hidden="true"></span>
+            Artwork<small data-minimum="artwork">From €900</small>
+          </a>
+        </div>
+        <div class="tz-card" data-example="streetwear">
+          <a id="lv-tz-streetwear" class="lv-act" data-lv-sso="boutique" href="https://www.higher.boutique/streetwear">
+            <span class="tz-image"></span><span class="tz-plinth" aria-hidden="true"></span>
+            Streetwear<small data-minimum="streetwear">From €300</small>
+          </a>
+          <button type="button" class="lv-act" data-tz-zoom aria-label="See the S149 front and back">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="M10.4 10.4L14 14"/></svg>
+          </button>
+        </div>
+        <div class="tz-card" data-example="luxury">
+          <a id="lv-tz-hand" class="lv-act" data-lv-sso="space" href="https://www.totehm.space/luxury">
+            <span class="tz-image"></span><span class="tz-plinth" aria-hidden="true"></span>
+            Luxury<small data-minimum="luxury">From €700</small>
+          </a>
         </div>
       </div>
     </section>
@@ -5678,7 +5739,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
     <div class="dc-s lvh-screen" data-scene="artwork">
       <div class="dc-ill lvh-frame" aria-hidden="true"></div>
       <div class="lvh-copy">
-        <p id="lvd-copy-artwork" aria-hidden="true">Ask an artist to interpret an element as an artwork from €700 or streetwear from €300. The TOTEHM Paper gives you the right to make a request.</p>
+        <p id="lvd-copy-artwork" aria-hidden="true">Ask an artist to interpret an element as an artwork from €900, hand-painting from €700, or streetwear from €300. The TOTEHM Paper gives you the right to make a request.</p>
       </div>
     </div>
     <div class="dc-s lvh-screen" data-scene="inspiration">
@@ -6045,7 +6106,30 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   </div>
 </div>
 
-<dialog id="tz-source" aria-label="Choose your box">
+<dialog id="lv-tz-info" aria-labelledby="tz-info-title">
+  <button type="button" class="tz-info-close" aria-label="Close Totehmization info">×</button>
+  <h2 id="tz-info-title">What is Totehmization?</h2>
+  <p>Choose an element of your TOTEHM and give it a physical form. Wear it as a textile illustration, commission a painting on a luxury piece you own, or ask a local artist to create an original artwork.</p>
+  <table>
+    <thead><tr><th scope="col"></th><th scope="col">Streetwear</th><th scope="col">Luxury</th><th scope="col">Artwork</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Brand</th><td>Higher</td><td>TOTEHM</td><td>TOTEHM</td></tr>
+      <tr><th scope="row">Creation</th><td>AI-assisted illustration</td><td>Bespoke hand-painting</td><td>Original artwork</td></tr>
+      <tr><th scope="row">Starting point</th><td>Your Element + an artwork</td><td>Your Element + your item</td><td>Your Element</td></tr>
+      <tr><th scope="row">Artist</th><td>Local or international</td><td>Local artist</td><td>Local artist</td></tr>
+      <tr><th scope="row">Edition</th><td><a href="https://www.higher.boutique/streetwear?view=collection" data-collection>Limited collection</a></td><td>One of one</td><td>One of one</td></tr>
+      <tr><th scope="row">Artistic budget from</th><td data-euro-floor="streetwear">€300</td><td data-euro-floor="luxury">€700</td><td data-euro-floor="artwork">€900</td></tr>
+      <tr><th scope="row">Continue on</th>
+        <td><a href="https://www.higher.boutique/streetwear" data-lv-sso="boutique">higher.<wbr>boutique</a></td>
+        <td><a href="https://www.totehm.space/luxury" data-lv-sso="space">totehm.<wbr>space</a></td>
+        <td><a href="https://www.totehm.space/artwork" data-lv-sso="space">totehm.<wbr>space</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Choose an artist you know, or tell us your city and country and we’ll help you discover one locally. We confirm the brief and quote with the artist or their gallery before work begins.</p>
+  <p>The €300 TOTEHM Paper gives you access to make a request. The artistic budget is separate.</p>
+</dialog>
+<dialog id="tz-source" aria-label="Choose your Element">
   <button type="button" id="tz-picker-close">Back</button>
   <div id="tz-picker"></div><div id="tz-source-list"></div><p role="status" id="tz-source-note"></p>
 </dialog>
@@ -6084,7 +6168,7 @@ function fetchSupabase(entree,options){
 /* ══ Budgets artistiques ══ */
 const CREATION_BUDGET=(()=>{
   // Cents. Contract checked against totehmization_minimum in the SQL tests.
-  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:70000});
+  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:90000});
   const from=kind=>'From €'+minimum[kind]/100;
   const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
   function parse(kind,raw){
@@ -6097,6 +6181,144 @@ const CREATION_BUDGET=(()=>{
 })();
 document.querySelectorAll('[data-minimum]').forEach(el=>el.textContent=CREATION_BUDGET.from(el.dataset.minimum));
 /* ══ fin Budgets artistiques ══ */
+/* ══ Les trois exemples Totehmize ══ */
+const TOTEHM_EXAMPLES=(()=>{
+  // Fill only when the total for this collection is confirmed. Per-garment inventory is separate.
+  const collectionTotal=null;
+  const collection='https://www.higher.boutique/streetwear?view=collection';
+  const base='/assets/totehmize/';
+  const examples={
+    streetwear:{
+      name:'0.forever',brand:'Higher',title:'TOTEHM × Champion 2026',subtitle:'Champion S149',
+      caption:'AI-assisted textile illustration from your Element and a reference artwork. Work with a local or international artist.',
+      credit:'Portrait on the reverse · Reference title and artist pending confirmation.',
+      pics:['forever-front','forever-back'], labels:['Front','Back']
+    },
+    luxury:{
+      name:'0.timekiller',brand:'TOTEHM',title:'Louis Vuitton Monogram Trunk',
+      caption:'A local artist paints your own luxury piece by hand, inspired by your Element.',
+      credit:'Anastasia Vandycheva · Reference artist for the Timekiller study. Painted trunk shown as a visual study.',
+      pics:['timekiller','timekiller-detail'], labels:['Entire piece','Paint and patch area']
+    },
+    artwork:{
+      name:'0.road',brand:'TOTEHM',title:'On the Road',
+      caption:'A local artist creates an original artwork inspired by your Element.',
+      credit:'Emmanuelle Levesque · Oil on canvas · 36 × 36 cm.',
+      pics:['road','road-detail'], labels:['Entire artwork','Frame and patch area']
+    }
+  };
+  const quantity=()=>Number.isInteger(collectionTotal)&&collectionTotal>0
+    ?new Intl.NumberFormat('en').format(collectionTotal)+' pieces in this collection':'Limited collection';
+  // Coordinates from the supplied V9 preview. Each view accepts a separate approved patch file.
+  const patches={timekiller:[76,80,14,10], 'timekiller-detail':[74,67,23,20],road:[75,88,15,10],'road-detail':[28,47,45,43]};
+  const patchFiles={luxury:null,artwork:null};
+  function picture(kind,index){
+    const item=examples[kind], key=item.pics[index];
+    const figure=document.createElement('span');
+    figure.className='te-picture';
+    const img=new Image();
+    img.src=base+key+'.webp';img.alt=item.title+' · '+item.labels[index];img.draggable=false;
+    figure.append(img);
+    if(patches[key]){
+      figure.classList.add('has-patch');
+      const [x,y,w,h]=patches[key];
+      const patch=document.createElement('span');
+      patch.className='te-patch';
+      patch.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+      if(patchFiles[kind]){
+        const mark=new Image();mark.src=base+patchFiles[kind];mark.alt='TOTEHM patch';patch.append(mark);
+      }else patch.setAttribute('aria-hidden','true');
+      figure.append(patch);
+    }
+    return figure;
+  }
+  function open(kind,index=0){
+    if(document.querySelector('.te-zoom[open]')) return;
+    const item=examples[kind],street=kind==='streetwear', opener=document.activeElement;
+    const dialog=document.createElement('dialog');
+    dialog.className='te-zoom';dialog.setAttribute('aria-label',item.name+' · '+item.title);
+    dialog.innerHTML='<div class="te-tools"><button type="button" data-te-back aria-label="Close preview">×</button>'+
+      '<button type="button" data-te-switch></button><button type="button" data-te-zoom aria-pressed="false">Zoom in</button></div>'+
+      '<div class="te-image-window" data-diamond-local><div class="te-image-stage"></div></div><div class="te-caption"></div>';
+    const viewport=dialog.querySelector('.te-image-window'), stage=dialog.querySelector('.te-image-stage');
+    const switcher=dialog.querySelector('[data-te-switch]'), zoom=dialog.querySelector('[data-te-zoom]');
+    const caption=dialog.querySelector('.te-caption');
+    let side=index, enlarged=false;
+    function paint(){
+      const front=picture(kind,0), back=picture(kind,1);
+      front.classList.add('te-front');back.classList.add('te-back');
+      front.setAttribute('aria-hidden',String(Boolean(side)));
+      back.setAttribute('aria-hidden',String(!side));
+      stage.replaceChildren(front,back);
+      dialog.classList.toggle('is-flip',street);
+      dialog.classList.toggle('is-back',Boolean(side));
+      switcher.textContent=street?(side?'Turn to front':'Turn to back'):(side?'Entire piece':'View detail');
+      caption.textContent=item.labels[side]+' · '+item.name;
+    }
+    function resize(){
+      viewport.classList.toggle('is-enlarged',enlarged);
+      zoom.setAttribute('aria-pressed',String(enlarged));
+      zoom.textContent=enlarged?'Zoom out':'Zoom in';
+      requestAnimationFrame(()=>{
+        const x=viewport.scrollWidth-viewport.clientWidth, y=viewport.scrollHeight-viewport.clientHeight;
+        const anchor=enlarged?(side&&!street?1:.5):0;
+        viewport.scrollTo(Math.max(0,x*anchor),Math.max(0,y*anchor));
+      });
+    }
+    switcher.onclick=()=>{
+      side=1-side;enlarged=false;resize();
+      if(street){
+        dialog.classList.toggle('is-back',Boolean(side));
+        stage.children[0].setAttribute('aria-hidden',String(Boolean(side)));
+        stage.children[1].setAttribute('aria-hidden',String(!side));
+        switcher.textContent=side?'Turn to front':'Turn to back';
+        caption.textContent=item.labels[side]+' · '+item.name;
+      }else paint();
+    };
+    zoom.onclick=()=>{enlarged=!enlarged;resize();};
+    dialog.querySelector('[data-te-back]').onclick=()=>dialog.close();
+    dialog.addEventListener('keydown',event=>{
+      event.stopPropagation();
+      if(['ArrowLeft','ArrowRight'].includes(event.key)&&!enlarged){event.preventDefault();switcher.click();}
+    });
+    dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true});});
+    document.body.append(dialog);paint();dialog.showModal();
+  }
+  function mount(host,kind){
+    const example=examples[kind],street=kind==='streetwear';
+    const figure=document.createElement('figure');
+    figure.className='te-example';
+    const button=document.createElement('button');button.type='button';button.className='te-view';
+    button.setAttribute('aria-label','View '+example.name+' in full');
+    button.append(picture(kind,0));button.onclick=()=>open(kind);
+    const caption=document.createElement('figcaption');
+    const title=document.createElement('h2');title.textContent=example.title;
+    const details=document.createElement('p');details.textContent=example.brand+' · '+example.name+(example.subtitle?' · '+example.subtitle:'');
+    const desc=document.createElement('p');desc.textContent=example.caption;
+    const credit=document.createElement('p');credit.className='te-credit';credit.textContent=example.credit;
+    const see=document.createElement('button');
+    see.type='button';see.className='te-detail';
+    if(!street)see.append(picture(kind,1));
+    const seeLabel=document.createElement('span');
+    seeLabel.textContent=street?'Turn to back':example.labels[1];see.append(seeLabel);
+    see.onclick=()=>open(kind,1);
+    caption.append(title,details,desc,credit,see);
+    if(!street&&!patchFiles[kind]){
+      const pending=document.createElement('p');pending.className='te-credit';
+      pending.textContent='TOTEHM patch preview pending.';
+      caption.append(pending);
+    }
+    if(street){
+      const link=document.createElement('a');link.href=collection;
+      link.textContent=quantity()+' · View collection';
+      caption.append(link);
+    }
+    figure.append(button,caption);host.replaceChildren(figure);
+  }
+  return {mount,open,picture,quantity,collection};
+})();
+/* ══ fin Les trois exemples Totehmize ══ */
+
 /* ══ Commandes du sélecteur natif ══ */
 const TOTEHM_VIEWS=(()=>{
   const names={stories:'My Story',objectives:'Objectives',habits:'Habits',repulsions:'Repulsions',visions:'My Vision'};
@@ -11274,7 +11496,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-13-totehmize-losange';
+const BUILD='2026-12-16-totehmize-three-studios';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -16362,7 +16584,19 @@ window.addEventListener('pageshow',e=>{
     };
     body.classList.add('lv-c');
     const tzInfoKey=$('lv-tz-info-key'), tzInfoPanel=$('lv-tz-info');
-    const tzInfo=creerInfoHigher($('lv-totehmize'),tzInfoKey,tzInfoPanel,{placementCSS:true});
+    const tzInfo={fermer:()=>{if(tzInfoPanel.open)tzInfoPanel.close();}};
+    tzInfoKey.onclick=()=>{tzInfoPanel.showModal();tzInfoKey.setAttribute('aria-expanded','true');};
+    tzInfoPanel.querySelector('.tz-info-close').onclick=tzInfo.fermer;
+    tzInfoPanel.addEventListener('close',()=>tzInfoKey.setAttribute('aria-expanded','false'));
+    const collection=tzInfoPanel.querySelector('[data-collection]');
+    collection.href=TOTEHM_EXAMPLES.collection;
+    collection.textContent=TOTEHM_EXAMPLES.quantity();
+    collection.dataset.lvSso='boutique';
+    tzInfoPanel.querySelectorAll('[data-euro-floor]').forEach(cell=>{cell.textContent='€'+CREATION_BUDGET.minimum[cell.dataset.euroFloor]/100;});
+    for(const card of document.querySelectorAll('#lv-totehmize [data-example]')){
+      card.querySelector('.tz-image').append(TOTEHM_EXAMPLES.picture(card.dataset.example,0));
+    }
+    $('lv-totehmize').querySelector('[data-tz-zoom]').onclick=()=>TOTEHM_EXAMPLES.open('streetwear');
 
     function cadrer(el){
       const r=el.getBoundingClientRect();
@@ -16698,7 +16932,7 @@ window.addEventListener('pageshow',e=>{
         button.type='button';button.innerHTML=boxTotehm(k,o,{sansLoupe:true});
         button.onclick=()=>{
           selection={uid,kind:WEAR[k],ref:clefWear(k,o)};
-          choose.textContent='Change your box · '+view.replace('stories','My Story');
+          choose.textContent='Change Element';
           source.close();
         };
         choices.append(button);
@@ -16714,22 +16948,24 @@ window.addEventListener('pageshow',e=>{
     $('tz-picker-close').onclick=()=>source.close();
     source.addEventListener('keydown',e=>e.stopPropagation());
 
-    $('lv').addEventListener('click',async e=>{
+    async function studioLink(e){
       const link=e.target.closest('a[data-lv-sso]');
       if(!link||!me||guest()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
       e.preventDefault();
       const url=new URL(link.href);
-      if(selection&&selection.uid===me.id&&link.closest('#lv-totehmize')){
+      if(selection&&selection.uid===me.id&&link.closest('#lv-totehmize,#lv-tz-info')){
         if(passing)return;
         passing=true;
         const pending=selection;
         const {data,error}=await sb.rpc('totehmization_handoff',{p_box_kind:pending.kind,p_box_ref:pending.ref});
         passing=false;
-        if(error||!data?.token||vue!=='h'||selection!==pending||selection.uid!==me?.id){choose.textContent='Choose your box again';return;}
+        if(error||!data?.token||vue!=='h'||selection!==pending||selection.uid!==me?.id){choose.textContent='Choose your Element again';return;}
         url.searchParams.set('request',data.token);
       }
       ssoVersDomaine(sb,link.dataset.lvSso,url.href);
-    });
+    }
+    $('lv').addEventListener('click',studioLink);
+    tzInfoPanel.addEventListener('click',studioLink);
     /* Retourner le papier : chez moi, mes réglages ; chez un membre, SON verso (18/11) — son offre ou mon année chez lui,
        et la saisie pour chercher un autre écosystème. */
     PAPIER.surVerso=()=>{ if(vue!=='c') return; if(mode==='mine') ouvrirVerso(); else if(MB.nom) chercherIci(MB.nom); };
@@ -16767,7 +17003,7 @@ window.addEventListener('pageshow',e=>{
     const libre=()=>body.classList.contains('gate')&&(!body.classList.contains('entered')||body.classList.contains('folding'))&&!body.classList.contains('is-door')
       &&!sOpen&&!sMoving&&!$('member-window').classList.contains('show')&&!body.classList.contains('is-xo')
       &&!body.matches('.is-tlv,.is-nspot,.is-media-take')
-      &&!body.classList.contains('is-dc');                                              /* le Discover tient ses propres gestes */
+      &&!body.classList.contains('is-dc')&&!document.querySelector('dialog[open]');
     const scrollDiscover=d=>(d==='h'||d==='b')&&porteOuverte()&&vue==='c'&&!bouge&&mode==='mine'&&!inscrit();
     const porteOuverte=()=>body.classList.contains('is-door')&&!inscrit()&&body.classList.contains('gate')&&!body.classList.contains('entered')&&!body.classList.contains('is-dc');
     const discoverDepuisPorte=()=>{ document.activeElement?.blur(); fermerPorte(); DISC.ouvrir(true); };
@@ -16858,7 +17094,7 @@ window.addEventListener('pageshow',e=>{
         const d=e.key==='ArrowLeft'?'g':'d'; if(voisin(d)||visiteurAuCentre()){ e.preventDefault(); demander(d); } else sansVoisin(d);
         return; }
       if(e.key==='Escape'){
-        if(!tzInfoPanel.hidden){ e.preventDefault(); tzInfo.fermer(); tzInfoKey.focus({preventScroll:true}); return; }
+        if(tzInfoPanel.open){ e.preventDefault(); tzInfo.fermer(); tzInfoKey.focus({preventScroll:true}); return; }
         if(vue!=='c'){ e.preventDefault(); aller('c'); }
         else if(mode==='members'){ e.preventDefault(); choisirMode('mine'); } }
     },{capture:true});
@@ -18162,6 +18398,14 @@ function installerBoutonsPerfo(selecteur){
     const sloFini=()=>{ void slo.offsetWidth; slo.classList.remove('no-anim'); };
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!bouge) sloganPour(vue); sloFini(); });
     else requestAnimationFrame(sloFini);
+
+    if(new URLSearchParams(location.search).get('view')==='totehmize'){
+      sesWait().then(()=>{
+        const url=new URL(location.href);
+        url.searchParams.delete('view'); history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+        aller('h');
+      });
+    }
 
     /* La boutique passe par les formulaires habituels et conserve le mode choisi au retour. */
     {

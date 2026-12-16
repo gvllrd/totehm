@@ -197,6 +197,11 @@
       "permanent": false
     },
     {
+      "source": "/luxury.html",
+      "destination": "/luxury",
+      "permanent": false
+    },
+    {
       "source": "/global",
       "destination": "/discover",
       "permanent": true
@@ -210,6 +215,10 @@
     {
       "source": "/new-york",
       "destination": "/"
+    },
+    {
+      "source": "/luxury",
+      "destination": "/artwork"
     },
     {
       "source": "/s/:id/i",

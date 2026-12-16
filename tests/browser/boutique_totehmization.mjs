@@ -43,19 +43,24 @@ try{
     ok(!pg.url().includes(token)&&log.rpc.filter(r=>r.name==='totehmization_redeem').length===1,
       'one-time opaque handoff is removed from the URL');
     ok((await pg.locator('#tz-chantier').innerText()).includes(text),'native element renderer');
-    await pg.locator('#tz-totem').click();
+    await pg.getByRole('button',{name:'Change Element'}).click();
     await pg.locator('[data-bv-view="habits"]').click();
     await pg.locator('#tz-boxes [data-tz-kind="habit"]').filter({hasText:changed}).click();
     ok((await pg.locator('#tz-chantier').innerText()).includes(changed),'the preselected element can be changed');
     await pg.locator('#tz-chantier [data-bp="continue"]').click();
-    const next=()=>pg.locator('.cv-primary').click();
-    await pg.locator('[name=artist]').fill('Artist fixture');await next();
+    const centre=()=>pg.locator('#tz-joy .td-stick').click();
+    const move=direction=>pg.locator('#tz-joy [data-dir='+direction+']').click();
     await pg.locator('[name=title]').fill('Work');
-    await pg.locator('[data-slot=reference] input').first().setInputFiles('boutique/assets/discover/cloth-front.webp');
-    await pg.locator('[data-slot=reference] img').waitFor();await next();
-    await pg.locator('.creation [name=size]').selectOption('M');await next();
-    await pg.locator('[name=signature]').fill('sunrise');await next();
-    await pg.locator('[name=budget]').fill('10000000,37');await next();await next();
+    await pg.locator('[data-slot=reference] input').first().setInputFiles('boutique/assets/totehmize/forever-front.webp');
+    await pg.locator('[data-slot=reference] img').waitFor();
+    await pg.locator('#tz-cl-sizes').getByRole('radio',{name:'M'}).click();
+    await centre();await move('right');
+    await pg.locator('[name=artist]').fill('Artist fixture');
+    await pg.locator('[name=budget]').fill('10000000,37');
+    await centre();await move('up');
+    await pg.locator('[name=signature]').fill('sunrise');
+    await centre();await move('down');
+    await pg.getByRole('button',{name:'Submit your request'}).click();
     await pg.getByText(mobile?'A confirmed TOTEHM Paper is required.':'Request sent. Follow it in My Totehmizations.',{exact:true}).waitFor();
     const call=log.rpc.find(r=>r.name==='totehmization_submit_v2');
     ok(call?.body.p_box_ref===changed&&call.body.p_budget_cents===1000000037&&call.body.p_artist==='Artist fixture'

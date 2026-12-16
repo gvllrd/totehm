@@ -32,11 +32,11 @@ const functions = { 'cloth-art': b => { ART.push(b.name); return { url:'https://
 const geo = url => url.pathname === '/api/geo' ? { status:200, contentType:'application/json', body:'{"country":"FR","lisbon":false}' } : null;
 const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:false, network:geo });
 await pg.goto('https://www.higher.boutique/');
-await pg.waitForFunction(() => window.__totehm_boutique && /47 pieces left/.test(document.querySelector('#sw-col-sold').textContent));
+await pg.waitForFunction(() => window.__totehm_boutique && document.querySelectorAll('#tz-joy [data-dir]').length===4);
 const d = await pg.evaluate(() => window.__totehm_boutique());
 
-ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && !d.member_window && !(await pg.locator('#tz-joy').count()),
-  'la pochette affiche Higher et ses trois touches');
+ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && !d.member_window && await pg.locator('#tz-joy').isVisible(),
+  'la pochette affiche Higher, ses trois touches et le losange');
 // 30/10 (Wah) : « la face verso du [Higher] doit avoir EXACTEMENT les mêmes
 // perforations que la face recto — logique, on retourne la même pièce ». Donc
 // UN SEUL masque dans le document, et les deux faces le référencent.
@@ -77,10 +77,10 @@ ok(dec.focus && dec.v === '0.' && dec.caret === 2 && /251, 213, 202/.test(dec.co
    && dec.dans && dec.papier && dec.ecrit && !dec.plein && dec.large < 260,
   '27/10 · le Higher se retourne SUR PLACE : le nom s\'écrit à son DOS (le même papier perforé), et rien ne passe en plein écran ' + JSON.stringify(dec));
 await pg.screenshot({ path: OUT + '/bq_dos.png' });
-await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique && /47 pieces left/.test(document.querySelector('#sw-col-sold').textContent));
+await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique && document.querySelectorAll('#tz-joy [data-dir]').length===4);
 ok(await pg.locator('#higher-btn,#lisbon-btn,a[href="/market"],a[href="/origins"]').count()===0 && d.club_links === 0,
   'the physical homepage keeps its Cloth paths: no digital-art detour, no Club link');
-ok(d.champion && d.logos === 0, 'Champion garments named without a collaboration mark');
+ok(d.champion && d.logos === 0, '2026 Champion collection names the validated collaboration');
 await pg.screenshot({ path: OUT + '/bq_landing.png' });
 await pg.click('#bq-select');   /* 03/12 · ▭ : le premier appui ouvre SEARCH (le Decode) */
 await pg.waitForFunction(() => document.activeElement === document.querySelector('#decode-q'));

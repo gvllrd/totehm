@@ -1,7 +1,7 @@
 /* ══ Budgets artistiques ══ */
 const CREATION_BUDGET=(()=>{
   // Cents. Contract checked against totehmization_minimum in the SQL tests.
-  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:70000});
+  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:90000});
   const from=kind=>'From €'+minimum[kind]/100;
   const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
   function parse(kind,raw){

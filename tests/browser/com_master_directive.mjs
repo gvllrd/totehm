@@ -27,7 +27,7 @@ try{
   for(const [device,viewport,hasTouch] of [['desktop',{width:1280,height:840},false],['mobile',{width:390,height:844},true]]){
     const settings={viewport,hasTouch};
     for(const mode of ['artwork','streetwear','luxury']){
-      const dest=mode==='artwork'?SPACE:HIGHER;
+      const dest=mode==='streetwear'?HIGHER:SPACE;
       const {pg,log,ctx}=await page(browser,{...settings,dir:'com',origin:COM,session:mode==='artwork',
         tables:{profiles:[{pseudo:'tester'}],totehms:[{user_id:USER.id,habits:[habit],vis:'private'}]},
         rpc:{...shared,my_landing:{signed_in:mode==='artwork',pseudo:'tester'}},
@@ -60,19 +60,19 @@ try{
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!window.__totehm_lv().bouge);
       await pg.locator('#lvn-up').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
-      assert.equal(await pg.locator('#lv-totehmize a svg').count(),4);
+      assert.equal(await pg.locator('#lv-totehmize .tz-card a:visible').count(),3);
       assert.equal(await pg.locator('#lv-h :is(form,input)').count(),0);
-      assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €700/);
+      assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €900/);
       assert.match(await pg.locator('#lv-tz-streetwear').innerText(),/From €300/);
       assert.match(await pg.locator('#lv-tz-hand').innerText(),/From €700/);
       const diamond=await pg.evaluate(()=>{
         const centre=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];};
-        const [info,art,street,hand]=['artwork','streetwear','back','hand'].map(id=>centre(document.getElementById('lv-tz-'+id)));
+        const [art,street,hand]=['artwork','streetwear','hand'].map(id=>centre(document.getElementById('lv-tz-'+id)));
         const el=document.getElementById('gate-asteroid'), [x,y]=centre(el);
         const near=(a,b)=>Math.abs(a-b)<1.5;
         return {
-          sides:art[0]<x&&x<street[0]&&near(art[1],y)&&near(street[1],y)&&near(art[0]+street[0],2*x),
-          vertical:info[1]<y&&y<hand[1]&&near(info[0],x)&&near(hand[0],x),
+          sides:street[0]<x&&x<hand[0]&&near(street[1],hand[1])&&near(street[0]+hand[0],2*x),
+          vertical:art[1]<y&&y<hand[1]&&near(art[0],x),
           visible:getComputedStyle(el).opacity==='1'
         };
       });
@@ -81,9 +81,9 @@ try{
       const info=pg.getByRole('button',{name:'What is Totehmization?'});
       await info.click();
       assert.equal(await info.getAttribute('aria-expanded'),'true');
-      assert(await pg.getByRole('region',{name:'What is Totehmization?'}).isVisible());
+      assert(await pg.getByRole('dialog',{name:'What is Totehmization?'}).isVisible());
       await pg.keyboard.press('Escape');
-      assert.equal(await info.getAttribute('aria-expanded'),'false');
+      await pg.waitForFunction(()=>document.getElementById('lv-tz-info-key').getAttribute('aria-expanded')==='false');
       assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'h');
       await take(pg,'com-totehmize-'+device);
       await pg.locator('#lvn-dn').click();
@@ -97,8 +97,8 @@ try{
       await pg.locator(mode==='luxury'?'#lv-tz-hand':'#lv-tz-'+mode).click();
       await navigation;
       const url=new URL(pg.url());
-      assert.equal(url.pathname,mode==='artwork'?'/artwork':'/');
-      assert.deepEqual([...url.searchParams],mode==='artwork'?[]:[['mode',mode]]);
+      assert.equal(url.pathname,'/'+mode);
+      assert.deepEqual([...url.searchParams],[]);
       assert.equal(new URLSearchParams(url.hash.slice(1)).get('sso'),mode==='artwork'?'a'.repeat(64):null);
       assert.equal(log.rpc.some(x=>x.name==='totehmization_handoff'||x.name==='totehmization_submit'),false);
       assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
@@ -126,19 +126,24 @@ try{
         assert.equal(path,'/artwork?request='+token);
         await pg.goto(SPACE+path+'&fixture=1');
       }
-      if(direct) await unfold(pg,'stories');
-      else{
-        await pg.locator('.creation [data-box]').getByText(habit.t).waitFor();
+      if(!direct){
+        await pg.locator('#art-picked .bp-text').filter({hasText:habit.t}).waitFor();
         assert.equal(new URL(pg.url()).searchParams.has('request'),false);
-        await pg.locator('.cv-close').click();await pg.locator('#tz-totem').click();
+        await pg.getByRole('button',{name:'Change Element'}).click();
         await pg.locator('[data-bv-view="stories"]').click();
-      }
+      }else await unfold(pg,'stories');
       await take(pg,'space-selector-'+(direct?'direct':'handoff')+'-'+device);
       await pg.locator('#art-elements').getByRole('button',{name:new RegExp(story.text)}).click();
+      const centre=()=>pg.locator('#art-joy .td-stick').click();
+      const move=direction=>pg.locator('#art-joy [data-dir='+direction+']').click();
+      await move('right');
       await pg.getByLabel('Artist name',{exact:true}).fill('Artist selected by the member');
-      const next=()=>pg.locator('.cv-primary').click();
-      await next();await next();await pg.locator('[name=signature]').fill('sunrise');await next();
-      await pg.locator('[name=budget]').fill('350000,50');await next();
+      await pg.getByLabel('City',{exact:true}).fill('Lisbon');
+      await pg.getByLabel('Country',{exact:true}).fill('Portugal');
+      await pg.locator('[name=budget]').fill('350000,50');
+      await centre();await move('up');
+      await pg.locator('[name=signature]').fill('sunrise');
+      await centre();await move('down');
       await pg.getByText('Proposed budget · €350000,50',{exact:true}).waitFor();
       await take(pg,'space-review-'+device);
       await pg.getByRole('button',{name:'Submit your request'}).click();
@@ -148,7 +153,8 @@ try{
       }
       await pg.getByText('Your private request has been sent to TOTEHM.',{exact:true}).waitFor();
       assert.deepEqual(log.rpc.filter(x=>x.name==='totehmization_submit_v2').at(-1).body,{
-        p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050,p_creation_name:'sunrise',p_pick:[],p_brief:{shots:[]},p_support_id:null,p_variant_id:null});
+        p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050,
+        p_creation_name:'sunrise',p_pick:[],p_brief:{city:'Lisbon',country:'Portugal',artist_choice:'known',shots:[]},p_support_id:null,p_variant_id:null});
       assert.equal(log.functions.some(f=>f.name.includes('checkout')),false);
       assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
       await ctx.close();
@@ -156,7 +162,7 @@ try{
     }
     const {pg,ctx}=await page(browser,{...settings,dir:'boutique',origin:HIGHER,rpc:shared});
     await pg.goto(HIGHER+'/?mode=streetwear&view=box');
-    await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='left');
+    await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='center');
     await unfold(pg,'stories');
     await take(pg,'higher-direct-'+device);
     await pg.locator('#tz-boxes [data-tz-kind="story"]').click();

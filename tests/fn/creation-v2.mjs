@@ -25,28 +25,58 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   for(const name of ['20261215120000_creation_v2','20261215121000_creation_decode']){
     await db.exec(await read('backend/supabase/migrations/'+name+'.sql'));
   }
+  // An Artwork received before the new floor keeps its €700 budget rules.
+  await as(member);
+  const old=await val("select totehmization_submit_v2('artwork','habit','mine','Artist',70000,'prior-road')");
+  assert.equal(old.status,'requested');
+  await as(null,'postgres');
+  await db.exec(await read('backend/supabase/migrations/20261216114427_totehmization_diamond.sql'));
+  await as(founder);
+  assert.equal((await action(old.id,'qualify')).status,'qualified');
+  assert.equal((await action(old.id,'propose',{budget_cents:70000})).status,'alternative');
+  await as(member);
+  assert.equal((await action(old.id,'accept_proposal')).budget_cents,70000);
+  await action(old.id,'cancel');
   const limits=vm.runInNewContext(await read('tools/creation_budget.js')+'\nCREATION_BUDGET',{document:{querySelectorAll:()=>[]}});
   await as(founder);
   await val("select totehmization_verify_support($1,'Fixture verification')",[cloth]);
   await as(member);
   await assert.rejects(submit('artwork','mine'),/permission denied/);
   const photo=slot=>({path:member+'/'+slot+'/'+edition+'.jpg',height:300,width:400});
-  const brief={title:'Fixture',reference:photo('reference'),support:photo('support'),shots:['ok','wrong']};
+  const country='Portugal', city='Lisbon';
+  const brief={title:'Fixture',reference_artist:'Reference author',reference:photo('reference'),shots:['ok','wrong']};
+  const item={artist_choice:'local',brand:'Louis Vuitton',item:'Monogram Trunk',city,country,support:photo('support'),shots:['ok','wrong']};
+  const ready={streetwear:brief,luxury:item,artwork:{city,country,artist_choice:'local'}};
   for(const slot of ['reference','support']) await sql(`insert into storage.objects values('creation-originals',$1,'{"size":2000,"mimetype":"image/jpeg"}')`,[photo(slot).path]);
-  const send=(kind,cents,b=brief)=>val("select totehmization_submit_v2($1,'habit','mine','Artist',$2,$1,$3,1234,'[]',$4)",[kind,cents,cloth,JSON.stringify(b)]);
+  const send=(kind,cents,b=ready[kind],artist=b.artist_choice==='local'?null:'Artist')=>val(
+    "select totehmization_submit_v2($1,'habit','mine',$5,$2,$1,$3,1234,'[]',$4)",[kind,cents,cloth,JSON.stringify(b),artist]);
   await as(other);
   assert.equal(await val('select count(*)::int from storage.objects'),0);
   assert.equal((await send('luxury',70000)).error,'paper_required');
   await as(member);
-  assert.equal((await send('luxury',70000,{...brief,support:brief.reference})).error,'invalid_media');
+  assert.equal((await send('luxury',70000,{...item,support:brief.reference})).error,'invalid_media');
+  assert.equal((await send('luxury',70000,{...item,brand:'Other'})).error,'invalid_brief');
+  assert.equal((await send('luxury',70000,{...item,item:''})).error,'invalid_brief');
+  assert.equal((await send('artwork',90000,{artist_choice:'local',country})).error,'locality_required');
+  assert.equal((await send('streetwear',30000,{artist_choice:'local'})).error,'locality_required');
+  assert.equal((await send('streetwear',30000,{...brief,reference:null})).error,'invalid_media');
   for(const kind of ['streetwear','artwork','luxury']){
     const min=Number(await val('select totehmization_minimum($1)',[kind]));
     assert.equal(min,limits.minimum[kind]);
     assert.equal(limits.parse(kind,String((min-1)/100)),null);
     assert.equal((await send(kind,min-1)).error,'budget_too_low');
-    const req=await send(kind,min,kind==='artwork'?{}:brief);
+    const req=await send(kind,min);
     assert.equal(req.status,'requested',JSON.stringify(req));
     assert.equal((await send(kind,min)).error,'active_request');
+    const own=(await mine()).find(r=>r.id===req.id);
+    assert.equal(own.minimum_budget_cents,min);
+    if(kind==='streetwear')assert.equal(own.brief.reference_artist,'Reference author');
+    else{
+      assert.equal(own.artist,null);
+      assert.equal(own.brief.city,city);
+      assert.equal(own.brief.reference,undefined);
+      assert.equal((await action(req.id,'share_with_artist')).error,'invalid_transition');
+    }
     if(kind!=='luxury'){await action(req.id,'cancel');continue;}
     const id=req.id, name=(await mine()).find(r=>r.id===id).creation_name;
     assert.equal((await action(id,'qualify')).error,'invalid_transition');
@@ -62,13 +92,16 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
     assert.equal(await val('select paper_id from totehmization_requests where id=$1',[id]),edition);
     assert.deepEqual(await val("select box_snapshot->'shots' from totehmization_requests where id=$1",[id]),[{id:'ok'}]);
     await as(founder);
-    assert.equal((await action(id,'propose',{budget_cents:80000})).status,'alternative');
+    assert.equal((await action(id,'propose',{budget_cents:80000})).error,'invalid_proposal');
+    assert.equal((await action(id,'accept')).status,'accepted');
+    assert.equal((await action(id,'artist_agreement',{note:'Manual agreement reference'})).error,'artist_required');
+    assert.equal((await action(id,'propose',{artist:'Local painter',budget_cents:80000})).status,'alternative');
     await as(member);
     assert.equal((await action(id,'accept_proposal')).status,'accepted');
     await as(founder);
     assert.equal((await action(id,'artist_agreement',{note:'Manual agreement reference'})).status,'artist_agreed');
     const offer={artistic_cents:80000,support_cents:0,delivery_cents:0,fees_cents:0,intermediary_cents:0,vat_cents:0,terms:'Approved scope and return'};
-    assert.equal((await action(id,'quote',{...offer,artistic_cents:69999})).error,'invalid_quote');
+    assert.equal((await action(id,'quote',{...offer,artistic_cents:69999,support_cents:10000})).error,'invalid_quote');
     const {quote}=await action(id,'quote',offer);
     await as(member);
     assert.equal((await action(id,'accept_quote',{quote})).status,'customer_accepted');
@@ -90,7 +123,7 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
     await as(member);
     assert.equal((await val('select creation_dope($1)',[name])).count,1);
     const path=pub.public_id+'/approved.jpg';
-    const release=()=>val("select creation_exhibit($1,'reference',$2,'Fixture license',$3)",
+    const release=()=>val("select creation_exhibit($1,'final',$2,'Fixture license',$3)",
       [id,path,JSON.stringify({reference_artist:'Approved credit',contact:'PRIVATE'})]);
     assert.equal(await release(),false);
     await as(null,'postgres');
@@ -102,7 +135,7 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
     await action(id,'publish_decode');
     await as(null,'anon');
     const released=await decode(name);
-    assert.equal(released.exhibits.reference,path);
+    assert.equal(released.exhibits.final,path);
     assert.equal(released.reference_artist,'Approved credit');
     assert(!JSON.stringify(released).includes('PRIVATE'));
     assert.equal(await val("select count(*)::int from storage.objects"),1);
@@ -119,5 +152,5 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   await as(member);
   await assert.rejects(send('artwork',70000,{}),/permission denied/);
   assert((await mine()).some(r=>r.kind==='luxury'&&r.status==='delivered'));
-  console.log('PASS V2 budgets, Paper, files, legacy closure, private snapshots, logistics, Decode and Dope');
+  console.log('PASS Artistic floors, grandfathered Artwork, local artists, vetted Luxury items, Paper, Decode and Dope');
 }

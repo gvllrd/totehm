@@ -29,9 +29,8 @@ const browser = await launch();
 const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network });
 await pg.goto('https://www.higher.boutique/?mode=totehmize');
 await pg.waitForFunction(() => window.__totehm_boutique?.().tz.on);
-await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key:'PageDown', bubbles:true })));
+await pg.locator('#tz-joy [data-dir=left]').click();
 await pg.waitForTimeout(650);
-if(await pg.isVisible('#tz-kind')) await pg.click('#tz-kind');
 await pg.waitForFunction(() => document.querySelectorAll('#tz-track .tz-model').length === 2
   && document.querySelectorAll('#tz-track .tz-model[data-i="0"] .tz-angles img').length === 3, null, { timeout: 8000 });
 const etat = () => pg.evaluate(() => ({
@@ -39,6 +38,7 @@ const etat = () => pg.evaluate(() => ({
   photo: [...document.querySelectorAll('#tz-a-dots i')].findIndex(i => i.classList.contains('is-on')),
   photos: document.querySelectorAll('#tz-a-dots i').length, titre: document.getElementById('tz-cl-title').textContent }));
 const glisser = async (dx, dy) => {
+  await pg.locator('#tz-viewer').scrollIntoViewIfNeeded();
   const r = await pg.evaluate(() => { const b = document.getElementById('tz-viewer').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
   await pg.mouse.move(r.x, r.y); await pg.mouse.down();
   for(let i = 1; i <= 8; i++){ await pg.mouse.move(r.x + dx * i / 8, r.y + dy * i / 8); await pg.waitForTimeout(16); }

@@ -567,7 +567,7 @@ $('b-words').onclick = async () => {
 /* ══ Budgets artistiques ══ */
 const CREATION_BUDGET=(()=>{
   // Cents. Contract checked against totehmization_minimum in the SQL tests.
-  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:70000});
+  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:90000});
   const from=kind=>'From €'+minimum[kind]/100;
   const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
   function parse(kind,raw){
@@ -620,12 +620,12 @@ async function loadRequests(){
     const brief=r.brief||{};
     return `<article class="pc" data-request-id="${esc(r.id)}">
       <div class="n">${esc(r.creation_name||kind)} · ${esc(label)}</div>
-      <div class="m"><span>${esc(kind)} · ${esc(r.artist)} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
+      <div class="m"><span>${esc(kind)} · ${esc(r.artist||'Local artist requested')} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
       <div class="request-material" style="--skin:${style[r.box.kind]||'#333366'}">
         <span>${esc(r.box.kind)} · ${esc((r.box.is||[]).join(' · '))}</span><b>${esc(r.box.text)}</b>
         ${(r.box.matter||[]).map(o=>`<div>${esc(o.kind)} · ${esc(o.text)}</div>`).join('')}
       </div>
-      <div class="request-consent">${['title','reference_artist','url','brand','model','category','gallery','brief','preferences','format','medium','dimensions','technique']
+      <div class="request-consent">${['title','reference_artist','url','brand','item','model','category','city','country','gallery','brief','preferences','format','medium','dimensions','technique']
         .map(k=>brief[k]?esc(brief[k]):'').filter(Boolean).join(' · ')}</div>
       ${['reference','support'].filter(k=>brief[k]?.path).map(k=>`<button class="btn sm" type="button" data-original="${k}">View ${k}</button>`).join('')}
       ${r.proposal?`<div class="request-consent">Alternative · ${esc(r.proposal.artist)} · ${esc(euro(r.proposal.budget_cents))} · ${esc(r.proposal.note||'')}</div>`:''}
@@ -669,6 +669,8 @@ $('request-queue').addEventListener('click',e=>{
     +'<label>Final quote terms<textarea class="field" name="terms" minlength="8" maxlength="4000" required>'+esc(r.quote?.terms||'')+'</textarea></label>'
     :key==='propose'?'<label>Artist<input class="field" name="artist" minlength="2" maxlength="200" required value="'+esc(r.artist)+'"></label>'
       +'<label>Budget €<input class="field" name="budget" inputmode="decimal" required value="'+esc((r.budget_cents/100).toFixed(2))+'"></label>':'';
+  if(key==='artist_agreement'&&!r.artist) layout.insertAdjacentHTML('beforeend',
+    '<label>Confirmed local artist<input class="field" name="artist" minlength="2" maxlength="200" required></label>');
   if(key!=='quote'&&key!=='research') layout.insertAdjacentHTML('beforeend',`<label>${key==='artist_agreement'?'Confirmed agreement reference':'Decision note'}<textarea class="field" name="note" maxlength="2000" ${['artist_agreement','arrange_collection','complete','return_piece'].includes(key)?'required':''}></textarea></label>`);
   $('request-action-note').textContent='';
   requestEditor.showModal();
@@ -680,9 +682,10 @@ requestEditor.querySelector('form').addEventListener('submit',async e=>{
   const details=Object.fromEntries(new FormData(e.target));
   if(action==='quote') for(const field of Object.keys(QUOTE_FIELDS)) details[field]=cents(details[field]);
   if(action==='propose'){
-    const kind=requestRows.find(row=>row.id===id).kind;
-    details.budget_cents=CREATION_BUDGET.parse(kind,details.budget);delete details.budget;
-    if(!details.budget_cents){dit('request-action-note',CREATION_BUDGET.error(kind),'no');return;}
+    const row=requestRows.find(row=>row.id===id);
+    const minimum=row.minimum_budget_cents||CREATION_BUDGET.minimum[row.kind];
+    details.budget_cents=cents(details.budget);delete details.budget;
+    if(!details.budget_cents||details.budget_cents<minimum){dit('request-action-note','Enter a budget of at least '+euro(minimum)+'.','no');return;}
   }
   if(Object.values(details).some(v=>v===null)){dit('request-action-note','Use whole euros or two decimal places.','no');return;}
   button.disabled=true;

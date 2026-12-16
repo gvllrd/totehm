@@ -14,7 +14,7 @@ import fs from 'node:fs'; import path from 'node:path';
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 const SB = 'https://abujjbkbbiumxrokozph.supabase.co';
 const BUNDLE = fs.readFileSync(new URL('./supabase.mjs', import.meta.url));
-const TYPES = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.css':'text/css', '.mp4':'video/mp4' };
+const TYPES = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.css':'text/css', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.jpeg':'image/jpeg' };
 export const USER = { id:'11111111-1111-4111-8111-111111111111', email:'wah@example.test', aud:'authenticated', role:'authenticated' };
 export async function launch({videoFile}={}){
   const args = ['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required'];
@@ -48,13 +48,14 @@ function interne(dir, f){
   }
   return null;
 }
-export async function page(browser, { dir, origin, rpc = {}, tables = {}, functions = {}, network = null, session = true, totehmPaper = false, viewport = { width:390, height:844 }, geo = { latitude:38.7223, longitude:-9.1393 }, hasTouch = false, deviceScaleFactor = 1 }){
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor, permissions:['geolocation','camera','microphone'], geolocation: geo, hasTouch });
+export async function page(browser, { dir, origin, rpc = {}, tables = {}, functions = {}, network = null, session = true, totehmPaper = false, viewport = { width:390, height:844 }, geo = { latitude:38.7223, longitude:-9.1393 }, hasTouch = false, deviceScaleFactor = 1, ecosystem = false, sessionOrigins = null, recordVideo }){
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor, permissions:['geolocation','camera','microphone'], geolocation: geo, hasTouch, recordVideo });
   const log = { rpc:[], upload:[], functions:[], network:[], tiles:0, other:[], errors:[] };
-  if(session) await ctx.addInitScript(([u]) => {
+  if(session) await ctx.addInitScript(([u,origins]) => {
+    if(origins&&!origins.includes(location.origin))return;
     localStorage.setItem('sb-abujjbkbbiumxrokozph-auth-token', JSON.stringify({ access_token:'test-at', refresh_token:'test-rt', token_type:'bearer',
       expires_in:3600, expires_at: Math.floor(Date.now()/1000) + 3600, user:u }));
-  }, [USER]);
+  }, [USER,sessionOrigins]);
   await ctx.route('**/*', async route => {
     const url = new URL(route.request().url()), req = route.request();
     if(network){const result=await network(url,req,log);if(result) return route.fulfill(result);}
@@ -92,18 +93,19 @@ export async function page(browser, { dir, origin, rpc = {}, tables = {}, functi
       if(p.startsWith('/functions/v1/')){const name=p.slice(14);let body={};try{body=JSON.parse(req.postData()||'{}');}catch{}log.functions.push({name,body});const handler=functions[name];const result=typeof handler==='function'?await handler(body,log):handler;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(result||{})});}
       return route.fulfill({ status:404, body:'' });
     }
-    if(url.origin === origin){
-      if(dir==='space'&&url.pathname==='/api/_origin-world.mjs')return route.fulfill({status:404,body:''});
-      if(dir==='space'&&url.pathname==='/api/origin-world'){
+    const site=ecosystem?HOSTS[url.hostname]:url.origin===origin?dir:null;
+    if(site){
+      if(site==='space'&&url.pathname==='/api/_origin-world.mjs')return route.fulfill({status:404,body:''});
+      if(site==='space'&&url.pathname==='/api/origin-world'){
         if(req.method()!=='POST')return route.fulfill({status:405,body:''});
         if(!session||req.headers().authorization!=='Bearer test-at')return route.fulfill({status:401,body:''});
         if(!totehmPaper)return route.fulfill({status:403,body:''});
         return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(ROOT,'space/api/_origin-world.mjs'))});
       }
-      let f = decodeURIComponent(url.pathname), d = dir;
+      let f = decodeURIComponent(url.pathname), d = site;
       /* 12/10 — les réécritures EXTERNES du vercel.json du domaine (totehm.com sert SPACE et le Club
          sous /x/…) : on sert le fichier du domaine visé, comme Vercel. */
-      const ext = externe(dir, f); if(ext){ d = ext.dir; f = ext.path; }
+      const ext = externe(site, f); if(ext){ d = ext.dir; f = ext.path; }
       if(f.endsWith('/')) f += 'index.html';
       let fp = path.join(ROOT, d, f); if(!path.extname(fp) && fs.existsSync(fp + '.html')) fp += '.html';
       if(!fs.existsSync(fp)){ const r = interne(d, f); if(r){ fp = path.join(ROOT, d, r.endsWith('/') ? r+'index.html' : r); if(!path.extname(fp)) fp += '.html'; } }

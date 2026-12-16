@@ -76,8 +76,8 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   await pg.goto('https://www.higher.boutique/atelier');
   await pg.waitForFunction(() => window.__totehm_atelier);
   const txt = await pg.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
-  ok(/TOTEHM Paper/.test(txt)&&/Artwork from €700/.test(txt)&&/Streetwear from €300/.test(txt),
-    'the partner page describes the Paper and both request formats');
+  ok(/TOTEHM Paper/.test(txt)&&/Artwork from €900/.test(txt)&&/Streetwear from €300/.test(txt)&&/Luxury hand-painting from €700/.test(txt),
+    'the partner page describes the Paper and the three request formats');
   ok(!/55 %|20 %|770 €|city exclusivity|within 48 hours/.test(txt),
     'the page omits former commercial terms and unconfirmed commitments');
   // ⚠️ RIEN QUI NE SOIT VRAI : pas de nom emprunté, pas de « en pourparler avec ».
