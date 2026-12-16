@@ -177,8 +177,10 @@ async function comLaunch(kind){
   await finish('COM → '+kind+' · SSO, sélection reçue, édition et retour au centre');
 }
 async function directStreetwear(){
-  let paper=false;
-  const pg=await setup({origin:higher,rpc:{paper_status:()=>({totehmize:paper})}});
+  let paper=false, approved=false;
+  const pg=await setup({origin:higher,rpc:{
+    paper_status:()=>({totehmize:paper}),totehmization_supports:()=>approved?[cloth]:[]
+  }});
   await pg.goto(higher+'/streetwear');
   await boutiqueReady(pg,'left');
   await unfold(pg,'stories');
@@ -196,19 +198,17 @@ async function directStreetwear(){
   await tap(viewer.getByRole('button',{name:'Close preview'}));
   assert.equal(await pg.locator('#tz-kind').getAttribute('href'),'/streetwear?view=collection');
   await pg.getByText('Limited collection',{exact:true}).waitFor();
+  await pg.getByText('Requests for this garment are awaiting confirmation.').waitFor();
+  await tap(pg.locator('#tz-cl-next'));
+  await pg.getByText('Choose a garment size to continue.').waitFor();
   await tap(pg.getByRole('radio',{name:'M',exact:true}));
-  await tap(pg.locator('#tz-reference summary'));
-  await pg.getByRole('textbox',{name:'Artwork title',exact:true}).fill('Reference fixture');
-  await pg.getByRole('textbox',{name:'Reference artist (optional)'}).fill('Reference author');
-  const upload=pg.locator('#tz-camera-file');
-  await upload.setInputFiles('boutique/assets/totehmize/forever-front.webp');
-  const preview=pg.locator('#tz-camera-preview');
-  await preview.waitFor();
-  await tap(pg.locator('#tz-remove-photo'));
-  await preview.waitFor({state:'hidden'});
-  await upload.setInputFiles('boutique/assets/totehmize/forever-back.webp');
-  await preview.waitFor();
-  await snap('boutique-cloth');
+  await pg.reload();
+  await boutiqueReady(pg,'left');
+  await pg.locator('#tz-chantier .bp-text').filter({hasText:story.text}).waitFor();
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.supports===1);
+  await boutiqueGesture(pg,-1);
+  await boutiqueReady(pg,'up');
+  assert.equal(await pg.getByRole('radio',{name:'M',exact:true}).getAttribute('aria-checked'),'true');
   await tap(pg.locator('#tz-cl-next'));
   await boutiqueReady(pg,'right');
   await pg.locator('#tz-artist-choice').selectOption('local');
@@ -231,6 +231,31 @@ async function directStreetwear(){
   await boutiqueReady(pg,'down');
   await pg.locator('#tz-review-box').getByText(story.text).waitFor();
   await pg.locator('#tz-paper-status').filter({hasText:'Required to submit'}).waitFor();
+  await pg.getByText('Add an artwork title and image').waitFor();
+  await tap(pg.getByRole('button',{name:'Submit your request'}));
+  await boutiqueReady(pg,'up');
+  await pg.getByText('Enter the artwork title.').waitFor();
+  await pg.getByRole('textbox',{name:'Artwork title',exact:true}).fill('Reference fixture');
+  await pg.getByRole('textbox',{name:'Reference artist (optional)'}).fill('Reference author');
+  const upload=pg.locator('#tz-camera-file');
+  await upload.setInputFiles('boutique/assets/totehmize/forever-front.webp');
+  const preview=pg.locator('#tz-camera-preview');
+  await preview.waitFor();
+  await tap(pg.locator('#tz-remove-photo'));
+  await preview.waitFor({state:'hidden'});
+  await upload.setInputFiles('boutique/assets/totehmize/forever-back.webp');
+  await preview.waitFor();
+  await snap('boutique-cloth');
+  await tap(pg.locator('#tz-cl-next'));
+  await boutiqueReady(pg,'right');
+  await tap(next);
+  await boutiqueReady(pg,'name');
+  await tap(pg.locator('#tzv-name [data-next=down]'));
+  await boutiqueReady(pg,'down');
+  await tap(pg.getByRole('button',{name:'Submit your request'}));
+  await pg.getByText('This garment and size are awaiting confirmation. Edit the piece to choose an available size.').waitFor();
+  assert.equal(current.log.upload.length,0);
+  approved=true;
   await tap(pg.getByRole('button',{name:'Submit your request'}));
   await pg.getByText('A confirmed TOTEHM Paper is required to submit.',{exact:true}).waitFor();
   assert.equal(current.log.upload.length,0);

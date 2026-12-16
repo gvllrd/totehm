@@ -1587,6 +1587,7 @@ const PASSAGE=(()=>{
         <div id="tz-cl-title"></div>
         <div id="tz-cl-facts"></div>
         <div class="tz-sizes" id="tz-cl-sizes" role="radiogroup" aria-label="Size"></div>
+        <p class="tz-note" id="tz-size-note" role="status"></p>
       </div>
       <details class="tz-panel" id="tz-reference">
         <summary>Reference artwork</summary>
@@ -3389,7 +3390,7 @@ const TZ=(()=>{
   const propre=v=>String(v||'').trim().toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'').slice(0,14);
 
   let ici='center', ouvert=false, depuisAccueil=false, sortante=null, support=[];
-  let ci=0, ai=0, ANG={}, IMG={}, EN_COURS=false, chargeAtelier=null, verified=new Map(), supportSeq=0;
+  let ci=0, ai=0, ANG={}, IMG={}, EN_COURS=false, chargeAtelier=null, chargeVerification=null, verified;
   let PROJECT=null, editeur=null, reference=null, owner=null;
   const F={support:null,size:'',artist:'',budget:'',artistChoice:'known',gallery:'',city:'',country:'',
            title:'',referenceArtist:'',referenceUrl:'',nameRaw:'',nameOk:false,want:null};
@@ -3399,8 +3400,7 @@ const TZ=(()=>{
   const mot=(id,cls,t)=>{const n=$(id);n.className='tz-note '+(cls||'');n.textContent=t||'';};
 
   /* ── CE QUI EST PRÊT ─────────────────────────────────────────────────────────────────────────── */
-  const available=(s,size)=>tailleDisponible(ME?verified.get(s?.id):s,size);
-  const aCloth=()=>available(F.support,F.size);
+  const aCloth=()=>tailleDisponible(F.support,F.size);
   const choixCloth=()=>aCloth()&&F.support.id===courant()?.id;
   const aReference=()=>!!F.title.trim()&&!!reference&&!preparing&&
     (!F.referenceUrl.trim()||/^https?:\/\//i.test(F.referenceUrl.trim())&&$('tz-reference-url').checkValidity());
@@ -3409,12 +3409,12 @@ const TZ=(()=>{
   const artistReady=()=>local()?F.city.trim().length>=2&&F.country.trim().length>=2:F.artist.trim().length>=2;
   function pret(c){
     if(c==='left') return !!PROJECT&&HIGHER_PROJECT.ready(PROJECT);
-    if(c==='up') return aCloth()&&aReference();
+    if(c==='up') return aCloth();
     if(c==='right') return artistReady()&&!!amount();
     if(c==='name') return F.nameOk;
     return false;
   }
-  const complet=()=>CHOIX.every(pret);
+  const complet=()=>CHOIX.every(pret)&&aReference();
   const apresPiece=()=>pret('left')?'right':'left';
 
   function mesurerPlan(){
@@ -3462,14 +3462,13 @@ const TZ=(()=>{
     const suivante=$('tz-cl-next');
     suivante.dataset.next=apresPiece();
     suivante.setAttribute('aria-label',suivante.dataset.next==='right'?'Continue to artist and budget':'Choose a Totehm element');
-    suivante.disabled=!choixCloth();
     /* Style et nom : la touche reste TAPABLE même incomplète — elle dit alors ce qui manque, au lieu de rester muette. */
     for(const b of suites){ if(b!==suivante){ b.disabled=false; b.setAttribute('aria-disabled',String(!pret(b.closest('.tzv').dataset.pos))); } }
     if(ici==='down'){ peindreRapport(); peindreOrderBtn(); }
   }
   for(const b of suites) b.onclick=()=>{
     if(b.getAttribute('aria-disabled')==='true'){ manque(); return; }
-    if(b.id==='tz-cl-next'&&!aReference()){ manque(); return; }
+    if(b.id==='tz-cl-next'&&!choixCloth()){ manque(); return; }
     placer(b.dataset.next);
   };
   el.addEventListener('click',e=>{
@@ -3495,7 +3494,7 @@ const TZ=(()=>{
   }
   function voisin(d){
     if(d>0){
-      if(ici==='up') return choixCloth()&&aReference()?apresPiece():null;
+      if(ici==='up') return choixCloth()?apresPiece():null;
       if(ici==='left') return !pret('left')?null:pret('up')?'right':'up';
       if((ici==='right'||ici==='name')&&!pret(ici)) return null;
     }
@@ -3503,10 +3502,12 @@ const TZ=(()=>{
   }
   /* 06/12 (Wah) : « la sélection d'un budget est obligatoire ». Un geste vers l'avant sans ce qu'il faut dit CE QUI MANQUE. */
   function manque(){
-    if(ici==='up'&&choixCloth()){
-      $('tz-reference').open=true;
-      mot('tz-ph-note','no','Add the artwork title and image. Use an HTTP or HTTPS source link if you include one.');
-      $('tz-reference').scrollIntoView({block:'nearest'});
+    if(ici==='up'){
+      const size=$('tz-cl-sizes').querySelector('button:not(:disabled)');
+      const message=size?'Choose a garment size to continue.':
+        chargeAtelier&&!support.length?'The collection is loading.':'Choose another garment with an available size.';
+      mot('tz-cl-note','no',message);
+      size?.focus();
     }
     if(ici==='right'){
       mot('tz-st-note','no',!artistReady()?(local()?'Enter a city and country.':'Enter the artist’s name.'):
@@ -3516,7 +3517,7 @@ const TZ=(()=>{
   }
   function aller(d){
     const v=ici==='out'?null:voisin(d);
-    if(!v&&d>0&&libre()&&(ici==='right'||ici==='name')){ manque(); return; }
+    if(!v&&d>0&&libre()&&['up','right','name'].includes(ici)){ manque(); return; }
     if(!v||!libre()) return;
     if(v==='center'&&depuisAccueil) MODE.set('neutre');
     else placer(v);
@@ -3728,7 +3729,7 @@ const TZ=(()=>{
       photosReady(){ if(ici==='down') peindreRapport(); },
       change(){ HIGHER_PROJECT.remember(projet); peindre(); garder(); },
       proceed(p){
-        if(!HIGHER_PROJECT.remember(p)){ editeur.status('Could not keep the selection. Try again.'); return; }
+        HIGHER_PROJECT.remember(p);
         placer(pret('up')?'right':'up');
       }
     });
@@ -3782,7 +3783,8 @@ const TZ=(()=>{
     $('tz-review-mode').textContent='Streetwear';
     slot('cloth',F.support?imageRapport(vues(F.support)[0])+'<span>'+esc(F.support.title)+'</span>'
       +detailRapport(F.size?'Size '+F.size:''):'');
-    slot('reference',reference?imageRapport(reference.src)+detailRapport([F.title,F.referenceArtist].filter(Boolean).join(' · ')):'');
+    slot('reference',reference?imageRapport(reference.src)+detailRapport([F.title,F.referenceArtist].filter(Boolean).join(' · ')):
+      detailRapport('Add an artwork title and image'));
     const artist=local()?'Help me find a local artist':F.artist.trim();
     const context=local()?[F.city,F.country].filter(Boolean).join(', '):F.gallery.trim();
     slot('style',artist||amount()?'<span>'+esc(artist)+'</span>'+detailRapport(context)
@@ -3795,29 +3797,35 @@ const TZ=(()=>{
     if(b.closest('[data-slot=reference]'))$('tz-reference').open=true;
   });
 
-  function entrerCloth(){ chargerSupports(); }
-  async function verifiedSupports(){
-    const seq=++supportSeq, uid=ME?.id;
-    if(!uid) return;
-    const {data,error}=await sb.rpc('totehmization_supports');
-    if(seq!==supportSeq||uid!==ME?.id)return;
-    verified=new Map((!error&&Array.isArray(data)?data:[]).map(row=>[row.id,row]));
-    if(error) mot('tz-cl-note','no','Could not check the available sizes. Try again.');
-    peindreCloth(); peindre();
+  function entrerCloth(){
+    chargerSupports();
+    if(!verified) verifiedSupports();
+  }
+  function verifiedSupports(){
+    if(chargeVerification) return chargeVerification;
+    chargeVerification=(async()=>{
+      const {data,error}=await sb.rpc('totehmization_supports');
+      verified=!error&&Array.isArray(data)?new Map(data.map(row=>[row.id,row])):null;
+      peindreDisponibilite();
+      return verified;
+    })().finally(()=>{chargeVerification=null;});
+    return chargeVerification;
   }
   function chargerSupports(){
     if(support.length||chargeAtelier) return chargeAtelier;
     chargeAtelier=(async()=>{
-      await verifiedSupports();
       const {data,error}=await sb.from('totehm_cloth_support').select('*').eq('active',true).order('position');
       if(error){ mot('tz-cl-note','no','The collection is unavailable. Try again.'); return; }
       support=data||[];
-      await Promise.all(support.map(async s=>{
-        if(!s.storage_folder) return;
-        const images=await photosSupport(sb,s);
-        if(images.length) IMG[s.id]=images;
-      }));
       rendreViewer(); peindreCloth(); peindre();
+      const galleries=await Promise.all(support.map(async s=>{
+        if(!s.storage_folder) return false;
+        const images=await photosSupport(sb,s);
+        if(!images.length) return false;
+        IMG[s.id]=images;
+        return true;
+      }));
+      if(galleries.some(Boolean)){ rendreViewer(); peindreAngles(); }
     })().finally(()=>{chargeAtelier=null;});
     return chargeAtelier;
   }
@@ -3842,22 +3850,37 @@ const TZ=(()=>{
       a.querySelectorAll('img').forEach((im,j)=>{ if(!im.src&&(i===ci||(Math.abs(i-ci)===1&&j===k))) im.src=im.dataset.src; });
     });
   }
-  function peindreCloth(){
-    const s=courant(), n=support.length, L=vues(s).length;
-    $('tz-m-dots').innerHTML=n>1?support.map((_,i)=>'<i'+(i===ci?' class="is-on"':'')+'></i>').join(''):'';
+  function peindreAngles(){
+    const L=vues(courant()).length;
     $('tz-a-dots').innerHTML=L>1?Array.from({length:L},(_,j)=>'<i'+(j===ai?' class="is-on"':'')+'></i>').join(''):'';
+  }
+  function peindreCloth(){
+    const s=courant();
+    $('tz-m-dots').innerHTML=support.length>1?support.map((_,i)=>'<i'+(i===ci?' class="is-on"':'')+'></i>').join(''):'';
+    peindreAngles();
     if(!s){ $('tz-cl-title').textContent=''; $('tz-cl-facts').textContent=''; $('tz-cl-sizes').replaceChildren(); return; }
     const reste=dispo(s), tot=s.max_pieces||0;
     $('tz-cl-title').textContent=s.title||'';
     /* 23/10 : au début, SEULEMENT ce qui reste. Le prix arrive à la fin, dans ORDER. */
     $('tz-cl-facts').textContent=reste>0?reste+' / '+tot+' pieces left':'sold out';
     peindreTailles();
+    peindreDisponibilite();
+  }
+  function peindreDisponibilite(){
+    const row=courant(), confirmed=verified?.get(row?.id);
+    let message='';
+    if(row&&verified===null) message='Size confirmation is temporarily unavailable.';
+    else if(row&&verified&&!confirmed) message='Requests for this garment are awaiting confirmation.';
+    else if(confirmed&&F.support===row&&F.size&&!tailleDisponible(confirmed,F.size)){
+      message='Requests for this size are awaiting confirmation.';
+    }
+    mot('tz-size-note','',message);
   }
   /* 02/11 (Wah) : LA TAILLE EST UNE PROPRIÉTÉ DU VÊTEMENT — un modèle n'a pas les tailles d'un autre. */
   function peindreTailles(){
     const s=courant(), box=$('tz-cl-sizes'); if(!s) return;
     box.innerHTML=tailles(s).map(x=>{
-      const off=!available(s,x);
+      const off=!tailleDisponible(s,x);
       const on=F.support?.id===s.id&&F.size===x;
       return '<button type="button" class="tz-sz'+(on?' is-on':'')+'" data-sz="'+esc(x)+'" role="radio" aria-checked="'
         +on+'"'+(off?' disabled':'')+'>'+esc(x)+'</button>'; }).join('')
@@ -3865,7 +3888,7 @@ const TZ=(()=>{
     box.querySelectorAll('.tz-sz').forEach(b=>b.onclick=()=>{
       F.support=s; F.size=b.dataset.sz; mot('tz-cl-note','','');
       box.querySelectorAll('.tz-sz').forEach(x=>{ x.classList.toggle('is-on',x===b); x.setAttribute('aria-checked',String(x===b)); });
-      peindre(); garder();
+      peindreDisponibilite(); peindre(); garder();
     });
   }
   function modele(d){ const n=ci+d; if(n<0||n>=support.length){ placerViewer(); return; }
@@ -4031,20 +4054,42 @@ const TZ=(()=>{
     $('tz-od-public').textContent='Your request is subject to the artist’s acceptance and your approval of the final quote. Publication in Decode requires separate permission.';
     paperStatus(); peindreOrderBtn();
   }
-  function peindreOrderBtn(){ $('tz-od-go').disabled=EN_COURS||!complet(); }
+  function peindreOrderBtn(){ $('tz-od-go').disabled=EN_COURS; }
+  function demanderReference(){
+    placer('up');
+    $('tz-reference').open=true;
+    const title=$('tz-artwork-title'), url=$('tz-reference-url');
+    if(!F.title.trim()){
+      mot('tz-ph-note','no','Enter the artwork title.');
+      title.focus();
+    }else if(preparing){
+      mot('tz-ph-note','','Preparing your image…');
+    }else if(!reference){
+      mot('tz-ph-note','no','Add the reference artwork image.');
+      touchePhoto.focus();
+    }else{
+      mot('tz-ph-note','no','Use an HTTP or HTTPS source link.');
+      url.focus();
+    }
+  }
   $('tz-od-go').onclick=async()=>{
-    if(EN_COURS||!complet()) return;
+    if(EN_COURS) return;
     if(!ME){ garder(); ECO_AUTH.login(false,'/streetwear'); return; }
     if(PROJECT?.owner!==ME.id||PROJECT.source!=='box'||!PROJECT.includeBox||!PROJECT.box){
-      mot('tz-od-note','no','Choose a TOTEHM element to send a request.'); return;
+      placer('left'); mot('tz-c-note','no','Choose a TOTEHM element to send a request.'); return;
     }
-    const variant=Number(verified.get(F.support.id)?.printful_variant_map[F.size]?.sync_variant_id);
-    if(!Number.isSafeInteger(variant)||variant<=0){
-      mot('tz-od-note','no','Choose an available garment and size.'); return;
+    if(!aCloth()){
+      placer('up'); manque(); return;
+    }
+    if(!aReference()){
+      demanderReference(); return;
+    }
+    for(const step of ['right','name']){
+      if(!pret(step)){ placer(step); manque(); return; }
     }
     const uid=ME.id, image=reference;
     const name=F.nameRaw, box=PROJECT.box, pick=PROJECT.matter.map(value=>({...value}));
-    const budget=amount(), supportId=F.support.id, artist=local()?null:F.artist.trim();
+    const budget=amount(), supportId=F.support.id, size=F.size, artist=local()?null:F.artist.trim();
     const brief={artist_choice:F.artistChoice,title:F.title.trim(),reference_artist:F.referenceArtist.trim(),
       url:F.referenceUrl.trim(),shots:[...PROJECT.shots]};
     if(local())Object.assign(brief,{city:F.city.trim(),country:F.country.trim()});
@@ -4052,6 +4097,16 @@ const TZ=(()=>{
     const path=uid+'/reference/'+image.key;
     EN_COURS=true; peindreOrderBtn(); mot('tz-od-note','','Checking your request…');
     try{
+      const catalog=await verifiedSupports();
+      if(uid!==ME?.id)return;
+      if(!catalog){
+        mot('tz-od-note','no','Could not confirm size availability. Try again.'); return;
+      }
+      const approved=catalog.get(supportId);
+      const variant=Number(approved?.printful_variant_map[size]?.sync_variant_id);
+      if(!tailleDisponible(approved,size)||!Number.isSafeInteger(variant)||variant<=0){
+        mot('tz-od-note','no','This garment and size are awaiting confirmation. Edit the piece to choose an available size.'); return;
+      }
       const paper=await paperStatus();
       if(uid!==ME?.id)return;
       if(paper===null)throw new Error('Paper status unavailable');
@@ -4166,8 +4221,6 @@ const TZ=(()=>{
       peindreArtiste(); effacerFlow();
       if(ouvert)placer('left',false);
     }
-    ++supportSeq; verified.clear();
-    if(support.length) verifiedSupports();
   }
   return {
     ouvrir, rendre, user, allerElement:()=>placer('left',false),
@@ -4236,7 +4289,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-16-pochette-streetwear';
+const BUILD='2026-12-16-pochette-streetwear-sizes';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
