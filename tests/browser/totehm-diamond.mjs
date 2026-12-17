@@ -17,6 +17,9 @@ const totehm={signed_in:true,habits:[habit],objectives:[],objs:{},repulsions:[],
 const front='/assets/totehmize/forever-front.webp';
 const cloth={id:token,title:'Champion S149',image_url:higher+front,max_pieces:12,claimed:1,
   printful_variant_map:{M:{sync_variant_id:1234,availability:'active'}}};
+const styles=['Calçada','Linocut Stack','Perforation'].map((name,i)=>({
+  name,id:'style-'+i,description:'Style details '+i,active:true,status:'active',scope:'streetwear',
+  image_url:higher+front,remaining_capacity:7,position:i+1}));
 const defaults={sso_epoch:1,name_available:true,my_totehm:totehm,my_landing:{signed_in:true,pseudo:'fixture'},
   my_box_matter:({p_kind})=>p_kind==='story'?{text:story.text,matter:{habits:[{text:habit.t}]}}:{text:habit.t,matter:{stories:[story]}},
   my_box_shots:[],totehmization_supports:[cloth],totehmization_mine:[],my_boutique_board:{signed_in:true,cloths:[],luxury:[]},
@@ -28,7 +31,7 @@ async function setup({origin=com,rpc={},session=true,cross=false,historic=false,
   const dir=origin===com?'com':origin===higher?'boutique':'space';
   current=await page(browser,{...settings(),session,sessionOrigins:cross?[com]:null,dir,origin,ecosystem:true,
     recordVideo:video?{dir:join(out,'raw-video'),size:{width:390,height:844}}:undefined,
-    rpc:{...defaults,...rpc},tables:{profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:[habit],vis:'private'}],totehm_cloth_support:[cloth]},
+    rpc:{...defaults,...rpc},tables:{artistic_styles:styles,profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:[habit],vis:'private'}],totehm_cloth_support:[cloth]},
     functions:{'sso-mint':{code},'sso-redeem':{token_hash:'local-sso-proof'}},
     network:(url,request)=>{
       if(historic&&url.origin===higher&&request.isNavigationRequest())return {status:200,body:oldHTML,contentType:'text/html'};
@@ -211,6 +214,17 @@ async function directStreetwear(){
   assert.equal(await pg.getByRole('radio',{name:'M',exact:true}).getAttribute('aria-checked'),'true');
   await tap(pg.locator('#tz-cl-next'));
   await boutiqueReady(pg,'right');
+  const swatches=pg.locator('#tz-styles .tz-style');
+  await swatches.first().waitFor();
+  assert.equal(await swatches.count(),3);
+  assert.equal(await pg.locator('#tz-artist-choice').inputValue(),'studio');
+  await tap(pg.locator('#tz-styles [data-zoom]').first());
+  await pg.getByText('Style details 0').waitFor();
+  await tap(swatches.first());await pg.locator('#tz-styles.is-chosen').waitFor();
+  await tap(swatches.first());await swatches.nth(1).waitFor();
+  await tap(swatches.nth(1));await pg.locator('#tz-styles.is-chosen').waitFor();
+  await pg.waitForTimeout(360);
+  await snap('boutique-style');
   await pg.locator('#tz-artist-choice').selectOption('local');
   await pg.locator('#tz-city').fill('Lisbon');
   await pg.locator('#tz-country').fill('Portugal');
@@ -231,10 +245,9 @@ async function directStreetwear(){
   await boutiqueReady(pg,'down');
   await pg.locator('#tz-review-box').getByText(story.text).waitFor();
   await pg.locator('#tz-paper-status').filter({hasText:'Required to submit'}).waitFor();
-  await pg.getByText('Add an artwork title and image').waitFor();
-  await tap(pg.getByRole('button',{name:'Submit your request'}));
+  await pg.getByText('Linocut Stack',{exact:true}).filter({visible:true}).waitFor();
+  await tap(pg.getByRole('button',{name:'Edit reference artwork'}));
   await boutiqueReady(pg,'up');
-  await pg.getByText('Enter the artwork title.').waitFor();
   await pg.getByRole('textbox',{name:'Artwork title',exact:true}).fill('Reference fixture');
   await pg.getByRole('textbox',{name:'Reference artist (optional)'}).fill('Reference author');
   const upload=pg.locator('#tz-camera-file');
@@ -271,11 +284,42 @@ async function directStreetwear(){
   assert.equal(payload.p_budget_cents,30000);
   assert.equal(payload.p_variant_id,1234);
   assert.equal(payload.p_artist,null);
+  assert.equal(payload.p_brief.style_id,'style-1');
   assert.equal(payload.p_brief.reference_artist,'Reference author');
   assert.equal(payload.p_brief.city,'Lisbon');
   assert.match(payload.p_brief.reference.path,/\/reference\//);
   assert.equal(current.log.upload.length,1);
   await finish('Streetwear · S149, image privée, seuil, Paper, signature et envoi V2');
+}
+async function studio(){
+  const pg=await setup({origin:higher,rpc:{paper_status:{totehmize:true}}});
+  await pg.goto(higher+'/streetwear');await boutiqueReady(pg,'left');
+  await unfold(pg,'stories');
+  await tap(pg.locator('#tz-boxes [data-tz-kind=story]'));
+  await tap(pg.locator('#tz-chantier [data-bp=continue]'));await boutiqueReady(pg,'up');
+  await tap(pg.getByRole('radio',{name:'M',exact:true}));
+  await tap(pg.locator('#tz-cl-next'));await boutiqueReady(pg,'right');
+  assert(await pg.locator('#tz-artist-label').isHidden());
+  await tap(pg.locator('.tz-style').last());
+  await pg.locator('#tz-styles.is-chosen').waitFor();
+  await pg.locator('#tz-bg').fill('432,18');
+  await tap(pg.locator('#tzv-style [data-next=name]'));await boutiqueReady(pg,'name');
+  await pg.locator('#nm-q').fill('mycloth');
+  await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
+  await tap(pg.locator('#tzv-name [data-next=down]'));await boutiqueReady(pg,'down');
+  await tap(pg.getByRole('button',{name:'Submit your request'}));
+  await pg.getByText(/Request sent. Follow it in My Totehmizations/).waitFor();
+  const calls=current.log.rpc.filter(x=>x.name==='totehmization_submit_v2');
+  assert.equal(calls.length,1);
+  const payload=calls[0].body;
+  assert.equal(payload.p_budget_cents,43218);
+  assert.equal(payload.p_artist,null);
+  assert.equal(payload.p_brief.artist_choice,'studio');
+  assert.equal(payload.p_brief.style_id,styles[2].id);
+  assert(!payload.p_brief.reference);
+  assert.equal(current.log.upload.length,0);
+  assert(!current.log.functions.some(x=>x.name.includes('checkout')));
+  await finish('Streetwear · style seul, budget libre, sans artiste ni référence');
 }
 async function direct(kind){
   const lux=kind==='luxury', min=lux?700:900;
@@ -283,6 +327,8 @@ async function direct(kind){
   const pg=await setup({origin:space,rpc:{paper_status:()=>({totehmize:paper})}});
   await pg.goto(space+'/'+kind);
   await ready(pg,'center');
+  assert(await pg.locator('.td-stick').evaluate(el=>Math.abs(el.getBoundingClientRect().left+el.offsetWidth/2-innerWidth/2)<2));
+  assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await snap(kind+'-pochette');
   await unfold(pg,'stories');
   await tap(pg.locator('[data-source-list] button').filter({hasText:story.text}));
@@ -306,22 +352,37 @@ async function direct(kind){
   await snap(kind+'-zoom-detail');
   await tap(viewer.getByRole('button',{name:'Close preview'}));
   if(lux){
-    assert.equal(await piece.locator('[data-slot=reference]').count(),0);
+    await piece.getByText(/Independent hand-painting/).waitFor();
     await piece.locator('[name=item]').fill('Monogram Trunk');
     assert.deepEqual(await piece.locator('[name=brand] option').allTextContents(),['Choose a brand','Hermès','Louis Vuitton','Gucci']);
     await piece.locator('[name=brand]').selectOption('Louis Vuitton');
+    await tap(piece.getByRole('button',{name:'Continue to artist and budget'}));
+    await piece.getByText('Add a photo of your piece.').waitFor();
+    await piece.locator('[name=preferences]').fill('Deep blue');
+    await piece.locator('[name=title]').fill('Reference painting');
     await piece.locator('[data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
   }else{
-    assert.equal(await piece.locator('[data-slot]').count(),0);
+    const formats=piece.locator('[name=format]');
+    assert.equal(await formats.locator('option').count(),8);
+    await formats.selectOption('Sculpture');
+    await piece.locator('[name=dimensions]').fill('70 cm');
+    await tap(piece.locator('summary').filter({hasText:'Add photos'}));
+    await piece.locator('[data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
+    await piece.locator('.cv-snap img:not([hidden])').waitFor();
     await piece.locator('[name=brief]').fill('Explore memory and movement.');
   }
   if(lux)await piece.locator('.cv-snap img:not([hidden])').waitFor();
-  await centre(pg);await move(pg,'right');
+  const proceed=piece.getByRole('button',{name:'Continue to artist and budget'});
+  await tap(proceed);await ready(pg,'right');
+  await tap(pg.locator('#art-artist').getByRole('button',{name:'Back',exact:true}));await ready(pg,'left');
+  await tap(proceed);await ready(pg,'right');
   const artist=pg.locator('.td-panel[data-pos=right]');
   await tap(artist.getByText('Help me find a local artist',{exact:true}));
   assert(await artist.locator('[name=gallery]').isHidden());
   await artist.locator('[name=city]').fill('Lisbon');
   await artist.locator('[name=country]').fill('Portugal');
+  const next=artist.getByRole('button',{name:'Continue to name'});
+  assert(await next.evaluate(el=>el.clientWidth>=80&&el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight));
   const budget=artist.locator('[name=budget]');
   assert.equal(await budget.getAttribute('placeholder'),'From €'+min);
   await budget.fill(String(min-.01));await snap(kind+'-artist');
@@ -334,7 +395,8 @@ async function direct(kind){
   await pg.getByText(new RegExp('Enter a budget of at least €'+min)).waitFor();
   await tap(pg.getByRole('button',{name:'Open Artist'}));await ready(pg,'right');
   await budget.fill(String(min));
-  await centre(pg);await move(pg,'down');
+  await tap(next);await ready(pg,'up');
+  await tap(pg.getByRole('button',{name:'Continue to review'}));await ready(pg,'down');
   assert.match(await pg.locator('.cv-review').innerText(),/Learning to slow down/);
   await tap(submit);await pg.getByText(/confirmed TOTEHM Paper is required to submit/).waitFor();
   assert.equal(current.log.upload.length,0);
@@ -349,7 +411,9 @@ async function direct(kind){
   assert.equal(payload.p_artist,null);assert.equal(payload.p_brief.city,'Lisbon');assert.equal(payload.p_brief.country,'Portugal');
   assert(!payload.p_brief.reference);
   if(lux)assert.match(payload.p_brief.support.path,/\/support\//);
-  assert.equal(current.log.upload.length,kind==='artwork'?0:1);
+  if(lux)assert.equal(payload.p_brief.preferences,'Deep blue');
+  else assert.equal(payload.p_brief.format,'Sculpture');
+  assert.equal(current.log.upload.length,1);
   await finish(kind+' en direct · taille ou support, zoom, artiste, seuil, Paper, envoi');
 }
 async function legacy(){
@@ -393,7 +457,7 @@ async function record(){
 try{
   for(device of ['desktop','mobile']){
     await compare();
-    await comLaunch('streetwear');await directStreetwear();
+    await comLaunch('streetwear');await directStreetwear();await studio();
     for(const kind of ['luxury','artwork']){await comLaunch(kind);await direct(kind);}
     await legacy();await noAccess();
   }

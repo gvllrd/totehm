@@ -620,12 +620,12 @@ async function loadRequests(){
     const brief=r.brief||{};
     return `<article class="pc" data-request-id="${esc(r.id)}">
       <div class="n">${esc(r.creation_name||kind)} · ${esc(label)}</div>
-      <div class="m"><span>${esc(kind)} · ${esc(r.artist||'Local artist requested')} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
+      <div class="m"><span>${esc(kind)} · ${esc(r.artist||(brief.artist_choice==='studio'?'Studio selection':'Local artist requested'))} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
       <div class="request-material" style="--skin:${style[r.box.kind]||'#333366'}">
         <span>${esc(r.box.kind)} · ${esc((r.box.is||[]).join(' · '))}</span><b>${esc(r.box.text)}</b>
         ${(r.box.matter||[]).map(o=>`<div>${esc(o.kind)} · ${esc(o.text)}</div>`).join('')}
       </div>
-      <div class="request-consent">${['title','reference_artist','url','brand','item','model','category','city','country','gallery','brief','preferences','format','medium','dimensions','technique']
+      <div class="request-consent">${['style_name','title','reference_artist','url','brand','item','model','category','city','country','gallery','brief','preferences','format','medium','dimensions','technique']
         .map(k=>brief[k]?esc(brief[k]):'').filter(Boolean).join(' · ')}</div>
       ${['reference','support'].filter(k=>brief[k]?.path).map(k=>`<button class="btn sm" type="button" data-original="${k}">View ${k}</button>`).join('')}
       ${r.proposal?`<div class="request-consent">Alternative · ${esc(r.proposal.artist)} · ${esc(euro(r.proposal.budget_cents))} · ${esc(r.proposal.note||'')}</div>`:''}
@@ -670,7 +670,7 @@ $('request-queue').addEventListener('click',e=>{
     :key==='propose'?'<label>Artist<input class="field" name="artist" minlength="2" maxlength="200" required value="'+esc(r.artist)+'"></label>'
       +'<label>Budget €<input class="field" name="budget" inputmode="decimal" required value="'+esc((r.budget_cents/100).toFixed(2))+'"></label>':'';
   if(key==='artist_agreement'&&!r.artist) layout.insertAdjacentHTML('beforeend',
-    '<label>Confirmed local artist<input class="field" name="artist" minlength="2" maxlength="200" required></label>');
+    '<label>Confirmed artist<input class="field" name="artist" minlength="2" maxlength="200" required></label>');
   if(key!=='quote'&&key!=='research') layout.insertAdjacentHTML('beforeend',`<label>${key==='artist_agreement'?'Confirmed agreement reference':'Decision note'}<textarea class="field" name="note" maxlength="2000" ${['artist_agreement','arrange_collection','complete','return_piece'].includes(key)?'required':''}></textarea></label>`);
   $('request-action-note').textContent='';
   requestEditor.showModal();

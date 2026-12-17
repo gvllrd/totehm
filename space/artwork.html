@@ -9,7 +9,20 @@
   <link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=Quantico&amp;display=swap" rel="stylesheet">
   <style>
-    .space-mode-switch{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;position:relative;z-index:4;margin:108px auto 0;padding:0 16px;font:400 11px/1.5 "Space Mono",monospace}.space-mode-switch a{min-height:44px;display:inline-flex;align-items:center;color:#a6a6b0;text-decoration:none;border-bottom:1px solid transparent}.space-mode-switch a[aria-current="page"]{color:#fff;border-color:#fff}
+    .space-mode-switch{position:fixed;inset:calc(max(12px,env(safe-area-inset-top)) + 79px) 0 auto;z-index:41;
+      display:flex;justify-content:center;gap:18px;font-size:11px;background:#000}
+    .space-mode-switch a{min-height:44px;display:inline-flex;align-items:center;color:#a6a6b0;
+      text-decoration:none;border-bottom:1px solid transparent}
+    .space-mode-switch a[aria-current="page"]{color:#fff;border-color:#fff}
+    #art-plan details{width:min(360px,100%)}
+    #art-plan summary{min-height:44px;cursor:pointer;padding:12px 0}
+    #art-plan details[open] .cv-snap{margin-block:12px}
+    #art-plan .cv-controls button.k2{width:auto;height:auto;min-width:88px;border-radius:0;
+      white-space:nowrap;box-shadow:none;border-bottom:2px solid #626286;background:#22222e}
+    #art-plan .cv-controls button.k2:active{transform:translateY(2px)}
+    #art-plan .cv-controls button.k2:first-child{background:none;border-color:transparent;color:#bdbdc6}
+    #art-plan [data-bp=continue]{width:44px;height:44px;display:grid;place-items:center}
+    #art-plan [data-bp=continue] svg{width:18px;height:18px;fill:currentColor}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     body{margin:0;background:#000;color:#fff;text-align:center;font:400 13px/1.65 'Space Mono',monospace}
@@ -27,7 +40,7 @@
     .space-brand::before{content:'';position:absolute;inset:0;background:#333366;mask:var(--perfo) 0 0/100% 100%}
     .space-brand .sf-lg{z-index:1}
     body:has(#art-plan[data-view=center]:not([hidden])) .space-brand{opacity:0;transform:translateY(9px)}
-    #art-plan{--td-top:calc(max(12px,env(safe-area-inset-top)) + 87px)}
+    #art-plan{--td-top:calc(max(12px,env(safe-area-inset-top)) + 124px)}
     #art-plan h2{margin:0;font:400 15px/1.4 'Space Mono',monospace}
     #art-plan .te-example h2{font-size:17px}
     #art-step{margin:0;color:#b9b9c1}
@@ -43,7 +56,7 @@
     .action{min-height:44px;padding:8px 13px;color:#fff;background:#23232c;border:0;font:inherit;cursor:pointer}
     .action:disabled{opacity:.55;cursor:default}
     .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px auto}
-    #art-requests{width:min(100% - 32px,620px);margin:0 auto;padding:135px 0 40px}
+    #art-requests{width:min(100% - 32px,620px);margin:0 auto;padding:calc(max(12px,env(safe-area-inset-top)) + 141px) 0 40px}
     #art-requests h2{font-size:17px;font-weight:400}
     #art-requests article{padding:18px 0;border-bottom:1px solid #44444c;overflow-wrap:anywhere}
     #art-requests h3{margin:0;font:400 13px/1.5 'Space Mono',monospace}
@@ -268,7 +281,20 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 .td-joy :is(.td-key,.td-stick):focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.td-roll{transition:none}}
 /* ══ fin Losange Totehmize · fe83626 ══ */
-#art-joy{grid-template-rows:40px 48px 40px;gap:0 12px}
+#art-joy{grid-template-rows:56px 48px 56px;gap:0 12px}
+#art-plan .td-panel{bottom:calc(var(--td-bottom) + 164px)}
+#art-joy .td-key:is([data-dir=up],[data-dir=down]){height:56px;gap:5px}
+@media(max-height:520px){
+  body:has(#art-plan:not([hidden])) .space-order-header{display:none}
+  .space-mode-switch{top:0}
+  #art-plan{--td-top:44px}
+  #art-plan .td-panel{bottom:calc(var(--td-bottom) + 52px)}
+  #art-joy{grid-template-columns:repeat(5,auto);grid-template-rows:48px;gap:4px}
+  #art-joy :is(.td-stick,.td-key){grid-area:auto;align-self:center}
+  #art-joy .td-stick{order:1}
+  #art-joy [data-dir=right],#art-joy [data-dir=down]{order:2}
+  #art-joy .td-key span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
 #art-joy .td-key{min-height:44px;gap:6px;border-radius:0;letter-spacing:.14em}
 #art-joy .td-key svg{width:17px;height:17px;padding:8px;stroke:#b0b0ba;
   background:linear-gradient(#404053 0%,#262634 48%,#171721 100%);
@@ -585,6 +611,7 @@ document.querySelectorAll('[data-minimum]').forEach(el=>el.textContent=CREATION_
 /* ══ Demande artistique ══ */
 const TOTEHM_ORDER=(()=>{
   const brands=['Hermès','Louis Vuitton','Gucci'];
+  const formats=['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'];
   const branchName={streetwear:'Streetwear',luxury:'Luxury',artwork:'Artwork'};
   const input=(key,title,attrs='',max=200)=>`<label>${title}<input name="${key}" maxlength="${max}" ${attrs}></label>`;
   const snap=(role,title,street)=>`<div class="cv-snap" data-slot="${role}">
@@ -609,15 +636,26 @@ const TOTEHM_ORDER=(()=>{
       luxury?`<h2>Your piece</h2>${input('item','Item','required minlength="2"')}
       <label>Brand<select name="brand" required><option value="">Choose a brand</option>
       ${brands.map(brand=>'<option>'+brand+'</option>').join('')}</select></label>
-      ${snap('support','Snap your piece',true)}<p class="creation-note">Independent artistic customization. No affiliation with the object’s original brand.</p>`:
+      <p>Upload a photo of your piece or take one now. Required.</p>
+      ${snap('support','Snap your piece',false)}
+      <label>Artistic preferences (optional)<textarea name="preferences" maxlength="1800"></textarea></label>
+      ${input('title','Reference artwork (optional)')}
+      ${input('reference_artist','Reference artist (optional)')}
+      <details><summary>Add a reference image (optional)</summary>${snap('reference','Upload reference',false)}</details>
+      <p>Independent hand-painting. The examples are artistic studies. TOTEHM is not affiliated with Hermès, Louis Vuitton or Gucci.</p>`:
       `<h2>Your artwork</h2><label>Artistic brief (optional)<textarea name="brief" maxlength="1800"></textarea></label>
-      <label>Artistic format<select name="format" required><option value="">Choose your format</option><option value="Small painting">Small painting</option><option value="Medium painting">Medium painting</option><option value="Large painting">Large painting</option><option value="Sculpture">Sculpture</option><option value="Fine-art photography">Fine-art photography</option><option value="Drawing or work on paper">Drawing or work on paper</option><option value="Street-art mural">Street-art mural</option></select></label>${input('dimensions','Dimensions or wall size (optional)')}
-      ${input('medium','Support (optional)')}${input('technique','Technique (optional)')}`;
+      <label>Artistic format<select name="format" required><option value="">Choose your format</option>
+      ${formats.map(format=>'<option>'+format+'</option>').join('')}</select></label>
+      ${input('dimensions','Dimensions (optional)')}
+      ${input('medium','Support (optional)')}${input('technique','Technique (optional)')}
+      <details><summary>Add photos (optional)</summary>
+        ${snap('support','Add a photo',false)}${snap('reference','Add a second photo',false)}</details>`;
     up.innerHTML=`<h2>Name your creation</h2>${signature}${input('signature','Creation name','required pattern="[a-zA-Z0-9_\\-]{2,14}"')}
       <p>2–14 letters, numbers, underscores or hyphens.</p>`;
     right.innerHTML=`<h2>Artist and budget</h2>
       <fieldset class="cv-artist"><legend>Artist</legend>
-        <label><input type="radio" name="artist_choice" value="known" checked> I have an artist in mind</label>
+        ${luxury?'<label><input type="radio" name="artist_choice" value="studio" checked> Let TOTEHM choose</label>':''}
+        <label><input type="radio" name="artist_choice" value="known" ${luxury?'':'checked'}> I have an artist in mind</label>
         <label><input type="radio" name="artist_choice" value="local"> Help me find a local artist</label>
       </fieldset>
       <div class="cv-fields" data-known>${input('artist','Artist name','required minlength="2"')}
@@ -641,7 +679,7 @@ const TOTEHM_ORDER=(()=>{
     let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0;
     function fieldsForArtist(){
       right.querySelector('[data-known]').hidden=!known();
-      const locality=!street||!known();
+      const locality=choice()==='local';
       right.querySelector('[data-locality]').hidden=!locality;
       fields.artist.required=known();
       fields.city.required=fields.country.required=locality;
@@ -725,14 +763,17 @@ const TOTEHM_ORDER=(()=>{
         const {box,matter}=selection.project;
         target.insertAdjacentHTML('beforeend',source.boxHTML(box,matter));
       }else line('Choose an Element at the centre.');
-      line(known()?detail(value('artist'),value('gallery')):'Help me find a local artist');
-      line(detail(value('city'),value('country')));
+      line(known()?detail(value('artist'),value('gallery')):choice()==='local'?'Help me find a local artist':'Artist selected by TOTEHM');
+      if(choice()==='local')line(detail(value('city'),value('country')));
       if(street)line(detail(cloth?.title,cloth?.size,value('preferences'),value('title'),value('reference_artist')));
-      else if(luxury)line(detail(value('brand'),value('item')));
+      else if(luxury){
+        line(detail(value('brand'),value('item')));
+        line(detail(value('preferences'),value('title'),value('reference_artist')));
+      }
       else line(detail(value('brief'),value('format'),value('medium'),value('dimensions'),value('technique')));
       const gallery=document.createElement('div');gallery.className='cv-gallery';target.append(gallery);
       for(const [role,image] of photos){
-        const img=new Image();img.src=image.src;img.alt=role==='support'?'Your piece':'Reference artwork';gallery.append(img);
+        const img=new Image();img.src=image.src;img.alt=kind==='artwork'?'Artwork brief photo':role==='support'?'Your piece':'Reference artwork';gallery.append(img);
       }
       for(const image of selection?.editor.selectedPhotos()||[]){
         selection.editor.photoUrl(image).then(url=>{
@@ -752,9 +793,51 @@ const TOTEHM_ORDER=(()=>{
       button.onclick=()=>plan.dispatchEvent(new CustomEvent('creation-go',{detail:side}));
       note.append(document.createElement('br'),button);
     };
+    const go=side=>plan.dispatchEvent(new CustomEvent('creation-go',{detail:side}));
+    for(const [panel,back,next,label] of [[left,'center','right','artist and budget'],[right,'left','up','name'],[up,'right','down','review'],[down,'up']]){
+      const controls=document.createElement('div');
+      controls.className='cv-controls';
+      const button=(text,side)=>{
+        const key=document.createElement('button');
+        key.type='button';key.className='k2';key.textContent=text;
+        key.onclick=()=>{if(!busy)go(side);};
+        controls.append(key);
+        return key;
+      };
+      button('Back',back);
+      if(next){
+        const proceed=button('Continue',next);
+        proceed.setAttribute('aria-label','Continue to '+label);
+        const warning=document.createElement('p');
+        warning.setAttribute('role','status');
+        panel.append(warning);
+        proceed.onclick=()=>{
+          if(busy)return;
+          warning.textContent='';
+          for(const field of panel.querySelectorAll('input,textarea,select')){
+            if(field.disabled||field.type==='file')continue;
+            if(field.required&&!field.value.trim()||!field.checkValidity()){
+              warning.textContent='Complete the highlighted field.';
+              field.focus();field.reportValidity();return;
+            }
+          }
+          if(panel===left&&pending){warning.textContent='Preparing your photo…';return;}
+          if(panel===left&&luxury&&!photos.has('support')){
+            warning.textContent='Add a photo of your piece.';left.querySelector('.cv-photo').focus();return;
+          }
+          if(panel===right&&!CREATION_BUDGET.parse(kind,value('budget'))){
+            warning.textContent=CREATION_BUDGET.error(kind);fields.budget.focus();return;
+          }
+          go(next);
+        };
+        panel.addEventListener('input',()=>{warning.textContent='';});
+      }
+      panel.append(controls);
+    }
     down.querySelector('form').onsubmit=async event=>{
       event.preventDefault();
-      if(busy||pending)return;
+      if(busy)return;
+      if(pending)return fail('Preparing your photo. Try again in a moment.');
       if(!uid){login();return;}
       const selection=source.selection(),startUid=uid,version=revision;
       const cloth=garment(), artistChoice=choice();
@@ -767,12 +850,12 @@ const TOTEHM_ORDER=(()=>{
       if(!selection)return fail('Choose an Element first.','center');
       if(!/^[a-zA-Z0-9_-]{2,14}$/.test(name))return fail('Choose a name with 2–14 characters.','up');
       if(known()&&artist.length<2)return fail('Enter the artist’s name.','right');
-      if(!known()&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country so we can source an artist.','right');
-      if(kind==='artwork'&&!['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'].includes(brief.format))return fail('Choose one of the seven artwork formats.','left');
+      if(artistChoice==='local'&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country.','right');
       if(!amount)return fail(CREATION_BUDGET.error(kind),'right');
       if(street&&(!cloth?.variant||!brief.title||!photos.has('reference')||!fields.url.checkValidity()))
         return fail('Choose an available garment and size, then add your reference artwork and title.','left');
-      if(luxury&&(!brief.brand||value('item').length<2||!photos.has('support')))
+      if(kind==='artwork'&&!formats.includes(brief.format))return fail('Choose an artwork format.','left');
+      if(luxury&&(!brands.includes(brief.brand)||value('item').length<2||!photos.has('support')))
         return fail('Add your item, its brand and a photo.','left');
       brief.artist_choice=artistChoice;
       brief.shots=[...selection.project.shots];
@@ -1697,15 +1780,30 @@ const order=TOTEHM_ORDER.mount({sb,kind,plan,source,login,onSuccess(){
 const diamond=TOTEHM_DIAMOND.mount({plan,nav:joy,labels:{up:'Name',left:'Piece',right:'Artist',down:'Order'},
   active:()=>!requestsPage,accessible:()=>!requestsPage&&!order.busy()&&!document.querySelector('dialog[open]'),
   onView(view){
-    if(view==='down'&&!submitted)order.review();
+    if(view==='down'&&!submitted){
+      $('art-order').scrollTop=0;order.review();
+    }
     if(view==='center'&&submitted){
       submitted=false;$('art-submitted').hidden=true;$('art-order').querySelector('.creation').hidden=false;
     }
   }
 });
-plan.addEventListener('creation-go',event=>diamond.go(event.detail));
+plan.addEventListener('creation-go',event=>{if(!order.busy())diamond.go(event.detail);});
+document.querySelector('.space-mode-switch').addEventListener('click',async event=>{
+  const link=event.target.closest('a');
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(link.getAttribute('aria-current')||order.busy())return;
+  const destination=new URL(link.href);
+  const box=source.selection()?.project.box;
+  if(box&&authenticated){
+    const {data}=await sb.rpc('totehmization_handoff',{p_box_kind:box.kind,p_box_ref:String(box.ref)});
+    if(data?.token)destination.searchParams.set('request',data.token);
+  }
+  location.assign(destination.href);
+});
 $('art-login').onclick=login;
-const BUILD='2026-12-16-space-atelier';
+const BUILD='2026-12-17-space-choices';
 window.__totehm_space_order=()=>({build:BUILD,kind,view:diamond.view(),element:source.selection()?.project.box.kind||null});
 
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -1739,7 +1837,7 @@ const requests=(()=>{
       else if(request.artist&&!['suspended','declined','cancelled','delivered','payment_review'].includes(stage))
         choices.push(button('share_with_artist','Allow sharing this element with the artist'));
       return '<article data-art-request="'+i+'"><h3>'+escapeText(request.creation_name||label)+' · '+escapeText(request.fulfillment?.replaceAll('_',' ')||stages[stage]||'Status unavailable')+'</h3>'
-        +'<p>'+escapeText(request.artist||'Local artist requested')+' · '+amount(request.budget_cents)+'</p>'
+        +'<p>'+escapeText(request.artist||(request.brief?.artist_choice==='studio'?'TOTEHM selects the artist':'Local artist requested'))+' · '+amount(request.budget_cents)+'</p>'
         +(proposal?'<p>'+escapeText(proposal.artist)+' · '+amount(proposal.budget_cents)+'</p><p>'+escapeText(proposal.note||'')+'</p>':'')
         +(quote?'<dl>'+Object.entries(costs).map(([field,label])=>'<div><dt>'+label+'</dt><dd>'
           +amount(quote[field]||0)+'</dd></div>').join('')+'</dl><p>'+escapeText(quote.terms)+'</p>':'')

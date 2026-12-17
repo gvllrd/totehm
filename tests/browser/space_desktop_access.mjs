@@ -18,6 +18,8 @@ async function assertNotice(pg, network, path) {
   assert.match(await pg.locator('main').innerText(), /3D galleries, sound and controls/);
   assert.equal(await pg.locator('canvas,video,iframe,script').count(), 0);
   assert.equal(await pg.getByRole('link', {name:'Discover TOTEHM Paper'}).getAttribute('href'), '/paper');
+  assert.equal(await pg.getByRole('link',{name:'Original Artwork'}).getAttribute('href'),'/artwork');
+  assert.equal(await pg.getByRole('link',{name:'Luxury Hand-Painting'}).getAttribute('href'),'/luxury');
   assert(!network.some(({ url }) => /\/vendor\/three|\.glb$|\/storage\/v1\/|\/auth\/v1\/|\.mp4$/.test(url.pathname)),
     `Mobile route ${path} must not request the 3D runtime, media, or identity services`);
   console.log('PASS touch-only visitor sees the lightweight desktop notice at ' + path);

@@ -1,6 +1,6 @@
 # Totehmize · Navigation et demandes
 
-16 décembre 2026
+17 décembre 2026
 
 Supabase a enregistré la migration du losange sous `20261216125037`. La fonction `totehmization-checkout` est en version 3.
 
@@ -10,17 +10,17 @@ La vue haute de totehm.com projette autour du Paper animé trois visuels détour
 
 | Branche | Signature | Destination | Budget artistique dès | Point de départ |
 |---|---|---|---:|---|
-| Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement de la curation et œuvre de référence pour une illustration textile assistée par IA |
-| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Element, objet, photo et localité pour une peinture réalisée à la main |
-| Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Element et brief facultatif pour une œuvre originale |
+| Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement, taille et style. Référence facultative |
+| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Element, objet de marque acceptée et photo. Préférences et référence facultatives |
+| Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Element, format et artiste ou recherche locale. Brief, dimensions et photos facultatifs |
 
-Streetwear accueille un artiste local ou international. Luxury et Artwork passent par un artiste local. Le membre indique un nom et, si elle est connue, sa galerie, ou demande une recherche locale avec ville et pays. Les marques Luxury restent Hermès, Louis Vuitton et Gucci. La photo de l’objet et la référence Streetwear restent privées.
+Le studio peut choisir l’artiste en Streetwear et Luxury. Dans les trois parcours, seule une recherche locale exige la ville et le pays. Le membre indique un nom et, si elle est connue, sa galerie, ou demande une recherche locale avec ville et pays. Les marques Luxury restent Hermès, Louis Vuitton et Gucci. La photo de l’objet et la référence Streetwear restent privées.
 
 ## Référence visuelle et interaction
 
-La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Artist et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Cloth accueille l’œuvre de référence sur la touche Snap.
+La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Style et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Le sélecteur issu de `7d66b2f` affiche les trois premières positions actives du catalogue Streetwear partagé. Cloth accueille une référence facultative sur la touche Snap.
 
-Sur Space, Luxury et Artwork reprennent le fond noir, la typographie et les touches en relief de la Boutique. Leur Paper TOTEHM déplie l’Element au centre. Les chevrons du losange historique de `fe83626` ouvrent Name en haut, Piece à gauche, Artist à droite et Order en bas. Le manche de 48 px, le glissé, le clavier et la molette ramènent au même Element. Les vues hors écran sont inertes.
+Sur Space, Luxury et Artwork reprennent le fond noir, la typographie et les touches en relief de la Boutique. Leur Paper TOTEHM déplie l’Element au centre. Les chevrons du losange historique de `fe83626` ouvrent Name en haut, Piece à gauche, Artist à droite et Order en bas. Le manche de 48 px, le glissé, le clavier et la molette ramènent au même Element. Les vues hors écran sont inertes. Chaque étape du formulaire mène à la suivante par Continue. Back revient à la précédente.
 
 Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique de 15 minutes. La destination vérifie la propriété et laisse le choix modifiable avec ses mini-boxes et ses médias.
 
@@ -39,6 +39,7 @@ Chaque média de démonstration garde ses proportions, y compris au zoom. `patch
 ## Routes, données et recette
 
 - `/streetwear` et ses anciens liens de sélection convergent sur la Boutique. `/luxury`, `/luxury.html` et `?mode=luxury` sur la Boutique transmettent vers Space. Ce passage termine d’abord une éventuelle connexion Boutique, puis utilise le pont Space. Les retours des anciennes sessions Checkout restent lisibles. `space/artwork.html` sert les parcours `/artwork` et `/luxury` par réécriture locale au domaine, avec un suivi par branche.
+- La migration `20261217124500_creation_choices.sql` remplace seulement la soumission V2. Elle vérifie les choix, recopie le nom du style depuis le catalogue et contrôle le propriétaire des originaux privés. Les demandes passent dans Conquer et les événements de revue dans `creation_tasks`. Le flux de génération des vêtements payés reste distinct.
 - La migration `20261216114427_totehmization_diamond.sql` conserve la file V2 ainsi que les droits, journaux et consentements. Elle valide la localité, la marque Luxury et les trois minimums. Chaque nouvelle demande conserve son minimum artistique. Les anciens dossiers gardent leur règle et leurs devis. En recherche locale, l’artiste reste à renseigner dans le dossier avant tout accord ou partage.
 - En préproduction, appliquer la migration après les deux migrations V2, publier la fonction de retour Checkout puis tester les trois routes ensemble. Les essais locaux ne déclenchent ni Stripe, ni notifications, ni n8n.
 
@@ -51,3 +52,9 @@ node tests/browser/creation-v2.mjs /tmp/totehm-decode
 ```
 
 Le harnais sert les pages des trois origines localement, simule Supabase et SSO, compare la pochette à `1b53fa8` et enregistre la navigation Chromium. Les captures correspondent aux fenêtres 390 × 844 et 1280 × 840. La capture Space en mouvement suit les touches et les retours du même navigateur tactile.
+
+## Vérification et retour ciblé du 17 décembre
+
+Chromium vérifie les parcours en 390 × 844 et 1280 × 840. En 360 × 740, les quatre demandes de test envoyées par le navigateur à PostgreSQL local couvrent Streetwear avec et sans référence, Luxury et Artwork. Vérifier la file opérateur et le signal de revue sans envoi externe. Les essais n’activent aucun paiement.
+
+En cas de régression, restaurer le domaine concerné à son déploiement précédent et vérifier les empreintes des pages. La base conserve les demandes et les devis. Si le défaut concerne la soumission SQL, rétablir uniquement la définition et les droits de `totehmization_submit_v2` de `20261216114427_totehmization_diamond.sql` dans une migration corrective après retour des deux interfaces.

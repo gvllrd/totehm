@@ -1,6 +1,7 @@
 /* ══ Demande artistique ══ */
 const TOTEHM_ORDER=(()=>{
   const brands=['Hermès','Louis Vuitton','Gucci'];
+  const formats=['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'];
   const branchName={streetwear:'Streetwear',luxury:'Luxury',artwork:'Artwork'};
   const input=(key,title,attrs='',max=200)=>`<label>${title}<input name="${key}" maxlength="${max}" ${attrs}></label>`;
   const snap=(role,title,street)=>`<div class="cv-snap" data-slot="${role}">
@@ -25,15 +26,26 @@ const TOTEHM_ORDER=(()=>{
       luxury?`<h2>Your piece</h2>${input('item','Item','required minlength="2"')}
       <label>Brand<select name="brand" required><option value="">Choose a brand</option>
       ${brands.map(brand=>'<option>'+brand+'</option>').join('')}</select></label>
-      ${snap('support','Snap your piece',false)}`:
+      <p>Upload a photo of your piece or take one now. Required.</p>
+      ${snap('support','Snap your piece',false)}
+      <label>Artistic preferences (optional)<textarea name="preferences" maxlength="1800"></textarea></label>
+      ${input('title','Reference artwork (optional)')}
+      ${input('reference_artist','Reference artist (optional)')}
+      <details><summary>Add a reference image (optional)</summary>${snap('reference','Upload reference',false)}</details>
+      <p>Independent hand-painting. The examples are artistic studies. TOTEHM is not affiliated with Hermès, Louis Vuitton or Gucci.</p>`:
       `<h2>Your artwork</h2><label>Artistic brief (optional)<textarea name="brief" maxlength="1800"></textarea></label>
-      ${input('format','Format (optional)')}${input('dimensions','Dimensions (optional)')}
-      ${input('medium','Support (optional)')}${input('technique','Technique (optional)')}`;
+      <label>Artistic format<select name="format" required><option value="">Choose your format</option>
+      ${formats.map(format=>'<option>'+format+'</option>').join('')}</select></label>
+      ${input('dimensions','Dimensions (optional)')}
+      ${input('medium','Support (optional)')}${input('technique','Technique (optional)')}
+      <details><summary>Add photos (optional)</summary>
+        ${snap('support','Add a photo',false)}${snap('reference','Add a second photo',false)}</details>`;
     up.innerHTML=`<h2>Name your creation</h2>${signature}${input('signature','Creation name','required pattern="[a-zA-Z0-9_\\-]{2,14}"')}
       <p>2–14 letters, numbers, underscores or hyphens.</p>`;
     right.innerHTML=`<h2>Artist and budget</h2>
       <fieldset class="cv-artist"><legend>Artist</legend>
-        <label><input type="radio" name="artist_choice" value="known" checked> I have an artist in mind</label>
+        ${luxury?'<label><input type="radio" name="artist_choice" value="studio" checked> Let TOTEHM choose</label>':''}
+        <label><input type="radio" name="artist_choice" value="known" ${luxury?'':'checked'}> I have an artist in mind</label>
         <label><input type="radio" name="artist_choice" value="local"> Help me find a local artist</label>
       </fieldset>
       <div class="cv-fields" data-known>${input('artist','Artist name','required minlength="2"')}
@@ -57,7 +69,7 @@ const TOTEHM_ORDER=(()=>{
     let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0;
     function fieldsForArtist(){
       right.querySelector('[data-known]').hidden=!known();
-      const locality=!street||!known();
+      const locality=choice()==='local';
       right.querySelector('[data-locality]').hidden=!locality;
       fields.artist.required=known();
       fields.city.required=fields.country.required=locality;
@@ -141,14 +153,17 @@ const TOTEHM_ORDER=(()=>{
         const {box,matter}=selection.project;
         target.insertAdjacentHTML('beforeend',source.boxHTML(box,matter));
       }else line('Choose an Element at the centre.');
-      line(known()?detail(value('artist'),value('gallery')):'Help me find a local artist');
-      line(detail(value('city'),value('country')));
+      line(known()?detail(value('artist'),value('gallery')):choice()==='local'?'Help me find a local artist':'Artist selected by TOTEHM');
+      if(choice()==='local')line(detail(value('city'),value('country')));
       if(street)line(detail(cloth?.title,cloth?.size,value('preferences'),value('title'),value('reference_artist')));
-      else if(luxury)line(detail(value('brand'),value('item')));
+      else if(luxury){
+        line(detail(value('brand'),value('item')));
+        line(detail(value('preferences'),value('title'),value('reference_artist')));
+      }
       else line(detail(value('brief'),value('format'),value('medium'),value('dimensions'),value('technique')));
       const gallery=document.createElement('div');gallery.className='cv-gallery';target.append(gallery);
       for(const [role,image] of photos){
-        const img=new Image();img.src=image.src;img.alt=role==='support'?'Your piece':'Reference artwork';gallery.append(img);
+        const img=new Image();img.src=image.src;img.alt=kind==='artwork'?'Artwork brief photo':role==='support'?'Your piece':'Reference artwork';gallery.append(img);
       }
       for(const image of selection?.editor.selectedPhotos()||[]){
         selection.editor.photoUrl(image).then(url=>{
@@ -168,9 +183,51 @@ const TOTEHM_ORDER=(()=>{
       button.onclick=()=>plan.dispatchEvent(new CustomEvent('creation-go',{detail:side}));
       note.append(document.createElement('br'),button);
     };
+    const go=side=>plan.dispatchEvent(new CustomEvent('creation-go',{detail:side}));
+    for(const [panel,back,next,label] of [[left,'center','right','artist and budget'],[right,'left','up','name'],[up,'right','down','review'],[down,'up']]){
+      const controls=document.createElement('div');
+      controls.className='cv-controls';
+      const button=(text,side)=>{
+        const key=document.createElement('button');
+        key.type='button';key.className='k2';key.textContent=text;
+        key.onclick=()=>{if(!busy)go(side);};
+        controls.append(key);
+        return key;
+      };
+      button('Back',back);
+      if(next){
+        const proceed=button('Continue',next);
+        proceed.setAttribute('aria-label','Continue to '+label);
+        const warning=document.createElement('p');
+        warning.setAttribute('role','status');
+        panel.append(warning);
+        proceed.onclick=()=>{
+          if(busy)return;
+          warning.textContent='';
+          for(const field of panel.querySelectorAll('input,textarea,select')){
+            if(field.disabled||field.type==='file')continue;
+            if(field.required&&!field.value.trim()||!field.checkValidity()){
+              warning.textContent='Complete the highlighted field.';
+              field.focus();field.reportValidity();return;
+            }
+          }
+          if(panel===left&&pending){warning.textContent='Preparing your photo…';return;}
+          if(panel===left&&luxury&&!photos.has('support')){
+            warning.textContent='Add a photo of your piece.';left.querySelector('.cv-photo').focus();return;
+          }
+          if(panel===right&&!CREATION_BUDGET.parse(kind,value('budget'))){
+            warning.textContent=CREATION_BUDGET.error(kind);fields.budget.focus();return;
+          }
+          go(next);
+        };
+        panel.addEventListener('input',()=>{warning.textContent='';});
+      }
+      panel.append(controls);
+    }
     down.querySelector('form').onsubmit=async event=>{
       event.preventDefault();
-      if(busy||pending)return;
+      if(busy)return;
+      if(pending)return fail('Preparing your photo. Try again in a moment.');
       if(!uid){login();return;}
       const selection=source.selection(),startUid=uid,version=revision;
       const cloth=garment(), artistChoice=choice();
@@ -183,11 +240,12 @@ const TOTEHM_ORDER=(()=>{
       if(!selection)return fail('Choose an Element first.','center');
       if(!/^[a-zA-Z0-9_-]{2,14}$/.test(name))return fail('Choose a name with 2–14 characters.','up');
       if(known()&&artist.length<2)return fail('Enter the artist’s name.','right');
-      if((!street||!known())&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country.','right');
+      if(artistChoice==='local'&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country.','right');
       if(!amount)return fail(CREATION_BUDGET.error(kind),'right');
       if(street&&(!cloth?.variant||!brief.title||!photos.has('reference')||!fields.url.checkValidity()))
         return fail('Choose an available garment and size, then add your reference artwork and title.','left');
-      if(luxury&&(!brief.brand||value('item').length<2||!photos.has('support')))
+      if(kind==='artwork'&&!formats.includes(brief.format))return fail('Choose an artwork format.','left');
+      if(luxury&&(!brands.includes(brief.brand)||value('item').length<2||!photos.has('support')))
         return fail('Add your item, its brand and a photo.','left');
       brief.artist_choice=artistChoice;
       brief.shots=[...selection.project.shots];

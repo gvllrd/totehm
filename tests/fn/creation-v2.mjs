@@ -31,6 +31,12 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   assert.equal(old.status,'requested');
   await as(null,'postgres');
   await db.exec(await read('backend/supabase/migrations/20261216114427_totehmization_diamond.sql'));
+  await db.exec(`
+    create table artistic_styles(id uuid primary key,name text,remaining_capacity integer,active boolean,status text,scope text,position integer);
+    insert into artistic_styles values ('${edition}','Test style',3,true,'active','streetwear',1),
+      ('${other}','Sold out',0,true,'active','streetwear',2),('${founder}','Wrong scope',5,true,'active','luxury',3);
+  `);
+  await db.exec(await read('backend/supabase/migrations/20261217124500_creation_choices.sql'));
   await as(founder);
   assert.equal((await action(old.id,'qualify')).status,'qualified');
   assert.equal((await action(old.id,'propose',{budget_cents:70000})).status,'alternative');
@@ -46,7 +52,7 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   const country='Portugal', city='Lisbon';
   const brief={title:'Fixture',reference_artist:'Reference author',reference:photo('reference'),shots:['ok','wrong']};
   const item={artist_choice:'local',brand:'Louis Vuitton',item:'Monogram Trunk',city,country,support:photo('support'),shots:['ok','wrong']};
-  const ready={streetwear:brief,luxury:item,artwork:{city,country,artist_choice:'local'}};
+  const ready={streetwear:brief,luxury:item,artwork:{city,country,artist_choice:'local',format:'Sculpture'}};
   for(const slot of ['reference','support']) await sql(`insert into storage.objects values('creation-originals',$1,'{"size":2000,"mimetype":"image/jpeg"}')`,[photo(slot).path]);
   const send=(kind,cents,b=ready[kind],artist=b.artist_choice==='local'?null:'Artist')=>val(
     "select totehmization_submit_v2($1,'habit','mine',$5,$2,$1,$3,1234,'[]',$4)",[kind,cents,cloth,JSON.stringify(b),artist]);
@@ -60,6 +66,36 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   assert.equal((await send('artwork',90000,{artist_choice:'local',country})).error,'locality_required');
   assert.equal((await send('streetwear',30000,{artist_choice:'local'})).error,'locality_required');
   assert.equal((await send('streetwear',30000,{...brief,reference:null})).error,'invalid_media');
+  const styled={style_id:edition,style_name:'forged',artist_choice:'studio'};
+  for(const invalid of [other,founder,member,null]){
+    assert.equal((await send('streetwear',30000,{...styled,style_id:invalid},null)).error,'style_unavailable');
+  }
+  const first=await send('streetwear',32123,styled,null);
+  assert.equal(first.status,'requested');
+  const stored=(await mine()).find(r=>r.id===first.id);
+  assert.equal(stored.artist,null);
+  assert.equal(stored.brief.style_name,'Test style');
+  assert.equal(stored.brief.reference,undefined);
+  await action(first.id,'cancel');
+  assert.equal((await send('artwork',90000,{format:'Poster'})).error,'invalid_brief');
+  assert.equal((await send('artwork',90000,{format:'Sculpture',artist_choice:'studio'})).error,'invalid_brief');
+  assert.equal((await send('artwork',90000,{format:'Sculpture',support:{...photo('support'),path:other+'/support/'+edition+'.jpg'}})).error,'invalid_media');
+  for(const format of ['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural']){
+    const art=await send('artwork',90000,{format,reference:photo('reference'),support:photo('support'),dimensions:'50 cm'});
+    assert.equal(art.status,'requested',JSON.stringify(art));
+    const visible=(await mine()).find(r=>r.id===art.id).brief;
+    assert.equal(visible.format,format);
+    assert.equal(visible.reference.path,photo('reference').path);
+    assert.equal(visible.support.path,photo('support').path);
+    assert.equal(visible.city,undefined);
+    await action(art.id,'cancel');
+  }
+  const luxe={brand:'Gucci',item:'Bag',artist_choice:'studio',title:'Night',preferences:'Blue'};
+  assert.equal((await send('luxury',70000,luxe,null)).error,'invalid_media');
+  const bag=await send('luxury',70000,{...luxe,support:photo('support'),reference:photo('reference')},null);
+  assert.equal(bag.status,'requested');
+  assert.equal((await mine()).find(r=>r.id===bag.id).brief.preferences,'Blue');
+  await action(bag.id,'cancel');
   for(const kind of ['streetwear','artwork','luxury']){
     const min=Number(await val('select totehmization_minimum($1)',[kind]));
     assert.equal(min,limits.minimum[kind]);

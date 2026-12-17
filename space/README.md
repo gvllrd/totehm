@@ -8,7 +8,7 @@ Règle indispensable : l’œuvre exposée EST la première page canonique de so
 
 | fichier | rôle |
 |---|---|
-| `artwork.html` · `/artwork` et `/luxury` | Deux parcours TOTEHM avec la charte de la pochette Boutique du 14 décembre. Paper perforé et sélecteur d’Element au centre, fond noir et touches PS2 en relief. Le losange ouvre Piece, Artist, Name et Order puis ramène à l’Element. Artwork dès 900 €, brief facultatif. Luxury dès 700 €, marque, objet et photo privée. Ville et pays pour l’artiste local, galerie facultative. SSO et jeton de sélection de COM, suivi privé par branche. |
+| `artwork.html` · `/artwork` et `/luxury` | Accès depuis la galerie et l’accueil mobile `/desktop`. Sélecteur d’Element au centre, losange PS2, Continue et Back. Artwork dès 900 €, sept formats, dimensions et deux photos facultatives. Luxury dès 700 €, Hermès, Louis Vuitton ou Gucci, photo privée de l’objet obligatoire, préférences et référence facultatives. Ville et pays pour une recherche locale. Jeton à usage unique et suivi privé. |
 | `index.html` · `gallery-ui.mjs` · `gallery.css` | entrée immersive, liste accessible et connexion COM |
 | `gallery-lisbon-urbex.mjs` · `gallery-lisbon-urbex-layout.mjs` | salon ouvert, sol unique, fauteuil en cuir, table antique et coffrets ; positions et collisions |
 | `gallery-castle-plan.mjs` · `gallery-castle-fabric.mjs` | château de New York : murs épais, donjon, arches réellement ouvertes et collisions correspondantes |

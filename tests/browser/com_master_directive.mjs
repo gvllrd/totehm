@@ -136,10 +136,11 @@ try{
       await pg.locator('#art-elements').getByRole('button',{name:new RegExp(story.text)}).click();
       const centre=()=>pg.locator('#art-joy .td-stick').click();
       const move=direction=>pg.locator('#art-joy [data-dir='+direction+']').click();
-      await move('right');
+      await move('left');
+      await pg.locator('[name=format]').selectOption('Small painting');
+      await centre();await move('right');
       await pg.getByLabel('Artist name',{exact:true}).fill('Artist selected by the member');
-      await pg.getByLabel('City',{exact:true}).fill('Lisbon');
-      await pg.getByLabel('Country',{exact:true}).fill('Portugal');
+      assert(await pg.getByLabel('City',{exact:true}).isHidden());
       await pg.locator('[name=budget]').fill('350000,50');
       await centre();await move('up');
       await pg.locator('[name=signature]').fill('sunrise');
@@ -154,7 +155,7 @@ try{
       await pg.getByText('Your private request has been sent to TOTEHM.',{exact:true}).waitFor();
       assert.deepEqual(log.rpc.filter(x=>x.name==='totehmization_submit_v2').at(-1).body,{
         p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050,
-        p_creation_name:'sunrise',p_pick:[],p_brief:{city:'Lisbon',country:'Portugal',artist_choice:'known',shots:[]},p_support_id:null,p_variant_id:null});
+        p_creation_name:'sunrise',p_pick:[],p_brief:{format:'Small painting',artist_choice:'known',shots:[]},p_support_id:null,p_variant_id:null});
       assert.equal(log.functions.some(f=>f.name.includes('checkout')),false);
       assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
       await ctx.close();
@@ -162,7 +163,7 @@ try{
     }
     const {pg,ctx}=await page(browser,{...settings,dir:'boutique',origin:HIGHER,rpc:shared});
     await pg.goto(HIGHER+'/?mode=streetwear&view=box');
-    await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='center');
+    await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='left');
     await unfold(pg,'stories');
     await take(pg,'higher-direct-'+device);
     await pg.locator('#tz-boxes [data-tz-kind="story"]').click();
