@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=Quantico&amp;display=swap" rel="stylesheet">
   <style>
+    .space-mode-switch{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;position:relative;z-index:4;margin:108px auto 0;padding:0 16px;font:400 11px/1.5 "Space Mono",monospace}.space-mode-switch a{min-height:44px;display:inline-flex;align-items:center;color:#a6a6b0;text-decoration:none;border-bottom:1px solid transparent}.space-mode-switch a[aria-current="page"]{color:#fff;border-color:#fff}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     body{margin:0;background:#000;color:#fff;text-align:center;font:400 13px/1.65 'Space Mono',monospace}
@@ -528,6 +529,7 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
     </a>
   </header>
   <main>
+    <nav class="space-mode-switch" aria-label="Choose creation type"><a href="/artwork" id="space-mode-artwork">Artwork</a><a href="/luxury" id="space-mode-luxury">Luxury Hand-Painting</a></nav>
     <div class="td-plan" id="art-plan" aria-label="Totehmize">
       <div class="td-roll">
         <section class="td-panel" id="art-form" data-pos="center" tabindex="-1" aria-label="Choose your Element">
@@ -1665,6 +1667,7 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const kind=/^\/luxury(?:\.html)?$/.test(location.pathname)||params.get('mode')==='luxury'?'luxury':'artwork';
 const luxury=kind==='luxury', label=TOTEHM_ORDER.branchName[kind];
+document.getElementById(luxury?'space-mode-luxury':'space-mode-artwork').setAttribute('aria-current','page');
 const route=luxury?'/luxury':'/artwork';
 const payment=params.get('request_payment')||(params.get('paid')==='1'?'complete':params.get('cancel')==='1'?'cancelled':null);
 const requestsPage=params.get('requests')==='1'||payment==='complete'||payment==='cancelled';
