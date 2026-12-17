@@ -767,7 +767,8 @@ const TOTEHM_ORDER=(()=>{
       if(!selection)return fail('Choose an Element first.','center');
       if(!/^[a-zA-Z0-9_-]{2,14}$/.test(name))return fail('Choose a name with 2–14 characters.','up');
       if(known()&&artist.length<2)return fail('Enter the artist’s name.','right');
-      if((!street||!known())&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country.','right');
+      if(!known()&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country so we can source an artist.','right');
+      if(kind==='artwork'&&!['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'].includes(brief.format))return fail('Choose one of the seven artwork formats.','left');
       if(!amount)return fail(CREATION_BUDGET.error(kind),'right');
       if(street&&(!cloth?.variant||!brief.title||!photos.has('reference')||!fields.url.checkValidity()))
         return fail('Choose an available garment and size, then add your reference artwork and title.','left');
