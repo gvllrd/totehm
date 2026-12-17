@@ -338,6 +338,7 @@ async function direct(kind){
     assert.equal(await piece.locator('input:not([type=hidden]):not([type=file]),details,[data-camera]').count(),0);
     assert.doesNotMatch(await piece.innerText(),/Take a photo|Art direction|Reference artwork|Reference artist|Add reference/);
     assert.equal(await camera.locator('svg').getAttribute('viewBox'),'0 0 600 200');
+    assert.equal(await camera.evaluate(el=>getComputedStyle(el,'::before').content),'none');
     assert.equal(await piece.locator('#tz-camera-file').getAttribute('capture'),'environment');
     await tap(pg.locator('#tz-cl-next'));
     await pg.getByText('Add a photo of your piece.').waitFor();
