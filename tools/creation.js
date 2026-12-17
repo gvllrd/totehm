@@ -23,12 +23,28 @@ const TOTEHM_ORDER=(()=>{
       <button type="button" class="atelier-piece" aria-label="Discover 0.timekiller"></button>
       ${options('brand','Brand',brands.map(v=>[v,v]))}
       <div class="atelier-object" hidden>
-        ${snap('support','Snap your piece')}
-        ${line('item','Your piece',200,'autocomplete="off"')}
-        <details><summary>Art direction</summary>
-          ${line('preferences','Your preferences',1800)}${line('title','Reference artwork')}
-          ${line('reference_artist','Reference artist')}${snap('reference','Add reference')}
-        </details>
+        <div class="tz-camera" id="tz-camera-stage" data-slot="support">
+          <img id="tz-camera-preview" alt="Photo preview" hidden>
+          <button type="button" id="tz-camera" class="cv-photo" aria-describedby="tz-camera-hint">
+            <svg id="tz-camera-paper" viewBox="0 0 600 200" aria-hidden="true">
+              <defs><mask id="art-camera-mask"><rect width="600" height="200" fill="white"/>
+      <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+      <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+      <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+    </mask></defs>
+              <g mask="url(#art-camera-mask)">
+                <rect width="600" height="200" fill="#fff" fill-opacity=".075"/>
+                <rect class="tz-camera-guide" x="18" y="18" width="564" height="164" fill="none"
+                  stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/>
+              </g>
+            </svg>
+            <span id="tz-camera-label">Snap your piece</span>
+          </button>
+          <p id="tz-camera-hint"><svg class="tz-warn" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 15 14H1Z"/><path d="M8 6.5v3.5M8 12h.01"/></svg><span>Hermès, Louis Vuitton &amp; Gucci only. Clothing, bags or accessories. No other brand can be totehmized.</span></p>
+          <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
+          <p class="tz-note" data-photo-note role="status"></p>
+          <button type="button" class="tz-quiet-btn" hidden data-remove>Remove photo</button>
+        </div>
       </div>
       <p class="atelier-fine">Independent hand-painting. No affiliation with Hermès, Louis Vuitton or Gucci.</p>`:`
       <h2 class="brand-names">Original Artwork</h2>
@@ -56,7 +72,7 @@ const TOTEHM_ORDER=(()=>{
     down.innerHTML=`<form novalidate>
       <div class="atelier-report"></div><p data-right class="tz-blind"></p>
       <a href="/paper" data-paper hidden>Discover TOTEHM Paper</a>
-      <button type="submit" class="tz-cta">Submit your request</button>
+      <button type="submit" class="tz-cta">Totehmize</button>
       <output class="tz-note" role="status"></output></form>`;
     const all=[piece,right,namePanel,down];
     const fields=Object.fromEntries(all.flatMap(panel=>[...panel.querySelectorAll('input[name]')]).map(el=>[el.name,el]));
@@ -116,7 +132,6 @@ const TOTEHM_ORDER=(()=>{
         if(!luxury&&!formats.includes(value('format')))return 'Choose a format.';
         if(luxury&&!brands.includes(value('brand')))return 'Choose a brand.';
         if(luxury&&!photos.has('support'))return 'Add a photo of your piece.';
-        if(luxury&&value('item').length<2)return 'Name your piece.';
       }
       if(side==='left'&&!source.selection())return 'Choose your Element.';
       if(side==='right'){
@@ -144,9 +159,10 @@ const TOTEHM_ORDER=(()=>{
         label.textContent=initial;feedback.textContent='';
       }
       button.onclick=()=>file.click();
-      slot.querySelector('[data-camera]').onclick=()=>camera.click();
+      const cameraButton=slot.querySelector('[data-camera]');
+      if(cameraButton)cameraButton.onclick=()=>camera.click();
       remove.onclick=reset;
-      file.onchange=camera.onchange=async event=>{
+      const readPhoto=async event=>{
         const item=event.target.files[0];event.target.value='';
         if(!item) return;
         const n=++generation, ext=({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'})[item.type];
@@ -155,7 +171,7 @@ const TOTEHM_ORDER=(()=>{
         try{
           await img.decode();
           if(n!==generation){URL.revokeObjectURL(src);return;}
-          clearPhoto(role);photo.src=src;photo.hidden=remove.hidden=false;label.textContent='Replace image';
+          clearPhoto(role);photo.src=src;photo.hidden=remove.hidden=false;label.textContent=camera?'Replace image':'Retake photo';
           photos.set(role,{src,file:item,width:img.naturalWidth,height:img.naturalHeight,key:crypto.randomUUID()+'.'+ext});
           feedback.textContent='';
         }catch{
@@ -163,6 +179,8 @@ const TOTEHM_ORDER=(()=>{
           if(n===generation)feedback.textContent='This image cannot be opened.';
         }finally{pending--;}
       };
+      file.onchange=readPhoto;
+      if(camera)camera.onchange=readPhoto;
       return reset;
     }
     const resetPhotos=[...piece.querySelectorAll('[data-slot]')].map(bindPhoto);
@@ -214,7 +232,7 @@ const TOTEHM_ORDER=(()=>{
         });
       }
       const details=slot('up',luxury?'Luxury':'Artwork',luxury?
-        detail(value('brand'),value('item'),value('preferences'),value('title'),value('reference_artist')):
+        value('brand'):
         detail(value('format'),value('dimensions'),value('brief')));
       for(const [role,image] of photos){
         const img=new Image();img.src=image.src;img.className='tz-review-image';
@@ -238,7 +256,7 @@ const TOTEHM_ORDER=(()=>{
       const artistChoice=choice();
       const amount=CREATION_BUDGET.parse(kind,value('budget')), name=value('signature');
       const attached=[...photos.entries()];
-      const brief=Object.fromEntries(['title','reference_artist','brand','item','city','country','preferences','format','dimensions','brief']
+      const brief=Object.fromEntries(['brand','city','country','format','dimensions','brief']
         .filter(key=>value(key)&&!fields[key].disabled).map(key=>[key,value(key)]));
       const artist=known()?value('artist'):null;
       note.replaceChildren();
@@ -251,7 +269,7 @@ const TOTEHM_ORDER=(()=>{
       const pick=selection.project.matter.map(item=>({...item}));
       const box=selection.project.box;
       busy=action.disabled=true;
-      note.textContent='Checking your request…';
+      note.textContent='Starting your creation…';
       const valid=()=>uid===startUid&&version===revision;
       try{
         const access=await rights();
@@ -286,7 +304,7 @@ const TOTEHM_ORDER=(()=>{
           box_unavailable:['Choose an available Element.','left'],budget_too_low:[CREATION_BUDGET.error(kind),'right']
         };
         fail(...(errors[data?.error]||['Check your request and try again.']));
-      }catch{if(valid())fail('Could not submit your request. Try again.');}
+      }catch{if(valid())fail('Could not start your creation. Try again.');}
       finally{busy=action.disabled=false;}
     };
     reset();

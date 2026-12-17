@@ -11,10 +11,10 @@ La vue haute de totehm.com projette autour du Paper animé trois visuels détour
 | Branche | Signature | Destination | Budget artistique dès | Point de départ |
 |---|---|---|---:|---|
 | Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement, taille et style puis signature |
-| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Element, objet de marque acceptée et photo. Préférences et référence facultatives |
+| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Element, marque acceptée et photo privée avec « Snap your piece » |
 | Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Element, format et artiste ou recherche locale. Brief, dimensions et photos facultatifs |
 
-Higher confie le choix de l’artiste au studio. Le membre passe du style à la signature. Le récapitulatif annonce le prix de départ du devis et la demande V2 utilise le minimum de 300 €. Sur Space, le membre peut nommer un artiste ou demander une recherche locale avec ville et pays. Luxury permet aussi de laisser le studio choisir. Les marques acceptées sont Hermès, Louis Vuitton et Gucci. La photo de l’objet reste privée.
+Higher confie le choix de l’artiste au studio. Le membre passe du style à la signature. Le récapitulatif annonce le prix de départ du devis et le dossier V2 utilise le minimum de 300 €. La touche Totehmize lance la création. Sur Space, le membre peut nommer un artiste ou demander une recherche locale avec ville et pays. Luxury permet aussi de laisser le studio choisir. Les marques acceptées sont Hermès, Louis Vuitton et Gucci. La photo de l’objet reste privée.
 
 ## Référence visuelle et interaction
 
@@ -39,6 +39,7 @@ Chaque média de démonstration garde ses proportions, y compris au zoom. `patch
 ## Routes, données et recette
 
 - `/streetwear` et ses anciens liens de sélection convergent sur la Boutique. `/luxury`, `/luxury.html` et `?mode=luxury` sur la Boutique transmettent vers Space. Ce passage termine d’abord une éventuelle connexion Boutique, puis utilise le pont Space. Les retours des anciennes sessions Checkout restent lisibles. `space/artwork.html` sert les parcours `/artwork` et `/luxury` par réécriture locale au domaine, avec un suivi par branche.
+- Le dispatch n8n V2 qualifie et oriente les dossiers automatiquement. Voir [Demandes artistiques V2](../backend/n8n/README.md#demandes-artistiques-v2).
 - La migration `20261217124500_creation_choices.sql` remplace seulement la soumission V2. Elle vérifie les choix, recopie le nom du style depuis le catalogue et contrôle le propriétaire des originaux privés. Les demandes passent dans Conquer et les événements de revue dans `creation_tasks`. Le flux de génération des vêtements payés reste distinct.
 - La migration `20261216114427_totehmization_diamond.sql` conserve la file V2 ainsi que les droits, journaux et consentements. Elle valide la localité, la marque Luxury et les trois minimums. Chaque nouvelle demande conserve son minimum artistique. Les anciens dossiers gardent leur règle et leurs devis. En recherche locale, l’artiste reste à renseigner dans le dossier avant tout accord ou partage.
 - En préproduction, appliquer la migration après les deux migrations V2, publier la fonction de retour Checkout puis tester les trois routes ensemble. Les essais locaux ne déclenchent ni Stripe, ni notifications, ni n8n.

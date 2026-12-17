@@ -587,6 +587,23 @@ const REQUEST_ACTIONS={requested:[['qualify','Qualify'],['decline','Decline']],
   quoted:[['quote','Revise quote'],['decline','Decline']],customer_accepted:[['decline','Decline']],
   paid:[['begin_work','Begin production']],in_production:[['deliver','Record delivery']],
   delivered:[['publish_decode','Publish Decode'],['withdraw_decode','Withdraw Decode']],suspended:[['decline','Decline']]};
+const CREATION_ROUTES={
+  streetwear_style:'Review selected style and verified garment',
+  luxury_piece:'Review the photo, material and artist brief',
+  artwork_artist:'Find or verify the artist for this format',
+  artist_agreement:'Confirm the work with the artist',
+  member_alternative:'Await the member’s decision',
+  quote:'Prepare the quote',
+  member_quote:'Await quote approval',
+  payment:'Await verified payment',
+  luxury_collection:'Arrange collection or confirm receipt',
+  production_dossier:'Prepare the paid production dossier',
+  production_tracking:'Track production and delivery',
+  paper_review:'Check Paper access',
+  payment_review:'Reconcile payment',
+  delivered:'Delivered',
+  closed:'Closed',
+};
 const RESEARCH={researching:'Researching',identified:'Representative identified',contacted:'Contacted',
   awaiting_reply:'Awaiting reply',closed:'Research closed'};
 const QUOTE_FIELDS={artistic_cents:'Artistic fee',support_cents:'Garment or support',delivery_cents:'Delivery',
@@ -620,6 +637,7 @@ async function loadRequests(){
     const brief=r.brief||{};
     return `<article class="pc" data-request-id="${esc(r.id)}">
       <div class="n">${esc(r.creation_name||kind)} · ${esc(label)}</div>
+      ${CREATION_ROUTES[r.automation?.route]?`<div class="request-consent">${esc(CREATION_ROUTES[r.automation.route])}</div>`:''}
       <div class="m"><span>${esc(kind)} · ${esc(r.artist||(brief.artist_choice==='studio'?'Studio selection':'Local artist requested'))} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
       <div class="request-material" style="--skin:${style[r.box.kind]||'#333366'}">
         <span>${esc(r.box.kind)} · ${esc((r.box.is||[]).join(' · '))}</span><b>${esc(r.box.text)}</b>

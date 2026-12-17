@@ -8,7 +8,7 @@ Règle indispensable : l’œuvre exposée EST la première page canonique de so
 
 | fichier | rôle |
 |---|---|
-| `artwork.html` · `/artwork` et `/luxury` | Accès depuis la galerie et l’accueil mobile `/desktop`. Touche SELECT Artworks / Luxury. Mêmes touches et déplacements que Higher. Pièce, Element, artiste, signature au dos du Paper et récapitulatif. Artwork dès 900 €, sept formats, dimensions et deux photos facultatives. Luxury dès 700 €, Hermès, Louis Vuitton ou Gucci, photo privée de l’objet obligatoire, préférences et référence facultatives. Ville et pays pour une recherche locale. Jeton à usage unique et suivi privé. |
+| `artwork.html` · `/artwork` et `/luxury` | Accès depuis la galerie et l’accueil mobile `/desktop`. Touche SELECT Artworks / Luxury. Mêmes touches et déplacements que Higher. Pièce, Element, artiste, signature au dos du Paper et récapitulatif. Artwork dès 900 €, sept formats, dimensions et deux photos facultatives. Luxury dès 700 €, Hermès, Louis Vuitton ou Gucci, « Snap your piece » reprend la touche perforée de Higher. Marque et photo privée de l’objet suffisent à cette étape. Ville et pays pour une recherche locale. La touche Totehmize démarre le suivi privé et la qualification dans n8n. Jeton à usage unique. |
 | `index.html` · `gallery-ui.mjs` · `gallery.css` | entrée immersive, liste accessible et connexion COM |
 | `gallery-lisbon-urbex.mjs` · `gallery-lisbon-urbex-layout.mjs` | salon ouvert, sol unique, fauteuil en cuir, table antique et coffrets ; positions et collisions |
 | `gallery-castle-plan.mjs` · `gallery-castle-fabric.mjs` | château de New York : murs épais, donjon, arches réellement ouvertes et collisions correspondantes |

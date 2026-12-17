@@ -1564,7 +1564,7 @@ const PASSAGE=(()=>{
       <p class="tz-blind" id="tz-od-public"></p>
       <p class="tz-blind" id="tz-paper-status" role="status"></p>
       <a class="tz-quiet-btn" id="tz-buy-paper" href="https://www.totehm.space/paper" hidden>Discover TOTEHM Paper</a>
-      <button class="tz-cta" id="tz-od-go" type="button">Submit your request</button>
+      <button class="tz-cta" id="tz-od-go" type="button">Totehmize</button>
       <p class="tz-note" id="tz-od-note" role="status"></p>
     </section>
 
@@ -2572,7 +2572,7 @@ $('decode-q').addEventListener('keydown',e=>{ e.stopPropagation();
 $('decode-q').addEventListener('click',e=>e.stopPropagation());
 /* MON TABLEAU : mes pièces, mes projets luxe, mon compte. Tout vient de la base
    (`my_boutique_board`, mes lignes seules) ; la page n'additionne rien. */
-const REQUEST_STATES={requested:'Request received',qualified:'Qualified',accepted:'Qualification accepted',
+const REQUEST_STATES={requested:'Request received',qualified:'In the atelier',accepted:'Qualification accepted',
   alternative:'Alternative proposed',artist_agreed:'Artist agreement recorded',quoted:'Quote ready',customer_accepted:'Quote accepted',
   paid:'Payment confirmed',in_production:'In production',delivered:'Delivered',declined:'Declined',cancelled:'Cancelled',
   suspended:'On hold · TOTEHM Paper required',payment_review:'Payment in review'};
@@ -3946,7 +3946,6 @@ const TZ=(()=>{
   }
   function entrerOrder(){
     $('tz-od-public').textContent='Design quotes start at €'+CREATION_BUDGET.minimum.streetwear/100+'. You approve the price before payment. Decode requires separate permission.';
-    $('tz-od-go').textContent='Request a quote';
     paperStatus(); peindreOrderBtn();
   }
   function peindreOrderBtn(){ $('tz-od-go').disabled=EN_COURS; }
@@ -3966,7 +3965,7 @@ const TZ=(()=>{
     const name=F.nameRaw, box=PROJECT.box, pick=PROJECT.matter.map(value=>({...value}));
     const supportId=F.support.id, size=F.size;
     const brief={style_id:F.style.id,artist_choice:'studio',shots:[...PROJECT.shots]};
-    EN_COURS=true; peindreOrderBtn(); mot('tz-od-note','','Checking your request…');
+    EN_COURS=true; peindreOrderBtn(); mot('tz-od-note','','Starting your creation…');
     try{
       const catalog=await verifiedSupports();
       if(uid!==ME?.id)return;
@@ -3988,7 +3987,7 @@ const TZ=(()=>{
       if(uid!==ME?.id)return;
       if(error)throw error;
       if(data?.id){
-        effacerFlow(); $('tz-dn-say').textContent='Request sent. Follow it in My Totehmizations.';
+        effacerFlow(); $('tz-dn-say').textContent='Your creation is in the atelier. Follow it in My Totehmizations.';
         placer('out'); return;
       }
       if(data?.error==='style_unavailable'){
@@ -4152,7 +4151,7 @@ const TZ=(()=>{
 })();
 
 /* Diagnostic — des booléens, jamais une valeur de membre. */
-const BUILD='2026-12-17-streetwear-native';
+const BUILD='2026-12-17-streetwear-dispatch';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
   sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),

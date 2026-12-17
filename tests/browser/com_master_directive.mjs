@@ -155,12 +155,12 @@ try{
       await pg.locator('#art-name [data-next=down]').click();
       await pg.locator('.atelier-report:visible').getByText(/€350000,50/).waitFor();
       await take(pg,'space-review-'+device);
-      await pg.getByRole('button',{name:'Submit your request'}).click();
+      await pg.getByRole('button',{name:'Totehmize'}).click();
       if(!owned){
         await pg.getByText('A confirmed TOTEHM Paper is required to submit.',{exact:true}).waitFor();
-        owned=true; await pg.getByRole('button',{name:'Submit your request'}).click();
+        owned=true; await pg.getByRole('button',{name:'Totehmize'}).click();
       }
-      await pg.getByText('Your private request has been sent to TOTEHM.',{exact:true}).waitFor();
+      await pg.getByText('Your creation is in the atelier.',{exact:true}).waitFor();
       assert.deepEqual(log.rpc.filter(x=>x.name==='totehmization_submit_v2').at(-1).body,{
         p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050,
         p_creation_name:'sunrise',p_pick:[],p_brief:{format:'Small painting',artist_choice:'known',shots:[]},p_support_id:null,p_variant_id:null});

@@ -92,4 +92,20 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 @media(prefers-reduced-motion:reduce){#tz-roll,.art-paper{transition:none}}
 @media(max-height:790px){.atelier-piece .te-picture{height:clamp(120px,calc(100dvh - 550px),240px)}.creation,.tzv{gap:9px}}
 @media(max-width:370px){#art-piece .tz-sz{padding:7px 9px;font-size:11px;letter-spacing:.04em}}
+.tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
+.tz-camera[hidden]{display:none}
+/* La tuile d'ajout de la grille de gauche de COM, découpée par le masque du Higher. */
+#tz-camera{display:grid;place-items:center;width:min(100%,300px);padding:0;border:0;border-radius:0;
+  background:none;color:#e0e0e0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  font:700 12px/1.5 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+#tz-camera-paper,#tz-camera-label{grid-area:1/1;pointer-events:none}
+#tz-camera-paper{display:block;width:100%;height:auto}
+#tz-camera-label{position:relative;padding-inline:12px}
+/* La touche garde toujours le Higher perforé ; la photo prise s'affiche au-dessus, à son format d'origine, sans masque ni cadre. */
+#tz-camera-preview{display:block;width:auto;max-width:min(100%,300px);height:auto;max-height:36vh;max-height:36svh}
+#tz-camera-preview[hidden]{display:none}
+#tz-camera-hint{display:flex;align-items:flex-start;gap:8px;max-width:280px;margin:0;padding:0 6px;color:#a6a6b0;font:400 11px/1.6 'Space Mono',monospace;text-align:left}
+#tz-camera-hint .tz-warn{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:#e0e0e0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#tz-camera:disabled{opacity:.5;cursor:wait}
+#tz-camera:focus-visible{outline:1px dashed #b6b6c4;outline-offset:3px}
 /* ══ fin Présentation de la demande artistique ══ */

@@ -43,6 +43,9 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   await as(member);
   assert.equal((await action(old.id,'accept_proposal')).budget_cents,70000);
   await action(old.id,'cancel');
+  await as(null,'postgres');
+  await db.exec(await read('backend/supabase/migrations/20261217164000_creation_dispatch.sql'));
+  const dispatch=id=>val('select creation_dispatch($1,100)',[id]);
   const limits=vm.runInNewContext(await read('tools/creation_budget.js')+'\nCREATION_BUDGET',{document:{querySelectorAll:()=>[]}});
   await as(founder);
   await val("select totehmization_verify_support($1,'Fixture verification')",[cloth]);
@@ -51,7 +54,7 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   const photo=slot=>({path:member+'/'+slot+'/'+edition+'.jpg',height:300,width:400});
   const country='Portugal', city='Lisbon';
   const brief={title:'Fixture',reference_artist:'Reference author',reference:photo('reference'),shots:['ok','wrong']};
-  const item={artist_choice:'local',brand:'Louis Vuitton',item:'Monogram Trunk',city,country,support:photo('support'),shots:['ok','wrong']};
+  const item={artist_choice:'local',brand:'Louis Vuitton',city,country,support:photo('support'),shots:['ok','wrong']};
   const ready={streetwear:brief,luxury:item,artwork:{city,country,artist_choice:'local',format:'Sculpture'}};
   for(const slot of ['reference','support']) await sql(`insert into storage.objects values('creation-originals',$1,'{"size":2000,"mimetype":"image/jpeg"}')`,[photo(slot).path]);
   const send=(kind,cents,b=ready[kind],artist=b.artist_choice==='local'?null:'Artist')=>val(
@@ -113,6 +116,19 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
       assert.equal(own.brief.reference,undefined);
       assert.equal((await action(req.id,'share_with_artist')).error,'invalid_transition');
     }
+    await assert.rejects(dispatch('member-fixture'),/permission denied/);
+    await as(null,'service_role');
+    const receipt=await dispatch('first-fixture');
+    const route={streetwear:'streetwear_style',luxury:'luxury_piece',artwork:'artwork_artist'}[kind];
+    assert(receipt.routes.includes(route),JSON.stringify(receipt));
+    assert(!JSON.stringify(receipt).includes(req.id));
+    await dispatch('drain-qualification');
+    assert.equal((await dispatch('replay-fixture')).processed,0);
+    await as(founder);
+    let queued=(await val('select totehmization_queue()')).find(x=>x.id===req.id);
+    assert.equal(queued.status,'qualified');
+    assert.equal(queued.automation.route,route);
+    await as(member);
     if(kind!=='luxury'){await action(req.id,'cancel');continue;}
     const id=req.id, name=(await mine()).find(r=>r.id===id).creation_name;
     assert.equal((await action(id,'qualify')).error,'invalid_transition');
@@ -122,7 +138,6 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
     assert(tasks.rows.some(x=>x.action==='submit'&&x.request_id===id));
     assert(!JSON.stringify(tasks.rows).includes('Artist'));
     await as(founder);
-    await action(id,'qualify');
     assert.equal((await action(id,'propose',{budget_cents:69999})).error,'invalid_proposal');
     await as(null,'postgres');
     assert.equal(await val('select paper_id from totehmization_requests where id=$1',[id]),edition);
@@ -146,6 +161,7 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
     assert.equal(ticket.amount,80000);
     assert.equal(await val("select totehmization_checkout_bind($1,$2,$3,'cs_local')",[member,id,ticket.attempt]),true);
     assert.equal((await val("select totehmization_payment_settle($1,'cs_local','pi_local',80000,'eur',true)",[id])).status,'paid');
+    assert((await dispatch('paid-fixture')).routes.includes('luxury_collection'));
     await as(founder);
     assert.equal((await action(id,'begin_work')).error,'invalid_transition');
     for(const a of ['arrange_collection','receive_piece','begin_work','complete','return_piece','deliver']){
@@ -188,5 +204,6 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   await as(member);
   await assert.rejects(send('artwork',70000,{}),/permission denied/);
   assert((await mine()).some(r=>r.kind==='luxury'&&r.status==='delivered'));
+  console.log('PASS Automatic intake for all branches, durable deduplication, paid Luxury routing and role restrictions');
   console.log('PASS Artistic floors, grandfathered Artwork, local artists, vetted Luxury items, Paper, Decode and Dope');
 }

@@ -158,6 +158,8 @@ Depuis la racine, le test local du pilote s’exécute avec `deno test --node-mo
 
 ## Demandes artistiques V2
 
-`workflows/n8n_creation_review.json` est un sous-workflow inactif, sans identifiant de connexion ni destination externe. Entrée par décision issue de `creation_tasks` avec le rôle serveur. Il prépare une tâche humaine identifiée par `creation:<event_id>`. Il ne contacte personne. Le consommateur devra mémoriser les clés traitées, relire les consentements et contrôler le dossier signé avant toute exécution. Recette avec `node tests/n8n/creation-review.mjs`.
+`workflows/n8n_creation_dispatch.js` traite les dossiers V2 Streetwear, Luxury et Artwork chaque minute. La fonction de service `creation_dispatch` lit les décisions commises, qualifie les dossiers recevables et journalise leur orientation avec l’identifiant d’exécution n8n. Les exécutions concurrentes et répétées ne dupliquent pas une décision. Conquer affiche la prochaine action. Aucun original ni texte de box ne sort de la base pendant ce traitement.
 
-Les flux historiques A à F, L et M restent indépendants. Le transfert d’une illustration approuvée vers la fabrication Streetwear attend une validation distincte. [Procédure et limites](../../TOTEHM_OS/TOTEHMISATION_V2.md).
+La qualification est le contrôle d’entrée. L’accord de l’artiste, les conditions du devis et sa validation suivent les étapes métier existantes. A–F, L et M servent les commandes historiques. La file V2 prépare la suite après règlement confirmé. Aucun dispatch vers Printful ni vers un artiste par ce workflow.
+
+Recette avec `node tests/fn/totehmization-sql.mjs`, `node tests/n8n/streetwear/offline.mjs` et les exécutions de Creation dispatch V2. Pour suspendre l’automatisation V2, dépublier le workflow. Les décisions en attente restent dans le journal et reprennent à la réactivation. Le routeur hors ligne `n8n_creation_review.json` sert de référence pour les anciennes tâches de revue.
