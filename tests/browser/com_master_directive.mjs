@@ -131,21 +131,29 @@ try{
         assert.equal(new URL(pg.url()).searchParams.has('request'),false);
         await pg.getByRole('button',{name:'Change Element'}).click();
         await pg.locator('[data-bv-view="stories"]').click();
-      }else await unfold(pg,'stories');
+      }else{
+        await pg.locator('[data-value="Small painting"]').click();
+        await pg.locator('#tz-cl-next').click();
+        await unfold(pg,'stories');
+      }
       await take(pg,'space-selector-'+(direct?'direct':'handoff')+'-'+device);
       await pg.locator('#art-elements').getByRole('button',{name:new RegExp(story.text)}).click();
-      const centre=()=>pg.locator('#art-joy .td-stick').click();
-      const move=direction=>pg.locator('#art-joy [data-dir='+direction+']').click();
-      await move('left');
-      await pg.locator('[name=format]').selectOption('Small painting');
-      await centre();await move('right');
-      await pg.getByLabel('Artist name',{exact:true}).fill('Artist selected by the member');
-      assert(await pg.getByLabel('City',{exact:true}).isHidden());
-      await pg.locator('[name=budget]').fill('350000,50');
-      await centre();await move('up');
-      await pg.locator('[name=signature]').fill('sunrise');
-      await centre();await move('down');
-      await pg.getByText('Proposed budget · €350000,50',{exact:true}).waitFor();
+      await pg.locator('#art-picked [data-bp=continue]').click();
+      if(!direct){
+        await pg.locator('[data-value="Small painting"]').click();
+        await pg.locator('#tz-cl-next').click();
+      }
+      const artist=pg.locator('#art-artist [data-order=artwork]');
+      await artist.locator('[data-value=known]').click();
+      await artist.locator('[name=artist]').fill('Artist selected by the member');
+      assert(await artist.locator('[name=city]').isHidden());
+      await artist.locator('[data-set-budget]').click();
+      await artist.locator('[name=budget]').fill('350000,50');
+      await pg.locator('#art-artist [data-next=name]').click();
+      await pg.locator('[name=signature]:visible').fill('sunrise');
+      await pg.locator('#art-signatures .tz-note.ok:visible').waitFor();
+      await pg.locator('#art-name [data-next=down]').click();
+      await pg.locator('.atelier-report:visible').getByText(/€350000,50/).waitFor();
       await take(pg,'space-review-'+device);
       await pg.getByRole('button',{name:'Submit your request'}).click();
       if(!owned){

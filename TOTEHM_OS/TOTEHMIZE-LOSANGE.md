@@ -10,17 +10,17 @@ La vue haute de totehm.com projette autour du Paper animé trois visuels détour
 
 | Branche | Signature | Destination | Budget artistique dès | Point de départ |
 |---|---|---|---:|---|
-| Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement, taille et style. Référence facultative |
+| Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement, taille et style puis signature |
 | Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Element, objet de marque acceptée et photo. Préférences et référence facultatives |
 | Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Element, format et artiste ou recherche locale. Brief, dimensions et photos facultatifs |
 
-Le studio peut choisir l’artiste en Streetwear et Luxury. Dans les trois parcours, seule une recherche locale exige la ville et le pays. Le membre indique un nom et, si elle est connue, sa galerie, ou demande une recherche locale avec ville et pays. Les marques Luxury restent Hermès, Louis Vuitton et Gucci. La photo de l’objet et la référence Streetwear restent privées.
+Higher confie le choix de l’artiste au studio. Le membre passe du style à la signature. Le récapitulatif annonce le prix de départ du devis et la demande V2 utilise le minimum de 300 €. Sur Space, le membre peut nommer un artiste ou demander une recherche locale avec ville et pays. Luxury permet aussi de laisser le studio choisir. Les marques acceptées sont Hermès, Louis Vuitton et Gucci. La photo de l’objet reste privée.
 
 ## Référence visuelle et interaction
 
-La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Style et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Le sélecteur issu de `7d66b2f` affiche les trois premières positions actives du catalogue Streetwear partagé. Cloth accueille une référence facultative sur la touche Snap.
+La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Style et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Le sélecteur issu de `7d66b2f` affiche les trois premières positions actives du catalogue Streetwear partagé.
 
-Sur Space, Luxury et Artwork reprennent le fond noir, la typographie et les touches en relief de la Boutique. Leur Paper TOTEHM déplie l’Element au centre. Les chevrons du losange historique de `fe83626` ouvrent Name en haut, Piece à gauche, Artist à droite et Order en bas. Le manche de 48 px, le glissé, le clavier et la molette ramènent au même Element. Les vues hors écran sont inertes. Chaque étape du formulaire mène à la suivante par Continue. Back revient à la précédente.
+Sur Space, la touche SELECT d’origine bascule entre Artworks et Luxury sans rechargement. Chaque mode garde ses choix dans la page et les deux partagent le même Element. Les plans et les gestes de Higher sont communs aux deux sites dans `tools/atelier_roll.css` et `tools/atelier_steps.js`. Le parcours passe de la pièce à l’Element, puis à l’artiste, à la signature au verso du Paper et au récapitulatif modifiable. L’arrivée avec un Element présélectionné ouvre sa vue en premier. Les écrans inactifs restent inertes.
 
 Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique de 15 minutes. La destination vérifie la propriété et laisse le choix modifiable avec ses mini-boxes et ses médias.
 
@@ -34,7 +34,7 @@ Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique
 
 La fiche de galerie confirme le crédit d’« On the Road » et ses caractéristiques, huile sur toile de 36 × 36 cm. [Carré d’artistes](https://www.carredartistes.com/en-nl/paintings-abstract-oil-urban-emmanuelle-levesque-on-the-road-p-2257.htm)
 
-Chaque média de démonstration garde ses proportions, y compris au zoom. `patchFiles` attend un fichier approuvé par branche dans `assets/totehmize/`. Une réserve navy couvre les anciens marquages Higher sur la malle et le cadre. Ses coordonnées sont communes à l’image entière, au détail et au zoom. La signature à trois noms est réservée aux collaborations confirmées. La collection affiche « Limited collection » en attendant son tirage. Les 770 000 évoqués dans le brief concernent le Paper. La migration historique du Paper fixe actuellement 777 000 exemplaires en base. Le lot conserve cette donnée et le prix du Paper.
+Chaque média de démonstration garde ses proportions, y compris au zoom. `patchFiles` attend un fichier approuvé par branche dans `assets/totehmize/`. Sur Space, le nom de la création apparaît en texte sur la réserve navy en attendant la photographie de la plaque. Ses coordonnées sont communes à l’image entière, au détail et au zoom. La signature à trois noms est réservée aux collaborations confirmées. La collection affiche « Limited collection » en attendant son tirage. Les 770 000 évoqués dans le brief concernent le Paper. La migration historique du Paper fixe actuellement 777 000 exemplaires en base. Le lot conserve cette donnée et le prix du Paper.
 
 ## Routes, données et recette
 
@@ -55,6 +55,6 @@ Le harnais sert les pages des trois origines localement, simule Supabase et SSO,
 
 ## Vérification et retour ciblé du 17 décembre
 
-Chromium vérifie les parcours en 390 × 844 et 1280 × 840. En 360 × 740, les quatre demandes de test envoyées par le navigateur à PostgreSQL local couvrent Streetwear avec et sans référence, Luxury et Artwork. Vérifier la file opérateur et le signal de revue sans envoi externe. Les essais n’activent aucun paiement.
+Chromium vérifie les parcours en 390 × 844 et 1280 × 840. En 360 × 740, les quatre demandes de test envoyées par le navigateur à PostgreSQL local couvrent deux styles Streetwear sans référence, Luxury et Artwork. Vérifier la file opérateur et le signal de revue sans envoi externe. Les essais n’activent aucun paiement.
 
 En cas de régression, restaurer le domaine concerné à son déploiement précédent et vérifier les empreintes des pages. La base conserve les demandes et les devis. Si le défaut concerne la soumission SQL, rétablir uniquement la définition et les droits de `totehmization_submit_v2` de `20261216114427_totehmization_diamond.sql` dans une migration corrective après retour des deux interfaces.

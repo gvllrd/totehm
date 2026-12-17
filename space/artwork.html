@@ -9,48 +9,15 @@
   <link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=Quantico&amp;display=swap" rel="stylesheet">
   <style>
-    .space-mode-switch{position:fixed;inset:calc(max(12px,env(safe-area-inset-top)) + 79px) 0 auto;z-index:41;
-      display:flex;justify-content:center;gap:18px;font-size:11px;background:#000}
-    .space-mode-switch a{min-height:44px;display:inline-flex;align-items:center;color:#a6a6b0;
-      text-decoration:none;border-bottom:1px solid transparent}
-    .space-mode-switch a[aria-current="page"]{color:#fff;border-color:#fff}
-    #art-plan details{width:min(360px,100%)}
-    #art-plan summary{min-height:44px;cursor:pointer;padding:12px 0}
-    #art-plan details[open] .cv-snap{margin-block:12px}
-    #art-plan .cv-controls button.k2{width:auto;height:auto;min-width:88px;border-radius:0;
-      white-space:nowrap;box-shadow:none;border-bottom:2px solid #626286;background:#22222e}
-    #art-plan .cv-controls button.k2:active{transform:translateY(2px)}
-    #art-plan .cv-controls button.k2:first-child{background:none;border-color:transparent;color:#bdbdc6}
-    #art-plan [data-bp=continue]{width:44px;height:44px;display:grid;place-items:center}
-    #art-plan [data-bp=continue] svg{width:18px;height:18px;fill:currentColor}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     body{margin:0;background:#000;color:#fff;text-align:center;font:400 13px/1.65 'Space Mono',monospace}
     a{color:inherit;text-underline-offset:4px}
     :focus-visible{outline:2px solid #fff;outline-offset:3px}
-    .space-order-header{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto;z-index:42;
-      width:min(calc(100% - 24px),540px);margin-inline:auto;
-      display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;pointer-events:none}
-    .space-order-header>a{min-height:44px;justify-self:start;pointer-events:auto;text-decoration:none}
-    .space-order-header .order-track{justify-self:end}
-    .space-order-header h1{font:400 12px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;margin:8px 0 0}
-    .space-order-header .heading-note{margin:2px 0 0;color:#a6a6b0;font-size:10px}
     .space-brand{display:block;width:40px;aspect-ratio:1;margin:auto;position:relative;isolation:isolate;
       transition:opacity .22s ease,transform .38s cubic-bezier(.22,.61,.36,1)}
     .space-brand::before{content:'';position:absolute;inset:0;background:#333366;mask:var(--perfo) 0 0/100% 100%}
     .space-brand .sf-lg{z-index:1}
-    body:has(#art-plan[data-view=center]:not([hidden])) .space-brand{opacity:0;transform:translateY(9px)}
-    #art-plan{--td-top:calc(max(12px,env(safe-area-inset-top)) + 124px)}
-    #art-plan h2{margin:0;font:400 15px/1.4 'Space Mono',monospace}
-    #art-plan .te-example h2{font-size:17px}
-    #art-step{margin:0;color:#b9b9c1}
-    #art-stage{display:flex;flex-direction:column;align-items:center;gap:12px;margin-block:auto}
-    #art-stage>*{width:100%;flex:none}
-    #art-stage :is(#art-login,[data-source-change]){width:auto}
-    #art-stage:has(.sfcmd.is-logo):not(:has(#art-picked:not([hidden]))) #art-views{max-width:510px}
-    #art-stage :is(.action,.td-source-link){background:#22222e;border-bottom:2px solid #626286}
-    #art-stage :is(.action,.td-source-link):active{transform:translateY(2px)}
-    @media(prefers-reduced-motion:reduce){.space-brand{transition:none}}
     [data-source-note]{margin:0;color:#c5c5d0}
     [data-source-note]:empty{display:none}
     .action{min-height:44px;padding:8px 13px;color:#fff;background:#23232c;border:0;font:inherit;cursor:pointer}
@@ -241,71 +208,6 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 @media(hover:hover){.bp-key:hover{color:#fff}.bp-key.is-main:hover{background:#2a2a38}.bp-pic:hover .bp-image{opacity:1}}
 @media(prefers-reduced-motion:reduce){.bp-project *{transition:none!important}.bp-content.is-entering{animation:none}}
 /* ══ fin TOTEHMISATION CSS ══ */
-/* ══ Losange Totehmize · fe83626 ══ */
-.td-plan{position:fixed;inset:0;overflow:hidden;--td-top:120px;--td-bottom:max(10px,env(safe-area-inset-bottom))}
-.td-roll{position:absolute;inset:0;transform:translate3d(calc(var(--kx,0) * 100vw),calc(var(--ky,0) * 100dvh),0);
-  transition:transform .42s cubic-bezier(.22,.61,.36,1)}
-.td-plan.is-instant .td-roll{transition:none}
-.td-panel{position:absolute;inset:var(--td-top) 0 calc(var(--td-bottom) + 128px);
-  display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 16px 24px;
-  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none;
-  transform:translate3d(calc(var(--vx,0) * 100vw),calc(var(--vy,0) * 100dvh),0)}
-.td-panel:not(.is-shown){visibility:hidden}
-.td-panel>*{width:100%;max-width:540px;flex:none}
-.td-panel[data-pos="up"]{--vy:-1}
-.td-panel[data-pos="left"]{--vx:-1}
-.td-panel[data-pos="right"]{--vx:1}
-.td-panel[data-pos="down"]{--vy:1}
-.td-joy{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:40;
-  display:grid;grid-template-columns:minmax(74px,1fr) 48px minmax(74px,1fr);grid-template-rows:38px 48px 38px;
-  gap:0 9px;justify-items:center;align-items:center;text-align:center;pointer-events:none}
-.td-joy .td-key:is(:active,.is-press){box-shadow:none;transform:none}
-.td-joy[hidden]{display:none}
-.td-joy .td-key{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:44px;min-height:44px;
-  margin:0;padding:4px 6px;border:0;background:none;box-shadow:none;border-radius:4px;color:#b9b9cf;cursor:pointer;pointer-events:auto;
-  font:400 9px/1.2 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;touch-action:manipulation}
-.td-key::before{display:none}
-.td-key svg{width:18px;height:18px;padding:2px;box-sizing:content-box;flex:none;fill:none;stroke:#a8a8cd;
-  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;
-  background:radial-gradient(circle at 42% 27%,#353548,#17171f 76%);box-shadow:0 2px 0 #09090d}
-.td-joy [data-dir="up"]{grid-area:1/2;flex-direction:column;gap:2px}
-.td-joy [data-dir="down"]{grid-area:3/2;flex-direction:column-reverse;gap:2px}
-.td-joy [data-dir="left"]{grid-area:2/1;justify-self:end}
-.td-joy [data-dir="right"]{grid-area:2/3;justify-self:start;flex-direction:row-reverse}
-.td-joy [aria-disabled="true"]{opacity:.55}
-.td-joy :is(.td-key:hover,[aria-current="true"],.is-aimed){color:white}
-.td-joy :is([aria-current="true"],.is-aimed) svg{stroke:white}
-.td-joy .td-key.is-press svg{transform:translateY(1px);background:#262632;box-shadow:none}
-.td-joy .td-stick{--k2j-d:48px;grid-area:2/2;position:relative;width:48px;height:48px;padding:0;
-  border:0;background:none;border-radius:50%;pointer-events:auto}
-.td-joy :is(.td-key,.td-stick):focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.td-roll{transition:none}}
-/* ══ fin Losange Totehmize · fe83626 ══ */
-#art-joy{grid-template-rows:56px 48px 56px;gap:0 12px}
-#art-plan .td-panel{bottom:calc(var(--td-bottom) + 164px)}
-#art-joy .td-key:is([data-dir=up],[data-dir=down]){height:56px;gap:5px}
-@media(max-height:520px){
-  body:has(#art-plan:not([hidden])) .space-order-header{display:none}
-  .space-mode-switch{top:0}
-  #art-plan{--td-top:44px}
-  #art-plan .td-panel{bottom:calc(var(--td-bottom) + 52px)}
-  #art-joy{grid-template-columns:repeat(5,auto);grid-template-rows:48px;gap:4px}
-  #art-joy :is(.td-stick,.td-key){grid-area:auto;align-self:center}
-  #art-joy .td-stick{order:1}
-  #art-joy [data-dir=right],#art-joy [data-dir=down]{order:2}
-  #art-joy .td-key span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-}
-#art-joy .td-key{min-height:44px;gap:6px;border-radius:0;letter-spacing:.14em}
-#art-joy .td-key svg{width:17px;height:17px;padding:8px;stroke:#b0b0ba;
-  background:linear-gradient(#404053 0%,#262634 48%,#171721 100%);
-  box-shadow:inset 0 1px 0 #ffffff35,inset 0 -2px 3px #000b,0 3px 0 #10101b,0 4px 5px #0009;
-  transition:transform .12s,box-shadow .12s}
-#art-joy .td-key:is(:active,.is-press) svg{transform:translateY(3px);
-  box-shadow:inset 0 1px 3px #000a,0 1px 0 #11111d}
-#art-joy .td-key:is([aria-current=true],.is-aimed) svg{stroke:#fff}
-#art-joy [data-dir=up]{align-self:end}
-#art-joy [data-dir=down]{align-self:start}
-@media(prefers-reduced-motion:reduce){#art-joy .td-key svg{transition:none}}
 /* ══ Présentation des trois exemples Totehmize ══ */
 .te-picture{position:relative;display:block;width:fit-content;max-width:100%;margin-inline:auto}
 .te-picture>img{display:block;width:100%;height:auto;object-fit:contain}
@@ -478,108 +380,303 @@ button.bp-key[aria-pressed].eco-text-btn{padding:8px 11px!important}
 .dc-bx .nm{font:400 15px/1.5 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;word-break:break-word}
 .dc-bx .sb{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(255,255,255,.74);margin-top:5px;display:flex;flex-wrap:wrap;gap:0 10px}
-  /* ══ Présentation de la demande artistique ══ */
-.creation,.creation form,.creation .cv-review,.creation .cv-fields,.creation label,.creation .cv-snap{
-  display:grid;justify-items:center;gap:12px;width:100%;min-width:0;overflow-wrap:anywhere;text-align:center}
-.creation{padding-block:12px;font:400 13px/1.6 'Space Mono',monospace;color:#fff}
-.creation form{margin:0}
-.creation [hidden],.creation[hidden]{display:none!important}
-.creation h2{color:#fff;font:400 clamp(18px,5vw,24px)/1.35 'Space Mono',monospace;margin:0 0 5px}
-.creation p,.creation output,.creation small{color:#bdbdc6;font:400 12px/1.65 'Space Mono',monospace;margin:0}
-.creation :is(p,output):empty{display:none}
-.creation label{font-size:12px;gap:4px;color:#ceced6;margin:0;max-width:360px}
-.creation input:not([type=radio]),.creation textarea,.creation select{width:100%;min-width:0;padding:10px 12px;box-sizing:border-box;
-  border:0;border-bottom:1px solid #6f6f89;background:#17171d;border-radius:0;color:white;text-align:center;font:400 16px/1.5 'Space Mono',monospace}
-.creation button,.creation a,.td-source-link{font:400 12px/1.4 'Space Mono',monospace;color:#fff;background:#23232c;border:0;
-  min-height:44px;cursor:pointer;padding:9px 13px;text-decoration:none}
-.creation button:disabled{opacity:.55}
-.creation .cv-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-.creation [data-remove],.creation [data-camera]{background:none;color:#ccc}
-.creation .cv-primary{background:#eee;color:#111}
-.creation .cv-sign{position:relative;display:grid;place-items:center;width:186px;aspect-ratio:3;margin:auto;font:700 13px/1 Quantico,sans-serif;color:#fbd5ca}
-.creation .cv-sign svg{position:absolute;width:100%;inset:0}
-.creation .cv-sign span{position:relative}
-.creation .cv-sign.is-totehm{width:116px;aspect-ratio:1;isolation:isolate}
-.creation :is(.cv-sign.is-totehm,.cv-photo.totehm-views)::before{content:'';position:absolute;inset:0;z-index:-1;
-  background:#333366;mask:var(--perfo) 0 0/100% 100% no-repeat}
-.creation .cv-photo{display:grid;place-items:center;width:min(100%,290px);padding:0;border-radius:0;background:none;color:#e0e0e0;
-  touch-action:manipulation;font:400 12px/1.5 'Space Mono',monospace}
-.creation .cv-photo.totehm-views{width:120px;aspect-ratio:1;isolation:isolate;position:relative;padding:14px}
-.creation .cv-photo>*{grid-area:1/1;pointer-events:none;width:100%}
-.creation .cv-photo span{position:relative}
-.creation img{display:block;width:auto;height:auto;max-width:100%;max-height:34svh;object-fit:contain}
-.creation .dc-bx{box-sizing:border-box;text-align:left;width:100%}
-.creation .cv-gallery{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
-.creation .cv-gallery:empty{display:none}
-.creation .cv-gallery img{max-height:23svh;max-width:45%}
-.creation .cv-gallery img:only-child{max-width:100%}
-.creation .cv-artist{width:min(360px,100%);text-align:left;border:0;padding:0;margin:0}
-.creation .cv-artist legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.creation .cv-artist label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:12px}
-.creation .cv-artist input{min-height:0;width:16px;height:16px;accent-color:#8585b9}
-.td-panel .dc-vw,.creation .dc-vw{font:400 9px/1.3 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:#e0dfe8;margin-bottom:4px}
-.td-panel .td-element{display:block;width:100%;padding:0;background:none;color:white;text-align:left;border:0;cursor:pointer}
-.td-panel [data-source-list]{display:grid;gap:8px}
-.td-panel [data-source-list]:empty{display:none}
-.td-panel [data-source-change]{width:auto;margin-inline:auto}
+/* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
+.k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#b0b0ba;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
+.k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
+.k2.bq-paper-key:focus-visible{outline:none;filter:brightness(1.65)}
+.k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+  background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
+  background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color);transition-duration:.035s}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
+@media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
+@media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
+/* ══ fin boutique_keys ══ */
+/* ══ Atelier · plans et touches Higher ══ */
+/* Les vues reprennent les positions de streetwear.html. Le plan voyage autour de Higher. */
+#tz{--tz-content-top:calc(var(--tz-higher-top) + var(--tz-higher-height,74px) + 18px);
+  position:fixed;inset:0;z-index:36;overflow:clip;display:none;clip-path:inset(var(--tz-content-top) 0 0)}
+#tz.is-on{display:block}
+#tz-roll{position:absolute;inset:0;
+  transform:translate3d(calc(var(--kx,0) * 100vw),calc(var(--ky,0) * 100dvh),0);
+  transition:transform .48s cubic-bezier(.22,.61,.36,1)}
+#tz.is-sec #tz-roll{transition:none}
+.tzv{position:absolute;inset:var(--tz-content-top) 0 0;display:flex;flex-direction:column;
+  align-items:center;gap:14px;outline:none;
+  padding:12px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  transform:translate3d(calc(var(--vx,0) * 100vw),calc(var(--vy,0) * 100dvh),0)}
+.tzv:not(.is-shown){visibility:hidden}
+.tzv>*{width:100%;max-width:540px;flex:none}
+.tzv[data-pos="up"]{--vy:-1}
+.tzv[data-pos="left"]{--vx:-1}
+.tzv[data-pos="right"]{--vx:1}
+.tzv[data-pos="name"]{--vy:1}
+.tzv[data-pos="down"]{--vy:2}
+.tzv[data-pos="out"]{--vy:3}
+#tzv-element #tz-papers{margin:0 auto 6px}
+#tz-boxes{display:grid;gap:7px}
+#tz-boxes:empty{display:none}
+#tz-chantier .bp-mini{font-size:13px}
+#tz-chantier .bp-pic[aria-pressed="false"] .bp-image{opacity:.42}
+#tz-chantier .bp-pic[aria-pressed="true"] .bp-image{opacity:1}
+#tz-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tz-slot{position:relative;min-width:0;display:grid;align-content:start;gap:8px;padding:12px;
+  color:#fff;background:#15151b;transition:background .18s ease}
+.tz-slot:is([data-slot="box"],[data-slot="name"]){grid-column:1/-1}
+.tz-slot[hidden]{display:none}
+.tz-review-label{padding-right:17px;font:700 12px/1.4 'Space Mono',monospace;color:#d7d7e2;overflow-wrap:anywhere}
+.tz-review-value{display:grid;gap:5px;min-width:0;font:700 17px/1.25 'Quantico',sans-serif;overflow-wrap:anywhere}
+.tz-review-name{color:var(--coral);font-size:clamp(19px,5vw,25px);letter-spacing:.02em}
+.tz-review-detail{font:400 13px/1.4 'Space Mono',monospace;color:#d7d7e2}
+.tz-review-image,.tz-review-art{display:block;position:relative;width:100%;height:clamp(88px,29vw,156px);margin-bottom:4px}
+.tz-review-image{object-fit:contain;object-position:center;background:#101014}
+.tz-review-art{isolation:isolate}
+.tz-review-shots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tz-review-shots .bp-image{display:block;width:clamp(62px,19vw,84px);aspect-ratio:1;overflow:hidden;background:#101014}
+.tz-review-shots .bp-image[hidden]{display:none}
+.tz-review-shots .bp-image.is-spot{border-radius:10px}
+.tz-slot .bp-mini{text-decoration:none;cursor:inherit}
+.tz-review-edit{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;color:#b9b9c9;cursor:pointer}
+.tz-review-edit::after{content:'';position:absolute;right:14px;top:15px;width:6px;height:6px;
+  border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
+.tz-review-edit:focus-visible{outline:2px solid #d7d7e2;outline-offset:-2px}
+
+/* ══ LES VUES ══════════════════════════════════════════════════════════════════════════════════════ */
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tz-note{font:400 13px/1.6 'Space Mono',monospace;color:#d9d9e2;text-align:center;
+  min-height:1.6em;margin:0}
+.tz-note:empty{display:none}
+#tz-nm-note{position:absolute;top:calc(100% + 3px);left:50%;translate:-50% 0;width:max-content;max-width:85vw}
+body:not([data-tzv="name"]) #tz-nm-note{display:none}
+.tz-note.no{color:var(--rep)}.tz-note.ok{color:#639922}
+.tz-step{display:flex;justify-content:flex-end;align-items:center}
+.k2.bq-paper-key.tz-explain{--key-color:var(--blue)}
+.k2.bq-paper-key.tz-explain[aria-expanded="true"]::before{background-color:color-mix(in srgb,var(--blue) 58%,#08080c)}
+.k2.bq-paper-key.tz-explain[aria-expanded="true"]>svg{stroke:#fff}
+.tz-step button.k2{flex:none}
+.k2.bq-paper-key.tz-advance{align-self:center}
+.k2.bq-paper-key.tz-advance[hidden]{display:none}
+.k2.bq-paper-key.tz-advance:disabled,.k2.bq-paper-key.tz-advance[aria-disabled="true"]{opacity:.35;cursor:default}
+.k2r.is-select{--k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
+.k2r.is-select :is(.k2k,.k2l){pointer-events:none}
+.k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
+.k2r.is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
+.k2r.is-select:is(:active,.is-press,.is-tap) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+.tz-cl-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:-8px}
+.tz-cl-controls .tz-explain{grid-column:3;justify-self:end}
+#tz-discover-open{grid-column:1;grid-row:1;justify-self:start;justify-content:center;min-height:44px;min-width:44px}
+#tz-discover-open[hidden]{display:none}
+.tz-method{grid-column:2}
+.tz-method[hidden]{display:none}
+.tz-method .k2l{display:flex;gap:12px}
+.tz-method[aria-pressed="true"] .tz-label-hp,.tz-method[aria-pressed="false"] .tz-label-sw{color:#fff}
+.tz-hp[hidden],.tz-sw[hidden]{display:none}
+.tz-hp,.tz-sw{display:flex;flex-direction:column;align-items:center;gap:11px}
+/* ══ fin Atelier · plans et touches Higher ══ */
+/* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
+/* La face des boutons du Discover remplace les filets et le relief colorés. */
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
+  background:none;border:0;border-radius:0;box-shadow:none}
+:is(.paper-ticket,:is(#lv,#detail) .spot-key>.paper-ticket)::before{content:'';position:absolute;inset:0;z-index:-1;
+  border-radius:0;background:var(--ticket-gris,#242429);clip-path:var(--ticket-decoupe,none);
+  box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
+:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
+.spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
+@media(hover:hover){
+  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-gris:#303037}
+}
+:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
+@media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
+/* ══ fin paper_ticket.css ══ */
+/* ══ Présentation de la demande artistique ══ */
+.brand-names{font:700 clamp(14px,4vw,18px)/1.35 'Space Mono',monospace;color:var(--g-light);text-align:center}
+.tz-quiet-btn{min-height:44px;color:#bbb;background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit}
+.tz-sizes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tz-sz{min-width:44px;min-height:40px;padding:8px 11px;border:0;border-radius:0;background:none;
+  color:#e4e4ed;cursor:pointer;font:400 12px/1.3 'Space Mono',monospace;letter-spacing:.1em}
+.tz-sz.is-on{color:#fff}
+.tz-sz:disabled{opacity:.3;cursor:default}
+.tz-cta{min-height:44px;width:min(100%,280px);padding:10px 13px;border:0;
+  background:none;color:#fff;cursor:pointer;font:700 14px/1.4 'Space Mono',monospace;
+  letter-spacing:.09em;text-transform:uppercase;border-radius:0}
+.tz-cta:disabled{opacity:.4;cursor:default}
+.tz-cta:active:not(:disabled){transform:translateY(2px)}
+.tz-blind{text-align:center;max-width:43ch;margin:0 auto}
+.tzv .dc-vw,.creation .dc-vw{font:400 9px/1.3 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:#e0dfe8;margin-bottom:4px}
+.tzv .td-element{display:block;width:100%;padding:0;background:none;color:white;text-align:left;border:0;cursor:pointer}
+.tzv [data-source-list]{display:grid;gap:8px}
+.tzv [data-source-list]:empty{display:none}
+.tzv [data-source-change]{width:auto;margin-inline:auto}
 .dc-grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:9px}
 .dc-grp .grp-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;
   color:rgba(255,255,255,.5);margin-right:3px}
 .dc-mi{font-family:'Quantico',sans-serif;font-size:11px;color:#fff;padding:2px 7px;background:var(--navy,#333366);max-width:100%;overflow-wrap:anywhere}
 .dc-mi.o{background:var(--blue,#36498c)}.dc-mi.r{background:var(--rep,#743169)}.dc-mi.w{background:var(--rep,#743169)}.dc-mi.v{background:var(--blue,#36498c)}
 .dc-mi.s{background:rgba(0,0,0,.35);font-size:10px}
+:root{--tz-higher-top:max(22px,env(safe-area-inset-top));--tz-higher-height:66px;
+  --navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--g-light:#e0e0e0}
+.space-order-header{position:fixed;inset:var(--tz-higher-top) 0 auto;z-index:42;pointer-events:none}
+.space-order-header>*{pointer-events:auto}
+.art-paper{position:relative;width:min(198px,62vw);height:var(--tz-higher-height);margin:auto;
+  transform-style:preserve-3d;transition:transform .48s cubic-bezier(.22,.61,.36,1)}
+.space-order-header .space-brand{width:var(--tz-higher-height);backface-visibility:hidden}
+#art-signatures{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;visibility:hidden}
+body[data-tzv="name"] .art-paper{transform:rotateY(180deg)}
+body[data-tzv="name"] #art-signatures{visibility:visible}
+#art-signatures .creation{gap:0}
+#art-signatures .tz-note{font-size:11px}
+#art-follow,#art-back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));text-decoration:none}
+#art-follow{font-size:10px}
+#art-stage,.creation,.creation form,.atelier-object,.atelier-budget,.cv-snap{
+  display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;min-width:0;overflow-wrap:anywhere}
+#art-stage>*{width:100%;flex:none}
+#art-stage :is(#art-login,[data-source-change]){width:auto}
+#art-views{max-width:510px}
+#art-login.tz-cta{font-size:12px}
+.tz-panel{background:#15151b;padding:12px 14px;text-align:center}
+.tz-panel p,.tz-blind{font:400 clamp(14px,1.5vw,16px)/1.65 'Space Mono',monospace;color:#d9d9e2;margin:0}
+.brand-names{margin:0}
+body[data-art=artwork]{--study-name:"0.road";--study-size:22cqi}
+body[data-art=luxury]{--study-name:"0.timekiller";--study-size:13cqi}
+body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=false]) .te-image-stage{width:min(180vw,1200px)}
+.te-patch:empty{container-type:inline-size;display:grid;place-content:center;background:#333366}
+.te-patch:empty::after{content:var(--study-name);color:var(--coral);font:700 var(--study-size)/1 Quantico,sans-serif}
+.atelier-piece{background:none;border:none;padding:0;cursor:zoom-in}
+.atelier-piece .te-picture{height:clamp(128px,31dvh,350px)}
+.atelier-piece .te-picture img{width:auto;height:100%;max-width:78vw;object-fit:contain}
+.atelier-fine,.creation summary,.cv-snap .tz-quiet-btn{font:400 12px/1.5 'Space Mono',monospace;color:#bdbdc6;margin:0}
+.atelier-fine{max-width:44ch}
+.creation details{width:min(100%,400px)}
+.creation summary{cursor:pointer;min-height:44px;padding:12px 0}
+.atelier-line{display:block;width:min(100%,270px);margin:0 auto 6px;border:0;border-bottom:1px solid #626286;
+  background:transparent;color:#fff;text-align:center;min-height:44px;font:400 16px/1.4 'Space Mono',monospace;border-radius:0}
+.atelier-line::placeholder{color:#bbb}
+.atelier-photos{display:flex;gap:10px;margin-top:12px}
+.cv-snap{gap:4px}
+.cv-snap img{max-width:100%;height:130px;object-fit:contain}
+.cv-snap .cv-photo{width:clamp(102px,28vw,142px);aspect-ratio:1;position:relative;isolation:isolate;
+  border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font:700 12px/1.35 'Space Mono',monospace;color:#fff;padding:6px}
+.cv-photo::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--navy);mask:var(--perfo) 0 0/100% 100%}
+.cv-snap img:not([hidden])+.cv-photo{aspect-ratio:auto;min-height:38px}
+.cv-snap img:not([hidden])+.cv-photo::before{display:none}
+.atelier-sign,.atelier-sign input{font:700 clamp(16px,4vw,20px)/1.35 'Quantico',sans-serif;color:var(--coral)}
+.atelier-sign{width:100%;height:var(--tz-higher-height);display:flex;align-items:center;justify-content:center;
+  --ticket-gris:var(--navy);cursor:text}
+.atelier-sign.paper-ticket:is(:hover,:active){--ticket-gris:var(--navy)}
+.atelier-sign input{border:0;outline:none;background:none;padding:0;min-width:1ch;max-width:85%}
+.atelier-sign:focus-within{filter:brightness(1.25)}
+.atelier-sign:not(:focus-within) input{border-bottom:1px solid var(--coral)}
+.atelier-report{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tz-review-value{font-size:16px}
+#art-artist .atelier-budget{margin-top:14px}
+#art-piece .tz-method .k2l{color:#8f8f99}
+#art-piece .tz-method .k2l span{transition:color .15s}
+#art-piece .tz-sizes{max-width:490px}
+#art-piece .tz-sz,#art-artist .tz-sz{min-height:44px}
+#art-piece .tz-sz.is-on,#art-artist .tz-sz.is-on{--ticket-gris:#41416b}
+@media(prefers-reduced-motion:no-preference){
+  #art-piece .creation:not([hidden]){animation:appearPiece .24s ease-out}
+}
+@keyframes appearPiece{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){#tz-roll,.art-paper{transition:none}}
+@media(max-height:790px){.atelier-piece .te-picture{height:clamp(120px,calc(100dvh - 550px),240px)}.creation,.tzv{gap:9px}}
+@media(max-width:370px){#art-piece .tz-sz{padding:7px 9px;font-size:11px;letter-spacing:.04em}}
 /* ══ fin Présentation de la demande artistique ══ */
-/* Inputs and confirmation use the Boutique atelier treatment. */
-#art-plan .creation :is(input:not([type=radio]),textarea,select){
-  min-height:40px;width:min(100%,300px);padding:9px 11px;border:0;border-bottom:1px solid #626286;
-  background:#1b1b20;color:#fff;text-align:center;border-radius:0;font-family:'Space Mono',monospace}
-#art-plan .creation :is(input:not([type=radio]),textarea,select):focus{background:#242429}
-#art-plan .creation .cv-primary{min-height:44px;width:min(100%,280px);border-bottom:2px solid #626286;
-  background:#22222e;color:#fff;font:700 11px/1.25 'Space Mono',monospace}
-#art-plan .creation .cv-primary:not(:disabled):active{transform:translateY(2px)}
-#art-plan .creation .cv-photo.totehm-views::before{
-  background:linear-gradient(180deg,#454576 0%,#333366 46%,#25254e 100%)}
 </style>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="lg-rail" viewBox="20.689 0.225 17.203 223.630" preserveAspectRatio="none"><defs><clipPath id="sfr_3a710ebbbe"><path d="M 20.652344 0.261719 L 37.839844 0.261719 L 37.839844 223.816406 L 20.652344 223.816406 Z M 20.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="sfr_1b01f8474a"><path d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.816406 L 0.652344 223.816406 Z M 0.652344 0.261719 " clip-rule="nonzero"/></clipPath><clipPath id="sfr_95349ecf51"><rect x="0" width="18" y="0" height="224"/></clipPath></defs><g clip-path="url(#sfr_3a710ebbbe)"><g transform="matrix(1, 0, 0, 1, 20, -0.000000000000020428)"><g clip-path="url(#sfr_95349ecf51)"><g clip-path="url(#sfr_1b01f8474a)"><path fill="#626286" d="M 0.652344 0.261719 L 17.839844 0.261719 L 17.839844 223.808594 L 0.652344 223.808594 Z M 0.652344 0.261719 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></symbol><symbol id="lg-t" viewBox="79.832 47.921 66.789 66.932" preserveAspectRatio="none"><defs><clipPath id="sft_ad60c268aa"><path d="M 0.871094 1.027344 L 67.59375 1.027344 L 67.59375 10.664062 L 0.871094 10.664062 Z M 0.871094 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="sft_f37d153e97"><path d="M 0.871094 0.0273438 L 67.59375 0.0273438 L 67.59375 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="sft_0eae0d8cca"><rect x="0" width="68" y="0" height="10"/></clipPath><clipPath id="sft_d380122ed3"><path d="M 29.410156 1.027344 L 39.050781 1.027344 L 39.050781 67.75 L 29.410156 67.75 Z M 29.410156 1.027344 " clip-rule="nonzero"/></clipPath><clipPath id="sft_75ca9fbfbb"><path d="M 0.410156 0.0273438 L 10.050781 0.0273438 L 10.050781 66.75 L 0.410156 66.75 Z M 0.410156 0.0273438 " clip-rule="nonzero"/></clipPath><clipPath id="sft_92fddf9f0e"><rect x="0" width="11" y="0" height="67"/></clipPath><clipPath id="sft_1e85f52e0e"><path d="M 21.183594 63.386719 L 47.28125 63.386719 L 47.28125 67.75 L 21.183594 67.75 Z M 21.183594 63.386719 " clip-rule="nonzero"/></clipPath><clipPath id="sft_6c7bfd0f9f"><path d="M 0.183594 0.386719 L 26.28125 0.386719 L 26.28125 4.75 L 0.183594 4.75 Z M 0.183594 0.386719 " clip-rule="nonzero"/></clipPath><clipPath id="sft_7d4c700d36"><rect x="0" width="27" y="0" height="5"/></clipPath><clipPath id="sft_ffb4264ddd"><rect x="0" width="68" y="0" height="68"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 79, 47)"><g clip-path="url(#sft_ffb4264ddd)"><g clip-path="url(#sft_ad60c268aa)"><g transform="matrix(1, 0, 0, 1, 0.000000000000014211, 1)"><g clip-path="url(#sft_0eae0d8cca)"><g clip-path="url(#sft_f37d153e97)"><path fill="#ffffff" d="M 0.871094 0.0273438 L 67.582031 0.0273438 L 67.582031 9.664062 L 0.871094 9.664062 Z M 0.871094 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#sft_d380122ed3)"><g transform="matrix(1, 0, 0, 1, 29, 1)"><g clip-path="url(#sft_92fddf9f0e)"><g clip-path="url(#sft_75ca9fbfbb)"><path fill="#ffffff" d="M 10.050781 0.0273438 L 10.050781 66.738281 L 0.410156 66.738281 L 0.410156 0.0273438 Z M 10.050781 0.0273438 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g><g clip-path="url(#sft_1e85f52e0e)"><g transform="matrix(1, 0, 0, 1, 21, 63)"><g clip-path="url(#sft_7d4c700d36)"><g clip-path="url(#sft_6c7bfd0f9f)"><path fill="#ffffff" d="M 26.28125 4.75 L 0.183594 4.75 L 0.183594 0.386719 L 26.28125 0.386719 Z M 26.28125 4.75 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></symbol><symbol id="lg-wm" viewBox="74.997 121.602 77.584 46.683" preserveAspectRatio="none"><defs><g/><clipPath id="sfw_98fd27636e"><rect x="0" width="84" y="0" height="39"/></clipPath></defs><g fill="#ffffff" fill-opacity="1"><g transform="translate(87.377054, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(99.483952, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(104.6725, 137.358137)"><g><path d="M 9.3125 0.140625 C 7.769531 0.140625 6.375 -0.203125 5.125 -0.890625 C 3.882812 -1.578125 2.910156 -2.519531 2.203125 -3.71875 C 1.503906 -4.914062 1.15625 -6.265625 1.15625 -7.765625 C 1.15625 -9.253906 1.503906 -10.597656 2.203125 -11.796875 C 2.910156 -12.992188 3.882812 -13.9375 5.125 -14.625 C 6.375 -15.3125 7.769531 -15.65625 9.3125 -15.65625 C 10.851562 -15.65625 12.238281 -15.3125 13.46875 -14.625 C 14.707031 -13.945312 15.679688 -13.003906 16.390625 -11.796875 C 17.097656 -10.597656 17.453125 -9.253906 17.453125 -7.765625 C 17.453125 -6.265625 17.097656 -4.910156 16.390625 -3.703125 C 15.679688 -2.503906 14.707031 -1.5625 13.46875 -0.875 C 12.238281 -0.195312 10.851562 0.140625 9.3125 0.140625 Z M 9.3125 -1.328125 C 10.539062 -1.328125 11.648438 -1.601562 12.640625 -2.15625 C 13.628906 -2.71875 14.40625 -3.488281 14.96875 -4.46875 C 15.53125 -5.445312 15.8125 -6.546875 15.8125 -7.765625 C 15.8125 -8.972656 15.53125 -10.066406 14.96875 -11.046875 C 14.40625 -12.035156 13.628906 -12.804688 12.640625 -13.359375 C 11.648438 -13.910156 10.539062 -14.1875 9.3125 -14.1875 C 8.082031 -14.1875 6.96875 -13.910156 5.96875 -13.359375 C 4.976562 -12.804688 4.195312 -12.035156 3.625 -11.046875 C 3.050781 -10.066406 2.765625 -8.972656 2.765625 -7.765625 C 2.765625 -6.546875 3.050781 -5.445312 3.625 -4.46875 C 4.195312 -3.488281 4.976562 -2.71875 5.96875 -2.15625 C 6.96875 -1.601562 8.082031 -1.328125 9.3125 -1.328125 Z M 9.3125 -1.328125 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(122.655559, 137.358137)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(127.844108, 137.358137)"><g><path d="M 5.546875 -14.09375 L 0.09375 -14.09375 L 0.09375 -15.515625 L 12.640625 -15.515625 L 12.640625 -14.09375 L 7.1875 -14.09375 L 7.1875 0 L 5.546875 0 Z M 5.546875 -14.09375 "/></g></g></g><g transform="matrix(1, 0, 0, 1, 71, 138)"><g clip-path="url(#sfw_98fd27636e)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(0.838799, 30.275545)"><g><path d="M 18.59375 -2.640625 L 18.59375 0 L 3.1875 0 L 3.1875 -21.234375 L 18.171875 -21.234375 L 18.171875 -18.59375 L 6.21875 -18.59375 L 6.21875 -12.078125 L 16.875 -12.078125 L 16.875 -9.5 L 6.21875 -9.5 L 6.21875 -2.640625 Z M 18.59375 -2.640625 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(19.582399, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(26.163451, 30.275545)"><g><path d="M 21.453125 -21.234375 L 21.453125 0 L 18.421875 0 L 18.421875 -9.46875 L 6.21875 -9.46875 L 6.21875 0 L 3.1875 0 L 3.1875 -21.234375 L 6.21875 -21.234375 L 6.21875 -12.109375 L 18.421875 -12.109375 L 18.421875 -21.234375 Z M 21.453125 -21.234375 "/></g></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(49.213997, 30.275545)"><g/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(55.79505, 30.275545)"><g><path d="M 22.875 0 L 22.84375 -15.46875 L 15.171875 -2.578125 L 13.78125 -2.578125 L 6.09375 -15.390625 L 6.09375 0 L 3.1875 0 L 3.1875 -21.234375 L 5.671875 -21.234375 L 14.53125 -6.3125 L 23.28125 -21.234375 L 25.765625 -21.234375 L 25.796875 0 Z M 22.875 0 "/></g></g></g></g></g></symbol></defs></svg>
   <header class="space-order-header">
-    <a class="k2r is-select" id="art-back-com" href="https://www.totehm.com/totehm?view=totehmize">
-      <i class="k2k" aria-hidden="true"></i><span class="k2l">Totehmize</span>
-    </a>
-    <div><span class="space-brand totehm-views" aria-hidden="true"><span class="sf-lg">
+    <div class="art-paper"><span class="space-brand totehm-views" aria-hidden="true"><span class="sf-lg">
       <svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg>
-    </span></span><h1 id="art-heading">Artwork</h1><p class="heading-note" id="art-minimum"></p></div>
+    </span></span>
+      <div id="art-signatures" inert>
+        <div class="creation" data-order="artwork" hidden></div>
+        <div class="creation" data-order="luxury" hidden></div>
+      </div>
+    </div>
     <a class="k2r is-select order-track" id="art-follow" href="?requests=1">
       <i class="k2k" aria-hidden="true"></i><span class="k2l">My requests</span>
     </a>
+    <button type="button" class="k2 bq-paper-key" id="art-back" aria-label="Previous step" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3L6 8l5 5"/></svg></button>
+    <button id="tz-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key side-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
   </header>
   <main>
-    <nav class="space-mode-switch" aria-label="Choose creation type"><a href="/artwork" id="space-mode-artwork">Artwork</a><a href="/luxury" id="space-mode-luxury">Luxury Hand-Painting</a></nav>
-    <div class="td-plan" id="art-plan" aria-label="Totehmize">
-      <div class="td-roll">
-        <section class="td-panel" id="art-form" data-pos="center" tabindex="-1" aria-label="Choose your Element">
+  <div id="tz" class="is-on is-sec" aria-label="Totehmize">
+    <div id="tz-roll">
+    <section class="tzv" id="art-piece" data-pos="up" tabindex="-1" aria-label="Piece">
+      <div class="tz-cl-controls">
+        <button type="button" class="k2r is-start" id="tz-discover-open" aria-label="Discover 0.road" aria-haspopup="dialog">
+          <i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span>
+        </button>
+        <button type="button" class="k2r is-select tz-method" id="tz-kind" aria-pressed="false"
+          aria-label="Select Artworks or Luxury" aria-controls="tz-sw tz-hp">
+          <i class="k2k" aria-hidden="true"></i><span class="k2l"><span class="tz-label-sw">Artworks</span><span class="tz-label-hp">Luxury</span></span>
+        </button>
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose a piece?" aria-expanded="false" aria-controls="tz-cl-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
+      </div>
+      <div class="tz-panel" id="tz-cl-info" hidden></div>
+      <div class="creation" id="tz-sw" data-order="artwork" hidden></div>
+      <div class="creation" id="tz-hp" data-order="luxury" hidden></div>
+      <p class="tz-note" data-alert role="status"></p>
+      <button type="button" class="k2 bq-paper-key tz-advance" id="tz-cl-next" data-next="left" aria-label="Choose a Totehm element"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
+    </section>
+    <section class="tzv" id="art-form" data-pos="left" tabindex="-1" aria-label="Choose your Element">
           <div id="art-stage">
-            <h2 id="art-step">Choose your Element</h2>
+            <h2 class="brand-names" id="art-step">Choose your Element</h2>
             <div id="art-views" data-source-paper></div>
             <div id="art-elements" data-source-list aria-label="My Elements"></div>
             <div id="art-picked" data-source-editor class="bp-project" hidden></div>
-            <button type="button" class="td-source-link" data-source-change hidden>Change Element</button>
+            <button type="button" class="tz-quiet-btn" data-source-change hidden>Change Element</button>
             <p data-source-note role="status"></p>
-            <button class="action" id="art-login" type="button" hidden>Connect with my TOTEHM</button>
+            <button class="tz-cta" id="art-login" type="button" hidden>Connect with my TOTEHM</button>
           </div>
-        </section>
-        <section class="td-panel" id="art-piece" data-pos="left" tabindex="-1" aria-label="Piece">
-          <div id="art-example"></div><div class="creation"></div>
-        </section>
-        <section class="td-panel" id="art-artist" data-pos="right" tabindex="-1" aria-label="Artist and budget"><div class="creation"></div></section>
-        <section class="td-panel" id="art-name" data-pos="up" tabindex="-1" aria-label="Name the creation"><div class="creation"></div></section>
-        <section class="td-panel" id="art-order" data-pos="down" tabindex="-1" aria-label="Review and order">
-          <div class="creation"></div><p id="art-submitted" role="status" hidden></p>
-        </section>
+      <p class="tz-note" data-alert role="status"></p>
+    </section>
+    <section class="tzv" id="art-artist" data-pos="right" tabindex="-1" aria-label="Artist and budget">
+      <div class="tz-step">
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="About the artist" aria-expanded="false" aria-controls="art-artist-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
       </div>
+      <div class="tz-panel" id="art-artist-info" hidden><p>Choose an artist or ask us to find one. Set the budget for your piece.</p></div>
+      <div class="creation" data-order="artwork" hidden></div>
+      <div class="creation" data-order="luxury" hidden></div>
+      <p class="tz-note" data-alert role="status"></p>
+      <button type="button" class="k2 bq-paper-key tz-advance" data-next="name" aria-label="Continue to the name"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
+    </section>
+    <section class="tzv" id="art-name" data-pos="name" tabindex="-1" aria-label="Name the piece">
+      <div class="tz-step">
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why name the piece?" aria-expanded="false" aria-controls="art-name-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
+      </div>
+      <div class="tz-panel" id="art-name-info" hidden><p>The name is your signature on the piece.</p></div>
+      <p class="tz-note" data-alert role="status"></p>
+      <button type="button" class="k2 bq-paper-key tz-advance" data-next="down" aria-label="Review my piece"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
+    </section>
+    <section class="tzv" id="art-order" data-pos="down" tabindex="-1" aria-label="Review and order">
+      <div class="tz-step">
+        <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="What happens after the request?" aria-expanded="false" aria-controls="art-order-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5V5.25A2.25 2.25 0 0 1 7.25 3H8.6A2.4 2.4 0 0 1 11 5.4C11 6.5 10.35 7.15 9.35 7.72C8.5 8.2 8 8.75 8 9.7V10.05M8 12.75V13.1"/></svg></button>
+      </div>
+      <div class="tz-panel" id="art-order-info" hidden><p>We review your request before sending a quote. Submitting the request takes no payment.</p></div>
+      <div class="creation" data-order="artwork" hidden></div>
+      <div class="creation" data-order="luxury" hidden></div>
+    </section>
+    <section class="tzv" id="art-sent" data-pos="out" tabindex="-1" aria-label="Request sent">
+      <p id="art-submitted" role="status">Your private request has been sent to TOTEHM.</p>
+      <a id="art-tracking" href="?requests=1">My requests</a>
+    </section>
     </div>
-    <nav id="art-joy" aria-label="Totehmize joystick"></nav>
+  </div>
     <section id="art-requests" aria-labelledby="art-requests-title" hidden>
       <h2 id="art-requests-title">My artwork requests</h2>
       <p id="art-status" role="status" aria-live="polite"></p>
@@ -612,85 +709,133 @@ document.querySelectorAll('[data-minimum]').forEach(el=>el.textContent=CREATION_
 const TOTEHM_ORDER=(()=>{
   const brands=['Hermès','Louis Vuitton','Gucci'];
   const formats=['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'];
-  const branchName={streetwear:'Streetwear',luxury:'Luxury',artwork:'Artwork'};
-  const input=(key,title,attrs='',max=200)=>`<label>${title}<input name="${key}" maxlength="${max}" ${attrs}></label>`;
-  const snap=(role,title,street)=>`<div class="cv-snap" data-slot="${role}">
-    <img hidden alt="${title}">
-    <button class="cv-photo ${street?'':'totehm-views'}" type="button">${street?`<svg viewBox="0 0 600 200" aria-hidden="true">
-      <g mask="url(#hmask)"><rect width="600" height="200" fill="#222232"/>
-      <rect x="18" y="18" width="564" height="164" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/></g>
-    </svg>`:''}<span>${title}</span></button>
-    <div class="cv-controls"><button type="button" data-camera>Take a photo</button><button type="button" hidden data-remove>Remove</button></div>
-    <input type="file" accept="image/jpeg,image/png,image/webp" hidden><input type="file" accept="image/*" capture="environment" hidden>
-    <small>JPEG, PNG or WebP · up to 12 MB · private</small><p data-photo-note role="status"></p></div>`;
   const epoch=()=>{const d=new Date();return Math.max(0,d.getUTCFullYear()-2026-(d.getUTCMonth()<5?1:0))+'.';};
-  function mount({sb,kind,plan,source,garment=()=>null,login,onSuccess}){
-    const street=kind==='streetwear',luxury=kind==='luxury';
-    const panel=side=>plan.querySelector('.td-panel[data-pos="'+side+'"] .creation');
-    const left=panel('left'),right=panel('right'),up=panel('up'),down=panel('down');
-    const signature=street?'<div class="cv-sign"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-dos"/></svg><span></span></div>':
-      '<div class="cv-sign is-totehm totehm-views"><span></span></div>';
-    left.innerHTML=street?`<h2>Reference artwork</h2>${input('title','Artwork title','required')}
-      ${input('reference_artist','Reference artist (optional)')}
-      ${snap('reference','Upload artwork',true)}${input('url','Source URL (optional)','type="url"')}${input('preferences','Garment preferences (optional)')}`:
-      luxury?`<h2>Your piece</h2>${input('item','Item','required minlength="2"')}
-      <label>Brand<select name="brand" required><option value="">Choose a brand</option>
-      ${brands.map(brand=>'<option>'+brand+'</option>').join('')}</select></label>
-      <p>Upload a photo of your piece or take one now. Required.</p>
-      ${snap('support','Snap your piece',false)}
-      <label>Artistic preferences (optional)<textarea name="preferences" maxlength="1800"></textarea></label>
-      ${input('title','Reference artwork (optional)')}
-      ${input('reference_artist','Reference artist (optional)')}
-      <details><summary>Add a reference image (optional)</summary>${snap('reference','Upload reference',false)}</details>
-      <p>Independent hand-painting. The examples are artistic studies. TOTEHM is not affiliated with Hermès, Louis Vuitton or Gucci.</p>`:
-      `<h2>Your artwork</h2><label>Artistic brief (optional)<textarea name="brief" maxlength="1800"></textarea></label>
-      <label>Artistic format<select name="format" required><option value="">Choose your format</option>
-      ${formats.map(format=>'<option>'+format+'</option>').join('')}</select></label>
-      ${input('dimensions','Dimensions (optional)')}
-      ${input('medium','Support (optional)')}${input('technique','Technique (optional)')}
-      <details><summary>Add photos (optional)</summary>
-        ${snap('support','Add a photo',false)}${snap('reference','Add a second photo',false)}</details>`;
-    up.innerHTML=`<h2>Name your creation</h2>${signature}${input('signature','Creation name','required pattern="[a-zA-Z0-9_\\-]{2,14}"')}
-      <p>2–14 letters, numbers, underscores or hyphens.</p>`;
-    right.innerHTML=`<h2>Artist and budget</h2>
-      <fieldset class="cv-artist"><legend>Artist</legend>
-        ${luxury?'<label><input type="radio" name="artist_choice" value="studio" checked> Let TOTEHM choose</label>':''}
-        <label><input type="radio" name="artist_choice" value="known" ${luxury?'':'checked'}> I have an artist in mind</label>
-        <label><input type="radio" name="artist_choice" value="local"> Help me find a local artist</label>
-      </fieldset>
-      <div class="cv-fields" data-known>${input('artist','Artist name','required minlength="2"')}
-        ${input('gallery','Gallery or representative (optional)')}</div>
-      <div class="cv-fields" data-locality>${input('city','City','minlength="2"',120)}${input('country','Country','minlength="2"',120)}</div>
-      ${input('budget','Artistic budget in euros','required inputmode="decimal" placeholder="'+CREATION_BUDGET.from(kind)+'"')}
-      <p>The €300 TOTEHM Paper gives access to the request. Your artistic budget is separate.</p>`;
-    down.innerHTML=`<form novalidate><h2>Review your request</h2><div class="cv-review"></div>
-      <p data-right></p><a href="/paper" data-paper hidden>Discover TOTEHM Paper</a>
-      <p>We confirm the brief and quote with the artist or their gallery before work begins.</p>
-      <output role="status"></output><button type="submit" class="cv-primary">Submit your request</button></form>`;
-    down.querySelector('[data-paper]').href='https://www.totehm.space/paper';
-    const fields=Object.fromEntries([...plan.querySelectorAll('.creation [name]:not([type=radio])')].map(e=>[e.name,e]));
-    const radios=[...right.querySelectorAll('input[type=radio]')];
+  const line=(key,label,max=200,extra='')=>`<input class="atelier-line" aria-label="${label}" name="${key}" placeholder="${label}" maxlength="${max}" ${extra}>`;
+  const snap=(role,title)=>`<div class="cv-snap" data-slot="${role}">
+    <img hidden alt="${title}">
+    <button class="cv-photo totehm-views" type="button"><span>${title}</span></button>
+    <div><button type="button" class="tz-quiet-btn" data-camera>Take a photo</button>
+    <button type="button" class="tz-quiet-btn" hidden data-remove>Remove</button></div>
+    <input type="file" accept="image/jpeg,image/png,image/webp" hidden><input type="file" accept="image/*" capture="environment" hidden>
+    <p data-photo-note role="status" class="tz-note"></p></div>`;
+  const options=(key,label,rows)=>`<div role="radiogroup" aria-label="${label}" class="tz-sizes" data-options="${key}">
+    ${rows.map(([value,text])=>`<button type="button" class="tz-sz" role="radio" aria-checked="false" data-value="${value}">${text}</button>`).join('')}
+    <input type="hidden" name="${key}"></div>`;
+  function mount({sb,kind,plan,source,login,onSuccess,go}){
+    const luxury=kind==='luxury';
+    const panel=side=>plan.querySelector('[data-pos="'+side+'"] [data-order="'+kind+'"]');
+    const piece=panel('up'),right=panel('right'),namePanel=document.querySelector('#art-signatures [data-order="'+kind+'"]'),down=panel('down');
+    piece.innerHTML=luxury?`
+      <h2 class="brand-names">Hand-Painting</h2>
+      <button type="button" class="atelier-piece" aria-label="Discover 0.timekiller"></button>
+      ${options('brand','Brand',brands.map(v=>[v,v]))}
+      <div class="atelier-object" hidden>
+        ${snap('support','Snap your piece')}
+        ${line('item','Your piece',200,'autocomplete="off"')}
+        <details><summary>Art direction</summary>
+          ${line('preferences','Your preferences',1800)}${line('title','Reference artwork')}
+          ${line('reference_artist','Reference artist')}${snap('reference','Add reference')}
+        </details>
+      </div>
+      <p class="atelier-fine">Independent hand-painting. No affiliation with Hermès, Louis Vuitton or Gucci.</p>`:`
+      <h2 class="brand-names">Original Artwork</h2>
+      <button type="button" class="atelier-piece" aria-label="Discover 0.road"></button>
+      ${options('format','Format',formats.map((v,i)=>[v,['Small painting','Medium painting','Large painting','Sculpture','Photography','Work on paper','Street Art'][i]]))}
+      <details><summary>Dimensions &amp; details</summary>
+        ${line('dimensions','Dimensions')}${line('brief','Your idea',1800)}
+        <div class="atelier-photos">${snap('support','Add a photo')}${snap('reference','Second photo')}</div>
+      </details>`;
+    const example=piece.querySelector('.atelier-piece');
+    example.append(TOTEHM_EXAMPLES.picture(kind,0));
+    example.onclick=()=>TOTEHM_EXAMPLES.open(kind);
+    const artistChoices=[['known','My artist'],['local','Find an artist']];
+    if(luxury)artistChoices.unshift(['studio','TOTEHM chooses']);
+    right.innerHTML=`<h2 class="brand-names">Artist</h2>
+      ${options('artist_choice','Artist',artistChoices)}
+      <div data-known hidden>${line('artist','Artist name')}</div>
+      <div data-locality hidden>${line('city','City',120)}${line('country','Country',120)}</div>
+      <div class="atelier-budget"><button type="button" class="tz-sz" data-set-budget>Set your budget</button>
+        ${line('budget','Budget in euros',16,'inputmode="decimal" hidden')}
+        <p class="atelier-fine">${CREATION_BUDGET.from(kind)}</p>
+      </div>`;
+    namePanel.innerHTML=`<label class="atelier-sign"><span></span><input name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+      <p class="tz-note" data-available role="status">Sign your piece</p>`;
+    down.innerHTML=`<form novalidate>
+      <div class="atelier-report"></div><p data-right class="tz-blind"></p>
+      <a href="/paper" data-paper hidden>Discover TOTEHM Paper</a>
+      <button type="submit" class="tz-cta">Submit your request</button>
+      <output class="tz-note" role="status"></output></form>`;
+    const all=[piece,right,namePanel,down];
+    const fields=Object.fromEntries(all.flatMap(panel=>[...panel.querySelectorAll('input[name]')]).map(el=>[el.name,el]));
     const value=key=>fields[key]?.value.trim()||'';
-    const choice=()=>radios.find(el=>el.checked).value;
-    const known=()=>choice()==='known';
+    const choice=()=>value('artist_choice'),known=()=>choice()==='known';
     const photos=new Map();
-    const target=down.querySelector('.cv-review'), note=down.querySelector('output');
-    const action=down.querySelector('.cv-primary');
+    const target=down.querySelector('.atelier-report'),note=down.querySelector('output'),action=down.querySelector('[type=submit]');
     let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0;
     function fieldsForArtist(){
-      right.querySelector('[data-known]').hidden=!known();
-      const locality=choice()==='local';
-      right.querySelector('[data-locality]').hidden=!locality;
-      fields.artist.required=known();
-      fields.city.required=fields.country.required=locality;
-      fields.city.disabled=fields.country.disabled=!locality;
-      fields.artist.disabled=fields.gallery.disabled=!known();
+      right.querySelector('[data-known]').hidden=fields.artist.disabled=!known();
+      right.querySelector('[data-locality]').hidden=fields.city.disabled=fields.country.disabled=choice()!=='local';
     }
-    radios.forEach(radio=>radio.addEventListener('change',fieldsForArtist));
-    fieldsForArtist();
-    const sign=()=>{up.querySelector('.cv-sign span').textContent=epoch()+value('signature').toLowerCase();};
-    fields.signature.addEventListener('input',sign);sign();
-
+    function select(group,selected){
+      fields[group.dataset.options].value=selected;
+      for(const button of group.querySelectorAll('[data-value]')){
+        const on=button.dataset.value===selected;
+        button.classList.toggle('is-on',on);
+        button.setAttribute('aria-checked',String(on));
+      }
+      if(group.dataset.options==='brand'){
+        piece.querySelector('.atelier-object').hidden=!selected;
+        piece.querySelector('.atelier-piece').hidden=!!selected;
+      }
+      fieldsForArtist();
+    }
+    const groups=[...piece.querySelectorAll('[data-options]'),right.querySelector('[data-options]')];
+    for(const group of groups)group.onclick=event=>{
+      const button=event.target.closest('[data-value]');
+      if(button)select(group,button.dataset.value);
+    };
+    const setBudget=right.querySelector('[data-set-budget]');
+    setBudget.onclick=()=>{setBudget.hidden=true;fields.budget.hidden=false;fields.budget.focus();};
+    const available=namePanel.querySelector('[data-available]');
+    let timer,signatureRun=0,checked=null;
+    const sign=()=>{
+      namePanel.querySelector('.atelier-sign span').textContent=epoch();
+      fields.signature.value=fields.signature.value.toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'');
+      const raw=value('signature'),run=++signatureRun;
+      fields.signature.style.width=Math.max(1,raw.length)+'ch';
+      checked=null;clearTimeout(timer);
+      available.classList.remove('ok');
+      available.textContent=raw.length<2?(raw?'at least 2 characters':'Sign your piece'):'checking…';
+      if(raw.length<2)return;
+      timer=setTimeout(async()=>{
+        const {data,error}=await sb.rpc('name_available',{candidate:epoch()+raw});
+        if(run!==signatureRun)return;
+        checked=error?null:data===true;
+        available.classList.toggle('ok',checked===true);
+        available.textContent=error?'try again':checked?'available':'already taken';
+      },380);
+    };
+    fields.signature.addEventListener('input',sign);
+    fields.signature.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();plan.querySelector('[data-pos=name] .tz-advance').click();}});
+    function validate(side){
+      if(side==='up'){
+        if(pending)return 'Preparing your photo…';
+        if(!luxury&&!formats.includes(value('format')))return 'Choose a format.';
+        if(luxury&&!brands.includes(value('brand')))return 'Choose a brand.';
+        if(luxury&&!photos.has('support'))return 'Add a photo of your piece.';
+        if(luxury&&value('item').length<2)return 'Name your piece.';
+      }
+      if(side==='left'&&!source.selection())return 'Choose your Element.';
+      if(side==='right'){
+        if(!choice())return 'Choose how to find your artist.';
+        if(known()&&value('artist').length<2)return 'Enter the artist’s name.';
+        if(choice()==='local'&&(value('city').length<2||value('country').length<2))return 'Enter a city and country.';
+        if(!CREATION_BUDGET.parse(kind,value('budget')))return CREATION_BUDGET.error(kind);
+      }
+      if(side==='name'&&!/^[a-zA-Z0-9_-]{2,14}$/.test(value('signature')))return 'Use 2–14 letters, numbers, underscores or hyphens.';
+      if(side==='name'&&checked!==true)return checked===false?'This name is already taken.':'Check your signature first.';
+      return '';
+    }
     function clearPhoto(role){
       const image=photos.get(role);
       if(image) URL.revokeObjectURL(image.src);
@@ -727,10 +872,13 @@ const TOTEHM_ORDER=(()=>{
       };
       return reset;
     }
-    const resetPhotos=[...left.querySelectorAll('[data-slot]')].map(bindPhoto);
+    const resetPhotos=[...piece.querySelectorAll('[data-slot]')].map(bindPhoto);
     function reset(){
       for(const field of Object.values(fields))field.value='';
-      radios[0].checked=true;fieldsForArtist();sign();
+      groups.forEach(group=>select(group,''));
+      if(luxury)select(groups[1],'studio');
+      sign();fields.budget.hidden=true;setBudget.hidden=false;
+      piece.querySelectorAll('details').forEach(el=>el.open=false);
       resetPhotos.forEach(clear=>clear());
       target.replaceChildren();note.replaceChildren();revision++;reviewRun++;rightsRun++;
       down.querySelector('[data-right]').textContent='';
@@ -752,87 +900,41 @@ const TOTEHM_ORDER=(()=>{
     }
     const detail=(...parts)=>parts.filter(Boolean).join(' · ');
     function review(){
-      const run=++reviewRun;
-      const selection=source.selection(), cloth=garment();
+      const run=++reviewRun, selection=source.selection();
       target.replaceChildren();
-      function line(text){
-        if(!text)return;
-        const p=document.createElement('p');p.textContent=text;target.append(p);
+      function slot(side,label,text){
+        const cell=document.createElement('div');cell.className='tz-slot';
+        cell.dataset.slot=side==='left'?'box':side;
+        const title=document.createElement('span');title.className='tz-review-label';title.textContent=label;
+        const content=document.createElement('div');content.className='tz-review-value';
+        content.textContent=text;
+        const edit=document.createElement('button');edit.type='button';edit.className='tz-review-edit';
+        edit.setAttribute('aria-label','Edit '+label);edit.onclick=()=>go(side);
+        cell.append(title,content,edit);target.append(cell);return content;
       }
+      const box=slot('left','Element','Choose an Element');
       if(selection){
-        const {box,matter}=selection.project;
-        target.insertAdjacentHTML('beforeend',source.boxHTML(box,matter));
-      }else line('Choose an Element at the centre.');
-      line(known()?detail(value('artist'),value('gallery')):choice()==='local'?'Help me find a local artist':'Artist selected by TOTEHM');
-      if(choice()==='local')line(detail(value('city'),value('country')));
-      if(street)line(detail(cloth?.title,cloth?.size,value('preferences'),value('title'),value('reference_artist')));
-      else if(luxury){
-        line(detail(value('brand'),value('item')));
-        line(detail(value('preferences'),value('title'),value('reference_artist')));
-      }
-      else line(detail(value('brief'),value('format'),value('medium'),value('dimensions'),value('technique')));
-      const gallery=document.createElement('div');gallery.className='cv-gallery';target.append(gallery);
-      for(const [role,image] of photos){
-        const img=new Image();img.src=image.src;img.alt=kind==='artwork'?'Artwork brief photo':role==='support'?'Your piece':'Reference artwork';gallery.append(img);
-      }
-      for(const image of selection?.editor.selectedPhotos()||[]){
-        selection.editor.photoUrl(image).then(url=>{
-          if(run!==reviewRun||!url)return;
-          const img=new Image();img.src=url;img.alt='Selected Element media';gallery.append(img);
+        box.innerHTML=source.boxHTML(selection.project.box,selection.project.matter);
+        for(const media of selection.editor.selectedPhotos())selection.editor.photoUrl(media).then(src=>{
+          if(run!==reviewRun||!src)return;
+          const img=new Image();img.src=src;img.alt='Selected media';img.className='tz-review-image';box.append(img);
         });
       }
-      if(value('signature'))target.append(up.querySelector('.cv-sign').cloneNode(true));
-      line(value('budget')?'Proposed budget · €'+value('budget'):CREATION_BUDGET.from(kind));
+      const details=slot('up',luxury?'Luxury':'Artwork',luxury?
+        detail(value('brand'),value('item'),value('preferences'),value('title'),value('reference_artist')):
+        detail(value('format'),value('dimensions'),value('brief')));
+      for(const [role,image] of photos){
+        const img=new Image();img.src=image.src;img.className='tz-review-image';
+        img.alt=role==='support'?'Your piece':'Reference';details.append(img);
+      }
+      const who=known()?value('artist'):choice()==='local'?detail(value('city'),value('country')):'TOTEHM chooses';
+      slot('right','Artist',detail(who,'€'+value('budget')));
+      slot('name','Name',epoch()+value('signature')).classList.add('tz-review-name');
       note.replaceChildren();rights();
     }
-    const fail=(message,side)=>{
+    function fail(message,side){
       note.textContent=message;
-      if(!side) return;
-      const button=document.createElement('button');button.type='button';
-      button.textContent=({center:'Choose Element',left:street?'Open Cloth':'Open Piece',up:'Open Name',right:'Open Artist'})[side];
-      button.onclick=()=>plan.dispatchEvent(new CustomEvent('creation-go',{detail:side}));
-      note.append(document.createElement('br'),button);
-    };
-    const go=side=>plan.dispatchEvent(new CustomEvent('creation-go',{detail:side}));
-    for(const [panel,back,next,label] of [[left,'center','right','artist and budget'],[right,'left','up','name'],[up,'right','down','review'],[down,'up']]){
-      const controls=document.createElement('div');
-      controls.className='cv-controls';
-      const button=(text,side)=>{
-        const key=document.createElement('button');
-        key.type='button';key.className='k2';key.textContent=text;
-        key.onclick=()=>{if(!busy)go(side);};
-        controls.append(key);
-        return key;
-      };
-      button('Back',back);
-      if(next){
-        const proceed=button('Continue',next);
-        proceed.setAttribute('aria-label','Continue to '+label);
-        const warning=document.createElement('p');
-        warning.setAttribute('role','status');
-        panel.append(warning);
-        proceed.onclick=()=>{
-          if(busy)return;
-          warning.textContent='';
-          for(const field of panel.querySelectorAll('input,textarea,select')){
-            if(field.disabled||field.type==='file')continue;
-            if(field.required&&!field.value.trim()||!field.checkValidity()){
-              warning.textContent='Complete the highlighted field.';
-              field.focus();field.reportValidity();return;
-            }
-          }
-          if(panel===left&&pending){warning.textContent='Preparing your photo…';return;}
-          if(panel===left&&luxury&&!photos.has('support')){
-            warning.textContent='Add a photo of your piece.';left.querySelector('.cv-photo').focus();return;
-          }
-          if(panel===right&&!CREATION_BUDGET.parse(kind,value('budget'))){
-            warning.textContent=CREATION_BUDGET.error(kind);fields.budget.focus();return;
-          }
-          go(next);
-        };
-        panel.addEventListener('input',()=>{warning.textContent='';});
-      }
-      panel.append(controls);
+      if(side)go(side,message);
     }
     down.querySelector('form').onsubmit=async event=>{
       event.preventDefault();
@@ -840,23 +942,17 @@ const TOTEHM_ORDER=(()=>{
       if(pending)return fail('Preparing your photo. Try again in a moment.');
       if(!uid){login();return;}
       const selection=source.selection(),startUid=uid,version=revision;
-      const cloth=garment(), artistChoice=choice();
+      const artistChoice=choice();
       const amount=CREATION_BUDGET.parse(kind,value('budget')), name=value('signature');
       const attached=[...photos.entries()];
-      const brief=Object.fromEntries(['title','reference_artist','url','brand','item','gallery','city','country','preferences','format','dimensions','medium','technique','brief']
+      const brief=Object.fromEntries(['title','reference_artist','brand','item','city','country','preferences','format','dimensions','brief']
         .filter(key=>value(key)&&!fields[key].disabled).map(key=>[key,value(key)]));
       const artist=known()?value('artist'):null;
       note.replaceChildren();
-      if(!selection)return fail('Choose an Element first.','center');
-      if(!/^[a-zA-Z0-9_-]{2,14}$/.test(name))return fail('Choose a name with 2–14 characters.','up');
-      if(known()&&artist.length<2)return fail('Enter the artist’s name.','right');
-      if(artistChoice==='local'&&(value('city').length<2||value('country').length<2))return fail('Enter a city and country.','right');
-      if(!amount)return fail(CREATION_BUDGET.error(kind),'right');
-      if(street&&(!cloth?.variant||!brief.title||!photos.has('reference')||!fields.url.checkValidity()))
-        return fail('Choose an available garment and size, then add your reference artwork and title.','left');
-      if(kind==='artwork'&&!formats.includes(brief.format))return fail('Choose an artwork format.','left');
-      if(luxury&&(!brands.includes(brief.brand)||value('item').length<2||!photos.has('support')))
-        return fail('Add your item, its brand and a photo.','left');
+      for(const side of ['up','left','right','name']){
+        const message=validate(side);
+        if(message)return fail(message,side);
+      }
       brief.artist_choice=artistChoice;
       brief.shots=[...selection.project.shots];
       const pick=selection.project.matter.map(item=>({...item}));
@@ -872,7 +968,7 @@ const TOTEHM_ORDER=(()=>{
         const result=await sb.rpc('name_available',{candidate:epoch()+name.toLowerCase()});
         if(!valid())return;
         if(result.error)throw result.error;
-        if(result.data!==true){fail('This name is already taken.','up');return;}
+        if(result.data!==true){fail('This name is already taken.','name');return;}
         for(const [role,image] of attached){
           const path=startUid+'/'+role+'/'+image.key;
           if(image.saved!==path){
@@ -885,24 +981,25 @@ const TOTEHM_ORDER=(()=>{
         }
         const {data,error}=await sb.rpc('totehmization_submit_v2',{p_kind:kind,p_box_kind:box.kind,p_box_ref:String(box.ref),
           p_artist:artist,p_budget_cents:amount,p_creation_name:name,p_pick:pick,p_brief:brief,
-          p_support_id:cloth?.id||null,p_variant_id:cloth?.variant||null});
+          p_support_id:null,p_variant_id:null});
         if(!valid())return;
         if(error)throw error;
         if(data?.id){reset();onSuccess();return;}
         const errors={
-          active_request:['You already have an active request.'],name_taken:['This name is already taken.','up'],
-          invalid_media:['Check the selected image.','left'],invalid_brief:['Check the details of your piece or reference.','left'],
+          active_request:['You already have an active request.'],name_taken:['This name is already taken.','name'],
+          invalid_media:['Check the selected image.','up'],invalid_brief:['Check the details of your piece or reference.','up'],
           artist_required:['Enter the artist’s name.','right'],locality_required:['Enter a city and country.','right'],
-          paper_required:['A confirmed TOTEHM Paper is required.'],support_unavailable:['This garment or size is unavailable.','left'],
-          box_unavailable:['Choose an available Element.','center'],budget_too_low:[CREATION_BUDGET.error(kind),'right']
+          paper_required:['A confirmed TOTEHM Paper is required.'],
+          box_unavailable:['Choose an available Element.','left'],budget_too_low:[CREATION_BUDGET.error(kind),'right']
         };
         fail(...(errors[data?.error]||['Check your request and try again.']));
       }catch{if(valid())fail('Could not submit your request. Try again.');}
       finally{busy=action.disabled=false;}
     };
-    return {user,review,busy:()=>busy,reset};
+    reset();
+    return {user,review,validate,busy:()=>busy,reset};
   }
-  return {mount,branchName};
+  return {mount};
 })();
 /* ══ fin Demande artistique ══ */
 const sb=createClient(SB_URL,SB_ANON);
@@ -1242,184 +1339,6 @@ const TOTEHM_EXAMPLES=(()=>{
 })();
 /* ══ fin Les trois exemples Totehmize ══ */
 
-/* ══ Commandes du losange Totehmize ══ */
-const TOTEHM_DIAMOND=(()=>{
-  // Mapping, distances and easing from Boutique fe83626.
-  const positions={center:[0,0],up:[0,-1],left:[-1,0],right:[1,0],down:[0,1]};
-  const glyph={up:'M3 10 L8 5 L13 10',left:'M10 3 L5 8 L10 13',right:'M6 3 L11 8 L6 13',down:'M3 6 L8 11 L13 6'};
-  const opposite={up:'down',down:'up',left:'right',right:'left'};
-  const arrows={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
-  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  const scrolling=(node,delta)=>{
-    for(let n=node;n instanceof HTMLElement&&n!==document.body;n=n.parentElement){
-      if(n.scrollHeight<=n.clientHeight+2||!/(auto|scroll)/.test(getComputedStyle(n).overflowY)) continue;
-      if(delta>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>1) return true;
-    }
-    return false;
-  };
-  function mount({plan,nav,labels,active=()=>true,accessible=()=>true,open=()=>{},onView=()=>{}}){
-    const roll=plan.querySelector('.td-roll');
-    const panels=Object.fromEntries([...roll.querySelectorAll(':scope > [data-pos]')].map(el=>[el.dataset.pos,el]));
-    let here='center',outgoing=null,release=0,settle=0;
-    nav.classList.add('td-joy');
-    const keys={};
-    for(const direction of ['up','left','right','down']){
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='k2 td-key';
-      button.dataset.dir=direction;
-      button.setAttribute('aria-controls',panels[direction].id);
-      button.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+glyph[direction]+'"/></svg><span></span>';
-      button.querySelector('span').textContent=labels[direction];
-      button.onclick=()=>move(direction);
-      keys[direction]=button;
-      nav.append(button);
-    }
-    const stick=document.createElement('button');
-    stick.type='button';
-    stick.className='td-stick k2j';
-    stick.setAttribute('aria-label','Back to the centre');
-    stick.innerHTML='<span class="k2j-c" aria-hidden="true"></span>';
-    stick.setAttribute('aria-controls',panels.center.id);
-    nav.append(stick);
-    const neighbor=direction=>here==='center'?direction:direction===opposite[here]?'center':null;
-    function paint(){
-      for(const [key,panel] of Object.entries(panels)){
-        panel.classList.toggle('is-shown',key===here||key===outgoing);
-        panel.inert=key!==here;
-        panel.setAttribute('aria-hidden',String(key!==here));
-      }
-      for(const [direction,key] of Object.entries(keys)){
-        const back=here!=='center'&&direction===opposite[here];
-        key.querySelector('span').textContent=back?'Element':labels[direction];
-        key.setAttribute('aria-controls',panels[back?'center':direction].id);
-        if(here===direction)key.setAttribute('aria-current','true');else key.removeAttribute('aria-current');
-        key.setAttribute('aria-disabled',String(!neighbor(direction)&&here!==direction));
-      }
-      plan.dataset.view=here;
-    }
-    function go(destination,{animate=true,focus=true}={}){
-      if(!positions[destination]) return;
-      const before=here;
-      const instant=!animate||reduced.matches;
-      clearTimeout(settle);
-      outgoing=before!==destination&&!instant?before:null;
-      here=destination;
-      const [x,y]=positions[here];
-      plan.classList.toggle('is-instant',instant);
-      paint();
-      roll.style.setProperty('--kx',-x);
-      roll.style.setProperty('--ky',-y);
-      if(instant){ void roll.offsetWidth; plan.classList.remove('is-instant'); }
-      else if(outgoing) settle=setTimeout(()=>{outgoing=null;paint();},440);
-      if(focus&&before!==here) panels[here].focus({preventScroll:true});
-      if(before!==here) onView(here);
-    }
-    const aim=direction=>Object.entries(keys).forEach(([d,key])=>key.classList.toggle('is-aimed',direction===d));
-    function setStick(x,y){
-      stick.style.setProperty('--mx',x+'px');
-      stick.style.setProperty('--my',y+'px');
-    }
-    function rest(){setStick(0,0);stick.classList.remove('tenu');aim(null);}
-    function move(direction){
-      if(!accessible()) return false;
-      const destination=neighbor(direction)||(here===direction?'center':null);
-      if(!destination) return false;
-      if(!active()) open();
-      const [x,y]=positions[direction];
-      aim(direction);setStick(x*15,y*15);
-      clearTimeout(release);release=setTimeout(rest,240);
-      go(destination);
-      return true;
-    }
-    let pointer=null;
-    stick.addEventListener('pointerdown',event=>{
-      if(!accessible()||event.button>0||pointer) return;
-      clearTimeout(release);
-      pointer={id:event.pointerId,x:event.clientX,y:event.clientY,direction:null};
-      stick.classList.add('tenu');
-      stick.setPointerCapture(event.pointerId);
-    });
-    stick.addEventListener('pointermove',event=>{
-      if(pointer?.id!==event.pointerId) return;
-      const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
-      const ratio=Math.min(1,15/(Math.hypot(dx,dy)||1));
-      setStick(dx*ratio,dy*ratio);
-      pointer.direction=Math.max(Math.abs(dx),Math.abs(dy))<6?null:
-        Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
-      aim(neighbor(pointer.direction)?pointer.direction:null);
-    });
-    let dragged=false;
-    stick.addEventListener('pointerup',event=>{
-      if(pointer?.id!==event.pointerId) return;
-      const direction=pointer.direction;
-      pointer=null;rest();
-      if(direction){
-        dragged=true;
-        setTimeout(()=>{dragged=false;},0);
-        move(direction);
-      }
-    });
-    stick.addEventListener('pointercancel',()=>{pointer=null;rest();});
-    stick.onclick=()=>{
-      if(dragged||!accessible()) return;
-      if(!active()) open();
-      go('center');
-    };
-    const guarded=target=>target?.closest?.('input,textarea,select,[contenteditable],[data-diamond-local]');
-    window.addEventListener('keydown',event=>{
-      if(!active()||!accessible()||event.defaultPrevented||event.repeat||guarded(event.target)||
-        event.ctrlKey||event.metaKey||event.altKey) return;
-      if(event.key==='Escape'&&here!=='center'){
-        event.preventDefault();go('center');stick.focus({preventScroll:true});return;
-      }
-      const direction=arrows[event.key];
-      if(!direction||!neighbor(direction)) return;
-      if(event.target instanceof Node&&panels[here].contains(event.target)&&
-        (direction==='down'||direction==='up')&&scrolling(event.target,direction==='down'?1:-1)) return;
-      if(move(direction)) event.preventDefault();
-    });
-    let previous='', accumulated=0,last=0,lockedUntil=0;
-    window.addEventListener('wheel',event=>{
-      if(!active()||!accessible()||event.defaultPrevented||event.ctrlKey||guarded(event.target)) return;
-      const x=event.deltaX,y=event.deltaY, horizontal=Math.abs(x)>Math.abs(y)*1.25;
-      if(!horizontal&&Math.abs(y)<=Math.abs(x)*1.25) return;
-      const direction=horizontal?(x>0?'left':'right'):(y>0?'up':'down');
-      const now=performance.now();
-      if(!neighbor(direction)||(!horizontal&&scrolling(event.target,y))){accumulated=0;return;}
-      if(event.cancelable) event.preventDefault();
-      if(now<lockedUntil){lockedUntil=now+260;return;}
-      if(now-last>180||direction!==previous) accumulated=0;
-      const factor=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
-      accumulated+=Math.min(160,Math.abs(horizontal?x:y)*factor);
-      previous=direction;last=now;
-      if(accumulated>=(horizontal?75:70)){
-        accumulated=0;lockedUntil=now+350;move(direction);
-      }
-    },{passive:false});
-    let gesture=null;
-    window.addEventListener('touchstart',event=>{
-      gesture=null;
-      if(!active()||!accessible()||event.touches.length!==1||guarded(event.target)||nav.contains(event.target)||
-        event.target.closest?.('button,a')) return;
-      const {clientX:x,clientY:y}=event.touches[0];
-      gesture={x,y,from:here,time:performance.now(),up:scrolling(event.target,-1),down:scrolling(event.target,1)};
-    },{passive:true});
-    window.addEventListener('touchcancel',()=>{gesture=null;},{passive:true});
-    window.addEventListener('touchend',event=>{
-      const start=gesture, touch=event.changedTouches[0];gesture=null;
-      if(!start||!touch||!active()||!accessible()||start.from!==here||performance.now()-start.time>900) return;
-      const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
-      if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3) move(dx<0?'left':'right');
-      else if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3&&!(dy>0?start.up:start.down)) move(dy<0?'up':'down');
-    },{passive:true});
-    paint();
-    return {go,view:()=>here};
-  }
-  return {mount};
-})();
-/* ══ fin Commandes du losange Totehmize ══ */
-
 /* ══ Élément de départ Totehmize ══ */
 const TOTEHM_SOURCE=(()=>{
   const views={
@@ -1746,66 +1665,243 @@ const HIGHER_PROJECT=(()=>{
   },{passive:true,capture:true});
 })();
 /* ══ fin ps2.js ══ */
+/* ══ Atelier · séquence Higher ══ */
+const ATELIER_STEPS=(()=>{
+  const positions={center:[0,0],up:[0,-1],left:[-1,0],right:[1,0],name:[0,1],down:[0,2],out:[0,3]};
+  const path=['center','up','left','right','name','down'];
+  function bind({current,active,VUE,sansDialogue,libre,accueilLibre,commencer,voisin,aller,close}){
+    /* La liste sous le geste peut-elle encore défiler dans ce sens ? (`sens` > 0 : vers son bas) */
+    function defile(t,sens){
+      for(let n=t;n&&n.nodeType===1&&n!==document.body;n=n.parentElement){
+        if(n.scrollHeight<=n.clientHeight+2||!/(auto|scroll)/.test(getComputedStyle(n).overflowY)) continue;
+        if(sens>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>1) return true;
+      }
+      return false;
+    }
+    addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&active()&&sansDialogue()){ e.preventDefault(); close(); return; }
+      if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+      if(!active()){
+        if(!e.repeat&&accueilLibre()&&['ArrowDown','PageDown'].includes(e.key)){
+          e.preventDefault(); commencer();
+        }
+        return;
+      }
+      if(!libre()) return;
+      const d={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1}[e.key];
+      if(!d||current()==='out') return;
+      if(current()!=='center'&&['ArrowUp','ArrowDown'].includes(e.key)&&defile(VUE[current()],d)) return;
+      e.preventDefault(); if(!e.repeat) aller(current()==='center'?1:d);
+    });
+    let sensR=0, sum=0, last=0, verrou=0;
+    addEventListener('wheel',e=>{
+      if(e.ctrlKey||(active()?(!libre()||current()==='out'):!accueilLibre())) return;
+      const f=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+      const hor=Math.abs(e.deltaX)>Math.abs(e.deltaY), delta=(hor?e.deltaX:e.deltaY)*f;
+      if(!delta||(!active()&&(hor||delta<0))) return;
+      const d=!active()||current()==='center'?1:Math.sign(delta), now=performance.now();
+      if(active()&&!hor&&defile(e.target,delta)){ sum=0; return; }
+      if(active()&&!hor&&!(e.target instanceof Node&&VUE[current()].contains(e.target))&&defile(VUE[current()],delta)){
+        e.preventDefault(); sum=0; VUE[current()].scrollBy(0,delta); return;
+      }
+      if(now<verrou){ verrou=now+200; return; }
+      if(active()&&!voisin(d)) return;
+      e.preventDefault();
+      if(now-last>180||d!==sensR) sum=0;
+      sensR=d; last=now; sum+=Math.min(160,Math.abs(delta));
+      if(sum>=70){ sum=0; verrou=now+350; if(active()) aller(d); else commencer(); }
+    },{passive:false});
+    let p=null;
+    addEventListener('touchstart',e=>{
+      p=null;
+      if((!libre()&&!accueilLibre())||e.touches.length!==1||e.target.closest?.('#tz-viewer,input,textarea,select')) return;
+      const t=e.touches[0]; p={x:t.clientX,y:t.clientY,accueil:!active(),haut:defile(e.target,-1),bas:defile(e.target,1)};
+    },{passive:true});
+    addEventListener('touchcancel',()=>{ p=null; },{passive:true});
+    addEventListener('touchend',e=>{
+      const q=p,t=e.changedTouches[0]; p=null;
+      if(!q||!t) return;
+      const x=t.clientX-q.x,y=t.clientY-q.y;
+      if(q.accueil){ if(y < -60&&Math.abs(y)>Math.abs(x)*1.3) commencer(); return; }
+      if(!libre()) return;
+      if(Math.abs(y)>60&&Math.abs(y)>Math.abs(x)*1.3){
+        if(current()!=='center'&&(y>0?q.haut:q.bas)) return;
+        aller(current()==='center'?1:y<0?1:-1);
+      }else if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.3) aller(current()==='center'?1:x<0?1:-1);
+    },{passive:true});
+  }
+  return {positions,path,bind};
+})();
+/* ══ fin Atelier · séquence Higher ══ */
+/* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
+function cheminBouton(w,h){
+  // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
+  const unite=h/200, rayon=14*unite, pas=80*unite, marge=60*unite;
+  const colonnes=Math.max(1,Math.floor((w-2*marge)/pas+1e-6)+1);
+  const depart=(w-(colonnes-1)*pas)/2;
+  const trou=(x,y)=>['M',x-rayon,y,'a',rayon,rayon,0,1,0,2*rayon,0,'a',rayon,rayon,0,1,0,-2*rayon,0,'Z'].join(' ');
+  const chemins=['M0 0H'+w+'V'+h+'H0Z'];
+  for(let i=0;i<colonnes;i++){
+    const x=depart+i*pas;
+    chemins.push(trou(x,0),trou(x,h));
+  }
+  for(const y of [70*unite,130*unite]) chemins.push(trou(0,y),trou(w,y));
+  return chemins.join(' ');
+}
 
+function installerBoutonsPerfo(selecteur){
+  const tracer=el=>{
+    const w=el.clientWidth, h=el.clientHeight;
+    if(w&&h) el.style.setProperty('--ticket-decoupe','path(evenodd, "'+cheminBouton(w,h)+'")');
+  };
+  const tailles=typeof ResizeObserver==='function'
+    ? new ResizeObserver(l=>l.forEach(({target})=>tracer(target)))
+    : null;
+  const ajouter=el=>{
+    el.classList.add('paper-ticket');
+    if(tailles) tailles.observe(el);
+    else tracer(el);
+  };
+  const parcourir=(el,sel,f)=>{
+    if(el.nodeType!==1) return;
+    if(el.matches(sel)) f(el);
+    el.querySelectorAll(sel).forEach(f);
+  };
+  parcourir(document.body,selecteur,ajouter);
+  new MutationObserver(l=>{
+    for(const m of l){
+      for(const el of m.removedNodes){
+        if(!el.isConnected&&tailles) parcourir(el,'.paper-ticket',b=>tailles.unobserve(b));
+      }
+      for(const el of m.addedNodes){
+        if(el.isConnected) parcourir(el,selecteur,ajouter);
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+/* ══ fin paper_ticket.js ══ */
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-const kind=/^\/luxury(?:\.html)?$/.test(location.pathname)||params.get('mode')==='luxury'?'luxury':'artwork';
-const luxury=kind==='luxury', label=TOTEHM_ORDER.branchName[kind];
-document.getElementById(luxury?'space-mode-luxury':'space-mode-artwork').setAttribute('aria-current','page');
-const route=luxury?'/luxury':'/artwork';
 const payment=params.get('request_payment')||(params.get('paid')==='1'?'complete':params.get('cancel')==='1'?'cancelled':null);
 const requestsPage=params.get('requests')==='1'||payment==='complete'||payment==='cancelled';
 const euros=new Intl.NumberFormat('en',{style:'currency',currency:'EUR'});
-const feedback=$('art-status'), plan=$('art-plan'), joy=$('art-joy');
-let authenticated=null,submitted=false;
+const feedback=$('art-status'), plan=$('tz'),roll=$('tz-roll');
+let authenticated=null,kind,luxury,label,here='';
 const login=()=>ssoLogin(false);
-document.title=label+' · TOTEHM.SPACE';
-$('art-heading').textContent=label;
-$('art-minimum').textContent=CREATION_BUDGET.from(kind);
-$('art-follow').href=route+(requestsPage?'':'?requests=1');
-$('art-follow').querySelector('.k2l').textContent=requestsPage?'New request':'My requests';
-$('art-requests-title').textContent='My '+kind+' requests';
-$('art-new').href=route;
-$('art-new').textContent=luxury?'Request hand-painting':'Request an artwork';
-plan.hidden=joy.hidden=requestsPage;
+plan.hidden=requestsPage;
 $('art-requests').hidden=!requestsPage;
-TOTEHM_EXAMPLES.mount($('art-example'),kind);
-const source=TOTEHM_SOURCE.mount({sb,host:$('art-form'),login,continueTo:side=>diamond.go(side)});
-const order=TOTEHM_ORDER.mount({sb,kind,plan,source,login,onSuccess(){
-  source.reset();submitted=true;
-  $('art-order').querySelector('.creation').hidden=true;
-  $('art-submitted').hidden=false;
-  $('art-submitted').textContent='Your private request has been sent to TOTEHM.';
-}});
-const diamond=TOTEHM_DIAMOND.mount({plan,nav:joy,labels:{up:'Name',left:'Piece',right:'Artist',down:'Order'},
-  active:()=>!requestsPage,accessible:()=>!requestsPage&&!order.busy()&&!document.querySelector('dialog[open]'),
-  onView(view){
-    if(view==='down'&&!submitted){
-      $('art-order').scrollTop=0;order.review();
-    }
-    if(view==='center'&&submitted){
-      submitted=false;$('art-submitted').hidden=true;$('art-order').querySelector('.creation').hidden=false;
-    }
-  }
-});
-plan.addEventListener('creation-go',event=>{if(!order.busy())diamond.go(event.detail);});
-document.querySelector('.space-mode-switch').addEventListener('click',async event=>{
-  const link=event.target.closest('a');
-  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();
-  if(link.getAttribute('aria-current')||order.busy())return;
-  const destination=new URL(link.href);
-  const box=source.selection()?.project.box;
-  if(box&&authenticated){
-    const {data}=await sb.rpc('totehmization_handoff',{p_box_kind:box.kind,p_box_ref:String(box.ref)});
-    if(data?.token)destination.searchParams.set('request',data.token);
-  }
-  location.assign(destination.href);
-});
 $('art-login').onclick=login;
-const BUILD='2026-12-17-space-choices';
-window.__totehm_space_order=()=>({build:BUILD,kind,view:diamond.view(),element:source.selection()?.project.box.kind||null});
-
+const VUE=Object.fromEntries([...plan.querySelectorAll('.tzv')].map(v=>[v.dataset.pos,v]));
+const source=TOTEHM_SOURCE.mount({sb,host:$('art-form'),login,continueTo:()=>aller(1)});
+const orders=Object.fromEntries(['artwork','luxury'].map(k=>[k,TOTEHM_ORDER.mount({
+  sb,kind:k,plan,source,login,go,onSuccess(){source.reset();go('out');}
+})]));
+function selectMode(next,changeURL=false){
+  kind=next;luxury=kind==='luxury';label=luxury?'Luxury':'Artworks';
+  document.body.dataset.art=kind;
+  const route='/'+kind;
+  document.title=label+' · TOTEHM.SPACE';
+  for(const area of document.querySelectorAll('[data-order]'))area.hidden=area.dataset.order!==kind;
+  $('tz-kind').setAttribute('aria-pressed',String(luxury));
+  $('tz-discover-open').setAttribute('aria-label','Discover '+(luxury?'0.timekiller':'0.road'));
+  $('tz-cl-info').textContent=luxury?'Choose a brand and photograph your piece. An artist will hand-paint it using your TOTEHM Element.':'Choose a format. Your TOTEHM Element will inspire an original artwork.';
+  $('art-follow').href=route+(requestsPage?'':'?requests=1');
+  $('art-follow').querySelector('.k2l').textContent=requestsPage?'New request':'My requests';
+  $('art-requests-title').textContent='My '+kind+' requests';
+  $('art-new').href=route;
+  $('art-new').textContent=luxury?'Request hand-painting':'Request an artwork';
+  $('art-tracking').href=route+'?requests=1';
+  VUE.up.querySelector('[data-alert]').textContent='';
+  if(changeURL){
+    const url=new URL(location.href);
+    url.pathname=route;url.searchParams.delete('mode');
+    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }
+}
+selectMode(/^\/luxury(?:\.html)?\/?$/.test(location.pathname)||params.get('mode')==='luxury'?'luxury':'artwork');
+$('tz-kind').onclick=()=>selectMode(luxury?'artwork':'luxury',true);
+$('tz-discover-open').onclick=()=>TOTEHM_EXAMPLES.open(kind);
+// Après le zoom, centrer la signature sur la plaque, y compris sur un écran étroit.
+document.addEventListener('click',event=>{
+  const zoom=event.target.closest('.te-zoom [data-te-zoom][aria-pressed=true]');
+  if(!zoom)return;
+  const patch=zoom.closest('dialog').querySelector('.te-back[aria-hidden=false] .te-patch');
+  if(patch)requestAnimationFrame(()=>patch.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
+});
+function go(side,message=''){
+  const previous=here;
+  here=side;
+  const [x,y]=ATELIER_STEPS.positions[side];
+  plan.dataset.view=document.body.dataset.tzv=side;
+  $('art-signatures').inert=side!=='name';
+  const afterPiece=!!source.selection();
+  $('tz-cl-next').dataset.next=afterPiece?'right':'left';
+  $('tz-cl-next').setAttribute('aria-label',afterPiece?'Continue to artist':'Choose a Totehm element');
+  roll.style.setProperty('--kx',-x);
+  roll.style.setProperty('--ky',-y);
+  for(const [key,panel] of Object.entries(VUE)){
+    panel.classList.toggle('is-shown',key===side||key===previous);
+    panel.inert=key!==side;
+    panel.setAttribute('aria-hidden',String(panel.inert));
+  }
+  if(previous&&previous!==side){
+    VUE[side].focus({preventScroll:true});
+    setTimeout(()=>{if(previous!==here)VUE[previous].classList.remove('is-shown');},500);
+  }
+  $('art-follow').hidden=!requestsPage&&!['up','out'].includes(side);
+  $('art-back').hidden=!$('art-follow').hidden;
+  if(side==='down')orders[kind].review();
+  const note=VUE[side].querySelector('[data-alert]');
+  if(note)note.textContent=message;
+  if(message)note?.scrollIntoView({block:'nearest'});
+  else VUE[side].scrollTop=0;
+}
+const path=ATELIER_STEPS.path.slice(1);
+const sansDialogue=()=>!document.querySelector('dialog[open]');
+const libre=()=>!requestsPage&&!orders[kind].busy()&&sansDialogue();
+function voisin(d){
+  if(here==='out')return null;
+  if(d>0){
+    if(here==='up'&&source.selection())return 'right';
+    if(here==='left'&&orders[kind].validate('up'))return 'up';
+  }
+  return path[path.indexOf(here)+d];
+}
+function aller(d){
+  if(!libre())return;
+  const side=voisin(d);
+  if(!side)return;
+  if(d>0){
+    const error=orders[kind].validate(here);
+    if(error){go(here,error);return;}
+  }
+  go(side);
+}
+plan.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.matches('[data-next]'))aller(1);
+  if(button.matches('.tz-explain')){
+    const open=button.getAttribute('aria-expanded')!=='true';
+    button.setAttribute('aria-expanded',String(open));
+    $(button.getAttribute('aria-controls')).hidden=!open;
+  }
+});
+function clearMessage(){
+  const note=VUE[here]?.querySelector('[data-alert]');
+  if(note)note.textContent='';
+}
+plan.addEventListener('input',clearMessage);
+$('art-signatures').addEventListener('input',clearMessage);
+plan.addEventListener('click',e=>{if(e.target.closest('[data-value]'))clearMessage();});
+$('art-back').onclick=()=>aller(-1);
+$('tz-x').onclick=()=>{if(!orders[kind].busy())location.assign('https://www.totehm.com/totehm?view=totehmize');};
+ATELIER_STEPS.bind({current:()=>here,active:()=>!requestsPage,VUE,sansDialogue,libre,
+  accueilLibre:()=>false,commencer:()=>{},voisin,aller,close:()=>$('tz-x').click()});
+installerBoutonsPerfo('.tz-sz,.tz-cta,.bp-key.is-main,.atelier-sign');
+go(params.get('request')||params.get('wear')?'left':'up');
+requestAnimationFrame(()=>requestAnimationFrame(()=>plan.classList.remove('is-sec')));
+window.__totehm_space_order=()=>({build:'2026-12-17-space-native',kind,view:here,element:source.selection()?.project.box.kind||null});
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const requests=(()=>{
   const list=$('art-request-list'), status=feedback;
@@ -1899,7 +1995,7 @@ const requests=(()=>{
 async function start(){
   const {data:{session}}=await sb.auth.getSession();
   const member=session?.user&&!session.user.is_anonymous?session.user.id:null;
-  authenticated=member;source.user(member);order.user(member);
+  authenticated=member;source.user(member);Object.values(orders).forEach(o=>o.user(member));
   $('art-login').hidden=!!member||requestsPage;
   if(!member){
     if(requestsPage){
@@ -1940,8 +2036,9 @@ async function start(){
 }
 sb.auth.onAuthStateChange((_event,session)=>{
   if(!authenticated||session?.user.id===authenticated) return;
-  authenticated=null;source.user(null);order.user(null);requests.reset();
+  authenticated=null;source.user(null);Object.values(orders).forEach(o=>o.user(null));requests.reset();
   $('art-login').hidden=requestsPage;
+  if(!requestsPage)go('up');
   feedback.textContent='';
 });
 window.addEventListener('focus',()=>ssoVerifierSortie(sb));
