@@ -609,7 +609,7 @@ const TOTEHM_ORDER=(()=>{
       ${brands.map(brand=>'<option>'+brand+'</option>').join('')}</select></label>
       ${snap('support','Snap your piece',false)}`:
       `<h2>Your artwork</h2><label>Artistic brief (optional)<textarea name="brief" maxlength="1800"></textarea></label>
-      ${input('format','Format (optional)')}${input('dimensions','Dimensions (optional)')}
+      <label>Artistic format<select name="format" required><option value="">Choose your format</option><option value="Small painting">Small painting</option><option value="Medium painting">Medium painting</option><option value="Large painting">Large painting</option><option value="Sculpture">Sculpture</option><option value="Fine-art photography">Fine-art photography</option><option value="Drawing or work on paper">Drawing or work on paper</option><option value="Street-art mural">Street-art mural</option></select></label>${input('dimensions','Dimensions or wall size (optional)')}
       ${input('medium','Support (optional)')}${input('technique','Technique (optional)')}`;
     up.innerHTML=`<h2>Name your creation</h2>${signature}${input('signature','Creation name','required pattern="[a-zA-Z0-9_\\-]{2,14}"')}
       <p>2–14 letters, numbers, underscores or hyphens.</p>`;
