@@ -18,7 +18,7 @@
 | **Wah** | la vision, les tests sur téléphone, le « oui » avant : un prix live, un remboursement, l'endpoint webhook Stripe |
 
 Wah fait le minimum (sauf OAuth, 2FA, décision produit). Une demande = un lot complet, sans plan à valider.
-Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; un commit qui ne touche que des `.md` ne part jamais seul ; avant de pousser, compter les déploiements des dernières 24 h, annulations comprises. Vercel couvre com, boutique et space. Les statuts Vercel sur GitHub couvrent club. Actualiser `origin/main` et pousser en fast-forward une fois le compteur sous 90.
+Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; un commit qui ne touche que des `.md` ne part jamais seul sur `main` : il attend sur une branche, que Vercel ne déploie pas ; avant de pousser, compter les déploiements des dernières 24 h, annulations comprises. Vercel couvre com, boutique et space. Les statuts Vercel sur GitHub couvrent club. Actualiser `origin/main` et pousser en fast-forward une fois le compteur sous 90.
 
 ## La vision (Wah, 21/10/2026)
 
@@ -52,8 +52,7 @@ personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbi
 
 - **Secrets** : jamais dans une conversation ni un fichier versionné (dépôt PUBLIC) ; `Deno.env.get()` seulement.
 - **Git** : jamais `git add .` ; un commit par changement logique.
-- **Base** : pas de `supabase db push`. Une migration s'applique UNE fois (`apply_migration`) et son fichier reste dans
-  `backend/supabase/migrations/`. La session cloud passe tout ce qui a été essayé, `drop` et `create or replace` d'une
+- **Base** : pas de `supabase db push`. Une migration s'applique UNE fois (`apply_migration`) et son fichier reste dans `backend/supabase/migrations/`. La session cloud passe tout ce qui a été essayé, `drop` et `create or replace` d'une
   fonction existante et `alter policy` compris (mesuré le 08/11) ; ce qui expire malgré tout → fichier + une ligne dans
   `TERMINAL_DE_WAH.md`. La base d'abord, le code ensuite. Un gros lot se passe en MORCEAUX, pour qu'un blocage ne perde rien.
   Grants APRÈS le dernier `create` ; une fonction appelée par une POLITIQUE reste accordée à `authenticated` (Postgres
@@ -91,8 +90,7 @@ personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbi
 ## Les documents — anti-chaos
 
 [README](README.md) pour s’orienter, [La vision](LA_VISION.md) et [La marque](MARQUE.md) pour les invariants, [TOTEHM OS](TOTEHM_OS.md) pour les équipes, [AGENTS.md](AGENTS.md) pour démarrer, le README de chaque domaine pour son état et [Le terminal de Wah](TERMINAL_DE_WAH.md) pour les opérations locales.
-1. Un document dit le PRÉSENT. Un lot qui change une règle RÉÉCRIT la ligne, à sa place. Jamais de section datée,
-   jamais de « mise à jour du … », jamais de journal.
+1. Un document dit le PRÉSENT. Un lot qui change une règle RÉÉCRIT la ligne, à sa place. Jamais de section datée, jamais de « mise à jour du … », jamais de journal. Une date n'accompagne qu'une citation de Wah, une preuve ou un dossier de décision.
 2. L'histoire va dans le message du commit (ce qui change, pourquoi, la mesure en production).
 3. Plafonds : ce fichier ≤ 100 lignes, un `README.md` de domaine ≤ 60, `MARQUE.md` ≤ 100, `TERMINAL_DE_WAH.md` ≤ 30.
 
