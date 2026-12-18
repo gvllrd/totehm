@@ -2095,7 +2095,7 @@ body:not(.gate) #gate{display:none}
 body.gate.entered .ast-back{visibility:hidden}
 /* ⚠️ `#ast-sig` (le nom écrit sur le recto du papier, 12/10) EST PARTI LE 16/10 : le nom a UNE place,
    en haut au centre (`#conn-bar`). Deux endroits pour un nom, c'est deux valeurs à tenir d'accord.
-   Le VERSO garde `#ast-name` : ce n'est pas la même chose — c'est le nom qui grandit et devient la saisie.
+   Le VERSO garde `#ast-name` : ce n'est pas la même chose — c'est le nom qui grandit et devient la saisie. */
 
 #gate-top-row{position:relative}
 
@@ -3364,6 +3364,29 @@ body.gate:not(.member):not(.ses-attente){--lv-y:28dvh}
  body.gate,body.gate.member,body.gate.ses-attente,body.gate:not(.member):not(.ses-attente){--lv-y:18dvh;--gate-hero-top:14px}
  #lv-c-acts{left:max(12px,calc(50% - 330px));right:auto;top:44dvh;width:244px;gap:8px}
 }
+/* Porte mobile : seul le formulaire défile. Le clavier ne recalcule ni le format
+   du Paper ni sa position de repos. Aucun changement de géométrie des cinq vues. */
+body.door-mobile #gate,body.door-mobile #gate-hero{overflow:clip;overflow-anchor:none}
+body.door-mobile #gate-hero{padding-top:var(--door-anchor)}
+body.door-mobile #gate-top-row{margin-top:0;--gate-size:var(--door-size)}
+body.door-mobile #gate-door{top:calc(100% + 18px);width:min(300px,calc(100vw - 32px));margin:0;
+  translate:-50% 0;max-height:calc(var(--door-room) - env(safe-area-inset-bottom,0px));
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  text-align:center;overflow-wrap:anywhere;gap:8px;scroll-padding-block:4px}
+body.door-mobile #gate-door>*{flex:none}
+body.door-mobile #gate-door .mw-input{font-size:16px;min-height:44px}
+body.door-mobile #gate-door button{min-height:44px}
+body.door-mobile #gate-door .mw-terms{display:flex;align-items:center;margin-top:0;min-height:44px}
+body.door-mobile #gate-door .mw-way{min-width:0}
+body.door-mobile #gate-door .mw-note:empty{display:none}
+body.door-mobile #gate-door .mw-note{font-size:10px;line-height:1.45;letter-spacing:.07em}
+#gate-door #mw-note.dim{color:#b4b4bc}
+#gate-door #mw-note.no{color:#dc9bcd}
+body.door-mobile #gate-door :is(input,button,a):focus-visible{outline:1px solid #909090;outline-offset:-1px}
+body.door-compact #lvjoy,body.door-compact #lvjoy *{visibility:hidden;pointer-events:none}
+body.door-mobile #gate-turn{display:none}
+/* Une session sans nom peut arriver par #in, pendant le repli du Paper. */
+body.door-mobile.folding #gate-door{visibility:hidden;opacity:0;pointer-events:none;transition:none}
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
 #lv-dashboard-tools{display:none}
@@ -5483,7 +5506,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <button class="mw-guest-start" id="mw-send-code" type="submit">Send code</button>
       </form>
       <input class="mw-input hide" id="mw-code" inputmode="numeric" placeholder="6-digit code" aria-label="Verification code" autocomplete="one-time-code">
-      <div class="mw-note dim" id="mw-note" role="status"></div>
+      <div class="mw-note dim" id="mw-note" role="status" aria-atomic="true"></div>
       <button class="mw-guest-start hide" id="mw-guest" type="button">Start without email</button>
       <div class="mw-note dim hide" id="mw-guest-hint">no email · my TOTEHM stays on this device until I save it</div>
     </div>
@@ -11496,7 +11519,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-16-totehmize-three-studios';
+const BUILD='2026-12-18-mobile-status';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -14871,6 +14894,53 @@ function memberPaint(){
 const LA_PORTE={voulu:false, then:null, reste:null};
 /* La question du moment et SON champ : une seule table pour les deux,
    sinon le titre dit « le code » pendant que le curseur attend l'email. */
+/* Le clavier peut réduire le viewport visuel seul, ou aussi le viewport CSS.
+   Mesurer le Paper avant le focus, garder son ancre pendant la saisie. */
+const porteMobile=(()=>{
+  const media=matchMedia('(max-width:699px), (hover:none) and (pointer:coarse)');
+  const b=document.body, d=$('gate-door'), vv=window.visualViewport;
+  let ancre=null, frame=0;
+  function liberer(){
+    cancelAnimationFrame(frame); frame=0; ancre=null;
+    b.classList.remove('door-mobile','door-compact');
+    for(const k of ['--door-anchor','--door-size','--door-room']) b.style.removeProperty(k);
+    d.scrollTop=0;
+  }
+  function placer(){
+    frame=0;
+    if(!b.classList.contains('is-door')||!media.matches){ if(ancre) liberer(); return; }
+    if(!ancre||ancre.largeur!==innerWidth){
+      if(ancre) liberer();
+      $('gate').scrollTop=$('gate-hero').scrollTop=0;
+      const r=$('gate-asteroid').getBoundingClientRect();
+      if(!r.width) return;
+      ancre={haut:r.top,taille:r.width,largeur:innerWidth};
+      b.style.setProperty('--door-size',ancre.taille+'px');
+      b.classList.add('door-mobile');
+    }
+    const haut=vv?.offsetTop||0, bas=haut+(vv?.height||innerHeight);
+    const y=Math.max(haut,Math.min(ancre.haut,bas-ancre.taille-18-126));
+    b.style.setProperty('--door-anchor',y+'px');
+    b.style.setProperty('--door-room',Math.max(0,bas-y-ancre.taille-18-6)+'px');
+    const joy=$('lvjoy').getBoundingClientRect();
+    b.classList.toggle('door-compact',d.getBoundingClientRect().bottom+12>joy.top);
+    const f=document.activeElement;
+    if(f&&d.contains(f)){
+      const zone=d.getBoundingClientRect(), r=f.getBoundingClientRect();
+      if(r.bottom>zone.bottom) d.scrollTop+=r.bottom-zone.bottom+4;
+      else if(r.top<zone.top) d.scrollTop-=zone.top-r.top+4;
+    }
+  }
+  function ajuster(){
+    if(!frame&&b.classList.contains('is-door')) frame=requestAnimationFrame(placer);
+  }
+  window.addEventListener('resize',ajuster);
+  vv?.addEventListener('resize',ajuster);
+  vv?.addEventListener('scroll',ajuster);
+  d.addEventListener('focusin',ajuster);
+  if(window.ResizeObserver) new ResizeObserver(ajuster).observe(d);
+  return {placer,ajuster,liberer};
+})();
 function champPorte(){
   return !me ? ($('mw-code').classList.contains('hide')?($('mw-email').classList.contains('hide')?$('mw-tname'):$('mw-email')):$('mw-code'))
     : profilIndisponible?$('mw-retry-profile'):$('mw-pseudo');
@@ -14888,6 +14958,7 @@ function peindrePorte(){
      vide (mesuré). Au clavier du téléphone, c'est aussi ce qui le garde
      ouvert d'une question à l'autre. */
   if(document.body.classList.contains('is-door')&&!inscrit()){
+    porteMobile.ajuster();
     const c=champPorte();
     if(c&&document.activeElement!==c) try{ c.focus({preventScroll:true}); }catch(_){}
   }
@@ -14897,6 +14968,7 @@ function ouvrirPorte(then){
   LA_PORTE.voulu=true; if(then!==undefined) LA_PORTE.then=then||null;
   memberPaint();
   document.body.classList.add('is-door');
+  porteMobile.placer();
   if(lvPorte) lvPorte();   /* 19/11 : le tronc s'ouvre autour d'elle */
   if(typeof mwReprendre==='function') mwReprendre();   /* 14/11 : un code en vol reprend à son étape */
   setTimeout(()=>{
@@ -14904,7 +14976,13 @@ function ouvrirPorte(then){
   },120);
   return true;
 }
-function fermerPorte(){ LA_PORTE.voulu=false; LA_PORTE.reste=null; document.body.classList.remove('is-door'); if(lvPorte) lvPorte(); }
+function fermerPorte(){
+  LA_PORTE.voulu=false; LA_PORTE.reste=null;
+  if($('gate-door').contains(document.activeElement)) document.activeElement.blur();
+  document.body.classList.remove('is-door');
+  porteMobile.liberer();
+  if(lvPorte) lvPorte();
+}
 /* Inscrit : la porte se ferme ; si on l'avait ouverte pour entrer, le
    papier s'ouvre — après le fondu de la porte (420 ms), pour que rien ne
    bouge encore quand le papier se pose et que `measure()` lit le logo. */
@@ -15085,6 +15163,19 @@ memberPaint=function(){
 $('mw-close').onclick=()=>{clearTimeout(mwNameTimer);closeMember();};
 /* 15/10 : plus de fond cliquable — le verso a sa croix, et une seule sortie vaut mieux que deux. */
 
+/* tools/otp_status.js */
+/* Affichage seul : aucun envoi, aucune relance. La réponse remplace le nœud
+   et les minuteries d'un essai précédent ne peuvent plus modifier la note. */
+function afficherAttenteCode(note){
+  const texte=document.createTextNode('Sending code…');
+  note.replaceChildren(texte);
+  setTimeout(()=>{
+    if(texte.parentNode===note) texte.data='Waiting for the server. Please don’t resend.';
+  },6000);
+  setTimeout(()=>{
+    if(texte.parentNode===note) texte.data='Still no confirmation. Check your inbox before retrying.';
+  },20000);
+}
 let mwEmail='', mwSending=false, mwVerifying=false;
 const mwSendCode=$('mw-send-code');
 function mwVoie(v,focus=true){
@@ -15113,7 +15204,7 @@ $('mw-email-form').addEventListener('submit',async e=>{
       if(n.length<3||n.length>24){note.className='mw-note no';note.textContent=TOTEHM_OTP_NOM.MOTS.name;return;}
       mwSending=true; mwSendCode.disabled=true; tn.disabled=true; code.disabled=true;
       peindreInvite();
-      note.className='mw-note dim';note.textContent='sending…';
+      note.className='mw-note dim';afficherAttenteCode(note);
       let r;
       try{ r=await TOTEHM_OTP_NOM.envoyer(sb,n); }
       finally{ mwSending=false; mwSendCode.disabled=false; tn.disabled=false; code.disabled=false; }
@@ -15128,7 +15219,7 @@ $('mw-email-form').addEventListener('submit',async e=>{
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){note.className='mw-note no';note.textContent='invalid email';return;}
   mwSending=true; mwSendCode.disabled=true; email.disabled=true; code.disabled=true;
   peindreInvite();
-  note.className='mw-note dim';note.textContent='sending…';
+  note.className='mw-note dim';afficherAttenteCode(note);
   let error;
   try{ error=await TOTEHM_OTP.envoyer(sb,v); }
   catch(e){ error=e; }
@@ -15747,6 +15838,7 @@ window.addEventListener('pageshow',e=>{
        le geste porte une fonction, on le conduit en Pointer Events — un
        seul chemin pour le doigt et la souris. */
     scene.addEventListener('pointerdown',e=>{
+      if(document.body.classList.contains('door-mobile')) return;
       if(appui||(e.pointerType==='mouse'&&e.button!==0)) return;
       if(mode!=='plat') return;
       appui={id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,rx:0};
@@ -15929,6 +16021,7 @@ window.addEventListener('pageshow',e=>{
       body.classList.remove('folding','is-pose');   /* le défilement redevient normal */
       poserManette();
       moving=false;
+      if(body.classList.contains('door-mobile')) champPorte()?.focus({preventScroll:true});
       PAPIER.reveiller();                 /* le logo est revenu : il repart */
       SH.pause(); SPOTS.pause();          /* ni vidéo ni rAF derrière l'atterrissage */
       /* ⚠️ 20/10 sexies — REPLIER LE TOTEHM D'UN MEMBRE, C'EST RETOMBER DANS SON ÉCOSYSTÈME (Wah : « on retombe dans
@@ -17115,6 +17208,7 @@ window.addEventListener('pageshow',e=>{
           return;
         }
         const porte=!libre()&&porteOuverte();
+        if(porte&&body.classList.contains('door-mobile')&&e.target.closest?.('#gate-door')) return;
         if(!libre()&&!porte) return;
         if(e.target&&e.target.closest&&e.target.closest('#rdr-map')&&SPMAP.dans(e.clientX,e.clientY)) return;   /* sur le globe, la molette le zoome */
         const f=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1, x=e.deltaX*f, y=e.deltaY*f;
@@ -17142,6 +17236,7 @@ window.addEventListener('pageshow',e=>{
           return;
         }
         const porte=!libre()&&porteOuverte();
+        if(porte&&body.classList.contains('door-mobile')&&t.closest?.('#gate-door')) return;
         if((!libre()&&!porte)||e.touches.length>1) return;
         /* La Terre (MAP) garde le doigt : il la fait tourner (l'axe s'éteint dans CETTE vue, la règle ne change pas).
            Le papier ne garde le doigt que chez lui, au repos (il s'y retourne, et son glissé vertical revient ici par
