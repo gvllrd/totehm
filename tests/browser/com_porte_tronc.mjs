@@ -75,7 +75,7 @@ try{
   const manche=await pg.locator('#lvj-box').boundingBox();
   const x=manche.x+manche.width/2, y=manche.y+manche.height/2;
   await pg.mouse.move(x,y); await pg.mouse.down();
-  await pg.mouse.move(x,y+15,{steps:4}); await pg.mouse.up();
+  await pg.mouse.move(x-15,y,{steps:4}); await pg.mouse.up();
   await pg.waitForSelector('body.is-door');
   const avant=await pg.evaluate(()=>({porte:document.body.classList.contains('is-door'),disc:window.__totehm_discover().ouvert}));
   await pg.mouse.move(300,700);
