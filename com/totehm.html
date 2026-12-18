@@ -3389,6 +3389,13 @@ body.door-mobile #gate-turn{display:none}
 body.door-mobile.folding #gate-door{visibility:hidden;opacity:0;pointer-events:none;transition:none}
 body.lv-c:not(.is-door) #lv-c-acts{visibility:visible}
 #lv-c-acts button{pointer-events:auto}
+.lv-member-key{display:none;position:absolute;top:max(4px,env(safe-area-inset-top));min-height:44px;
+  border:0;background:none;color:#b8b8c2;padding:6px;cursor:pointer;touch-action:manipulation;
+  font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+body.lv-c.member:not(.lv-mb,.is-door,.ses-attente,.is-aspire,.folding,.ro) .lv-member-key:not([hidden]){display:block;pointer-events:auto}
+#lv-account{right:max(12px,env(safe-area-inset-right))}
+#lv-higher-home{left:max(12px,env(safe-area-inset-left))}
+.lv-member-key:is(:hover,:focus-visible){color:#fff}
 #lv-dashboard-tools{display:none}
 #srch[data-tab="higher"]:not(.is-cherche) #lv-dashboard-tools{display:flex;gap:8px;justify-content:center}
 .lv-object-glyph{stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
@@ -5550,6 +5557,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
   <!-- Les cinq vues de l’atterrissage. -->
   <div id="lv">
+    <button type="button" class="lv-act lv-member-key" id="lv-account" aria-controls="srch" hidden>My account</button>
+    <button type="button" class="lv-act lv-member-key" id="lv-higher-home" aria-controls="lv-b" hidden>Get Higher</button>
     <!-- ══ 20/10 sexies · MEMBERS ══ Wah : « quand on cherche un Totehm, on oublie la galaxie : on agrandit le TOTEHM et
          son socle processor tout en retournant le totehm en mode verso, avec l'invitation directe à entrer un
          identifiant ». La saisie vit SUR le dos du papier agrandi (`MB`), ancrée en haut (le clavier mange le bas). -->
@@ -16647,7 +16656,7 @@ window.addEventListener('pageshow',e=>{
     /* Le Discover s'ouvre sur Greatness ou, pour un visiteur, sur le scroll vertical. */
     /* SELECT ouvre le verso de recherche. Le Paper retourne toujours vers le tableau de bord. */
     const VOISINS={c:{h:'h',b:'b',g:'g',d:'d'}, dec:{b:'c'}, h:{b:'c'}, b:{h:'c'}, g:{d:'c'}, d:{g:'c'}};
-    const NOMS={c:'My TOTEHM', dec:'Greatness', h:'Totehmize', b:'Get Higher', g:'Media', d:'Spots'};
+    const NOMS={c:'My TOTEHM', tableau:'My account', dec:'Greatness', h:'Totehmize', b:'Get Higher', g:'Media', d:'Spots'};
     const slo=$('lv-slogan'), nUp=$('lvn-up'), nDn=$('lvn-dn'), nLf=$('lvn-lf'), nRt=$('lvn-rt'),
           sock=$('lv-socket');
     const W=()=>innerWidth, H=()=>innerHeight;
@@ -16665,7 +16674,9 @@ window.addEventListener('pageshow',e=>{
        plus la croix — un geste la QUITTE (comme Échap) puis voyage (`demander`). Un TOTEHM verrouillé se visite aussi :
        le haut (commun), le bas (SON offre) ; ses médias et ses spots restent derrière l'abonnement (← → désignent l'offre). */
     const libreMb=()=>mode!=='members'||!!MB.nom||!!MB.verrou;
+    const chezMoi=()=>vue==='c'&&mode==='mine'&&!RO&&inscrit();
     const voisin=k=>{
+      if(k==='b'&&chezMoi()) return 'tableau';
       if(vue==='dec') return VOISINS.dec[k]||null;
 
       /* 18/11 (Wah : « la vue d'en haut et d'en bas ne sont pas nécessaires, elles sont propres à [Mine] ; le joystick dans
@@ -16707,6 +16718,7 @@ window.addEventListener('pageshow',e=>{
     function visiteurAuCentre(){ return !inscrit()&&vue==='c'; }
     function peindreNav(){
       const vis=visiteurAuCentre();
+      $('lv-account').hidden=$('lv-higher-home').hidden=!chezMoi();
       $('gate-enter').setAttribute('aria-label',mode==='members'?'Open this TOTEHM':'Open my TOTEHM');
       [[nUp,'h'],[nDn,'b'],[nLf,'g'],[nRt,'d']]
         .forEach(([b,d])=>{ if(!b) return; const v=vis?VOISINS.c[d]:voisin(d); b.classList.toggle('is-mort',!v); b.tabIndex=v?0:-1;
@@ -16825,6 +16837,10 @@ window.addEventListener('pageshow',e=>{
       if(v===vue){ if(then) then(); return; }
       if(bouge||open||moving||sMoving||sOpen) return void refus('aller:'+(open?'ouvert':sOpen?'verso':quiOccupe()));
       if(body.classList.contains('is-door')||!body.classList.contains('gate')) return void refus('aller:porte');
+      if(v==='tableau'){
+        if(chezMoi()&&libre()&&!occupe()) ouvrirVerso({retourAccueil:true});
+        return;
+      }
       if(v!=='c'&&!(v==='h'&&vue==='c'&&mode==='mine')&&!Object.values(VOISINS[vue]||{}).includes(v)) return void refus('aller:croix');
       if((v==='g'||v==='d')&&!inscrit()) return void refus('aller:sans-totehm');
       if(v==='h'&&RO) return void refus('aller:lecture');
@@ -17110,6 +17126,8 @@ window.addEventListener('pageshow',e=>{
       const el=t.closest(LISTES); if(el.scrollHeight<=el.clientHeight+2) return false;
       return dy>0 ? el.scrollTop+el.clientHeight<el.scrollHeight-1 : el.scrollTop>1; };
     const fleche=d=>()=>demander(d);
+    $('lv-account').onclick=()=>aller('tableau');
+    $('lv-higher-home').onclick=()=>{ if(chezMoi()&&libre()&&!occupe()) aller('b'); };
     nUp.onclick=fleche('h');
     nDn.onclick=()=>vue==='dec'?DISC.fermer():demander('b');
     if(nLf) nLf.onclick=fleche('g');

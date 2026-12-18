@@ -46,8 +46,8 @@ try{
   ok(v.membre!==null&&v.membre<1800,'membre connu : peint AVANT la réponse du profil (1,8 s) → '+v.membre+' ms');
   await pg.waitForTimeout(2200);
   const f=await pg.evaluate(()=>({att:document.body.classList.contains('ses-attente'),m:document.body.classList.contains('member'),papier:!!document.getElementById('gate-enter').getClientRects().length}));
-  ok(!f.att&&f.m&&f.papier&&await pg.locator('#lv-account').count()===0,
-    'la base a répondu : le papier est visible et l’accueil est sans touche My account → '+JSON.stringify(f));
+  ok(!f.att&&f.m&&f.papier&&await pg.locator('#lv-account').isVisible(),
+    'la base a répondu : le papier est visible et My account est visible en haut à droite → '+JSON.stringify(f));
   ok(!erreurs(log).length&&!log.rpc.some(x=>/_set|_save|_create|_delete|rename/.test(x.name)),'membre connu : aucune erreur, aucune écriture '+erreurs(log).join(' | '));
   await ctx.close();}
  {/* b · une session SANS cache (premier passage sur ce téléphone) : on attend la base, sans vendre ni ouvrir la porte */
