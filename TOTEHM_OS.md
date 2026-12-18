@@ -76,7 +76,7 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 ### Entrer dans TOTEHM
 
 1. Vérifier l'accès réel à `gvllrd/totehm` et le SHA utilisé pour le produit et les règles. `main` est la référence commune. Identifier la branche de travail et les divergences quand elles existent.
-2. Utiliser le point d'entrée de son client, par exemple [AGENTS.md](AGENTS.md) pour Codex ou [GEMINI.md](GEMINI.md) pour Gemini CLI. Tous les modèles partagent le présent référentiel.
+2. Utiliser le point d'entrée de son client : [AGENTS.md](AGENTS.md) pour Codex, [CLAUDE.md](CLAUDE.md) pour Claude Code, [GEMINI.md](GEMINI.md) pour Gemini CLI. Tous les modèles partagent le présent référentiel.
 3. Repérer la mission, l'équipe et les méthodes utiles. Ouvrir les documents du produit concerné, les tâches en cours et les fiches des autres équipes pertinentes. Pour une opération commerciale, vérifier l'offre, le tarif, le parcours et le canal réels.
 
 ### Vérifier la prise en charge
