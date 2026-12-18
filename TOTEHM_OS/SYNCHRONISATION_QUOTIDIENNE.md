@@ -3,7 +3,7 @@
 > Procédure pour la revue des projets par les huit départements. Un **cycle commun** réduit le coût en tokens et les notifications; il n'affirme pas que huit agents indépendants sont connectés.
 
 ## 1. Lire l'état récent, pas tout le projet
-- À chaque cycle quotidien, vérifier l'identifiant du dernier commit de `gvllrd/totehm:main` et la dernière version de la branche de gouvernance `totehm-os/foundation-20261207` (PR #59 tant qu'elle n'est pas fusionnée).
+- À chaque cycle quotidien, vérifier l'identifiant du dernier commit de `gvllrd/totehm:main`, seule référence, et les branches ou PR ouvertes des autres IA.
 - Comparer ces identifiants au dernier point de contrôle disponible dans le registre opérationnel partagé. Si aucun point de contrôle n'existe, établir un **premier état initial** en le signalant.
 - Demander la liste des fichiers réellement modifiés depuis ce point. Lire `LA_VISION.md`, `AGENTS.md`, `MARQUE.md`, `README.md` s'ils ont changé ou si une règle est nécessaire, puis seulement les `<produit>/README.md` et documents touchés pertinents.
 - Consulter la version complète d'un MD si l'agent découvre une contradiction ou une règle ambiguë; ne pas prétendre connaître un document qu'il n'a pas consulté.
