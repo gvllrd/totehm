@@ -21,8 +21,15 @@ au `.env`, et qu'un Code node lit `$env.SB_KEY`.
 Dans `TOTEHM_MASTER.md` (ta machine, hors dépôt), écrire en tête : « Domaines et accès : remplacés le 21/10/2026 par LA_VISION.md, La vision ».
 ## 3 · Redéployer trois fonctions (la vision dans le Why + Find a Spot with ChatGPT, 05/12) — le cloud n'a pas de jeton Supabase
     cd backend && supabase functions deploy bot-reply bot-tick chatgpt-connector --project-ref abujjbkbbiumxrokozph --no-verify-jwt --use-api
-## 4 · Clé Stripe live expirée côté Supabase (mesuré le 06/12, `health` : `api_key_expired`, 401)
+## 4 · Stripe live : la clé, le compte, le webhook — sans eux, personne ne peut s'abonner à un créateur
 Les fonctions Edge lisent `STRIPE_SECRET_KEY` dans les Secrets Supabase, pas dans le `.env` de la VM. Sur la VM, avec la clé live du `.env` :
     export K=<clé sk_live du .env>; curl -s -u "$K:" https://api.stripe.com/v1/balance | grep -o '"livemode": *[a-z]*'      (attendu : true)
     supabase secrets set STRIPE_SECRET_KEY="$K" --project-ref abujjbkbbiumxrokozph; unset K
 Si le curl répond `api_key_expired` : nouvelle clé dans Stripe (Higher, live, Developers › API keys), puis le `.env` de la VM et la commande ci-dessus.
+Clé : `health` répondait `api_key_expired` (401) le 06/12.
+Compte HIGHER : `charges_enabled` et `payouts_enabled` à false, identité refusée (`verification_failed_keyed_identity`, mesuré le 19/12).
+Dans Stripe › Settings › Business, fournir une pièce d'identité ou une preuve de présence.
+Webhook : aucun endpoint live (mesuré le 19/12). Dans Stripe › Developers › Webhooks, ajouter `https://abujjbkbbiumxrokozph.supabase.co/functions/v1/stripe-webhook`
+avec `checkout.session.completed` `.expired` `.async_payment_succeeded` `.async_payment_failed`, `customer.subscription.updated` `.deleted`,
+`invoice.paid` `.payment_failed`, `charge.refunded` `.dispute.created` `.dispute.closed`, puis :
+    supabase secrets set STRIPE_WEBHOOK_SECRET=<whsec de cet endpoint> --project-ref abujjbkbbiumxrokozph
