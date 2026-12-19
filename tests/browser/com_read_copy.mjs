@@ -42,7 +42,8 @@ try{
     jamais dans son Totehm déployé —, et [Members] retourne le TOTEHM sur son verso, en mode recherche (18/11). */
  {const {pg,log}=await page(browser,{dir:'com',origin,rpc:Object.assign({},rpc,{member_media:{ok:true,items:[]},club_spots_of:{ok:true,items:[]}}),tables:{profiles:[{pseudo:'wah'}]}});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(700);
-  ok(await pg.locator('#lv-keys .k2r:visible').count()===2&&!await pg.isVisible('#lv-m-sel'),'au centre : Tree et Greatness, avec la recherche sur la flèche du bas');
+  /* 11/12 (8a91645) : `#lv-keys` n'existe plus — Search et Greatness sous le Paper, Tree dessous. */
+  ok(await pg.isVisible('#lv-search-k')&&await pg.isVisible('#lv-great')&&!await pg.isVisible('#lv-m-sel'),'au centre : Search et Greatness sous le Paper');
   await pg.evaluate(()=>{window.__ouvert=[];window.open=(u)=>{window.__ouvert.push(u);return null;};});
   /* 18/11 (Wah) : [Members] retourne le TOTEHM sur son verso, en mode recherche — un verso VIERGE, pas le mien */
   await pg.click('#lv-search-k');
@@ -54,9 +55,9 @@ try{
   await pg.goto(origin+'/totehm?ro=studio');await pg.waitForSelector('body.member');
   await pg.waitForFunction(()=>document.body.classList.contains('lv-membre'),null,{timeout:9000}).catch(()=>{});await pg.waitForTimeout(1200);
   const e=await pg.evaluate(()=>({who:document.getElementById('lv-m-who').textContent,ro:document.body.classList.contains('ro'),
-    gate:document.body.classList.contains('gate'),actions:[...document.querySelectorAll('#lv-keys .k2r')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label'))}));
-  ok(e.who==='studio'&&e.ro&&e.gate&&e.actions.join('|')==='Search a TOTEHM|Discover your greatness'&&await pg.isVisible('#lv-m-sel')&&/[?&]ro=studio/.test(pg.url()),
-     '`?ro=studio` : son atterrissage en lecture, avec retour à Mine → '+e.actions.join(' | '));
+    gate:document.body.classList.contains('gate'),actions:[...document.querySelectorAll('#lv-aux-keys .k2r, #lv-tree-home')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')||b.textContent.trim())}));
+  ok(e.who==='studio'&&e.ro&&e.gate&&e.actions.includes('Discover your greatness')&&await pg.isVisible('#lv-m-sel')&&/[?&]ro=studio/.test(pg.url()),
+     '`?ro=studio` : son atterrissage en lecture, avec retour à Mine → '+JSON.stringify(e));
   ok(log.rpc.filter(x=>x.name==='totehm_read').length===1&&log.rpc.some(x=>x.name==='member_media'&&x.body.p_pseudo==='studio'),'une lecture de son Totehm, une de ses médias (`member_media`)');
   await pg.screenshot({path:OUT+'/members_search.png'});
   ok(!erreurs(log).length,'members : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();
@@ -77,7 +78,8 @@ try{
   ok(!(await pg.evaluate(()=>window.__totehm_zone?.boite_ouverte)),'copier n\'ouvre pas la Box');
   await pg.locator('#habits [data-open]').first().evaluate(e=>e.click());await pg.waitForTimeout(400);
   const open=await pg.evaluate(()=>({k:window.__totehm_zone?.boite_ouverte,spaces:document.querySelectorAll('#habits [data-space]').length,edit:document.querySelectorAll('#habits [contenteditable],#habits [data-kill],#habits [data-add],#habits [data-pk]').length,copied:document.querySelector('#habits .copie').classList.contains('is-done')}));
-  ok(open.k==='h'&&open.spaces===1&&open.edit===0&&open.copied,'une Box s\'ouvre en place : ses liens, ses SPOTS, rien à modifier ; copiée, elle le reste (✓)');
+  /* 12/12 (8d10b9f) : Media et Spots vivent dans leurs vues dédiées — la box ouverte n'en porte plus. */
+  ok(open.k==='h'&&open.spaces===0&&open.edit===0&&open.copied,'une Box s\'ouvre en place : ses liens, rien à modifier ; copiée, elle le reste (✓) → '+JSON.stringify(open));
   await pg.screenshot({path:OUT+'/ro_open_copy.png'});
   await pg.locator('#habits .w-x').first().evaluate(e=>e.click());await pg.waitForTimeout(200);
   /* 25/10 (Wah) : dans le Totehm déployé, la manette = celle de l'atterrissage. 13/11 : un gros point de la couleur de la vue
@@ -206,11 +208,9 @@ try{
   await pg.locator('#habits [data-open^="h:"]').first().evaluate(e=>e.click());await pg.waitForTimeout(500);
   const f=await pg.evaluate(()=>{const g=[...document.querySelectorAll('#habits .habit.open .mg')].find(x=>x.querySelector('.mg-l')?.textContent==='from');
     return {nom:g?.querySelector('[data-from]')?.textContent||'', medias:g?g.querySelectorAll('[data-emc]').length:0, mot:g?.querySelector('[data-emc]')?.textContent||''};});
-  ok(log.rpc.some(x=>x.name==='my_box_sources')&&f.nom==='@studio'&&f.medias===1&&f.mot==='View it',
-     '01/12 · ma Habit copiée dit « from @studio » et montre SON média (lu à son droit, jamais copié) → '+JSON.stringify(f));
-  await pg.evaluate(()=>{window.open=()=>({location:{},close(){}});});
-  await pg.locator('#habits [data-emc]').first().click();await pg.waitForTimeout(400);
-  ok((await pg.evaluate(()=>window.__totehm_copie())).medias===1,'son média s\'ouvre comme les miens (une fenêtre, l\'URL signée suit)');
+  /* 12/12 (8d10b9f) : le média de la source se voit dans ← Media (`MBM`), plus dans la box. */
+  ok(log.rpc.some(x=>x.name==='my_box_sources')&&f.nom==='@studio'&&f.medias===0,
+     '01/12 · ma Habit copiée dit « from @studio » ; son média (lu à son droit, jamais copié) vit dans ← Media → '+JSON.stringify(f));
   ok(!erreurs(log).length,'from @créateur : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();
  }
  /* ── 6 · 01/12 : TAKE THIS PLACE — chez un créateur, son spot devient MA prise : sa Habit (copiée), ce point, à venir ── */

@@ -31,9 +31,10 @@ try{
      connAbs:!document.getElementById('conn-bar'),
      sigInPaper:!document.getElementById('ast-sig'), nameBtn:getComputedStyle(document.getElementById('name-btn')).display,
      thp:!!document.getElementById('lv-thp-say'), tag:!!document.getElementById('lv-b-tag'), build:window.__totehm_lv().build,
-     actions:[...document.querySelectorAll('#lv-keys .k2r')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')) }));
+     actions:[...document.querySelectorAll('#lv-aux-keys .k2r, #lv-tree-home')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')||b.textContent.trim()) }));
    ok(!c.why && !c.strat && !c.thp && !c.tag, 'COM : plus de « [Higher] STRATEGY », de phrase sous lui, de texte du THP ni de slogan TotehmSM');
-   ok(c.actions.join('|')==='Tree|Discover your greatness', 'Tree et Greatness sont les deux touches à l’accueil du membre');
+   /* 11/12 (8a91645) : `#lv-keys` n'existe plus ; sous le Paper, Search à gauche, Greatness à droite, Tree dessous. */
+   ok(c.actions.join('|')==='Search|Discover your greatness|Tree', 'Search, Greatness et Tree sont les touches de l’accueil du membre → '+c.actions.join('|'));
    ok(c.connAbs && c.sigInPaper && c.nameBtn === 'none', 'le nom du Totehm ne vit QUE sur la face verso (18/10) — ni en haut de l\'atterrissage, ni sur le recto du papier');
    ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(c.build), 'BUILD de la page (une date, puis le lot) : ' + c.build);   // il change à chaque lot : on vérifie sa forme, pas sa valeur
    await pg.screenshot({ path:OUT + '/plateforme_centre.png' });
@@ -49,39 +50,22 @@ try{
    ok(!erreurs(log).length, 'atterrissage : aucune erreur ' + erreurs(log).join(' | '));
    await pg.context().close(); }
 
- /* ── 2 · mon Totehm : un space, un spot, + a space, + a spot — sur place ── */
+ /* ── 2 · 12/12 : un spot s'annonce depuis la vue de droite (Add Spots to Grind), sur place — la box ne porte plus ses spots ── */
  { const { pg, log } = await page(browser, { dir:'com', origin, tables, rpc, viewport:{ width:390, height:844 }, hasTouch:true,
      functions:{ 'create-bunny-upload':{ available:false }, 'sso-mint':{ code:'x'.repeat(64) } } });
    await pg.emulateMedia({ reducedMotion:'reduce' });
    await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(600);
-   await pg.click('#gate-enter'); await pg.waitForFunction(() => !document.body.classList.contains('gate'), null, { timeout:8000 });
-   await pg.waitForSelector('#habits [data-open]'); await pg.locator('#habits [data-open]').first().evaluate(e => e.click());
-   /* ⚠️ 16/10 : il n'y a plus de SPACES dans une Habit Box — seulement des SPOTS (Wah : « on a supprimé
-      tous les spaces, on garde seulement les spots »), et ANNONCER un spot ne quitte plus la boîte. */
-   await pg.waitForSelector('#habits [data-space]');
    const url0 = pg.url();
-   ok(await pg.locator('#habits [data-format="space"]').count() === 0 && await pg.locator('#habits [data-format="spot"]').count() === 1
-      && !await pg.locator('#habits [data-newspace]').count(), 'la Habit Box ne montre plus que ses SPOTS, et « + a space » est parti');
-   /* un spot → (29/10) la visionneuse de la vue de DROITE, au-dessus du Totehm ; « précédent » rend le Totehm tel qu'il était */
-   await pg.locator('#habits [data-format="spot"]').click();
-   await pg.waitForFunction(() => window.__totehm_vx().pret, null, { timeout:8000 }).catch(() => {});
-   const v = await pg.evaluate(() => ({ xo:window.__totehm_xo().actif, club:!!document.querySelector('#xo iframe[data-k="club"]'), vu:!!document.querySelector('#vx #rdr-sh .lsh[data-lsh-k="sp:p1"]') }));
-   ok(pg.url() === url0 && !v.xo && !v.club && v.vu && !log.functions.some(f => f.name === 'sso-mint'),
-      'un spot s\'ouvre SUR PLACE, dans la visionneuse de la vue de droite : même page, aucun cadre figher.club, aucun pont SSO → ' + JSON.stringify(v));
-   await pg.screenshot({ path:OUT + '/plateforme_spot.png' });
-   await pg.goBack(); await pg.waitForFunction(() => !window.__totehm_vx().ouvert, null, { timeout:6000 }).catch(() => {}); await pg.waitForTimeout(400);
-   ok(pg.url() === url0 && await pg.locator('#habits [data-space]').count() === 1 && await pg.evaluate(() => document.getElementById('vx').hidden),
-      '« précédent » referme la visionneuse, sans quitter le Totehm (la Habit toujours ouverte)');
-   /* 27/10 — [Add a spot] : le Totehm se replie, la vue de DROITE s'ouvre sur la prise de spot, CETTE Habit choisie
-      (Wah : « la prise de spot se fait dans la vue de droite ») ; aucune autre page, aucun cadre */
-   await pg.locator('#habits [data-spotnew]').click();
-   await pg.waitForFunction(() => window.__totehm_lv().vue === 'd' && !document.getElementById('rdr-new').hidden, null, { timeout:12000 }).catch(() => {});
+   await pg.click('#lvn-rt'); await pg.waitForFunction(() => window.__totehm_lv().vue === 'd' && !window.__totehm_lv().bouge, null, { timeout:12000 });
+   await pg.getByRole('button', { name:'Add Spots to Grind', exact:true }).click();
+   await pg.waitForFunction(() => !document.getElementById('rdr-new').hidden, null, { timeout:12000 });
    const sn = await pg.evaluate(() => ({ vue:window.__totehm_lv().vue, xo:window.__totehm_xo().actif,
      ancien:!!document.querySelector('[data-sn],[data-spotgo]'), prise:window.__totehm_nspot() }));
-   ok(sn.vue==='d'&&!sn.xo&&!sn.ancien&&sn.prise.habit&&sn.prise.etape==='media',
-     'depuis la box, la vue de droite ouvre la capture, avec son Habit déjà sélectionnée');
+   ok(sn.vue==='d'&&!sn.xo&&!sn.ancien&&sn.prise.etape==='media',
+     'la vue de droite ouvre la prise sur place : ni cadre figher.club, ni ancien questionnaire → ' + JSON.stringify(sn));
    const panel=pg.locator('#rdr-new'), suite=panel.locator('[data-ns="continue"]');
    await panel.locator('[data-ns="skip"]').click();
+   await panel.locator('.sfb').filter({ hasText:'Deep practice' }).click();
    await panel.locator('[data-ns="quand"][data-v="later"]').click();
    await suite.click();
    await panel.locator('[data-ns="ou"][data-v="ici"]').click();
@@ -97,8 +81,7 @@ try{
    ok(an && an.body.p_habit === 'Deep practice' && an.body.p_place === 'the hill' && an.body.p_audience === 'figher'
       && an.body.p_location === 'on' && an.body.p_mode === 'silent' && typeof an.body.p_lat === 'number',
      'annoncer : spot_schedule_audience avec MA Habit, le lieu, qui le voit et le POINT (ma position, jamais une fausse)');
-   ok(log.rpc.filter(r => r.name === 'habit_spaces').length >= 2, 'à chaque retour (et après une annonce), le Totehm relit ses spots');
-   ok(!log.functions.some(f => f.name === 'sso-mint'), 'aucun pont SSO de tout le parcours');
+   ok(pg.url() === url0 && !log.functions.some(f => f.name === 'sso-mint'), 'aucune autre page ni pont SSO de tout le parcours');
    ok(!erreurs(log).length, 'parcours : aucune erreur ' + erreurs(log).join(' | '));
    await pg.context().close(); }
 
@@ -117,15 +100,12 @@ try{
       Ce contrôle ne porte pas sur le nombre de salles — il porte sur « l'entrée SPACE sert les
       œuvres sans charger le fil social ». On attend donc une galerie VIVANTE, pas un chiffre. */
    await pg.goto('https://www.totehm.space/'); await pg.waitForFunction(() => window.__totehm_gallery?.().rooms > 0);
-   ok(await pg.locator('a[href="/get_higher"]').count()>0 && !log.rpc.some(r=>r.name==='space_feed'), 'entrée SPACE : les œuvres, sans chargement du fil social');
+   ok(await pg.locator('a[href^="/get_higher"]').count()>0 && !log.rpc.some(r=>r.name==='space_feed'), 'entrée SPACE : les œuvres, sans chargement du fil social');
    await pg.context().close(); }
  { const { pg, log } = await page(browser, { dir:'club', origin:'https://www.figher.club', tables, rpc:{...rpc,club_spots:{ok:true,items:[],total:0,has_more:false,next_offset:0,as_of:new Date().toISOString()}} });
-   /* ⚠️ 18/10 — le contrôle visait la consultation seule du 15/10. Wah a demandé le 17/10 le RETOUR
-      de l'interface d'avant (cinq vues, référence b4ae3f0) : `period` n'existe plus (`view`), et le
-      plan et la caméra sont REVENUS. Ce qui reste vrai, et ce qu'on vérifie : l'entrée du Club est
-      le RADAR, et elle tourne sans erreur. */
-   await pg.goto('https://www.figher.club/'); await pg.waitForFunction(() => window.__totehm_club?.().view === 'radar');
-   ok(await pg.locator('#v-radar.is-on').count() === 1 && await pg.locator('#v-plan,#v-list,#v-cam,#v-past').count() === 4, 'entrée Club : le radar, et les cinq vues restaurées (17/10)');
+   /* Le Club n'a plus que deux vues : le radar (l'entrée) et la grille. */
+   await pg.goto('https://www.figher.club/'); await pg.waitForFunction(() => window.__totehm_club?.().mode === 'radar');
+   ok(await pg.locator('#v-radar.is-on').count() === 1 && await pg.locator('#v-grid').count() === 1, 'entrée Club : le radar, puis la grille');
    ok(!erreurs(log).length, 'Club seul : aucune erreur');
    await pg.context().close(); }
 }finally{ await browser.close(); }

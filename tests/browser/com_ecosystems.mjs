@@ -50,20 +50,12 @@ try{
     await pg.locator('#lvd-x').click();
     await pg.waitForSelector('#lvd',{state:'hidden'});
   }
+  /* 18/12 (833e7d5) : chez moi, ↓ annonce My account et ouvre le tableau de bord ; Get Higher reste en haut à gauche. */
   const nav=await pg.evaluate(()=>document.getElementById('lvn-dn').getAttribute('aria-label'));
-  ok(nav==='Get Higher',nom+' · ↓ ouvre Get Higher');
-  if(!tel){
-    await pg.mouse.move(640,400);
-    await pg.mouse.wheel(0,-95);
-  }else{
-    const cdp=await pg.context().newCDPSession(pg);
-    const tp=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:70,y}]});
-    await tp('touchStart',260);
-    for(const y of [300,340,380,440,500]) await tp('touchMove',y);
-    await tp('touchEnd',500);
-  }
+  ok(nav==='My account',nom+' · ↓ ouvre My account chez moi');
+  await pg.locator('#lv-higher-home').click();
   await idle(pg,'b');
-  ok(await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).isVisible(),nom+' · le mouvement ouvre Stoner');
+  ok(await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).isVisible(),nom+' · Get Higher, en haut à gauche, ouvre Stoner');
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'c');
   await turn(pg);
@@ -126,7 +118,8 @@ try{
   }
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'h');
-  ok(await pg.getByRole('link',{name:/on artwork/i}).isVisible(),nom+' · ↑ ouvre Totehmize');
+  /* 13/12 (1b53fa8) : Totehmize compose son losange autour du Paper — Artwork, Streetwear, Luxury. */
+  ok(await pg.locator('#lv-tz-artwork').isVisible()&&/Artwork/.test(await pg.locator('#lv-tz-artwork').textContent()),nom+' · ↑ ouvre Totehmize');
   await pg.keyboard.press('ArrowDown');
   await idle(pg,'c');
   await pg.locator('#gate-enter').click();
@@ -178,6 +171,12 @@ try{
      ok(!await pg.locator('#box-add').isVisible()&&!await pg.locator('#habits [contenteditable]').count(),profil+' · recto en lecture');
      await capture(pg,profil+'-recto');
    }else{
+     /* 18/12 (833e7d5) : chez soi, ↓ ouvre My account ; Get Higher a sa touche en haut à gauche. */
+     await pg.waitForSelector('#srch.is-open.is-pret:not(.is-cherche) #vs-tabs');
+     ok(await pg.locator('#member-window.show').count()===1,profil+' · ↓ ouvre My account');
+     await pg.locator('#srch-x').click();
+     await closed(pg);
+     await pg.locator('#lv-higher-home').click();
      await idle(pg,'b');
      await pg.keyboard.press('ArrowUp');
      await idle(pg,'c');

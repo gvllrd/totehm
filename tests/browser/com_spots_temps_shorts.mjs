@@ -199,15 +199,15 @@ try{
   ok(await pg.locator('#rdr-sf .sfb .habit').count()>0&&await pg.locator('#rdr-sf [data-sf="per"]').count()===0,
     nom+' · Refine ouvre les Habit Boxes natives, une étape à la fois');
   await etape('intentions');
-  const trait=pg.locator('#rdr-sf [data-sf="int"][data-v="fight"] i');
-  ok(await trait.evaluate(e=>{const s=getComputedStyle(e); return s.width==='2px'&&s.borderRadius==='0px'&&e.offsetHeight>14;}),
-    nom+' · une intention se dessine par un trait');
-  const intention=pg.locator('#rdr-sf [data-sf="int"][data-v="fight"]');
+  /* 12/12 (7d66b2f) : l'intention est une TUILE de la liste défilante — son nom, son pilier, sa couleur (`--ic`),
+     plus un trait ; choisie, elle prend sa couleur pleine (`tools/spot_choices.css`). */
+  const intention=pg.locator('#rdr-sf .sf-int-list [data-sf="int"][data-v="fight"]');
+  ok(await intention.evaluate(b=>!!b.querySelector('.int-n')?.textContent.trim()&&!!b.querySelector('.int-p')
+    &&getComputedStyle(b).getPropertyValue('--ic').trim()!==''&&b.getAttribute('aria-pressed')==='false'),
+    nom+' · une intention est une tuile : son nom, son pilier, sa couleur');
   await intention.click();
-  ok(await intention.evaluate(b=>{
-    const s=getComputedStyle(b);
-    return b.getAttribute('aria-pressed')==='true'&&s.borderRadius==='10px'&&s.boxShadow.includes('255, 255, 255, 0.45');
-  }),nom+' · Refine entoure l’intention sélectionnée d’un filet blanc arrondi');
+  ok(await intention.evaluate(b=>b.getAttribute('aria-pressed')==='true'&&b.classList.contains('on')),
+    nom+' · Refine allume l’intention sélectionnée dans sa couleur');
   await intention.click();
   await etape('where');
   ok(await pg.locator('#rdr-sf [data-sf="rayon"]').count()===0,nom+' · le rayon attend le choix Near me');

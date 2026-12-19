@@ -48,7 +48,8 @@ try{
   });
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1200);
   await pg.click('#lvn-lf');await vers(pg,'g');
-  await pg.getByRole('button',{name:'Add a Vision to Visualize',exact:true}).click();
+  /* 12/12 (8d10b9f) : la tuile d'ajout de la vue de gauche s'appelle « Add a media ». */
+  await pg.locator('button.tl-add[data-add]:visible').first().click();
   await pg.waitForSelector('#lv-sh-sf .sf-cap [data-capk]');
   ok((await lv(pg)).vue==='g',nom+' · la touche Illustration ouvre la capture dans la vue de gauche');
   await pg.click('#lv-sh-sf [data-sf="close"]');
@@ -280,22 +281,12 @@ try{
   ok(ti.vu&&ti.mot==='my habits'&&ti.bas<ti.liste&&ti.haut<innerHeightTiers(vp)&&Math.abs(ti.centre)<=2&&ti.sousT,
      nom+' · le titre de la vue : en HAUT, centré, au-dessus des boxes (sous le T) → '+JSON.stringify(ti));
   await pg.screenshot({path:OUT+'/titre_haut_'+(tel?'tel':'ordi')+'.png'});
+  /* 12/12 (8d10b9f) : Media, Spots et Totehmize vivent dans leurs vues dédiées — une box ouverte ne porte plus
+     de « + spot » : la prise part de la tuile Add Spots to Grind de la vue de droite (couverte plus haut). */
   const h1=await pg.evaluate(()=>[...document.querySelectorAll('#habits > .habit[data-row]')].find(e=>/Call mum/.test(e.textContent))?.dataset.row);
   await pg.evaluate(h=>{const e=document.querySelector('#habits [data-open="h:'+h+'"]'); if(e) e.click();},h1);await pg.waitForTimeout(450);
-  await clic(pg,'#habits .habit.open [data-spotnew]');
-  await pg.waitForFunction(()=>window.__totehm_lv().vue==='d'&&!document.getElementById('rdr-new').hidden,null,{timeout:9000}).catch(()=>{});
-  await pg.waitForTimeout(300);
-  const z4=await pg.evaluate(()=>({vue:window.__totehm_lv().vue, gate:document.body.classList.contains('gate'), prise:window.__totehm_nspot()}));
-  ok(z4.vue==='d'&&z4.gate&&z4.prise.habit&&z4.prise.etape==='media',nom+' · depuis une box, la capture vient en premier');
-  await pg.click('#rdr-new [data-ns="skip"]');
-  ok(await etape(pg)==='when',nom+' · la box étant connue, la suite ouvre le choix du moment');
-  await rail('habit').click();
-  ok(await pg.locator('#rdr-new .sfb.is-on .v-name').textContent().then(v=>v.trim()==='Call mum'),
-    nom+' · l’Habit de départ reste présélectionnée');
-  await clic(pg,'#rdr-new [data-ns="close"]');await pg.waitForTimeout(300);
-  ok(await pg.evaluate(()=>document.getElementById('rdr-new').hidden&&!document.body.classList.contains('is-nspot')),nom+' · CLOSE rend la navigation');
-  await pg.click('#lvn-lf');await vers(pg,'c');
-  ok((await lv(pg)).vue==='c',nom+' · … et le geste repart');
+  ok(await pg.locator('#habits .habit.open').count()===1&&await pg.locator('#habits .habit.open [data-spotnew],#habits .habit.open [data-space]').count()===0,
+     nom+' · une box ouverte ne porte plus ses spots : ils vivent dans la vue de droite');
   ok(!erreurs(log).length,nom+' · aucune erreur (fin) '+erreurs(log).join(' | '));
   await pg.context().close();
  }

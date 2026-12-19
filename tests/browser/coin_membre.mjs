@@ -8,13 +8,15 @@ import {launch,page,ok} from './harness.mjs';
 import fs from 'node:fs';
 const ROOT=new URL('../../',import.meta.url).pathname;
 const C={com:'https://www.totehm.com',club:'https://www.figher.club',space:'https://www.totehm.space',boutique:'https://www.higher.boutique'};
-/* `com/higher.html` n'est plus une page : elle redirige vers /chatgpt, et n'a plus de coin membre. */
-const PAGES=[['com','/console','console.html'],['com','/creator','creator.html'],['com','/monetize','monetize.html'],
+/* `/creator` sans nom renvoie à la recherche (11/12) : le coin membre se lit sur une vraie page `/@nom`.
+   `com/higher.html` n'est plus une page : elle redirige vers /chatgpt, et n'a plus de coin membre. */
+const PAGES=[['com','/console','console.html'],['com','/@studio','creator.html'],['com','/monetize','monetize.html'],
   ['club','/','index.html'],['club','/create','create.html'],['space','/','index.html'],['space','/market','market.html'],['space','/social?v=home','social.html'],
   ['boutique','/','index.html']];
 const CORAL='rgb(251, 213, 202)';
 const rpc=n=>({my_landing:{signed_in:true,pseudo:n,visibility:'private',offer:{enabled:false},higher:{active:false},thp:false,subscriptions:0,subscribers:0},
-  my_console:{ok:true,pseudo:n}, sso_epoch:0, club_spots:{ok:true,items:[],total:0}});
+  my_console:{ok:true,pseudo:n}, sso_epoch:0, club_spots:{ok:true,items:[],total:0},
+  creator_page:{ok:true,pseudo:'studio',palette:['focus'],sale:{open:true,price_cents:2400,currency:'eur',period:'year'},viewer:{signed_in:true,me:false,subscribed:false,can_read:false}}});
 const mesure=pg=>pg.evaluate(()=>{ const e=document.querySelector('.mc'); if(!e) return null;
   const r=e.getBoundingClientRect(), s=getComputedStyle(e);
   const card=e.querySelector('.mcp'), rec=e.querySelector('.mcp-r'), ver=e.querySelector('.mcp-b');
@@ -84,7 +86,7 @@ try{
     const bas=()=>pg.$eval('#terms',e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {bas:innerHeight-r.bottom,vis:s.visibility==='visible'&&+s.opacity>0};});
     const a=await bas();
     ok(a.vis&&a.bas>=0&&a.bas<=30,'figher.club · RADAR : « Simple terms of use » tout en bas ('+Math.round(a.bas)+' px du bord)');
-    await pg.click('#rdr-mode [data-rmode="grid"]'); await pg.waitForTimeout(500);
+    await pg.click('#rdr-select'); await pg.waitForFunction(()=>window.__totehm_club?.().mode==='grid'); await pg.waitForTimeout(500);
     const b=await bas(); ok(!b.vis,'figher.club · GRID (elle défile) : les conditions s\'effacent');
     const t=await pg.$eval('#member',e=>e.getBoundingClientRect().top); ok(t<40,'figher.club · CONNECT WITH MY TOTEHM reste en haut à gauche');
     await ctx.close(); }
