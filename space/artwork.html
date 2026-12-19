@@ -581,6 +581,16 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 .atelier-sign input{border:0;outline:none;background:none;padding:0;min-width:1ch;max-width:85%}
 .atelier-sign:focus-within{filter:brightness(1.25)}
 .atelier-sign:not(:focus-within) input{border-bottom:1px solid var(--coral)}
+/* Le nom se grave sur la plaque de sa pièce, comme sur Materialize V27 : laiton pour Artwork, cuir terracotta pour Luxury. */
+.atelier-sign[data-finish]{width:min(100%,300px);height:auto;aspect-ratio:2.6;margin:auto;gap:0}
+.atelier-sign[data-finish]::before{clip-path:none!important;border-radius:5px;box-shadow:0 2px 0 #745128,0 12px 22px #0009;
+  background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(112deg,#a77428,#f3dd91 43%,#cda653 78%,#f1d580)!important}
+.atelier-sign[data-finish=terracotta]::before{border-radius:10px;box-shadow:0 3px #502611,0 12px 24px #0009;
+  background:repeating-radial-gradient(ellipse at 2px 3px,#ffffff0d 0 1px,transparent 1px 4px) 0 0/7px 5px,linear-gradient(120deg,#8a4329,#be7450,#8e472d)!important}
+.atelier-sign[data-finish] :is(span,input){box-sizing:content-box;height:1.6em;line-height:1.6em;padding:0;border:0;background:#46341b;color:#fce397}
+.atelier-sign[data-finish] span{padding-left:.45em}.atelier-sign[data-finish] input{padding-right:.45em}
+.atelier-sign[data-finish=terracotta] :is(span,input){background:#542819;color:#e69c6a}
+.atelier-sign[data-finish]:not(:focus-within) input{border-bottom:0}
 .atelier-report{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tz-review-value{font-size:16px}
 #art-artist .atelier-budget{margin-top:14px}
@@ -797,7 +807,7 @@ const TOTEHM_ORDER=(()=>{
         ${line('budget','Budget in euros',16,'inputmode="decimal" hidden')}
         <p class="atelier-fine">${CREATION_BUDGET.from(kind)}</p>
       </div>`;
-    namePanel.innerHTML=`<label class="atelier-sign"><span></span><input name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+    namePanel.innerHTML=`<label class="atelier-sign" data-finish="${luxury?'terracotta':'brass'}"><span></span><input name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
       <p class="tz-note" data-available role="status">Sign your piece</p>`;
     down.innerHTML=`<form novalidate>
       <div class="atelier-report"></div><p data-right class="tz-blind"></p>
