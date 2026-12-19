@@ -1,0 +1,77 @@
+/* ══ Studio V27 : Name a piece et Find a piece — chargé après /materialize.css ══ */
+body #gallery #name .cloth-nameplate, #lookup [data-finish=navy],#studio .navy {
+ display:inline-grid;place-items:center;vertical-align:middle;
+ width:clamp(126px,19vw,163px);aspect-ratio:3;
+ color:#fbd5ca;background:#333366;
+ font:700 clamp(17px,2.4vw,23px)/1 Quant,sans-serif!important;
+ mask:url() center / 100% 100% no-repeat;
+}
+body{background:black;min-height:100svh}
+#studio{width:min(1040px,93%);margin:auto;color:#eee;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(20px,4vh,46px) 0}
+#studio [hidden]{display:none!important}
+#studio #paper{width:72px;height:72px;animation:none}
+#studio #paper svg{width:100%;height:auto}
+#studio .bar{display:flex;align-items:center;justify-content:space-between;width:100%;padding-bottom:18px;border-bottom:1px solid #222}
+#studio .bar nav,#studio #tabs{display:flex;gap:clamp(15px,3vw,40px);align-items:center}
+#studio button{cursor:pointer;background:none;font-size:17px;font-weight:400;padding:0;min-height:44px;color:#aaa!important}
+#studio button:is(:hover,:focus-visible,[aria-pressed=true]){color:white!important}
+#studio button[aria-pressed=true]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 8px 3px 0;background:#fbd5ca;border-radius:50%}
+#studio .pane h1{font:400 clamp(29px,4.2vw,52px)/1.13 Space,monospace!important;color:#fff!important;letter-spacing:-.025em;margin:0}
+#studio .pane{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:32px 0;width:100%}
+#studio .hint{color:#aaa;font-size:16px;margin:10px auto 0}
+#studio #tabs{margin:18px 0}
+#studio #plate{width:min(405px,94%);padding:17px;gap:22px;position:relative}
+#studio #plate.navy{display:grid;aspect-ratio:3;width:min(405px,94%);border:none;gap:0;padding:16px;background:#333366}
+#studio #plate.navy .engraving-mark{display:none}
+#studio #plate.navy input{background:#333366!important;color:#fbd5ca!important;box-shadow:none}
+#studio #plate input{height:clamp(50px,14vw,67px);width:88%;font-size:clamp(16px,var(--type,10cqw),38px);padding:3px}
+#studio #plate .engraving-mark{font:400 clamp(14px,4vw,20px) Space,monospace!important;letter-spacing:.42em}
+#studio #finishes{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:22px;flex-wrap:wrap}
+#studio #finishes button{font-size:14px}
+#studio #finishes button:before{display:none}
+#studio #finishes i{display:inline-block;width:14px;height:14px;border:1px solid #ffffff40;border-radius:50%;vertical-align:middle;margin-right:6px}
+#studio #finishes button[aria-pressed=true] i{outline:1px solid #fff;outline-offset:3px}
+#studio #status{min-height:26px;margin:12px auto;color:#c1c1c1;font-size:15px;max-width:45ch}
+#studio #status[data-error=yes]{color:#ffb6ac!important}
+#studio .action{background:#333366;border-radius:6px;padding:0 30px;min-height:49px;color:#fff!important}
+#studio .action:hover{background:#414180}
+#studio #seek{width:min(100%,500px);margin:26px auto 14px;display:flex;align-items:center;background:#15151b;border:1px solid #383842;padding:6px 15px;gap:10px}
+#studio #seek:focus-within{border-color:#a1a1b0}
+#studio #seek input{background:transparent;color:inherit;font:400 25px Quant!important;padding:5px 0;flex:1;min-width:0;border:0;outline:none}
+#studio #seek input::placeholder{font:400 18px Space,monospace!important;color:#aaa}
+#studio #seek[data-finish]{background:var(--bed);color:var(--ink);border:0}
+#studio #seek.navy{width:min(100%,420px);height:auto;aspect-ratio:5.7;background:#333366;color:#fbd5ca;padding:6px 24px}
+#studio #seek button{display:grid;place-items:center;min-width:36px;color:inherit!important}
+#studio #list{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;width:100%;margin:16px auto}
+#studio #list button{width:min(30%,288px);display:flex;flex-direction:column;align-items:center;gap:10px}
+#studio .pic{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:#080808}
+#studio .pic .crop{width:100%;transition:scale .45s}
+#studio .pic .crop.art{width:86.6%}
+#studio .pic .crop.bag{aspect-ratio:1}
+#studio .pic .crop.bag img{width:200%;top:50%;transform:translateY(-50%)}
+#studio .pic .crop.street img{filter:brightness(1.7)}
+#studio #list button:hover .crop{scale:1.04}
+#studio .insignia{display:grid;place-items:center;min-width:107px;min-height:42px;padding:5px 16px;background:var(--bed);color:var(--ink);font:400 20px/1.2 Quant!important;max-width:100%;overflow-wrap:anywhere}
+#studio .insignia.navy{max-width:130px;padding:5px 10px;background:#333366;color:#fbd5ca}
+#studio .meta{font:400 11px/1.4 Space!important;color:#aaa;letter-spacing:.09em;text-transform:uppercase}
+#studio .bottom{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+#studio #newDraft{padding:0 15px}
+#studio #drafts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#studio #drafts button{max-width:92vw}
+#studio #drafts .insignia.navy{width:210px;max-width:80vw}
+#studio #saved{padding:12px;color:#bbb}
+#studio .base{font-size:13px;color:#92929e;border-top:1px solid #202026;padding:16px 0 0;width:100%}
+@media(max-width:680px){
+ #studio{padding:12px 0}#studio #paper{width:52px;height:52px}
+ #studio .bar{padding-bottom:10px}#studio button{font-size:15px}
+ #studio .pane{padding:24px 0}#studio .hint{font-size:15px}
+ #studio #list{gap:12px;margin:8px 0}
+ #studio #list button{width:100%;display:grid;grid-template-columns:37% 1fr;grid-template-rows:auto auto;gap:6px 12px;justify-items:center}
+ #studio .pic{grid-row:1/3;max-width:150px}
+ #studio .insignia{align-self:end;font-size:18px!important}
+ #studio .meta{align-self:start}
+ #studio #finishes{gap:6px 12px}#studio #finishes button{font-size:13px}
+ #studio #plate{gap:14px}#studio #seek{margin:18px auto 8px}
+}
+#studio #words26{display:block;width:min(100%,480px);box-sizing:border-box;margin:16px auto;padding:12px 16px;border:0;border-left:2px solid #fff;background:#2e3e7d;color:white;font:400 16px/1.45 Quant;resize:vertical}
+#studio #words26::placeholder{color:#d2d7ed}
