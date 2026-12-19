@@ -53,7 +53,7 @@ Un spot a ses trois niveaux (private · my subscribers · figher club) et ne mon
 
 - [La vision](LA_VISION.md) pour les règles de construction et [La marque](MARQUE.md) pour les boxes, le rendu et les mots.
 - [TOTEHM OS](TOTEHM_OS.md) pour l'accueil des IA, les huit équipes et les décisions. [Le terminal de Wah](TERMINAL_DE_WAH.md) pour les tâches sur ta machine.
-- [AGENTS.md](AGENTS.md) pour démarrer avec Codex. L'état de chaque domaine est dans son README. [TOTEHM](com/README.md), [Figher Club](club/README.md), [Higher Boutique](boutique/README.md), [TOTEHM Space](space/README.md) et [Backend](backend/README.md).
+- [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) et [GEMINI.md](GEMINI.md) pour démarrer avec Codex, Claude Code et Gemini CLI. L'état de chaque domaine est dans son README. [TOTEHM](com/README.md), [Figher Club](club/README.md), [Higher Boutique](boutique/README.md), [TOTEHM Space](space/README.md) et [Backend](backend/README.md).
 - L'historique du projet se lit avec `git log`.
 
 ## Sur ta machine seulement (exprès : le dépôt est public)

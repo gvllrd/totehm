@@ -3,11 +3,11 @@
 > Procédure pour la revue des projets par les huit départements. Un **cycle commun** réduit le coût en tokens et les notifications; il n'affirme pas que huit agents indépendants sont connectés.
 
 ## 1. Lire l'état récent, pas tout le projet
-- À chaque cycle quotidien, vérifier l'identifiant du dernier commit de `gvllrd/totehm:main` et la dernière version de la branche de gouvernance `totehm-os/foundation-20261207` (PR #59 tant qu'elle n'est pas fusionnée).
-- Comparer ces identifiants au dernier point de contrôle disponible dans le registre opérationnel partagé. Si aucun point de contrôle n'existe, établir un **premier état initial** en le signalant.
+- À chaque cycle quotidien, vérifier l'identifiant du dernier commit de `gvllrd/totehm:main`, seule référence, et les branches ou PR ouvertes des autres IA.
+- Lire `git log` de `main` depuis le dernier SHA cité dans le compte-rendu précédent, sinon sur 24 h. Si aucun compte-rendu n'existe, établir un **premier état initial** en le signalant.
 - Demander la liste des fichiers réellement modifiés depuis ce point. Lire `LA_VISION.md`, `AGENTS.md`, `MARQUE.md`, `README.md` s'ils ont changé ou si une règle est nécessaire, puis seulement les `<produit>/README.md` et documents touchés pertinents.
 - Consulter la version complète d'un MD si l'agent découvre une contradiction ou une règle ambiguë; ne pas prétendre connaître un document qu'il n'a pas consulté.
-- Conserver le point de contrôle (SHA, horodatage, domaines modifiés, sources, lacunes, conclusion) dans une mémoire **persistante et autorisée** telle que le registre de travail, pas dans une simple réponse éphémère. Si l'écriture n'est pas possible, intégrer les SHA au compte-rendu et signaler l'absence de sauvegarde.
+- Le point de contrôle est le SHA de `main`, cité dans le compte-rendu avec les domaines modifiés et les lacunes. Le registre Supabase `os_events` ne sert qu'aux dossiers qui attendent une signature.
 
 ## 2. Vérifier la réalité des sites concernés
 - Le code sur GitHub n'est **pas** une preuve de production. Pour toute fonctionnalité ou offre déterminante modifiée, inspecter la page publique pertinente de `totehm.com`, `figher.club`, `higher.boutique` ou `totehm.space`, et, lorsque disponibles, les tests ou informations de déploiement. Noter URL, heure, ce qui est vérifié et ce qui ne l'est pas.
@@ -29,7 +29,7 @@
 Chaque équipe peut consulter les MD des autres départements qui l'aident. Elle indique **changement / inchangé / non vérifié**; « inchangé » n'est acceptable que si la vérification correspondante a été réellement faite.
 
 ## 4. Production concrète
-- À la commande isolée `H`, appliquer immédiatement la règle de `TOTEHM_OS.md`, section Cadence de travail : consignes coordonnées et vérifiables pour chaque département, en plus de l'arbitrage unique. Ne pas attendre le prochain digest. La distribution effective dépend des outils et des droits vérifiés.
+- À la commande isolée `H`, appliquer immédiatement la règle de `TOTEHM_OS.md`, section Cadence de travail : consignes coordonnées et vérifiables pour les départements que la priorité concerne, en plus de l'arbitrage unique. Ne pas attendre le prochain digest. La distribution effective dépend des outils et des droits vérifiés.
 - En parallèle du relevé, choisir une seule priorité vers un encaissement réel et achever **au moins un travail substantiel**, à présenter sous forme de dossier de décision conforme à `TOTEHM_OS/DOSSIER.md` : prospection réellement recherchée et argumentaire complet, version intégrale de texte de vente, correction documentée, ou dossier légal complet et sourcé. Aucun simple plan ni feuille de tâches.
 - Les équipes confrontent leurs avis; le comité arbitre et assemble **un seul dossier de synthèse pour le fondateur**, dont le recto est obligatoirement **WHY (pourquoi) → HOW (comment les équipes exécutent) → WHAT (livrable exact + signature)**. Une illustration utile et vérifiée accompagne le dossier si elle améliore la compréhension; le contenu complet reste ouvert avant toute approbation. La décision artistique et toute validation externe appartiennent au fondateur.
 - La réponse quotidienne inclut la situation financière seulement depuis des sources vérifiées, les SHA, ce qui a changé, les dossiers prêts, les blocages et, si nécessaire, **une seule décision à signer**.
@@ -38,4 +38,4 @@ Chaque équipe peut consulter les MD des autres départements qui l'aident. Elle
 
 ## 5. Indépendance
 - À terme, n8n collecte les changements GitHub et orchestre les agents; une base Supabase privée stocke le dernier commit lu, le relevé, les dossiers et leurs états; Telegram n'affiche qu'une sélection quotidienne et les signatures nécessaires.
-- Tant que ce workflow n'est pas déployé et testé, la revue est exécutée par la **seule automatisation ChatGPT active**; les 24 profils sont des méthodes IA, pas 24 collaborateurs autonomes. Aucun message Telegram n'est présumé envoyé.
+- Tant que ce workflow n'est pas déployé et testé, la revue quotidienne est tenue par la **seule automatisation ChatGPT active** ; les autres IA lancent `H` à la demande du fondateur ; les 24 profils sont des méthodes IA, pas 24 collaborateurs autonomes. Aucun message Telegram n'est présumé envoyé.

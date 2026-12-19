@@ -25,7 +25,7 @@
     "",
     "2. UNE COMMANDE COMPOSÉE EST ÉVALUÉE EN ENTIER, pas segment par segment.",
     "   `cd ~/totehm && git status` ne matche PAS `Bash(git status *)` : la",
-    "   ligne commence par `cd`. C'est pour ça que CLAUDE_CODE.md n'écrit plus",
+    "   ligne commence par `cd`. C'est pour ça que TERMINAL_DE_WAH.md n'écrit plus",
     "   jamais `cd X && ...` ni `VAR=... ; ...` — une commande simple par ligne,",
     "   et le motif matche. On ne met surtout PAS `Bash(cd *)` en allow pour",
     "   contourner : ce serait autoriser n'importe quoi après le `&&`.",
