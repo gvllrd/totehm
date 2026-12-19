@@ -79,10 +79,12 @@ développement personnel, un réseau social classique, une marque streetwear cla
 - **60 / 30 / 10** sur chaque page : 60 % noir PUR `#000` (jamais un gris sombre) · 30 % l'objet — navy `#333366`,
   bleu clair `#36498c`, rouge-violet `#743169` (les panneaux un ton en arrière : `#22224a` · `#263362` · `#51224a`) ·
   10 % les sept intentions, en trait ou en point, jamais une surface. Exception : le TOTEHM déployé, où le navy domine.
-- **Coral `#fbd5ca`** = le NOM d'un TOTEHM (toujours sur son papier navy perforé, même au coin membre), la méthode Stoner, le « Get » de [Get Higher]. Nulle part ailleurs : CONNECT WITH MY TOTEHM est un bouton normal.
-- **Space Mono et Quantico.** Aucun surlignage de texte ou de slogan. Quantico blanc pour le texte des boxes et mini-boxes, y compris « learned from ».
-  Quantico coral pour les noms sur le verso de leur papier. Space Mono pour les titres, les explications et les contrôles.
-- **Icônes des touches en gris.** Le blanc marque le Higher et le logo TOTEHM. Les explications se lisent en Space Mono,
+- **Coral `#fbd5ca`** = le NOM d'un TOTEHM (toujours sur son papier navy perforé, même au coin membre), la méthode Stoner, le « Get » de [Get Higher], le titre de niveau 1. Nulle part ailleurs : CONNECT WITH MY TOTEHM est un bouton normal.
+- **Quatre niveaux typographiques**, par ordre d'importance (arbitrage du fondateur, 19/12/2026) : 1. Quantico gras coral pour l'élément principal d'une vue, son titre ou le nom de la pièce ;
+  2. Quantico pour les titres secondaires, les noms et le texte des boxes et mini-boxes, y compris « learned from » (blanc), et pour les noms au verso de leur papier (coral) ;
+  3. Space Mono pour les contrôles, les étiquettes et les métadonnées ; 4. Futura pour le texte courant (Jost hors des appareils Apple). Aucun surlignage de texte ou de slogan.
+  Materialize et le Studio de totehm.space appliquent les quatre niveaux ; les autres pages gardent Space Mono pour leurs titres et leurs explications jusqu'à leur prochaine retouche.
+- **Icônes des touches en gris.** Le blanc marque le Higher et le logo TOTEHM. Les explications se lisent dans la police de leur niveau,
   avec le texte principal bien contrasté et le texte secondaire en gris clair.
 - Aucune bordure autour d'une box (elle se détache par sa valeur) ; carrée, avec sa loupe (× 1,25, en place) partout où elle est
   détaillée. Contrôles gris, `border-radius:10px`, ajustés au label. Sur la Boutique, le survol garde les couleurs et les formes au repos. Sur les autres sites, une tuile grandit au survol (× 1,06) et le texte devient blanc (`tools/hover.py`).

@@ -16,7 +16,8 @@ body{background:black;min-height:100svh}
 #studio button{cursor:pointer;background:none;font-size:17px;font-weight:400;padding:0;min-height:44px;color:#aaa!important}
 #studio button:is(:hover,:focus-visible,[aria-pressed=true]){color:white!important}
 #studio button[aria-pressed=true]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 8px 3px 0;background:#fbd5ca;border-radius:50%}
-#studio .pane h1{font:400 clamp(29px,4.2vw,52px)/1.13 Space,monospace!important;color:#fff!important;letter-spacing:-.025em;margin:0}
+/* Niveau 1 de la hiérarchie typographique (MARQUE.md) : Quantico gras coral. */
+#studio .pane h1{font:700 clamp(29px,4.2vw,52px)/1.13 Quant,sans-serif!important;color:#fbd5ca!important;letter-spacing:0;margin:0}
 #studio .pane{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:32px 0;width:100%}
 #studio .hint{color:#aaa;font-size:16px;margin:10px auto 0}
 #studio #tabs{margin:18px 0}

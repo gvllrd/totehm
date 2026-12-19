@@ -1,8 +1,11 @@
 @font-face{font-family:Space;src:url(/assets/materialize/space.woff2)}
+@font-face{font-family:Space;src:url(/assets/materialize/space-bold.woff2);font-weight:700}
 @font-face{font-family:Quant;src:url(/assets/materialize/quant.woff2)}
+@font-face{font-family:Quant;src:url(/assets/materialize/quant-bold.woff2);font-weight:700}
+@font-face{font-family:Jost;src:url(/assets/materialize/jost.woff2);font-weight:400 700}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mute:#aaaab5;--brand:#fbd5ca}
-body{margin:0;background:#000;color:#f8f8fb;font:14px/1.45 Space,monospace}
+body{margin:0;background:#000;color:#f8f8fb;font:14px/1.45 Futura,'Futura PT',Jost,sans-serif}
 button,a{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 h1,h2,p,dl,dd,blockquote{margin:0;font-weight:400}
@@ -323,13 +326,13 @@ footer{padding:9px 0 15px;letter-spacing:.025em;font-size:10px}
 @media(min-width:681px){#gallery:has([data-item=bag]){--size:min(92vw,71svh,810px)}}
 @media(max-width:680px){#triptych[data-item=bag]{aspect-ratio:1.205;grid-template-rows:1fr 1fr}}
 @media(max-width:355px){#home .tile .info{left:calc(50% + var(--offset) - 5px)}}
-body,body *:not(svg *){font-family:Space,monospace!important;text-decoration:none!important}
+body,body *:not(svg *){font-family:Futura,'Futura PT',Jost,sans-serif!important;text-decoration:none!important}
 body #name,body .excerpt span,body .story .text,body #person{font-family:Quant!important}
 body #console .k2k,body #count{font-family:Space!important}
-body :is(p,small,dt,dd,button:not(.k2r),a,.note,.switch,.collection,.k2l,h1,h2,.links button,#back,#kind,.tile a strong):not(#name,#box,#paper,.info,#person,.excerpt small){color:#b4b4b4!important;transition:color .22s}
+body :is(p,small,dt,dd,button:not(.k2r),a,.note,.switch,.collection,.k2l,h2,.links button,#back,#kind,.tile a strong):not(#name,#box,#paper,.info,#person,.excerpt small){color:#b4b4b4!important;transition:color .22s}
 @media(hover:hover) and (pointer:fine){
 
-html body :is(p,small,dt,dd,button,a,.note,.switch,.collection,.k2l,h1,h2,.links button,#back,#kind,.tile a strong):hover:not(#name,#box,#paper,.info,#person,.excerpt small),html body #home .tile a:hover :is(strong,small),html body #console button:hover .k2l{color:white!important}}
+html body :is(p,small,dt,dd,button,a,.note,.switch,.collection,.k2l,h2,.links button,#back,#kind,.tile a strong):hover:not(#name,#box,#paper,.info,#person,.excerpt small),html body #home .tile a:hover :is(strong,small),html body #console button:hover .k2l{color:white!important}}
 #home .tile a small{font-size:clamp(12px,1.85cqh,16px)}
 #home #console .k2l{font-size:11px}
 #threads path{stroke:none!important;filter:blur(1.6px)}
@@ -397,7 +400,7 @@ html body :is(p,small,dt,dd,button,a,.note,.switch,.collection,.k2l,h1,h2,.links
  width:min(91vw,1120px);min-height:100svh;height:auto;display:flex;align-items:center;justify-content:center;flex-flow:column nowrap;
  padding:clamp(22px,3.8svh,54px) 0 clamp(16px,2.4svh,34px);overflow:visible
 }
-body #home .intro h1,body #home .intro h1 strong,body #home .service,body #home .idline,body #home .destination span,body #kind{font-family:Space,monospace!important}
+body #home .idline,body #home .destination span,body #kind{font-family:Space,monospace!important}
 body #home .intro h1{font-size:clamp(24px,3.7svh,36px);line-height:1.28;letter-spacing:-.05em;color:#f8f8fc!important}
 #home .intro h1 strong{font-weight:bold;letter-spacing:.015em}
 body #home .intro p{font-size:clamp(15px,2svh,19px);margin-top:7px;letter-spacing:.01em}
@@ -734,7 +737,7 @@ body .street-mockup .street-inscription {
 }
 #home .street-mockup .street-inscription,.media-photo .crop.street:not(.patch) .street-inscription,
 #panel #photo .crop.street:not(.patch) .street-inscription {filter:brightness(1.7)}
-/* Space Mono is regular for supporting copy and controls. */
+/* Supporting copy and controls stay regular (400). */
 body #home .intro p,body #home .intro p.motto,body #home .intro p *,body #home .destination b,
 body #gallery .collaboration,body #gallery #learn :is(a,button),
 body #panel .service-guide :is(h2,strong),body #panel .collection {
@@ -803,7 +806,7 @@ body #home .intro .meeting + p{margin-top:10px;font-size:14px}
 #visit img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:70% 50%;inset:0}
 #visit .visit-copy{padding:clamp(22px,3.2vw,45px);align-self:center}
 body #visit .overline{font:400 11px/1.5 Space,monospace!important;letter-spacing:.06em;color:#a6a6b3}
-body #visit h2{font:400 clamp(22px,2.1vw,30px)/1.22 Space,monospace!important;letter-spacing:-.05em;margin:10px 0 14px;color:#fafafd!important;text-wrap:balance}
+body #visit h2{font:400 clamp(22px,2.1vw,30px)/1.22 Quant,sans-serif!important;letter-spacing:0;margin:10px 0 14px;color:#fafafd!important;text-wrap:balance}
 #visit p{font-size:16px;line-height:1.45;text-wrap:pretty;margin:10px 0 0}
 #visit .options{display:flex;gap:7px;flex-wrap:wrap;margin:19px 0 8px}
 body #visit button{background:#121219;border:1px solid #383842;min-height:43px;border-radius:6px;padding:8px 13px;font-size:14px;font-weight:400;line-height:1.2}
@@ -922,7 +925,7 @@ body #gallery #piece-views button[aria-pressed=true]{color:white!important}
 #lookup [hidden]{display:none!important}
 #lookup .line{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #lookup header{padding:7px 10px 12px}
-#lookup header span,#lookup footer,#lookup #credit,#lookup #storyhelp,#lookup #matches,#lookup #archive-data{font:400 15px/1.4 Space,monospace}
+#lookup header span,#lookup footer,#lookup #credit,#lookup #storyhelp,#lookup #matches,#lookup #archive-data{font:400 15px/1.4 Futura,'Futura PT',Jost,sans-serif}
 #lookup header span{color:#ccc}
 #lookup form{display:flex;align-items:center;gap:6px;border-bottom:1px solid #33343f;width:57%;padding:4px 0}
 #lookup input{background:transparent;color:#fff;min-width:0;width:100%;border:0;font:400 17px Quant!important}
@@ -938,7 +941,7 @@ body #gallery #piece-views button[aria-pressed=true]{color:white!important}
 #shot .crop.bag{aspect-ratio:1}
 #shot .street.patch .street-mockup{width:1250%;right:-262%;transform:translateY(-64.8%)}
 #lookup .caption{padding:16px 18px 14px;background:linear-gradient(#101013,#060607);text-align:left}
-#lookup #title19{font:400 clamp(18px,5vw,23px)/1.2 Space,monospace;color:white}
+#lookup #title19{font:400 clamp(18px,5vw,23px)/1.2 Futura,'Futura PT',Jost,sans-serif;color:white}
 #lookup #credit{margin:5px 0 14px;color:#b9b9be}
 #lookup #place19,#lookup #day19,#lookup #kind19{font:400 10px/1.5 Space,monospace;color:#aaa;letter-spacing:.04em}
 #lookup #kind19{text-transform:uppercase}
@@ -983,7 +986,7 @@ body #gallery #piece-views button[aria-pressed=true]{color:white!important}
 #lookup #stages button{position:relative;display:grid;justify-items:center;gap:7px;min-width:16%;font:400 12px Space,monospace!important}
 #lookup #stages button:before{content:'';width:9px;height:9px;border-radius:50%;border:1px solid #777;background:#17171b;box-shadow:0 0 0 5px #09090b;margin:12px 0 3px}
 #lookup #stages button[aria-pressed=true]:before{background:#fbd5ca;border-color:#fbd5ca}
-#lookup #moment{font:400 16px/1.5 Space,monospace;color:#ddd;min-height:70px}
+#lookup #moment{font:400 16px/1.5 Futura,'Futura PT',Jost,sans-serif;color:#ddd;min-height:70px}
 #lookup #moment span{display:block;font:10px Space;color:#999;margin-bottom:8px}
 #lookup #replay{display:block;font:400 14px Space,monospace;margin:0 auto 10px;color:#ccc;padding:5px}
 #lookup #replay:hover{color:white}
@@ -1051,13 +1054,13 @@ body #lookup{width:min(96vw,1500px);max-height:97dvh;background:#0a0908;--metal:
 #lookup #shot .crop.art:not(.alt){width:86.6%}
 #lookup #shot[data-zoom=true]::after{display:none}
 #lookup #file20{display:flex;flex-direction:column;justify-content:center;text-align:left;gap:clamp(16px,1.6vw,27px);padding:clamp(22px,3vw,54px);min-width:0}
-#lookup #work20{font:400 clamp(35px,3.8vw,60px)/1.08 Space,monospace;color:#f7f4ef;letter-spacing:-.03em}
+#lookup #work20{font:400 clamp(35px,3.8vw,60px)/1.08 Quant,sans-serif;color:#f7f4ef;letter-spacing:-.03em}
 #lookup #file20 .cast20{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:clamp(15px,1.42vw,22px);color:#e4e0d9;margin-top:12px}
 #lookup .cast20 b{color:var(--metal);font-weight:400}
 #lookup #file20 .quote20{margin:0;background:#2e3e7d;border-left:2px solid #fff;padding:15px 19px;color:white;font:400 clamp(16px,1.27vw,20px)/1.45 Quant!important}
 #lookup[data-k=bag] #file20 .quote20{background:#743169}
 #lookup #file20 .grid20{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
-#lookup #file20 .v20{color:#e6e2dc;font:400 clamp(15px,1.23vw,19px)/1.32 Space,monospace;margin-top:4px}
+#lookup #file20 .v20{color:#e6e2dc;font:400 clamp(15px,1.23vw,19px)/1.32 Futura,'Futura PT',Jost,sans-serif;margin-top:4px}
 #lookup #file20 .trail20{padding-top:16px;border-top:1px solid #ffffff25}
 #lookup #file20 .dots20{display:flex;justify-content:space-between;position:relative;margin:12px 0 8px}
 #lookup .dots20:before{content:'';position:absolute;top:5px;height:1px;left:2%;right:3%;background:var(--line)}
@@ -1097,7 +1100,7 @@ body #lookup{width:min(96vw,1500px,calc((100dvh - 145px)*2.12))}
 #lookup #file20{justify-content:space-between;gap:12px;padding:clamp(22px,2.7vw,46px)}
 #lookup #page21{display:grid;align-content:center;gap:clamp(14px,1.65vw,28px);flex:1}
 #lookup #work20{font-size:clamp(30px,min(3.7vw,6svh),58px)}
-#lookup #page21 .prose21{font:400 clamp(17px,1.58vw,24px)/1.4 Space,monospace;color:#c9c6c3;max-width:43ch;text-wrap:pretty}
+#lookup #page21 .prose21{font:400 clamp(17px,1.58vw,24px)/1.4 Futura,'Futura PT',Jost,sans-serif;color:#c9c6c3;max-width:43ch;text-wrap:pretty}
 #lookup #file20 .dots20 button{min-height:44px;min-width:32px}
 #lookup .dots20 button[aria-pressed=false]:before{background:var(--line)}
 #lookup .dots20 button[aria-pressed=false]:hover:before{background:var(--metal)}
@@ -1142,7 +1145,7 @@ body #lookup{width:min(96vw,1500px,calc((100dvh - 145px)*2.12))}
 #lookup #roles22 button{display:grid;gap:6px;min-height:44px;text-align:left;align-content:start}
 #lookup #roles22>span{color:var(--line);font-size:20px}
 #lookup #roles22 button span:first-child{font:400 11px/1.2 Space!important;letter-spacing:.06em;text-transform:uppercase;color:#a6a4a4}
-#lookup #roles22 button span:last-child{font:400 clamp(15px,1.36vw,22px)/1.22 Space,monospace!important;color:#c5c3c0}
+#lookup #roles22 button span:last-child{font:400 clamp(15px,1.36vw,22px)/1.22 Quant,sans-serif!important;color:#c5c3c0}
 #lookup #roles22 button[aria-pressed=true] span:first-child{color:var(--metal)}
 #lookup #roles22 button[aria-pressed=true] span:last-child,#lookup #roles22 button:hover span:last-child{color:white}
 #lookup #file20 #page21{gap:clamp(12px,1.2vw,22px)}
@@ -1322,10 +1325,10 @@ body #lookup #record19 #file20{
 #lookup #roles22 button:is(:hover,[aria-pressed=true]) span{color:white}
 #lookup #roles22>span{color:#ffffff88}
 body #lookup #file20 #page21{gap:14px;min-height:0}
-body #lookup #file20 #work20{font:400 clamp(28px,2.9vw,42px)/1.1 Space,monospace;letter-spacing:-.02em;color:white}
-body #lookup #file20 .prose21{font:400 clamp(16px,1.36vw,20px)/1.45 Space,monospace;color:#f0eff5}
+body #lookup #file20 #work20{font:400 clamp(28px,2.9vw,42px)/1.1 Quant,sans-serif;letter-spacing:-.02em;color:white}
+body #lookup #file20 .prose21{font:400 clamp(16px,1.36vw,20px)/1.45 Futura,'Futura PT',Jost,sans-serif;color:#f0eff5}
 body #lookup #file20 .grid20{gap:13px 15px}
-body #lookup #file20 .v20{margin-top:3px;color:white;font:400 16px/1.26 Space,monospace}
+body #lookup #file20 .v20{margin-top:3px;color:white;font:400 16px/1.26 Futura,'Futura PT',Jost,sans-serif}
 body #lookup #file20 .trail20{border:none}
 body #lookup #record19 #file20 .dots20{margin:0}
 body #lookup #record19 #file20 .dots20 button{color:#ffffffcb!important;font-size:clamp(13px,1vw,16px)!important}
@@ -1569,7 +1572,7 @@ html body #lookup #record19, html body #lookup #record19 #file20{background:#333
 html body #lookup #record19 .dots20 button:before{box-shadow:0 0 0 5px #333366}
 html body #lookup #record19 #shot{background:#020205;container-type:inline-size}
 html body #lookup header.line,html body #lookup #base20{background:#333366}
-html body #lookup #file20 #page21 .bridge27{color:#dedeea;font:400 clamp(15px,1.3vw,19px)/1.44 Space,monospace;text-wrap:pretty}
+html body #lookup #file20 #page21 .bridge27{color:#dedeea;font:400 clamp(15px,1.3vw,19px)/1.44 Futura,'Futura PT',Jost,sans-serif;text-wrap:pretty}
 html body #lookup #file20 #page21 .bridge27:hover{color:white}
 body #lookup #page21,body #lookup #page21>*,body #lookup #roles22 button,body #lookup #roles22 button span,body #lookup #file20 .v20{min-width:0;overflow-wrap:anywhere}
 body #lookup #roles22 button{max-width:43%}
@@ -1594,7 +1597,7 @@ body #lookup #record19 #shot .origin27{
 #lookup #shot .painting27 img{position:absolute;left:-24.85%;top:-29.57%;width:258.59%;max-width:none;height:auto}
 #lookup #shot .workPhoto27{position:absolute;inset:0;display:grid;place-items:center}
 #lookup #shot .workPhoto27 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#lookup #shot .missing27{color:#b4b4c9;font:400 15px Space,monospace}
+#lookup #shot .missing27{color:#b4b4c9;font:400 15px Futura,'Futura PT',Jost,sans-serif}
 #lookup #shot .seal27{display:grid;justify-items:center;gap:14px;padding:24px 12px;color:#eee;max-width:100%}
 #lookup #shot .tiny27{font:400 10px Space,monospace;letter-spacing:.1em;color:#babacc;text-transform:uppercase}
 #lookup #shot .sealName27{font:400 clamp(19px,6.6cqw,32px) Quant,sans-serif;color:white;overflow-wrap:anywhere;max-width:100%;background:#333366;padding:9px 22px}
@@ -1611,7 +1614,7 @@ body #lookup #file20 .dots20:has(button:nth-child(7)) button{align-items:center}
 #studio #entry .personal #words26{margin-top:7px}
 #studio #list .found27{display:flex;align-items:center;width:100%;min-height:0;gap:13px;margin:12px 0}
 #studio #list .found27 .insignia,#studio #list .found27 .meta{align-self:center;max-width:96%;overflow-wrap:anywhere}
-#studio #empty{font:400 16px/1.5 Space,monospace;color:#c3c3cf;text-wrap:pretty}
+#studio #empty{font:400 16px/1.5 Futura,'Futura PT',Jost,sans-serif;color:#c3c3cf;text-wrap:pretty}
 #studio #seek[aria-busy=true]{border-color:#7777af}
 #studio #seek{background:#1e1e3c;border:0;border-bottom:1px solid #333366;min-height:64px}
 #studio #seek:focus-within{background:#333366}
@@ -1692,3 +1695,13 @@ html body #lookup #file20 #page21 .grid20 .v20{word-break:normal;overflow-wrap:a
  #home .choice .explore{margin-top:10px}
  #home .choice .destination{min-height:52px}
 }
+/* ══ Hiérarchie typographique (MARQUE.md, arbitrage du 19/12/2026) : 1 Quantico gras coral · 2 Quantico · 3 Space Mono ·
+   4 Futura (Jost hors Apple), posé plus haut sur body *. Les gravures et impressions des pièces gardent leur matière. ══ */
+html body :is(button,select,label,small,dt,footer){font-family:Space,monospace!important}
+html body :is(.explore,footer) *{font-family:Space,monospace!important}
+html body :is(.returns a,.destination,.destination *,.overline,.paper-key,.engraving-mark,.mono20,.mono20 *,.meta,.meta *,.k2l,.tiny27,.sign27,
+ .totehm-views .sfv,.totehm-views .sfpile i,.totehm-views .sf-key){font-family:Space,monospace!important}
+html body :is(#begin,#collection-link,#lookup #brand20){font-family:Space,monospace!important}
+html body :is(h2,.service,#lookup #work20){font-family:Quant,sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+html body :is(#home .intro h1,#home .intro h1 strong,#gallery #name){font-family:Quant,sans-serif!important;font-weight:700!important;
+ letter-spacing:0!important;color:#fbd5ca!important}
