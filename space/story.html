@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The story behind the work · TOTEHM</title>
+<meta name="description" content="Through an artist, a part of your story becomes an original painting or is hand-painted on your own bag.">
+<meta property="og:title" content="The story behind the work · TOTEHM">
+<meta property="og:description" content="Tap the piece, then its engraved name: its box appears.">
+<meta property="og:image" content="https://www.totehm.space/assets/story/art-work.webp">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="assets/story/quant.woff2" as="font" type="font/woff2" crossorigin>
+<!-- L'histoire derrière l'œuvre (Wah, 19/12 : « inviter l'utilisateur à cliquer sur l'image pour découvrir l'histoire
+     derrière l'œuvre d'art » ; « la box, il ne faut pas qu'elle soit affichée directement […] il faut qu'il y ait une
+     possibilité de projection »). Visuels et box tirés de la maquette Materialize V25. La box n'apparaît qu'au toucher
+     du nom gravé : le rectangle s'allume, le cône monte, la box se pose au bout. -->
+<style>
+@font-face{font-family:Quantico;src:url(assets/story/quant.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f2f2f6;-webkit-text-size-adjust:100%}
+body{font:400 15px/1.6 Futura,Jost,'Avenir Next',system-ui,sans-serif;min-height:100svh}
+main{max-width:440px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+.kicker,.prompt,.pieces button,.cta,.replay,footer{font-family:Quantico,'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.kicker{margin:0;font-size:11px;color:#9a9aac}
+h1{margin:6px 0 16px;font:400 24px/1.25 Futura,Jost,'Avenir Next',system-ui,sans-serif;letter-spacing:-.01em}
+.pieces{display:flex;gap:8px;margin:0 0 14px}
+.pieces button{flex:1;padding:10px 8px;border:1px solid #2a2a36;border-radius:999px;background:transparent;color:#9a9aac;font-size:10.5px;cursor:pointer}
+.pieces button[aria-selected=true]{border-color:#f2f2f6;color:#f2f2f6}
+.stage{position:relative;width:min(100%,calc((100svh - 250px) * .668));min-width:min(100%,280px);margin:0 auto;aspect-ratio:274/410;background:#06060a;overflow:hidden;border-radius:2px;container-type:inline-size;isolation:isolate;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.stage img{position:absolute;left:0;width:100%;display:block;pointer-events:none;will-change:transform,opacity}
+.dim{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;overflow:visible}
+.box{position:absolute;left:5.84%;width:88.32%;bottom:65.85%;z-index:3;margin:0;background:var(--base);border-left:2px solid #fff;color:#fff;text-align:left;
+  font:400 5.474cqw/1.45 Quantico,sans-serif;padding:4.38cqw 5.84cqw;opacity:0;transform-origin:50% 100%;pointer-events:none;
+  box-shadow:0 0 0 1px var(--l35),0 0 28px var(--l42),0 0 70px var(--l18)}
+.land{position:absolute;left:5.84%;width:88.32%;top:34.15%;height:1.5px;margin-top:-1.5px;z-index:4;background:#fff;box-shadow:0 0 8px var(--light),0 0 2px var(--light);
+  transform:scaleX(0);pointer-events:none}
+.hit{position:absolute;inset:0;z-index:5;margin:0;padding:0;border:0;background:transparent;cursor:pointer;border-radius:4px}
+.hit:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.prompt{min-height:20px;margin:14px 0 0;font-size:11px;color:#c9c9d6;text-align:center;transition:opacity .3s}
+.prompt::before{content:'';display:inline-block;width:6px;height:6px;margin:0 9px 1px 0;border-radius:50%;background:var(--light);box-shadow:0 0 8px var(--light);
+  animation:breathe 1.8s ease-in-out infinite}
+.prompt:empty::before{display:none}
+.offer{margin-top:18px;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
+.offer.on{opacity:1;transform:none}
+.offer p{margin:0}
+.offer .line{font-size:17px;line-height:1.45}
+.offer .quote{margin-top:8px;font-size:13px;color:#9a9aac}
+.actions{display:flex;align-items:center;gap:18px;margin-top:18px}
+.cta{display:inline-block;padding:12px 18px;border:1px solid #f2f2f6;border-radius:999px;color:#f2f2f6;text-decoration:none;font-size:11px}
+.cta:hover{background:#f2f2f6;color:#000}
+.replay{padding:0;border:0;background:none;color:#9a9aac;font-size:10.5px;cursor:pointer}
+footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spacing:.1em}
+@keyframes breathe{50%{opacity:.35}}
+@keyframes drift{0%{transform:translateY(0);opacity:0}20%{opacity:var(--o)}100%{transform:translateY(-14px);opacity:0}}
+@keyframes hint{50%{opacity:.25}}
+@keyframes flicker{0%{opacity:0;transform:scaleY(.94)}28%{opacity:.75}38%{opacity:.25}56%{opacity:1;transform:scaleY(1)}70%{opacity:.82}100%{opacity:1;transform:none}}
+.light .dot{animation:drift var(--t) linear var(--d) infinite;transform-box:fill-box}
+.light .hint{animation:hint 1.6s ease-in-out infinite;filter:drop-shadow(0 0 3px var(--light))}
+@media (prefers-reduced-motion:reduce){.light .dot,.light .hint,.prompt::before{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Totehmize</p>
+  <h1>The story behind the work</h1>
+  <div class="pieces" role="tablist" aria-label="Piece">
+    <button type="button" role="tab" data-piece="road" aria-selected="true">Artwork · 0.road</button>
+    <button type="button" role="tab" data-piece="timekiller" aria-selected="false">Luxury · 0.timekiller</button>
+  </div>
+  <div class="stage" id="stage">
+    <img id="imgA" alt="">
+    <img id="imgB" alt="">
+    <div class="dim" id="dim"></div>
+    <svg class="light" id="light" viewBox="0 0 274 410" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <p class="box" id="box" aria-live="polite"></p>
+    <div class="land" id="land"></div>
+    <button type="button" class="hit" id="hit"></button>
+  </div>
+  <p class="prompt" id="prompt" aria-live="polite"></p>
+  <section class="offer" id="offer" hidden>
+    <p class="line" id="offer-line"></p>
+    <p class="quote">Quote approved before the first stroke.</p>
+    <div class="actions"><a class="cta" id="cta" href="https://www.totehm.space/artwork">Totehmize yours</a><button type="button" class="replay" id="replay">Replay</button></div>
+  </section>
+  <footer>Concept visuals. The words belong to a TOTEHM member. TOTEHM is not affiliated with Hermès.</footer>
+</main>
+<script>
+(() => {
+  /* Le repère est celui du rendu de l'email : 274 × 410, le nom gravé à 290, le bas de la box à 140. */
+  const W = 274, H = 410, RTOP = 290, BBOT = 140, INSET = 16;
+  const SIZE = {'art-work':[1128,1308],'art-plaque':[1128,1350],'bag-before':[1128,912],'bag-after':[1128,912],'bag-plaque':[1128,912]};
+  const PIECES = {
+    road: {
+      light:'#b6c8ff', base:'#36498c',
+      words:'We live happily, through travel and the most beautiful things that life has to offer.',
+      offer:'Through an artist, a part of your story becomes an original painting.',
+      cta:'https://www.totehm.space/artwork',
+      steps:[
+        {img:'art-work', alt:'0.road, an original painting with its engraved plaque', prompt:'Tap the painting', zoom:[50,81]},
+        {img:'art-plaque', alt:'The brass plaque engraved 0.road', prompt:'Tap 0.road', tag:[.305,.49,.39,.145]}
+      ]
+    },
+    timekiller: {
+      light:'#e6a3d8', base:'#743169',
+      words:'Time is the most precious thing we have.',
+      offer:'Through an artist, a part of your story is hand-painted on your own bag.',
+      cta:'https://www.totehm.space/luxury',
+      steps:[
+        {img:'bag-before', alt:'A leather bag before customization', prompt:'Tap the bag'},
+        {img:'bag-after', alt:'The same bag, hand-painted (concept)', prompt:'Tap the bag', zoom:[72,77]},
+        {img:'bag-plaque', alt:'The leather label engraved 0.timekiller', prompt:'Tap 0.timekiller', tag:[.29,.345,.42,.17]}
+      ]
+    }
+  };
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), light = $('light'), box = $('box'), land = $('land'), hit = $('hit'), prompt = $('prompt'), dim = $('dim');
+  const layers = [$('imgA'), $('imgB')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let key = 'road', step = 0, front = 0, busy = false, timers = [], raf = 0;
+
+  for (const p of Object.values(PIECES)) for (const s of p.steps) { const i = new Image(); i.src = 'assets/story/' + s.img + '.webp'; }
+
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduce.matches ? 0 : ms));
+  function clear(){ timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
+  function geometry(s){
+    const [w, h] = SIZE[s.img], ih = W * h / w;
+    const top = s.tag ? RTOP - s.tag[1] * ih : (H - ih) / 2;
+    return {ih, top};
+  }
+  function place(img, s){
+    const g = geometry(s);
+    img.src = 'assets/story/' + s.img + '.webp'; img.alt = s.alt;
+    img.style.top = (g.top / H * 100) + '%'; img.style.height = (g.ih / H * 100) + '%';
+    const fade = s.tag ? Math.max(8, (BBOT - g.top + 30) / g.ih * 100) : 0;
+    const mask = fade ? 'linear-gradient(to bottom,transparent 0,#000 ' + fade.toFixed(1) + '%)' : 'none';
+    img.style.webkitMaskImage = mask; img.style.maskImage = mask;
+  }
+  function rect(s){
+    const g = geometry(s), [l, t, w, h] = s.tag;
+    return {rx: l * W, ry: RTOP, rw: w * W, rh: h * g.ih};
+  }
+  function setHit(s){
+    if (!s.tag) { Object.assign(hit.style, {left:'0', top:'0', width:'100%', height:'100%'}); }
+    else {
+      const r = rect(s), pad = 10;
+      Object.assign(hit.style, {left: ((r.rx - pad) / W * 100) + '%', top: ((r.ry - pad) / H * 100) + '%',
+        width: ((r.rw + 2 * pad) / W * 100) + '%', height: ((r.rh + 2 * pad) / H * 100) + '%'});
+    }
+    hit.setAttribute('aria-label', s.prompt);
+  }
+  function svgSource(s, p, withHint){
+    const r = rect(s), cx = r.rx + r.rw / 2;
+    return (withHint ? '<rect class="hint" x="' + r.rx + '" y="' + r.ry + '" width="' + r.rw + '" height="' + r.rh + '" rx="3" fill="none" stroke="' + p.light + '" stroke-width="1.6"/>' : '');
+  }
+  function show(s, p){
+    prompt.textContent = s.prompt + '.';
+    light.innerHTML = s.tag ? svgSource(s, p, true) : '';
+    setHit(s);
+  }
+  function reset(k){
+    clear(); key = k; step = 0; busy = false;
+    const p = PIECES[k];
+    stage.style.setProperty('--light', p.light); prompt.style.setProperty('--light', p.light);
+    const rgb = [1,3,5].map(i => parseInt(p.light.slice(i, i + 2), 16)).join(',');
+    stage.style.setProperty('--base', p.base);
+    stage.style.setProperty('--l35', 'rgba(' + rgb + ',.35)'); stage.style.setProperty('--l42', 'rgba(' + rgb + ',.42)'); stage.style.setProperty('--l18', 'rgba(' + rgb + ',.18)');
+    document.querySelectorAll('.pieces button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.piece === k)));
+    $('cta').href = p.cta; $('offer-line').textContent = p.offer;
+    const offer = $('offer'); offer.classList.remove('on'); offer.hidden = true;
+    box.textContent = ''; box.style.animation = 'none'; box.style.opacity = '0';
+    land.style.transition = 'none'; land.style.transform = 'scaleX(0)';
+    dim.style.opacity = '0'; hit.hidden = false;
+    layers.forEach(l => { l.getAnimations().forEach(a => a.cancel()); l.style.opacity = '0'; });
+    front = 0; place(layers[0], p.steps[0]); layers[0].style.opacity = '1';
+    show(p.steps[0], p);
+  }
+  function advance(){
+    const p = PIECES[key], from = p.steps[step], to = p.steps[step + 1];
+    const out = layers[front], inn = layers[1 - front];
+    place(inn, to); busy = true; light.innerHTML = ''; prompt.textContent = '';
+    const d = reduce.matches ? 1 : 680;
+    if (from.zoom) {
+      out.style.transformOrigin = from.zoom[0] + '% ' + from.zoom[1] + '%';
+      out.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(2.6)', opacity:0}], {duration:d, easing:'cubic-bezier(.42,0,.2,1)', fill:'forwards'});
+      inn.animate([{transform:'scale(1.12)', opacity:0}, {transform:'scale(1)', opacity:1}], {duration:d, delay:d * .35, easing:'cubic-bezier(.2,.7,.2,1)', fill:'forwards'});
+    } else {
+      out.animate([{opacity:1}, {opacity:0}], {duration:d * 1.1, easing:'ease', fill:'forwards'});
+      inn.animate([{opacity:0, filter:'brightness(1.6)'}, {opacity:1, filter:'brightness(1)'}], {duration:d * 1.1, easing:'ease', fill:'forwards'});
+    }
+    front = 1 - front; step++;
+    later(() => { busy = false; show(to, p); }, d * 1.4);
+  }
+  function project(){
+    const p = PIECES[key], s = p.steps[step], r = rect(s), rr = r.rx + r.rw, rb = r.ry + r.rh, cx = r.rx + r.rw / 2, cy = r.ry + r.rh / 2;
+    const bx1 = INSET, bx2 = W - INSET, yb = BBOT, L = p.light;
+    busy = true; hit.hidden = true; prompt.textContent = '';
+    dim.style.background = 'radial-gradient(ellipse ' + (r.rw / W * 120).toFixed(1) + '% ' + (r.rh / H * 420).toFixed(1) + '% at ' + (cx / W * 100).toFixed(1) + '% ' + (cy / H * 100).toFixed(1) + '%,rgba(6,6,10,0) 0,rgba(6,6,10,.08) 55%,rgba(6,6,10,.42) 100%),linear-gradient(to bottom,rgba(6,6,10,.42),rgba(6,6,10,.12) ' + (RTOP / H * 100).toFixed(1) + '%,rgba(6,6,10,.18))';
+    let seed = key === 'road' ? 7 : 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const P = a => a.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join(' ');
+    let rays = '', dots = '';
+    for (let i = 0; i < 11; i++) { const f = i / 10, x0 = r.rx + r.rw * f, x1 = bx1 + (bx2 - bx1) * (f + (rnd() - .5) * .06);
+      rays += '<line x1="' + x0 + '" y1="' + r.ry + '" x2="' + x1 + '" y2="' + yb + '" stroke="' + L + '" stroke-opacity="' + (.05 + rnd() * .12).toFixed(3) + '" stroke-width="' + (.6 + rnd() * 1.6).toFixed(2) + '"/>'; }
+    for (let i = 0; i < 26; i++) { const v = rnd(), f = rnd(), y = yb + (r.ry - yb) * v, xl = bx1 + (r.rx - bx1) * v, xr = bx2 + (rr - bx2) * v, x = xl + (xr - xl) * f;
+      dots += '<circle class="dot" style="--o:' + (.25 + rnd() * .6).toFixed(2) + ';--t:' + (2.4 + rnd() * 2.6).toFixed(2) + 's;--d:' + (-rnd() * 4).toFixed(2) + 's" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (.35 + rnd() * .9).toFixed(2) + '" fill="#fff"/>'; }
+    light.innerHTML =
+      '<defs>'
+      + '<linearGradient id="cf" gradientUnits="userSpaceOnUse" x1="0" y1="' + r.ry + '" x2="0" y2="' + yb + '"><stop offset="0" stop-color="' + L + '" stop-opacity=".62"/><stop offset=".55" stop-color="' + L + '" stop-opacity=".22"/><stop offset="1" stop-color="' + L + '" stop-opacity=".10"/></linearGradient>'
+      + '<linearGradient id="cs" gradientUnits="userSpaceOnUse" x1="0" y1="' + rb + '" x2="0" y2="' + yb + '"><stop offset="0" stop-color="' + L + '" stop-opacity=".30"/><stop offset="1" stop-color="' + L + '" stop-opacity=".04"/></linearGradient>'
+      + '<linearGradient id="ce" gradientUnits="userSpaceOnUse" x1="0" y1="' + r.ry + '" x2="0" y2="' + yb + '"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="' + L + '" stop-opacity=".35"/></linearGradient>'
+      + '<radialGradient id="sp"><stop offset="0" stop-color="' + L + '" stop-opacity=".45"/><stop offset="1" stop-color="' + L + '" stop-opacity="0"/></radialGradient>'
+      + '<filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>'
+      + '<filter id="b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'
+      + '<clipPath id="reveal"><rect id="reveal-r" x="-20" width="314" y="' + r.ry + '" height="' + (H - r.ry + 20) + '"/></clipPath>'
+      + '</defs>'
+      + '<g id="src" style="opacity:0;transition:opacity .35s ease">'
+      +   '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (r.rw * 1.25) + '" ry="' + (r.rh * 2.2) + '" fill="url(#sp)"/>'
+      +   '<rect x="' + r.rx + '" y="' + r.ry + '" width="' + r.rw + '" height="' + r.rh + '" rx="3" fill="' + L + '" fill-opacity=".10"/>'
+      +   '<rect x="' + r.rx + '" y="' + r.ry + '" width="' + r.rw + '" height="' + r.rh + '" rx="3" fill="none" stroke="' + L + '" stroke-width="4" filter="url(#b3)"/>'
+      +   '<rect x="' + (r.rx + .6) + '" y="' + (r.ry + .6) + '" width="' + (r.rw - 1.2) + '" height="' + (r.rh - 1.2) + '" rx="3" fill="none" stroke="#fff" stroke-width="1.2"/>'
+      + '</g>'
+      + '<g clip-path="url(#reveal)">'
+      +   '<polygon points="' + P([[bx1,yb],[bx2,yb],[rr,r.ry],[r.rx,r.ry]]) + '" fill="url(#cf)"/>'
+      +   '<polygon points="' + P([[bx1,yb],[r.rx,r.ry],[r.rx,rb]]) + '" fill="url(#cs)"/><polygon points="' + P([[bx2,yb],[rr,r.ry],[rr,rb]]) + '" fill="url(#cs)"/>'
+      +   '<g filter="url(#b1)">' + rays + '</g>'
+      +   '<g stroke="url(#ce)" stroke-width="2.4" filter="url(#b3)"><line x1="' + r.rx + '" y1="' + r.ry + '" x2="' + bx1 + '" y2="' + yb + '"/><line x1="' + rr + '" y1="' + r.ry + '" x2="' + bx2 + '" y2="' + yb + '"/></g>'
+      +   '<g stroke="url(#ce)" stroke-width=".9"><line x1="' + r.rx + '" y1="' + r.ry + '" x2="' + bx1 + '" y2="' + yb + '"/><line x1="' + rr + '" y1="' + r.ry + '" x2="' + bx2 + '" y2="' + yb + '"/>'
+      +     '<line x1="' + r.rx + '" y1="' + rb + '" x2="' + bx1 + '" y2="' + yb + '" stroke-opacity=".45"/><line x1="' + rr + '" y1="' + rb + '" x2="' + bx2 + '" y2="' + yb + '" stroke-opacity=".45"/></g>'
+      +   '<g id="dots" style="opacity:0;transition:opacity .6s ease">' + dots + '</g>'
+      + '</g>'
+      + '<g id="flare" style="transform:scaleX(0);transform-origin:' + cx + 'px ' + r.ry + 'px;transition:transform .35s cubic-bezier(.2,.8,.2,1)">'
+      +   '<ellipse cx="' + cx + '" cy="' + r.ry + '" rx="' + (r.rw * .62) + '" ry="3.2" fill="' + L + '" fill-opacity=".9" filter="url(#b3)"/><ellipse cx="' + cx + '" cy="' + r.ry + '" rx="' + (r.rw * .38) + '" ry="1" fill="#fff"/>'
+      + '</g>'
+      + '<rect id="landglow" x="' + bx1 + '" y="' + (yb - 1.5) + '" width="' + (bx2 - bx1) + '" height="3" fill="' + L + '" filter="url(#b3)" style="opacity:0;transition:opacity .3s ease"/>';
+    box.textContent = p.words;
+    const go = (fn, ms) => later(fn, ms);
+    requestAnimationFrame(() => { dim.style.opacity = '1'; $('src').style.opacity = '1'; });
+    go(() => { $('flare').style.transform = 'scaleX(1)'; }, 220);
+    const beam = $('reveal-r'), start = r.ry, end = yb - 6, dur = 700;
+    go(() => {
+      const t0 = performance.now();
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), y = start + (end - start) * e;
+        beam.setAttribute('y', y); beam.setAttribute('height', H - y + 20);
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      if (reduce.matches) { beam.setAttribute('y', end); beam.setAttribute('height', H - end + 20); } else raf = requestAnimationFrame(tick);
+    }, 380);
+    go(() => { $('dots').style.opacity = '1'; }, 760);
+    go(() => {
+      $('landglow').style.opacity = '1';
+      land.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; land.style.transform = 'scaleX(1)';
+      if (reduce.matches) box.style.opacity = '1';
+      else { box.style.animation = 'flicker .55s ease-out forwards'; }
+    }, 1020);
+    go(() => {
+      const offer = $('offer'); offer.hidden = false;
+      requestAnimationFrame(() => offer.classList.add('on'));
+      busy = false;
+    }, 1550);
+  }
+  hit.addEventListener('click', () => {
+    if (busy) return;
+    const p = PIECES[key], s = p.steps[step];
+    if (s.tag) project(); else advance();
+  });
+  stage.addEventListener('click', e => {
+    const s = PIECES[key].steps[step];
+    if (busy || e.target === hit || !s.tag || hit.hidden) return;
+    light.querySelector('.hint')?.animate([{opacity:1, strokeWidth:2.4}, {opacity:.4, strokeWidth:1.2}], {duration:520, easing:'ease-out'});
+  });
+  document.querySelectorAll('.pieces button').forEach(b => b.addEventListener('click', () => { if (b.dataset.piece !== key) reset(b.dataset.piece); }));
+  $('replay').addEventListener('click', () => reset(key));
+  const asked = new URLSearchParams(location.search).get('piece');
+  reset(PIECES[asked] ? asked : 'road');
+})();
+</script>
+</body>
+</html>
