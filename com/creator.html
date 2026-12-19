@@ -869,7 +869,7 @@ async function loadPage(){
    cartes, un paragraphe de mentions et un panneau navy : trois champs de couleur pour une seule décision.
    Maintenant UNE idée par écran, noir (60 %), du texte (30 %), et le seul accent — le corail — sur le NOM (10 %) ; le prix
    et le bouton restent blanc et gris. LE TEXTE EST CELUI DE WAH (18/11 : « ce Discover est BEAUCOUP mieux que l'actuel »),
-   mot pour mot, quatre idées après son nom : 1 · Inside the mind of top performers (son TOTEHM vivant, ses médias, même
+   mot pour mot, quatre idées après son nom : 1 · Inside the Grind, the Vision and the Story (19/12, Wah ; avant : Inside the mind of top performers) (son TOTEHM vivant, ses médias, même
    dans ChatGPT)   2 · Go to the spots they use (son univers : `.dc-slot`)   3 · Meet them in reality (le spot LIVE, le
    SILENCE respecté)   4 · Pure access. Zero fluff. (un paiement par an, l'arrêt au dos du TOTEHM) — puis le geste. */
 let DC = null;
@@ -890,7 +890,7 @@ function poser(ecrans, garder){
 /* Une idée par écran : le TOTEHM, les Spots, puis le cadre des rencontres. */
 function ecransExplication(){
   return [
-    ecran('Inside the mind of top performers.', 'Read their Grind, Vision and Story in their own words. See their exclusive media and bring what you can access into ChatGPT.', '<p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING &amp; EXPERT MODELING</p>'),
+    ecran('Inside the Grind, the Vision and the Story.', 'In their own words, with their exclusive media. Bring what you can access into ChatGPT.', '<p class="dc-fine">ROOTED IN OBSERVATIONAL LEARNING &amp; EXPERT MODELING</p>'),
     ecran('Go to the spots they use.', 'See the exact place and time of the Spots they share.', '<div class="dc-slot"></div><p class="dc-fine">ANCHORED IN SPATIAL MEMORY &amp; CONTEXTUAL TRIGGERS</p>'),
     ecran('Meet them in reality.', 'Practise alongside them at a live Spot. Respect SILENCE when it’s marked; the creator can revoke access if you break their rules.', '<p class="dc-fine">DRIVEN BY SOCIAL FACILITATION &amp; COLLECTIVE MOMENTUM</p>')
   ];
@@ -922,7 +922,7 @@ function paintOffer(){
   } else if(v.can_read){
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">You are inside this ecosystem.</h2>' + ouvrirB + '</div>' ];
   } else if(s.open){
-    /* 23/11 (Wah) : « enlève la page du début et rentre direct dans le vif du sujet » — on ouvre sur Inside the mind. */
+    /* 23/11 (Wah) : « enlève la page du début et rentre direct dans le vif du sujet » — on ouvre sur Inside the Grind, the Vision and the Story (19/12). */
     const [premier, ...suite] = ecransExplication();   /* son nom (le papier) reste en tête du premier écran utile */
     e = [ premier.replace('<div class="dc-s">', '<div class="dc-s">' + papier()), ...suite, ecranPrix(s, true) ];
   } else {

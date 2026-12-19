@@ -43,7 +43,7 @@ for(const [qui, opts] of [['visitor', { session:false }], ['member', { tables:{ 
   const t = await pg.textContent('#dc');
   ok(/€24/.test(t) && /\/ year/i.test(t), 'the yearly price, from the server');
   /* Une idée par écran : son TOTEHM, ses Spots, les rencontres et les conditions. */
-  ok(/Inside the mind of top performers/.test(t) && /in their own words/.test(t)
+  ok(/Inside the Grind, the Vision and the Story/.test(t) && /in their own words/i.test(t)
      && /exclusive media/.test(t) && /ChatGPT/.test(t), '18/11 · their living TOTEHM, in ChatGPT too, and their exclusive media');
   ok(/Go to the spots they use/.test(t) && /exact place and time/.test(t),
      '18/11 · their spots, at the exact place and time');
@@ -57,8 +57,8 @@ for(const [qui, opts] of [['visitor', { session:false }], ['member', { tables:{ 
   const d0 = await pg.evaluate(() => ({ ...window.__totehm_creator().discover, on:document.querySelectorAll('#offer .dc-s.is-on').length,
     fond:getComputedStyle(document.getElementById('dc')).backgroundColor, prog:document.querySelectorAll('#dc .dc-progress,#dc .dc-hint').length,
     cache:getComputedStyle(document.querySelector('#offer .dc-s:not(.is-on)')).visibility, texte:document.querySelector('#offer .dc-s.is-on .dc-h').textContent.replace(/\s+/g,' ').trim() }));   /* 18/11 : le titre est en capitales par la police, on lit son texte */
-  ok(d0.n === 4 && d0.i === 0 && d0.on === 1 && d0.fond === 'rgb(0, 0, 0)' && d0.prog === 0 && d0.cache === 'hidden' && /^Inside the mind of top performers\.$/.test(d0.texte),
-     '23/11 · DISCOVER : 4 écrans, droit dans le vif du sujet (son nom en tête), UN seul visible, fond noir, le premier dit « Inside the mind of top performers. » → ' + JSON.stringify(d0));
+  ok(d0.n === 4 && d0.i === 0 && d0.on === 1 && d0.fond === 'rgb(0, 0, 0)' && d0.prog === 0 && d0.cache === 'hidden' && /^Inside the Grind, the Vision and the Story\.$/.test(d0.texte),
+     '23/11 · DISCOVER : 4 écrans, droit dans le vif du sujet (son nom en tête), UN seul visible, fond noir, le premier dit « Inside the Grind, the Vision and the Story. » (19/12) → ' + JSON.stringify(d0));
   await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(800);
   const d1 = await pg.evaluate(() => ({ i:window.__totehm_creator().discover.i, texte:document.querySelector('#offer .dc-s.is-on').textContent.replace(/\s+/g,' ').trim() }));
   ok(d1.i === 1 && /^Go to the spots they use\./.test(d1.texte), '↓ (clavier) : l\'écran suivant, jamais deux d\'un coup → ' + JSON.stringify(d1));

@@ -77,7 +77,7 @@ try{
   const src=await pg.evaluate(()=>{const e=document.querySelector('#xo .xo-f.is-on');return e&&e.getAttribute('src');});
   const cadre=pg.frameLocator('#xo .xo-f.is-on');
   const dc=await cadre.locator('#offer .dc-s.is-on .dc-h').textContent({timeout:9000}).catch(()=>'');
-  ok(xo&&src==='/@kai?embed=1&from=verso'&&/Inside the mind/i.test(dc),quoi+' · [Discover] : le Discover de la creator economy (SA page), par-dessus le verso → '+JSON.stringify({src,dc}));
+  ok(xo&&src==='/@kai?embed=1&from=verso'&&/Inside the Grind/i.test(dc),quoi+' · [Discover] : le Discover de la creator economy (SA page), par-dessus le verso → '+JSON.stringify({src,dc}));
   await cadre.locator('#cta [data-do="subscribe"]').click({timeout:8000}).catch(()=>{});await pg.waitForTimeout(800);
   const f2=log.functions.filter(x=>x.name==='creator-subscribe').at(-1);
   ok(!!f2&&f2.body.from==='verso'&&f2.body.pseudo==='kai',quoi+' · s\'abonner DANS le Discover part aussi avec `from:verso` → '+JSON.stringify(f2&&f2.body));
