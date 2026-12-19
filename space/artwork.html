@@ -553,8 +553,11 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 .te-patch:empty{container-type:inline-size;display:grid;place-content:center;background:#333366}
 .te-patch:empty::after{content:var(--study-name);color:var(--coral);font:700 var(--study-size)/1 Quantico,sans-serif}
 .atelier-piece{background:none;border:none;padding:0;cursor:zoom-in}
-.atelier-piece .te-picture{height:clamp(128px,31dvh,350px)}
-.atelier-piece .te-picture img{width:auto;height:100%;max-width:78vw;object-fit:contain}
+.atelier-piece img{height:clamp(128px,31dvh,350px)}
+.atelier-piece img{display:block;width:auto;max-width:78vw;object-fit:contain}
+.space-preview{position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;margin:0;border:0;background:#000}
+.space-preview iframe{display:block;border:0;width:100%;height:100%}
+.space-preview button{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;color:white;background:black;border:0;font-size:24px}
 .atelier-fine,.creation summary,.cv-snap .tz-quiet-btn{font:400 12px/1.5 'Space Mono',monospace;color:#bdbdc6;margin:0}
 .atelier-fine{max-width:44ch}
 .creation details{width:min(100%,400px)}
@@ -591,7 +594,7 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 }
 @keyframes appearPiece{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){#tz-roll,.art-paper{transition:none}}
-@media(max-height:790px){.atelier-piece .te-picture{height:clamp(120px,calc(100dvh - 550px),240px)}.creation,.tzv{gap:9px}}
+@media(max-height:790px){.atelier-piece img{height:clamp(120px,calc(100dvh - 550px),240px)}.creation,.tzv{gap:9px}}
 @media(max-width:370px){#art-piece .tz-sz{padding:7px 9px;font-size:11px;letter-spacing:.04em}}
 .tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
 .tz-camera[hidden]{display:none}
@@ -779,8 +782,11 @@ const TOTEHM_ORDER=(()=>{
         <div class="atelier-photos">${snap('support','Add a photo')}${snap('reference','Second photo')}</div>
       </details>`;
     const example=piece.querySelector('.atelier-piece');
-    example.append(TOTEHM_EXAMPLES.picture(kind,0));
-    example.onclick=()=>TOTEHM_EXAMPLES.open(kind);
+    const study = new Image();
+    study.src = luxury ? '/assets/story/bag-after.webp' : '/assets/story/art-work.webp';
+    study.alt = luxury ? '0.timekiller · Hand-painted bag' : '0.road · On the Road';
+    example.append(study);
+    example.onclick=()=>discoverPiece(kind);
     const artistChoices=[['known','My artist'],['local','Find an artist']];
     if(luxury)artistChoices.unshift(['studio','TOTEHM chooses']);
     right.innerHTML=`<h2 class="brand-names">Artist</h2>
@@ -1855,14 +1861,27 @@ function selectMode(next,changeURL=false){
 }
 selectMode(/^\/luxury(?:\.html)?\/?$/.test(location.pathname)||params.get('mode')==='luxury'?'luxury':'artwork');
 $('tz-kind').onclick=()=>selectMode(luxury?'artwork':'luxury',true);
-$('tz-discover-open').onclick=()=>TOTEHM_EXAMPLES.open(kind);
-// Après le zoom, centrer la signature sur la plaque, y compris sur un écran étroit.
-document.addEventListener('click',event=>{
-  const zoom=event.target.closest('.te-zoom [data-te-zoom][aria-pressed=true]');
-  if(!zoom)return;
-  const patch=zoom.closest('dialog').querySelector('.te-back[aria-hidden=false] .te-patch');
-  if(patch)requestAnimationFrame(()=>patch.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
-});
+$('tz-discover-open').onclick=()=>discoverPiece(kind);
+// Keep the request, photos and the current step in the parent document.
+function discoverPiece(mode){
+  if(document.querySelector('.space-preview'))return;
+  const dialog=document.createElement('dialog');
+  dialog.className='space-preview';
+  dialog.setAttribute('aria-label',mode==='luxury'?'Luxury · 0.timekiller':'Artworks · 0.road');
+  const frame=document.createElement('iframe');
+  frame.id='space-discovery';
+  frame.title=dialog.getAttribute('aria-label');
+  frame.referrerPolicy='no-referrer';
+  frame.src='/materialize?piece='+(mode==='luxury'?'timekiller':'road');
+  const close=document.createElement('button');
+  close.type='button';close.setAttribute('aria-label','Close discovery');close.textContent='×';
+  close.onclick=()=>dialog.close();
+  frame.onload=()=>{if(frame.contentDocument?.querySelector('#gallery:not([hidden])'))close.hidden=true};
+  dialog.append(frame,close);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
 function go(side,message=''){
   const previous=here;
   here=side;
@@ -1930,7 +1949,7 @@ plan.addEventListener('input',clearMessage);
 $('art-signatures').addEventListener('input',clearMessage);
 plan.addEventListener('click',e=>{if(e.target.closest('[data-value]'))clearMessage();});
 $('art-back').onclick=()=>aller(-1);
-$('tz-x').onclick=()=>{if(!orders[kind].busy())location.assign('https://www.totehm.com/totehm?view=totehmize');};
+$('tz-x').onclick=()=>{if(!orders[kind].busy())location.assign(params.get('from')==='materialize'?'/materialize':'https://www.totehm.com/totehm?view=totehmize');};
 ATELIER_STEPS.bind({current:()=>here,active:()=>!requestsPage,VUE,sansDialogue,libre,
   accueilLibre:()=>false,commencer:()=>{},voisin,aller,close:()=>$('tz-x').click()});
 installerBoutonsPerfo('.tz-sz,.tz-cta,.bp-key.is-main,.atelier-sign');

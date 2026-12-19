@@ -14,5 +14,6 @@
   document.documentElement.style.background = '#000';
   document.documentElement.style.visibility = 'hidden';
   window.stop();
-  location.replace(/^\/get_higher(?:\.html)?\/?$/.test(location.pathname) ? '/paper' : '/desktop');
+  const fallback = /^\/(?:lisbon-space|new-york|index(?:\.html)?)?\/?$/.test(location.pathname) ? '/materialize' : '/desktop';
+  location.replace(/^\/get_higher(?:\.html)?\/?$/.test(location.pathname) ? '/paper' : fallback);
 })();
