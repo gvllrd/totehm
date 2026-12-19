@@ -3872,8 +3872,9 @@ body.media-nu :is(#tlv .tlv-b,#rdr-sh .ssp-info){opacity:0;visibility:hidden;poi
 /* 14/11 (Wah) : « le bouton [Delete] de la vue de droite spot est le bon » — un seul format pour les deux
    vues, DANS la rangée noire au-dessus de la box, jamais flottant dans un coin de l'image. */
 /* ══ L'INVITATION AU SPOT — tools/spot_pass.css ══ */
-/* ══ LE PASS D'UN SPOT · 23/11 ══ une feuille noire posée au centre : le pass de l'abonné, ou les passes du créateur */
-#spass{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82)}
+/* ══ LE PASS D'UN SPOT · 23/11 ══ une feuille noire posée au centre : le pass de l'abonné, ou les passes du créateur.
+   z-index 420 : au-dessus de la visionneuse d'un spot ouvert par lien sur totehm.com (`#vx`, 410). */
+#spass{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82)}
 #spass[hidden]{display:none}
 #spass .sp-c{width:min(92vw,380px);max-height:86dvh;overflow-y:auto;background:#0b0b0e;border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
@@ -8987,8 +8988,9 @@ function inerteBox(h,bk,opts){
    fois un pass invitation automatique au spot pour vérification, et qu'un membre puisse [Cut off] la personne ».
    L'abonné : son pass, créé au premier regard (`spot_pass_mine`) — son nom, le spot, un code à montrer sur place.
    Le créateur : les passes de SON spot (`spot_passes_for`), un code vérifié (`spot_pass_check`) et [Cut off] en deux gestes
-   (`creator-cut-off` : l'abonnement s'arrête, le pass ne se vérifie plus). Le serveur décide de tout. */
-function creerPassSpot({sb,couperAcces,session}){
+   (`creator-cut-off` : l'abonnement s'arrête, le pass ne se vérifie plus). Le serveur décide de tout.
+   Le membre qui n'est pas abonné : [Subscribe] le mène à l'offre du créateur (`versCreateur`, fourni par la page). */
+function creerPassSpot({sb,couperAcces,session,versCreateur}){
   const diag={mien:0, listes:0, verifs:0, coupes:0};
   let arme=null, armeT=0, sequence=0, retour=null;
   const ouvert=()=>!!($('spass')&&!$('spass').hidden);
@@ -9018,8 +9020,11 @@ function creerPassSpot({sb,couperAcces,session}){
     const {data,error}=await sb.rpc('spot_pass_mine',{p_spot:String(z.id)});
     if(!courant()) return;
     if(error){ console.error('[spot_pass_mine]',error.message); ouvrir('<p class="sp-k">pass</p><p class="sp-p">try again</p>'); return; }
-    if(!data||!data.ok){ const w=data&&data.why;
-      ouvrir('<p class="sp-k">pass</p><p class="sp-p">'+esc(({not_subscriber:'Subscribe to '+(z.creator||'this member')+' to get your pass to this spot.',banned:'This ecosystem is closed to you.',self:'This is your own spot.'})[w]||'This pass is not available.')+'</p>'); return; }
+    if(!data||!data.ok){ const w=data&&data.why, nom=z.creator, abo=w==='not_subscriber'&&!!nom&&typeof versCreateur==='function';
+      ouvrir('<p class="sp-k">pass</p><p class="sp-p">'+esc(({not_subscriber:'Subscribe to '+(nom||'this member')+' to get your pass to this spot.',banned:'This ecosystem is closed to you.',self:'This is your own spot.'})[w]||'This pass is not available.')+'</p>'
+        +(abo?'<button type="button" data-sp="abo">subscribe</button>':''));
+      if(abo) carte().querySelector('[data-sp="abo"]').onclick=()=>{ fermer(); versCreateur(nom); };
+      return; }
     ouvrir('<p class="sp-k">invited by '+esc(data.creator||'')+'</p><p class="sp-n">'+esc(data.pseudo||'')+'</p>'
       +'<p class="sp-h">'+esc(data.habit||'')+(quand(data)?' · '+esc(quand(data)):'')+'</p>'
       +'<p class="sp-code" aria-label="pass code">'+esc(data.code||'')+'</p>'
@@ -9066,7 +9071,7 @@ function creerPassSpot({sb,couperAcces,session}){
   return {mien,liste,fermer,ouvert,etat:()=>({...diag,ouvert:ouvert()})};
 }
 /* ══ fin LE PASS DU SPOT ══ */
-const PASS=creerPassSpot({sb,session:()=>me?.id,couperAcces:async pseudo=>{
+const PASS=creerPassSpot({sb,session:()=>me?.id,versCreateur:nom=>versCreateurDuSpot(nom),couperAcces:async pseudo=>{
   const {status,d}=await fnAppel('creator-cut-off',{pseudo});
   return status===200&&!!d?.ok;
 }});
@@ -10142,7 +10147,7 @@ function creerFeed(conf){
       if(g){ const z=(L.find(x=>x.sp&&String(x.sp.id)===String(g.dataset.go||g.dataset.ics))||{}).sp;
         /* 20/10 sexies — l'auteur : son ÉCOSYSTÈME (sur place) ; sa page de vente si sa lecture demande un abonnement. */
         if(g.dataset.who){ const w=g.dataset.who; if(conf.src==='spots') SPOTS.fermerVoir();
-          if(lvVersMembre) lvVersMembre(w).then(ok=>{ if(!ok) XO.univers(w); }); else XO.univers(w); return; }
+          versCreateurDuSpot(w); return; }
         if(g.dataset.go&&z&&z.exact){ window.open('https://www.google.com/maps/dir/?api=1&destination='+z.exact.lat+','+z.exact.lng,'_blank','noopener'); return; }
         if(g.dataset.ics&&z) calendrier(z);
         return; }
@@ -10502,6 +10507,15 @@ const VX=(()=>{
   window.__totehm_vx=()=>({...diag, ouvert:qui||'', pret:!!(qui&&(SH.prete()||SHS.prete()))});
   return {media, spot, fermer, ouvert:()=>!!qui};
 })();
+/* Depuis un spot, aller chez son créateur : son TOTEHM sur place (verrouillé sur son offre si l'on n'est pas abonné),
+   sinon sa page. Un spot ouvert par lien vit dans VX, AU-DESSUS du Totehm : VX se ferme d'abord et rend son entrée
+   d'historique, sinon le créateur s'ouvrirait dessous, invisible. */
+function versCreateurDuSpot(nom){
+  const go=()=>{ if(lvVersMembre) lvVersMembre(nom).then(ok=>{ if(!ok) XO.univers(nom); }); else XO.univers(nom); };
+  if(!VX.ouvert()) return go();
+  VX.fermer(); const t0=Date.now();
+  (function attendre(){ if((!VX.ouvert()&&!history.state?.vx)||Date.now()-t0>1500) go(); else setTimeout(attendre,40); })();
+}
 /* ══ LA VIDÉO PART CHEZ BUNNY — copié de tools/bunny_upload.js dans chaque page (jamais importé) ══
    Bunny Stream découpe la vidéo en cinq qualités (240p → 1080p) et la sert en HLS signé depuis le point du CDN le plus
    proche : elle démarre tout de suite et s'adapte au réseau, comme TikTok. L'envoi est TUS : par morceaux de 6 Mo,

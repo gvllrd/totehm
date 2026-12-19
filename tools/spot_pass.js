@@ -3,8 +3,9 @@
    fois un pass invitation automatique au spot pour vérification, et qu'un membre puisse [Cut off] la personne ».
    L'abonné : son pass, créé au premier regard (`spot_pass_mine`) — son nom, le spot, un code à montrer sur place.
    Le créateur : les passes de SON spot (`spot_passes_for`), un code vérifié (`spot_pass_check`) et [Cut off] en deux gestes
-   (`creator-cut-off` : l'abonnement s'arrête, le pass ne se vérifie plus). Le serveur décide de tout. */
-function creerPassSpot({sb,couperAcces,session}){
+   (`creator-cut-off` : l'abonnement s'arrête, le pass ne se vérifie plus). Le serveur décide de tout.
+   Le membre qui n'est pas abonné : [Subscribe] le mène à l'offre du créateur (`versCreateur`, fourni par la page). */
+function creerPassSpot({sb,couperAcces,session,versCreateur}){
   const diag={mien:0, listes:0, verifs:0, coupes:0};
   let arme=null, armeT=0, sequence=0, retour=null;
   const ouvert=()=>!!($('spass')&&!$('spass').hidden);
@@ -34,8 +35,11 @@ function creerPassSpot({sb,couperAcces,session}){
     const {data,error}=await sb.rpc('spot_pass_mine',{p_spot:String(z.id)});
     if(!courant()) return;
     if(error){ console.error('[spot_pass_mine]',error.message); ouvrir('<p class="sp-k">pass</p><p class="sp-p">try again</p>'); return; }
-    if(!data||!data.ok){ const w=data&&data.why;
-      ouvrir('<p class="sp-k">pass</p><p class="sp-p">'+esc(({not_subscriber:'Subscribe to '+(z.creator||'this member')+' to get your pass to this spot.',banned:'This ecosystem is closed to you.',self:'This is your own spot.'})[w]||'This pass is not available.')+'</p>'); return; }
+    if(!data||!data.ok){ const w=data&&data.why, nom=z.creator, abo=w==='not_subscriber'&&!!nom&&typeof versCreateur==='function';
+      ouvrir('<p class="sp-k">pass</p><p class="sp-p">'+esc(({not_subscriber:'Subscribe to '+(nom||'this member')+' to get your pass to this spot.',banned:'This ecosystem is closed to you.',self:'This is your own spot.'})[w]||'This pass is not available.')+'</p>'
+        +(abo?'<button type="button" data-sp="abo">subscribe</button>':''));
+      if(abo) carte().querySelector('[data-sp="abo"]').onclick=()=>{ fermer(); versCreateur(nom); };
+      return; }
     ouvrir('<p class="sp-k">invited by '+esc(data.creator||'')+'</p><p class="sp-n">'+esc(data.pseudo||'')+'</p>'
       +'<p class="sp-h">'+esc(data.habit||'')+(quand(data)?' · '+esc(quand(data)):'')+'</p>'
       +'<p class="sp-code" aria-label="pass code">'+esc(data.code||'')+'</p>'

@@ -316,4 +316,26 @@ try{
   ok(!erreurs(log).length,nom+' · aucune erreur '+erreurs(log).join(' | '));
   await pg.context().close();
  }
+ /* Le spot d'un autre membre, ouvert par son lien : sans abonnement, la feuille du pass porte [Subscribe], qui passe
+    par le pont SSO vers la page de kai sur totehm.com. */
+ { const lien={id:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',format:'spot',habit:'Run the hill',intentions:['fight'],mine:false,creator:'kai',city:'Lisbon',
+     audience:'figher',mode:'social',location:'on',state:'am',starts_at:new Date(now-1000).toISOString(),ends_at:new Date(now+36e5).toISOString(),
+     duration_min:60,exact:{lat:38.72,lng:-9.14,place:'the hill'},habit_box:{name:'Run the hill',ints:['fight'],objectives:[],repulsions:[]}};
+  const nom='lien partagé';
+  const {pg,log}=await page(browser,{dir:'club',origin,viewport:{width:390,height:844},hasTouch:true,
+    tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:[{t:'Run the hill',t0:'Run the hill',is:['fight']}],vis:'private'}]},
+    rpc:{figher_access:{signed_in:true,member:true},sso_epoch:0,spot_get:{ok:true,spot:lien},
+      club_spots:{ok:true,items:[lien],total:1,has_more:false,next_offset:1,as_of:new Date(now).toISOString()},
+      spot_pass_mine:{ok:false,why:'not_subscriber'}}});
+  await pg.goto(origin+'/?spot='+lien.id);
+  await pg.locator('[data-pass]:visible').first().click();
+  await pg.waitForSelector('#spass:not([hidden]) [data-sp="abo"]');
+  ok(/Subscribe to kai/.test(await pg.locator('#spass').innerText()),nom+' · sans abonnement, la feuille du pass porte [Subscribe]');
+  await pg.locator('#spass [data-sp="abo"]').click();
+  await pg.waitForFunction(()=>document.getElementById('spass').hidden);
+  await pg.waitForTimeout(400);
+  ok(log.functions.some(f=>f.name==='sso-mint'&&f.body.target==='com'),nom+' · [Subscribe] part vers totehm.com par le pont SSO');
+  ok(!erreurs(log).length,nom+' · aucune erreur '+erreurs(log).join(' | '));
+  await pg.context().close();
+ }
 }finally{await browser.close();}

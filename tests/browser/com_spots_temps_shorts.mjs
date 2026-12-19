@@ -298,4 +298,29 @@ try{
   ok(!erreurs.length,nom+' · aucune exception JavaScript '+erreurs.join(' | '));
   await pg.context().close();
  }
+ /* Le lien partagé d'un spot (`/totehm?open=spot&id=`) l'ouvre dans VX, AU-DESSUS du Totehm : la feuille du pass passe
+    au-dessus de VX ; un membre qui n'est pas abonné y trouve [Subscribe], et « by kai » mène chez kai — VX se ferme d'abord. */
+ for(const geste of ['subscribe','by']){
+  const lien={...kai,id:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',state:'am'}, nom='lien partagé · '+geste;
+  const {pg,log}=await page(browser,{dir:'com',origin:'https://www.totehm.com',viewport:{width:390,height:844},hasTouch:true,
+    tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]},
+    rpc:{...RPC,spot_get:{ok:true,spot:lien},spot_pass_mine:{ok:false,why:'not_subscriber'},totehm_read:{ok:false,why:'subscribe',pseudo:'kai'},
+      creator_page:{ok:true,pseudo:'kai',palette:['fight'],sale:{open:true,price_cents:5500,currency:'eur',period:'year'},viewer:{signed_in:true,me:false,subscribed:false,can_read:false}}}});
+  await pg.goto('https://www.totehm.com/totehm?open=spot&id='+lien.id);
+  await pg.waitForFunction(()=>window.__totehm_vx?.().pret);
+  if(geste==='subscribe'){
+    await pg.locator('#vx [data-pass]:visible').first().click();
+    await pg.waitForSelector('#spass:not([hidden]) [data-sp="abo"]');
+    const dessus=await pg.evaluate(()=>{ const r=document.querySelector('#spass .sp-c').getBoundingClientRect();
+      return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('#spass'); });
+    ok(dessus&&/Subscribe to kai/.test(await pg.locator('#spass').innerText()),nom+' · la feuille du pass est AU-DESSUS du spot, avec [Subscribe]');
+    await pg.locator('#spass [data-sp="abo"]').click();
+  }else await pg.locator('#vx [data-who]:visible').first().click();
+  await pg.waitForFunction(()=>!window.__totehm_vx().ouvert&&document.getElementById('vx').hidden&&window.__totehm_lv().mode==='members'&&!window.__totehm_lv().bouge);
+  ok(await pg.evaluate(()=>!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#gate-hero')&&!document.querySelector('#spass:not([hidden])')),
+     nom+' · VX se ferme : le TOTEHM de kai, verrouillé sur son offre, est devant');
+  const erreurs=log.errors.filter(e=>e.startsWith('pageerror'));
+  ok(!erreurs.length,nom+' · aucune exception JavaScript '+erreurs.join(' | '));
+  await pg.context().close();
+ }
 }finally{await browser.close();}
