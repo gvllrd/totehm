@@ -1,6 +1,6 @@
 # VENTE CRÉATEURS — le système de prospection des influenceurs
 
-> État au 19/12/2026 · migration `20261219180000_conquer_les_createurs` appliquée · `atelier` v3 déployée.
+> État au 19/12/2026 · migrations `20261219180000_conquer_les_createurs` et `20261219190000_conquer_createurs_ecosysteme` appliquées · `atelier` v4 déployée.
 > Ce fichier est le mode d'emploi pour Wah, Claude, Codex et n8n : tout le monde lit et écrit au même endroit.
 
 ## Le principe
@@ -33,16 +33,42 @@ La projection est calculée en SQL par `outreach_claim`, avec la formule du cont
 ## Avant le premier envoi (Wah)
 
 - [ ] Remplir `sender_footer` : raison sociale + adresse postale.
-- [ ] Remplir `default_annual_price` (ou un `annual_price` par prospect).
+- [x] `default_annual_price` = 120 (offre Coach) ; un `annual_price` par prospect le remplace.
 - [ ] Confirmer la base « hors TVA » avec le fiscaliste (COM-03) ; les mots disent « du prix hors TVA ».
 - [ ] Valider ou retoucher les cinq textes `creator_*`.
 - [ ] Ajouter le secret `YOUTUBE_API_KEY` dans Supabase.
 - [ ] Passer `TOTEHM_OUTREACH_APPROVED` à `enabled`.
 
+## Ce qu'on vend : l'offre Coach (19/12)
+
+Un seul abonnement annuel par créateur (`monetization_set`) : c'est ce qui existe. Les textes `creator_*` (migration `20261219190000_conquer_createurs_ecosysteme`) le vendent par l'écosystème :
+
+| Le créateur vend | Le subscriber obtient | Dans le produit |
+|---|---|---|
+| Le contenu secret (← Media) | Les photos et vidéos des boxes réservées aux subscribers | Box PRIVATE · SUBSCRIBERS, le média suit sa box |
+| Sa stratégie | Visions, Objectives datés, Habits, Repulsions, Story | Le TOTEHM |
+| Devenir comme lui | Une Habit du créateur copiée dans son TOTEHM, avec son échéance | COPY |
+| La cadence | « Are you on it? » — On It · No Time · No Energy | TotehmBot |
+| L'autocoach des coachs | Le prochain pas préparé dans son ChatGPT, appuyé sur le TOTEHM du créateur | Higher GPT (`higher-gpt.ts`, abonnements = inspiration choisie) |
+| Le terrain (→ Spots) | Les spots en live, en silence ou à plusieurs | Spots + Map |
+| Le lien de vente | La page à mettre en bio | totehm.com/@nom |
+| Le contrôle | Prix annuel, 80 %, coupure d'un accès | Monetize · Cut off |
+
+Chiffres d'exemple : 120 € par an, 0,08 % des abonnés (500 sur 634 000). Ce sont des hypothèses d'email, pas des prix.
+« L'OnlyFans du grind » reste une phrase interne : dans un email, OnlyFans attire le contenu adulte.
+
 ## Ce que les textes ne promettent pas
 
-Seulement ce qui existe en production : prix annuel, spots visibles par les subscribers, Map, couper un accès.
-Pas de ticket pass, pas de rassemblement payant, pas d'offre de commission : rien de cela n'est construit.
+Seulement ce qui existe en production. Pas de ticket pass, pas de rassemblement payant, pas d'offre de commission, pas de deuxième abonnement, pas de cercle sur sélection, pas de soirée privée, pas de visibilité sur ceux qui avancent.
+
+## Les idées de Wah, pas encore construites
+
+| Idée | Ce qu'il faut | Quand |
+|---|---|---|
+| Deux abonnements : Coach (~120 €) et Spots (~1 600 €) | Plusieurs offres par créateur, un niveau « Spots » sur boxes et spots, passage d'une offre à l'autre, TVA | Après le premier créateur payant |
+| Le cercle : ~20 membres qui ont réussi, sur sélection | Demande → oui du créateur → paiement, jauge | Avec l'abonnement Spots |
+| Soirées et sessions privées dans le lieu du créateur | Spot daté, jauge, adresse révélée aux membres, « je viens », vérification à l'entrée, CGU (le créateur organise), 18 ans et plus | Avec l'abonnement Spots |
+| Voir qui avance | Origine des copies, partage choisi par le subscriber (règle de `tracking_summary.sql` l.88), compteur On It par Habit | Quand Wah le décide |
 
 ## Limite connue
 

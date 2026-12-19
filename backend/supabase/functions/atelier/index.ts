@@ -66,11 +66,16 @@ async function envoyer(to: string, subject: string, text: string, stop = ""): Pr
 // chiffres ( abonnés, ~ vues, ) ».
 const nombre = (v: unknown) => (v === null || v === undefined || v === "" ? "" :
   Number(v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }).replace(/\u202f/g, " "));
+// La base garde un code (`youtube`), l'email écrit le nom de la marque.
+const PLATEFORME: Record<string, string> = {
+  youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", twitch: "Twitch", x: "X", other: "",
+};
 function champs(p: Record<string, unknown>, s: Record<string, unknown> = {}): Record<string, string> {
   const stop = p.stop_token && s.stop_url ? String(s.stop_url) + String(p.stop_token) : "";
   return {
     name: clean(p.name, 120), city: clean(p.city, 80), segment: clean(p.segment, 20),
-    first_name: clean(p.first_name, 60), platform: clean(p.platform, 20), channel: clean(p.channel, 120),
+    first_name: clean(p.first_name, 60), platform: PLATEFORME[clean(p.platform, 20)] ?? clean(p.platform, 20),
+    channel: clean(p.channel, 120),
     last_video: clean(p.last_video, 160),
     followers: nombre(p.followers), avg_views: nombre(p.avg_views),
     proj_members: nombre(p.proj_members), annual_price: nombre(p.annual_price), proj_net: nombre(p.proj_net),
@@ -231,8 +236,8 @@ Deno.serve(async (req) => {
     const createur = slug.startsWith("creator");
     const faux = createur
       ? { name: "Exemple", city: "Lisbon", segment: "creator", first_name: "Alex", platform: "youtube",
-          channel: "@exemple", followers: 48200, avg_views: 6100, last_video: "Ma routine de 5h du matin",
-          proj_members: 120, annual_price: 60, proj_net: 4680 }
+          channel: "@exemple", followers: 48200, avg_views: 6100,
+          proj_members: 39, annual_price: 120, proj_net: 3040 }
       : { name: clean(body.name, 120) || "Galeria Exemplo", city: clean(body.city, 80) || "Lisbon", segment: "gallery" };
     const { data: st } = await admin.from("outreach_settings").select("key, value");
     const S = Object.fromEntries((st ?? []).map((r: { key: string; value: string }) => [r.key, r.value]));
