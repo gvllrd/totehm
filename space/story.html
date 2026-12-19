@@ -6,14 +6,15 @@
 <title>The story behind the work · TOTEHM</title>
 <meta name="description" content="Through an artist, a part of your story becomes an original painting or is hand-painted on your own bag.">
 <meta property="og:title" content="The story behind the work · TOTEHM">
-<meta property="og:description" content="Tap the piece, then its engraved name: its box appears.">
+<meta property="og:description" content="Tap the engraved plaque to discover the TOTEHM Card behind the work.">
 <meta property="og:image" content="https://www.totehm.space/assets/story/art-work.webp">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="assets/story/quant.woff2" as="font" type="font/woff2" crossorigin>
 <!-- L'histoire derrière l'œuvre (Wah, 19/12 : « inviter l'utilisateur à cliquer sur l'image pour découvrir l'histoire
      derrière l'œuvre d'art » ; « la box, il ne faut pas qu'elle soit affichée directement […] il faut qu'il y ait une
-     possibilité de projection »). Visuels et box tirés de la maquette Materialize V25. La box n'apparaît qu'au toucher
-     du nom gravé : le rectangle s'allume, le cône monte, la box se pose au bout. -->
+     possibilité de projection » ; « il faut voir la plaquette avec une invitation à découvrir la totehmcard qui se cache
+     derrière »). Visuels et box tirés de la maquette Materialize V25. La TOTEHM Card n'apparaît qu'au toucher du nom
+     gravé : le rectangle s'allume, le cône monte, la carte se pose au bout. -->
 <style>
 @font-face{font-family:Quantico;src:url(assets/story/quant.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box}
@@ -31,8 +32,10 @@ h1{margin:6px 0 16px;font:400 24px/1.25 Futura,Jost,'Avenir Next',system-ui,sans
 .stage img{position:absolute;left:0;width:100%;display:block;pointer-events:none;will-change:transform,opacity}
 .dim{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;overflow:visible}
-.box{position:absolute;left:5.84%;width:88.32%;bottom:65.85%;z-index:3;margin:0;background:var(--base);border-left:2px solid #fff;color:#fff;text-align:left;
-  font:400 5.474cqw/1.45 Quantico,sans-serif;padding:4.38cqw 5.84cqw;opacity:0;transform-origin:50% 100%;pointer-events:none;
+.card{position:absolute;left:5.84%;width:88.32%;bottom:65.85%;z-index:3;opacity:0;transform-origin:50% 100%;pointer-events:none}
+.card-label{display:block;margin:0 0 2.6cqw;font:400 3.1cqw/1 Quantico,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--light);text-shadow:0 0 8px var(--light)}
+.box{margin:0;background:var(--base);border-left:2px solid #fff;color:#fff;text-align:left;
+  font:400 5.474cqw/1.45 Quantico,sans-serif;padding:4.38cqw 5.84cqw;
   box-shadow:0 0 0 1px var(--l35),0 0 28px var(--l42),0 0 70px var(--l18)}
 .land{position:absolute;left:5.84%;width:88.32%;top:34.15%;height:1.5px;margin-top:-1.5px;z-index:4;background:#fff;box-shadow:0 0 8px var(--light),0 0 2px var(--light);
   transform:scaleX(0);pointer-events:none}
@@ -74,7 +77,7 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
     <img id="imgB" alt="">
     <div class="dim" id="dim"></div>
     <svg class="light" id="light" viewBox="0 0 274 410" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <p class="box" id="box" aria-live="polite"></p>
+    <div class="card" id="card" aria-live="polite"><span class="card-label" id="card-label"></span><p class="box" id="box"></p></div>
     <div class="land" id="land"></div>
     <button type="button" class="hit" id="hit"></button>
   </div>
@@ -90,7 +93,7 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
 (() => {
   /* Le repère est celui du rendu de l'email : 274 × 410, le nom gravé à 290, le bas de la box à 140. */
   const W = 274, H = 410, RTOP = 290, BBOT = 140, INSET = 16;
-  const SIZE = {'art-work':[1128,1308],'art-plaque':[1128,1350],'bag-before':[1128,912],'bag-after':[1128,912],'bag-plaque':[1128,912]};
+  const SIZE = {'art-work':[1128,1308],'art-plaque':[1128,1350],'bag-after':[1128,912],'bag-plaque':[1128,912]};
   const PIECES = {
     road: {
       light:'#b6c8ff', base:'#36498c',
@@ -99,7 +102,7 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
       cta:'https://www.totehm.space/artwork',
       steps:[
         {img:'art-work', alt:'0.road, an original painting with its engraved plaque', prompt:'Tap the painting', zoom:[50,81]},
-        {img:'art-plaque', alt:'The brass plaque engraved 0.road', prompt:'Tap 0.road', tag:[.305,.49,.39,.145]}
+        {img:'art-plaque', alt:'The brass plaque engraved 0.road', prompt:'Tap 0.road to discover its TOTEHM Card', tag:[.305,.49,.39,.145]}
       ]
     },
     timekiller: {
@@ -108,14 +111,13 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
       offer:'Through an artist, a part of your story is hand-painted on your own bag.',
       cta:'https://www.totehm.space/luxury',
       steps:[
-        {img:'bag-before', alt:'A leather bag before customization', prompt:'Tap the bag'},
-        {img:'bag-after', alt:'The same bag, hand-painted (concept)', prompt:'Tap the bag', zoom:[72,77]},
-        {img:'bag-plaque', alt:'The leather label engraved 0.timekiller', prompt:'Tap 0.timekiller', tag:[.29,.345,.42,.17]}
+        {img:'bag-after', alt:'A bag hand-painted with 0.timekiller (concept)', prompt:'Tap the bag', zoom:[72,77]},
+        {img:'bag-plaque', alt:'The leather label engraved 0.timekiller', prompt:'Tap 0.timekiller to discover its TOTEHM Card', tag:[.29,.345,.42,.17]}
       ]
     }
   };
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), light = $('light'), box = $('box'), land = $('land'), hit = $('hit'), prompt = $('prompt'), dim = $('dim');
+  const stage = $('stage'), light = $('light'), box = $('box'), card = $('card'), land = $('land'), hit = $('hit'), prompt = $('prompt'), dim = $('dim');
   const layers = [$('imgA'), $('imgB')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let key = 'road', step = 0, front = 0, busy = false, timers = [], raf = 0;
@@ -169,7 +171,7 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
     document.querySelectorAll('.pieces button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.piece === k)));
     $('cta').href = p.cta; $('offer-line').textContent = p.offer;
     const offer = $('offer'); offer.classList.remove('on'); offer.hidden = true;
-    box.textContent = ''; box.style.animation = 'none'; box.style.opacity = '0';
+    box.textContent = ''; card.style.animation = 'none'; card.style.opacity = '0';
     land.style.transition = 'none'; land.style.transform = 'scaleX(0)';
     dim.style.opacity = '0'; hit.hidden = false;
     layers.forEach(l => { l.getAnimations().forEach(a => a.cancel()); l.style.opacity = '0'; });
@@ -233,7 +235,7 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
       +   '<ellipse cx="' + cx + '" cy="' + r.ry + '" rx="' + (r.rw * .62) + '" ry="3.2" fill="' + L + '" fill-opacity=".9" filter="url(#b3)"/><ellipse cx="' + cx + '" cy="' + r.ry + '" rx="' + (r.rw * .38) + '" ry="1" fill="#fff"/>'
       + '</g>'
       + '<rect id="landglow" x="' + bx1 + '" y="' + (yb - 1.5) + '" width="' + (bx2 - bx1) + '" height="3" fill="' + L + '" filter="url(#b3)" style="opacity:0;transition:opacity .3s ease"/>';
-    box.textContent = p.words;
+    box.textContent = p.words; $('card-label').textContent = 'TOTEHM Card · ' + p.steps[p.steps.length - 1].prompt.split(' ')[1];
     const go = (fn, ms) => later(fn, ms);
     requestAnimationFrame(() => { dim.style.opacity = '1'; $('src').style.opacity = '1'; });
     go(() => { $('flare').style.transform = 'scaleX(1)'; }, 220);
@@ -251,8 +253,8 @@ footer{margin-top:34px;font-size:9.5px;line-height:1.6;color:#6c6c7c;letter-spac
     go(() => {
       $('landglow').style.opacity = '1';
       land.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; land.style.transform = 'scaleX(1)';
-      if (reduce.matches) box.style.opacity = '1';
-      else { box.style.animation = 'flicker .55s ease-out forwards'; }
+      if (reduce.matches) card.style.opacity = '1';
+      else { card.style.animation = 'flicker .55s ease-out forwards'; }
     }, 1020);
     go(() => {
       const offer = $('offer'); offer.hidden = false;
