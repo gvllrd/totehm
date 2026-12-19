@@ -1,6 +1,6 @@
 # VENTE CRÉATEURS — le système de prospection des influenceurs
 
-> État au 19/12/2026 · migrations `20261219180000_conquer_les_createurs` et `20261219190000_conquer_createurs_ecosysteme` appliquées · `atelier` v4 déployée.
+> État au 19/12/2026 · migrations `20261219180000_conquer_les_createurs`, `20261219190000_conquer_createurs_ecosysteme` et `20261219191500_conquer_createurs_acces_ecosysteme` appliquées · `atelier` v4 déployée.
 > Ce fichier est le mode d'emploi pour Wah, Claude, Codex et n8n : tout le monde lit et écrit au même endroit.
 
 ## Le principe
@@ -41,7 +41,7 @@ La projection est calculée en SQL par `outreach_claim`, avec la formule du cont
 
 ## Ce qu'on vend : l'offre Coach (19/12)
 
-Un seul abonnement annuel par créateur (`monetization_set`) : c'est ce qui existe. Les textes `creator_*` (migration `20261219190000_conquer_createurs_ecosysteme`) le vendent par l'écosystème :
+Un seul abonnement annuel par créateur (`monetization_set`) : **l'accès à son écosystème, avec tout dedans** (Wah, 19/12). Le produit dit « ecosystem » (`/@nom` : « Enter N's ecosystem ») : les emails aussi. L'email mène l'influenceur à **/monetize** (une offre, trois écrans) ; ses fans entrent par **/@nom** (Inside the mind · Go to the spots · Meet them in reality · Pure access). Les textes `creator_*` le vendent par l'écosystème :
 
 | Le créateur vend | Le subscriber obtient | Dans le produit |
 |---|---|---|
