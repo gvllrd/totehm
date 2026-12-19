@@ -1,6 +1,6 @@
 # VENTE CRÉATEURS — le système de prospection des influenceurs
 
-> État au 19/12/2026 · migrations `20261219180000_conquer_les_createurs`, `20261219190000_conquer_createurs_ecosysteme` et `20261219191500_conquer_createurs_acces_ecosysteme` appliquées · `atelier` v4 déployée.
+> État au 19/12/2026 · migrations `20261219180000_conquer_les_createurs`, `20261219190000_conquer_createurs_ecosysteme` et `20261219191500_conquer_createurs_acces_ecosysteme` et `20261219193000_conquer_createurs_sans_copy` appliquées · `atelier` v4 déployée.
 > Ce fichier est le mode d'emploi pour Wah, Claude, Codex et n8n : tout le monde lit et écrit au même endroit.
 
 ## Le principe
@@ -47,13 +47,12 @@ Un seul abonnement annuel par créateur (`monetization_set`) : **l'accès à son
 |---|---|---|
 | Le contenu secret (← Media) | Les photos et vidéos des boxes réservées aux subscribers | Box PRIVATE · SUBSCRIBERS, le média suit sa box |
 | Sa stratégie | Visions, Objectives datés, Habits, Repulsions, Story | Le TOTEHM |
-| Devenir comme lui | Une Habit du créateur copiée dans son TOTEHM, avec son échéance | COPY |
-| La cadence | « Are you on it? » — On It · No Time · No Energy | TotehmBot |
 | L'autocoach des coachs | Le prochain pas préparé dans son ChatGPT, appuyé sur le TOTEHM du créateur | Higher GPT (`higher-gpt.ts`, abonnements = inspiration choisie) |
 | Le terrain (→ Spots) | Les spots en live, en silence ou à plusieurs | Spots + Map |
 | Le lien de vente | La page à mettre en bio | totehm.com/@nom |
 | Le contrôle | Prix annuel, 80 %, coupure d'un accès | Monetize · Cut off |
 
+COPY ne se vend pas (Wah, 19/12 : « bof de ouf, même la fonctionnalité en tant que telle ») ; TotehmBot, qui l'accompagnait dans l'argument, sort aussi des emails.
 Chiffres d'exemple : 120 € par an, 0,08 % des abonnés (500 sur 634 000). Ce sont des hypothèses d'email, pas des prix.
 « L'OnlyFans du grind » reste une phrase interne : dans un email, OnlyFans attire le contenu adulte.
 
