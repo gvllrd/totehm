@@ -138,7 +138,7 @@ try{
     await pret(pg,'intro'); await calme(pg);
     const intro=await etat(pg);
     assert.equal(intro.i,0);
-    assert.equal(intro.n,3);
+    assert.equal(intro.n,4);
     assert(await pg.locator('#lvd-copy-intro').isVisible());
     assert(await pg.locator('#lvd-sf.is-logo:not(.is-melt)').count());
     assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'1');
@@ -220,6 +220,13 @@ try{
     await info(pg,'money');
     await photo(pg,'mode-money-'+nom);
     await transitions(pg);
+    /* Quatrième scène : les spots du créateur, avec le pass de l'abonné, sur le radar du Club. */
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'club');
+    assert.equal((await etat(pg)).i,3);
+    assert(await pg.locator('#lvd-copy-club').isVisible());
+    assert.match(await pg.locator('#lvd-copy-club').innerText(),/pass to show on site/);
+    await photo(pg,'slide-3-club-'+nom);
+    await transitions(pg);
     assert(!(await pg.getByRole('button',{name:'Next',exact:true}).isVisible()));
     await retourContinu(pg);
     await pg.waitForSelector('body.lv-c:not(.is-dc)');
@@ -258,7 +265,7 @@ try{
     assert(!log.rpc.some(e=>['creator_page','totehm_read','creator_universe'].includes(e.name)));
     await pg.context().close();
     if(video){const fichier=await video.path();await video.saveAs(join(out,'transitions-'+nom+'.webm'));if(fichier.endsWith('.webm')&&!fichier.endsWith('transitions-'+nom+'.webm')) await video.delete();}
-    console.log('PASS '+nom+' · ouverture, trois scènes, cinq vues, géométrie, retour et connexion depuis le Paper');
+    console.log('PASS '+nom+' · ouverture, quatre scènes, cinq vues, géométrie, retour et connexion depuis le Paper');
   }
 
   const tables={profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:[{t:'Walk',is:['flow']}]}]};
@@ -272,7 +279,9 @@ try{
   assert(await pg.locator('#ast-front #gate-logo').count());
   await pg.keyboard.press('ArrowDown'); await pret(pg,'totehm');
   await pg.keyboard.press('ArrowDown'); await pret(pg,'inspiration');
-  assert(await pg.locator('#lvd-copy-creators').isVisible());
+  assert(await pg.locator('#lvd-copy-inspiration').isVisible());
+  await pg.keyboard.press('ArrowDown'); await pret(pg,'club');
+  assert(await pg.locator('#lvd-copy-club').isVisible());
   await pg.locator('#lvd-x').click(); await pg.waitForSelector('#lvd',{state:'hidden'});
   await pg.emulateMedia({reducedMotion:'no-preference'});
   await pg.locator('#lv-great').click(); await pret(pg,'intro'); await calme(pg);
