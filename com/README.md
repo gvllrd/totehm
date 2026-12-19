@@ -62,7 +62,7 @@ Dans la vue Spots, le rail de Refine et celui d’Add Spots to Grind partagent l
 
 | Entrée | Ce que le visiteur doit comprendre |
 |---|---|
-| Greatness | Play ouvre l’accroche, la stratégie, Media, Figher Club, Stoner, Totehmize et la Creator Economy. Le Paper, le Grind, le radar et le verso réemploient leurs transitions natives. La croix et Échap rendent le Paper à sa place. |
+| Greatness | Trois écrans : l’accroche (« You already know your greatness. TOTEHM is simply the best way to step into it. »), la stratégie, puis la Creator Economy (s’abonner au TOTEHM d’un membre, monétiser le sien). Media, Spots, Stoner et Totehmize restent sur les touches de l’accueil. Le Paper, le Grind et le verso réemploient leurs transitions natives. La croix et Échap rendent le Paper à sa place. |
 | Creator Economy dans Greatness | Le verso de démonstration affiche `kai` en Quantico corail et son offre à 555 € par an dans un encadré noir. Le badge Higher apparaît sur l’ampoule Inspiration ou la liasse Money à l’appui de la touche correspondante. |
 | `/chatgpt` | Le prochain pas, le Grind, le bilan et les Spots sont quatre usages distincts. La commande de connexion est accessible dès le premier écran. |
 | `/@nom` et le Discover du verso | Le créateur montre son TOTEHM, ses Spots et les règles de rencontre. La dernière vue précise le paiement annuel. Le prix et les droits d’accès viennent du serveur. |
