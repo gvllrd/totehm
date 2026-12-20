@@ -66,6 +66,6 @@ Dans la vue Spots, le rail de Refine et celui d’Add Spots to Grind partagent l
 | Creator Economy dans Greatness | Le verso de démonstration affiche `kai` en Quantico corail et son offre à 555 € par an dans un encadré noir. Le badge Higher apparaît sur l’ampoule Inspiration ou la liasse Money à l’appui de la touche correspondante. |
 | `/chatgpt` | Le prochain pas, le Grind, le bilan et les Spots sont quatre usages distincts. La commande de connexion est accessible dès le premier écran. |
 | `/@nom` et le Discover du verso | Le créateur montre son TOTEHM, ses Spots et les règles de rencontre. La dernière vue précise le paiement annuel. Le prix et les droits d’accès viennent du serveur. |
-| `/monetize` et le Discover de Monetize | Le créateur voit ce qu’il peut proposer, comment il règle ses Spots et comment fonctionne le paiement annuel. La commande de prix mène aux réglages. |
+| `/monetize` et le Discover de Monetize | Un visiteur (emails, liens) est redirigé vers `/?discover=money` : le Discover de l’accueil, Money déjà choisi (20/12, Wah : « la partie monetize doit s’inspirer du discover de la page d’atterrissage »). `monetize.html` ne sert plus que le [Discover] de Monetize sur le verso (`?embed=1`) : processeur, Higher GPT, Spots, un abonnement ; la commande de prix mène aux réglages. |
 
 Diagnostics `__totehm_lv|discover|dash|audb|sh|rdr|nspot|save|retour|mot|copie()` · Tests `tests/browser/com_*.mjs` (`harness.mjs`). Recette avec le Club via `tests/browser/com_club_spots.mjs`.

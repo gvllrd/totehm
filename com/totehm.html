@@ -18034,12 +18034,15 @@ function installerBoutonsPerfo(selecteur){
         const animation=trajet=vol.animate([image(de),image(a)],{duration:duree,easing:courbe,fill:'both'});
         animation.finished.then(()=>{ if(trajet===animation) fin(); },()=>{});
       }
-      function ouvrir(parScroll){
+      /* 20/12 (Wah : « la partie monetize doit s'inspirer du discover de la page d'atterrissage ») : `apercu` ouvre le
+         MÊME récit avec une touche déjà choisie — `?discover=money` (et /monetize pour un visiteur) arrive sur Money. */
+      function ouvrir(parScroll, apercu){
         if(ouvert||bouge||!window.TOTEHM_DISCOVER) return false;
-        if(body.classList.contains('ses-attente')){ sesWait().then(()=>{ if(libre()&&vue==='c') ouvrir(parScroll); }); return true; }
+        if(body.classList.contains('ses-attente')){ sesWait().then(()=>{ if(libre()&&vue==='c') ouvrir(parScroll, apercu); }); return true; }
         const voyage=!inscrit(), de=centre(logo);
         ouvert=true; bouge=true; diagD.ouvertures++; origine=document.activeElement;
         choix.clear();
+        if(apercu) apercus.forEach((touches,i)=>{ const t=touches.find(b=>b.dataset.preview===apercu); if(t) choix.set(i,{touche:t,afficher:true}); });
         if(parScroll===true) diagD.parScroll++;
         derniereRoue=sommeRoue=0;
         const maintenant=Date.now();
@@ -18512,6 +18515,14 @@ function installerBoutonsPerfo(selecteur){
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!bouge) sloganPour(vue); sloFini(); });
     else requestAnimationFrame(sloFini);
 
+    /* 20/12 · le Discover de l'accueil, ouvert sur Money : la porte des créateurs (emails, /monetize, carte /@nom). */
+    if(new URLSearchParams(location.search).get('discover')==='money'){
+      sesWait().then(()=>{
+        const url=new URL(location.href);
+        url.searchParams.delete('discover'); history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+        if(libre()&&vue==='c') DISC.ouvrir(false,'money');
+      });
+    }
     if(new URLSearchParams(location.search).get('view')==='totehmize'){
       sesWait().then(()=>{
         const url=new URL(location.href);

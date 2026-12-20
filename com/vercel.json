@@ -112,6 +112,12 @@
   ],
   "redirects": [
     {
+      "source": "/monetize",
+      "missing": [{ "type": "query", "key": "embed" }],
+      "destination": "/?discover=money",
+      "permanent": false
+    },
+    {
       "source": "/totehm",
       "has": [{ "type": "query", "key": "request_payment", "value": "complete" }],
       "destination": "https://www.totehm.space/artwork?requests=1&request_payment=complete",

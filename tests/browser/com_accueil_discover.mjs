@@ -302,4 +302,24 @@ try{
   assert(!log.errors.some(e=>e.startsWith('pageerror')),JSON.stringify(log.errors));
   console.log('PASS membre · Discover historique en couche, réduction des mouvements, droit Club et fonctions du verso');
   await pg.context().close();
+  /* 20/12 · la porte des créateurs : /monetize (visiteur) → /?discover=money ouvre le MÊME récit, Money déjà choisi. */
+  {
+    const viewport={width:390,height:844};
+    const {pg,log}=await page(browser,{dir:'com',origin,viewport,hasTouch:true,session:false});
+    await pg.goto(origin+'/totehm?discover=money');
+    await pg.waitForSelector('#lvd.is-open[data-etape="2"]');
+    assert(!new URL(pg.url()).searchParams.has('discover'),'le lien se nettoie');
+    await calme(pg);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'totehm');
+    await pg.waitForSelector('#lvd-sf.is-grind'); await transitions(pg);
+    await pg.keyboard.press('ArrowUp'); await pret(pg,'inspiration');
+    const e=await etat(pg);
+    assert.equal(e.i,2); assert.equal(e.preview,'money');
+    assert.equal(await pg.locator('#lvd').getAttribute('data-sticker'),'money');
+    await info(pg,'money');
+    await photo(pg,'creators-money-mobile');
+    assert(!log.errors.some(x=>x.startsWith('pageerror')),JSON.stringify(log.errors));
+    console.log('PASS créateurs · /?discover=money ouvre le Discover de l’accueil, Money déjà choisi');
+    await pg.context().close();
+  }
 }finally{await browser.close();}
