@@ -285,6 +285,17 @@
     },
     {
       "source": "/@:name",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|vkShare|Snapchat|Iframely|Embedly).*"
+        }
+      ],
+      "destination": "/api/carte?n=:name&html=1"
+    },
+    {
+      "source": "/@:name",
       "destination": "/creator"
     },
     {

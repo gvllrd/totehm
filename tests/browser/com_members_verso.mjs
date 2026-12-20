@@ -306,7 +306,7 @@ try{
   const src=await pg.evaluate(()=>{const e=document.querySelector('#xo .xo-f.is-on');return e&&e.getAttribute('src');});
   const cadre=pg.frameLocator('#xo .xo-f.is-on');
   const titre=await cadre.locator('.dc-s.is-on .dc-h').textContent({timeout:9000}).catch(()=>'');
-  ok(xo&&src==='/monetize?embed=1'&&/^Monetize your operating system\./.test(titre)&&await pg.isVisible('#xo-x'),
+  ok(xo&&src==='/monetize?embed=1'&&/^Your TOTEHM is the processor\./.test(titre)&&await pg.isVisible('#xo-x'),
      '[Monetize my TOTEHM] · [Discover] : le Discover de la creator economy côté créateur, par-dessus le verso, une croix → '+JSON.stringify({src,titre}));
   await cadre.locator('#cta [data-setup]').click({timeout:8000}).catch(()=>{});
   await pg.waitForFunction(()=>!window.__totehm_xo().actif,null,{timeout:8000}).catch(()=>{});

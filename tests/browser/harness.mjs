@@ -43,6 +43,7 @@ function interne(dir, f){
   let rw = []; try{ rw = JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'vercel.json'), 'utf8')).rewrites || []; }catch(_){ return null; }
   for(const r of rw){
     if(!r.destination.startsWith('/')) continue;
+    if(r.has) continue;   /* 20/12 : une réécriture conditionnelle (ex. les robots d'aperçu, par user-agent) ne vise jamais le navigateur des tests */
     const motif = new RegExp('^' + r.source.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/:\w+\*/g, '.*').replace(/:\w+/g, '[^/]+') + '$');
     if(motif.test(f)) return r.destination.split('?')[0];
   }
