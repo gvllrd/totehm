@@ -43,7 +43,7 @@ const B = pg => pg.evaluate(() => window.__totehm_boutique());
 // ══ 1 · TROIS GABARITS — L'ACCUEIL TIENT À L'ÉCRAN, SANS MODE ════════════════════════════════════
 for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { width:568, height:320 }]){
   const { pg, ctx } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', tables, network, session:false, hasTouch:true, viewport });
-  await pg.goto('https://www.higher.boutique/');
+  await pg.goto('https://www.higher.boutique/experience');
   await pg.waitForFunction(() => window.__totehm_boutique && document.querySelector('#bq-start').classList.contains('eco-text-btn'));
   const cut = await pg.evaluate(() => {
     const bounds = s => document.querySelector(s).getBoundingClientRect();
@@ -72,7 +72,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
 {
   FILMS = [];
   const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, functions, hasTouch:true });
-  await pg.goto('https://www.higher.boutique/');
+  await pg.goto('https://www.higher.boutique/experience');
   await pg.waitForFunction(() => window.__totehm_boutique && document.querySelector('#bq-start'));
   await pg.waitForTimeout(500);
   const repos = await B(pg);
@@ -180,7 +180,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
 // ══ 3 · MY ACCOUNT — LE CONTACT PART PAR L'EDGE FUNCTION ═════════════════════════════════════════
 {
   const { pg, ctx, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, functions });
-  await pg.goto('https://www.higher.boutique/');
+  await pg.goto('https://www.higher.boutique/experience');
   await pg.waitForFunction(() => window.__totehm_boutique);
   await pg.click('#bq-flip');
   await pg.waitForFunction(() => window.__totehm_boutique().higher.pret);

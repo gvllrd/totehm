@@ -86,7 +86,7 @@ async function compare(){
   const metrics=[];
   for(const historic of [true,false]){
     const pg=await setup({origin:higher,historic,session:false});
-    await pg.goto(higher+'/');
+    await pg.goto(higher+'/experience');
     await boutiqueReady(pg,'center');
     await pg.evaluate(()=>document.fonts.ready);
     assert.equal(await pg.locator('#bq-keys button:visible').count(),3);

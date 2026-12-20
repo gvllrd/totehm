@@ -623,10 +623,21 @@ if(!ok){
   $('to').innerHTML = 'This sign-in link is not valid. <a class="lnk" href="/totehm">Open my TOTEHM</a>';
 }else{
   ou();
-  const { data:{ session } } = await sb.auth.getSession();
-  if(session) suite();
-  else if(silent) home('sso_error=login_required');
-  else ask();
+  /* 20/12 (mission Boutique : « répare la page de connexion vide ») : une session expirée se rafraîchit par le
+     réseau ; quand Supabase tarde, `getSession` attendait sans fin et la page restait vide sous CONNECT.
+     Au bout de 4 s, la porte s'ouvre ; si la session arrive ensuite, elle l'emporte (retour à la boutique). */
+  let decide = false;
+  const attente = setTimeout(() => { if(decide) return; decide = true; silent ? home('sso_error=login_required') : ask(); }, 4000);
+  try {
+    const { data:{ session } } = await sb.auth.getSession();
+    clearTimeout(attente);
+    if(session) { decide = true; suite(); }
+    else if(!decide) { decide = true; silent ? home('sso_error=login_required') : ask(); }
+  } catch (e) {
+    clearTimeout(attente);
+    console.error('[auth] session', e?.message || e);
+    if(!decide) { decide = true; silent ? home('sso_error=login_required') : ask(); }
+  }
 }
 </script>
 </body>

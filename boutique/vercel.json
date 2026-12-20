@@ -37,15 +37,15 @@
   "rewrites": [
     {
       "source": "/streetwear",
-      "destination": "/"
+      "destination": "/experience"
     },
     {
       "source": "/luxury",
-      "destination": "/"
+      "destination": "/experience"
     },
     {
       "source": "/greatness",
-      "destination": "/"
+      "destination": "/experience"
     },
     {
       "source": "/get_higher",

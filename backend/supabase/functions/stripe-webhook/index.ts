@@ -15,6 +15,8 @@
 //                  depuis le 05/10, sur devis : luxury_quote_paid ferme le devis
 //   higher_sub   → bot_subscriptions par higher_sub_sync : l'abonnement Higher
 //                  (TotehmSM, mensuel) — checkout ET cycle de vie (07/10/2026)
+//   shop         → shop_order_paid : l'achat direct de la boutique, payé une fois,
+//                  stock consommé en live, emails acheteur + boutique (20/12/2026)
 //
 // Events traités :
 //   checkout.session.completed
@@ -32,6 +34,8 @@
 
 import { connectEventResponse } from "../_shared/creator-connect-events.ts";
 import { paperWebhook } from "../_shared/paper-webhook.ts";
+import { n8nGenerate } from "../_shared/n8n-hooks.ts";
+import { verifierEvenement } from "../_shared/stripe-signature.ts";
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { creatorCheckoutCompleted, creatorInvoicePaid, creatorSubscriptionChanged, invoiceSubscriptionId, periodEndOf,
@@ -344,7 +348,6 @@ async function handleArtSettle(session: Stripe.Checkout.Session) {
 // abonné. Une pièce payée restait `draft`, sans génération, sans email.
 // Idempotent : on ne passe `paid` qu'une pièce encore `draft` ; le trigger
 // `trg_consume_capacities` compte la pièce et le style une seule fois.
-const N8N_GENERATE = "https://n8n.higher.boutique/webhook/streetwear-generate";
 
 async function handleCloth(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid") {
@@ -379,18 +382,8 @@ async function handleCloth(session: Stripe.Checkout.Session) {
   // retiennent — `test_stop` ferme Printful et le suivi, `test_budget` limite
   // les générations d'essai (3 par 7 jours) ; rien ici ne doit la filtrer.
   try {
-    // 22/10 : le brouillon sécurisé de B authentifie son appelant
-    // (`serviceAuth` → `streetwear_service_ready`). La clé de service part en
-    // EN-TÊTE, jamais dans le corps ni dans l'URL ; l'ancienne version publiée
-    // de B l'ignore, la nouvelle l'exige — l'ordre de publication est libre.
-    const r = await fetch(N8N_GENERATE, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        apikey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      },
-      body: JSON.stringify({ cloth_id: id }),
-    });
+    // 22/10 : n8n B authentifie son appelant ; l'appel et son en-tête vivent dans `_shared/n8n-hooks.ts`.
+    const r = await n8nGenerate(id);
     if (!r.ok) console.error("cloth: génération n8n KO", r.status);
   } catch (e) {
     console.error("cloth: génération n8n exception", String(e).slice(0, 200));
@@ -483,6 +476,90 @@ We write to you by email to organize the sending of your piece.</td></tr>
 // d'état (`customer.subscription.updated|deleted`) réécrivent la ligne de
 // `bot_subscriptions` — l'accès (`totehmbot_access`) la lit. Rien au grand
 // livre : c'est un revenu de la plateforme, pas une part de membre.
+// ─── L'ACHAT DIRECT DE LA BOUTIQUE (20/12/2026) ─────────────────────
+// `shop-checkout` ouvre la commande ; ici elle devient payée UNE fois (SQL), le stock se consomme en
+// live, puis deux emails : l'acheteur, et la boutique (Wah passe la commande Printful à la main, au début).
+const esc = (v: unknown) => String(v ?? "").replace(/[<>&"]/g, "");
+const euros = (c: number) => "€" + (c / 100).toFixed(c % 100 ? 2 : 0);
+
+async function handleShop(type: string, s: Stripe.Checkout.Session, livemode: boolean): Promise<Response> {
+  const order = s.metadata?.order_id;
+  if (!order || s.livemode !== livemode) return new Response("invalid order", { status: 400 });
+  if (type === "checkout.session.expired") {
+    const { error } = await admin.rpc("shop_order_expire", { p_order: order, p_session: s.id });
+    return new Response(error ? "retry" : "ok", { status: error ? 503 : 200 });
+  }
+  if (type !== "checkout.session.completed" && type !== "checkout.session.async_payment_succeeded") {
+    return new Response("ignored");
+  }
+  if (s.payment_status !== "paid") return new Response("pending");
+  const x = s as unknown as Record<string, any>;
+  const shipping = x.collected_information?.shipping_details ?? x.shipping_details ?? null;
+  const email = (s.customer_details?.email ?? s.customer_email ?? "").trim().toLowerCase();
+  const { data, error } = await admin.rpc("shop_order_paid", {
+    p_order: order, p_session: s.id, p_live: livemode, p_amount: s.amount_total ?? 0,
+    p_email: email || null, p_name: s.customer_details?.name ?? shipping?.name ?? null,
+    p_phone: s.customer_details?.phone ?? null, p_shipping: shipping,
+  });
+  if (error) { console.error("shop: paid KO", order, error.message); return new Response("retry", { status: 503 }); }
+  if (data?.error) { console.error("shop: refusé", order, data.error); return new Response("refused"); }
+  if (data?.fresh) await shopEmails(data.order, livemode);
+  return new Response("ok");
+}
+
+async function shopEmails(o: Record<string, any>, live: boolean) {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) { console.error("shop: RESEND_API_KEY absente"); return; }
+  const lignes = (o.items ?? []) as Array<Record<string, any>>;
+  const a = o.shipping?.address ?? {};
+  const adresse = [o.shipping?.name ?? o.name, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(" "), a.state, a.country]
+    .filter(Boolean).map(esc).join("<br>");
+  const tag = live ? "" : "[TEST] ";
+  const td = "font-family:'Courier New',monospace;font-size:13px;color:#e8e8ee;padding:6px 0;";
+  const table = lignes.map((l) => `<tr><td style="${td}">${esc(l.title)} · ${esc(l.size)} × ${Number(l.qty)}</td>`
+    + `<td align="right" style="${td}">${euros(Number(l.unit_cents) * Number(l.qty))}</td></tr>`).join("")
+    + `<tr><td style="${td}color:#fbd5ca;">Total · shipping included</td><td align="right" style="${td}color:#fbd5ca;">${euros(Number(o.amount_cents))}</td></tr>`;
+  const cadre = (corps: string) => `<!DOCTYPE html><html><body style="margin:0;padding:40px 16px;background:#000;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" style="max-width:480px;" cellpadding="0" cellspacing="0">
+<tr><td align="center" style="padding-bottom:26px;"><img src="${LOGO}" width="70" alt="TOTEHM" style="display:block;border:0;"></td></tr>
+${corps}</table></td></tr></table></body></html>`;
+  const envoyer = async (to: string[], subject: string, html: string, replyTo?: string) => {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: FROM, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      });
+      if (!r.ok) console.error("shop email KO", r.status, (await r.text()).slice(0, 200));
+    } catch (e) { console.error("shop email exception", String(e).slice(0, 200)); }
+  };
+
+  // La boutique : les administrateurs (`boutique_admins`), lus par le service, jamais écrits ici.
+  const { data: chefs } = await admin.from("boutique_admins").select("user_id");
+  const boutique: string[] = [];
+  for (const c of chefs ?? []) {
+    const { data } = await admin.auth.admin.getUserById(c.user_id);
+    if (data?.user?.email) boutique.push(data.user.email);
+  }
+
+  if (o.email) {
+    await envoyer([o.email], tag + "Your Higher order is confirmed", cadre(
+      `<tr><td align="center" style="font-family:'Courier New',monospace;font-size:15px;letter-spacing:2px;color:#fff;padding-bottom:18px;">ORDER CONFIRMED</td></tr>
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${table}</table></td></tr>
+<tr><td style="font-family:Arial,sans-serif;font-size:13px;line-height:1.8;color:#b8b8c8;padding-top:18px;">Made for you by Printful and shipped to:<br>${adresse || "—"}</td></tr>
+<tr><td style="font-family:Arial,sans-serif;font-size:12px;line-height:1.7;color:#8a8a96;padding-top:18px;">A question? Reply to this email. Order ${esc(String(o.id).slice(0, 8))}.</td></tr>`),
+      boutique[0]);
+  }
+  if (boutique.length) {
+    const variantes = lignes.map((l) => `${esc(l.title)} · ${esc(l.size)} × ${Number(l.qty)} — Printful sync variant ${esc(l.variant)}`).join("<br>");
+    await envoyer(boutique, `${tag}[ORDER] Higher shop · ${euros(Number(o.amount_cents))} · ${lignes.reduce((n, l) => n + Number(l.qty), 0)} piece(s)`, cadre(
+      `<tr><td style="font-family:'Courier New',monospace;font-size:13px;line-height:1.8;color:#e8e8ee;">${variantes}<br><br>
+${adresse || "—"}<br>${esc(o.email)} · ${esc(o.phone)}<br><br>Order ${esc(o.id)}<br>Stripe ${esc(o.stripe_session)}${o.note ? "<br>⚠ " + esc(o.note) : ""}</td></tr>
+<tr><td style="font-family:Arial,sans-serif;font-size:12px;color:#8a8a96;padding-top:14px;">Place the Printful order by hand, then mark it fulfilled in shop_orders.</td></tr>`));
+  }
+}
+
 async function higherSubSync(userId: string, sub: Stripe.Subscription) {
   const status = sub.status === "incomplete_expired" ? "canceled" : sub.status;
   // ⚠️ La fin de période vit sur l'abonnement (API 2024-06-20, celle du SDK)
@@ -610,26 +687,11 @@ Deno.serve(async (req) => {
   const connectResponse = await connectEventResponse(admin, raw, signature);
   if (connectResponse) return connectResponse;
 
-  // 05/10 (soir) : deux secrets possibles — l'endpoint LIVE et l'endpoint
-  // TEST (mode test Stripe, pour les essais de la boutique). Une signature
-  // valide pour l'un ou l'autre ; rien d'autre ne passe.
-  let event: Stripe.Event;
-  let signedWithTestSecret = false;
-  try {
-    event = await stripe.webhooks.constructEventAsync(
-      raw, signature, Deno.env.get("STRIPE_WEBHOOK_SECRET")!, undefined, cryptoProvider,
-    );
-  } catch (err) {
-    const testSecret = Deno.env.get("STRIPE_TEST_WEBHOOK_SECRET");
-    try {
-      if (!testSecret) throw err;
-      event = await stripe.webhooks.constructEventAsync(raw, signature, testSecret, undefined, cryptoProvider);
-      signedWithTestSecret = true;
-    } catch (_) {
-      console.error("signature invalide:", err instanceof Error ? err.message : "unknown");
-      return new Response("invalid signature", { status: 400 });
-    }
-  }
+  // 05/10 (soir) : deux endpoints signent (LIVE et TEST) ; la vérification vit dans `_shared/stripe-signature.ts`.
+  const verifie = await verifierEvenement(stripe, raw, signature, cryptoProvider);
+  if (!verifie) return new Response("invalid signature", { status: 400 });
+  const event: Stripe.Event = verifie.event;
+  const signedWithTestSecret = verifie.test;
 
   // Connected-account objects belong exclusively to the Connect destinations.
   if (event.account || (event.livemode && signedWithTestSecret)) {
@@ -648,6 +710,10 @@ Deno.serve(async (req) => {
 
   // The shared manual request has its own idempotent settlement. Never send it to the cloth pipeline.
   const requestSession = event.data.object as Stripe.Checkout.Session;
+  // 20/12 · L'achat direct de la boutique : idempotent en SQL (`shop_order_paid` ne paie qu'une fois).
+  if (event.type.startsWith("checkout.session.") && requestSession.metadata?.product === "shop") {
+    return await handleShop(event.type, requestSession, event.livemode);
+  }
   if (event.type.startsWith('checkout.session.') && requestSession.metadata?.product === 'totehmization') {
     const production = new URL(Deno.env.get('SUPABASE_URL')!).hostname === 'abujjbkbbiumxrokozph.supabase.co';
     if (production && !event.livemode) return new Response('test ignored');
@@ -664,7 +730,7 @@ Deno.serve(async (req) => {
       const intent = typeof requestSession.payment_intent === 'string'
         ? requestSession.payment_intent : requestSession.payment_intent?.id;
       if (!intent) return new Response('missing payment intent', { status: 400 });
-      const stripeKey = Deno.env.get(event.livemode ? 'STRIPE_SECRET_KEY' : 'STRIPE_TEST_SECRET_KEY');
+      const stripeKey = event.livemode ? Deno.env.get('STRIPE_SECRET_KEY') : Deno.env.get('STRIPE_TEST_SECRET_KEY');
       if (!stripeKey) return new Response('retry', { status: 503 });
       let charge: Stripe.Charge | null = null;
       try {

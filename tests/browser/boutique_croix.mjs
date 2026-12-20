@@ -37,7 +37,7 @@ try{
     await pg.waitForTimeout(640);
   }
   const ou = async () => (await pg.evaluate(() => window.__totehm_boutique().tz.ici));
-  await pg.goto('https://www.higher.boutique/');
+  await pg.goto('https://www.higher.boutique/experience');
   await pg.waitForFunction(() => window.__totehm_boutique);
 
   ok(await pg.locator('#tz-joy').count()===0, 'le losange se parcourt sans joystick');

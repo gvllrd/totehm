@@ -2,6 +2,7 @@ import Stripe from "npm:stripe@14";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { CONNECT_API_VERSION, CONNECT_PRODUCT, connectApi, connectEnvironment, syncConnectAccount } from "./creator-connect.ts";
 import { invoiceSubscriptionId, subscriptionState } from "./creator-sub.ts";
+import { sourcesConnect } from "./stripe-signature.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
   apiVersion: CONNECT_API_VERSION as Stripe.LatestApiVersion,
@@ -35,10 +36,7 @@ function matchesMode(event: { livemode: boolean }) {
 }
 
 export async function connectEventResponse(admin: SupabaseClient, raw: string, signature: string) {
-  const sources = [
-    { thin: true, secret: Deno.env.get("STRIPE_CONNECT_ACCOUNT_WEBHOOK_SECRET") },
-    { thin: false, secret: Deno.env.get("STRIPE_CONNECT_WEBHOOK_SECRET") },
-  ];
+  const sources = sourcesConnect();
   for (const source of sources) {
     if (!source.secret) continue;
     let event: Stripe.Event;

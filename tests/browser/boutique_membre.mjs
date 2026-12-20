@@ -13,7 +13,7 @@ const ouvrir = async ({ session, board, totehm }) => {
       totehm_complete:{ complete:true, any:true } },
     tables:{ profiles:[{ pseudo:'Vallerand' }], totehm_cloth_support:[{ id:'s1', title:'Champion', max_pieces:50, claimed:3, price:170, active:true, position:1,
       printful_variant_map:{ M:{ variant_id:1, availability:'active' } } }], artistic_styles:[] } });
-  await r.pg.goto('https://www.higher.boutique/');
+  await r.pg.goto('https://www.higher.boutique/experience');
   await r.pg.waitForFunction(() => window.__totehm_boutique);
   await r.pg.click('#bq-flip');
   await r.pg.waitForFunction(() => document.getElementById('hb').classList.contains('is-pret') && document.getElementById('hb-hero').childElementCount > 0);
