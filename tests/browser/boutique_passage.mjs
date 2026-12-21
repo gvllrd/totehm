@@ -137,7 +137,7 @@ try{
   // ══ 3 · LE TOUR DE PAGE NE SERT PLUS QU'AUX ALLERS-RETOURS AVEC TOTEHM.COM ══════════════════════
   {
     const {pg,ctx}=await page(browser,{dir:'boutique',origin,rpc,tables,network});
-    await pg.goto(origin+'/experience');
+    await pg.goto(origin+'/');
     await pg.waitForTimeout(400);
     await pg.evaluate(()=>{location.href='/?mode=luxury';});
     await pg.waitForURL(/mode=luxury|\/$/);

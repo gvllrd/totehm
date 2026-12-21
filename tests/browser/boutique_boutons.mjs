@@ -23,7 +23,7 @@ const capture = async (pg, nom) => { if(OUT){ await pg.waitForTimeout(350); awai
 const browser = await launch();
 try{
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, network, hasTouch:true, deviceScaleFactor:2 });
-  await pg.goto('https://www.higher.boutique/experience');
+  await pg.goto('https://www.higher.boutique/');
   const commande=await pg.evaluate(()=>{
     const play=document.querySelector('#bq-start'), select=document.querySelector('#bq-select');
     const face=b=>getComputedStyle(b.querySelector('.k2k'));

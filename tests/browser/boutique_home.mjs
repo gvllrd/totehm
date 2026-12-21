@@ -31,7 +31,7 @@ const ART = [];
 const functions = { 'cloth-art': b => { ART.push(b.name); return { url:'https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/sign/streetwear-generations/x/final.png?token=t' }; } };
 const geo = url => url.pathname === '/api/geo' ? { status:200, contentType:'application/json', body:'{"country":"FR","lisbon":false}' } : null;
 const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:false, network:geo });
-await pg.goto('https://www.higher.boutique/experience');
+await pg.goto('https://www.higher.boutique/');
 await pg.waitForFunction(() => window.__totehm_boutique && document.querySelectorAll('#tz-joy [data-dir]').length===4);
 const d = await pg.evaluate(() => window.__totehm_boutique());
 
@@ -178,7 +178,7 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
 // ══ 26/10 · LE TABLEAU DE BORD DU HIGHER — mes pièces, mes projets, mon compte ══
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:true, network:geo });
-  await pg.goto('https://www.higher.boutique/experience');
+  await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique);
   await pg.click('#bq-flip');
   const depart = await pg.evaluate(() => {
@@ -274,7 +274,7 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
 // exactement comme le totehm sur totehm.com dans la vue centrale ».
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:true, network:geo });
-  await pg.goto('https://www.higher.boutique/experience');
+  await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique);
   const boite = await pg.evaluate(() => { const r = document.querySelector('#hi').getBoundingClientRect();
     return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; });
@@ -368,7 +368,7 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
   let numero = 4;
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique',
     rpc:{ ...rpc, sso_epoch: () => numero }, tables, functions, session:true, network:geo });
-  await pg.goto('https://www.higher.boutique/experience');
+  await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique);
   await pg.waitForFunction(() => localStorage.getItem('totehm_sso_epoch') !== null, null, { timeout:4000 }).catch(()=>{});
   const vu = await pg.evaluate(() => localStorage.getItem('totehm_sso_epoch'));

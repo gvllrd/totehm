@@ -326,7 +326,7 @@ const browser = await launch();
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', tables, network,
     rpc:{ ...rpc, my_boutique_board:{ signed_in:true, pseudo:'wah', cloths:[], luxury:[] } } });
-  await pg.goto('https://www.higher.boutique/experience');
+  await pg.goto('https://www.higher.boutique/');
   await pg.waitForFunction(() => window.__totehm_boutique);
   await pg.click('#bq-flip');
   await pg.waitForFunction(() => window.__totehm_boutique().higher.pret);
