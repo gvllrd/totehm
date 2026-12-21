@@ -84,6 +84,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .x{background:none;border:0;min-width:44px;min-height:44px;color:#c8c8d2;font-size:20px;line-height:1}
 .empty{color:var(--mid);text-align:center;padding:40px 0}
 @media(prefers-reduced-motion:no-preference){.shots{scroll-behavior:smooth}}
+.city-entry{max-width:980px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.city-eyebrow{font:700 12px/1.4 var(--q);color:var(--coral);letter-spacing:.08em;margin:0}
+.city-entry label{font-size:11px;color:#c8c8d2}
+.city-entry select{background:var(--ctl);color:#fff;border:1px solid #45454f;border-radius:4px;padding:10px 12px;min-height:44px;max-width:100%;font:inherit}
+#city-note{font-size:11px;color:var(--mid);margin:0}
 </style>
 </head>
 <body>
@@ -94,6 +99,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <button class="k" id="cart-k" type="button" aria-controls="cart" aria-expanded="false">Cart <span id="cart-n">0</span></button>
 </header>
 
+<section class="city-entry" aria-label="Local artist collaborations">
+  <p class="city-eyebrow">YOUR CITY. YOUR ARTIST. YOUR HIGHER.</p>
+  <label for="higher-city">Discover the local art scene</label>
+  <select id="higher-city" aria-describedby="city-note">
+    <option value="lisbon">Lisbon · first launch city</option>
+    <option value="other">Another city</option>
+  </select>
+  <p id="city-note" role="status" aria-live="polite">Artist collaborations are being prepared in Lisbon. Current shop products remain available independently.</p>
+</section>
 <main id="shop" aria-busy="true">
   <h1 class="say" id="say" role="status" aria-live="polite"></h1>
   <div class="pieces" id="pieces"></div>
@@ -126,6 +140,17 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   </div>
 </section>
 
+<script>
+(() => {
+  const citySelect = document.getElementById('higher-city');
+  const cityNote = document.getElementById('city-note');
+  if (citySelect && cityNote) citySelect.addEventListener('change', () => {
+    cityNote.textContent = citySelect.value === 'lisbon'
+      ? 'Artist collaborations are being prepared in Lisbon. Current shop products remain available independently.'
+      : 'Local artist collaborations are not announced for this city yet. Current shop products remain available independently.';
+  });
+})();
+</script>
 <script>
 (() => {
   const SB_URL = 'https://abujjbkbbiumxrokozph.supabase.co';
