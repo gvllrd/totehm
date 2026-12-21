@@ -13,8 +13,8 @@
 
 | qui | fait |
 |---|---|
-| **Conversations du projet TOTEHM** | Écrivent dossiers et consignes dans Totehm OS (`ilwiulbsgbjftmkiemjd`) ; ne codent ni ne poussent. GPT et Gemini travaillent sur une branche `ia/<nom>-<date>`, jamais sur `main` ; un terminal la reprend seulement sur consigne signée. |
-| **Terminaux** (Claude Code `terminal-claude`, Codex `terminal-codex`) | Codent, testent et poussent sur `main`. Consignes par `os_job_claim` sous leur nom, rendues par `os_job_finish` (SHA poussé, preuves). Opérations qui exigent la machine de Wah (VM Oracle, n8n) : Claude Code. |
+| **Conversations des huit départements** | Claude, projet TOTEHM ; GPT prend le relais quand Claude atteint sa limite (un département, une IA à la fois). Écrivent dossiers et consignes dans Totehm OS (`ilwiulbsgbjftmkiemjd`) selon [la commande H](TOTEHM_OS/H.md) et peuvent réécrire les MD sur `main` (`git pull --ff-only`, un push) ; ne touchent jamais au code. |
+| **Terminaux** (Claude Code `terminal-claude` ; Codex `terminal-codex` en relais) | Seuls à coder : `/h` prend les consignes signées par `os_job_claim`, teste, pousse sur `main` et rend par `os_job_finish` (SHA, preuves). VM Oracle et n8n : Claude Code. |
 | **Wah** | la vision, les tests sur téléphone, la signature des consignes, le « oui » avant : un prix live, un remboursement, l'endpoint webhook Stripe |
 
 Wah fait le minimum (sauf OAuth, 2FA, décision produit). Une demande = un lot complet, sans plan à valider.
@@ -24,10 +24,10 @@ Push sur `main` = mise en ligne ; jamais réécrire l'historique. Avant chaque p
 
 | domaine | dossier | fonction |
 |---|---|---|
-| totehm.com | `com/` | l'écosystème : les 5 vues, la creator economy (s'abonner à un membre = entrer dans son écosystème), la recherche d'un ÉCOSYSTÈME ; ↑ Totehmize : le Paper rejoint quatre images. Le choix de la box peut suivre le membre vers Space ou HIGHER par jeton opaque. |
+| totehm.com | `com/` | **la creator economy** (Wah, 21/12) : les 5 vues, s'abonner à un membre = entrer dans son écosystème, la recherche d'un ÉCOSYSTÈME ; ↑ Totehmize : le Paper rejoint quatre images. Le choix de la box peut suivre le membre vers Space ou HIGHER par jeton opaque. |
 | figher.club | `club/` | le prolongement de la vue de droite de totehm.com, référence sur ordinateur et mobile. Radar remplace Map, Grid et les commandes gardent leur architecture. START ouvre le Discover du Club. My Grind retrouve des Habits semblables et leur stratégie |
-| higher.boutique | `boutique/` | Higher signe la collection Streetwear et ses demandes. Le losange dirige vers Cloth, Artist, Name et Order. Decode présente les œuvres autorisées en galerie verticale. |
-| totehm.space | `space/` | TOTEHM signe les demandes Luxury et Artwork. Lisbonne, New York et Origins forment l’expérience artistique. Paper à 300 €, découverte, achat et Stoner restent accessibles sur mobile. Les scènes immersives restent sur ordinateur. |
+| higher.boutique | `boutique/` | **Higher** (Wah, 21/12) : la Totehmisation semi-IA — une illustration unique, mi-IA mi-main, tirée de la box du membre et d'une œuvre réelle d'un artiste en collaboration, revenu net partagé 50/50 avec lui (assiette à valider) — et toutes les expériences de la marque : TOTEHM Paper (Stoner), Play the Lisbon Street, New York, Origins. Streetwear, Decode et le losange y restent. Les expériences quittent Space par étapes ; une adresse de Space reste servie jusqu'à son transfert. |
+| totehm.space | `space/` | **la Totehmisation haut de gamme** (Wah, 21/12) : Luxury et Artworks, peints à la main par un artiste. Lisbonne, New York, Origins, le Paper et Stoner y restent servis jusqu'à leur transfert vers higher.boutique. |
 
 **Le TOTEHM est la stratégie personnelle du membre.** Sur totehm.com, le Paper ouvre les boxes et leurs relations. ← Media visualise la stratégie et capture les médias · → Spots la pratique dans le monde · ↑ Totehmize ouvre Artwork, Streetwear et Luxury · ↓ Get Higher with my TOTEHM rassemble les deux pièces de l’accueil et ouvre Stoner sur Space. Greatness, Search, Tree et le verso gardent leurs propres commandes. La Creator Economy conserve le prix d’abonnement annuel choisi par le créateur et la commission TOTEHM de 20 %. COPY, TAKE, adhésion au Club et abonnements suivent leurs droits existants.
 **Le Paper** relève d’une seule autorité serveur et d’un seul registre d’exemplaires. Il ouvre Stoner, les expériences artistiques réservées et le droit de soumettre une demande. Une nouvelle acquisition exige que le membre soit libre de tout Paper. La revente transfère les droits après paiement confirmé. Le nouveau partage de 9 % et 91 % dépend de la validation de son assiette, des frais et de la TVA. Les commandes acceptées et payées se poursuivent après revente. Les accès historiques offerts restent distincts de la propriété commerciale.
@@ -36,13 +36,13 @@ Le TOTEHM déployé : HABITS · OBJECTIVES · REPULSIONS · VISIONS · MY STORY.
 Higher GPT prépare à la demande un prochain pas avec médias, spots personnels, inspirations des abonnements et spots Club autorisés. Il relie ce quoi/pourquoi à des lieux réels, horaires, événements et météo vérifiés par ChatGPT, à partir de la ville donnée par le membre ; lieux habituels et dates des visions restent ses propres choix. Dans le Refine de Spots, [Find a Spot with ChatGPT] sur la Habit choisie n'envoie qu'une référence opaque : le connecteur relit la box, le point accepté au clic et les spots Club proches, et ChatGPT ne demande que ce qui manque. Passage facultatif vers higher.boutique, sans commande automatique. Higher GPT et le suivi mécanique TotehmBot sont gratuits ; les seuls abonnements proposés sont ceux aux créateurs. Vêtements et œuvres restent des achats distincts.
 Priorités : chaque liste garde son propre classement ; Higher GPT le lit avec les liens et les contraintes du moment, jamais comme un score global. TotehmBot privilégie l’ordre natif des Habits dues, rotation et plafonds conservés. Le suivi : TOTEHM = choix ; TotehmBot = la Habit complète, « Are you on it? », REMEMBER (↺ Why: · ↺ Trigger:, ordre natif, deux puis « ↺ +N more ») et OUTPUT [On It] [No Time] [No Energy] — en base on_it · no_time · no_energy (not_on_it = l’ancien « missed ») ; plus de Prepare ; le tableau de bord au verso ouvre Go Higher avec Higher GPT (My Chapter : ChatGPT raconte tout le TOTEHM) puis la configuration du bot ; `/review` donne les chiffres ; Higher ChatGPT = le récit et un ajustement à la demande, après partage explicite. Silence = inconnu, pas un échec. Un lien REMEMBER montre son texte et n’enregistre rien ; les illustrations vivent dans la mini-app authentifiée. Aucun changement automatique des cinq vues.
 
-**Intermédiation artistique.** Totehmize sur COM ouvre Streetwear sur `higher.boutique/streetwear`, puis Luxury et Artwork sur `totehm.space/luxury` et `totehm.space/artwork`. Les minima artistiques sont de 300 €, 700 € et 900 €. Le membre choisit un artiste ou demande une recherche locale. La galerie est facultative. TOTEHM confirme le brief, le devis et l’autorisation du membre avant de transmettre les éléments sélectionnés. La commission cible de 30 % sur le budget de création convenu et le partage Paper en galerie 50/50 demandent une assiette et des conditions validées.
+**Intermédiation artistique.** Totehmize sur COM ouvre la Totehmisation semi-IA sur `higher.boutique/streetwear`, puis Luxury et Artwork, haut de gamme, sur `totehm.space/luxury` et `totehm.space/artwork`. Les minima artistiques sont de 300 €, 700 € et 900 €. Le membre choisit un artiste ou demande une recherche locale. La galerie est facultative. TOTEHM confirme le brief, le devis et l’autorisation du membre avant de transmettre les éléments sélectionnés. La commission cible de 30 % sur le budget de création convenu et le partage Paper en galerie 50/50 demandent une assiette et des conditions validées.
 
 ## L'architecture
 
 `com/` `club/` `boutique/` `space/` = un site et un projet Vercel chacun ; les alias www et apex se vérifient sur
 le déploiement de production de chaque projet. `backend/` n'est servi par
-personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbiumxrokozph`), un webhook Stripe, les emails sur `higher.boutique` (Resend envoie, ImprovMX reçoit : `backend/README.md`, ligne « emails »).
+personne. `oracle/` : jamais lu, jamais recopié. Deux projets Supabase : la base des sites (`abujjbkbbiumxrokozph`, plan gratuit) et Totehm OS (`ilwiulbsgbjftmkiemjd`, la mémoire des départements, sans donnée client). Un webhook Stripe, les emails sur `higher.boutique` (Resend envoie, ImprovMX reçoit : `backend/README.md`, ligne « emails »).
 - Produits indépendants = fichiers indépendants : un bloc commun se COPIE depuis `tools/`, jamais importé (`python3 tools/recopier.py` recopie et vérifie ; `tests/node/blocs_copies.mjs` tient com et club).
 - Chaque page porte `BUILD` et un diagnostic `__totehm_*()` (booléens et compteurs, jamais une donnée de membre).
 - Les quatre `vercel.json` autorisent les déploiements Git automatiques sur `main` uniquement (`git.deploymentEnabled`). Les branches de travail héritent du réglage lorsqu'elles intègrent `main`. Les quatre sites sont des workspaces npm sans dépendances. Dans Vercel, **Skip deployment** sous Root Directory écarte les sites non touchés avant qu'ils consomment du quota. Une modification hors workspace peut affecter les quatre sites. `ignoreCommand` reste le filtre de secours au build et ses annulations comptent dans le quota gratuit (100 par 24 h). Un déploiement refusé (402) se relance quand une place se libère. Une page servie se vérifie par son ETag (= md5 du fichier).
@@ -50,11 +50,11 @@ personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbi
 
 ## Les règles absolues
 
-- **Secrets** : jamais dans une conversation ni un fichier versionné (dépôt PUBLIC) ; `Deno.env.get()` seulement.
+- **Secrets** : jamais dans une conversation, un fichier versionné (dépôt PUBLIC) ni Totehm OS ; `Deno.env.get()` seulement. Une consigne ou un MD nomme un secret, jamais sa valeur.
 - **Git** : jamais `git add .` ; un commit par changement logique.
 - **Base** : pas de `supabase db push`. Une migration s'applique UNE fois (`apply_migration`) et son fichier reste dans `backend/supabase/migrations/`. La session cloud passe tout ce qui a été essayé, `drop` et `create or replace` d'une
-  fonction existante et `alter policy` compris (mesuré le 08/11) ; ce qui expire malgré tout → fichier + une ligne dans
-  `TERMINAL_DE_WAH.md`. La base d'abord, le code ensuite. Un gros lot se passe en MORCEAUX, pour qu'un blocage ne perde rien.
+  fonction existante et `alter policy` compris (mesuré le 08/11) ; ce qui expire malgré tout → fichier + une consigne
+  dans Totehm OS pour le terminal. La base d'abord, le code ensuite. Un gros lot se passe en MORCEAUX, pour qu'un blocage ne perde rien.
   Grants APRÈS le dernier `create` ; une fonction appelée par une POLITIQUE reste accordée à `authenticated` (Postgres
   vérifie le droit de l'appelant). Table neuve : RLS sans politique, lue et écrite par fonction, nom préfixé par sa
   FONCTIONNALITÉ (`streetwear_`, `chatgpt_`, `cloth_`…, jamais par un domaine : quatre tables sont lues par les quatre
@@ -83,16 +83,16 @@ personne. `oracle/` : jamais lu, jamais recopié. Une base Supabase (`abujjbkbbi
 - **Continuité** (Wah, la règle la plus importante de l'expérience) : d'une vue, d'une page, d'une couche à l'autre, le
   moins de coupure possible — un objet ne disparaît pas pour réapparaître, il se TRANSFORME (le papier grandit, les traits
   se plient, le nom zoome lettre pour lettre) ; jamais une image figée ni un saut. Ça se mesure image par image, au téléphone.
-- **Coût** : le gratuit reste mécanique (SQL, zéro centime) ; un LLM seulement pour ce que le membre achète. Ce qui demande un modèle et reste offert (le récit « My Chapter ») s'écrit dans le ChatGPT du membre, par Higher GPT — jamais avec notre clé.
+- **Coût** : la base des sites est sur le plan gratuit (Wah, 21/12) : aucun automatisme en boucle (cron, n8n, sondage), tout part d'un événement ; elle a lâché le 21/12 sous 2 700 appels automatiques par jour. Le gratuit reste mécanique (SQL, zéro centime) ; un LLM seulement pour ce que le membre achète. Ce qui demande un modèle et reste offert (le récit « My Chapter ») s'écrit dans le ChatGPT du membre, par Higher GPT — jamais avec notre clé.
 - **Vocabulaire** (Wah, 19/11 : « les mots que j'utilise reflètent le backend… le code et le backend ») : UN mot = UNE chose, à l'écran, dans le code, dans la base — habit · objective · repulsion · vision · story (la 5e box : table `stories`, fonctions `story_*`, vue `stories`) ; l'arbre entier = `my_totehm()` (MY TOTEHM : `objectives` · `repulsions` · `stories` · `visions`). Les Habits vivent dans `totehms.habits`. Les PONTS — `steps`, `my_trips`, `wisdom`, `teaching_*` — restent en base pour leurs autres lecteurs ; le connecteur ChatGPT et TotehmBot lisent les noms natifs. Leur retrait est un lot séparé ; on écrit TOUJOURS le mot de Wah. `node tests/node/vocabulaire.mjs` (un cliquet : un ancien mot ne revient jamais) et `tests/sql/vocabulaire_selftest.sql`.
 - **Terminal** — Une commande simple par ligne. Pour lire les grandes pages et migrations, repérer la zone avec `grep -n` puis lire la plage utile.
 
 ## Les documents — anti-chaos
 
-[README](README.md) pour s’orienter, [La vision](LA_VISION.md) et [La marque](MARQUE.md) pour les invariants, [TOTEHM OS](TOTEHM_OS.md) pour les équipes, [AGENTS.md](AGENTS.md) pour démarrer, le README de chaque domaine pour son état et [Le terminal de Wah](TERMINAL_DE_WAH.md) pour les opérations locales.
+[README](README.md) pour s’orienter, [La vision](LA_VISION.md) et [La marque](MARQUE.md) pour les invariants, [TOTEHM OS](TOTEHM_OS.md) pour les équipes, [AGENTS.md](AGENTS.md) pour démarrer, le README de chaque domaine pour son état et [la commande H](TOTEHM_OS/H.md) pour le travail des départements et des terminaux.
 1. Un document dit le PRÉSENT. Un lot qui change une règle RÉÉCRIT la ligne, à sa place. Jamais de section datée, jamais de « mise à jour du … », jamais de journal. Une date n'accompagne qu'une citation de Wah, une preuve ou un dossier de décision.
 2. L'histoire va dans le message du commit (ce qui change, pourquoi, la mesure en production).
-3. Plafonds : ce fichier ≤ 100 lignes, un `README.md` de domaine ≤ 60, `MARQUE.md` ≤ 100, `TERMINAL_DE_WAH.md` ≤ 30.
+3. Plafonds : ce fichier ≤ 100 lignes, un `README.md` de domaine ≤ 60, `MARQUE.md` ≤ 100.
 
 ## Un lot est fini quand
 

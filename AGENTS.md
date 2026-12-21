@@ -12,10 +12,10 @@
 
 - Le dépôt est public. Exclure les clés, les `.env` et les notes privées de tout diff destiné à GitHub. Les fichiers sous `oracle/` et les documents locaux ignorés restent hors lecture.
 - Pour les grandes pages et les migrations, cherche la zone utile par numéro de ligne. Les tests et la documentation du domaine décrivent l'état courant.
-- [Le terminal de Wah](TERMINAL_DE_WAH.md) recense les opérations qui exigent sa machine. Elles demandent son accord.
+- Les opérations qui exigent la machine de Wah sont des consignes dans Totehm OS ; elles attendent sa signature.
 
-- Deux terminaux codent et poussent sur `main` : Claude Code (`terminal-claude`) et Codex (`terminal-codex`). Ils prennent leurs consignes uniquement par `os_job_claim` dans Totehm OS (`ilwiulbsgbjftmkiemjd`), sous leur nom, et les rendent par `os_job_finish` avec le SHA poussé et les preuves.
-- GPT et Gemini en conversation travaillent sur une branche `ia/<nom>-<date>`, jamais sur `main`. Un terminal la reprend seulement si une consigne signée le demande.
+- Deux terminaux codent et poussent sur `main` : Claude Code (`terminal-claude`) et Codex (`terminal-codex`), son relais quand Claude atteint sa limite. Ils prennent leurs consignes uniquement par `os_job_claim` dans Totehm OS (`ilwiulbsgbjftmkiemjd`), sous leur nom, et les rendent par `os_job_finish` avec le SHA poussé et les preuves.
+- Les conversations (Claude, GPT en relais, Gemini) ne codent pas : elles écrivent dossiers et consignes dans Totehm OS selon [la commande H](TOTEHM_OS/H.md) et peuvent réécrire les MD sur `main`.
 
 ## Terminer le lot
 

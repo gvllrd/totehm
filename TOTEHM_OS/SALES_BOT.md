@@ -2,7 +2,7 @@
 
 ## État
 - Le pilote utilise **les données existantes de prospection** comme contexte, sans changer leurs flux.
-- Les nouvelles tables `public.os_jobs`, `public.os_dossiers`, `public.os_approvals`, `public.os_events` stockent les missions, dossiers et décisions.
+- Les tables `public.os_jobs`, `public.os_dossiers`, `public.os_approvals`, `public.os_events` de la base des sites sont celles de ce pilote. La mémoire commune des départements vit désormais dans le projet Supabase Totehm OS, selon [la commande H](H.md).
 - La fonction `os-commercial` permet au fondateur authentifié et autorisé de déposer une mission, consulter les dossiers et approuver/refuser une **version précise**.
 - **Aucun envoi d'email n'est déclenché.** Une approbation crée une mission `sales_send` en état `blocked`, jusqu'à l'ajout d'un exécuteur conforme et testé. Jamais de contournement de ce verrou.
 - Un moteur IA externe (OpenAI, Claude, Gemini, Codex ou autre) doit remplir le même JSON via l'API d'intégration. Aucune IA n'est la source de vérité.

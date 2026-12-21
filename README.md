@@ -5,11 +5,11 @@ ligne une minute plus tard (Vercel).
 
 | site | dossier | ce que c'est |
 |---|---|---|
-| **totehm.com** | `com/` | l'écosystème : ton TOTEHM et ses cinq vues, Higher my ChatGPT, chercher l'écosystème d'un membre et s'y abonner, être payé pour le sien |
+| **totehm.com** | `com/` | la creator economy : ton TOTEHM et ses cinq vues, Higher my ChatGPT, chercher l'écosystème d'un membre et s'y abonner, être payé pour le sien |
 | **figher.club** | `club/` | le prolongement de la vue Spots de totehm.com avec Radar, Grid, recherche par Habits semblables et publication |
-| **higher.boutique** | `boutique/` | les vêtements totehmisés à partir d'une box ; le Luxe, une pièce d'exception avec un artiste local |
-| **totehm.space** | `space/` | les œuvres en 3D (Lisbon, New York, Origin) et le TotehmPaper |
-| — | `backend/` | le serveur : la base Supabase, les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
+| **higher.boutique** | `boutique/` | Higher : la Totehmisation semi-IA (ta box + l'œuvre réelle d'un artiste en collaboration, 50/50 avec lui) et les expériences de la marque — TOTEHM Paper (Stoner), Play the Lisbon Street, New York, Origins |
+| **totehm.space** | `space/` | la Totehmisation haut de gamme : Luxury et Artworks, peints à la main. Les expériences y restent servies jusqu'à leur transfert vers la boutique |
+| — | `backend/` | le serveur : la base Supabase des sites (+ `supabase/os/` pour Totehm OS), les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
 
 ```
                  ↑ CAPTURE (photo, vidéo, import)
@@ -52,7 +52,7 @@ Un spot a ses trois niveaux (private · my subscribers · figher club) et ne mon
 ## Les documents
 
 - [La vision](LA_VISION.md) pour les règles de construction et [La marque](MARQUE.md) pour les boxes, le rendu et les mots.
-- [TOTEHM OS](TOTEHM_OS.md) pour l'accueil des IA, les huit équipes et les décisions. [Le terminal de Wah](TERMINAL_DE_WAH.md) pour les tâches sur ta machine.
+- [TOTEHM OS](TOTEHM_OS.md) pour l'accueil des IA, les huit équipes et les décisions. [La commande H](TOTEHM_OS/H.md) : ce que font les départements (H) et les terminaux (`/h`), avec la mémoire commune dans le projet Supabase Totehm OS.
 - [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) et [GEMINI.md](GEMINI.md) pour démarrer avec Codex, Claude Code et Gemini CLI. L'état de chaque domaine est dans son README. [TOTEHM](com/README.md), [Figher Club](club/README.md), [Higher Boutique](boutique/README.md), [TOTEHM Space](space/README.md) et [Backend](backend/README.md).
 - L'historique du projet se lit avec `git log`.
 

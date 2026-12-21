@@ -7,7 +7,7 @@
 - Lire `git log` de `main` depuis le dernier SHA cité dans le compte-rendu précédent, sinon sur 24 h. Si aucun compte-rendu n'existe, établir un **premier état initial** en le signalant.
 - Demander la liste des fichiers réellement modifiés depuis ce point. Lire `LA_VISION.md`, `AGENTS.md`, `MARQUE.md`, `README.md` s'ils ont changé ou si une règle est nécessaire, puis seulement les `<produit>/README.md` et documents touchés pertinents.
 - Consulter la version complète d'un MD si l'agent découvre une contradiction ou une règle ambiguë; ne pas prétendre connaître un document qu'il n'a pas consulté.
-- Le point de contrôle est le SHA de `main`, cité dans le compte-rendu avec les domaines modifiés et les lacunes. Le registre Supabase `os_events` ne sert qu'aux dossiers qui attendent une signature.
+- Le point de contrôle est le SHA de `main`, cité dans le compte-rendu avec les domaines modifiés et les lacunes. Le journal commun est `os_events` dans le projet Supabase Totehm OS ; chaque H repart de `os_h_start`, selon [la commande H](H.md).
 
 ## 2. Vérifier la réalité des sites concernés
 - Le code sur GitHub n'est **pas** une preuve de production. Pour toute fonctionnalité ou offre déterminante modifiée, inspecter la page publique pertinente de `totehm.com`, `figher.club`, `higher.boutique` ou `totehm.space`, et, lorsque disponibles, les tests ou informations de déploiement. Noter URL, heure, ce qui est vérifié et ce qui ne l'est pas.
