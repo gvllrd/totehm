@@ -20,7 +20,7 @@
    - du **code** à faire → `public.os_job_add('<code>', '<nom de travail>', '<SHA>', 'code', '<titre>', '{"objectif": …, "fichiers": […], "md": […], "fini_quand": …, "signature": …}')`. Une consigne de code attend la signature de Wah ;
    - une **mission** pour un autre département → même fonction, `kind = 'mission'`, `target = '<code cible>'` ;
    - une **règle ou un état à corriger dans un MD** → la conversation le réécrit elle-même sur `main` : `git pull --ff-only`, MD seulement, un push.
-3. **Répondre à Wah en 5 lignes au plus** : ce qui a changé, le travail déposé (id), la seule décision à signer s'il y en a une.
+3. **Répondre à Wah en montrant le travail lui-même** : en une ligne ce qui a changé, puis le dossier en entier (titre, WHY, HOW, WHAT) ou la consigne (objectif, fichiers, fini_quand, signature), son id, et la seule décision à signer s'il y en a une. Wah ne va jamais lire Supabase.
 
 Dans la conversation Direction, H lance aussi le cycle de Direction de [TOTEHM OS](../TOTEHM_OS.md#cadence-de-travail) : une mission par département concerné, par `os_job_add`.
 
