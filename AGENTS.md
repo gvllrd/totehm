@@ -14,7 +14,24 @@
 - Pour les grandes pages et les migrations, cherche la zone utile par numéro de ligne. Les tests et la documentation du domaine décrivent l'état courant.
 - [Le terminal de Wah](TERMINAL_DE_WAH.md) recense les opérations qui exigent sa machine. Elles demandent son accord.
 
+- Deux terminaux codent et poussent sur `main` : Claude Code (`terminal-claude`) et Codex (`terminal-codex`). Ils prennent leurs consignes uniquement par `os_job_claim` dans Totehm OS (`ilwiulbsgbjftmkiemjd`), sous leur nom, et les rendent par `os_job_finish` avec le SHA poussé et les preuves.
+- GPT et Gemini en conversation travaillent sur une branche `ia/<nom>-<date>`, jamais sur `main`. Un terminal la reprend seulement si une consigne signée le demande.
+
 ## Terminer le lot
 
 - Exécute les tests pertinents, vérifie le diff et mets le README du domaine à jour au présent. Sélectionne les fichiers Git par chemin.
-- Le commit raconte le lot. Suis la règle d'un seul push par lot et vérifie le quota Vercel avant toute publication, selon [La vision](LA_VISION.md).
+- Le commit raconte le lot. Avant chaque push : `git pull --ff-only` ; si `main` a bougé, relance les tests. Un seul push par lot, jamais d'historique réécrit ; vérifie le quota Vercel avant toute publication, selon [La vision](LA_VISION.md).
+
+## /h — Codex
+
+Procédure de `.claude/skills/h/SKILL.md`, sous le nom `terminal-codex`.
+
+1. **Se repérer.** `git pull --ff-only` sur `main`. Lire `CLAUDE.md` et ce fichier, puis régénérer la carte Graphify du dépôt pour voir ce qui dépend de quoi avant de couper.
+2. **Prendre une consigne.** Via le connecteur Supabase, projet `ilwiulbsgbjftmkiemjd` : `select public.os_job_claim('terminal', 'terminal-codex');`. Si le résultat est vide : rien n'est signé, le dire en une ligne et s'arrêter.
+3. **L'exécuter** exactement : `objectif`, `fichiers`, `md`. Ne rien faire hors de la consigne. Une ambiguïté qui change le résultat → `os_job_finish(..., 'blocked', ..., '{"question": …}')` et passer à la suivante.
+4. **Prouver** ce que dit `fini_quand` : tests du dépôt (`tests/browser`, `tests/sql` en transaction annulée), page vérifiée en production après le déploiement.
+5. **Rendre.** `select public.os_job_finish('<id>', 'terminal-codex', 'done' | 'failed', '<SHA poussé>', '{"preuves": …, "fichiers": …}');`
+6. Recommencer à l'étape 2 jusqu'à ce que la file soit vide, puis `git pull --ff-only`, les tests relancés si `main` a bougé, et **un seul push** pour le lot ; MD touchés réécrits au présent dans le même lot.
+7. **Rapport à Wah** : un tableau de valeurs mesurées — consigne, statut, SHA, preuve.
+
+Jamais sans le « oui » de Wah : prix live, remboursement, endpoint webhook Stripe, envoi d'email, redémarrage de Supabase, réécriture de l'historique. Base des sites (`abujjbkbbiumxrokozph`) : plan gratuit — une requête légère à la fois, aucun automatisme en boucle.

@@ -13,12 +13,12 @@
 
 | qui | fait |
 |---|---|
-| **Agent connecté** | Conçoit et exécute le lot selon ses droits. Code, migrations, Edge Functions, vérification de la production et tests. |
-| **Terminal de Wah** | Opérations qui exigent sa machine, dont la VM Oracle et les migrations indisponibles depuis le cloud. Pour publier un flux n8n, utiliser le connecteur autorisé qui atteint l’instance cible. |
-| **Wah** | la vision, les tests sur téléphone, le « oui » avant : un prix live, un remboursement, l'endpoint webhook Stripe |
+| **Conversations du projet TOTEHM** | Écrivent dossiers et consignes dans Totehm OS (`ilwiulbsgbjftmkiemjd`) ; ne codent ni ne poussent. GPT et Gemini travaillent sur une branche `ia/<nom>-<date>`, jamais sur `main` ; un terminal la reprend seulement sur consigne signée. |
+| **Terminaux** (Claude Code `terminal-claude`, Codex `terminal-codex`) | Codent, testent et poussent sur `main`. Consignes par `os_job_claim` sous leur nom, rendues par `os_job_finish` (SHA poussé, preuves). Opérations qui exigent la machine de Wah (VM Oracle, n8n) : Claude Code. |
+| **Wah** | la vision, les tests sur téléphone, la signature des consignes, le « oui » avant : un prix live, un remboursement, l'endpoint webhook Stripe |
 
 Wah fait le minimum (sauf OAuth, 2FA, décision produit). Une demande = un lot complet, sans plan à valider.
-Push sur `main` = mise en ligne ; jamais réécrire l'historique. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; un commit qui ne touche que des `.md` ne part jamais seul sur `main` : il attend sur une branche, que Vercel ne déploie pas ; avant de pousser, compter les déploiements des dernières 24 h, annulations comprises. Vercel couvre com, boutique et space. Les statuts Vercel sur GitHub couvrent club. Actualiser `origin/main` et pousser en fast-forward une fois le compteur sous 90.
+Push sur `main` = mise en ligne ; jamais réécrire l'historique. Avant chaque push : `git pull --ff-only` ; si `main` a bougé, relancer les tests. **Plan Vercel GRATUIT (Wah, 07/12) : UN push par lot** — les commits s'empilent en local et partent ensemble à la fin ; les `.md` partent sur `main` comme le reste, dans ce même push ; avant de pousser, compter les déploiements des dernières 24 h, annulations comprises. Vercel couvre com, boutique et space. Les statuts Vercel sur GitHub couvrent club. Actualiser `origin/main` et pousser en fast-forward une fois le compteur sous 90.
 
 ## La vision (Wah, 21/10/2026)
 

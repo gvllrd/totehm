@@ -1,5 +1,6 @@
 # TERMINAL_DE_WAH.md — les tâches du terminal de Wah
 > Ce qui exige sa machine (VM Oracle, n8n, `psql`, la CLI Supabase). Une commande par ligne, aucun secret ici. Faite = section retirée.
+> Rien de ce fichier ne se lance sans consigne signée : supprimer des fonctions, les secrets Stripe et l'endpoint webhook demandent le « oui » de Wah.
 ## 1 · Supprimer les douze fonctions Edge retirées
 Elles répondent 410 en production depuis le 16/11 et ont quitté le dépôt (aucun appelant). Depuis `backend/` :
     supabase functions delete totehm-bot --project-ref abujjbkbbiumxrokozph
@@ -23,8 +24,10 @@ Dans `TOTEHM_MASTER.md` (ta machine, hors dépôt), écrire en tête : « Domain
     cd backend && supabase functions deploy bot-reply bot-tick chatgpt-connector --project-ref abujjbkbbiumxrokozph --no-verify-jwt --use-api
 ## 4 · Stripe live : la clé, le compte, le webhook — sans eux, personne ne peut s'abonner à un créateur
 Les fonctions Edge lisent `STRIPE_SECRET_KEY` dans les Secrets Supabase, pas dans le `.env` de la VM. Sur la VM, avec la clé live du `.env` :
-    export K=<clé sk_live du .env>; curl -s -u "$K:" https://api.stripe.com/v1/balance | grep -o '"livemode": *[a-z]*'      (attendu : true)
-    supabase secrets set STRIPE_SECRET_KEY="$K" --project-ref abujjbkbbiumxrokozph; unset K
+    export K=<clé sk_live du .env>
+    curl -s -u "$K:" https://api.stripe.com/v1/balance | grep -o '"livemode": *[a-z]*'      (attendu : true)
+    supabase secrets set STRIPE_SECRET_KEY="$K" --project-ref abujjbkbbiumxrokozph
+    unset K
 Si le curl répond `api_key_expired` : nouvelle clé dans Stripe (Higher, live, Developers › API keys), puis le `.env` de la VM et la commande ci-dessus.
 Clé : `health` répondait `api_key_expired` (401) le 06/12.
 Compte HIGHER : `charges_enabled` et `payouts_enabled` à false, identité refusée (`verification_failed_keyed_identity`, mesuré le 19/12).
