@@ -1,6 +1,11 @@
 import Stripe from "npm:stripe@23.3.0";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { SITE_SPACE } from "./origins.ts";
+import { origineDe, SITE_BOUT, SITE_SPACE } from "./origins.ts";
+
+/** Le site où revient l'acheteur : celui d'où part l'achat, dans une liste fermée (Space ou boutique). */
+export function paperReturnSite(origin: string | null): string {
+  return origineDe("boutique", origin) ? SITE_BOUT : SITE_SPACE;
+}
 
 type PaperReservation = {
   ok: boolean;
@@ -39,8 +44,10 @@ export async function paperCheckout(
   buyer: string,
   edition: string | null,
   consentVersion: string | null = null,
+  returnSite: string = SITE_SPACE,
 ): Promise<{ body: Record<string, unknown>; status: number }> {
   const reply = (body: Record<string, unknown>, status = 200) => ({ body, status });
+  const site = returnSite === SITE_BOUT ? SITE_BOUT : SITE_SPACE;
   const live = Deno.env.get("PAPER_STRIPE_MODE") === "live";
   if (!live && !paperTestDeployment()) return reply({ error: "paper_checkout_closed" }, 503);
 
@@ -117,8 +124,8 @@ export async function paperCheckout(
       }],
       metadata: meta,
       payment_intent_data: { metadata: meta },
-      success_url: `${SITE_SPACE}/paper?payment=success`,
-      cancel_url: `${SITE_SPACE}/paper?payment=cancelled`,
+      success_url: `${site}/paper?payment=success`,
+      cancel_url: `${site}/paper?payment=cancelled`,
     }, { idempotencyKey: `paper-checkout-${reserved.reservation}` });
 
     const { data, error } = await admin.rpc("paper_bind_checkout", {

@@ -75,34 +75,34 @@ async function make({ source = BOUT, knownBoutique = false, wrongState = false, 
 }
 
 try {
+  // higher.boutique serves the Higher experiences from its own files: no bridge, no SPACE code.
+  // Each former check keeps its place, rewritten for a visitor who never leaves the boutique.
   {
     const { pg, ctx, log } = await make();
     await pg.goto(BOUT + '/get_higher?owned=q-01&campaign=shared#edition-2&sso=' + OLD + '&state=' + STATE);
-    await pg.waitForURL(SPACE + '/get_higher**');
     await pg.waitForFunction(() => !location.hash.includes('sso='));
-    check(log.redeem.length === 2, 'both origins redeem their own one-use code');
+    check(log.redeem.length === 1 && log.redeem[0].origin === BOUT, 'only the boutique redeems its own one-use code');
     check(log.redeem[0].origin === BOUT && log.redeem[0].body.verifier === VERIFIER, 'boutique validates the PKCE callback using its own storage');
-    check(log.redeem[1].origin === SPACE && log.redeem[1].body.code === NEW, 'SPACE only sees the newly minted SPACE code');
-    check(log.mint[0]?.body.target === 'space' && log.mint[0]?.bearer === 'Bearer access-boutique', 'departure uses the boutique session to mint for SPACE');
+    check(!log.redeem.some(r => r.origin === SPACE), 'SPACE sees no code: the visitor never leaves the boutique');
+    check(!log.mint.length, 'no code is minted for SPACE');
     const current = new URL(pg.url());
     check(current.searchParams.get('owned') === 'q-01' && current.searchParams.get('campaign') === 'shared', 'purchase and shared query preserved');
-    check(current.searchParams.get('migration') === 'gallery-v1' && current.hash === '#edition-2', 'cached old 308 avoided; useful fragment preserved');
+    check(current.origin === BOUT && current.pathname === '/get_higher' && !current.searchParams.has('migration') && current.hash === '#edition-2', 'visitor stays on higher.boutique/get_higher without a relay marker; useful fragment preserved');
     check(!log.requests.some(u => u.startsWith(SPACE) && u.includes(OLD)), 'boutique code never reaches SPACE');
+    check(!log.requests.some(u => u.startsWith(SPACE)), 'no request reaches totehm.space');
     const state = await ctx.storageState();
-    for(const [origin, access] of [[BOUT,'access-boutique'], [SPACE,'access-space']]){
-      const entry = state.origins.find(o => o.origin === origin)?.localStorage.find(v => v.name === 'sb-abujjbkbbiumxrokozph-auth-token');
-      check(entry && JSON.parse(entry.value).access_token === access, origin + ' has an independently acquired session');
-    }
-    check(!log.errors.length, 'no JavaScript errors during authenticated migration: ' + log.errors.join(' | '));
+    const session = origin => state.origins.find(o => o.origin === origin)?.localStorage.find(v => v.name === 'sb-abujjbkbbiumxrokozph-auth-token');
+    check(session(BOUT) && JSON.parse(session(BOUT).value).access_token === 'access-boutique', BOUT + ' has an independently acquired session');
+    check(!session(SPACE), SPACE + ' receives no session from a boutique visit');
+    check(!log.errors.length, 'no JavaScript errors during the boutique sign-in: ' + log.errors.join(' | '));
     await ctx.close();
   }
   {
     const { pg, ctx, log } = await make();
     await pg.goto(BOUT + '/get_higher?campaign=old-com#chapter-2&sso=' + OLD);
-    await pg.waitForURL(SPACE + '/get_higher**');
     await pg.waitForFunction(() => !location.hash.includes('sso='));
-    check(log.redeem.length === 2 && !log.redeem[0].body.verifier, 'existing COM direct-bridge code works without inventing a PKCE verifier');
-    check(log.mint[0]?.body.target === 'space' && pg.url().endsWith('#chapter-2'), 'direct old COM link receives a fresh SPACE code and keeps its deep link');
+    check(log.redeem.length === 1 && log.redeem[0].origin === BOUT && !log.redeem[0].body.verifier, 'existing COM direct code works on the boutique without inventing a PKCE verifier');
+    check(new URL(pg.url()).origin === BOUT && !log.mint.length && pg.url().endsWith('#chapter-2'), 'direct old COM link stays on the boutique, receives no SPACE code and keeps its deep link');
     await ctx.close();
   }
   {
@@ -118,9 +118,9 @@ try {
   {
     const { pg, ctx, log } = await make({ wrongState:true });
     await pg.goto(BOUT + '/get_higher?campaign=wrong-state#chapter-3&sso=' + OLD + '&state=' + STATE);
-    await pg.waitForURL(SPACE + '/get_higher**');
+    await pg.waitForFunction(() => !location.hash.includes('sso='));
     check(log.redeem.length === 0 && log.mint.length === 0, 'wrong PKCE state cannot redeem or mint a session');
-    check(!pg.url().includes('sso=') && pg.url().endsWith('#chapter-3'), 'wrong-state code removed; useful fragment retained');
+    check(new URL(pg.url()).origin === BOUT && !pg.url().includes('sso=') && pg.url().endsWith('#chapter-3'), 'wrong-state code removed on the boutique; useful fragment retained');
     const state = await ctx.storageState();
     check(!state.origins.some(o => o.localStorage.some(v => v.name === 'sb-abujjbkbbiumxrokozph-auth-token')), 'wrong state does not create a session on either origin');
     await ctx.close();
@@ -128,18 +128,19 @@ try {
   for(const failure of ['mintFails', 'redeemFails']){
     const { pg, ctx, log } = await make({ [failure]:true, knownBoutique:failure === 'mintFails' });
     await pg.goto(BOUT + '/get_higher?campaign=offline#chapter-4&sso=' + OLD + '&state=' + STATE);
-    await pg.waitForURL(SPACE + '/get_higher**', { timeout:8000 });
-    check(!pg.url().includes('sso=') && new URL(pg.url()).searchParams.get('campaign') === 'offline', failure + ' preserves a nonblocking anonymous route');
+    await pg.waitForFunction(() => !location.hash.includes('sso='), null, { timeout:8000 });
+    const current = new URL(pg.url());
+    check(current.origin === BOUT && !pg.url().includes('sso=') && current.searchParams.get('campaign') === 'offline' && !log.mint.length, failure + ' preserves a nonblocking route on the boutique, with no mint attempted');
     check(!log.requests.some(u => u.startsWith(SPACE) && u.includes(OLD)), failure + ' never forwards a failed boutique code');
     await ctx.close();
   }
   {
     const { pg, ctx, log } = await make();
     await pg.goto(BOUT + '/origins?next=https://evil.example/&art=q-01#slide-4');
-    await pg.waitForURL(SPACE + '/origins**');
-    check(new URL(pg.url()).origin === SPACE && !log.mint.length && !log.redeem.length, 'anonymous visit uses the closed destination table without requiring auth');
-    check(new URL(pg.url()).searchParams.get('art') === 'q-01' && pg.url().endsWith('#slide-4'), 'anonymous art deep link preserved');
+    const current = new URL(pg.url());
+    check(current.origin === BOUT && current.pathname === '/origins' && !log.mint.length && !log.redeem.length, 'anonymous visit opens Origins on the boutique without requiring auth');
+    check(current.searchParams.get('art') === 'q-01' && pg.url().endsWith('#slide-4') && !log.requests.some(u => u.startsWith('https://evil.example')), 'anonymous art deep link preserved; next is never followed');
     await ctx.close();
   }
-  console.log(`${assertions} isolated-origin art bridge checks passed`);
+  console.log(`${assertions} isolated-origin boutique and Club bridge checks passed`);
 } finally { await browser.close(); }

@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="color-scheme" content="dark">
+<style>html,body{color-scheme:dark;background:#000}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script src="/desktop-access.js"></script>
+<script>
+const streetEntry=new URLSearchParams(location.search);
+if(streetEntry.get('board')==='1'&&streetEntry.get('discover')!=='1'){
+ document.documentElement.classList.add('controller-deep-link');
+ if(window.parent!==window&&streetEntry.get('embedded')==='1'&&streetEntry.get('projection')==='1')document.documentElement.classList.add('ufo-board-entry');
+}
+</script>
+<title>TOTEHM — Lisbon Streets Higher</title>
+<link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/experience-back.css">
+<style>
+/* POLICES — BASE (01/10) : Space Mono et Quantico, rien d'autre ; un bouton hérite. */
+html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family:inherit}
+:root{
+  --coral:#fbd5ca;--g-light:#e0e0e0;--g-mid:#909090;--g-dark:#606060;--bg:#000;
+  --futura-light:'Space Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+.t-futura{font-family:var(--futura-light);font-weight:300;font-size:14px;color:var(--g-light);line-height:1.7;letter-spacing:.02em;padding:0 20px;}
+
+.higher-inline{display:inline-flex;align-items:center;width:54px;vertical-align:middle;line-height:0;margin:0 2px;}
+.higher-inline svg{display:block;width:100%;height:auto;fill:currentColor}
+.get-word{font-weight:700;color:var(--coral)}
+
+.btn-sig{font-family:'Space Mono',monospace;font-weight:700;font-size:14px;letter-spacing:0;color:#b0b0b0;background:#1f1f24;border-radius:10px;cursor:pointer;border:2px solid transparent;padding:0;line-height:1.5;text-decoration:none;display:inline-flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent;transition:color .15s ease;text-align:center}
+.btn-sig.claimed{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}
+@media(hover:hover){.btn-sig:hover{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}}
+.btn-sig:active{color:#fff;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;background:#2e2e36}
+
+.note{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;min-height:14px;text-align:center}
+
+.disc-block{
+  position:absolute;width:90%;max-width:580px;text-align:center;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px);
+  transition:opacity .65s ease,transform .65s cubic-bezier(.22,.61,.36,1);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.disc-block.active{visibility:visible}
+.disc-block.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.disc-block.instant{transition:none}
+.disc-block>.btn-sig{min-height:44px;padding:10px 20px;font-size:12px;letter-spacing:.04em}
+
+/* ─── STREET DISCOVER (page principale) ─── */
+#street-disc{position:fixed;inset:0;z-index:1;background:#000;}
+#sdisc-bg{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;}
+#sdisc-stage{
+  position:absolute;inset:0;z-index:1;
+  display:flex;align-items:center;justify-content:center;padding:60px 24px 70px;
+  pointer-events:none;
+}
+#sdisc-trig{
+  position:absolute;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:none;border:none;cursor:pointer;padding:0;
+  text-align:center;white-space:nowrap;
+  opacity:1;transition:opacity .3s ease;
+}
+#sdisc-trig.gone{opacity:0;pointer-events:none}
+#street-access-status{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:calc(100% - 40px);max-width:620px;text-align:center;color:#bbb;font:11px/1.5 "Space Mono",monospace;pointer-events:none}
+@media(pointer:coarse){#sdisc-trig .trigger-label{display:none}}
+.trigger-label{
+  font-family:'Space Mono',monospace;font-size:10px;color:#9a9a9a;
+  letter-spacing:.14em;text-transform:uppercase;line-height:1.5;transition:color .15s;
+}
+.chev{width:22px;height:22px;color:#a0a0a0;flex-shrink:0;transition:color .15s}
+@keyframes bob-chev{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.bob-chev{animation:bob-chev 1.8s ease-in-out infinite}
+@media(hover:hover){
+  #sdisc-trig:hover .trigger-label,
+  #sdisc-trig:hover .chev{color:#fff}
+}
+
+/* ═══ SIGN XP ═══ */
+.xp{
+  position:fixed;inset:0;z-index:90;background:#000;
+  opacity:0;pointer-events:none;transition:opacity .55s ease;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+}
+.xp.up{opacity:1;pointer-events:auto}
+.vbox-scene{
+  --vbs:min(72vmin,300px);--vbd:40px;--vbhd:20px;
+  perspective:900px;width:var(--vbs);height:var(--vbs);
+  cursor:grab;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  flex-shrink:0;opacity:0;transition:opacity .5s ease;
+}
+.vbox-scene.in{opacity:1}
+.vbox{
+  width:var(--vbs);height:var(--vbs);
+  position:relative;transform-style:preserve-3d;will-change:transform;
+}
+.vbf{position:absolute;left:0;top:0;}
+.vb-front{
+  width:var(--vbs);height:var(--vbs);transform:translateZ(var(--vbhd));
+  background:rgba(255,255,255,.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.vb-front::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 40%,transparent 65%);
+}
+.vb-back{
+  width:var(--vbs);height:var(--vbs);
+  transform:rotateY(180deg) translateZ(var(--vbhd));
+  background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.vb-inner{
+  width:var(--vbs);height:var(--vbs);transform:translateZ(0);
+  display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+}
+.vb-inner video{width:100%;height:100%;object-fit:cover;display:block;background:#000;}
+.vbside{position:absolute;left:0;top:0;background:#000;}
+.vb-right{width:var(--vbd);height:var(--vbs);transform:translateX(calc(var(--vbs) - var(--vbhd))) rotateY(-90deg);}
+.vb-left {width:var(--vbd);height:var(--vbs);transform:translateX(calc(-1 * var(--vbhd))) rotateY(90deg);}
+.vb-top  {width:var(--vbs);height:var(--vbd);transform:translateY(calc(-1 * var(--vbhd))) rotateX(90deg);}
+.vb-bot  {width:var(--vbs);height:var(--vbd);transform:translateY(calc(var(--vbs) - var(--vbhd))) rotateX(-90deg);}
+@media(prefers-reduced-motion:reduce){.vbox{will-change:auto}}
+
+/* Controller works are read as a fullscreen phrase before the film plays. */
+#xp[data-sequence]{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  place-items:center;padding:44px 28px;gap:0
+}
+#xp[data-sequence] #xp-close{z-index:2}
+#xp[data-sequence] :is(#xp-label,#xp-buy),
+#xp[data-sequence="phrase"] #vidWrap,#xp-phrase[hidden]{display:none}
+#xp-phrase{
+  width:min(100%,1100px);margin:0;text-align:center;color:var(--coral);
+  font:400 clamp(28px,5.2vmin,72px)/1.25 'Quantico',sans-serif
+}
+.xp-phrase-word{display:inline-block;white-space:nowrap}
+.xp-phrase-glyph{position:relative;opacity:0}
+.xp-phrase-glyph.is-typed{opacity:1}
+.xp-phrase-glyph.has-caret::after{
+  content:'';position:absolute;top:.18em;right:-.11em;width:.065em;height:.89em;background:currentColor
+}
+#xp[data-sequence="art"] #vidWrap{
+  grid-column:1;grid-row:1;width:min(100%,1480px);height:min(100%,1000px);
+  cursor:default;touch-action:auto;perspective:none
+}
+#xp[data-sequence="art"] #vidBox,#xp[data-sequence="art"] .vb-inner{
+  width:100%;height:100%;transform:none;will-change:auto
+}
+#xp[data-sequence="art"] #vid{object-fit:contain}
+#xp[data-sequence="art"] :is(.vb-front,.vb-back,.vbside){display:none}
+@media(prefers-reduced-motion:no-preference){
+  #xp[data-sequence="art"] #vidWrap.in{animation:xp-art-in .26s ease-out backwards}
+}
+@keyframes xp-art-in{from{opacity:0}to{opacity:1}}
+
+/* ─── AUTH OVERLAY ─── */
+#auth-overlay{
+  position:fixed;inset:0;z-index:100;background:#000;
+  opacity:0;pointer-events:none;transition:opacity .4s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+#auth-overlay.in{opacity:1;pointer-events:auto}
+.mw-card{background:#131316;border:none;max-width:360px;width:100%;padding:30px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.line-input{font-family:'Quantico',sans-serif;font-weight:400;font-size:14px;color:#fff;background:#1f1f24;outline:none;border:6px solid transparent;border-image-source:none;border-image-slice:6 fill;border-image-repeat:round;padding:0 6px;text-align:center;caret-color:var(--coral);min-width:260px;border-radius:10px}
+.line-input::placeholder{color:rgba(255,255,255,.33)}
+
+@media(hover:hover){
+  .t-futura:hover{color:#fff}
+  #sdisc-back:hover{color:#fff}
+}
+
+/* ── XP GALLERY LABEL ── */
+#xp-label{width:min(72vmin,300px);flex-shrink:0;opacity:0;transition:opacity .4s ease .3s}
+#xp-label.in{opacity:1}
+.xp-la{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;color:#8a8a8a;text-transform:uppercase;margin-bottom:3px}
+.xp-lt{font-family:'Space Mono',monospace;font-size:clamp(10.6px,2.3vmin,17.2px);letter-spacing:.06em;color:#fff;line-height:1;margin-bottom:3px;font-weight:700;text-transform:uppercase}
+.xp-lm{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.1em;color:#8a8a8a;text-transform:uppercase;margin-bottom:6px}
+.xp-lph{font-family:'Space Mono',monospace;font-weight:400;font-size:12px;color:#c8c8c8;line-height:1.5;margin-bottom:9px}
+.xp-ld{width:100%;height:1px;background:#222;margin-bottom:9px}
+.xp-lr{display:flex;justify-content:space-between;align-items:baseline}
+.xp-lp{font-family:'Space Mono',monospace;font-size:12px;color:var(--coral);letter-spacing:.04em}
+.xp-le{font-family:'Space Mono',monospace;font-size:8px;color:#8a8a8a;letter-spacing:.1em;text-transform:uppercase}
+.xp-teaser{margin-top:15px;padding-top:12px;border-top:1px solid #222}
+.xp-teaser p{margin:0 0 10px;font:10px/1.6 'Space Mono',monospace;color:#999}
+#xp-get-higher{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:9px 12px;text-decoration:none;font-size:11px;letter-spacing:.02em}
+
+/* ─── ROTATE PROMPT (board mode, portrait mobile) ─── */
+#rotate-prompt{
+  position:fixed;inset:0;z-index:85;
+  display:none;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:48px 24px 52px;text-align:center;pointer-events:none;
+}
+#rotate-prompt.active{display:flex}
+@media(orientation:landscape){#rotate-prompt.active{display:none}}
+.rotate-spinner{width:52px;height:52px;color:#606060;animation:spin 3.2s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rotate-hint{font-family:'Space Mono',monospace;font-weight:400;font-size:11px;color:#606060;line-height:1.6;letter-spacing:.1em;text-transform:uppercase}
+@media(orientation:landscape){
+  .xp{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:center;justify-items:center;padding:44px 5vw 28px;gap:3vw 5vw}
+  .vbox-scene{grid-column:1;grid-row:1/3;--vbs:min(62vh,40vw)}
+  #xp-label{grid-column:2;grid-row:1;width:100%;max-width:320px;text-align:left}
+  #xp-buy{grid-column:2;grid-row:2;justify-self:start}
+}
+
+
+/* 30/09 : le prix du THP, posé par le serveur (voir le module). */
+
+@media(prefers-reduced-motion:reduce){
+  .disc-block,.xp,.vbox-scene,#xp-label{transition:none}
+  .bob-chev,.rotate-spinner{animation:none}
+}
+
+/* Discover: the full-screen type scale and reading rhythm of Think same. */
+#sdisc-stage{padding:80px 24px 118px}
+#sdisc-stage .disc-block{width:min(100%,680px);max-width:680px;gap:18px}
+#sdisc-stage .t-futura{font:400 clamp(16px,2vw,23px)/1.6 'Space Mono',monospace;letter-spacing:0;padding:0;color:#ddd;white-space:pre-line}
+#sdisc-stage .disc-block.is-first .t-futura:first-child{font:400 clamp(26px,4vw,51px)/1.16 Quantico,sans-serif}
+#sdisc-stage .higher-inline{width:3.1em}
+#sdisc-stage .disc-block>.btn-sig{font-size:12px;min-height:44px;padding:10px 18px;margin-top:22px!important;max-width:100%}
+#sdisc-bg{opacity:.2;transition:opacity .55s ease}
+body.is-street-board #sdisc-bg,body.is-snapping #sdisc-bg{opacity:1}
+#sdisc-rail{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
+#sdisc-rail span{width:18px;height:2px;background:#242424;transition:background .3s}
+#sdisc-rail span.on{background:#bdbdbd}
+#sdisc-trig{bottom:18px;min-width:44px;min-height:44px;justify-content:center}
+#street-access-status{bottom:90px}
+body.is-street-board #sdisc-rail,body.is-street-board #sdisc-progress,body.is-snapping #sdisc-rail,body.is-snapping #sdisc-progress{display:none}
+@media(max-width:650px){#sdisc-stage{padding:74px 23px 128px}#sdisc-stage .t-futura{font-size:clamp(15px,4vw,17px);line-height:1.5}#sdisc-stage .disc-block.is-first .t-futura:first-child{font-size:clamp(26px,8vw,35px)}#sdisc-progress{top:25px}}
+@media(prefers-reduced-motion:reduce){.disc-block,#sdisc-bg{transition:none}.bob-chev{animation:none}}
+
+
+/* One authored moving first page, also projected from the saucer. */
+#experience-front-canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh * 16 / 9));height:auto;aspect-ratio:16/9;display:block;pointer-events:none;transition:opacity .7s}
+#sdisc-bg{opacity:1}
+#sdisc-bg>.street-rock{opacity:0;pointer-events:none}
+body.is-street-board #sdisc-bg>.street-rock{opacity:1;pointer-events:auto}
+body.is-snapping #experience-front-canvas{visibility:hidden}
+html.is-discover-flight,html.is-discover-flight body,html.is-discover-flight #street-disc{background:transparent}
+html.is-discover-flight body>:not(#street-disc),html.is-discover-flight #street-disc>:not(#sdisc-bg),html.is-discover-flight #experience-front-canvas{visibility:hidden!important}
+#discover-sign-flight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#controller-assembly{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+html.ufo-board-entry,html.ufo-board-entry body,html.ufo-board-entry #street-disc{background:transparent}
+html.ufo-board-entry :is(#sdisc-stage,#sdisc-cover-next,#sdisc-back,#sdisc-trig,#sdisc-progress,#sdisc-rail,#experience-front-canvas){visibility:hidden!important}
+html.ufo-board-entry #controller-3d-view{opacity:0;transition:opacity .52s ease}
+html.ufo-board-entry body.is-controller-forming #controller-3d-view{opacity:1}
+body.is-snapping :is(#sdisc-stage,#sdisc-back,#sdisc-trig){opacity:0;transition:opacity .38s ease;pointer-events:none}
+#sdisc-cover-next{position:absolute;left:50%;bottom:35px;transform:translateX(-50%);z-index:3;border:1px solid #343434;border-radius:10px;background:#111;color:#aaa;font:11px 'Space Mono',monospace;padding:13px 22px;cursor:pointer;transition:opacity .4s,transform .6s}
+body:not(.is-street-front) #sdisc-cover-next{opacity:0;transform:translate(-50%,18px);pointer-events:none}
+.is-street-front #sdisc-stage,.is-street-front #sdisc-progress,.is-street-front #sdisc-rail,.is-street-front #sdisc-trig{opacity:0!important;visibility:hidden;pointer-events:none}
+#sdisc-stage{transition:opacity .7s}
+#controller-3d-view{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s ease;}
+#controller-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.is-controller-forming #controller-3d-view,body.is-street-board #controller-3d-view,body.is-controller-entry #controller-3d-view{opacity:1}
+body.is-controller-forming #controller-3d-view{transition:opacity 1.05s cubic-bezier(.22,.52,.32,1) 70ms}
+body.is-controller-entry #controller-3d-view{transition:none}
+html.is-table-lift,html.is-table-lift body,html.is-table-lift #street-disc{background:#000}
+html.is-table-lift #street-disc>:not(#sdisc-bg),html.is-table-lift #experience-front-canvas{visibility:hidden!important}
+html.is-table-lift #controller-3d-view{opacity:1;transition:none}
+#controller-invitation{display:none;position:absolute;inset:auto 16px clamp(62px,14vh,148px);z-index:2;pointer-events:none}
+body.is-street-board #street-disc:not([inert]) #controller-invitation{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px}
+#controller-invitation a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;pointer-events:auto;color:#c9c9ce;text-decoration:none;font-size:clamp(14px,1.25vw,19px);line-height:1.35;white-space:nowrap}
+#controller-meaning .get-word{font-family:Quantico,sans-serif;font-size:clamp(23px,2.1vw,32px);font-weight:700;color:var(--coral)}
+#controller-meaning .higher-inline{width:clamp(70px,7vw,100px)}
+@media(hover:hover){#controller-invitation a:hover{color:#fff}}
+#controller-credit{
+  display:none;position:absolute;inset:auto 16px max(12px,env(safe-area-inset-bottom)) 16px;
+  z-index:2;pointer-events:none;justify-content:center;align-items:center;gap:10px;
+  margin:0;color:#c9c9ce;text-align:center;font:400 clamp(10px,1.2vw,15px)/1.4 'Space Mono',monospace;
+}
+body.is-street-board #street-disc:not([inert]) #controller-credit{display:flex}
+#controller-credit .wah-signature{
+  flex:0 0 clamp(30px,3.5vw,48px);height:clamp(36px,4.2vw,54px);background:#e4dfda;
+  mask:url('/assets/img/wavywah_signature.png') center/contain no-repeat;
+  mask-mode:luminance;
+}
+@media(max-height:500px){
+  #controller-credit{bottom:max(4px,env(safe-area-inset-bottom));font-size:10px}
+  #controller-credit .wah-signature{height:34px}
+  #controller-invitation{bottom:40px}
+}
+#controller-invitation a:focus-visible{color:#fff;outline:1px solid #a6b5d4;border-radius:6px;outline-offset:3px}
+body.is-controller-locked #controller-3d-view{opacity:.20}
+body.is-controller-locked :is(#experience-front-canvas,#sdisc-cover-next,#sdisc-rail,#sdisc-progress,#sdisc-trig){display:none!important}
+body.is-street-board :is(#experience-front-canvas,#sdisc-cover-next){display:none}
+body.is-controller-locked #street-access-status{clip-path:inset(50%)}
+body.is-controller-locked #sdisc-stage{background:radial-gradient(ellipse at center,#000d 0%,#0008 35%,transparent 66%)}
+:is(.controller-deep-link,.is-controller-entry) :is(#experience-front-canvas,#sdisc-stage,#sdisc-cover-next,#sdisc-back,#sdisc-trig,#sdisc-progress,#sdisc-rail){visibility:hidden}
+body.is-street-board.has-controller-3d #sdisc-bg>.street-rock>img{opacity:0}
+body.is-street-board #sdisc-bg>.street-rock.is-key-down>img{filter:brightness(.68);transform:scale(.96)}
+#sdisc-bg .street-rock .played-sticker{
+  position:absolute;display:block;pointer-events:none;line-height:0;transform:translate(-50%,-50%) rotate(var(--angle));
+  filter:drop-shadow(0 .5px 0 #b7aea6) drop-shadow(0 1px .7px #0a0910b3);
+}
+#sdisc-bg .street-rock .played-sticker .higher-inline{width:100%;margin:0}
+body.has-controller-3d #sdisc-bg .street-rock .played-sticker{display:none}
+body.is-street-board #sdisc-bg>.street-rock:focus-visible{outline:2px solid #a6b5d4;border-radius:8px;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#controller-3d-view{transition:none}}
+
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Le gris en survol devient blanc. Généré depuis la feuille
+   elle-même : un nouveau bloc gris entre ici tout seul.        */
+@media(hover:hover){
+.t-futura:hover,
+.btn-sig:hover,
+#sdisc-back:hover,
+#sdisc-board-close:hover,
+.trigger-label:hover,
+.chev:hover,
+#xp-close:hover,
+#auth-back-btn:hover,
+.line-input:hover::placeholder,
+.xp-la:hover,
+.xp-lm:hover,
+.xp-lph:hover,
+.xp-le:hover,
+.rotate-spinner:hover,
+.rotate-hint:hover{color:#fff}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
+
+/* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
+   ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
+   Totehm par le logo totehm. À la place, sélectionne seulement les textes TOTEHM les plus stratégiques et
+   brandés = les endroits qui posent le moins de problème dans la structure globale. Et très important :
+   ceux que tu gardes en mode logo doivent être AGRANDIS, car actuellement on ne voit quasiment rien d'eux. »
+   Donc : la pièce ne se pose plus sur tout texte, elle se pose là où la PAGE le demande (`data-tw`), et
+   elle est deux fois plus grande (`--tw-k`).
+
+   La pièce est celle du coin membre (`tools/member_corner.css`) : mêmes faces, mêmes perforations, même
+   nomenclature de nom (`tools/totehm_name.js`). Règle n° 1 : rien n'est réinterprété ici, tout est copié
+   de la source. Le mot reste DANS le document (`.tw-s`, hors écran) : la page se lit, se cherche et
+   s'entend comme avant.
+   ⚠️ UNE SEULE ROTATION POUR TOUTE LA PAGE : un seul rAF pose l'angle (`--tw-th`) sur chaque pièce VISIBLE —
+   jamais sur `:root`, qui ferait recalculer le style de toute la page à chaque image (16/11, mesuré).
+   ⚠️ `--tw-k` ET LE `K` DE totehm_word.js DOIVENT RESTER ÉGAUX : le JS dessine le nom du verso à cette
+   taille sans mesurer la boîte (mesurer forcerait un calcul de mise en page à chaque peinture). */
+:root{--tw-k:2.2}
+.tw{position:relative;display:inline-block;width:calc(var(--tw-k) * 1em);height:calc(var(--tw-k) * 1em);
+  vertical-align:calc(var(--tw-k) * -.26em);margin:0 .18em;perspective:9em;flex:none;font-size:inherit;line-height:1}
+.tw-s{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tw-p{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--tw-th,0deg))}
+.tw-f{position:absolute;inset:0;background:0 0/100% 100% no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tw-f *{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tw-r{transform:translateZ(.01em);background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20224.88%20224.08%22%20preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3Cmask%20id=%22tplg%22%20maskUnits=%22userSpaceOnUse%22%20x=%22-40%22%20y=%22-40%22%20width=%22310%22%20height=%22310%22%3E%3Crect%20x=%22-40%22%20y=%22-40%22%20width=%22310%22%20height=%22310%22%20fill=%22%23fff%22/%3E%3Ccircle%20cx=%2256.42%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%2256.42%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22112.44%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22112.44%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22168.46%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22168.46%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%2256.02%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%2256.02%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%22112.04%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%22112.04%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%22168.06%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%22168.06%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3C/mask%3E%3C/defs%3E%3Crect%20x=%220.4%22%20y=%220%22%20width=%22224.08%22%20height=%22224.08%22%20fill=%22%23333366%22%20mask=%22url(%23tplg)%22/%3E%3Crect%20x=%2220.65%22%20y=%220.26%22%20width=%2217.19%22%20height=%22223.55%22%20fill=%22%23626286%22/%3E%3Cg%20fill=%22%23fff%22%3E%3Crect%20x=%2279.87%22%20y=%2248.03%22%20width=%2266.71%22%20height=%229.64%22/%3E%3Crect%20x=%22108.41%22%20y=%2248.03%22%20width=%229.64%22%20height=%2266.71%22/%3E%3Crect%20x=%22100.18%22%20y=%22110.39%22%20width=%2226.1%22%20height=%224.36%22/%3E%3Cpath%20transform=%22translate(87.38%20137.36)%22%20d=%22M%205.55%20-14.09%20L%200.09%20-14.09%20L%200.09%20-15.52%20L%2012.64%20-15.52%20L%2012.64%20-14.09%20L%207.19%20-14.09%20L%207.19%200%20L%205.55%200%20Z%20M%205.55%20-14.09%22/%3E%3Cpath%20transform=%22translate(104.67%20137.36)%22%20d=%22M%209.31%200.14%20C%207.77%200.14%206.38%20-0.2%205.12%20-0.89%20C%203.88%20-1.58%202.91%20-2.52%202.2%20-3.72%20C%201.5%20-4.91%201.16%20-6.27%201.16%20-7.77%20C%201.16%20-9.25%201.5%20-10.6%202.2%20-11.8%20C%202.91%20-12.99%203.88%20-13.94%205.12%20-14.62%20C%206.38%20-15.31%207.77%20-15.66%209.31%20-15.66%20C%2010.85%20-15.66%2012.24%20-15.31%2013.47%20-14.62%20C%2014.71%20-13.95%2015.68%20-13%2016.39%20-11.8%20C%2017.1%20-10.6%2017.45%20-9.25%2017.45%20-7.77%20C%2017.45%20-6.27%2017.1%20-4.91%2016.39%20-3.7%20C%2015.68%20-2.5%2014.71%20-1.56%2013.47%20-0.88%20C%2012.24%20-0.2%2010.85%200.14%209.31%200.14%20Z%20M%209.31%20-1.33%20C%2010.54%20-1.33%2011.65%20-1.6%2012.64%20-2.16%20C%2013.63%20-2.72%2014.41%20-3.49%2014.97%20-4.47%20C%2015.53%20-5.45%2015.81%20-6.55%2015.81%20-7.77%20C%2015.81%20-8.97%2015.53%20-10.07%2014.97%20-11.05%20C%2014.41%20-12.04%2013.63%20-12.8%2012.64%20-13.36%20C%2011.65%20-13.91%2010.54%20-14.19%209.31%20-14.19%20C%208.08%20-14.19%206.97%20-13.91%205.97%20-13.36%20C%204.98%20-12.8%204.2%20-12.04%203.62%20-11.05%20C%203.05%20-10.07%202.77%20-8.97%202.77%20-7.77%20C%202.77%20-6.55%203.05%20-5.45%203.62%20-4.47%20C%204.2%20-3.49%204.98%20-2.72%205.97%20-2.16%20C%206.97%20-1.6%208.08%20-1.33%209.31%20-1.33%20Z%20M%209.31%20-1.33%22/%3E%3Cpath%20transform=%22translate(127.84%20137.36)%22%20d=%22M%205.55%20-14.09%20L%200.09%20-14.09%20L%200.09%20-15.52%20L%2012.64%20-15.52%20L%2012.64%20-14.09%20L%207.19%20-14.09%20L%207.19%200%20L%205.55%200%20Z%20M%205.55%20-14.09%22/%3E%3Cpath%20transform=%22translate(71.84%20168.28)%22%20d=%22M%2018.59%20-2.64%20L%2018.59%200%20L%203.19%200%20L%203.19%20-21.23%20L%2018.17%20-21.23%20L%2018.17%20-18.59%20L%206.22%20-18.59%20L%206.22%20-12.08%20L%2016.88%20-12.08%20L%2016.88%20-9.5%20L%206.22%20-9.5%20L%206.22%20-2.64%20Z%20M%2018.59%20-2.64%22/%3E%3Cpath%20transform=%22translate(97.16%20168.28)%22%20d=%22M%2021.45%20-21.23%20L%2021.45%200%20L%2018.42%200%20L%2018.42%20-9.47%20L%206.22%20-9.47%20L%206.22%200%20L%203.19%200%20L%203.19%20-21.23%20L%206.22%20-21.23%20L%206.22%20-12.11%20L%2018.42%20-12.11%20L%2018.42%20-21.23%20Z%20M%2021.45%20-21.23%22/%3E%3Cpath%20transform=%22translate(126.8%20168.28)%22%20d=%22M%2022.88%200%20L%2022.84%20-15.47%20L%2015.17%20-2.58%20L%2013.78%20-2.58%20L%206.09%20-15.39%20L%206.09%200%20L%203.19%200%20L%203.19%20-21.23%20L%205.67%20-21.23%20L%2014.53%20-6.31%20L%2023.28%20-21.23%20L%2025.77%20-21.23%20L%2025.8%200%20Z%20M%2022.88%200%22/%3E%3C/g%3E%3C/svg%3E")}
+.tw-b{transform:rotateY(180deg) translateZ(.01em);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E")}
+/* LES LETTRES DU VERSO — la nomenclature les dessine à 24 px et les met à l'échelle (transform seul).
+   Les règles du coin membre portent `!important` : celles-ci sont plus spécifiques, donc elles gagnent. */
+.tw .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
+  font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
+  color:#fbd5ca!important;background:none!important;opacity:1!important}
+/* la lettre vient du CSS : elle se voit, elle ne compte dans aucun `textContent` (voir totehm_word.js) */
+.tw .tn-l::after{content:attr(data-c)}
+.tw .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
+  transform:translate(-50%,-50%);opacity:.5}
+/* Sans nom (un visiteur), la pièce ne tourne pas : elle est posée sur son logo. */
+.tw.is-plat .tw-p{transform:none}
+@media(prefers-reduced-motion:reduce){.tw-p{transform:rotateY(180deg)}.tw.is-plat .tw-p{transform:none}}
+/* ══ fin LE MOT TOTEHM ══ */
+</style>
+</head>
+<body class="is-street-front">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="t-glyph" viewBox="0 0 624 636">
+      <path fill="#ffffff" d="M0 0 H624 V92 H358 V592 H434 V636 H190 V592 H266 V92 H0 Z"/>
+    </symbol>
+    <symbol id="higher-slogan" viewBox="0 0 600 200">
+      <defs><mask id="hmask"><rect width="600" height="200" fill="white"/>
+        <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
+        <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
+        <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
+      </mask></defs>
+      <rect width="600" height="200" fill="#333366" mask="url(#hmask)"/>
+      <!-- Higher : le slogan VECTORISÉ (27/09 — aucune webfont) --><g fill="#ffffff" transform="translate(34.32, 144.42)"><path transform="translate(0.000,0) scale(0.144,-0.144)" d="M596 700H832L692 0H456ZM238 0H2L142 700H378ZM523 258H274L313 452H562Z"/><path transform="translate(115.776,0) scale(0.144,-0.144)" d="M-5 0 104 547H329L220 0ZM241 591Q182 591 147.5 622.0Q113 653 113 698Q113 751 152.5 786.0Q192 821 257 821Q316 821 350.5 792.0Q385 763 385 718Q385 662 345.5 626.5Q306 591 241 591Z"/><path transform="translate(162.576,0) scale(0.144,-0.144)" d="M255 -204Q172 -204 103.5 -187.0Q35 -170 -16 -136L80 18Q113 -7 161.5 -21.5Q210 -36 259 -36Q325 -36 355.0 -8.5Q385 19 395 68L409 138L450 294L485 464L501 547H716L629 110Q596 -57 499.5 -130.5Q403 -204 255 -204ZM260 30Q200 30 146.0 58.0Q92 86 58.0 139.0Q24 192 24 266Q24 327 46.5 379.5Q69 432 109.5 472.0Q150 512 203.5 534.5Q257 557 318 557Q379 557 424.5 533.0Q470 509 490.0 451.5Q510 394 493 294Q478 204 446.0 145.5Q414 87 367.0 58.5Q320 30 260 30ZM332 207Q361 207 383.0 219.5Q405 232 417.0 255.0Q429 278 429 309Q429 340 408.5 359.5Q388 379 350 379Q321 379 299.0 366.5Q277 354 264.5 331.0Q252 308 252 277Q252 246 273.5 226.5Q295 207 332 207Z"/><path transform="translate(264.960,0) scale(0.144,-0.144)" d="M470 557Q535 557 584.0 528.5Q633 500 654.5 443.5Q676 387 659 302L599 0H373L428 275Q437 320 424.0 343.5Q411 367 375 367Q337 367 311.0 341.5Q285 316 274 263L221 0H-5L143 742H369L300 396L260 436Q299 499 356.5 528.0Q414 557 470 557Z"/><path transform="translate(366.048,0) scale(0.144,-0.144)" d="M321 -10Q231 -10 163.5 21.0Q96 52 58.0 109.0Q20 166 20 243Q20 333 62.0 404.0Q104 475 180.5 516.0Q257 557 359 557Q447 557 509.0 526.0Q571 495 604.0 441.0Q637 387 637 316Q637 291 633.5 267.0Q630 243 625 221H200L221 330H521L427 301Q435 333 426.5 355.5Q418 378 398.0 390.5Q378 403 349 403Q308 403 284.0 381.0Q260 359 249.5 324.0Q239 289 239 251Q239 200 266.5 178.5Q294 157 347 157Q378 157 409.0 166.5Q440 176 466 195L560 58Q504 20 443.5 5.0Q383 -10 321 -10Z"/><path transform="translate(459.360,0) scale(0.144,-0.144)" d="M-5 0 104 547H317L286 392L265 436Q299 501 359.5 529.0Q420 557 498 557L458 357Q444 359 432.5 360.0Q421 361 409 361Q353 361 318.5 336.0Q284 311 272 253L221 0Z"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="street-disc">
+  <p id="street-access-status" role="status" aria-live="polite"></p>
+  <div id="sdisc-bg"><div id="controller-3d-view" aria-hidden="true"></div></div>
+  <button id="sdisc-cover-next" type="button">Discover ↓</button>
+  <button id="sdisc-back" class="experience-back" data-experience-close type="button">BACK</button>
+  <button id="sdisc-board-close" class="experience-back" type="button" aria-label="Back to the story" style="display:none">BACK</button>
+  <div id="controller-invitation">
+    <a id="controller-meaning" href="/get_higher?paper=1" aria-label="Get Higher to understand"><span class="get-word">Get</span><span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span><span class="meaning-caption">to understand</span></a>
+    <a id="controller-totehm" href="https://www.totehm.com/" target="_top" aria-label="With your Totehm"><span>…with your</span><span data-tw>TOTEHM</span></a>
+  </div>
+  <p id="controller-credit">Neurological &amp; Digital Street Art by Wah <span class="wah-signature" aria-hidden="true"></span></p>
+  <div id="sdisc-stage" role="region" aria-label="Discover the Lisbon Street"></div>
+  <div id="sdisc-rail" aria-hidden="true"></div>
+  <button id="sdisc-trig" type="button" aria-label="Next">
+    <svg class="chev bob-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
+
+<div class="xp" id="xp" role="dialog" aria-label="Lisbon street artwork" aria-modal="true" inert aria-hidden="true">
+  <button id="xp-close" class="experience-back" type="button">BACK</button>
+  <h1 id="xp-phrase" hidden><span id="xp-phrase-content" aria-hidden="true"></span></h1>
+  <div class="vbox-scene" id="vidWrap">
+    <div class="vbox" id="vidBox">
+      <div class="vbf vb-back"></div>
+      <div class="vbf vb-inner"><video id="vid" playsinline preload="none"></video></div>
+      <div class="vbside vb-right"></div><div class="vbside vb-left"></div>
+      <div class="vbside vb-top"></div><div class="vbside vb-bot"></div>
+      <div class="vbf vb-front"></div>
+    </div>
+  </div>
+  <div id="xp-label">
+    <div class="xp-la">Wavywah</div>
+    <div class="xp-lt" id="xp-artw-title">—</div>
+    <div class="xp-lm">Wavywah · Lisbonne · 2026</div>
+    <div class="xp-lph" id="xp-artw-phrase"></div>
+    <div class="xp-ld"></div>
+    <div class="xp-lr">
+      <span class="xp-le" id="xp-artw-edition">—</span>
+    </div>
+    <div class="xp-teaser">
+      <p>Get a Totehmpaper, then go through the Stoner experience to get it.</p>
+      <a id="xp-get-higher" class="btn-sig" href="/get_higher?paper=1" aria-label="Get Higher to get it"><span class="get-word">Get</span> <span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span> <span>to get it</span></a>
+    </div>
+  </div>
+  <button id="xp-buy" class="btn-sig" aria-label="Get Higher"><span class="get-word">Get</span> <span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span></button>
+</div>
+
+<div id="rotate-prompt">
+  <div class="rotate-hint">Turn the screen</div>
+  <svg class="rotate-spinner" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+    <path d="M 32 12 A 20 20 0 1 1 12 32"/>
+    <polygon points="12,21 5,34 19,34" fill="currentColor" stroke="none"/>
+  </svg>
+</div>
+
+<script type="module">
+
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {checkLisbonStreetAccess,requestLisbonStreetMedia} from './lisbon-street-access.mjs';
+import {LISBON_STREET_DISCOVER} from './lisbon-street-discover.mjs';
+import {LISBON_FRONT_SIZE,createLisbonFirstPage} from './lisbon-first-page.mjs';
+import {createLisbonCrosswalkPaint} from './lisbon-ground-markings.mjs';
+import {drawLisbonSignQuad,startLisbonDiscoverFlight} from './lisbon-discover-flight.mjs';
+import {createLisbonControllerView,lisbonControllerShot,LISBON_KEYS,LISBON_PLAYED_STICKERS} from './gallery-lisbon-controller.mjs';
+const BUILD = '2026-11-29-lisbon-totehm-invitation';
+function streetReturnPath(){const destination=new URL(location.href);destination.searchParams.delete('embedded');destination.searchParams.delete('sceneTime');return destination.pathname+destination.search;}
+// A purchase or central connection leaves the projected reader as a whole.
+function navigateStreetExperience(href){
+  const destination=new URL(href,location.href);
+  if(window.parent!==window&&new URLSearchParams(location.search).get('from')==='paper'&&
+     destination.origin===location.origin&&destination.pathname==='/get_higher'){
+    parent.postMessage({type:'totehm-close-paper-street'},location.origin);return;
+  }
+  if(window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'){
+    try{
+      if(window.parent.location.origin===location.origin){
+        const event=new window.parent.CustomEvent('totehm:experience-navigate',{cancelable:true,detail:{href:destination.href}});
+        if(!window.parent.dispatchEvent(event))return;
+        window.parent.location.assign(destination.href);return;
+      }
+    }catch(error){console.warn('[street navigation]',error?.name||'unavailable');}
+  }
+  location.assign(destination.href);
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||window.parent===window||new URLSearchParams(location.search).get('embedded')!=='1')return;
+  const target=new URL(link.href,location.href);
+  if(target.origin===location.origin&&['/get_higher','/stoner','/market'].includes(target.pathname)){event.preventDefault();navigateStreetExperience(target.href);}
+},true);
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const HIGHER_MARKUP = '<span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span>';
+const GET_HIGHER_MARKUP = '<span class="get-word">Get</span> ' + HIGHER_MARKUP;
+// Text stays text; the brand word always uses the repository's vector slogan.
+function setBrandedText(element, text){
+  element.replaceChildren();
+  const parts=String(text || '').split(/(\bHigher\b|\n)/g);
+  for(const part of parts){
+    if(part==='Higher') element.insertAdjacentHTML('beforeend', HIGHER_MARKUP);
+    else if(part==='\n') element.appendChild(document.createElement('br'));
+    else element.appendChild(document.createTextNode(part));
+  }
+}
+const SB_URL  = 'https://abujjbkbbiumxrokozph.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
+const PAPER_CASE = '/get_higher?paper=1';
+const sb = createClient(SB_URL, SB_ANON);
+
+/* ══ LE PONT SSO — LE BLOC À COPIER · v2 · 30/09/2026 ═════════════════
+   Quatre domaines, quatre `localStorage`, quatre sessions. Le compte est
+   unique — l'email est l'identité universelle — mais la session ne l'est
+   pas et ne peut pas l'être : un navigateur ne partage rien entre deux
+   origines. On ne le contourne pas, on le TRAVERSE.
+
+   ⚠️ v2 — TOTEHM.COM EST L'AUTORITÉ (MASTER BRIEF du 30/09, §6). Deux
+   façons de traverser, un seul échange côté serveur (`sso-redeem`) :
+
+   1 · LE LIEN (le pont d'avant, inchangé) : un domaine connecté frappe un
+       code pour un autre (`ssoVersDomaine`) et y envoie le membre.
+   2 · LA CONNEXION CENTRALE (nouveau) : un satellite (space · club ·
+       boutique) ne demande plus l'email lui-même. `ssoLogin()` crée un
+       `verifier` PKCE et un `state`, les garde dans SON `sessionStorage`,
+       et envoie le navigateur à `totehm.com/auth` avec le DÉFI. totehm.com
+       (sa session, ou email → code une fois) frappe un code LIÉ à ce défi
+       et renvoie ici, dans le fragment. Ce satellite seul peut l'échanger :
+       il faut le `verifier`, qui n'a jamais quitté cette page.
+       SILENCIEUX : un navigateur qui s'est déjà connecté ici (un repère
+       local) et qui revient sans session repasse UNE fois par onglet par
+       totehm.com (`prompt=none`) ; il revient connecté, ou invité.
+
+   ⚠️ CE BLOC SE COPIE, IL NE S'IMPORTE PAS. Règle du projet : produits
+   indépendants = fichiers indépendants. Un `<script src>` partagé ferait
+   qu'une panne sur un domaine éteindrait les quatre.
+
+   OÙ LE POSER : dans le module ES de chaque page qui a un `sb`
+   (`createClient`), juste après sa création, avec `SSO_CLIENT` réglé sur
+   le nom du domaine de la page. La partie ARRIVÉE doit s'exécuter AVANT
+   toute lecture de session.
+
+   CE QUI VOYAGE DANS L'URL N'EST PAS UN JETON DE SESSION. C'est un code
+   d'autorisation : soixante secondes, un seul usage, un seul domaine
+   cible, stocké haché côté serveur, lié à un défi PKCE pour la connexion
+   centrale, et il n'ouvre rien par lui-même — il faut l'échanger.
+   ═══════════════════════════════════════════════════════════════════ */
+
+const SSO_FN = 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/';
+/* ⚠️ LA CLÉ ANONYME EST OBLIGATOIRE : les Edge Functions sont déployées
+   avec `verify_jwt` ; sans en-tête, 401 avant notre code. Elle est
+   publique — déjà en clair au `createClient`. */
+/* LE NOM DE CE DOMAINE — 'space' | 'club' | 'boutique'. Jamais une URL. */
+const SSO_CLIENT = 'boutique';
+const SSO_AUTH = 'https://www.totehm.com/auth';
+const SSO_KNOWN = 'totehm_sso_known';   // localStorage : ce navigateur s'est déjà connecté ici
+const SSO_TRIED = 'totehm_sso_tried';   // sessionStorage : l'aller-retour silencieux a eu lieu
+const SSO_PKCE  = 'totehm_sso_pkce';    // sessionStorage : { verifier, state } le temps du voyage
+const SSO_EPOCH = 'totehm_sso_epoch';  // localStorage : le numero de sortie vu en entrant
+
+const ssoB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ssoStore = (s, k, v) => { try{ v === null ? s.removeItem(k) : s.setItem(k, v); }catch(_){} };
+const ssoRead = (s, k) => { try{ return s.getItem(k); }catch(_){ return null; } };
+
+/* ── ARRIVÉE ────────────────────────────────────────────────────────
+   ⚠️ LE CODE SORT DE L'URL AVANT TOUT AUTRE GESTE — et SEULEMENT lui :
+   le reste du fragment (#create, #reveal…) reste à la page. Un code
+   laissé dans la barre d'adresse se retrouve dans un signet, un partage,
+   un historique. Avec un `state`, c'est une connexion centrale : il doit
+   être celui que CE navigateur a envoyé (sinon quelqu'un essaie de nous
+   connecter à SON compte) et le `verifier` part avec le code. */
+async function ssoArrivee(sb){
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const q = new URLSearchParams(location.search);
+  const code = h.get('sso') || q.get('sso'), st = h.get('state'), err = h.get('sso_error');
+  if(!code && !err) return false;
+  ['sso','state','sso_error'].forEach(k => { h.delete(k); q.delete(k); });
+  const reste = [...h.keys()].length ? '#' + h.toString().replace(/=(&|$)/g, '$1') : '';
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + reste);
+  const pk = (() => { try{ return JSON.parse(ssoRead(sessionStorage, SSO_PKCE) || 'null'); }catch(_){ return null; } })();
+  ssoStore(sessionStorage, SSO_PKCE, null);
+  if(err || !/^[a-f0-9]{64}$/.test(code || '')) return false;
+  let verifier;
+  if(st){
+    if(!pk || pk.state !== st){ console.error('[sso] state'); return false; }
+    verifier = pk.verifier;
+  }
+  try{
+    const r = await fetch(SSO_FN + 'sso-redeem', {
+      method:'POST',
+      headers:{'content-type':'application/json', 'apikey':SB_ANON, 'authorization':'Bearer '+SB_ANON},
+      body: JSON.stringify(verifier ? { code, verifier } : { code })
+    });
+    if(!r.ok){ console.error('[sso] redeem', r.status); return false; }
+    const { token_hash, email } = await r.json();
+    if(!token_hash) return false;
+    /* `verifyOtp` ouvre une session NORMALE dans ce `localStorage`.
+       ⚠️ 02/10 : `token_hash` + `type` SEULS — avec `email`, Supabase Auth
+       répond 400 « Only the token_hash and type should be provided ». */
+    const { error } = await sb.auth.verifyOtp({ type:'email', token_hash });
+    if(error){ console.error('[sso] verify', error.message); return false; }
+    return true;
+  }catch(e){ console.error('[sso]', e && e.message || e); return false; }
+}
+
+/* ── SE CONNECTER — PAR TOTEHM.COM ──────────────────────────────────
+   `silent` : `prompt=none` — totehm.com ne montre rien, il rend un code
+   ou `login_required`. `retour` : un CHEMIN de ce domaine (jamais une
+   URL) ; totehm.com refuse tout le reste. */
+async function ssoLogin(silent, retour){
+  const v = ssoB64(crypto.getRandomValues(new Uint8Array(32)));
+  const c = ssoB64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
+  const st = ssoB64(crypto.getRandomValues(new Uint8Array(16)));
+  ssoStore(sessionStorage, SSO_PKCE, JSON.stringify({ verifier: v, state: st }));
+  const ret = retour || streetReturnPath();
+  navigateStreetExperience(SSO_AUTH + '?client=' + SSO_CLIENT + '&challenge=' + c + '&state=' + st +
+                  '&return=' + encodeURIComponent(ret) + (silent ? '&prompt=none' : ''));
+}
+
+/* ── DÉPART ─────────────────────────────────────────────────────────
+   `cible` est un NOM DE PRODUIT — 'com' | 'space' | 'boutique' | 'club'.
+   ⚠️ SI LE PONT ÉCHOUE, ON PART QUAND MÊME : dégradé, pas cassé. */
+async function ssoVersDomaine(sb, cible, url){
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(session){
+      const r = await fetch(SSO_FN + 'sso-mint', {
+        method:'POST',
+        headers:{ 'authorization':'Bearer '+session.access_token, 'apikey':SB_ANON, 'content-type':'application/json' },
+        body: JSON.stringify({ target: cible })
+      });
+      if(r.ok){
+        const { code } = await r.json();
+        if(code){ location.href = url + (url.includes('#') ? '&' : '#') + 'sso=' + code; return; }
+      } else console.error('[sso] mint', r.status);
+    }
+  }catch(e){ console.error('[sso]', e && e.message || e); }
+  location.href = url;
+}
+
+/* ── LE DÉMARRAGE — BLOQUANT, ET JAMAIS PLUS DE 2,5 S ───────────────
+   `await` au niveau du module : quand la page lit sa session, la session
+   est déjà là. Puis, sans session et si ce navigateur s'est déjà
+   connecté ici : UN aller-retour silencieux par onglet vers totehm.com.
+   La page ne se dessine pas pendant qu'elle part (promesse qui ne se
+   résout pas) : pas de clignotement de porte fermée. Le repère se pose à
+   la connexion et s'efface à la déconnexion — sortir d'ici ne vous y
+   reconnecte pas en silence. */
+await Promise.race([ ssoArrivee(sb), new Promise(r => setTimeout(() => r(false), 2500)) ]);
+sb.auth.onAuthStateChange(ev => {
+  if(ev === 'SIGNED_IN') ssoStore(localStorage, SSO_KNOWN, '1');
+  if(ev === 'SIGNED_OUT') ssoStore(localStorage, SSO_KNOWN, null);
+});
+if(!(window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1')){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session) ssoStore(localStorage, SSO_KNOWN, '1');
+  else if(ssoRead(localStorage, SSO_KNOWN) && !ssoRead(sessionStorage, SSO_TRIED)){
+    ssoStore(sessionStorage, SSO_TRIED, '1');
+    await ssoLogin(true);
+    await new Promise(() => {});
+  }
+}
+/* ── SORTIR DE TOTEHM.COM SORT D'ICI AUSSI · 08/11/2026 ─────────────
+   Wah : « je ne peux pas me deconnecter d'un compte sur un domaine quand je
+   me deconnecte de totehm.com ». Mesure : com sortait en `scope:'global'`
+   (les jetons de rafraichissement sont revoques, mais CE site garde un jeton
+   d'ACCES valide jusqu'a une heure) et quatre pages de com sortaient en
+   `scope:'local'`, qui ne revoque RIEN — on restait connecte ici, sans fin.
+   La console centrale pose un NUMERO DE SORTIE en base. Ce site retient
+   celui qu'il a vu, le relit au demarrage et a chaque retour d'onglet :
+   plus grand = la console a ferme, on sort. Une lecture SQL, zero centime,
+   et la decision vit sur le SERVEUR, pas dans un navigateur. Une erreur de
+   reseau ne deconnecte JAMAIS : sans numero lisible, on ne touche a rien.
+   Le repere s'efface AVANT le rechargement, sinon l'aller-retour silencieux
+   nous reconnecte au chargement suivant. */
+async function ssoVerifierSortie(sb){
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ ssoStore(localStorage, SSO_EPOCH, null); return false; }
+    const { data, error } = await sb.rpc('sso_epoch');
+    if(error){ console.error('[sso_epoch]', error.message); return false; }
+    if(typeof data !== 'number' || data <= 0) return false;
+    const vu = Number(ssoRead(localStorage, SSO_EPOCH) || 0);
+    if(!vu || data <= vu){ ssoStore(localStorage, SSO_EPOCH, String(data)); return false; }
+    ssoStore(localStorage, SSO_KNOWN, null);
+    ssoStore(localStorage, SSO_EPOCH, null);
+    ssoStore(sessionStorage, SSO_TRIED, '1');
+    try{ await sb.auth.signOut({ scope:'local' }); }catch(_){}
+    location.reload();
+    return true;
+  }catch(_){ return false; }
+}
+ssoVerifierSortie(sb);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVerifierSortie(sb); });
+
+
+
+// Artworks catalogue (video_key → artwork)
+const artworkMap = new Map();
+let refreshArtworkLabel = ()=>{};
+sb.from('artworks')
+  .select('slug,title,edition_total,video_key')
+  .eq('series','lisbonne')
+  .then(({ data }) => {
+    if(data) data.forEach(a => artworkMap.set(a.video_key, a));
+    refreshArtworkLabel();
+  });
+
+let OWNED=false,streetAccess={state:'checking',owned:false},accessRevision=0;
+let refreshStreetAccessUI=()=>{},revokeStreetPlayback=()=>{};
+async function refreshStreetPermission(){
+  const revision=++accessRevision;
+  const next=await checkLisbonStreetAccess({client:sb,signal:AbortSignal.timeout(4500)});
+  if(revision!==accessRevision)return streetAccess;
+  streetAccess=next;OWNED=next.owned;
+  if(OWNED)applyOwnedFallback();else revokeStreetPlayback();
+  refreshStreetAccessUI();return next;
+}
+async function hasAccess(){return (await refreshStreetPermission()).owned;}
+// Entitlement comes from the server before any controller or media opens.
+const streetAccessReady=refreshStreetPermission();
+sb.auth.onAuthStateChange?.((event)=>{
+  if(event!=='SIGNED_OUT')return;
+  accessRevision++;OWNED=false;streetAccess={state:'guest',owned:false};revokeStreetPlayback();refreshStreetAccessUI();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStreetPermission();});
+
+function applyOwnedFallback(){
+  if(!OWNED) return;
+  const b = document.getElementById('xp-buy');
+  if(!b) return;
+  if(b.dataset.artworkId) return;   // ne pas ecraser le label d'une oeuvre
+  b.dataset.mode = 'owned';
+  b.setAttribute('aria-label','Get Higher');
+  b.innerHTML = GET_HIGHER_MARKUP;
+}
+
+
+
+/* ═══ STREET BOARD ═══ */
+{
+const IMG_BASE = 'assets/signs/';
+
+const PHRASES = {
+  fire_exit:          "To avoid a headache, stop thinking with your head.",
+  Heli:               "The power of Habits: The sky is the limit.",
+  aed:                "Consult your heart. The response is automatic.",
+  green_walk:         "Advance with love. It leads to the best path.",
+  red_walk:           "To stop mental bullsht: stay immobile one instant, avoid the crash.",
+  pharma:             "Attract all you love.",
+  destination:        "Elevation demands friction and aspiration.",
+  lisboa_city_hall:   "Time creates the vibe. Travel creates discoveries.",
+  speed_bump_caution: "Slow down! Come back to life urgently.",
+  crosswalk_caution:  "Intelligent grind needs strategy.",
+  no_entry:           "Access denied to mental bullshit.",
+  no_parking:         "Protect your strategy. Know your enemies.",
+  hospital:           "Healing is a process.",
+  parking:            "Powerful Presence.",
+  Hotel:              "Hard fights lead to hard peace.",
+  dead_end:           "Action without preparation leads nowhere: Just do it.",
+  roundabout:         "The supreme objective now is to appreciate the 360 of now.",
+  left_or_straight:   "Yin / Yang. Feminine / Masculine. Inspiration / Expiration.",
+  no_uturn:           "Never reverse intelligent decisions.",
+  priority:           "Focus on your objectives, not the battles. They come by the way.",
+  crosswalk:          "Step by step is the road to success and the safest way.",
+  stop:               "Yes, stop that shit.",
+};
+
+const SIGNS = LISBON_KEYS;
+
+// A gallery gesture may select one original animation directly. Only the
+// catalogue's exact IDs select media; no URL or return destination is accepted.
+const entryQuery = new URLSearchParams(location.search);
+const embeddedFront=window.parent!==window&&entryQuery.get('embedded')==='1';
+const requestedSign = entryQuery.get('sign');
+const discoverOnly=entryQuery.get('discover')==='1';
+const directSign = !discoverOnly && entryQuery.get('play')==='1' && Object.hasOwn(SIGNS,requestedSign) ? requestedSign : null;
+const requestedBoard=!discoverOnly&&entryQuery.get('board')==='1';
+const projectedBoard=requestedBoard&&embeddedFront&&entryQuery.get('projection')==='1';
+const fromSpace = !!directSign && entryQuery.get('from')==='space';
+
+const xp         = document.getElementById('xp');
+const vidWrap    = document.getElementById('vidWrap');
+const vid        = document.getElementById('vid');
+const xpClose    = document.getElementById('xp-close');
+const xpBuy      = document.getElementById('xp-buy');
+const xpPhrase   = document.getElementById('xp-phrase');
+const phraseContent=document.getElementById('xp-phrase-content');
+
+let streetBusy = false;
+let resumeVideo = null;
+let activeSign = null;
+let playAttempted = false;
+let playbackBlocked = false,mediaState='idle',launchRevision=0;
+let mediaRequest=null,preparingTimer=0;
+let cancelTypewriter=null,typedGlyphs=0,phraseLength=0;
+const streetDisc=document.getElementById('street-disc');
+const streetAccessStatus=document.getElementById('street-access-status');
+refreshArtworkLabel = ()=>{
+  if(activeSign && xp.classList.contains('up')) renderXpArtwork(activeSign);
+};
+
+let vbRaf=null,vbGrab=false,vbRX=5,vbRY=-15,vbVX=0,vbVY=0,vbT=0,vbTs=null;
+let vbSX=0,vbSY=0,vbDRX=0,vbDRY=0,vbHX=null,vbHY=null;
+function startVidBox(){
+  const scene=document.getElementById('vidWrap'),box=document.getElementById('vidBox');
+  if(!scene||!box||vbRaf)return;
+  if(reducedMotion.matches){ box.style.transform='rotateX(5deg) rotateY(-15deg)'; return; }
+  vbRX=5;vbRY=-15;vbVX=0;vbVY=0;vbT=0;vbTs=null;vbHX=null;vbHY=null;
+  function idleXY(t){return{x:Math.sin(t*.5)*5+Math.cos(t*.9)*2,y:Math.cos(t*.35)*12+Math.sin(t*.8)*5};}
+  function tick(ts){
+    if(!vbTs)vbTs=ts;const dt=Math.min((ts-vbTs)/1000,.05);vbTs=ts;
+    if(!vbGrab){vbT+=dt*.3;const g=idleXY(vbT),tx=vbHX!==null?vbHX:g.x,ty=vbHY!==null?vbHY:g.y;
+      const k=vbHX!==null?10:6,d=5;
+      vbVX+=((tx-vbRX)*k-vbVX*d)*dt;vbVY+=((ty-vbRY)*k-vbVY*d)*dt;vbRX+=vbVX*dt;vbRY+=vbVY*dt;}
+    box.style.transform=`rotateX(${vbRX.toFixed(2)}deg) rotateY(${vbRY.toFixed(2)}deg)`;
+    vbRaf=requestAnimationFrame(tick);
+  }
+  vbRaf=requestAnimationFrame(tick);
+  scene.addEventListener('mousemove',_vbMM);scene.addEventListener('mouseleave',_vbML);
+  scene.addEventListener('mousedown',_vbMD);
+  scene.addEventListener('touchstart',_vbTS,{passive:true});scene.addEventListener('touchmove',_vbTM,{passive:true});scene.addEventListener('touchend',_vbTE,{passive:true});
+  window.addEventListener('mousemove',_vbWM);window.addEventListener('mouseup',_vbMU);
+}
+function stopVidBox(){
+  if(vbRaf){cancelAnimationFrame(vbRaf);vbRaf=null;}vbGrab=false;
+  const s=document.getElementById('vidWrap');
+  if(s){s.removeEventListener('mousemove',_vbMM);s.removeEventListener('mouseleave',_vbML);
+    s.removeEventListener('mousedown',_vbMD);
+    s.removeEventListener('touchstart',_vbTS);s.removeEventListener('touchmove',_vbTM);s.removeEventListener('touchend',_vbTE);}
+  window.removeEventListener('mousemove',_vbWM);window.removeEventListener('mouseup',_vbMU);
+}
+function _vbMM(e){if(vbGrab)return;const r=this.getBoundingClientRect();vbHX=-(e.clientY-r.top-r.height/2)/(r.height/2)*12;vbHY=(e.clientX-r.left-r.width/2)/(r.width/2)*18;}
+function _vbML(){vbHX=null;vbHY=null;}
+function _vbMD(e){vbGrab=true;vbSX=e.clientX;vbSY=e.clientY;vbDRX=vbRX;vbDRY=vbRY;this.style.cursor='grabbing';e.preventDefault();}
+function _vbWM(e){if(!vbGrab)return;vbRX=Math.max(-80,Math.min(80,vbDRX-(e.clientY-vbSY)*.5));vbRY=vbDRY+(e.clientX-vbSX)*.7;}
+function _vbMU(){if(!vbGrab)return;vbGrab=false;vbVX=0;vbVY=0;const s=document.getElementById('vidWrap');if(s)s.style.cursor='grab';}
+function _vbTS(e){const t=e.changedTouches[0];vbGrab=true;vbSX=t.clientX;vbSY=t.clientY;vbDRX=vbRX;vbDRY=vbRY;}
+function _vbTM(e){if(!vbGrab)return;const t=e.changedTouches[0];vbRX=Math.max(-80,Math.min(80,vbDRX-(t.clientY-vbSY)*.5));vbRY=vbDRY+(t.clientX-vbSX)*.7;}
+function _vbTE(){vbGrab=false;vbVX=0;vbVY=0;}
+
+function renderXpArtwork(id){
+  const aw = artworkMap.get(id);
+  if(aw){
+    setBrandedText(document.getElementById('xp-artw-title'), aw.title);
+    document.getElementById('xp-artw-edition').textContent = aw.edition_total + (aw.edition_total===1?' edition':' editions');
+    xpBuy.dataset.slug = aw.slug || '';
+    xpBuy.dataset.mode = '';
+    xpBuy.removeAttribute('aria-label');
+    xpBuy.textContent = 'View in Market';
+    xpBuy.disabled = !aw.slug;
+  } else {
+    document.getElementById('xp-artw-title').textContent = '';
+    document.getElementById('xp-artw-edition').textContent = '';
+    xpBuy.dataset.slug = '';
+    xpBuy.disabled = false;
+    xpBuy.style.color = '';
+    if(OWNED){
+      xpBuy.dataset.mode = 'owned';
+      xpBuy.setAttribute('aria-label','Get Higher');
+      xpBuy.innerHTML = GET_HIGHER_MARKUP;
+    } else {
+      xpBuy.dataset.mode = '';
+      xpBuy.setAttribute('aria-label','Get Higher');
+      xpBuy.innerHTML = GET_HIGHER_MARKUP;
+    }
+  }
+}
+
+function showArtwork(open){
+  xp.inert=!open;xp.setAttribute('aria-hidden',String(!open));
+  streetDisc.inert=open;xp.classList.toggle('up',open);
+}
+
+function clearArtworkSequence(){
+  cancelTypewriter?.();typedGlyphs=phraseLength=0;
+  xpPhrase.hidden=true;xpPhrase.removeAttribute('aria-label');phraseContent.replaceChildren();
+  delete xp.dataset.sequence;xpClose.removeAttribute('aria-label');xp.removeAttribute('aria-describedby');
+}
+
+function typeArtworkPhrase(text){
+  const phrase=document.createDocumentFragment(),glyphs=[];
+  for(const [index,word] of text.split(' ').entries()){
+    if(index)phrase.append(' ');
+    const wordNode=document.createElement('span');wordNode.className='xp-phrase-word';
+    for(const letter of word){
+      const glyph=document.createElement('span');
+      glyph.className='xp-phrase-glyph';glyph.textContent=letter;
+      glyphs.push(glyph);wordNode.appendChild(glyph);
+    }
+    phrase.appendChild(wordNode);
+  }
+  typedGlyphs=0;phraseLength=glyphs.length;phraseContent.replaceChildren(phrase);
+  xpPhrase.setAttribute('aria-label',text);xpPhrase.hidden=false;
+  xp.dataset.sequence='phrase';xp.setAttribute('aria-describedby',xpPhrase.id);
+  xpClose.setAttribute('aria-label','Back to the controller');
+  showArtwork(true);xpClose.focus({preventScroll:true});
+
+  const duration=Math.min(2700,Math.max(1200,phraseLength*39));
+  const hold=400+Math.min(1250,Math.max(850,phraseLength*16));
+  const lead=160;
+  return new Promise(resolve=>{
+    let frame=0,elapsed=0,lastTime=null,finishedAt=null;
+    function finish(completed){
+      cancelAnimationFrame(frame);
+      glyphs[typedGlyphs-1]?.classList.remove('has-caret');
+      cancelTypewriter=null;resolve(completed);
+    }
+    function reveal(count){
+      if(count===typedGlyphs)return;
+      glyphs[typedGlyphs-1]?.classList.remove('has-caret');
+      while(typedGlyphs<count)glyphs[typedGlyphs++].classList.add('is-typed');
+      if(typedGlyphs<phraseLength&&!reducedMotion.matches)glyphs[typedGlyphs-1]?.classList.add('has-caret');
+    }
+    function tick(now){
+      if(lastTime!==null&&!document.hidden)elapsed+=Math.min(64,now-lastTime);
+      lastTime=now;
+      const progress=Math.max(0,Math.min(1,(elapsed-lead)/duration));
+      reveal(reducedMotion.matches?phraseLength:Math.floor(phraseLength*progress));
+      if(typedGlyphs===phraseLength)finishedAt??=elapsed;
+      if(finishedAt!==null&&elapsed-finishedAt>=hold){finish(true);return;}
+      frame=requestAnimationFrame(tick);
+    }
+    cancelTypewriter=()=>finish(false);
+    if(reducedMotion.matches){reveal(phraseLength);finishedAt=0;}
+    frame=requestAnimationFrame(tick);
+  });
+}
+
+function cancelPreparing(){
+  clearTimeout(preparingTimer);preparingTimer=0;
+  mediaRequest?.abort();mediaRequest=null;
+}
+
+function cancelPendingArtwork(){
+  if(!mediaRequest)return false;
+  launchRevision++;cancelPreparing();
+  vid.pause();vid.removeAttribute('src');vid.load();
+  streetBusy=false;mediaState='idle';activeSign=null;lastPressedRock=null;
+  streetAccessStatus.textContent='';return true;
+}
+
+function waitForSignFrame(signal){
+  if(vid.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA)return Promise.resolve('ready');
+  return new Promise(resolve=>{
+    const ready=()=>finish('ready'),failed=()=>finish('error'),aborted=()=>finish('aborted');
+    const timer=setTimeout(()=>finish('error'),9000);
+    function finish(state){
+      clearTimeout(timer);vid.removeEventListener('loadeddata',ready);vid.removeEventListener('error',failed);
+      signal.removeEventListener('abort',aborted);resolve(state);
+    }
+    vid.addEventListener('loadeddata',ready,{once:true});
+    vid.addEventListener('error',failed,{once:true});
+    signal.addEventListener('abort',aborted,{once:true});
+    if(signal.aborted)aborted();
+  });
+}
+
+async function launchXp(id,{immediate=false,from='direct',pressed=Promise.resolve()}={}){
+  if(streetBusy||!OWNED||!Object.hasOwn(SIGNS,id))return false;
+  streetBusy=true;mediaState='checking';playAttempted=false;playbackBlocked=false;
+  const revision=++launchRevision,controller=new AbortController();
+  mediaRequest=controller;streetAccessStatus.textContent='';
+  preparingTimer=setTimeout(()=>{if(revision===launchRevision)streetAccessStatus.textContent='Loading artwork…';},520);
+  const media=await requestLisbonStreetMedia(id,{client:sb,signal:controller.signal});
+  if(revision!==launchRevision)return false;
+  streetAccess={state:media.state,owned:media.owned};OWNED=media.owned;refreshStreetAccessUI();
+  if(!media.owned){
+    await pressed;
+    if(revision===launchRevision)showAccessRequirement(streetAccess);
+    return false;
+  }
+  mediaState='preparing';
+  vid.muted=!!immediate;vid.controls=!!immediate;vid.preload='auto';
+  vid.src=media.url;vid.load();
+  const [frameState]=await Promise.all([waitForSignFrame(controller.signal),pressed]);
+  if(revision!==launchRevision||frameState==='aborted')return false;
+  clearTimeout(preparingTimer);preparingTimer=0;mediaRequest=null;
+  if(frameState==='error'){
+    vid.removeAttribute('src');vid.load();streetBusy=false;mediaState='error';
+    streetAccessStatus.textContent='This artwork could not load. Try again.';
+    if(!boardMode)snapToBoard();
+    return false;
+  }
+  streetAccessStatus.textContent='';
+  clearArtworkSequence();
+  activeSign=id;lastXpFrom=from;mediaState='ready';
+  if(from==='disc'){
+    const completed=await typeArtworkPhrase(PHRASES[id]);
+    if(!completed||revision!==launchRevision||!OWNED)return false;
+    xpPhrase.hidden=true;xp.removeAttribute('aria-describedby');xp.dataset.sequence='art';
+    vidWrap.classList.add('in');
+  }else{
+    setBrandedText(document.getElementById('xp-artw-phrase'),PHRASES[id]);renderXpArtwork(id);
+    vidWrap.classList.add('in');document.getElementById('xp-label').classList.add('in');
+    showArtwork(true);xpClose.focus({preventScroll:true});
+  }
+  if(document.hidden){vid.controls=true;return true;}
+  playSignVideo();
+  if(from!=='disc')startVidBox();
+  return true;
+}
+
+function playSignVideo(){
+  if(!OWNED||!vid.getAttribute('src')){showAccessRequirement(streetAccess);return;}
+  playAttempted=true;playbackBlocked=false;
+  const source=vid.src;
+  vid.play().catch(()=>{
+    if(!xp.classList.contains('up') || vid.src!==source) return;
+    playbackBlocked=true;vid.controls=true;
+  });
+}
+
+function comeBack(){
+  const revision=++launchRevision;mediaState='idle';resumeVideo=null;
+  const reachedArtwork=xp.dataset.sequence!=='phrase';
+  cancelTypewriter?.();cancelPreparing();vid.pause();stopVidBox();streetAccessStatus.textContent='';
+  if(fromSpace&&lastXpFrom==='direct'){ location.assign('/lisbon-space'); return; }
+  showArtwork(false);vidWrap.classList.remove('in');document.getElementById('xp-label').classList.remove('in');
+  setTimeout(()=>{
+    if(revision!==launchRevision)return;clearArtworkSequence();vid.removeAttribute('src');vid.load();streetBusy=false;activeSign=null;
+    if(lastXpFrom==='direct'){ snapToBoard(); }
+    else{
+      ROCKS.forEach(r=>{ r.img.style.filter=''; });
+      if(reachedArtwork&&lastPressedRock)applyPlayedSticker(lastPressedRock);
+      lastPressedRock?.wrap.focus({preventScroll:true});lastPressedRock=null;
+    }
+  },reducedMotion.matches?0:560);
+}
+
+
+vid.addEventListener('ended', ()=>{
+  // Keep the invitation visible after the direct teaser finishes.
+  if(directSign&&lastXpFrom==='direct'){stopVidBox();vid.controls=true;return;}
+  comeBack();
+});
+xpClose.addEventListener('click', comeBack);
+
+xpBuy.addEventListener('click',()=>{
+  if(!xpBuy.dataset.slug){navigateStreetExperience(OWNED?PAPER_CASE:'/paper');return;}
+  navigateStreetExperience('/market?art=' + encodeURIComponent(xpBuy.dataset.slug));
+});
+
+/* ─── STREET DISCOVER ─── */
+const sdiscBack      = document.getElementById('sdisc-back');
+const sdiscStage     = document.getElementById('sdisc-stage');
+const sdiscTrig      = document.getElementById('sdisc-trig');
+const sdiscBoardClose= document.getElementById('sdisc-board-close');
+const sdiscBg        = document.getElementById('sdisc-bg');
+
+const G=(x)=>({t:"g",x});
+
+const SDSLIDES=LISBON_STREET_DISCOVER.map(parts=>({parts:parts.map(G)}));
+
+const SIGN_IDS = Object.keys(SIGNS);
+const IMPORTANT    = new Set(['crosswalk','stop','no_entry','parking']);
+const ROCKS        = [];
+const firstPage=createLisbonFirstPage({width:1600,height:900});firstPage.canvas.id='experience-front-canvas';sdiscBg.prepend(firstPage.canvas);
+firstPage.setTime(Number(entryQuery.get('sceneTime'))||0);let firstPageActive=true,frontRaf=0,frontLast=0,frontFrozen=embeddedFront;document.body.classList.add('is-street-front');
+function drawFront(now){frontRaf=0;const dt=frontLast?(now-frontLast)/1000:0;frontLast=now;if(!document.hidden&&!boardMode&&!assembly&&!xp.classList.contains('up')&&!frontFrozen)firstPage.update(dt,!reducedMotion.matches);if(!document.hidden&&!boardMode&&!assembly&&!xp.classList.contains('up')&&!frontFrozen)frontRaf=requestAnimationFrame(drawFront);}
+function startFront(){if(!frontRaf&&!document.hidden&&!frontFrozen&&!reducedMotion.matches){frontLast=0;frontRaf=requestAnimationFrame(drawFront);}}
+function beginStreetDiscover({immediate=false}={}){
+  if(!firstPageActive)return;
+  firstPageActive=false;frontFrozen=false;
+  const from=firstPage.diagnostics().reveal,start=performance.now(),revision=storyRevision;
+  const instant=immediate||reducedMotion.matches;
+  if(from===1){
+    document.body.classList.remove('is-street-front');showSdisc(0,instant);startFront();return;
+  }
+  let storyVisible=false;
+  const reveal=now=>{
+    if(revision!==storyRevision)return;
+    const progress=instant?1:Math.min(1,(now-start)/650);
+    firstPage.setReveal(from+(1-from)*progress*progress*(3-2*progress));
+    if(progress>=.56&&!storyVisible){storyVisible=true;document.body.classList.remove('is-street-front');showSdisc(0,instant);}
+    if(progress<1)requestAnimationFrame(reveal);
+  };
+  if(instant)reveal(start);else requestAnimationFrame(reveal);
+  startFront();
+}
+let discoverFlight=null;
+if(discoverOnly&&embeddedFront)window.__totehm_start_discover_flight=(source,{returning=false}={})=>{
+  if(discoverFlight||(!returning&&!firstPageActive))return null;
+  if(returning)frontFrozen=true;
+  const flight=startLisbonDiscoverFlight(sdiscBg,firstPage,source,returning?()=>{}:beginStreetDiscover,{returning});
+  if(!flight)return null;
+  discoverFlight=flight;
+  flight.finished.then(()=>{if(discoverFlight===flight)discoverFlight=null;});
+  return flight;
+};
+window.__totehm_experience_front=()=>({...firstPage.diagnostics(),phase:discoverFlight?'flight':firstPageActive?'front':'discover',flight:discoverFlight?.diagnostics()??null});
+window.addEventListener('totehm:experience-enter',beginStreetDiscover,{once:true});document.getElementById('sdisc-cover-next').addEventListener('click',beginStreetDiscover);
+firstPage.ready.then(()=>{startFront();});
+let   astRaf       = null;
+let   snapping     = false;
+let   lastXpFrom   = 'direct';
+let   lastPressedRock = null;
+
+function inTextZone(x,y,size){
+  const cx=window.innerWidth/2,cy=window.innerHeight/2;
+  const hw=Math.min(310,window.innerWidth*.44)+size, hh=220+size;
+  return x>cx-hw&&x<cx+hw&&y>cy-hh&&y<cy+hh;
+}
+const MAX_V = 0.12;
+function spawnRock(id){
+  const W=window.innerWidth,H=window.innerHeight;
+  const size=IMPORTANT.has(id)?44+Math.random()*12:28+Math.random()*14;
+  let x,y,attempts=0;
+  do{ x=Math.random()*(W-size); y=Math.random()*(H-size); attempts++;
+      const rx=x+size/2,ry=y+size/2,cx2=W/2,cy2=H/2;
+      if(Math.abs(rx-cx2)<Math.min(320,W*.46)+40&&Math.abs(ry-cy2)<240) continue;
+      break;
+  }while(attempts<20);
+  const vx=(Math.random()*.06+0.04)*(Math.random()<.5?1:-1);
+  const vy=(Math.random()*.06+0.04)*(Math.random()<.5?1:-1);
+  const rot=Math.random()*360, vrot=(Math.random()-.5)*.08;
+
+  /* wrap : gère la translation, contient img + label */
+  const wrap=document.createElement('div');wrap.className='street-rock';
+  wrap.style.cssText=`position:absolute;top:0;left:0;width:${size}px;height:${size}px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;`;
+  wrap.style.transform=`translate(${x}px,${y}px)`;
+
+  const img=document.createElement('img');
+  img.src=IMG_BASE+id+'.png'; img.alt='';
+  img.style.cssText=`width:100%;height:100%;object-fit:contain;display:block;user-select:none;pointer-events:none;transition:filter .25s ease;`;
+  img.style.transform=`rotate(${rot}deg)`;
+
+  const uLabel=document.createElement('div');
+  uLabel.textContent='Useless';
+  uLabel.style.cssText=`position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Space Mono',monospace;font-weight:700;font-size:11px;color:#b0b0b0;letter-spacing:.08em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s ease;`;
+
+  wrap.appendChild(img);
+  wrap.appendChild(uLabel);
+  sdiscBg.appendChild(wrap);
+
+  const r={wrap,img,uLabel,x,y,vx,vy,rot,vrot,size,id};
+
+  function showUseless(){ img.style.filter='brightness(0.2)'; uLabel.style.opacity='1'; }
+  function hideUseless(){ img.style.filter=''; uLabel.style.opacity='0'; }
+
+  wrap.addEventListener('mouseenter',()=>{
+    if(id==='destination') return;
+    if(!boardMode)showUseless();
+  });
+  wrap.addEventListener('mouseleave',()=>{
+    if(id==='destination') return;
+    if(boardMode){ img.style.filter=''; }
+    else hideUseless();
+  });
+  wrap.addEventListener('click',()=>{
+    if(boardMode || id==='destination') return;
+    showUseless();
+    setTimeout(hideUseless, 1200);
+  });
+
+  return r;
+}
+function resetRocks(){
+  snapping=false;
+  const W=window.innerWidth,H=window.innerHeight;
+  ROCKS.forEach(r=>{
+    r.x=Math.random()*(W-r.size); r.y=Math.random()*(H-r.size);
+    r.vx=(Math.random()*.06+0.04)*(Math.random()<.5?1:-1);
+    r.vy=(Math.random()*.06+0.04)*(Math.random()<.5?1:-1);
+    r.rot=Math.random()*360;
+    r.wrap.style.transition='none';
+    r.wrap.style.width=r.size+'px'; r.wrap.style.height=r.size+'px';
+    r.wrap.style.transform=`translate(${r.x}px,${r.y}px)`;
+    r.img.style.transition='filter .25s ease'; r.img.style.filter='';
+    r.img.style.transform=`rotate(${r.rot}deg)`;
+    r.uLabel.style.opacity='0';
+  });
+}
+function startAsteroids(){
+  if(!ROCKS.length) SIGN_IDS.forEach(id=>ROCKS.push(spawnRock(id)));
+  startFront();
+}
+
+function stopAsteroids(){
+  if(astRaf){cancelAnimationFrame(astRaf);astRaf=null;}if(frontRaf){cancelAnimationFrame(frontRaf);frontRaf=0;}firstPage.update(0,false);
+}
+
+let boardMode = false;
+let controllerView=null,controllerPromise=null,controllerEntryReady=false,directBoardActive=false,controllerPreparing=0;
+let assembly=null,assemblyRevision=0;
+const controllerHost=document.getElementById('controller-3d-view');
+const controllerTotehm=document.getElementById('controller-totehm');
+let controllerTotehmRequest;
+
+async function loadControllerTotehm(signal){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.user?.id||signal.aborted)return;
+  const {data,error}=await sb.from('profiles').select('pseudo').eq('id',session.user.id).abortSignal(signal).maybeSingle();
+  if(signal.aborted)return;
+  if(error){console.error('[member profile]',error.message);return;}
+  if(data?.pseudo){
+    controllerTotehm.dataset.nom=data.pseudo;
+    window.TOTEHM_MOT.setNom(data.pseudo);
+  }
+}
+
+window.__totehm_controller_entry=()=>({ready:controllerEntryReady,owned:OWNED,phase:boardMode?'board':projectedBoard&&document.body.classList.contains('is-controller-locked')?'locked':controllerEntryReady?'prepared':'checking',canvas:!!controllerView,model:controllerView?.model.diagnostics()||null,faceCorners:controllerView?.faceCorners()||null});
+window.__totehm_controller_lift={
+  start(pose,width){
+    if(controllerView?.model.diagnostics().loaded!==22||!controllerView.startLift(pose,width))return false;
+    document.documentElement.classList.add('is-table-lift');return true;
+  },
+  frame(amount){return controllerView?.liftFrame(amount)===true;},
+  finish(){
+    document.documentElement.classList.remove('is-table-lift');
+    if(controllerView&&!controllerView.endLift())releaseController();
+  }
+};
+function releaseController(){
+  controllerPreparing++;
+  clearAssembly();
+  controllerView?.dispose();controllerView=null;controllerPromise=null;
+  document.body.classList.remove('has-controller-3d','is-controller-entry','is-controller-forming','is-controller-locked');
+}
+async function prepareController({preview=false}={}){
+  if(!OWNED&&!preview)return null;
+  if(controllerPromise)return controllerPromise;
+  const revision=++controllerPreparing;
+  try {
+    controllerView=createLisbonControllerView(controllerHost,{onLayout:()=>{
+      if(boardMode)reSnapToBoard();
+      else assembly?.resize();
+    }});
+    document.body.classList.add('has-controller-3d');
+    controllerPromise=controllerView.ready.then(()=>{
+      if(revision!==controllerPreparing)return null;
+      if(controllerView.model.diagnostics().loaded!==22){releaseController();return null;}
+      return controllerView;
+    }).catch(()=>{
+      if(revision===controllerPreparing)releaseController();
+      return null;
+    });
+  } catch(error) {
+    console.warn('[controller]',error?.name||'unavailable');controllerPromise=Promise.resolve(null);
+  }
+  return controllerPromise;
+}
+function controllerTarget(rock){
+  const target=controllerView?.target(rock.id);if(target)return target;
+  const shot=lisbonControllerShot(innerWidth,innerHeight),[x,z,width]=SIGNS[rock.id],size=width*shot.pixels;
+  const screenZ=(z-shot.center[2])*Math.sin(shot.pitch)-(.095-shot.center[1])*Math.cos(shot.pitch);
+  return {x:innerWidth/2+x*shot.pixels-size/2,y:innerHeight/2+screenZ*shot.pixels-size/2,width:size,height:size};
+}
+function applyPlayedSticker(rock){
+  const placement=LISBON_PLAYED_STICKERS[rock.id];
+  if(!placement||rock.sticker)return;
+  controllerView?.model.markPlayed(rock.id);
+  const [horizontal,vertical,width,degrees]=placement;
+  const sticker=document.createElement('span');
+  sticker.className='played-sticker';sticker.setAttribute('aria-hidden','true');
+  sticker.style.left=(horizontal+.5)*100+'%';
+  sticker.style.top=(vertical+.5)*100+'%';
+  sticker.style.width=width*100+'%';
+  sticker.style.setProperty('--angle',degrees+'deg');
+  sticker.innerHTML=HIGHER_MARKUP;
+  rock.wrap.appendChild(sticker);rock.sticker=sticker;
+}
+function placeBoardKey(rock){
+  const {x,y,width,height}=controllerTarget(rock);
+  rock.wrap.style.width=width+'px';rock.wrap.style.height=height+'px';
+  rock.wrap.style.transform=`translate(${x}px,${y}px)`;
+}
+function enterDirectController(){
+  if(!controllerEntryReady||boardMode)return;
+  document.documentElement.classList.remove('controller-deep-link');
+  if(!OWNED){
+    document.body.classList.remove('is-controller-entry');
+    document.body.classList.toggle('is-controller-locked',!!controllerView);
+    showAccessRequirement(streetAccess);return;
+  }
+  directBoardActive=true;
+  stopAsteroids();document.body.classList.remove('is-controller-entry');
+  enterBoardMode();
+}
+window.addEventListener('totehm:controller-enter',enterDirectController);
+if(projectedBoard)window.__totehm_projection_form={
+ start(source){
+  if(!controllerEntryReady||!controllerView||boardMode||snapping||!Array.isArray(source)||source.length!==ROCKS.length)return null;
+  const poses=new Map();
+  for(const pose of source){
+   if(!pose||!Object.hasOwn(SIGNS,pose.id)||poses.has(pose.id)||
+     ![pose.x,pose.y,pose.width,pose.height,pose.rotation].every(Number.isFinite)||
+     pose.width<=0||pose.height<=0||
+     (pose.corners&&(!Array.isArray(pose.corners)||pose.corners.length!==4||
+       !pose.corners.every(point=>Number.isFinite(point?.x)&&Number.isFinite(point?.y)))))return null;
+   poses.set(pose.id,pose);
+  }
+  snapping=true;directBoardActive=true;firstPageActive=false;
+  stopAsteroids();document.body.classList.remove('is-controller-entry','is-street-front');
+  return new Promise(resolve=>assembleController(controllerView,{poses,resolve}));
+ },
+ finish(){
+  document.documentElement.classList.remove('ufo-board-entry');
+  if(!boardMode&&!document.body.classList.contains('is-controller-locked'))enterDirectController();
+ }
+};
+
+
+const rotatePrompt = document.getElementById('rotate-prompt');
+const isPortraitMobile = ()=>
+  window.matchMedia('(pointer:coarse) and (orientation:portrait)').matches;
+
+function enterBoardMode(){
+  firstPageActive=false;document.body.classList.remove('is-street-front');
+  if(!OWNED){showAccessRequirement(streetAccess);return;}
+  boardMode=true;document.body.classList.add('is-street-board');document.body.classList.remove('is-snapping','is-controller-locked');
+  controllerTotehmRequest=new AbortController();
+  loadControllerTotehm(controllerTotehmRequest.signal);
+  document.getElementById('street-access-status').textContent='';
+  sdiscStage.style.display='none';
+  sdiscBack.style.display='none';
+  sdiscTrig.style.display='none';
+  sdiscBoardClose.style.display='';
+  if(isPortraitMobile()) rotatePrompt.classList.add('active');
+  sdiscBoardClose.toggleAttribute('data-experience-close',directBoardActive&&embeddedFront);
+  sdiscBoardClose.setAttribute('aria-label',directBoardActive?'Return to the lounge':'Back to the story');
+  ROCKS.forEach(rock=>{
+    placeBoardKey(rock);
+    rock._boardClick=()=>launchXpFromDisc(rock);
+    rock.wrap.setAttribute('role','button');
+    rock.wrap.setAttribute('tabindex','0');
+    rock.wrap.setAttribute('aria-label',rock.id.replace(/_/g,' '));
+    rock._boardKey=event=>{
+      if(event.key!=='Enter'&&event.key!==' ')return;
+      event.preventDefault();event.stopPropagation();
+      if(event.repeat)return;
+      if(event.key==='Enter')rock._boardClick();
+      else if(!streetBusy&&OWNED){rock._spaceHeld=true;showKeyHold(rock,true);}
+    };
+    rock._boardKeyUp=event=>{
+      if(event.key!==' '||!rock._spaceHeld)return;
+      event.preventDefault();event.stopPropagation();rock._spaceHeld=false;
+      rock._boardClick();
+    };
+    rock.wrap.addEventListener('click',rock._boardClick);
+    rock.wrap.addEventListener('keydown',rock._boardKey);
+    rock.wrap.addEventListener('keyup',rock._boardKeyUp);
+    rock.wrap.onpointerdown=event=>{if(event.button===0&&event.isPrimary&&!streetBusy&&OWNED)showKeyHold(rock,true);};
+    const release=()=>{if(!rock._spaceHeld)showKeyHold(rock,false);};
+    rock.wrap.onpointerup=rock.wrap.onpointerleave=rock.wrap.onpointercancel=release;
+    rock.wrap.onblur=()=>{rock._spaceHeld=false;showKeyHold(rock,false);};
+  });
+  sdiscBoardClose.focus({preventScroll:true});
+}
+function exitBoardMode(){
+  boardMode=false;document.body.classList.remove('is-street-board','is-snapping');releaseController();
+  controllerTotehmRequest?.abort();
+  delete controllerTotehm.dataset.nom;
+  window.TOTEHM_MOT.setNom('');
+  rotatePrompt.classList.remove('active');
+  sdiscStage.style.display='';
+  sdiscBack.style.display='';
+  sdiscTrig.style.display='none';
+  sdiscBoardClose.style.display='none';
+  ROCKS.forEach(r=>{
+    r.img.style.filter=''; r.img.style.transform='rotate(0deg)';
+    r.wrap.onpointerdown=r.wrap.onpointerup=r.wrap.onpointerleave=r.wrap.onpointercancel=r.wrap.onblur=null;
+    r.wrap.classList.remove('is-key-down');r._spaceHeld=false;
+    r.sticker?.remove();r.sticker=null;
+    if(r._boardClick){ r.wrap.removeEventListener('click',r._boardClick); r._boardClick=null; }
+    if(r._boardKey){ r.wrap.removeEventListener('keydown',r._boardKey); r._boardKey=null; }
+    if(r._boardKeyUp){r.wrap.removeEventListener('keyup',r._boardKeyUp);r._boardKeyUp=null;}
+    r.wrap.removeAttribute('role'); r.wrap.removeAttribute('tabindex'); r.wrap.removeAttribute('aria-label');
+  });
+}
+function returnToStory(){
+  if(snapping)return;
+  if(streetBusy&&!cancelPendingArtwork())return;
+  if(directBoardActive){
+    if(!embeddedFront)location.assign('/lisbon-space');
+    return;
+  }
+  exitBoardMode();
+  sdiscStage.style.opacity=''; sdiscBack.style.opacity=''; sdiscTrig.style.opacity='';
+  sdiscTrig.style.display='';
+  resetRocks();
+  if(discoverOnly){
+    storyRevision++;sdiscLock=false;
+    firstPage.setReveal(1);showSdisc(SDSLIDES.length-1,true);
+  }else sdiscReset();
+  startAsteroids();
+  requestAnimationFrame(()=>sdiscStage.querySelector('.disc-block.active .btn-sig')?.focus({preventScroll:true}));
+}
+sdiscBoardClose.addEventListener('click',returnToStory);
+
+function reSnapToBoard(){
+  for(const rock of ROCKS){rock.wrap.style.transition='none';placeBoardKey(rock);}
+}
+
+function clearAssembly(){
+  assemblyRevision++;
+  if(assembly){
+    cancelAnimationFrame(assembly.frame);
+    removeEventListener('resize',assembly.resize);
+    const completed=assembly.complete;assembly.canvas.remove();assembly=null;
+    completed?.(false);
+  }
+  snapping=false;
+  sdiscStage.inert=sdiscBack.inert=sdiscTrig.inert=false;
+  document.body.classList.remove('is-snapping','is-controller-forming');
+}
+
+function assembleController(view,projection=null){
+  const canvas=document.createElement('canvas');canvas.id='controller-assembly';canvas.setAttribute('aria-hidden','true');
+  const context=canvas.getContext('2d');
+  function finish(){
+    view?.setAssembly();
+    if(assembly)assembly.complete=null;
+    clearAssembly();
+    if(projection){
+     document.documentElement.classList.remove('ufo-board-entry');
+     document.documentElement.classList.remove('controller-deep-link');
+     if(!OWNED)document.body.classList.add('is-controller-locked');
+    }
+    enterBoardMode();projection?.resolve(true);
+  }
+  if(!context||reducedMotion.matches){finish();return;}
+
+  const startingOpacity=projection?1:firstPage.getSignOpacity();
+  const crosswalkPaint=projection?createLisbonCrosswalkPaint():null;
+  const poses=projection?.poses??new Map(firstPage.getSigns().map(pose=>[pose.name,pose]));
+  const flights=ROCKS.map((rock,index)=>({rock,pose:poses.get(rock.id),index}));
+  const levels=new Map(),blendTime=175;
+  let elapsed=0,lastFrame=null,duration=0,canvasWidth,canvasHeight;
+  const mix=(a,b,amount)=>a+(b-a)*amount;
+  const unit=value=>Math.max(0,Math.min(1,value));
+  const smooth=value=>value*value*(3-2*value);
+
+  function artworkCorners(width,height,angle){
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    return [[-width/2,-height/2],[width/2,-height/2],[width/2,height/2],[-width/2,height/2]]
+      .map(([x,y])=>({x:x*cos-y*sin,y:x*sin+y*cos}));
+  }
+
+  function resize(){
+    const host=sdiscBg.getBoundingClientRect(),face=firstPage.canvas.getBoundingClientRect();
+    canvasWidth=host.width;canvasHeight=host.height;
+    const density=Math.min(devicePixelRatio,1.5);
+    canvas.width=Math.max(1,Math.round(canvasWidth*density));canvas.height=Math.max(1,Math.round(canvasHeight*density));
+    context.setTransform(canvas.width/canvasWidth,0,0,canvas.height/canvasHeight,0,0);
+    const scaleX=face.width/LISBON_FRONT_SIZE.width,scaleY=face.height/LISBON_FRONT_SIZE.height;
+    for(const flight of flights){
+      const {rock,pose,index}=flight,image=rock.img;
+      const largestSide=Math.max(image.naturalWidth,image.naturalHeight,1);
+      const target=view?.artworkTarget(rock.id)??controllerTarget(rock);
+      flight.from=projection?{
+        x:pose.x*innerWidth-host.left,y:pose.y*innerHeight-host.top,
+        width:pose.width*innerWidth,height:pose.height*innerHeight
+      }:{
+        x:face.left-host.left+pose.x*scaleX,y:face.top-host.top+pose.y*scaleY,
+        width:pose.size*scaleX*image.naturalWidth/largestSide,height:pose.size*scaleY*image.naturalHeight/largestSide
+      };
+      if(projection&&pose.corners){
+        const rectangle=artworkCorners(flight.from.width,flight.from.height,pose.rotation);
+        flight.perspective=pose.corners.map((point,i)=>({
+          x:(point.x-pose.x)*innerWidth-rectangle[i].x,
+          y:(point.y-pose.y)*innerHeight-rectangle[i].y
+        }));
+      }
+      flight.to={x:target.x-host.left+target.width/2,y:target.y-host.top+target.height/2,width:target.width,height:target.height};
+      const dx=flight.to.x-flight.from.x,dy=flight.to.y-flight.from.y,distance=Math.hypot(dx,dy);
+      const curve=Math.min(88,distance*.16)*(index%2?1:-1)/Math.max(distance,1);
+      flight.arcX=-dy*curve;flight.arcY=dx*curve;
+      flight.delay??=(index%6)*37+Math.min(122,distance*.18);
+      flight.travel??=820+Math.min(285,distance*.38);
+      duration=Math.max(duration,flight.delay+flight.travel+blendTime);
+    }
+    paint();
+  }
+
+  function paint(){
+    context.clearRect(0,0,canvasWidth,canvasHeight);levels.clear();
+    for(const {rock,pose,from,to,arcX,arcY,delay,travel,perspective} of flights){
+      const progress=unit((elapsed-delay)/travel),position=smooth(progress);
+      const dock=smooth(unit((elapsed-delay-travel)/blendTime));
+      if(dock>0)levels.set(rock.id,dock);
+      if(dock===1||!rock.img.naturalWidth)continue;
+      const arc=Math.sin(Math.PI*position);
+      const width=mix(from.width,to.width,position),height=mix(from.height,to.height,position);
+      context.save();
+      context.globalAlpha=mix(startingOpacity,1,smooth(unit(progress*1.9)))*(1-dock);
+      context.translate(mix(from.x,to.x,position)+arc*arcX,mix(from.y,to.y,position)+arc*arcY);
+      const image=rock.id==='crosswalk'&&crosswalkPaint?crosswalkPaint:rock.img;
+      const angle=pose.rotation*(1-position);
+      const distortion=perspective?1-smooth(unit(progress/.34)):0;
+      if(distortion>0){
+        const quad=artworkCorners(width,height,angle).map((point,i)=>({
+          x:point.x+perspective[i].x*distortion,y:point.y+perspective[i].y*distortion
+        }));
+        drawLisbonSignQuad(context,image,quad);
+      }else{
+        context.rotate(angle);
+        context.drawImage(image,-width/2,-height/2,width,height);
+      }
+      context.restore();
+    }
+    view?.setAssembly(levels);
+    assembly.progress=elapsed/duration;assembly.docking=levels.size;
+  }
+
+  function step(now){
+    if(!OWNED&&!projection){releaseController();showAccessRequirement(streetAccess);return;}
+    if(lastFrame!==null)elapsed+=Math.min(now-lastFrame,66);
+    lastFrame=now;
+    if(elapsed>=duration||reducedMotion.matches){finish();return;}
+    paint();assembly.frame=requestAnimationFrame(step);
+  }
+
+  assembly={canvas,resize,frame:0,progress:0,docking:0,complete:projection?.resolve??null,source:projection?'saucer':'discover'};
+  resize();sdiscBg.appendChild(canvas);
+  sdiscStage.inert=sdiscBack.inert=sdiscTrig.inert=true;
+  document.body.classList.add('is-snapping','is-controller-forming');
+  if(!view)addEventListener('resize',resize);
+  assembly.frame=requestAnimationFrame(step);
+}
+
+async function snapToBoard(){
+  await streetAccessReady;
+  if(!OWNED){showAccessRequirement(streetAccess);return false;}
+  if(snapping||boardMode)return false;
+  snapping=true;
+  const revision=++assemblyRevision;
+  const [view]=await Promise.all([prepareController(),firstPage.ready,...ROCKS.map(({img})=>img.decode().catch(()=>{}))]);
+  if(revision!==assemblyRevision)return false;
+  if(!OWNED){releaseController();showAccessRequirement(streetAccess);return false;}
+  stopAsteroids();assembleController(view);return true;
+}
+
+function showKeyHold(rock,down){
+  rock.wrap.classList.toggle('is-key-down',down);
+  controllerView?.feedback(rock.id,down);
+}
+
+function launchXpFromDisc(rock){
+  if(!boardMode||!OWNED||streetBusy){showKeyHold(rock,false);return false;}
+  lastPressedRock=rock;
+  const pressed=controllerView?.feedback(rock.id,'activate')||new Promise(resolve=>{
+    rock.wrap.classList.add('is-key-down');
+    setTimeout(()=>{rock.wrap.classList.remove('is-key-down');resolve();},reducedMotion.matches?110:240);
+  });
+  return launchXp(rock.id,{from:'disc',pressed});
+}
+
+function buildSdisc(sl,isLast){
+  const b=document.createElement('div'); b.className='disc-block';
+  sl.parts.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='t-futura';
+    setBrandedText(d, p.x);
+    b.appendChild(d);
+  });
+  if(!isLast)return b;
+  const btn=document.createElement('button');
+  btn.className='btn-sig'; btn.style.marginTop='14px';
+  btn.dataset.streetEnter='';
+  btn.textContent='Checking access…';btn.disabled=true;
+  btn.addEventListener('click',async()=>{
+    await streetAccessReady;
+    if(streetAccess.state==='error'){await refreshStreetPermission();if(!OWNED){showAccessRequirement(streetAccess);return;}}
+    if(!OWNED){navigateStreetExperience('/paper');return;}
+    if(requestedBoard&&controllerEntryReady){await prepareController();enterDirectController();}
+    else snapToBoard();
+  });
+  b.appendChild(btn);
+  return b;
+}
+SDSLIDES.forEach((sl,index)=>{const block=buildSdisc(sl,index===SDSLIDES.length-1);block.classList.toggle('is-first',index===0);sdiscStage.appendChild(block);document.getElementById('sdisc-rail').appendChild(document.createElement('span'));});
+refreshStreetAccessUI=()=>{
+  document.querySelectorAll('[data-street-enter]').forEach(button=>{
+    button.disabled=streetAccess.state==='checking';
+    button.dataset.access=streetAccess.state;
+    if(streetAccess.state==='error'){button.textContent='Try access again';button.setAttribute('aria-label','Retry access verification');}
+    else if(streetAccess.state==='checking'){button.textContent='Checking access…';}
+    else{button.textContent='PLAY THE LISBON STREETS';button.setAttribute('aria-label','Play the Lisbon Streets');}
+  });
+};
+function showAccessRequirement(access){
+  if(snapping)releaseController();
+  if(requestedBoard&&firstPageActive){firstPageActive=false;document.body.classList.remove('is-street-front');}
+  else beginStreetDiscover({immediate:true});
+  launchRevision++;cancelPreparing();clearArtworkSequence();resumeVideo=null;streetBusy=false;activeSign=null;playAttempted=false;
+  vid.pause();vid.removeAttribute('src');vid.load();stopVidBox();showArtwork(false);
+  vidWrap.classList.remove('in');document.getElementById('xp-label').classList.remove('in');
+  if(boardMode)exitBoardMode();
+  document.body.classList.remove('is-controller-entry');
+  sdiscStage.style.display='';sdiscStage.style.opacity='';sdiscBack.style.display='';sdiscBack.style.opacity='';sdiscTrig.style.display='';
+  document.getElementById('street-access-status').textContent=access.state==='error'?'Access could not be verified. Try again.':'A Totehmpaper is required to enter. Get Higher through Stoner first.';
+  storyRevision++;showSdisc(SDSLIDES.length-1,true);refreshStreetAccessUI();
+}
+revokeStreetPlayback=()=>{if(activeSign||boardMode||snapping||streetBusy)showAccessRequirement(streetAccess);};
+refreshStreetAccessUI();
+
+let sdiscCur=0, sdiscLock=false,storyRevision=0;
+const SD_FADE=650;
+
+function showSdisc(i,instant){
+  document.querySelectorAll('#sdisc-rail span').forEach((dot,n)=>dot.classList.toggle('on',n===i));
+  sdiscTrig.classList.toggle('gone',i===SDSLIDES.length-1);
+  sdiscTrig.inert=i===SDSLIDES.length-1;
+  sdiscStage.querySelectorAll('.disc-block').forEach((b,idx)=>{
+    if(idx===i){
+      if(instant)b.classList.add('instant');
+      b.classList.add('active');
+      requestAnimationFrame(()=>{
+        b.classList.add('show');
+        if(instant)requestAnimationFrame(()=>b.classList.remove('instant'));
+      });
+    } else {
+      b.classList.remove('show');
+      if(instant)b.classList.remove('active');else setTimeout(()=>b.classList.remove('active'),SD_FADE);
+    }
+  });
+  sdiscCur=i;
+
+}
+function sdiscReset(){
+  firstPageActive=true;firstPage.setReveal(0);document.body.classList.add('is-street-front');
+  const revision=++storyRevision;sdiscLock=false;
+  sdiscStage.querySelectorAll('.disc-block').forEach(b=>b.classList.remove('show','active','instant'));
+  sdiscTrig.classList.remove('gone');sdiscTrig.inert=false;
+  sdiscCur=0;
+  requestAnimationFrame(()=>{if(revision===storyRevision)showSdisc(0,true);});
+}
+function sdiscNext(){
+  if(firstPageActive){beginStreetDiscover();return;}
+  if(boardMode||snapping||streetBusy||sdiscLock||sdiscCur>=SDSLIDES.length-1)return;
+  sdiscLock=!reducedMotion.matches;showSdisc(sdiscCur+1,reducedMotion.matches);if(sdiscLock)setTimeout(()=>sdiscLock=false,SD_FADE);
+}
+function sdiscPrev(){
+  if(boardMode||snapping||streetBusy||sdiscLock||sdiscCur<=0)return;
+  sdiscLock=!reducedMotion.matches;showSdisc(sdiscCur-1,reducedMotion.matches);if(sdiscLock)setTimeout(()=>sdiscLock=false,SD_FADE);
+}
+
+/* démarrage */
+resetRocks(); sdiscReset(); startAsteroids();
+if(discoverOnly&&!embeddedFront)beginStreetDiscover();
+let controllerPreview=null;
+if(requestedBoard&&!discoverOnly){
+  document.body.classList.add('is-controller-entry');
+  stopAsteroids();controllerPreview=prepareController({preview:true});
+}
+streetAccessReady.then(async access=>{
+  refreshStreetAccessUI();
+  if(discoverOnly)return;
+  if(directSign){if(access.owned){stopAsteroids();launchXp(directSign,{immediate:true});}else showAccessRequirement(access);}
+  else if(requestedBoard){
+    await controllerPreview;
+    if(projectedBoard)await Promise.all(ROCKS.map(({img})=>img.decode().catch(()=>{})));
+    controllerEntryReady=true;
+    if(!embeddedFront)enterDirectController();
+  }
+});
+
+const fromPaper=window.parent!==window&&new URLSearchParams(location.search).get('from')==='paper';
+sdiscBack.addEventListener('click',()=>{
+ if(fromPaper)parent.postMessage({type:'totehm-close-paper-street'},location.origin);
+ else window.location.href='/lisbon-space';
+});
+sdiscTrig.addEventListener('click',sdiscNext);
+
+let sdWlLock=false;
+window.addEventListener('wheel',e=>{
+  if(sdWlLock)return; sdWlLock=true; setTimeout(()=>sdWlLock=false,700);
+  if(e.deltaY>0) sdiscNext(); else sdiscPrev();
+},{passive:true});
+let sdTY=0;
+window.addEventListener('touchstart',e=>{sdTY=e.changedTouches[0].screenY;},{passive:true});
+window.addEventListener('touchend',e=>{
+  const dy=e.changedTouches[0].screenY-sdTY;
+  if(dy<-50) sdiscNext(); else if(dy>50) sdiscPrev();
+},{passive:true});
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(['ArrowDown','ArrowRight','PageDown'].includes(e.key)||e.key===' '&&!e.target.closest('a,button')){e.preventDefault();sdiscNext();}
+  else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();sdiscPrev();}
+  else if(e.key==='Escape'){
+    if(xp.classList.contains('up')) comeBack();
+    else if(cancelPendingArtwork()) e.preventDefault();
+    else if(boardMode){if(directBoardActive)sdiscBoardClose.click();else returnToStory();}
+    else if(!snapping){if(embeddedFront||fromPaper)sdiscBack.click();else window.location.href='/lisbon-space';}
+  }
+});
+
+function pauseHiddenVideo(){
+  if(!resumeVideo && xp.classList.contains('up') && !vid.paused && !vid.ended) resumeVideo=vid.currentSrc || vid.src;
+  vid.pause();
+}
+function syncMotion(){
+  if(reducedMotion.matches || document.hidden){ stopAsteroids(); stopVidBox(); }
+  else if(!boardMode && !assembly) startAsteroids();
+  if(boardMode)controllerView?.draw();
+  if(document.hidden) pauseHiddenVideo();
+  else {
+    const source=resumeVideo; resumeVideo=null;
+    if(source && xp.classList.contains('up') && source===(vid.currentSrc || vid.src) && vid.paused && !vid.ended){
+      vid.play().catch(()=>{vid.controls=true;});
+    }
+    if(xp.classList.contains('up') && !xp.dataset.sequence && !reducedMotion.matches) startVidBox();
+  }
+}
+reducedMotion.addEventListener('change',syncMotion);
+document.addEventListener('visibilitychange',syncMotion);
+window.addEventListener('pagehide',event=>{stopAsteroids();stopVidBox();pauseHiddenVideo();cancelPendingArtwork();if(!event.persisted)releaseController();});
+window.addEventListener('pageshow',syncMotion);
+window.__totehm_lisbon=()=>({
+  build:BUILD,step:sdiscCur,readingTransition:sdiscLock,board:boardMode,rocks:ROCKS.length,moving:!!frontRaf,firstPage:firstPage.diagnostics(),firstPageActive,
+  controller:controllerView?.model.diagnostics()||null,directBoard:directBoardActive,keyFeedback:controllerView?.feedbackState()||null,
+  snapping,assembly:assembly&&{signs:ROCKS.length,progress:assembly.progress,docking:assembly.docking,source:assembly.source},reduced_motion:reducedMotion.matches,visible:!document.hidden,
+  artwork:xp.classList.contains('up')&&xp.dataset.sequence!=='phrase',auth:false,
+  sequence:xp.classList.contains('up')?xp.dataset.sequence||'direct':null,
+  typewriter:{typed:typedGlyphs,total:phraseLength},
+  activeSign,directSign,fromSpace,playAttempted,playbackBlocked,videoMuted:vid.muted,
+  access:{state:streetAccess.state,owned:OWNED},mediaState,discoverOnly,requestedBoard,privateMedia:true,
+  discoverFormat:'fullscreen-readable',discoverSlides:SDSLIDES.length,teaser:true,teaserHref:document.getElementById('xp-get-higher').getAttribute('href')
+});
+}
+
+window.__totehm_space_identity=()=>({build:'2026-11-15-single-space-identity',centralAuthority:'totehm.com',localEmailForms:document.querySelectorAll('input[type=email]').length,legacyPanels:document.querySelectorAll('#conn-bar,#member-window').length});
+</script>
+<script>
+/* ══ LA NOMENCLATURE DU VERSO — copié de tools/totehm_name.js dans chaque page (jamais importé) ══
+   Le NOM d'un TOTEHM se pose sur son verso EN BLOC CARRÉ, mesuré, jamais en pleine page.
+   ⚠️ 14/11 (Wah) : « les lettres par rapport au verso sont beaucoup trop grosses et c'est très moche. Je veux
+   quelque chose de littéralement plus CARRÉ : un bloc de lettres carré, mais pas trop gros par rapport au
+   verso. S'il n'y a pas assez de lettres, une ligne centrée ; s'il y en a beaucoup, un peu plus petites. »
+   Le 12/11, le nom remplissait 91 % du carré : une ligne montait à 34 % du côté en lettres, un nom de 24
+   lettres à 22 % — des lettres de 50 px sur un papier de 232. Trop. La règle, la même partout :
+
+     1 – 5 lettres  → UNE LIGNE, centrée, lettres plafonnées à 20 % du côté
+     6 – 25         → UN BLOC PARFAITEMENT CARRÉ, sur une GRILLE : on choisit le nombre de colonnes dont le bloc
+                      naturel est le plus proche d'un carré (une lettre est plus haute que large), puis on
+                      ÉTIRE les cases pour que le bloc soit exactement carré — chaque colonne et chaque ligne
+                      a la même taille, chaque lettre est centrée dans sa case. Les cases laissées vides par la
+                      dernière ligne sont des POINTS : le carré se lit même incomplet
+     26 +           → 25 lettres, la suite en ·
+
+   ⚠️ 14/11 (Wah : « parfaitement carré et ALIGNÉ ») : plus aucun décalage de lettre, plus de dernière ligne
+   centrée de travers — lecture gauche → droite, haut → bas, tout tombe sur la grille. Le bloc tient dans 58 %
+   du côté au plus : plus il y a de lettres, plus elles sont petites, et jamais plus de 20 % du côté.
+   Quantico n'a pas de chasse fixe : on MESURE (un étalon caché), jamais on ne devine.
+   Les lettres sont dessinées à 24 px et mises à l'échelle : une position et une taille s'animent ensemble,
+   en `transform` seul, donc sans reflow — c'est ce qui permet au nom de se reformer en UNE ligne sans coupure. */
+window.TOTEHM_NOM = (() => {
+  const BASE = 24, MAX = 25, LIGNE = 5;                 /* au plus LIGNE lettres : une ligne */
+  const BLOC = .58, CAP = .20;                          /* le bloc = 58 % du côté ; une lettre ≤ 20 % du côté */
+  const CASE_W = 1.12, CASE_H = 1.18;                   /* la case d'une lettre, en em : un peu d'air, et la hauteur de ligne */
+  let etalon = null, cache = Object.create(null);
+
+  function mesurer(txt){
+    if (!txt) return 0;
+    if (cache[txt] != null) return cache[txt];
+    if (!etalon){
+      etalon = document.createElement('span');
+      etalon.setAttribute('aria-hidden', 'true');
+      etalon.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;visibility:hidden;'
+        + "font:400 " + BASE + "px 'Quantico',sans-serif;letter-spacing:.04em";
+      document.body.appendChild(etalon);
+    }
+    etalon.textContent = txt;
+    return (cache[txt] = etalon.getBoundingClientRect().width);
+  }
+  /* les polices arrivent après la première peinture : tout ce qui a été mesuré avant est faux */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cache = Object.create(null); });
+
+  /* Le nombre de colonnes qui fait le bloc le plus CARRÉ. `lw` = la largeur de la plus large lettre, en em.
+     score = l'écart de forme (|ln(largeur/hauteur)|) + un peu de cases vides : à égalité, le bloc plein gagne. */
+  function colonnes(N, lw){
+    let meilleur = 1, score = Infinity;
+    for (let C = 2; C <= N; C++){
+      const R = Math.ceil(N / C), W = C * lw * CASE_W, H = R * CASE_H, vides = C * R - N;
+      const sc = Math.abs(Math.log(W / H)) + .12 * vides / (C * R);
+      if (sc < score - 1e-9){ score = sc; meilleur = C; }
+    }
+    return meilleur;
+  }
+
+  function plan(nom, lw){
+    const tout = Array.from((nom || '').trim());
+    if (!tout.length) return null;
+    const L = tout.slice(0, MAX);
+    if (tout.length > MAX) L[MAX - 1] = '·';
+    const N = L.length;
+    if (N <= LIGNE) return { L, N, C:N, R:1, cells:L.map((c, i) => ({ c, col:i, row:0 })) };
+    const C = colonnes(N, lw || .66), R = Math.ceil(N / C), cells = [];
+    for (let i = 0; i < N; i++) cells.push({ c:L[i], col:i % C, row:Math.floor(i / C) });
+    return { L, N, C, R, cells };
+  }
+  /* Peint le nom dans `hote` (un carré de `S` px, positionné). Rend la taille de lettre obtenue. */
+  function poser(hote, nom, S, opt){
+    const o = opt || {};
+    hote.textContent = '';
+    hote.removeAttribute('data-nom');
+    const tout = Array.from((nom || '').trim());
+    if (!tout.length || !S) return 0;
+    const L0 = tout.slice(0, MAX); if (tout.length > MAX) L0[MAX - 1] = '·';
+    let large = 0; for (const c of L0) large = Math.max(large, mesurer(c));
+    const lw = large / BASE, p = plan(nom, lw), cap = S * CAP, T = S * BLOC;
+    let px, place, bw, bh;
+    if (p.R === 1){
+      const w = mesurer(p.L.join('')) / BASE;            /* la ligne entière, en em */
+      px = Math.min(cap, T / w);
+      bw = w * px; bh = px;
+      let x = (S - bw) / 2;
+      place = c => { const r = [x, S / 2 - px * .36]; x += mesurer(c) * px / BASE; return r; };
+    } else {
+      /* la taille de lettre : ce qui tient dans 58 % du côté, plafonné à 20 % ; PUIS le côté du bloc, exactement
+         carré : il est le plus grand des deux côtés naturels, et les cases s'étirent à cette mesure. */
+      const W = p.C * lw * CASE_W, H = p.R * CASE_H;
+      px = Math.min(cap, T / W, T / H);
+      const B = Math.max(W, H) * px;
+      bw = B; bh = B;
+      const cw = B / p.C, ch = B / p.R, x0 = (S - B) / 2, y0 = (S - B) / 2;
+      place = (c, i) => {
+        const k2 = p.cells[i];
+        return [x0 + (k2.col + .5) * cw - mesurer(c) * px / BASE / 2, y0 + (k2.row + .5) * ch - px * .36];
+      };
+    }
+    const e = px / BASE;
+    p.L.forEach((c, i) => {
+      const [x, y] = place(c, i);
+      const el = document.createElement('span');
+      el.className = 'tn-l'; el.textContent = c;
+      el.dataset.gx = x.toFixed(2); el.dataset.gy = y.toFixed(2); el.dataset.gs = e.toFixed(4);
+      el.style.transform = 'translate(' + el.dataset.gx + 'px,' + el.dataset.gy + 'px) scale(' + el.dataset.gs + ')';
+      hote.appendChild(el);
+    });
+    /* les cases vides du bloc : des POINTS, comme les trous d'une carte perforée — le carré se lit même incomplet */
+    if (p.R > 1){
+      const cw = bw / p.C, ch = bh / p.R, x0 = (S - bw) / 2, y0 = (S - bh) / 2;
+      hote.dataset.cols = p.C; hote.dataset.rows = p.R; hote.dataset.bloc = bw.toFixed(2);
+      if (o.vides !== false) for (let k = p.N; k < p.C * p.R; k++){
+        const d = document.createElement('i');
+        d.className = 'tn-v';
+        d.style.left = (x0 + ((k % p.C) + .5) * cw).toFixed(2) + 'px';
+        d.style.top = (y0 + (Math.floor(k / p.C) + .5) * ch).toFixed(2) + 'px';
+        hote.appendChild(d);
+      }
+    } else { delete hote.dataset.cols; delete hote.dataset.rows; delete hote.dataset.bloc; }
+    hote.setAttribute('data-nom', nom);
+    return px;
+  }
+
+  /* LE RETOUR À LA LIGNE — les MÊMES lettres glissent de leur case vers `cibles` (une position par lettre,
+     en px dans le repère de l'hôte) : aucune n'apparaît, aucune ne disparaît. Sans cibles, elles rentrent
+     dans leur case. C'est ce qui fait du nom reformé une TRANSFORMATION et non un autre écran. */
+  function ligner(hote, cibles){
+    const lts = hote.querySelectorAll('.tn-l');
+    hote.classList.toggle('is-ligne', !!cibles);
+    lts.forEach((el, i) => {
+      const t = cibles && cibles[i];
+      el.style.transform = t
+        ? 'translate(' + t.x.toFixed(2) + 'px,' + t.y.toFixed(2) + 'px) scale(' + (t.s).toFixed(4) + ')'
+        : 'translate(' + el.dataset.gx + 'px,' + el.dataset.gy + 'px) scale(' + el.dataset.gs + ')';
+    });
+  }
+  return { poser, ligner, plan, mesurer, BASE };
+})();
+</script>
+<script>
+/* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.js dans chaque page (jamais importé) ══
+   ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
+   Totehm par le logo totehm. À la place, sélectionne seulement les textes TOTEHM les plus stratégiques et
+   brandés = les endroits qui posent le moins de problème dans la structure globale, comme celui du texte de
+   découverte de la vue Higher GPT, "Your Totehm in chatgpt" : là, changer le texte par le logo a du sens.
+   Sinon, remets le texte. Et ceux que tu gardes doivent être AGRANDIS. »
+
+   DONC LA RÈGLE EST INVERSÉE : plus aucun parcours de la page. La pièce ne se pose QUE dans un nœud que la
+   page MARQUE `data-tw`, et nulle part ailleurs. Un texte non marqué reste le mot écrit, partout, dans les
+   quatre domaines. Les trois endroits retenus aujourd'hui :
+     · com/totehm.html  `#chatgpt-title` — « YOUR TOTEHM IN CHATGPT » (celui que Wah nomme)
+     · com + club       la définition d'un spot — « A spot is your TOTEHM Habit in action… »
+     · com/creator.html « Read <nom>'s whole TOTEHM » — la phrase qui vend l'abonnement
+   Pour en ajouter un : `data-tw` sur le nœud qui porte la phrase. Rien d'autre.
+
+   CE QUI NE CHANGE PAS : le mot reste dans le document, hors écran (`.tw-s`) — la page se lit à la voix,
+   se cherche au clavier, et un test qui lit `textContent` trouve le même texte qu'avant.
+   CE QUI N'EST JAMAIS TOUCHÉ, même sous `data-tw` : ce que le membre a ÉCRIT (une box, une mini-box, son
+   nom, un champ), une adresse (`totehm.com`), un mot qui continue (`TOTEHMIZE`), et tout nœud `data-notw`.
+   UNE SEULE BOUCLE pour toute la page, et l'angle (`--tw-th`) se pose sur chaque pièce VISIBLE, jamais sur `:root`.
+   ⚠️ 16/11, mesuré (téléphone simulé, processeur ÷4) : posé sur `:root` à chaque image, il invalidait le style de
+   TOUTE la page — 1,5 s de recalcul pendant le déploiement du TOTEHM, 21 à 25 images/s, « des à-coups » (Wah).
+   Sur les pièces seules : 56 à 60 images/s. Une pièce hors de l'écran (ou dans une couche cachée) ne reçoit rien
+   (`IntersectionObserver`) ; la boucle s'arrête sans pièce visible, sans nom, onglet caché, ou en mouvement réduit
+   (la pièce est alors posée sur son verso).
+   La taille vient de la POLICE héritée (`getComputedStyle`), jamais de `clientWidth` : mesurer la boîte
+   forcerait un calcul de mise en page à chaque peinture de la liste du Totehm. */
+window.TOTEHM_MOT = (() => {
+  /* ⚠️ K DOIT RESTER ÉGAL À `--tw-k` DE totehm_word.css (la taille de la pièce, en em). */
+  const MOT = 'TOTEHM', NM = MOT.length, K = 2.2;
+  const SAUT = /^(SCRIPT|STYLE|TITLE|TEXTAREA|INPUT|SELECT|OPTION|CODE|PRE|NOSCRIPT|IFRAME|CANVAS|VIDEO|AUDIO|IMG|SVG)$/;
+  /* les classes de ce que le MEMBRE a écrit, et celles de la pièce elle-même */
+  const CL = ['tw', 'v-name', 'v-int', 'mini', 'mini-t', 'mi', 'nm', 'tn-l', 'mc', 'sl-name', 'ms-w', 'ns-mot'];
+  const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+  const diag = { mots:0, pieces:0, passes:0, hotes:0, nom:'' };
+  const cache = new Map();
+  let nom = '', neuves = [], vivantes = new Set(), rafP = 0, raf = 0, th = 180, om = 0, last = 0, tmr = 0, aFaire = [];
+  /* les pièces À L'ÉCRAN : elles seules tournent (sans IntersectionObserver, toutes) */
+  const vues = new Set(), angle = () => th.toFixed(2) + 'deg';
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(l => {
+    for(const e of l){ if(e.isIntersecting){ vues.add(e.target); e.target.style.setProperty('--tw-th', angle()); } else vues.delete(e.target); }
+    relancer();
+  }) : null;
+  const suivre = p => { vivantes.add(p); if(io) io.observe(p); else vues.add(p); };
+
+  /* ── où le mot se trouve dans un texte ───────────────────────────────── */
+  function places(s){
+    const u = s.toUpperCase(), out = [];
+    for(let i = 0;;){
+      const a = u.indexOf(MOT, i); if(a < 0) break;
+      const b = a + NM; i = b;
+      if(a > 0 && /[\w/@.\-]/.test(s[a - 1])) continue;        /* www.totehm · /@totehm · un mot collé */
+      const ap = s.slice(b, b + 2);
+      if(/^[\w\-]/.test(ap)) continue;                          /* TOTEHMIZE · totehm-link */
+      if(/^\.[A-Za-z]/.test(ap)) continue;                      /* totehm.com · totehm.space */
+      out.push(a);
+    }
+    return out;
+  }
+  /* ── ce qu'on ne traverse jamais ─────────────────────────────────────── */
+  function saute(el){
+    if(!el || el.nodeType !== 1) return false;
+    if(el.namespaceURI && el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return true;
+    if(SAUT.test(el.tagName)) return true;
+    if(el.isContentEditable || el.hasAttribute('contenteditable')) return true;
+    if(el.hasAttribute('data-notw') || el.hasAttribute('data-nom') || el.hasAttribute('data-edit')) return true;
+    if(el.id === 'member-txt' || el.id === 'ast-name') return true;
+    const c = el.classList;
+    for(let i = 0; i < CL.length; i++) if(c.contains(CL[i])) return true;
+    return false;
+  }
+
+  /* ── la pièce ────────────────────────────────────────────────────────── */
+  function piece(mot){
+    const s = document.createElement('span');
+    s.className = 'tw';
+    s.innerHTML = '<span class="tw-s">' + mot + '</span><span class="tw-p" aria-hidden="true">'
+      + '<span class="tw-f tw-r"></span><span class="tw-f tw-b"></span></span>';
+    diag.pieces++;
+    return s;
+  }
+  function remplacer(t){
+    const s = t.nodeValue;
+    if(!s || s.length < NM || !t.parentNode) return;
+    const occ = places(s); if(!occ.length) return;
+    const frag = document.createDocumentFragment();
+    let k = 0;
+    for(const a of occ){
+      if(a > k) frag.appendChild(document.createTextNode(s.slice(k, a)));
+      const p = piece(s.substr(a, NM));
+      frag.appendChild(p); neuves.push(p); suivre(p);
+      k = a + NM;
+    }
+    if(k < s.length) frag.appendChild(document.createTextNode(s.slice(k)));
+    t.parentNode.replaceChild(frag, t);
+    diag.mots += occ.length;
+    planifier();
+  }
+  function parcourir(n){
+    if(!n) return;
+    if(n.nodeType === 3) return remplacer(n);
+    if(n.nodeType !== 1 || saute(n)) return;
+    const kids = n.childNodes, l = [];
+    for(let i = 0; i < kids.length; i++) l.push(kids[i]);
+    for(const k of l){ if(k.nodeType === 3) remplacer(k); else if(k.nodeType === 1) parcourir(k); }
+  }
+  /* LES HÔTES, et eux seuls : `data-tw`, où qu'il soit (y compris sur le nœud donné lui-même). */
+  function hotes(racine){
+    const out = [];
+    if(!racine) return out;
+    if(racine.nodeType === 1){
+      if(racine.hasAttribute && racine.hasAttribute('data-tw')) out.push(racine);
+      racine.querySelectorAll && racine.querySelectorAll('[data-tw]').forEach(e => out.push(e));
+    }
+    return out;
+  }
+  function poserDans(racine){
+    const l = hotes(racine);
+    for(const e of l){ if(e.dataset.twFait === '1') continue; e.dataset.twFait = '1'; diag.hotes++; parcourir(e); }
+  }
+
+  /* ── le verso : le nom, par la nomenclature du TOTEHM ────────────────── */
+  function dessinNom(S){
+    const cle = nom + '|' + Math.round(S);
+    let h = cache.get(cle);
+    if(h != null) return h;
+    const tmp = document.createElement('span');
+    if(window.TOTEHM_NOM) window.TOTEHM_NOM.poser(tmp, nom, S);
+    else {
+      /* sans la nomenclature dans la page : une ligne, ajustée, jamais une devinette de grille */
+      const l = Array.from(nom).slice(0, 16), px = Math.max(3, Math.min(S * .34, S * .82 / Math.max(1, l.length * .62)));
+      const e = document.createElement('span');
+      e.className = 'tn-l'; e.textContent = l.join('');
+      e.style.cssText = 'left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(' + (px / 24).toFixed(4) + ')';
+      tmp.appendChild(e);
+    }
+    /* ⚠️ LA LETTRE N'EST PAS DU TEXTE DU DOCUMENT · 12/11. Posée en nœud de texte, elle entrait dans le
+       `textContent` de la phrase : « your TOTEHMwah Habit… ». Elle passe donc en `data-c` et c'est le CSS
+       qui la dessine (`content:attr(data-c)`) — un contenu généré ne compte dans aucun `textContent`, ni
+       dans une recherche de page, ni dans un test. Le mot hors écran (`.tw-s`) reste le seul texte. */
+    tmp.querySelectorAll('.tn-l').forEach(e => { e.setAttribute('data-c', e.textContent || ''); e.textContent = ''; });
+    h = tmp.innerHTML;
+    if(cache.size > 40) cache.clear();
+    cache.set(cle, h);
+    return h;
+  }
+  function habiller(el, S){
+    const dos = el.querySelector('.tw-b'); if(!dos) return;
+    el.classList.toggle('is-plat', !nom);
+    if(!nom || !S){ if(dos.firstChild) dos.textContent = ''; dos.removeAttribute('data-vu'); return; }
+    const cle = nom + '|' + Math.round(S);
+    if(dos.getAttribute('data-vu') === cle) return;
+    dos.innerHTML = dessinNom(S);
+    dos.setAttribute('data-vu', cle);
+  }
+  function planifier(){ if(!rafP) rafP = requestAnimationFrame(poser); }
+  function poser(){
+    rafP = 0;
+    const l = neuves; neuves = [];
+    if(!l.length){ relancer(); return; }
+    /* les tailles d'abord (calcul de style), les écritures ensuite : jamais entrelacées */
+    const t = l.map(e => e.isConnected ? parseFloat(getComputedStyle(e).fontSize) * K || 0 : 0);
+    l.forEach((e, i) => { if(t[i]) habiller(e, t[i]); });
+    diag.passes++; relancer();
+  }
+
+  /* ── la rotation, une pour toute la page ─────────────────────────────── */
+  function boucle(now){
+    raf = 0;
+    const dt = Math.min(.05, Math.max(0, (now - (last || now)) / 1000)); last = now;
+    const s = Math.sin(th * Math.PI / 180), nat = 22 * (.34 + .66 * s * s);   /* 22°/s de face : ~24 s le tour */
+    om += (nat - om) * (1 - Math.exp(-dt / 1.6));
+    th += om * dt; if(th > 3600) th %= 360;
+    const a = angle();
+    for(const p of vues){ if(p.isConnected) p.style.setProperty('--tw-th', a); else vues.delete(p); }
+    if(vif()) raf = requestAnimationFrame(boucle);
+  }
+  const vif = () => !!nom && !document.hidden && !RM.matches && vues.size > 0;
+  function relancer(){
+    for(const p of vivantes) if(!p.isConnected){ vivantes.delete(p); vues.delete(p); if(io) io.unobserve(p); }
+    if(!raf && vif()){ last = 0; raf = requestAnimationFrame(boucle); }
+  }
+  document.addEventListener('visibilitychange', relancer);
+
+  /* ── le nom : la page peut le dire, sinon il se trouve tout seul ─────── */
+  /* ⚠️ LE NOM NE SE LIT QUE SUR UN COIN CONNECTÉ · 12/11, mesuré EN PRODUCTION sur figher.club.
+     `#member-txt` existe aussi DÉCONNECTÉ : il porte alors le libellé du bouton, et le verso de chaque
+     pièce affichait « CONNECT WITH MY TOTEHM ». La marque `is-in` (posée par la page quand le membre est
+     là) est donc la condition, et on lit le nom comme `member_corner.js` : `#member-txt`, sinon le texte
+     écrit à même le bouton, sinon son dernier enfant. Sans coin connecté : `#ast-name` (com), puis un
+     `[data-nom]`, que seule la nomenclature pose — et jamais un libellé. */
+  function trouver(){
+    const mc = document.querySelector('.mc.is-in');
+    if(mc){
+      const t = mc.querySelector('#member-txt');
+      let v = t ? (t.textContent || '').trim() : '';
+      if(!v){ for(const n of mc.childNodes) if(n.nodeType === 3) v += n.nodeValue; v = v.trim(); }
+      if(!v){ const d = mc.querySelector(':scope > span:not(.mcp)'); v = d ? (d.textContent || '').trim() : ''; }
+      if(v) return v;
+    }
+    const a = document.getElementById('ast-name');
+    if(a && (a.textContent || '').trim()) return (a.textContent || '').trim();
+    const g = document.querySelector('[data-nom]');
+    if(g && (g.getAttribute('data-nom') || '').trim()) return (g.getAttribute('data-nom') || '').trim();
+    return '';
+  }
+  function setNom(n){
+    const v = String(n || '').trim();
+    if(v === nom) return;
+    nom = v; diag.nom = v; cache.clear();
+    for(const p of vivantes){ if(!p.isConnected){ vivantes.delete(p); continue; }
+      const d = p.querySelector('.tw-b'); if(d) d.removeAttribute('data-vu');
+      neuves.push(p); }
+    planifier();
+  }
+
+  /* ── les hôtes qui arrivent après : un seul observateur, amorti ──────── */
+  function vider(){
+    tmr = 0;
+    const l = aFaire; aFaire = [];
+    for(const n of l){ if(n.isConnected) poserDans(n); }
+    setNom(trouver());
+  }
+  function observer(){
+    if(typeof MutationObserver !== 'function') return;
+    new MutationObserver(list => {
+      for(const m of list){
+        /* ⚠️ UN TEXTE QUI ARRIVE (`textContent = …`) change le NOM : le nœud de texte ajouté compte, par son
+           parent — sans lui, le coin membre qui se remplit (« wah » après « CONNECT… ») n'était jamais relu. */
+        if(m.type === 'childList'){ for(const n of m.addedNodes){ if(n.nodeType === 1) aFaire.push(n); else if(n.parentNode) aFaire.push(n.parentNode); } }
+        else if(m.target && m.target.nodeType === 1) aFaire.push(m.target);
+        else if(m.target && m.target.parentNode) aFaire.push(m.target.parentNode);
+      }
+      if(aFaire.length && !tmr) tmr = setTimeout(vider, 60);
+    }).observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  function demarrer(){
+    if(!document.body) return;
+    poserDans(document.body);
+    setNom(trouver());
+    observer();
+    document.fonts?.ready?.then(() => {                       /* mesuré avant la vraie police = faux */
+      cache.clear();
+      for(const p of vivantes){ const d = p.querySelector('.tw-b'); if(d) d.removeAttribute('data-vu'); neuves.push(p); }
+      planifier();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer, { once:true }); else demarrer();
+  const api = { scan:poserDans, setNom, nom:() => nom,
+                etat:() => Object.assign({ vivantes:vivantes.size, vues:vues.size, tourne:!!raf }, diag) };
+  window.__totehm_mot = api.etat;
+  return api;
+})();
+/* ══ fin LE MOT TOTEHM ══ */
+</script>
+</body>
+</html>

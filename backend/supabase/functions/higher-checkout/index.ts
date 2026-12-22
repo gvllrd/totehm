@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, SITE_SPACE } from "../_shared/origins.ts";
-import { paperCheckout } from "../_shared/paper-checkout.ts";
+import { paperCheckout, paperReturnSite } from "../_shared/paper-checkout.ts";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
     return json({ error: "consent_version_required" }, 400);
   }
 
-  const result = await paperCheckout(admin, user.id, null, body.consent_version);
+  const result = await paperCheckout(admin, user.id, null, body.consent_version,
+    paperReturnSite(req.headers.get("origin")));
   return json(result.body, result.status);
 });

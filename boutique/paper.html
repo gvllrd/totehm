@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Discover the numbered TOTEHM Paper, the Stoner method, and what you can do with your TOTEHM.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>TOTEHM Paper · TOTEHM.SPACE</title>
+  <link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/paper.css">
+</head>
+<body>
+  <header>
+    <a class="wordmark" href="/gallery">TOTEHM.SPACE</a>
+    <a href="/market?tab=mine">My collection</a>
+  </header>
+  <main>
+    <div class="paper-artwork">
+      <img src="/assets/gallery/totehmpaper.png" width="300" height="300" alt="The original navy TOTEHM Paper with perforated edges">
+    </div>
+    <section aria-labelledby="paper-title">
+      <h1 id="paper-title">TOTEHM Paper</h1>
+      <p class="lead">Practise your TOTEHM with Stoner. Explore the artworks reserved for holders. Your Paper also grants the right to request an artist’s interpretation when requests are open.</p>
+      <p class="price" id="paper-price" hidden></p>
+      <p class="edition" id="paper-edition">Individually numbered · No recurring fee</p>
+      <form id="paper-checkout" hidden>
+        <label id="paper-consent" hidden>
+          <input type="checkbox" required>
+          <span id="paper-consent-text">I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.</span>
+        </label>
+        <button id="paper-action" type="submit"></button>
+      </form>
+      <p id="paper-feedback" class="feedback" role="status">Checking availability…</p>
+      <div class="actions">
+        <a class="button" id="paper-stoner" href="/stoner" hidden>Practise with Stoner</a>
+        <a href="/discover">Discover Stoner</a>
+        <a href="/stoner_terms" id="paper-terms" hidden>Simple terms of use</a>
+      </div>
+      <noscript><p>Turn on JavaScript to connect and check availability.</p></noscript>
+    </section>
+  </main>
+  <script type="module" src="/paper.mjs"></script>
+</body>
+</html>

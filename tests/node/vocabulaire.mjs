@@ -31,6 +31,23 @@ const PLAFONDS = {
   'com/totehm.html': { story: 14 },                           // objective, repulsion, habit : 0 depuis le 19/11
   // 03/12 — une seule page : les ponts de streetwear.html et luxury.html (12 au total) ont fondu en 4.
   'boutique/index.html': { story: 4, habit: 1 },              // ponts : la base dit encore `wisdom` · « your next steps » est le texte d'un film
+  // 22/12 — étape A du transfert Space → boutique : copies exactes de space/ (dossier pas encore compté). Boucles physiques
+  // `steps`, texte visible (« Ten steps », « four steps », « our wisdom ») et pont `wisdom` des box de Stoner. Ces plafonds
+  // descendent avec le lot vocabulaire de ces pages ; jusqu'à l'étape B, la même correction se fait aussi dans space/.
+  'boutique/api/_origin-world.mjs': { habit: 4 },
+  'boutique/discover_lisbon.html': { story: 1 },
+  'boutique/gallery-fireplace.mjs': { habit: 3 },
+  'boutique/gallery-lisbon-controller.mjs': { habit: 3 },
+  'boutique/gallery-modern-navigation.mjs': { habit: 5 },
+  'boutique/gallery-ocean-foam.mjs': { habit: 5 },
+  'boutique/gallery-origins-vessel.mjs': { habit: 4 },
+  'boutique/gallery-outdoor-campfire.mjs': { habit: 3 },
+  'boutique/gallery-play-installation.mjs': { habit: 5 },
+  'boutique/gallery-spatial.mjs': { habit: 5 },
+  'boutique/gallery-temple-landscape.mjs': { habit: 1 },
+  'boutique/origin.html': { habit: 1 },
+  'boutique/stoner-preview.html': { story: 1, habit: 7 },
+  'boutique/stoner.html': { story: 1, habit: 7 },
   'backend/supabase/functions/_shared/chatgpt-server.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/bot-reply/index.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/_shared/boutique-project.ts': { story: 1 }, // pont commun des deux paiements

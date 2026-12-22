@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<!--
+  ══ totehm.space/market — DIGITAL ART · 15/10/2026 ══
+  MASTER BRIEF §22-31 : FIGHER = ART + COLLECTION + MARKETPLACE.
+  DISCOVER → COLLECT → OWN → MY COLLECTION → RESALE.
+
+  ⚠️ CETTE PAGE NE DÉCIDE RIEN. Le prix, le stock, la propriété, la
+  redevance : la base les dit (`market_view`, `my_collection`), Stripe
+  encaisse (`market-checkout`, `higher-checkout`), le
+  webhook règle (`art_settle`). Un faux marché dans le front serait un
+  marché qui ment — brief : « ne pas construire de fausse marketplace ».
+
+  Trois onglets, une fiche :
+    MARKET        ce qui est en vente : les exemplaires remis en vente
+                  (revente), puis les œuvres qui ont encore des exemplaires
+    COLLECTIONS   TOTEHMPAPER · QUANTUM · PLAY THE LISBON STREET
+    MY COLLECTION ce que je possède, le mettre en vente, mes ventes
+    ?art=<slug>   la fiche : l'œuvre, ses propriétaires, son histoire
+
+  Une seule règle de revente : le vendeur fixe son prix, 7 % vont à
+  TOTEHM, le reste au GRAND LIVRE du vendeur (`member_ledger`), versé par
+  le virement mensuel existant. Pas de Stripe Connect.
+
+  CE QUI N'EXISTE PAS, ET C'EST VOULU : notes, avis, likes, abonnés,
+  enchères, gamification.
+
+  Diagnostic console : __totehm_market() — des compteurs, jamais une
+  valeur de membre.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/desktop-access.js"></script>
+<meta name="theme-color" content="#000000">
+<title>TOTEHM.SPACE — The art market</title>
+<link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
+<meta name="description" content="Digital art you own, and can resell. TOTEHMPAPER, QUANTUM, PLAY THE LISBON STREET.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* POLICES — BASE (01/10) : Space Mono et Quantico, rien d'autre ; un bouton hérite. */
+html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family:inherit}
+:root{
+  color-scheme:dark;
+  --bg:#000;--hi:#fff;--mid:#b0b0b0;--lo:#9a9a9a;--dim:#606060;
+  --g1:#0e0e10;--g2:#141416;--g3:#1c1c1f;--g4:#26262b;
+  --on:#639922;--no:#ff9a9a;--enrich:#fcbe21;
+  --title:'Space Mono',monospace;--q:'Quantico',sans-serif;--mono:'Space Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--mid);font-family:var(--mono);font-size:13px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.hide{display:none!important}
+
+#member{position:fixed;top:16px;left:16px;z-index:40;display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;
+  font-family:var(--q);font-weight:700;font-size:13px;color:#a0a0a0;padding:6px 4px;-webkit-tap-highlight-color:transparent;transition:color .15s}
+#member i{width:10px;height:10px;border-radius:50%;background:#3a3a40;display:block;transition:background .3s,box-shadow .3s}
+#member.is-in i{background:#fff;box-shadow:0 0 9px #fff}
+/* Le menu membre — SIMPLE TERMS OF USE toujours en dernier (01/10). */
+#mmenu{position:fixed;top:0;left:0;z-index:45;width:min(300px,86vw);background:#141416;padding:58px 16px 18px;display:flex;flex-direction:column;gap:6px;
+  transform:translateY(-104%);visibility:hidden;transition:transform .3s ease}
+#mmenu.is-open{transform:none;visibility:visible}
+#mmenu .m-it{display:block;text-align:left;background:#1c1c1f;border:none;border-radius:10px;padding:3px 3px;cursor:pointer;color:var(--mid);
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+#mmenu .m-terms{background:none;color:var(--lo);margin-top:8px}
+
+/* Boutons : Space Mono Bold, gris, arrondis (brief §36 · 27/09). */
+.btn{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);background:var(--g3);
+  border:none;border-radius:10px;cursor:pointer;padding:3px 4px;line-height:1.4;display:inline-block;width:fit-content;
+  -webkit-tap-highlight-color:transparent;transition:color .15s,background .15s,transform .15s}
+.btn.main{color:#fff;background:var(--g4)}
+@media(hover:hover){.btn:hover{color:#fff;background:#303036;transform:scale(1.03)}#mmenu .m-it:hover,.lnk:hover,.tab:hover{color:#fff}}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.lnk{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;cursor:pointer;padding:2px 0}
+.in{font-family:var(--q);font-size:15px;color:#fff;background:#1c1c22;outline:none;border:none;border-radius:10px;padding:9px 12px;
+  caret-color:#fff;width:100%;-webkit-appearance:none;appearance:none}
+.in:focus{background:#26262e}
+.in::placeholder{color:rgba(255,255,255,.38)}
+select.in{cursor:pointer}
+.note{font-size:9px;letter-spacing:.14em;text-transform:uppercase;min-height:14px;color:var(--lo)}
+.note.ok{color:var(--on)}.note.no{color:var(--no)}
+.cap{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.cap b{color:#fff;font-weight:400}
+
+main{width:100%;max-width:980px;margin:0 auto;padding:78px 16px 80px}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:22px}
+.kick{font-family:var(--title);font-size:11.2px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700}
+h1{font-family:var(--title);font-weight:700;color:#fff;font-size:clamp(31.7px,7.3vw,55.4px);line-height:1.1;-webkit-text-stroke:1px #fff;text-transform:uppercase}
+h2{font-family:var(--title);font-weight:700;color:#fff;font-size:18.5px;line-height:1;letter-spacing:.04em;text-transform:uppercase}
+.say{max-width:46ch;font-size:12px;color:var(--mid)}
+.say b{color:#fff;font-weight:400}
+
+.tabs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px 0 18px}
+.tab{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:var(--g2);
+  border:none;border-radius:10px;padding:2px 4px;cursor:pointer;transition:color .15s,background .15s}
+.tab.is-on{background:#34343c;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}   /* 01/10 : aucun fond blanc */
+
+.banner{background:var(--g2);padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:4px;text-align:center}
+.banner b{font-family:var(--title);font-size:17.2px;color:#fff;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sec{margin:6px 0 22px}
+.sec > .cap{display:block;margin-bottom:8px}
+
+/* Une œuvre = une boîte grise pleine ; le fond fait le cadre (aucune bordure). */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.card{background:var(--g2);display:flex;flex-direction:column;cursor:pointer;transition:transform .22s cubic-bezier(.2,.9,.25,1),background .2s;
+  text-align:left;border:none;color:inherit;font:inherit;padding:0}
+@media(hover:hover){.card:hover{transform:scale(1.02);background:var(--g3)}}
+.media{position:relative;width:100%;aspect-ratio:1/1;background:#0a0a0c;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media .ph{font-family:var(--title);font-size:19.8px;letter-spacing:.06em;color:#fff;text-align:center;line-height:1.1;padding:12px;font-weight:700;text-transform:uppercase}
+.media .ph small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--lo);margin-top:8px}
+.meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.meta .ti{font-family:var(--title);font-size:14.5px;color:#fff;line-height:1;letter-spacing:.04em;font-weight:700;text-transform:uppercase}
+.meta .co{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo)}
+.meta .pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.meta .pr b{font-family:var(--mono);font-weight:700;font-size:13px;color:#fff}
+.meta .pr span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.tag{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:#2a2a30;border-radius:6px;padding:1px 6px;width:fit-content}
+.tag.dim{background:var(--g4);color:var(--mid)}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.col{background:var(--g2);padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;border:none;color:inherit;font:inherit;
+  transition:transform .22s cubic-bezier(.2,.9,.25,1),background .2s}
+@media(hover:hover){.col:hover{transform:scale(1.02);background:var(--g3)}}
+.col .h{font-family:var(--title);font-size:21.1px;color:#fff;line-height:1.1;font-weight:700;text-transform:uppercase}
+.col p{font-size:12px;color:var(--mid)}
+.nums{display:flex;gap:14px;flex-wrap:wrap}
+.nums span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lo)}
+.nums b{font-family:var(--mono);color:#fff;font-weight:400;margin-right:4px}
+
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{background:var(--g2);display:grid;grid-template-columns:84px 1fr;gap:12px;padding:10px;align-items:start}
+.row .media{aspect-ratio:1/1}
+.row .ti{font-family:var(--title);font-size:14.5px;color:#fff;line-height:1;font-weight:700;text-transform:uppercase}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row .acts .in{width:120px}
+.kv{display:flex;flex-direction:column;gap:2px;font-size:11px}
+.kv div{display:flex;justify-content:space-between;gap:12px}
+.kv b{color:#fff;font-weight:400}
+
+/* La fiche — plein écran, ancrée en haut (règle des overlays, 03/09). */
+#sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.9);display:none;align-items:flex-start;justify-content:center;
+  padding:max(44px,6dvh) 16px 30px;overflow-y:auto}
+#sheet.is-open{display:flex}
+.sh{width:100%;max-width:560px;background:var(--g1);padding:18px;display:flex;flex-direction:column;gap:12px;position:relative}
+.sh .x{position:absolute;top:10px;right:12px}
+.sh .media{aspect-ratio:1/1}
+.sh .buy{display:flex;flex-direction:column;gap:8px;background:var(--g2);padding:12px}
+.waiver{display:flex;gap:8px;align-items:flex-start;font-size:10px;line-height:1.5;color:var(--lo);cursor:pointer}
+.waiver input{margin-top:2px;accent-color:#fff}
+.own{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:11px}
+.own + .own{border-top:1px solid rgba(255,255,255,.05)}
+.own b{color:#fff;font-weight:400}
+.empty{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:16px 0;text-align:center}
+.row .media .ph{font-size:12px;padding:4px;letter-spacing:.02em}.row .media .ph small{display:none}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.meta .ti{font-size:18px}.media .ph{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.card,.col,.btn{transition:none}}
+
+
+
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Le gris en survol devient blanc. Généré depuis la feuille
+   elle-même : un nouveau bloc gris entre ici tout seul.        */
+@media(hover:hover){
+#member:hover,
+#mmenu .m-it:hover,
+#mmenu .m-terms:hover,
+.btn:hover,
+.lnk:hover,
+.in:hover::placeholder,
+.note:hover,
+.cap:hover,
+.kick:hover,
+.say:hover,
+.tab:hover,
+.media .ph small:hover,
+.meta .co:hover,
+.meta .pr span:hover,
+.tag.dim:hover,
+.col p:hover,
+.nums span:hover,
+.waiver:hover,
+.empty:hover{color:#fff}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
+
+/* 03/10 — the member's TOTEHM name: Quantico Coral, without status dots. */
+#conn-bar,#conn-bar:hover,#conn-txt,#member,#member:hover,#member-txt,.mw-pseudo,.mw-pseudo:hover,.mw-who,.mw-who:hover,#mw-who,#mw-who:hover,#ro-who,#ro-who:hover,.tv-name,.tv-name:hover,#member-txt:hover,#conn-txt:hover{font-family:'Quantico',sans-serif;font-weight:400;color:#fbd5ca;text-transform:none}
+#conn-bar .dot,#conn-bar .dc,#member>i,#mw-dot{display:none!important;animation:none}
+.tname,.tname:hover{font-family:'Quantico',sans-serif;font-weight:400;color:#fbd5ca;background:#333366;border:0;border-image:none;border-radius:0;padding:6px 10px;filter:none}
+</style>
+<style data-ecosystem-ui="2026-10-05">
+/* 05/10/2026 — copied into the four platforms. Text buttons fit their label. */
+button.eco-text-btn,a.eco-text-btn{inline-size:fit-content!important;max-inline-size:100%;min-inline-size:0!important;flex:0 1 auto!important;padding:.65em .95em!important;line-height:1.45;box-sizing:border-box}
+.eco-connect,.eco-connect #member-txt,.eco-connect #conn-txt{font-family:'Space Mono',monospace!important;font-weight:700!important;font-size:10px!important;color:#b0b0b0!important;letter-spacing:.06em;text-transform:uppercase!important}
+button.eco-connect{background:#252529!important;border:0!important;border-radius:10px!important;cursor:pointer}
+#menu .eco-text-btn,#mmenu .eco-text-btn,.mw-card .eco-text-btn{align-self:flex-start}
+#member.eco-connect,#conn-bar.eco-connect{max-width:calc(50vw - 70px);text-align:left}
+#member.eco-connect #member-txt,#conn-bar.eco-connect #conn-txt{white-space:normal;max-width:100%;overflow:visible;text-overflow:clip}
+#member>i,#conn-bar>.dot,#conn-bar>.dc{display:none!important}
+.habit:not(.add):not(.filtre),.r-habit,.bx{position:relative}
+.eco-box-zoom{position:absolute;right:4px;top:4px;z-index:3;display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:8px;background:none;color:rgba(255,255,255,.55);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eco-box-zoom svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.eco-box-zoom[aria-pressed=true]{color:#fff}
+.habit:has(> .eco-box-zoom) .v-name,.r-habit:has(> .eco-box-zoom) .r-text,.bx:has(> .eco-box-zoom) .nm{padding-right:22px}
+.habit.is-zoom>.h-body,.r-habit.is-zoom,.bx.is-zoom{zoom:1.25}
+@media(hover:hover){.eco-box-zoom:hover{color:#fff}}
+.eco-sheet{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.94);display:flex;justify-content:center;align-items:flex-start;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;text-align:left}
+.eco-card{width:min(720px,100%);min-width:0;display:flex;flex-direction:column;gap:18px;margin:auto;touch-action:pan-y}
+.eco-close{align-self:flex-end!important;border:0;border-radius:10px;background:#252529;color:#ddd;font:700 11px 'Space Mono',monospace;cursor:pointer}
+body.eco-modal #joy{pointer-events:none!important;opacity:.2!important}
+body[data-eco-auth="central"] #mw-email,body[data-eco-auth="central"] #mw-code,body[data-eco-auth="central"] #in-email,body[data-eco-auth="central"] #in-otp,body[data-eco-auth="central"] #pt-email,body[data-eco-auth="central"] #pt-otp,body[data-eco-auth="central"] #pt-verify,body[data-eco-auth="central"] #btn-send,body[data-eco-auth="central"] #pt-send,body[data-eco-auth="central"] #btn-verify{display:none!important}
+/* Standalone interface T glyphs are forbidden. The rotating TOTEHM paper keeps its brand artwork. */
+#bigT>svg{visibility:hidden!important}.tv-T{display:none!important}
+@media(hover:hover){.eco-close:hover{background:#34343a;color:#fff}.eco-connect:hover{color:#fff!important}}
+
+</style>
+
+<style data-gallery-market="2026-10-15">
+.media[data-paper-preview]{background:#000}
+.card .media[data-paper-preview]{max-height:none}
+.paper-story,.paper-price{color:#b8b8b8}
+.paper-story a{color:inherit}
+[data-paper-preview] :is(canvas,img),.case-return canvas{display:block;width:100%;height:100%;object-fit:contain;transform-origin:top left;pointer-events:none}
+[data-paper-preview] canvas{position:absolute;inset:0;z-index:1}
+[data-paper-preview]:has(canvas){overflow:visible}
+[data-paper-preview]:has(canvas) img,[data-preview-hidden] img{visibility:hidden}
+.case-return{position:fixed;z-index:90;pointer-events:none}
+#market-discover{position:fixed;inset:0;width:100%;height:100%;z-index:85;border:0;background:#000}
+#sh:has([data-paper-preview]){background:#000}
+#sheet.is-loading-from-paper{background:transparent}
+#sheet.is-loading-from-paper #sh{visibility:hidden}
+#sheet.is-returning-paper{background:transparent;transition:background .55s}
+#sheet.is-returning-paper #sh{opacity:0;transition:opacity .42s}
+html{color-scheme:dark}main{max-width:1240px;padding:100px 28px 80px}.gallery-back{position:fixed;right:22px;top:22px;z-index:40}.head{gap:10px;margin-bottom:28px}h1{font-size:clamp(26px,5vw,42px);-webkit-text-stroke:0;letter-spacing:.04em}.kick{font-size:9px;letter-spacing:.2em}.tabs{gap:18px;margin-bottom:36px}.tab{font-weight:400;background:none;padding:7px 5px!important;font-size:10px;letter-spacing:.08em}.tab.is-on{background:#222226;box-shadow:none}.sec{margin:0 0 40px}.sec>.cap{margin-bottom:18px;text-align:center}.grid{grid-template-columns:repeat(auto-fit,minmax(250px,330px));justify-content:center;gap:38px 28px}button.card.eco-text-btn,button.col.eco-text-btn,button.art-open.eco-text-btn{inline-size:100%!important;max-inline-size:none!important;flex:initial!important}.card{width:100%!important;max-width:none!important;min-width:0;align-items:stretch;padding:0!important;background:none;text-align:center;overflow:hidden}.media{background:#070708;isolation:isolate}.media video{object-fit:contain}.media .paper-preview{width:78%;height:auto}.card .meta{padding:18px 4px;gap:9px;align-items:center}.meta .ti{font-size:14px;line-height:1.4}.meta .co{font-size:8px;letter-spacing:.12em}.meta .pr{gap:20px;justify-content:center}.meta .pr span{color:#999}.meta .cap{font-size:8px}.card .media{transition:transform .24s,filter .24s}.cols{grid-template-columns:repeat(auto-fit,minmax(250px,330px));justify-content:center;gap:38px 28px}.col{width:100%!important;max-width:none!important;padding:0!important;background:none;align-items:center;text-align:center;gap:12px;overflow:hidden}.col>.media{width:100%;margin-bottom:6px}.col .h{font-size:15px;line-height:1.5}.col p{font-size:10px;max-width:34ch}.nums{justify-content:center;gap:9px}.nums span{font-size:8px}.collection-strip{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:30px}.collection-strip button{font-size:9px;text-transform:uppercase;border:0;border-radius:10px;background:#18181b;color:#999;padding:6px 9px;cursor:pointer}.collection-strip button.is-on{color:#fff;background:#303036}.collection-strip small{font-size:8px;color:#777;margin-left:5px}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:30px}.row{grid-template-columns:1fr;background:none;padding:0;gap:16px;text-align:center;min-width:0}.row .ti{line-height:1.6}.row .cap{font-size:9px}.row .acts{justify-content:center;margin-top:14px}.row .media{max-height:460px}.row .art-open{width:100%!important;max-width:none!important;background:none;border:0;padding:0!important;cursor:pointer}.row .media .ph{font-size:18px}.payout{background:#101012;border-radius:10px;padding:16px;max-width:580px;margin:36px auto}.payout summary{cursor:pointer;text-align:center;color:#999;font-size:9px;letter-spacing:.12em;text-transform:uppercase}.payout[open] summary{margin-bottom:16px}.payout .in{font-family:var(--mono);font-size:11px}.mine-intro{text-align:center;margin-bottom:30px;color:#999;font-size:10px;letter-spacing:.1em}.mine-intro b{color:#fff;font-weight:400}.btn{padding:7px 9px!important;font-size:10px;line-height:1.5}.row .acts .in{font-family:var(--mono);font-size:12px}#sheet{display:flex;visibility:hidden;opacity:0;background:#000;padding:72px 24px 40px;transition:opacity .2s,visibility .2s;overscroll-behavior:contain}#sheet.is-open{visibility:visible;opacity:1}.sh{max-width:860px;background:#000;padding:0;gap:22px;text-align:center;transform:translateY(16px);transition:transform .24s}#sheet.is-open .sh{transform:none}.sh .x{position:fixed;top:21px;right:24px;z-index:2;background:#18181b;border-radius:10px;padding:6px 9px}.sh>.media{width:min(100%,60svh);margin:auto}.sh h2{font-size:17px;line-height:1.7}.sh .buy{background:#101012;border-radius:10px;padding:18px;max-width:560px;width:100%;margin:auto;align-items:center}.sh .buy .kv{width:100%;gap:7px}.sh .waiver{max-width:48ch;text-align:left;font-size:10px;margin:9px 0}.sh .own,.sh .kv{max-width:560px;margin:auto;text-align:left}.sh .own{gap:12px;flex-wrap:wrap}.detail-nav{display:flex;justify-content:center;align-items:center;gap:24px;min-height:35px}.detail-nav .lnk{font-size:9px;padding:7px}.detail-nav .lnk:disabled{color:#444;cursor:default}.detail-nav .cap{min-width:40px}.history{margin:8px 0 20px}.history summary{cursor:pointer;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#999}.history .kv{margin-top:16px}.empty{color:#999;font-size:10px;padding:40px 0}.banner{max-width:560px;margin:0 auto 32px;background:#101012;border-radius:10px}.banner b{font-size:13px}.tag{font-size:9px;padding:4px 9px}.btn:focus-visible,.lnk:focus-visible,.card:focus-visible,.col:focus-visible,.tab:focus-visible,.collection-strip button:focus-visible{outline:1px solid #aaa;outline-offset:5px}.col>.h{color:#fff}.card:hover,.col:hover{background:none}.card:hover .media,.col:hover .media{filter:brightness(1.08)}
+@media(hover:hover){.card:hover,.col:hover{transform:none}.collection-strip button:hover{color:#fff}.card:hover .media{transform:scale(.98)}}
+@media(max-width:600px){main{padding:96px 20px 60px}.head{margin-bottom:20px}.tabs{gap:12px;margin-bottom:26px}.grid,.cols{grid-template-columns:1fr;gap:28px}.card .media{aspect-ratio:1;max-height:65svh}.card .meta{padding:16px 2px}.meta .ti{font-size:14px}.cols .media{max-height:60svh}.rows{grid-template-columns:1fr}.collection-strip{gap:6px}.collection-strip button{font-size:8px}.sh .x{right:18px}#sheet{padding:70px 18px 28px}.sh{gap:18px}.sh>.media{width:100%;max-height:60svh}.sh .buy{padding:14px}.sh .own{font-size:10px}.gallery-back{font-size:9px;right:18px}}
+@media(prefers-reduced-motion:reduce){#sheet,.sh,.card,.card .media,.col,.btn,.tab{transition:none!important;transform:none!important}}
+/* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
+   L'élément porte la classe `mc` ; la page pose `is-in` quand le membre est connecté (rien d'autre à faire),
+   et met le nom dans son `#member-txt` (ou son dernier enfant texte) : le bloc fait le reste.
+   Déconnecté : CONNECT WITH MY TOTEHM = un bouton normal (gris, 10 px de rayon, ajusté au label), jamais coral.
+   Connecté : LE TOTEHM, une seule pièce qui TOURNE (Wah) — recto le logo plein, verso le NOM du membre en
+   Quantico coral posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
+   vu des deux côtés : les perforations sont symétriques, donc les deux faces ont la même silhouette.
+   « Simple terms of use » (`mc-terms`) : tout en bas, discret ; la page l'efface sur une vue qui défile. */
+.mc:not(.is-in){font:700 10px/1.45 'Space Mono',monospace!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+  color:#b0b0b0!important;background:#252529!important;border:0!important;border-radius:10px!important;padding:.65em .95em!important;
+  width:auto!important;height:auto!important;min-width:0!important;max-width:min(62vw,250px)!important;text-align:left!important;
+  white-space:normal!important;overflow-wrap:normal!important;box-shadow:none!important;gap:0!important;cursor:pointer}
+.mc:not(.is-in) *{font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit!important;
+  max-width:none!important;white-space:normal!important;overflow:visible!important}
+/* ⚠️ LE PAPIER N'EST PLUS SUR LE BOUTON : il est sur ses DEUX FACES, sinon la pièce n'a pas d'envers.
+   `backface-visibility` AUSSI sur les enfants des faces (Safari les laisse traverser autrement). */
+.mc.is-in{font-size:0!important;color:transparent!important;--mc-s:64px;position:relative!important;display:block!important;
+  width:var(--mc-s)!important;height:var(--mc-s)!important;min-width:var(--mc-s)!important;max-width:var(--mc-s)!important;
+  flex:none!important;box-sizing:border-box!important;padding:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:none!important;overflow:visible!important;
+  perspective:calc(var(--mc-s) * 4.36);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  animation:mc-pose .35s cubic-bezier(.2,.9,.25,1) both}
+.mc.is-in>*:not(.mcp){display:none!important}   /* le libellé de la page : la pièce le remplace */
+.mcp{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.mcp-f{position:absolute;inset:0;background:0 0/100% 100% no-repeat;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mcp-f *{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mcp-r{transform:translateZ(.5px);background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20224.88%20224.08%22%20preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3Cmask%20id=%22tplg%22%20maskUnits=%22userSpaceOnUse%22%20x=%22-40%22%20y=%22-40%22%20width=%22310%22%20height=%22310%22%3E%3Crect%20x=%22-40%22%20y=%22-40%22%20width=%22310%22%20height=%22310%22%20fill=%22%23fff%22/%3E%3Ccircle%20cx=%2256.42%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%2256.42%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22112.44%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22112.44%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22168.46%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22168.46%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%2256.02%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%2256.02%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%22112.04%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%22112.04%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%22168.06%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%22168.06%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3C/mask%3E%3C/defs%3E%3Crect%20x=%220.4%22%20y=%220%22%20width=%22224.08%22%20height=%22224.08%22%20fill=%22%23333366%22%20mask=%22url(%23tplg)%22/%3E%3Crect%20x=%2220.65%22%20y=%220.26%22%20width=%2217.19%22%20height=%22223.55%22%20fill=%22%23626286%22/%3E%3Cg%20fill=%22%23fff%22%3E%3Crect%20x=%2279.87%22%20y=%2248.03%22%20width=%2266.71%22%20height=%229.64%22/%3E%3Crect%20x=%22108.41%22%20y=%2248.03%22%20width=%229.64%22%20height=%2266.71%22/%3E%3Crect%20x=%22100.18%22%20y=%22110.39%22%20width=%2226.1%22%20height=%224.36%22/%3E%3Cpath%20transform=%22translate(87.38%20137.36)%22%20d=%22M%205.55%20-14.09%20L%200.09%20-14.09%20L%200.09%20-15.52%20L%2012.64%20-15.52%20L%2012.64%20-14.09%20L%207.19%20-14.09%20L%207.19%200%20L%205.55%200%20Z%20M%205.55%20-14.09%22/%3E%3Cpath%20transform=%22translate(104.67%20137.36)%22%20d=%22M%209.31%200.14%20C%207.77%200.14%206.38%20-0.2%205.12%20-0.89%20C%203.88%20-1.58%202.91%20-2.52%202.2%20-3.72%20C%201.5%20-4.91%201.16%20-6.27%201.16%20-7.77%20C%201.16%20-9.25%201.5%20-10.6%202.2%20-11.8%20C%202.91%20-12.99%203.88%20-13.94%205.12%20-14.62%20C%206.38%20-15.31%207.77%20-15.66%209.31%20-15.66%20C%2010.85%20-15.66%2012.24%20-15.31%2013.47%20-14.62%20C%2014.71%20-13.95%2015.68%20-13%2016.39%20-11.8%20C%2017.1%20-10.6%2017.45%20-9.25%2017.45%20-7.77%20C%2017.45%20-6.27%2017.1%20-4.91%2016.39%20-3.7%20C%2015.68%20-2.5%2014.71%20-1.56%2013.47%20-0.88%20C%2012.24%20-0.2%2010.85%200.14%209.31%200.14%20Z%20M%209.31%20-1.33%20C%2010.54%20-1.33%2011.65%20-1.6%2012.64%20-2.16%20C%2013.63%20-2.72%2014.41%20-3.49%2014.97%20-4.47%20C%2015.53%20-5.45%2015.81%20-6.55%2015.81%20-7.77%20C%2015.81%20-8.97%2015.53%20-10.07%2014.97%20-11.05%20C%2014.41%20-12.04%2013.63%20-12.8%2012.64%20-13.36%20C%2011.65%20-13.91%2010.54%20-14.19%209.31%20-14.19%20C%208.08%20-14.19%206.97%20-13.91%205.97%20-13.36%20C%204.98%20-12.8%204.2%20-12.04%203.62%20-11.05%20C%203.05%20-10.07%202.77%20-8.97%202.77%20-7.77%20C%202.77%20-6.55%203.05%20-5.45%203.62%20-4.47%20C%204.2%20-3.49%204.98%20-2.72%205.97%20-2.16%20C%206.97%20-1.6%208.08%20-1.33%209.31%20-1.33%20Z%20M%209.31%20-1.33%22/%3E%3Cpath%20transform=%22translate(127.84%20137.36)%22%20d=%22M%205.55%20-14.09%20L%200.09%20-14.09%20L%200.09%20-15.52%20L%2012.64%20-15.52%20L%2012.64%20-14.09%20L%207.19%20-14.09%20L%207.19%200%20L%205.55%200%20Z%20M%205.55%20-14.09%22/%3E%3Cpath%20transform=%22translate(71.84%20168.28)%22%20d=%22M%2018.59%20-2.64%20L%2018.59%200%20L%203.19%200%20L%203.19%20-21.23%20L%2018.17%20-21.23%20L%2018.17%20-18.59%20L%206.22%20-18.59%20L%206.22%20-12.08%20L%2016.88%20-12.08%20L%2016.88%20-9.5%20L%206.22%20-9.5%20L%206.22%20-2.64%20Z%20M%2018.59%20-2.64%22/%3E%3Cpath%20transform=%22translate(97.16%20168.28)%22%20d=%22M%2021.45%20-21.23%20L%2021.45%200%20L%2018.42%200%20L%2018.42%20-9.47%20L%206.22%20-9.47%20L%206.22%200%20L%203.19%200%20L%203.19%20-21.23%20L%206.22%20-21.23%20L%206.22%20-12.11%20L%2018.42%20-12.11%20L%2018.42%20-21.23%20Z%20M%2021.45%20-21.23%22/%3E%3Cpath%20transform=%22translate(126.8%20168.28)%22%20d=%22M%2022.88%200%20L%2022.84%20-15.47%20L%2015.17%20-2.58%20L%2013.78%20-2.58%20L%206.09%20-15.39%20L%206.09%200%20L%203.19%200%20L%203.19%20-21.23%20L%205.67%20-21.23%20L%2014.53%20-6.31%20L%2023.28%20-21.23%20L%2025.77%20-21.23%20L%2025.8%200%20Z%20M%2022.88%200%22/%3E%3C/g%3E%3C/svg%3E")}
+.mcp-b{transform:rotateY(180deg) translateZ(.5px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E")}
+/* La lumière : un voile posé par le moteur selon l'angle de la pièce face à une lumière venue d'en haut à
+   gauche. Ce n'est pas une ombre portée (BRAND : aucune ombre) : c'est la surface qui prend la lumière,
+   découpée à la forme du papier — tout ce qui se pose SUR le papier suit ses trous. */
+.mcp-l{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* LES LETTRES DU VERSO — dessinées à 24 px et mises à l'échelle : la position et la taille s'animent
+   ensemble, en `transform` seul. Les points sont les cases vides de la trame. */
+.tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
+  font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
+  color:#fbd5ca!important;background:none!important}
+.tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
+  transform:translate(-50%,-50%);opacity:.5}
+@keyframes mc-pose{from{opacity:0;transform:scale(.86)}}
+@media(max-width:600px){.mc.is-in{--mc-s:58px}}
+.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 8px/1.3 'Space Mono',monospace;
+  letter-spacing:.08em;text-transform:uppercase;color:#707077;text-decoration:none;padding:4px;opacity:1;visibility:visible;
+  transition:opacity .25s,visibility 0s}
+@media(hover:hover){.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
+@media(prefers-reduced-motion:reduce){.mc.is-in{animation:none}.mcp{will-change:auto}.mcp-l{display:none}.mc-terms{transition:none}}
+
+/* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
+   ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
+   Totehm par le logo totehm. À la place, sélectionne seulement les textes TOTEHM les plus stratégiques et
+   brandés = les endroits qui posent le moins de problème dans la structure globale. Et très important :
+   ceux que tu gardes en mode logo doivent être AGRANDIS, car actuellement on ne voit quasiment rien d'eux. »
+   Donc : la pièce ne se pose plus sur tout texte, elle se pose là où la PAGE le demande (`data-tw`), et
+   elle est deux fois plus grande (`--tw-k`).
+
+   La pièce est celle du coin membre (`tools/member_corner.css`) : mêmes faces, mêmes perforations, même
+   nomenclature de nom (`tools/totehm_name.js`). Règle n° 1 : rien n'est réinterprété ici, tout est copié
+   de la source. Le mot reste DANS le document (`.tw-s`, hors écran) : la page se lit, se cherche et
+   s'entend comme avant.
+   ⚠️ UNE SEULE ROTATION POUR TOUTE LA PAGE : un seul rAF pose l'angle (`--tw-th`) sur chaque pièce VISIBLE —
+   jamais sur `:root`, qui ferait recalculer le style de toute la page à chaque image (16/11, mesuré).
+   ⚠️ `--tw-k` ET LE `K` DE totehm_word.js DOIVENT RESTER ÉGAUX : le JS dessine le nom du verso à cette
+   taille sans mesurer la boîte (mesurer forcerait un calcul de mise en page à chaque peinture). */
+:root{--tw-k:2.2}
+.tw{position:relative;display:inline-block;width:calc(var(--tw-k) * 1em);height:calc(var(--tw-k) * 1em);
+  vertical-align:calc(var(--tw-k) * -.26em);margin:0 .18em;perspective:9em;flex:none;font-size:inherit;line-height:1}
+.tw-s{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tw-p{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--tw-th,0deg))}
+.tw-f{position:absolute;inset:0;background:0 0/100% 100% no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tw-f *{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tw-r{transform:translateZ(.01em);background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20224.88%20224.08%22%20preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3Cmask%20id=%22tplg%22%20maskUnits=%22userSpaceOnUse%22%20x=%22-40%22%20y=%22-40%22%20width=%22310%22%20height=%22310%22%3E%3Crect%20x=%22-40%22%20y=%22-40%22%20width=%22310%22%20height=%22310%22%20fill=%22%23fff%22/%3E%3Ccircle%20cx=%2256.42%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%2256.42%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22112.44%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22112.44%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22168.46%22%20cy=%220%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22168.46%22%20cy=%22224.08%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%2256.02%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%2256.02%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%22112.04%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%22112.04%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%220.4%22%20cy=%22168.06%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%22224.48%22%20cy=%22168.06%22%20r=%2213.86%22%20fill=%22%23000%22/%3E%3C/mask%3E%3C/defs%3E%3Crect%20x=%220.4%22%20y=%220%22%20width=%22224.08%22%20height=%22224.08%22%20fill=%22%23333366%22%20mask=%22url(%23tplg)%22/%3E%3Crect%20x=%2220.65%22%20y=%220.26%22%20width=%2217.19%22%20height=%22223.55%22%20fill=%22%23626286%22/%3E%3Cg%20fill=%22%23fff%22%3E%3Crect%20x=%2279.87%22%20y=%2248.03%22%20width=%2266.71%22%20height=%229.64%22/%3E%3Crect%20x=%22108.41%22%20y=%2248.03%22%20width=%229.64%22%20height=%2266.71%22/%3E%3Crect%20x=%22100.18%22%20y=%22110.39%22%20width=%2226.1%22%20height=%224.36%22/%3E%3Cpath%20transform=%22translate(87.38%20137.36)%22%20d=%22M%205.55%20-14.09%20L%200.09%20-14.09%20L%200.09%20-15.52%20L%2012.64%20-15.52%20L%2012.64%20-14.09%20L%207.19%20-14.09%20L%207.19%200%20L%205.55%200%20Z%20M%205.55%20-14.09%22/%3E%3Cpath%20transform=%22translate(104.67%20137.36)%22%20d=%22M%209.31%200.14%20C%207.77%200.14%206.38%20-0.2%205.12%20-0.89%20C%203.88%20-1.58%202.91%20-2.52%202.2%20-3.72%20C%201.5%20-4.91%201.16%20-6.27%201.16%20-7.77%20C%201.16%20-9.25%201.5%20-10.6%202.2%20-11.8%20C%202.91%20-12.99%203.88%20-13.94%205.12%20-14.62%20C%206.38%20-15.31%207.77%20-15.66%209.31%20-15.66%20C%2010.85%20-15.66%2012.24%20-15.31%2013.47%20-14.62%20C%2014.71%20-13.95%2015.68%20-13%2016.39%20-11.8%20C%2017.1%20-10.6%2017.45%20-9.25%2017.45%20-7.77%20C%2017.45%20-6.27%2017.1%20-4.91%2016.39%20-3.7%20C%2015.68%20-2.5%2014.71%20-1.56%2013.47%20-0.88%20C%2012.24%20-0.2%2010.85%200.14%209.31%200.14%20Z%20M%209.31%20-1.33%20C%2010.54%20-1.33%2011.65%20-1.6%2012.64%20-2.16%20C%2013.63%20-2.72%2014.41%20-3.49%2014.97%20-4.47%20C%2015.53%20-5.45%2015.81%20-6.55%2015.81%20-7.77%20C%2015.81%20-8.97%2015.53%20-10.07%2014.97%20-11.05%20C%2014.41%20-12.04%2013.63%20-12.8%2012.64%20-13.36%20C%2011.65%20-13.91%2010.54%20-14.19%209.31%20-14.19%20C%208.08%20-14.19%206.97%20-13.91%205.97%20-13.36%20C%204.98%20-12.8%204.2%20-12.04%203.62%20-11.05%20C%203.05%20-10.07%202.77%20-8.97%202.77%20-7.77%20C%202.77%20-6.55%203.05%20-5.45%203.62%20-4.47%20C%204.2%20-3.49%204.98%20-2.72%205.97%20-2.16%20C%206.97%20-1.6%208.08%20-1.33%209.31%20-1.33%20Z%20M%209.31%20-1.33%22/%3E%3Cpath%20transform=%22translate(127.84%20137.36)%22%20d=%22M%205.55%20-14.09%20L%200.09%20-14.09%20L%200.09%20-15.52%20L%2012.64%20-15.52%20L%2012.64%20-14.09%20L%207.19%20-14.09%20L%207.19%200%20L%205.55%200%20Z%20M%205.55%20-14.09%22/%3E%3Cpath%20transform=%22translate(71.84%20168.28)%22%20d=%22M%2018.59%20-2.64%20L%2018.59%200%20L%203.19%200%20L%203.19%20-21.23%20L%2018.17%20-21.23%20L%2018.17%20-18.59%20L%206.22%20-18.59%20L%206.22%20-12.08%20L%2016.88%20-12.08%20L%2016.88%20-9.5%20L%206.22%20-9.5%20L%206.22%20-2.64%20Z%20M%2018.59%20-2.64%22/%3E%3Cpath%20transform=%22translate(97.16%20168.28)%22%20d=%22M%2021.45%20-21.23%20L%2021.45%200%20L%2018.42%200%20L%2018.42%20-9.47%20L%206.22%20-9.47%20L%206.22%200%20L%203.19%200%20L%203.19%20-21.23%20L%206.22%20-21.23%20L%206.22%20-12.11%20L%2018.42%20-12.11%20L%2018.42%20-21.23%20Z%20M%2021.45%20-21.23%22/%3E%3Cpath%20transform=%22translate(126.8%20168.28)%22%20d=%22M%2022.88%200%20L%2022.84%20-15.47%20L%2015.17%20-2.58%20L%2013.78%20-2.58%20L%206.09%20-15.39%20L%206.09%200%20L%203.19%200%20L%203.19%20-21.23%20L%205.67%20-21.23%20L%2014.53%20-6.31%20L%2023.28%20-21.23%20L%2025.77%20-21.23%20L%2025.8%200%20Z%20M%2022.88%200%22/%3E%3C/g%3E%3C/svg%3E")}
+.tw-b{transform:rotateY(180deg) translateZ(.01em);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E")}
+/* LES LETTRES DU VERSO — la nomenclature les dessine à 24 px et les met à l'échelle (transform seul).
+   Les règles du coin membre portent `!important` : celles-ci sont plus spécifiques, donc elles gagnent. */
+.tw .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
+  font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
+  color:#fbd5ca!important;background:none!important;opacity:1!important}
+/* la lettre vient du CSS : elle se voit, elle ne compte dans aucun `textContent` (voir totehm_word.js) */
+.tw .tn-l::after{content:attr(data-c)}
+.tw .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
+  transform:translate(-50%,-50%);opacity:.5}
+/* Sans nom (un visiteur), la pièce ne tourne pas : elle est posée sur son logo. */
+.tw.is-plat .tw-p{transform:none}
+@media(prefers-reduced-motion:reduce){.tw-p{transform:rotateY(180deg)}.tw.is-plat .tw-p{transform:none}}
+/* ══ fin LE MOT TOTEHM ══ */
+</style>
+</head>
+<body>
+<button id="member" class="mc" type="button" aria-label="Connect"><i></i><span id="member-txt">CONNECT</span></button>
+<nav id="mmenu" aria-label="Member menu"></nav>
+
+<main>
+  <a class="gallery-back lnk" href="/gallery">Gallery</a>
+  <div class="head">
+    <a class="kick" href="/gallery">TOTEHM.SPACE</a>
+    <h1>The market</h1>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Art market">
+    <button class="tab" data-tab="market" id="tab-market" aria-controls="view" type="button" role="tab">Market</button>
+    <button class="tab" data-tab="collections" id="tab-collections" aria-controls="view" type="button" role="tab">Collections</button>
+    <button class="tab" data-tab="mine" id="tab-mine" aria-controls="view" type="button" role="tab">My collection</button>
+  </nav>
+  <div id="banner"></div>
+  <div id="view" role="tabpanel" aria-live="polite"><div class="empty">Opening the gallery…</div></div>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Artwork" aria-hidden="true" tabindex="-1"><div class="sh" id="sh"></div></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {createMarketPaperView} from './market-paper-view.mjs';
+import {PAPER as THP,LEGACY_LISBON_PAPER,readPaperQuote,readPaperStatus} from './paper-offer.mjs';
+const paperView=createMarketPaperView();
+const SB_URL = 'https://abujjbkbbiumxrokozph.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
+const sb = createClient(SB_URL, SB_ANON);
+const FN = SB_URL + '/functions/v1/';
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+
+/* ══ LE PONT SSO v2 — COPIÉ de tools/sso_snippet.js (30/09/2026) ══════
+   totehm.com est l'autorité : se connecter ici = passer PAR totehm.com
+   (authorization code + PKCE). Le lien entre domaines reste le pont. */
+/* LE NOM DE CE DOMAINE — 'space' | 'club' | 'boutique'. Jamais une URL. */
+const SSO_CLIENT = 'boutique';
+const SSO_AUTH = 'https://www.totehm.com/auth';
+const SSO_KNOWN = 'totehm_sso_known';   // localStorage : ce navigateur s'est déjà connecté ici
+const SSO_TRIED = 'totehm_sso_tried';   // sessionStorage : l'aller-retour silencieux a eu lieu
+const SSO_PKCE  = 'totehm_sso_pkce';    // sessionStorage : { verifier, state } le temps du voyage
+const SSO_EPOCH = 'totehm_sso_epoch';  // localStorage : le numero de sortie vu en entrant
+
+const ssoB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ssoStore = (s, k, v) => { try{ v === null ? s.removeItem(k) : s.setItem(k, v); }catch(_){} };
+const ssoRead = (s, k) => { try{ return s.getItem(k); }catch(_){ return null; } };
+
+/* ── ARRIVÉE ────────────────────────────────────────────────────────
+   ⚠️ LE CODE SORT DE L'URL AVANT TOUT AUTRE GESTE — et SEULEMENT lui :
+   le reste du fragment (#create, #reveal…) reste à la page. Un code
+   laissé dans la barre d'adresse se retrouve dans un signet, un partage,
+   un historique. Avec un `state`, c'est une connexion centrale : il doit
+   être celui que CE navigateur a envoyé (sinon quelqu'un essaie de nous
+   connecter à SON compte) et le `verifier` part avec le code. */
+async function ssoArrivee(sb){
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const q = new URLSearchParams(location.search);
+  const code = h.get('sso') || q.get('sso'), st = h.get('state'), err = h.get('sso_error');
+  if(!code && !err) return false;
+  ['sso','state','sso_error'].forEach(k => { h.delete(k); q.delete(k); });
+  const reste = [...h.keys()].length ? '#' + h.toString().replace(/=(&|$)/g, '$1') : '';
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + reste);
+  const pk = (() => { try{ return JSON.parse(ssoRead(sessionStorage, SSO_PKCE) || 'null'); }catch(_){ return null; } })();
+  ssoStore(sessionStorage, SSO_PKCE, null);
+  if(err || !/^[a-f0-9]{64}$/.test(code || '')) return false;
+  let verifier;
+  if(st){
+    if(!pk || pk.state !== st){ console.error('[sso] state'); return false; }
+    verifier = pk.verifier;
+  }
+  try{
+    const r = await fetch(FN + 'sso-redeem', {
+      method:'POST',
+      headers:{'content-type':'application/json', 'apikey':SB_ANON, 'authorization':'Bearer '+SB_ANON},
+      body: JSON.stringify(verifier ? { code, verifier } : { code })
+    });
+    if(!r.ok){ console.error('[sso] redeem', r.status); return false; }
+    const { token_hash, email } = await r.json();
+    if(!token_hash) return false;
+    /* `verifyOtp` ouvre une session NORMALE dans ce `localStorage`. */
+    const { error } = await sb.auth.verifyOtp({ type:'email', token_hash });
+    if(error){ console.error('[sso] verify', error.message); return false; }
+    return true;
+  }catch(e){ console.error('[sso]', e && e.message || e); return false; }
+}
+
+/* ── SE CONNECTER — PAR TOTEHM.COM ──────────────────────────────────
+   `silent` : `prompt=none` — totehm.com ne montre rien, il rend un code
+   ou `login_required`. `retour` : un CHEMIN de ce domaine (jamais une
+   URL) ; totehm.com refuse tout le reste. */
+async function ssoLogin(silent, retour){
+  const v = ssoB64(crypto.getRandomValues(new Uint8Array(32)));
+  const c = ssoB64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
+  const st = ssoB64(crypto.getRandomValues(new Uint8Array(16)));
+  ssoStore(sessionStorage, SSO_PKCE, JSON.stringify({ verifier: v, state: st }));
+  const ret = retour || (location.pathname + location.search);
+  location.href = SSO_AUTH + '?client=' + SSO_CLIENT + '&challenge=' + c + '&state=' + st +
+                  '&return=' + encodeURIComponent(ret) + (silent ? '&prompt=none' : '');
+}
+
+/* ── DÉPART ─────────────────────────────────────────────────────────
+   `cible` est un NOM DE PRODUIT — 'com' | 'space' | 'boutique' | 'club'.
+   ⚠️ SI LE PONT ÉCHOUE, ON PART QUAND MÊME : dégradé, pas cassé. */
+async function ssoVersDomaine(sb, cible, url){
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(session){
+      const r = await fetch(FN + 'sso-mint', {
+        method:'POST',
+        headers:{ 'authorization':'Bearer '+session.access_token, 'apikey':SB_ANON, 'content-type':'application/json' },
+        body: JSON.stringify({ target: cible })
+      });
+      if(r.ok){
+        const { code } = await r.json();
+        if(code){ location.href = url + (url.includes('#') ? '&' : '#') + 'sso=' + code; return; }
+      } else console.error('[sso] mint', r.status);
+    }
+  }catch(e){ console.error('[sso]', e && e.message || e); }
+  location.href = url;
+}
+
+/* ── LE DÉMARRAGE — BLOQUANT, ET JAMAIS PLUS DE 2,5 S ───────────────
+   `await` au niveau du module : quand la page lit sa session, la session
+   est déjà là. Puis, sans session et si ce navigateur s'est déjà
+   connecté ici : UN aller-retour silencieux par onglet vers totehm.com.
+   La page ne se dessine pas pendant qu'elle part (promesse qui ne se
+   résout pas) : pas de clignotement de porte fermée. Le repère se pose à
+   la connexion et s'efface à la déconnexion — sortir d'ici ne vous y
+   reconnecte pas en silence. */
+await Promise.race([ ssoArrivee(sb), new Promise(r => setTimeout(() => r(false), 2500)) ]);
+sb.auth.onAuthStateChange(ev => {
+  if(ev === 'SIGNED_IN') ssoStore(localStorage, SSO_KNOWN, '1');
+  if(ev === 'SIGNED_OUT') ssoStore(localStorage, SSO_KNOWN, null);
+});
+{
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session) ssoStore(localStorage, SSO_KNOWN, '1');
+  else if(ssoRead(localStorage, SSO_KNOWN) && !ssoRead(sessionStorage, SSO_TRIED)){
+    ssoStore(sessionStorage, SSO_TRIED, '1');
+    await ssoLogin(true);
+    await new Promise(() => {});
+  }
+}
+/* ── SORTIR DE TOTEHM.COM SORT D'ICI AUSSI · 08/11/2026 ─────────────
+   Wah : « je ne peux pas me deconnecter d'un compte sur un domaine quand je
+   me deconnecte de totehm.com ». Mesure : com sortait en `scope:'global'`
+   (les jetons de rafraichissement sont revoques, mais CE site garde un jeton
+   d'ACCES valide jusqu'a une heure) et quatre pages de com sortaient en
+   `scope:'local'`, qui ne revoque RIEN — on restait connecte ici, sans fin.
+   La console centrale pose un NUMERO DE SORTIE en base. Ce site retient
+   celui qu'il a vu, le relit au demarrage et a chaque retour d'onglet :
+   plus grand = la console a ferme, on sort. Une lecture SQL, zero centime,
+   et la decision vit sur le SERVEUR, pas dans un navigateur. Une erreur de
+   reseau ne deconnecte JAMAIS : sans numero lisible, on ne touche a rien.
+   Le repere s'efface AVANT le rechargement, sinon l'aller-retour silencieux
+   nous reconnecte au chargement suivant. */
+async function ssoVerifierSortie(sb){
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ ssoStore(localStorage, SSO_EPOCH, null); return false; }
+    const { data, error } = await sb.rpc('sso_epoch');
+    if(error){ console.error('[sso_epoch]', error.message); return false; }
+    if(typeof data !== 'number' || data <= 0) return false;
+    const vu = Number(ssoRead(localStorage, SSO_EPOCH) || 0);
+    if(!vu || data <= vu){ ssoStore(localStorage, SSO_EPOCH, String(data)); return false; }
+    ssoStore(localStorage, SSO_KNOWN, null);
+    ssoStore(localStorage, SSO_EPOCH, null);
+    ssoStore(sessionStorage, SSO_TRIED, '1');
+    try{ await sb.auth.signOut({ scope:'local' }); }catch(_){}
+    location.reload();
+    return true;
+  }catch(_){ return false; }
+}
+ssoVerifierSortie(sb);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVerifierSortie(sb); });
+
+
+
+/* SORTIR — la seule façon de quitter un satellite. Le repère s'efface ICI :
+   `SIGNED_OUT` arrive trop tard et un repère resté en place relance
+   l'aller-retour silencieux, qui nous reconnecte. `scope:'local'` ne ferme
+   QUE ce site. Une page appelle CECI, jamais `sb.auth.signOut()`. */
+async function ssoLogout(sb){
+  ssoStore(localStorage, SSO_KNOWN, null);
+  ssoStore(sessionStorage, SSO_TRIED, '1');
+  ssoStore(sessionStorage, SSO_PKCE, null);
+  ssoStore(localStorage, SSO_EPOCH, null);
+  try{ await sb.auth.signOut({ scope:'local' }); }catch(_){}
+}
+
+const BUILD='2026-11-10-coin-membre';
+const isPaper=work=>[THP,LEGACY_LISBON_PAPER].includes(work.slug)||work.collection===THP;
+const touchOnly=matchMedia('(pointer:coarse) and (any-hover:none)').matches;
+const canResellPaper=()=>S.paper?.resale_open===true&&S.quote?.resale_open===true;
+const S = { me:null, tab:'market', mv:null, mine:null, col:null, detail:null, busy:false, polls:0, paper:null, quote:null };
+let marketSeq=0, mineSeq=0, detailSeq=0, paperSeq=0, previousFocus=null, originalOverflow='';
+const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+window.__totehm_market = () => ({ build: BUILD, signed_in: !!S.me, tab: S.tab, collection: S.col,
+  can_buy_art: !!S.mv?.can_buy_art, collections: (S.mv?.collections || []).length, works: (S.mv?.works || []).length,
+  listings: (S.mv?.listings || []).length, owned: S.mine ? (S.mine.items || []).length : null,
+  listed_by_me: S.mine ? (S.mine.items || []).filter(i => i.listed).length : null,
+  payout_set: S.mine ? !!S.mine.payout?.method : null, detail: S.detail ? S.detail.slug : null, polls: S.polls });
+
+/* Le prix vient du serveur, en centimes et dans SA devise. */
+const money = (c, cur) => c == null ? '—' : new Intl.NumberFormat('en', { style:'currency', currency:(cur || 'eur').toUpperCase(),
+  minimumFractionDigits: c % 100 ? 2 : 0 }).format(c/100);
+const num = n => new Intl.NumberFormat('en').format(n || 0);
+const clip = m => m ? SB_URL + '/storage/v1/object/public/' + m : null;
+const COLNAME = c => (S.mv?.collections || []).find(x => x.slug === c)?.title || String(c || '').replace(/-/g, ' ');
+const seller = (p, bps) => Math.floor(p*(100 - bps)/100);
+
+function mediaHTML(w, big){
+  const u = clip(w.media);
+  if(u) return '<div class="media"><video muted loop playsinline preload="none" data-src="' + esc(u) + '"' + (big ? ' controls' : '') + ' aria-label="' + esc(w.title).replaceAll('"','&quot;') + '"></video></div>';
+  if(isPaper(w)) return '<div class="media" data-paper-preview></div>';
+  return '<div class="media"><div class="ph">' + esc(w.title) + (w.edition ? '<small>№ ' + num(w.edition) + ' / ' + num(w.of || w.edition_total) + '</small>' : '') + '</div></div>';
+}
+/* Only the most visible artwork plays. A sheet, hidden tab or page exit stops the others. */
+let io=null, mediaRoot=null, candidates=new Map();
+function pauseMedia(){new Set([...document.querySelectorAll('video'),...candidates.keys()]).forEach(v=>v.pause());}
+function playVisible(){
+  const visible=[...candidates].filter(([v,ratio])=>ratio>=.5&&v.isConnected).sort((a,b)=>b[1]-a[1]);
+  const chosen=!document.hidden ? visible[0]?.[0] : null;
+  document.querySelectorAll('video').forEach(v=>{
+    if(v!==chosen){v.pause();return;}
+    if(!v.src)v.src=v.dataset.src;
+    if(!reducedMotion.matches)v.play().catch(()=>{});else v.pause();
+  });
+}
+function wakeMedia(root){
+  paperView.hydrate(root||document);
+  io?.disconnect();pauseMedia();candidates.clear();mediaRoot=root||document;
+  io=new IntersectionObserver(es=>{es.forEach(e=>candidates.set(e.target,e.intersectionRatio));playVisible();},{threshold:[0,.5,.75,1]});
+  mediaRoot.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
+}
+document.addEventListener('visibilitychange',playVisible);
+reducedMotion.addEventListener('change',playVisible);
+addEventListener('pagehide',()=>{io?.disconnect();pauseMedia();});
+function animateView(){if(!reducedMotion.matches)$('view').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});}
+function artSlugs(){return [...new Set([...(S.mv?.works||[]),...(S.mv?.listings||[])].map(w=>w.slug))];}
+function collectionStrip(){const cs=S.mv?.collections||[];return '<nav class="collection-strip" aria-label="Collections"><button type="button" data-allcol="1" class="'+(!S.col?'is-on':'')+'">All</button>'+cs.map(c=>'<button type="button" data-col="'+esc(c.slug)+'" class="'+(S.col===c.slug?'is-on':'')+'">'+esc(c.title)+'<small>'+num(c.works)+'</small></button>').join('')+'</nav>';}
+
+async function loadMV(){
+  const seq=++marketSeq, col=S.col;
+  const { data, error } = await sb.rpc('market_view', { p_collection: col, p_slug: null });
+  if(seq!==marketSeq || col!==S.col)return false;
+  if(error){ console.error('[market_view]', error.message); $('view').innerHTML = '<div class="empty">the market is unavailable — try again</div>'; return false; }
+  S.mv = data; return true;
+}
+async function loadMine(){
+  const seq=++mineSeq,user=S.me?.id;
+  if(!user){ S.mine = null; return; }
+  const { data, error } = await sb.rpc('my_collection');
+  if(seq!==mineSeq||user!==S.me?.id)return;
+  if(error){ console.error('[my_collection]', error.message); return; }
+  S.mine = data;
+}
+
+/* ── MARKET ─────────────────────────────────────────────────────────── */
+function listingCard(l){
+  return '<button class="card" type="button" data-art="' + esc(l.slug) + '">' + mediaHTML({ ...l, media: (S.mv.works || []).find(w => w.slug === l.slug)?.media }) +
+    '<div class="meta"><span class="co">' + esc(COLNAME(l.collection)) + ' · resale</span><span class="ti">' + esc(l.title) + '</span>' +
+    '<span class="cap">№ ' + num(l.edition) + ' / ' + num(l.of) + ' · ' + esc(l.seller) + '</span>' +
+    '<span class="pr"><b>' + money(l.price_cents, l.currency) + '</b>' + (l.mine ? '<span class="tag dim">mine</span>' : l.reserved ? '<span>held</span>' : '<span>buy</span>') + '</span></div></button>';
+}
+function workCard(w){
+  if(w.slug===THP){
+    const price=S.quote?money(S.quote.amount,S.quote.currency):'—';
+    const open=S.quote?.primary_open===true&&S.quote.left>0;
+    return '<button class="card" type="button" data-art="'+THP+'">'+mediaHTML(w)+
+      '<div class="meta"><span class="ti">TOTEHM Paper</span><span class="pr"><b>'+price+
+      '</b><span>'+(open?'collect':'discover')+'</span></span></div></button>';
+  }
+  return '<button class="card" type="button" data-art="' + esc(w.slug) + '">' + mediaHTML(w) +
+    '<div class="meta"><span class="co">' + esc(COLNAME(w.collection)) + '</span><span class="ti">' + esc(w.title) + '</span>' +
+    (w.listed ? '<span class="pr"><span>view resale</span></span>' : '') + '</div></button>';
+}
+
+function renderMarket(){
+  const L = (S.mv.listings || []).filter(l => (!S.col || l.collection === S.col) &&
+    (!isPaper(l) || (S.quote?.resale_open===true && l.slug===THP && l.currency==='eur')));
+  const W = (S.mv.works || []).filter(w => (!S.col || w.collection === S.col) && w.slug!==LEGACY_LISBON_PAPER);
+  let h = collectionStrip();
+
+  if(L.length) h += '<div class="sec"><span class="cap">for resale · <b>' + L.length + '</b></span><div class="grid">' + L.map(listingCard).join('') + '</div></div>';
+  h += '<div class="sec"><span class="cap">artworks · <b>' + W.length + '</b></span>' + (W.length ? '<div class="grid">' + W.map(workCard).join('') + '</div>' : '<div class="empty">nothing here yet</div>') + '</div>';
+  $('view').innerHTML = h; wakeMedia($('view'));
+}
+
+/* ── COLLECTIONS ───────────────────────────────────────────────────── */
+function renderCollections(){
+  const C = S.mv.collections || [];
+  $('view').innerHTML = C.length ? '<div class="cols">' + C.map(c => '<button class="col" type="button" data-col="' + esc(c.slug) + '">' +
+    mediaHTML((S.mv.works||[]).find(w=>w.collection===c.slug)||{title:c.title,collection:c.slug})+'<span class="cap">' + esc(c.kind || '') + '</span><span class="h">' + esc(c.title) + '</span>' + (c.tagline ? '<p>' + esc(c.tagline) + '</p>' : '') +
+    '<span class="nums"><span><b>' + num(c.works) + '</b>works</span><span><b>' + num(c.owned) + '</b>/ ' + num(c.copies) + ' owned</span>' +
+    '<span><b>' + num(c.listed) + '</b>for resale</span><span><b>' + (c.slug===THP ? (S.quote?.resale_open===true?'9%':'—') : c.resale ? c.royalty_pct + '%' : '—') + '</b>royalty</span></span></button>').join('') + '</div>'
+    : '<div class="empty">no collection yet</div>';
+  wakeMedia($('view'));
+}
+
+/* ── MY COLLECTION ─────────────────────────────────────────────────── */
+function renderMine(){
+  if(!S.me){ $('view').innerHTML = '<div class="head"><h2>My collection</h2><p class="say">Connect to see the works you own.</p></div>'; return; }
+  if(!S.mine){ $('view').innerHTML = '<div class="empty">reading my collection…</div>'; return; }
+  const M = S.mine, I = M.items || [], P = M.payout || {};
+  let h = '';
+  /* Le solde vient du GRAND LIVRE (_balances), par devise — jamais calculé ici. */
+  const bal = (Array.isArray(M.balances) ? M.balances : []).filter(b => b.pending_cents || b.earned_cents);
+  const payoutTitle=I.some(isPaper)?'Payout settings':'Payout settings · manual transfer on the 1st';
+  h += '<details class="payout"><summary>'+payoutTitle+'</summary><div class="kv">' +
+    (P.method ? '<div><span>' + esc(P.method === 'iban' ? 'IBAN' : 'PayPal') + '</span><b>…' + esc(P.fin || '') + '</b></div>' : '<div><span>no payout method yet — needed to sell</span></div>') +
+    bal.map(b => '<div><span>to be paid to me</span><b>' + money(b.pending_cents, b.currency) + '</b></div>').join('') + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><select class="in" id="po-m" style="width:110px"><option value="iban">IBAN</option><option value="paypal">PayPal</option></select>' +
+    '<input class="in" id="po-h" placeholder="' + (P.method ? 'change where I am paid' : 'IBAN or PayPal email') + '" autocomplete="off" style="flex:1;min-width:180px">' +
+    '<button class="btn" data-po="1" type="button">Save</button></div><div class="note" id="po-n"></div></details>';
+  const payoutHTML=h;h='<div class="mine-intro"><b>'+I.length+'</b> '+(I.length===1?'piece':'pieces')+' · my collection</div>';
+  h += '<div class="sec"><span class="cap">owned</span>' + (I.length ? '<div class="rows">' + I.map(it => {
+      const L = it.listed, paper = isPaper(it), royalty = paper ? 9 : it.royalty_pct ?? 7;
+      const currency = paper ? 'eur' : it.currency || 'eur';
+      const paused = paper && (it.slug!==THP || !canResellPaper() || !S.paper?.owned);
+      const acts = !it.resale && !L ? '<span class="cap">not for resale</span>'
+        : L ? '<span class="cap">listed · <b>' + money(L.price_cents, L.currency) + '</b>' + (L.reserved ? ' · a buyer is paying' : paper&&(paused||L.currency!=='eur')?' · unavailable for new purchases':'') + '</span>' +
+              (L.reserved ? '' : '<button class="btn" data-unlist="' + esc(it.edition_id) + '" type="button">Unlist</button>')
+        : paused ? '<span class="cap">Paper resale unavailable</span>'
+        : '<input class="in" inputmode="decimal" placeholder="price ' + esc(currency.toUpperCase()) + '" data-pin="' + esc(it.edition_id) + '">' +
+          '<button class="btn main" data-list="' + esc(it.edition_id) + '" data-roy="' + royalty + '" '+(paper?'data-paper-list="1" ':'')+'data-cur="' + esc(currency) + '" type="button">List for resale</button>';
+      return '<div class="row"><button class="art-open" type="button" data-art="'+esc(it.slug)+'" aria-label="Open '+esc(it.title).replaceAll('"','&quot;')+'">' + mediaHTML(it) + '</button><div><span class="cap">' + esc(it.collection_title || COLNAME(it.collection)) + '</span>' +
+        '<div class="ti">' + esc(it.title) + '</div><span class="cap">№ ' + num(it.edition) + ' / ' + num(it.of) + ' · since ' + esc(new Date(it.acquired_at).toLocaleDateString('en-GB')) +
+        (it.paid_cents != null ? ' · paid ' + money(it.paid_cents, it.paid_currency) : '') + '</span>' +
+        '<div class="acts">' + acts + '</div><div class="note" id="n-' + esc(it.edition_id) + '"></div></div></div>';
+    }).join('') + '</div>' : '<div class="empty">nothing yet — collect a first piece</div>') + '</div>';
+  if((M.sales || []).length) h += '<div class="sec"><span class="cap">sold</span><div class="kv">' + M.sales.map(s =>
+    '<div><span>' + esc(s.title) + ' № ' + num(s.edition) + ' · ' + esc(new Date(s.at).toLocaleDateString('en-GB')) + '</span><b>' + money(s.seller_cents, s.currency) + ' to me</b></div>').join('') + '</div></div>';
+  h+=payoutHTML;
+  $('view').innerHTML = h; wakeMedia($('view'));
+  $('view').querySelectorAll('[data-pin]').forEach(i => i.addEventListener('input', () => {
+    const c = Math.round(parseFloat(i.value.replace(',', '.'))*100), b = $('view').querySelector('[data-list="' + i.dataset.pin + '"]'), n = $('n-' + i.dataset.pin);
+    n.className = 'note'; n.textContent = c > 0 ? (b.dataset.paperList?'Estimated seller share ':'I receive ') + money(seller(c, +b.dataset.roy), b.dataset.cur) + ' · ' + b.dataset.roy + '% to TOTEHM' : '';
+  }));
+}
+
+/* ── LA FICHE ─────────────────────────────────────────────────────── */
+async function openArt(slug,source=null){
+  const seq=++detailSeq, sheet=$('sheet'), opening=!sheet.classList.contains('is-open');
+  if(opening){previousFocus=document.activeElement;originalOverflow=document.body.style.overflow;}
+  if(!opening)paperView.reset();
+  pauseMedia();io?.disconnect();S.detail=null;
+  $('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Back</button><div class="empty">Opening the work…</div>';
+  sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  document.querySelector('main').inert=true;$('member').inert=true;$('mmenu').inert=true;sheet.focus({preventScroll:true});
+  const u=new URL(location.href);u.searchParams.set('art',slug);
+  history[opening&&new URL(location.href).searchParams.get('art')!==slug?'pushState':'replaceState'](
+   {...history.state,marketSheet:opening?new URL(location.href).searchParams.get('art')!==slug:history.state?.marketSheet},'',u.pathname+u.search);
+  $('sheet').classList.toggle('is-loading-from-paper',!!source);
+  const {data,error}=await sb.rpc('market_view',{p_collection:null,p_slug:slug});
+  if(seq!==detailSeq||!sheet.classList.contains('is-open'))return;
+  sheet.classList.remove('is-loading-from-paper');
+  if(error||!data?.detail){if(error)console.error('[market_detail]',error.message);$('sh').innerHTML='<button class="lnk x" data-x="1" type="button">Back</button><div class="empty">'+(error?'this work is unavailable — try again':'this work does not exist')+'</div>';return;}
+  S.mv=S.mv||data;S.detail=data.detail;paintArt(data);sheet.scrollTop=0;
+  paperView.open(source,$('sh').querySelector('[data-paper-preview]'));
+  $('sh').querySelector('[data-x]')?.focus({preventScroll:true});
+}
+
+function paintArt(mv){
+  const d = S.detail, thp = isPaper(d), coll = (mv.collections || []).find(c => c.slug === d.collection) || {};
+  const experience=d.slug===LEGACY_LISBON_PAPER?'/get_higher?paper=1&edition=lisbon&from=market':({totehmpaper:'/get_higher?paper=1&from=market',quantum:'/origins','play-the-lisbon-street':'/play_lisbon_street'})[d.collection];
+  const O = d.owners || [], forSale = O.filter(o => o.price_cents != null && !o.mine), mine = O.filter(o => o.mine);
+  const legacyPaper = thp && d.slug!==THP;
+  const paperResale = d.slug===THP && canResellPaper() && S.paper?.owned===false;
+  let buy = '';
+  if(mine.length) buy += '<span class="tag">owned · № ' + mine.map(o => num(o.edition)).join(', ') + '</span>';
+  if(thp){
+    if(!legacyPaper){
+      if(S.quote)buy+='<div class="kv"><div><span>from the studio</span><b>'+money(S.quote.amount,S.quote.currency)+'</b></div></div>';
+      if(S.paper?.owned!==true)buy+='<a class="btn main" href="/paper">'+(S.quote?.primary_open===true&&S.quote.left>0?'Get a TOTEHM Paper':'Discover TOTEHM Paper')+'</a>';
+      if(S.quote?.resale_open!==true)buy+='<span class="cap">Paper resale is currently closed</span>';
+    }else buy+='<span class="cap">Historical edition</span>';
+  }else if(forSale.length){
+    buy+='<span class="cap">Resale listings are below</span>';
+  }
+  if(!thp&&!S.me&&forSale.length)buy+='<button class="btn main" data-login="1" type="button">Connect</button>';
+  const owners = O.length ? O.map(o => '<div class="own"><span>№ ' + num(o.edition) + ' · <b>' + esc(o.owner) + '</b>' + (o.mine ? ' · mine' : '') + '</span>' +
+      (o.price_cents != null ? (o.mine ? '<span class="cap">listed ' + money(o.price_cents, o.currency) + '</span>'
+        : o.reserved||!S.me||(thp&&(!paperResale||o.currency!=='eur')) ? '<span class="cap">'+(o.reserved?'held':thp&&o.currency!=='eur'?'historical listing':money(o.price_cents,o.currency))+'</span>' : '<button class="btn" data-resale="' + esc(o.edition_id) + '" data-p="' + o.price_cents + '" data-c="' + esc(o.currency) + '" type="button">Buy · ' + money(o.price_cents, o.currency) + '</button>')
+      : '<span class="cap">' + esc(new Date(o.since).toLocaleDateString('en-GB')) + '</span>') + '</div>').join('')
+    : '<div class="cap">no owner yet</div>';
+  const hist = (d.history || []).map(t => '<div><span>' + esc(new Date(t.at).toLocaleDateString('en-GB')) + ' · № ' + num(t.edition) + ' · ' + esc(t.kind) + '</span><b>' + money(t.price_cents, t.currency) + '</b></div>').join('');
+  const slugs=artSlugs(),index=slugs.indexOf(d.slug);
+  const nav=slugs.length>1&&index>=0?'<nav class="detail-nav" aria-label="Explore artworks"><button class="lnk" type="button" data-step="-1"'+(index===0?' disabled':'')+'>Previous</button><span class="cap">'+(index+1)+' / '+slugs.length+'</span><button class="lnk" type="button" data-step="1"'+(index===slugs.length-1?' disabled':'')+'>Next</button></nav>':'';
+  $('sh').innerHTML = '<button class="lnk x" data-x="1" type="button">Back</button>'+nav +
+    '<span class="cap">' + esc(coll.title || COLNAME(d.collection)) + (d.slug===THP ? (S.quote?.resale_open===true?' · resale 9% commission':'') : coll.resale ? ' · resale ' + coll.royalty_pct + '% royalty' : '') + '</span>' +
+    '<h2>' + esc(d.slug===THP?'TOTEHM Paper':d.title) + '</h2>' +
+    mediaHTML(d, true)+(experience?'<a class="lnk" '+(thp?(touchOnly?'href="/discover"':'data-paper-discover href="'+experience+'&discover=1"'):'href="'+experience+'"')+'>'+(thp?'Discover':'Experience')+'</a>':'')+
+    (buy?'<div class="buy">' + buy + '<div class="note" id="buy-n"></div></div>':'') +
+    ((forSale.length || O.length) ? '<div><span class="cap">' + (thp ? 'for resale · and mine' : 'owners') + '</span>' + owners + '</div>' : '') +
+    (hist ? '<details class="history"><summary>Provenance · history</summary><div class="kv">' + hist + '</div></details>' : '');
+  wakeMedia($('sh'));
+}
+async function buyResale(btn){
+  if(S.busy)return;
+  if(!S.me){ssoLogin(false);return;}
+  const n=$('buy-n'),d=S.detail;
+  if(isPaper(d)&&(d.slug!==THP||!canResellPaper()||S.paper?.owned!==false))return;
+  const body={edition_id:btn.dataset.resale};
+  S.busy = true; btn.disabled = true; n.className = 'note'; n.textContent = 'opening the payment…';
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    const r = await fetch(FN + 'market-checkout', { method:'POST', headers:{ 'authorization':'Bearer ' + session.access_token, 'apikey':SB_ANON, 'content-type':'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if(r.ok&&j.url){ location.href = j.url; return; }
+    if(j.already){ n.className = 'note ok'; n.textContent = 'already mine'; await refresh(); return; }
+    n.className = 'note no';
+    n.textContent = ({ thp_required:'to collect art: TOTEHMPAPER + one Habit Box', thp_door:'the TOTEHMPAPER is bought here, once', sold_out:'every copy is owned',
+      reserved:'someone is paying for it right now — try in 30 minutes', held:'someone is paying for it right now — try in 30 minutes',
+      paper_resale_closed:'Paper resale is currently closed', already_owns_paper:'you already hold a Paper', listing_terms_changed:'the listing needs to be updated under the current terms',
+      own:'this one is already mine', mine:'this one is already mine', no_session:'sign in again', unavailable:'not available any more' })[j.error] || 'the payment did not open — try again';
+  }catch(e){ console.error('[buy]', e && e.message || e); n.className = 'note no'; n.textContent = 'the payment did not open — try again'; }
+  finally{ S.busy = false; btn.disabled = false; }
+}
+
+/* ── LA NAVIGATION ─────────────────────────────────────────────────── */
+function setTab(t){
+  if(!['market','collections','mine'].includes(t))return;
+  S.tab = t;$('view').setAttribute('aria-labelledby','tab-'+t); document.querySelectorAll('.tab').forEach(b => {b.classList.toggle('is-on',b.dataset.tab===t);b.setAttribute('aria-selected',String(b.dataset.tab===t));b.tabIndex=b.dataset.tab===t?0:-1;});
+  const u = new URL(location.href); if(t === 'market') u.searchParams.delete('tab'); else u.searchParams.set('tab', t);
+  if(S.col)u.searchParams.set('collection',S.col);else u.searchParams.delete('collection');
+  history.replaceState(null, '', u.pathname + u.search);
+  paint();
+}
+function paint(){
+  if(!S.mv) return;
+  if(S.tab === 'collections') renderCollections();
+  else if(S.tab === 'mine') renderMine();
+  else renderMarket();
+  animateView();
+}
+async function loadPaper(){
+  const seq=++paperSeq;
+  const [rights,quote]=await Promise.all([readPaperStatus(sb),readPaperQuote(FN+'higher-checkout',SB_ANON)]);
+  if(seq!==paperSeq)return;
+  S.paper=rights.paper??null;
+  S.quote=quote;
+}
+async function refresh(){ await Promise.all([loadMV(), loadMine(), loadPaper()]); paint(); if(S.detail) openArt(S.detail.slug); }
+function resumeMarket(){ if(!document.hidden)refresh(); }
+document.addEventListener('visibilitychange',resumeMarket);
+addEventListener('pageshow',event=>{if(event.persisted)resumeMarket();});
+let discoverFrame=null,discoverFocus=null;
+function openMarketDiscover(link){
+ if(discoverFrame)return;
+ const url=new URL(link.href);
+ url.searchParams.set('embedded','market');
+ const frame=document.createElement('iframe');
+ frame.id='market-discover';frame.title=link.textContent;frame.src=url.href;
+ discoverFocus=link;discoverFrame=frame;
+ if(!history.state?.marketDiscover)history.pushState({...history.state,marketDiscover:true},'',location.href);
+ frame.style.visibility='hidden';
+ frame.addEventListener('load',()=>{
+  if(discoverFrame!==frame)return;
+  $('sheet').inert=true;
+  frame.style.visibility='visible';
+  frame.contentDocument?.getElementById('disc-back')?.focus({preventScroll:true});
+ },{once:true});
+ document.body.append(frame);
+}
+function closeMarketDiscover(){
+ if(!discoverFrame)return;
+ discoverFrame.remove();discoverFrame=null;$('sheet').inert=false;
+ discoverFocus?.focus({preventScroll:true});discoverFocus=null;
+}
+addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===discoverFrame?.contentWindow&&event.data?.type==='totehm-close-market-discover')history.back();
+});
+async function closeSheet(fromHistory=false){
+  if(!$('sheet').classList.contains('is-open'))return;
+  closeMarketDiscover();
+  const seq=++detailSeq;
+  $('sheet').classList.remove('is-loading-from-paper');
+  const media=$('sh').querySelector('[data-paper-preview]');
+  const back=$('sh').querySelector('[data-x]');
+  if(back)back.disabled=true;
+  if(media?.querySelector('canvas'))$('sheet').classList.add('is-returning-paper');
+  await paperView.close(media);
+  if(seq!==detailSeq)return;$('sheet').classList.remove('is-open','is-returning-paper');$('sheet').setAttribute('aria-hidden','true');S.detail=null;
+  document.querySelector('main').inert=false;$('member').inert=false;$('mmenu').inert=false;document.body.style.overflow=originalOverflow;
+  pauseMedia();wakeMedia($('view'));
+  if(!fromHistory){
+   if(history.state?.marketSheet)history.back();
+   else{const u=new URL(location.href);u.searchParams.delete('art');history.replaceState(null,'',u.pathname+u.search);}
+  }
+  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+}
+addEventListener('popstate',()=>{
+ if(!history.state?.marketDiscover)closeMarketDiscover();
+ else if(!discoverFrame){$('sh').querySelector('[data-paper-discover]')?.click();return;}
+ const slug=new URL(location.href).searchParams.get('art');
+ if(slug){if(S.detail?.slug!==slug)openArt(slug);}
+ else closeSheet(true);
+});
+function stepArt(step){const slugs=artSlugs(),i=slugs.indexOf(S.detail?.slug),slug=slugs[i+step];if(slug)openArt(slug);}
+
+document.addEventListener('click', async e => {
+  const t = e.target instanceof Element ? e.target : null; if(!t) return;
+  const tab = t.closest('[data-tab]'); if(tab){ setTab(tab.dataset.tab); return; }
+  const discover=t.closest('[data-paper-discover]');if(discover){e.preventDefault();openMarketDiscover(discover);return;}
+  if(t.closest('[data-login]')){ ssoLogin(false); return; }
+  if(t.closest('[data-x]') || t === $('sheet')){ closeSheet(); return; }
+  const step=t.closest('[data-step]');if(step){stepArt(Number(step.dataset.step));return;}
+  const a = t.closest('[data-art]'); if(a){ e.preventDefault(); openArt(a.dataset.art,a.querySelector('[data-paper-preview]')); return; }
+  const c = t.closest('[data-col]'); if(c){ S.col=c.dataset.col;if(await loadMV())setTab('market');return; }
+  if(t.closest('[data-allcol]')){S.col=null;if(await loadMV())setTab('market');return;}
+  const rs = t.closest('[data-resale]'); if(rs){ buyResale(rs); return; }
+  if(t.closest('[data-po]')){
+    const n = $('po-n'), h = $('po-h').value.trim();
+    if(!h){ n.className = 'note no'; n.textContent = 'where should I be paid?'; return; }
+    const { error } = await sb.rpc('creator_payout_set', { p_method: $('po-m').value, p_handle: h });
+    if(error){console.error('[creator_payout_set]',error.message); n.className = 'note no'; n.textContent = 'not saved'; return; }
+    await loadMine(); renderMine(); const n2 = $('po-n'); if(n2){ n2.className = 'note ok'; n2.textContent = 'saved'; } return;
+  }
+  const li = t.closest('[data-list]');
+  if(li){
+    const id = li.dataset.list, inp = $('view').querySelector('[data-pin="' + id + '"]'), n = $('n-' + id);
+    const c = Math.round(parseFloat((inp.value || '').replace(',', '.'))*100);
+    if(!(c > 0)){ n.className = 'note no'; n.textContent = 'a price'; return; }
+    li.disabled = true;
+    const { data, error } = await sb.rpc('art_list', { p_edition: id, p_price_cents: c });
+    li.disabled = false;
+    if(error)console.error('[art_list]',error.message);
+    if(error || !data?.ok){ n.className = 'note no'; n.textContent = ({ payout_first:'first: where I am paid (above)', reserved:'a buyer is paying for it',
+      no_resale:'this collection is not for resale', paper_resale_closed:'Paper resale is currently closed', not_owner:'not mine', price: 'price between ' + money(data?.min ?? 100, li.dataset.cur) + ' and ' + money(data?.max ?? 10000000, li.dataset.cur) })[data?.why] || 'not listed'; return; }
+    await refresh(); return;
+  }
+  const ul = t.closest('[data-unlist]');
+  if(ul){ ul.disabled = true; const { data, error } = await sb.rpc('art_unlist', { p_edition: ul.dataset.unlist });
+    if(error)console.error('[art_unlist]',error.message);
+    if(error || !data?.ok){ ul.disabled = false; const n = $('n-' + ul.dataset.unlist); if(n){ n.className = 'note no'; n.textContent = data?.why === 'reserved' ? 'a buyer is paying for it' : 'not unlisted'; } return; }
+    await refresh(); return; }
+});
+addEventListener('keydown',e=>{
+  if($('sheet').classList.contains('is-open')){
+    if(e.key==='Escape'){e.preventDefault();closeSheet();return;}
+    if(!e.target.closest('input,textarea,select,video')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();stepArt(e.key==='ArrowLeft'?-1:1);return;}
+    if(e.key==='Tab'){
+      const els=[...$('sheet').querySelectorAll('button:not([disabled]),a[href],input,select,video[controls]')].filter(el=>el.getClientRects().length),first=els[0],last=els.at(-1);
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===$('sheet'))){e.preventDefault();first?.focus();}
+    }
+  }else if(e.target.matches('.tab')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();const tabs=[...document.querySelectorAll('.tab')],i=tabs.indexOf(e.target),next=tabs[(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length];setTab(next.dataset.tab);next.focus();
+  }
+});
+$('member').onclick = () => S.me?$('mmenu').classList.toggle('is-open'):ssoLogin(false);
+$('mmenu').addEventListener('click', async e => {
+  const t = e.target.closest('[data-m]'); if(!t) return; $('mmenu').classList.remove('is-open');
+  if(t.dataset.m === 'mine') setTab('mine');
+  if(t.dataset.m === 'console') ssoVersDomaine(sb, 'com', 'https://www.totehm.com/console');
+  if(t.dataset.m === 'out'){ await ssoLogout(sb); }
+});
+document.addEventListener('pointerdown', e => { if(!e.target.closest('#mmenu,#member')) $('mmenu').classList.remove('is-open'); });
+function paintMember(){ $('member').setAttribute('aria-label',S.me?'Member access':'Connect'); $('member').classList.toggle('is-in', !!S.me); $('member-txt').textContent = S.me ? (S.mine?.pseudo || 'Member') : 'CONNECT';
+  $('mmenu').innerHTML = (S.me ? '<button class="m-it" type="button" data-m="mine">My collection</button><button class="m-it" type="button" data-m="console">Console</button><button class="m-it" type="button" data-m="out">Sign out</button>'
+    : '') + '<a class="m-it m-terms" href="https://www.totehm.com/terms" target="_blank" rel="noopener">Simple terms of use</a>'; }
+sb.auth.onAuthStateChange((event,session) => {
+  if(!['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED'].includes(event))return;
+  S.me=session?.user||null;
+  setTimeout(async()=>{await refresh();paintMember();},0);
+});
+
+/* ── LE DÉMARRAGE ──────────────────────────────────────────────────── */
+{
+  const { data:{ session } } = await sb.auth.getSession(); S.me = session?.user || null;
+  const q = new URLSearchParams(location.search);
+  S.tab = ['collections', 'mine'].includes(q.get('tab')) ? q.get('tab') : 'market';
+  S.col = q.get('collection') || null;
+  const owned = q.get('owned'), art = q.get('art');
+  await Promise.all([loadMV(), loadMine(),loadPaper()]); paintMember();
+  if(owned){
+    /* Retour de Stripe : c'est le WEBHOOK qui écrit la propriété, pas ce
+       retour. On attend qu'elle apparaisse — quelques secondes au plus. */
+    setTab('mine');
+    $('banner').innerHTML = '<div class="banner"><b>Checking my collection</b><span class="cap" id="bn">waiting for the payment confirmation…</span></div>';
+    const has = () => owned===THP?S.paper?.owned===true:(S.mine?.items || []).some(i => i.slug === owned);
+    for(let k = 0; k < 12 && !has(); k++){ S.polls++; await new Promise(r => setTimeout(r, 2000)); await Promise.all([loadMine(),loadPaper()]); }
+    const bn = $('bn'); if(bn) bn.textContent = has() ? 'it is mine · below' : 'payment is still processing — check my collection again shortly';
+    const u = new URL(location.href); u.searchParams.delete('owned'); history.replaceState(null, '', u.pathname + u.search);
+  }
+  setTab(S.tab);
+  if(art) openArt(art);
+}
+</script>
+<script data-ecosystem-ui="2026-10-05">
+/* 05/10/2026 — copied into each independent page; no runtime import. */
+(() => {
+  let sheet = null, previous = null, inert = [], overflow = '';
+  /* 06/10 — a small magnifier on each Box: its content grows a little, IN PLACE. Never a window. */
+  const roots = '.habit:not(.add):not(.filtre),.r-habit,.bx';
+  const glass = on => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7.5 10h5' + (on ? '' : 'M10 7.5v5') + '"/></svg>';
+  function close() {
+    if (!sheet) return;
+    sheet.remove(); sheet = null;
+    inert.forEach(([el, before]) => { if (el.isConnected) el.inert = before; }); inert = [];
+    document.body.style.overflow = overflow; document.body.classList.remove('eco-modal');
+    if (previous?.isConnected) previous.focus({preventScroll:true});
+  }
+  function open(content, title, source) {
+    if (sheet) close();
+    previous = source || document.activeElement; overflow = document.body.style.overflow;
+    sheet = document.createElement('div'); sheet.className = 'eco-sheet'; sheet.setAttribute('role','dialog');
+    sheet.setAttribute('aria-modal','true'); sheet.setAttribute('aria-label',title); sheet.tabIndex = -1;
+    const card = document.createElement('section'); card.className = 'eco-card';
+    const exit = document.createElement('button'); exit.type = 'button'; exit.className = 'eco-text-btn eco-close';
+    exit.textContent = 'CLOSE'; exit.addEventListener('click',close);
+    card.append(exit,content); sheet.append(card);
+    inert = Array.from(document.body.children).filter(el => !['SCRIPT','STYLE'].includes(el.tagName)).map(el => [el,el.inert]);
+    inert.forEach(([el]) => el.inert = true);
+    document.body.append(sheet); document.body.style.overflow = 'hidden'; document.body.classList.add('eco-modal');
+    sheet.addEventListener('click',e => { if (e.target === sheet) close(); }); exit.focus();
+  }
+  function enhance(scope) {
+    if (!(scope instanceof Element) || scope.closest('.eco-sheet')) return;
+    const parentBox = scope.closest(roots);
+    const boxes = [...(parentBox ? [parentBox] : []),...scope.querySelectorAll(roots)];
+    boxes.forEach(box => {
+      if (box.querySelector(':scope > .eco-box-zoom')) return;
+      const text = box.querySelector('.v-name,.h-text,.r-text,.nm')?.textContent?.trim() || box.querySelector('textarea')?.value?.trim();
+      if (!text) return;
+      const on = box.classList.contains('is-zoom'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'eco-box-zoom'; b.dataset.boxZoom = '1';
+      b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Smaller' : 'Bigger'); b.innerHTML = glass(on); box.append(b);
+    });
+    const buttonSelector = 'button,a.m-it,a.mw-link,a.btn-sig,a.btn,a.ro-action';
+    const parentButton = scope.closest(buttonSelector);
+    const buttons = [...(parentButton ? [parentButton] : []),...scope.querySelectorAll(buttonSelector)];
+    buttons.forEach(b => {
+      if (b.closest('#joy,#totehm-paper,#tz-papers,#tz-boxes,#tz-styles,#tz-report,#tz-cl-sizes,#tz-faq,#tz,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
+      const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
+      if (/^sign\s*in\b/i.test(text)) {
+        const leaf = b.querySelector('#member-txt,#conn-txt') || b;
+        leaf.textContent = leaf.id ? 'CONNECT' : 'CONNECT WITH MY TOTEHM'; b.classList.add('eco-connect');
+      } else if (!/^CONNECT( WITH MY TOTEHM)?$/.test(text)) b.classList.remove('eco-connect');
+      if (/^CONNECT( WITH MY TOTEHM)?$/.test(b.textContent.trim())) b.classList.add('eco-connect');
+      b.classList.add('eco-text-btn');
+    });
+    if (document.body.dataset.ecoAuth === 'central') {
+      for (const input of scope.querySelectorAll('#mw-email,#in-email,#pt-email')) {
+        if (input.parentElement.querySelector('[data-eco-connect]')) continue;
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.ecoConnect = '1';
+        b.className = 'eco-text-btn eco-connect'; b.textContent = 'CONNECT WITH MY TOTEHM'; input.before(b);
+      }
+    }
+  }
+  document.addEventListener('click',e => {
+    const zoomButton = e.target.closest?.('[data-box-zoom]');
+    if (zoomButton) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const box = zoomButton.closest(roots); if (!box) return;
+      const on = box.classList.toggle('is-zoom');
+      zoomButton.setAttribute('aria-pressed', String(on)); zoomButton.setAttribute('aria-label', on ? 'Smaller' : 'Bigger'); zoomButton.innerHTML = glass(on);
+      return;
+    }
+    const definition = e.target.closest?.('[data-space-about]');
+    if (definition) { e.preventDefault(); e.stopImmediatePropagation(); const content = document.querySelector('#space-definition')?.content?.cloneNode(true); if (content) open(content,'What is a space?',definition); }
+  },true);
+  document.addEventListener('keydown',e => {
+    if (!sheet) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'Tab') {
+      const list = [...sheet.querySelectorAll('button,a[href],input,textarea,select,[tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
+      const first = list[0], last = list.at(-1);
+      if (!first) { e.preventDefault(); sheet.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  },true);
+  for (const name of ['pointerdown','touchstart','touchmove','touchend','wheel']) document.addEventListener(name,e => { if (sheet) e.stopImmediatePropagation(); },{capture:true,passive:true});
+  const start = () => {
+    enhance(document.body);
+    new MutationObserver(records => {
+      const scopes = new Set();
+      for (const r of records) {
+        if (r.target instanceof Element && !r.target.closest('.eco-sheet')) scopes.add(r.target);
+        for (const node of r.addedNodes) if (node instanceof Element) scopes.add(node);
+      }
+      scopes.forEach(enhance);
+    }).observe(document.body,{childList:true,subtree:true});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true}); else start();
+})();
+</script>
+<script>
+/* ══ LA NOMENCLATURE DU VERSO — copié de tools/totehm_name.js dans chaque page (jamais importé) ══
+   Le NOM d'un TOTEHM se pose sur son verso EN BLOC CARRÉ, mesuré, jamais en pleine page.
+   ⚠️ 14/11 (Wah) : « les lettres par rapport au verso sont beaucoup trop grosses et c'est très moche. Je veux
+   quelque chose de littéralement plus CARRÉ : un bloc de lettres carré, mais pas trop gros par rapport au
+   verso. S'il n'y a pas assez de lettres, une ligne centrée ; s'il y en a beaucoup, un peu plus petites. »
+   Le 12/11, le nom remplissait 91 % du carré : une ligne montait à 34 % du côté en lettres, un nom de 24
+   lettres à 22 % — des lettres de 50 px sur un papier de 232. Trop. La règle, la même partout :
+
+     1 – 5 lettres  → UNE LIGNE, centrée, lettres plafonnées à 20 % du côté
+     6 – 25         → UN BLOC PARFAITEMENT CARRÉ, sur une GRILLE : on choisit le nombre de colonnes dont le bloc
+                      naturel est le plus proche d'un carré (une lettre est plus haute que large), puis on
+                      ÉTIRE les cases pour que le bloc soit exactement carré — chaque colonne et chaque ligne
+                      a la même taille, chaque lettre est centrée dans sa case. Les cases laissées vides par la
+                      dernière ligne sont des POINTS : le carré se lit même incomplet
+     26 +           → 25 lettres, la suite en ·
+
+   ⚠️ 14/11 (Wah : « parfaitement carré et ALIGNÉ ») : plus aucun décalage de lettre, plus de dernière ligne
+   centrée de travers — lecture gauche → droite, haut → bas, tout tombe sur la grille. Le bloc tient dans 58 %
+   du côté au plus : plus il y a de lettres, plus elles sont petites, et jamais plus de 20 % du côté.
+   Quantico n'a pas de chasse fixe : on MESURE (un étalon caché), jamais on ne devine.
+   Les lettres sont dessinées à 24 px et mises à l'échelle : une position et une taille s'animent ensemble,
+   en `transform` seul, donc sans reflow — c'est ce qui permet au nom de se reformer en UNE ligne sans coupure. */
+window.TOTEHM_NOM = (() => {
+  const BASE = 24, MAX = 25, LIGNE = 5;                 /* au plus LIGNE lettres : une ligne */
+  const BLOC = .58, CAP = .20;                          /* le bloc = 58 % du côté ; une lettre ≤ 20 % du côté */
+  const CASE_W = 1.12, CASE_H = 1.18;                   /* la case d'une lettre, en em : un peu d'air, et la hauteur de ligne */
+  let etalon = null, cache = Object.create(null);
+
+  function mesurer(txt){
+    if (!txt) return 0;
+    if (cache[txt] != null) return cache[txt];
+    if (!etalon){
+      etalon = document.createElement('span');
+      etalon.setAttribute('aria-hidden', 'true');
+      etalon.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;visibility:hidden;'
+        + "font:400 " + BASE + "px 'Quantico',sans-serif;letter-spacing:.04em";
+      document.body.appendChild(etalon);
+    }
+    etalon.textContent = txt;
+    return (cache[txt] = etalon.getBoundingClientRect().width);
+  }
+  /* les polices arrivent après la première peinture : tout ce qui a été mesuré avant est faux */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cache = Object.create(null); });
+
+  /* Le nombre de colonnes qui fait le bloc le plus CARRÉ. `lw` = la largeur de la plus large lettre, en em.
+     score = l'écart de forme (|ln(largeur/hauteur)|) + un peu de cases vides : à égalité, le bloc plein gagne. */
+  function colonnes(N, lw){
+    let meilleur = 1, score = Infinity;
+    for (let C = 2; C <= N; C++){
+      const R = Math.ceil(N / C), W = C * lw * CASE_W, H = R * CASE_H, vides = C * R - N;
+      const sc = Math.abs(Math.log(W / H)) + .12 * vides / (C * R);
+      if (sc < score - 1e-9){ score = sc; meilleur = C; }
+    }
+    return meilleur;
+  }
+
+  function plan(nom, lw){
+    const tout = Array.from((nom || '').trim());
+    if (!tout.length) return null;
+    const L = tout.slice(0, MAX);
+    if (tout.length > MAX) L[MAX - 1] = '·';
+    const N = L.length;
+    if (N <= LIGNE) return { L, N, C:N, R:1, cells:L.map((c, i) => ({ c, col:i, row:0 })) };
+    const C = colonnes(N, lw || .66), R = Math.ceil(N / C), cells = [];
+    for (let i = 0; i < N; i++) cells.push({ c:L[i], col:i % C, row:Math.floor(i / C) });
+    return { L, N, C, R, cells };
+  }
+  /* Peint le nom dans `hote` (un carré de `S` px, positionné). Rend la taille de lettre obtenue. */
+  function poser(hote, nom, S, opt){
+    const o = opt || {};
+    hote.textContent = '';
+    hote.removeAttribute('data-nom');
+    const tout = Array.from((nom || '').trim());
+    if (!tout.length || !S) return 0;
+    const L0 = tout.slice(0, MAX); if (tout.length > MAX) L0[MAX - 1] = '·';
+    let large = 0; for (const c of L0) large = Math.max(large, mesurer(c));
+    const lw = large / BASE, p = plan(nom, lw), cap = S * CAP, T = S * BLOC;
+    let px, place, bw, bh;
+    if (p.R === 1){
+      const w = mesurer(p.L.join('')) / BASE;            /* la ligne entière, en em */
+      px = Math.min(cap, T / w);
+      bw = w * px; bh = px;
+      let x = (S - bw) / 2;
+      place = c => { const r = [x, S / 2 - px * .36]; x += mesurer(c) * px / BASE; return r; };
+    } else {
+      /* la taille de lettre : ce qui tient dans 58 % du côté, plafonné à 20 % ; PUIS le côté du bloc, exactement
+         carré : il est le plus grand des deux côtés naturels, et les cases s'étirent à cette mesure. */
+      const W = p.C * lw * CASE_W, H = p.R * CASE_H;
+      px = Math.min(cap, T / W, T / H);
+      const B = Math.max(W, H) * px;
+      bw = B; bh = B;
+      const cw = B / p.C, ch = B / p.R, x0 = (S - B) / 2, y0 = (S - B) / 2;
+      place = (c, i) => {
+        const k2 = p.cells[i];
+        return [x0 + (k2.col + .5) * cw - mesurer(c) * px / BASE / 2, y0 + (k2.row + .5) * ch - px * .36];
+      };
+    }
+    const e = px / BASE;
+    p.L.forEach((c, i) => {
+      const [x, y] = place(c, i);
+      const el = document.createElement('span');
+      el.className = 'tn-l'; el.textContent = c;
+      el.dataset.gx = x.toFixed(2); el.dataset.gy = y.toFixed(2); el.dataset.gs = e.toFixed(4);
+      el.style.transform = 'translate(' + el.dataset.gx + 'px,' + el.dataset.gy + 'px) scale(' + el.dataset.gs + ')';
+      hote.appendChild(el);
+    });
+    /* les cases vides du bloc : des POINTS, comme les trous d'une carte perforée — le carré se lit même incomplet */
+    if (p.R > 1){
+      const cw = bw / p.C, ch = bh / p.R, x0 = (S - bw) / 2, y0 = (S - bh) / 2;
+      hote.dataset.cols = p.C; hote.dataset.rows = p.R; hote.dataset.bloc = bw.toFixed(2);
+      if (o.vides !== false) for (let k = p.N; k < p.C * p.R; k++){
+        const d = document.createElement('i');
+        d.className = 'tn-v';
+        d.style.left = (x0 + ((k % p.C) + .5) * cw).toFixed(2) + 'px';
+        d.style.top = (y0 + (Math.floor(k / p.C) + .5) * ch).toFixed(2) + 'px';
+        hote.appendChild(d);
+      }
+    } else { delete hote.dataset.cols; delete hote.dataset.rows; delete hote.dataset.bloc; }
+    hote.setAttribute('data-nom', nom);
+    return px;
+  }
+
+  /* LE RETOUR À LA LIGNE — les MÊMES lettres glissent de leur case vers `cibles` (une position par lettre,
+     en px dans le repère de l'hôte) : aucune n'apparaît, aucune ne disparaît. Sans cibles, elles rentrent
+     dans leur case. C'est ce qui fait du nom reformé une TRANSFORMATION et non un autre écran. */
+  function ligner(hote, cibles){
+    const lts = hote.querySelectorAll('.tn-l');
+    hote.classList.toggle('is-ligne', !!cibles);
+    lts.forEach((el, i) => {
+      const t = cibles && cibles[i];
+      el.style.transform = t
+        ? 'translate(' + t.x.toFixed(2) + 'px,' + t.y.toFixed(2) + 'px) scale(' + (t.s).toFixed(4) + ')'
+        : 'translate(' + el.dataset.gx + 'px,' + el.dataset.gy + 'px) scale(' + el.dataset.gs + ')';
+    });
+  }
+  return { poser, ligner, plan, mesurer, BASE };
+})();
+/* ══ LE COIN MEMBRE — copié de tools/member_corner.js dans chaque page (jamais importé) ══
+   Connecté, le coin membre EST le TOTEHM : une seule pièce de papier qui tourne, recto le logo plein,
+   verso le nom (Wah : « ce totehm recto-verso en une pièce qui tourne »). Le nom prend tout le carré du
+   verso, par `tools/totehm_name.js` — ce bloc exige donc que la nomenclature soit copiée AVANT lui.
+   La page ne change pas : elle pose `is-in` et écrit le nom dans `#member-txt`, comme avant.
+   Elle tourne LENTEMENT (un tour en ~24 s), plus vite de profil que de face : une feuille qui pivote,
+   pas un carrousel. Elle s'arrête quand l'onglet est caché ; mouvement réduit = la pièce est posée sur
+   son verso, le nom lisible. Une seule boucle pour toute la page. */
+(() => {
+  const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+  const R = Math.PI / 180, W0 = 22;                 /* 22°/s de face : le tour moyen fait ~24 s */
+  const LUM = (() => { const x = -.35, y = -.55, z = 1, n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; })();
+  const vivantes = [];
+  let raf = 0, last = 0;
+
+  function boucle(now){
+    raf = 0;
+    const dt = Math.min(.05, Math.max(0, (now - (last || now)) / 1000)); last = now;
+    for (const p of vivantes){
+      const s = Math.sin(p.th * R), nat = W0 * (.34 + .66 * s * s);
+      p.om += (nat - p.om) * (1 - Math.exp(-dt / 1.6));
+      p.th += p.om * dt;
+      if (p.th > 3600) p.th %= 360;
+      peindre(p);
+    }
+    if (vivantes.length && !document.hidden) raf = requestAnimationFrame(boucle);
+  }
+  function relancer(){ if (!raf && vivantes.length && !document.hidden && !RM.matches){ last = 0; raf = requestAnimationFrame(boucle); } }
+  document.addEventListener('visibilitychange', relancer);
+
+  function peindre(p){
+    p.card.style.transform = 'rotateY(' + p.th.toFixed(2) + 'deg)';
+    /* la normale de la face, passée par la rotation : elle dit ce que chaque côté prend de lumière */
+    const d = (Math.sin(p.th * R) * LUM[0] + Math.cos(p.th * R) * LUM[2]) / LUM[2];
+    eclairer(p.lr, d); eclairer(p.lb, -d);
+  }
+  /* la formule du papier d'origine : la face qui se détourne s'ASSOMBRIT, celle qui se tourne vers la
+     lumière prend un souffle (jamais une ombre portée — BRAND : aucune ombre) */
+  function eclairer(el, f){
+    if (!el || f <= 0) return;
+    if (f < 1){ el.style.background = '#000'; el.style.opacity = Math.min(.5, (1 - f) * .6).toFixed(3); }
+    else      { el.style.background = '#fff'; el.style.opacity = Math.min(.06, (f - 1) * .3).toFixed(3); }
+  }
+
+  /* ⚠️ Le nom se lit SANS la pièce : elle vit dans le bouton, et ses lettres feraient un nom qui se
+     recopie lui-même. Les pages qui n'ont pas de `#member-txt` écrivent le nom à même le bouton. */
+  const nomDe = el => {
+    const t = el.querySelector('#member-txt');
+    if (t) return (t.textContent || '').trim();
+    let s = '';
+    for (const n of el.childNodes) if (n.nodeType === 3) s += n.nodeValue;   /* le nom écrit à même le bouton */
+    if ((s = s.trim())) return s;
+    const d = el.querySelector(':scope > span:not(.mcp)');
+    return d ? (d.textContent || '').trim() : '';
+  };
+
+  function batir(el){
+    let card = el.querySelector('.mcp');
+    if (card) return card;
+    card = document.createElement('span'); card.className = 'mcp'; card.setAttribute('aria-hidden', 'true');
+    const r = document.createElement('span'); r.className = 'mcp-f mcp-r';
+    const b = document.createElement('span'); b.className = 'mcp-f mcp-b';
+    const lr = document.createElement('i'); lr.className = 'mcp-l';
+    const lb = document.createElement('i'); lb.className = 'mcp-l';
+    r.appendChild(lr); b.appendChild(lb);
+    card.appendChild(r); card.appendChild(b);
+    el.appendChild(card);
+    return card;
+  }
+
+  function fit(el){
+    const dedans = el.classList.contains('is-in');
+    const p = el.__mcp;
+    if (!dedans){
+      if (p){ const i = vivantes.indexOf(p); if (i >= 0) vivantes.splice(i, 1); p.card.remove(); el.__mcp = null; }
+      return;
+    }
+    const nom = nomDe(el), S = el.clientWidth;
+    if (!S || !window.TOTEHM_NOM) return;
+    const card = batir(el);
+    const dos = card.querySelector('.mcp-b');
+    if (dos.getAttribute('data-nom') !== nom) window.TOTEHM_NOM.poser(dos, nom, S);
+    if (nom) el.setAttribute('aria-label', nom + ' — my TOTEHM on totehm.com');
+    if (!el.__mcp){
+      /* elle commence sur son VERSO : le nom d'abord, le logo ensuite */
+      el.__mcp = { card, th:180, om:0, lr:card.querySelector('.mcp-r .mcp-l'), lb:card.querySelector('.mcp-b .mcp-l') };
+      if (RM.matches){ peindre(el.__mcp); return; }
+      vivantes.push(el.__mcp); relancer();
+    } else if (el.__mcp.card !== card){
+      /* ⚠️ la page qui réécrit le nom par `textContent` EFFACE la pièce : `batir` en refait une, et le
+         moteur doit suivre la nouvelle, sinon il peint un nœud détaché et la pièce reste immobile. */
+      el.__mcp.card = card;
+      el.__mcp.lr = card.querySelector('.mcp-r .mcp-l');
+      el.__mcp.lb = card.querySelector('.mcp-b .mcp-l');
+      peindre(el.__mcp); relancer();
+    }
+  }
+
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(list => list.forEach(e => fit(e.target))) : null;
+  const watch = el => {
+    if (el.__mc) return; el.__mc = 1; fit(el); if (ro) ro.observe(el);
+    new MutationObserver(() => fit(el)).observe(el, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class'] });
+  };
+  const start = () => {
+    document.querySelectorAll('.mc').forEach(watch);
+    document.fonts?.ready?.then(() => document.querySelectorAll('.mc').forEach(el => {
+      const d = el.querySelector('.mcp-b'); if (d) d.removeAttribute('data-nom');   /* mesuré avec la vraie police */
+      fit(el);
+    }));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
+})();
+</script>
+<script>
+/* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.js dans chaque page (jamais importé) ══
+   ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
+   Totehm par le logo totehm. À la place, sélectionne seulement les textes TOTEHM les plus stratégiques et
+   brandés = les endroits qui posent le moins de problème dans la structure globale, comme celui du texte de
+   découverte de la vue Higher GPT, "Your Totehm in chatgpt" : là, changer le texte par le logo a du sens.
+   Sinon, remets le texte. Et ceux que tu gardes doivent être AGRANDIS. »
+
+   DONC LA RÈGLE EST INVERSÉE : plus aucun parcours de la page. La pièce ne se pose QUE dans un nœud que la
+   page MARQUE `data-tw`, et nulle part ailleurs. Un texte non marqué reste le mot écrit, partout, dans les
+   quatre domaines. Les trois endroits retenus aujourd'hui :
+     · com/totehm.html  `#chatgpt-title` — « YOUR TOTEHM IN CHATGPT » (celui que Wah nomme)
+     · com + club       la définition d'un spot — « A spot is your TOTEHM Habit in action… »
+     · com/creator.html « Read <nom>'s whole TOTEHM » — la phrase qui vend l'abonnement
+   Pour en ajouter un : `data-tw` sur le nœud qui porte la phrase. Rien d'autre.
+
+   CE QUI NE CHANGE PAS : le mot reste dans le document, hors écran (`.tw-s`) — la page se lit à la voix,
+   se cherche au clavier, et un test qui lit `textContent` trouve le même texte qu'avant.
+   CE QUI N'EST JAMAIS TOUCHÉ, même sous `data-tw` : ce que le membre a ÉCRIT (une box, une mini-box, son
+   nom, un champ), une adresse (`totehm.com`), un mot qui continue (`TOTEHMIZE`), et tout nœud `data-notw`.
+   UNE SEULE BOUCLE pour toute la page, et l'angle (`--tw-th`) se pose sur chaque pièce VISIBLE, jamais sur `:root`.
+   ⚠️ 16/11, mesuré (téléphone simulé, processeur ÷4) : posé sur `:root` à chaque image, il invalidait le style de
+   TOUTE la page — 1,5 s de recalcul pendant le déploiement du TOTEHM, 21 à 25 images/s, « des à-coups » (Wah).
+   Sur les pièces seules : 56 à 60 images/s. Une pièce hors de l'écran (ou dans une couche cachée) ne reçoit rien
+   (`IntersectionObserver`) ; la boucle s'arrête sans pièce visible, sans nom, onglet caché, ou en mouvement réduit
+   (la pièce est alors posée sur son verso).
+   La taille vient de la POLICE héritée (`getComputedStyle`), jamais de `clientWidth` : mesurer la boîte
+   forcerait un calcul de mise en page à chaque peinture de la liste du Totehm. */
+window.TOTEHM_MOT = (() => {
+  /* ⚠️ K DOIT RESTER ÉGAL À `--tw-k` DE totehm_word.css (la taille de la pièce, en em). */
+  const MOT = 'TOTEHM', NM = MOT.length, K = 2.2;
+  const SAUT = /^(SCRIPT|STYLE|TITLE|TEXTAREA|INPUT|SELECT|OPTION|CODE|PRE|NOSCRIPT|IFRAME|CANVAS|VIDEO|AUDIO|IMG|SVG)$/;
+  /* les classes de ce que le MEMBRE a écrit, et celles de la pièce elle-même */
+  const CL = ['tw', 'v-name', 'v-int', 'mini', 'mini-t', 'mi', 'nm', 'tn-l', 'mc', 'sl-name', 'ms-w', 'ns-mot'];
+  const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+  const diag = { mots:0, pieces:0, passes:0, hotes:0, nom:'' };
+  const cache = new Map();
+  let nom = '', neuves = [], vivantes = new Set(), rafP = 0, raf = 0, th = 180, om = 0, last = 0, tmr = 0, aFaire = [];
+  /* les pièces À L'ÉCRAN : elles seules tournent (sans IntersectionObserver, toutes) */
+  const vues = new Set(), angle = () => th.toFixed(2) + 'deg';
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(l => {
+    for(const e of l){ if(e.isIntersecting){ vues.add(e.target); e.target.style.setProperty('--tw-th', angle()); } else vues.delete(e.target); }
+    relancer();
+  }) : null;
+  const suivre = p => { vivantes.add(p); if(io) io.observe(p); else vues.add(p); };
+
+  /* ── où le mot se trouve dans un texte ───────────────────────────────── */
+  function places(s){
+    const u = s.toUpperCase(), out = [];
+    for(let i = 0;;){
+      const a = u.indexOf(MOT, i); if(a < 0) break;
+      const b = a + NM; i = b;
+      if(a > 0 && /[\w/@.\-]/.test(s[a - 1])) continue;        /* www.totehm · /@totehm · un mot collé */
+      const ap = s.slice(b, b + 2);
+      if(/^[\w\-]/.test(ap)) continue;                          /* TOTEHMIZE · totehm-link */
+      if(/^\.[A-Za-z]/.test(ap)) continue;                      /* totehm.com · totehm.space */
+      out.push(a);
+    }
+    return out;
+  }
+  /* ── ce qu'on ne traverse jamais ─────────────────────────────────────── */
+  function saute(el){
+    if(!el || el.nodeType !== 1) return false;
+    if(el.namespaceURI && el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return true;
+    if(SAUT.test(el.tagName)) return true;
+    if(el.isContentEditable || el.hasAttribute('contenteditable')) return true;
+    if(el.hasAttribute('data-notw') || el.hasAttribute('data-nom') || el.hasAttribute('data-edit')) return true;
+    if(el.id === 'member-txt' || el.id === 'ast-name') return true;
+    const c = el.classList;
+    for(let i = 0; i < CL.length; i++) if(c.contains(CL[i])) return true;
+    return false;
+  }
+
+  /* ── la pièce ────────────────────────────────────────────────────────── */
+  function piece(mot){
+    const s = document.createElement('span');
+    s.className = 'tw';
+    s.innerHTML = '<span class="tw-s">' + mot + '</span><span class="tw-p" aria-hidden="true">'
+      + '<span class="tw-f tw-r"></span><span class="tw-f tw-b"></span></span>';
+    diag.pieces++;
+    return s;
+  }
+  function remplacer(t){
+    const s = t.nodeValue;
+    if(!s || s.length < NM || !t.parentNode) return;
+    const occ = places(s); if(!occ.length) return;
+    const frag = document.createDocumentFragment();
+    let k = 0;
+    for(const a of occ){
+      if(a > k) frag.appendChild(document.createTextNode(s.slice(k, a)));
+      const p = piece(s.substr(a, NM));
+      frag.appendChild(p); neuves.push(p); suivre(p);
+      k = a + NM;
+    }
+    if(k < s.length) frag.appendChild(document.createTextNode(s.slice(k)));
+    t.parentNode.replaceChild(frag, t);
+    diag.mots += occ.length;
+    planifier();
+  }
+  function parcourir(n){
+    if(!n) return;
+    if(n.nodeType === 3) return remplacer(n);
+    if(n.nodeType !== 1 || saute(n)) return;
+    const kids = n.childNodes, l = [];
+    for(let i = 0; i < kids.length; i++) l.push(kids[i]);
+    for(const k of l){ if(k.nodeType === 3) remplacer(k); else if(k.nodeType === 1) parcourir(k); }
+  }
+  /* LES HÔTES, et eux seuls : `data-tw`, où qu'il soit (y compris sur le nœud donné lui-même). */
+  function hotes(racine){
+    const out = [];
+    if(!racine) return out;
+    if(racine.nodeType === 1){
+      if(racine.hasAttribute && racine.hasAttribute('data-tw')) out.push(racine);
+      racine.querySelectorAll && racine.querySelectorAll('[data-tw]').forEach(e => out.push(e));
+    }
+    return out;
+  }
+  function poserDans(racine){
+    const l = hotes(racine);
+    for(const e of l){ if(e.dataset.twFait === '1') continue; e.dataset.twFait = '1'; diag.hotes++; parcourir(e); }
+  }
+
+  /* ── le verso : le nom, par la nomenclature du TOTEHM ────────────────── */
+  function dessinNom(S){
+    const cle = nom + '|' + Math.round(S);
+    let h = cache.get(cle);
+    if(h != null) return h;
+    const tmp = document.createElement('span');
+    if(window.TOTEHM_NOM) window.TOTEHM_NOM.poser(tmp, nom, S);
+    else {
+      /* sans la nomenclature dans la page : une ligne, ajustée, jamais une devinette de grille */
+      const l = Array.from(nom).slice(0, 16), px = Math.max(3, Math.min(S * .34, S * .82 / Math.max(1, l.length * .62)));
+      const e = document.createElement('span');
+      e.className = 'tn-l'; e.textContent = l.join('');
+      e.style.cssText = 'left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(' + (px / 24).toFixed(4) + ')';
+      tmp.appendChild(e);
+    }
+    /* ⚠️ LA LETTRE N'EST PAS DU TEXTE DU DOCUMENT · 12/11. Posée en nœud de texte, elle entrait dans le
+       `textContent` de la phrase : « your TOTEHMwah Habit… ». Elle passe donc en `data-c` et c'est le CSS
+       qui la dessine (`content:attr(data-c)`) — un contenu généré ne compte dans aucun `textContent`, ni
+       dans une recherche de page, ni dans un test. Le mot hors écran (`.tw-s`) reste le seul texte. */
+    tmp.querySelectorAll('.tn-l').forEach(e => { e.setAttribute('data-c', e.textContent || ''); e.textContent = ''; });
+    h = tmp.innerHTML;
+    if(cache.size > 40) cache.clear();
+    cache.set(cle, h);
+    return h;
+  }
+  function habiller(el, S){
+    const dos = el.querySelector('.tw-b'); if(!dos) return;
+    el.classList.toggle('is-plat', !nom);
+    if(!nom || !S){ if(dos.firstChild) dos.textContent = ''; dos.removeAttribute('data-vu'); return; }
+    const cle = nom + '|' + Math.round(S);
+    if(dos.getAttribute('data-vu') === cle) return;
+    dos.innerHTML = dessinNom(S);
+    dos.setAttribute('data-vu', cle);
+  }
+  function planifier(){ if(!rafP) rafP = requestAnimationFrame(poser); }
+  function poser(){
+    rafP = 0;
+    const l = neuves; neuves = [];
+    if(!l.length){ relancer(); return; }
+    /* les tailles d'abord (calcul de style), les écritures ensuite : jamais entrelacées */
+    const t = l.map(e => e.isConnected ? parseFloat(getComputedStyle(e).fontSize) * K || 0 : 0);
+    l.forEach((e, i) => { if(t[i]) habiller(e, t[i]); });
+    diag.passes++; relancer();
+  }
+
+  /* ── la rotation, une pour toute la page ─────────────────────────────── */
+  function boucle(now){
+    raf = 0;
+    const dt = Math.min(.05, Math.max(0, (now - (last || now)) / 1000)); last = now;
+    const s = Math.sin(th * Math.PI / 180), nat = 22 * (.34 + .66 * s * s);   /* 22°/s de face : ~24 s le tour */
+    om += (nat - om) * (1 - Math.exp(-dt / 1.6));
+    th += om * dt; if(th > 3600) th %= 360;
+    const a = angle();
+    for(const p of vues){ if(p.isConnected) p.style.setProperty('--tw-th', a); else vues.delete(p); }
+    if(vif()) raf = requestAnimationFrame(boucle);
+  }
+  const vif = () => !!nom && !document.hidden && !RM.matches && vues.size > 0;
+  function relancer(){
+    for(const p of vivantes) if(!p.isConnected){ vivantes.delete(p); vues.delete(p); if(io) io.unobserve(p); }
+    if(!raf && vif()){ last = 0; raf = requestAnimationFrame(boucle); }
+  }
+  document.addEventListener('visibilitychange', relancer);
+
+  /* ── le nom : la page peut le dire, sinon il se trouve tout seul ─────── */
+  /* ⚠️ LE NOM NE SE LIT QUE SUR UN COIN CONNECTÉ · 12/11, mesuré EN PRODUCTION sur figher.club.
+     `#member-txt` existe aussi DÉCONNECTÉ : il porte alors le libellé du bouton, et le verso de chaque
+     pièce affichait « CONNECT WITH MY TOTEHM ». La marque `is-in` (posée par la page quand le membre est
+     là) est donc la condition, et on lit le nom comme `member_corner.js` : `#member-txt`, sinon le texte
+     écrit à même le bouton, sinon son dernier enfant. Sans coin connecté : `#ast-name` (com), puis un
+     `[data-nom]`, que seule la nomenclature pose — et jamais un libellé. */
+  function trouver(){
+    const mc = document.querySelector('.mc.is-in');
+    if(mc){
+      const t = mc.querySelector('#member-txt');
+      let v = t ? (t.textContent || '').trim() : '';
+      if(!v){ for(const n of mc.childNodes) if(n.nodeType === 3) v += n.nodeValue; v = v.trim(); }
+      if(!v){ const d = mc.querySelector(':scope > span:not(.mcp)'); v = d ? (d.textContent || '').trim() : ''; }
+      if(v) return v;
+    }
+    const a = document.getElementById('ast-name');
+    if(a && (a.textContent || '').trim()) return (a.textContent || '').trim();
+    const g = document.querySelector('[data-nom]');
+    if(g && (g.getAttribute('data-nom') || '').trim()) return (g.getAttribute('data-nom') || '').trim();
+    return '';
+  }
+  function setNom(n){
+    const v = String(n || '').trim();
+    if(v === nom) return;
+    nom = v; diag.nom = v; cache.clear();
+    for(const p of vivantes){ if(!p.isConnected){ vivantes.delete(p); continue; }
+      const d = p.querySelector('.tw-b'); if(d) d.removeAttribute('data-vu');
+      neuves.push(p); }
+    planifier();
+  }
+
+  /* ── les hôtes qui arrivent après : un seul observateur, amorti ──────── */
+  function vider(){
+    tmr = 0;
+    const l = aFaire; aFaire = [];
+    for(const n of l){ if(n.isConnected) poserDans(n); }
+    setNom(trouver());
+  }
+  function observer(){
+    if(typeof MutationObserver !== 'function') return;
+    new MutationObserver(list => {
+      for(const m of list){
+        /* ⚠️ UN TEXTE QUI ARRIVE (`textContent = …`) change le NOM : le nœud de texte ajouté compte, par son
+           parent — sans lui, le coin membre qui se remplit (« wah » après « CONNECT… ») n'était jamais relu. */
+        if(m.type === 'childList'){ for(const n of m.addedNodes){ if(n.nodeType === 1) aFaire.push(n); else if(n.parentNode) aFaire.push(n.parentNode); } }
+        else if(m.target && m.target.nodeType === 1) aFaire.push(m.target);
+        else if(m.target && m.target.parentNode) aFaire.push(m.target.parentNode);
+      }
+      if(aFaire.length && !tmr) tmr = setTimeout(vider, 60);
+    }).observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  function demarrer(){
+    if(!document.body) return;
+    poserDans(document.body);
+    setNom(trouver());
+    observer();
+    document.fonts?.ready?.then(() => {                       /* mesuré avant la vraie police = faux */
+      cache.clear();
+      for(const p of vivantes){ const d = p.querySelector('.tw-b'); if(d) d.removeAttribute('data-vu'); neuves.push(p); }
+      planifier();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer, { once:true }); else demarrer();
+  const api = { scan:poserDans, setNom, nom:() => nom,
+                etat:() => Object.assign({ vivantes:vivantes.size, vues:vues.size, tourne:!!raf }, diag) };
+  window.__totehm_mot = api.etat;
+  return api;
+})();
+/* ══ fin LE MOT TOTEHM ══ */
+</script>
+</body>
+</html>

@@ -12,7 +12,8 @@ bloc si elle contient sa première ligne. Il fait deux choses :
 Un bloc sans borne de fin (coin membre, SSO, nomenclature, envoi Bunny, écosystème) ne se réécrit que si la copie périmée
 a la même forme (autant de lignes, la même dernière ligne) ; sinon l'outil le signale et on le recopie à la main.
 Après une recopie de CSS : `python3 tools/hover.py <page>`.
-Sur la Boutique, les copies CSS excluent les blocs de survol.
+Sur la Boutique, les copies CSS excluent les blocs de survol, sauf dans les expériences Higher copiées de Space
+(`COPIES_SPACE`), qui gardent les copies de Space à l'identique.
 """
 import pathlib, re, sys
 
@@ -24,6 +25,11 @@ ANCIENS = {'club/create.html'}
 # Le pont SSO est un GABARIT : chaque page l'adapte (son nom de domaine, ses constantes, pas de SORTIR sur figher.club).
 # Il ne se compare pas ligne à ligne ; ses parcours sont tenus par les tests de connexion.
 GABARITS = {'sso_snippet.js'}
+# Les expériences Higher copiées de `space/` dans `boutique/` gardent le rendu de Space, survol compris.
+COPIES_SPACE = {'boutique/' + n for n in (
+    'gallery.html', 'get_higher.html', 'stoner.html', 'stoner_terms.html', 'stoner-preview.html', 'play_lisbon_street.html',
+    'discover.html', 'discover_lisbon.html', 'origin.html', 'origins.html', 'paper.html', 'market.html',
+    'same_but_opposite.html', 'think_same_but_opposite.html', 'desktop.html')}
 BLOCS = sorted([p for p in (RACINE / 'tools').iterdir() if p.suffix in ('.js', '.css') and p.name not in GABARITS])
 SURVOL = re.compile(r'^@media\(hover:hover\)\s*\{(?:[^{}]|\{[^{}]*\})*\}\n', re.M)
 
@@ -53,7 +59,8 @@ def main():
         html = page.read_text()
         neuf = html
         for b in BLOCS:
-            texte, tete, fin = bloc(b, sans_survol=page.parent.name == 'boutique')
+            texte, tete, fin = bloc(b, sans_survol=page.parent.name == 'boutique' and
+                                    str(page.relative_to(RACINE)) not in COPIES_SPACE)
             if tete not in neuf:
                 continue
             portes += 1

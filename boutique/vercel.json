@@ -7,6 +7,9 @@
   },
   "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- .; then exit 0; else exit 1; fi",
   "cleanUrls": true,
+  "functions": {
+    "api/origin-world.mjs": { "includeFiles": "api/_origin-world.mjs" }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -32,6 +35,23 @@
           "value": "geolocation=(self), microphone=(), camera=()"
         }
       ]
+    },
+    {
+      "source": "/gallery",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vary",
+          "value": "X-Vercel-IP-Country"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -48,47 +68,50 @@
       "destination": "/"
     },
     {
-      "source": "/get_higher",
-      "destination": "/art-bridge"
+      "source": "/new-york",
+      "destination": "/gallery"
     },
     {
-      "source": "/stoner",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/stoner_terms",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/play_lisbon_street",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/discover",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/discover_lisbon",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/origins",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/market",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/lisbon",
-      "destination": "/art-bridge"
-    },
-    {
-      "source": "/global",
-      "destination": "/art-bridge"
+      "source": "/lisbon-space",
+      "destination": "/gallery"
     }
   ],
   "redirects": [
+    {
+      "source": "/:page(get_higher(?:\\.html)?)",
+      "has": [{ "type": "header", "key": "sec-ch-ua-mobile", "value": "\\?1" }],
+      "destination": "/paper",
+      "permanent": false
+    },
+    {
+      "source": "/:page(get_higher(?:\\.html)?)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*" }],
+      "destination": "/paper",
+      "permanent": false
+    },
+    {
+      "source": "/:page((?:gallery|lisbon-space|new-york|lisbon|discover_lisbon|origin|origins|play_lisbon_street|same_but_opposite|stoner-preview|think_same_but_opposite)(?:\\.html)?)",
+      "has": [{ "type": "header", "key": "sec-ch-ua-mobile", "value": "\\?1" }],
+      "destination": "/desktop",
+      "permanent": false
+    },
+    {
+      "source": "/:page((?:gallery|lisbon-space|new-york|lisbon|discover_lisbon|origin|origins|play_lisbon_street|same_but_opposite|stoner-preview|think_same_but_opposite)(?:\\.html)?)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*" }],
+      "destination": "/desktop",
+      "permanent": false
+    },
+    {
+      "source": "/gallery",
+      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "PT" }],
+      "destination": "/lisbon-space",
+      "permanent": false
+    },
+    {
+      "source": "/gallery",
+      "destination": "/new-york",
+      "permanent": false
+    },
     {
       "source": "/experience",
       "destination": "/",
@@ -110,53 +133,33 @@
       "permanent": false
     },
     {
-      "source": "/get_higher.html",
-      "destination": "/get_higher",
-      "permanent": false
-    },
-    {
-      "source": "/stoner.html",
-      "destination": "/stoner",
-      "permanent": false
-    },
-    {
-      "source": "/stoner_terms.html",
-      "destination": "/stoner_terms",
-      "permanent": false
-    },
-    {
-      "source": "/play_lisbon_street.html",
+      "source": "/lisbon",
       "destination": "/play_lisbon_street",
       "permanent": false
     },
     {
-      "source": "/discover.html",
-      "destination": "/discover",
+      "source": "/lisbon.html",
+      "destination": "/play_lisbon_street",
+      "permanent": false
+    },
+    {
+      "source": "/discover_lisbon",
+      "destination": "/play_lisbon_street",
       "permanent": false
     },
     {
       "source": "/discover_lisbon.html",
-      "destination": "/discover_lisbon",
+      "destination": "/play_lisbon_street",
       "permanent": false
     },
     {
-      "source": "/origins.html",
-      "destination": "/origins",
-      "permanent": false
-    },
-    {
-      "source": "/market.html",
-      "destination": "/market",
-      "permanent": false
-    },
-    {
-      "source": "/lisbon.html",
-      "destination": "/lisbon",
+      "source": "/global",
+      "destination": "/discover",
       "permanent": false
     },
     {
       "source": "/global.html",
-      "destination": "/global",
+      "destination": "/discover",
       "permanent": false
     },
     {
@@ -168,11 +171,6 @@
       "source": "/totehm.html",
       "destination": "https://www.totehm.com/totehm",
       "permanent": false
-    },
-    {
-      "source": "/assets/signs/:file",
-      "destination": "https://www.totehm.space/assets/signs/:file",
-      "permanent": true
     }
   ]
 }

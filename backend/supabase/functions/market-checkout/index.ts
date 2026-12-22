@@ -18,7 +18,7 @@
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, SITE_SPACE } from "../_shared/origins.ts";
-import { paperCheckout, UUID_PATTERN } from "../_shared/paper-checkout.ts";
+import { paperCheckout, paperReturnSite, UUID_PATTERN } from "../_shared/paper-checkout.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
 
@@ -32,6 +32,7 @@ const SESSION_MIN = 30;
 
 Deno.serve(async (req) => {
   const headers = corsHeaders(req.headers.get("origin"), SITE_SPACE);
+  const site = paperReturnSite(req.headers.get("origin"));
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers });
 
   if (req.method === "OPTIONS") return new Response("ok", { headers });
@@ -54,7 +55,7 @@ Deno.serve(async (req) => {
   const artwork = existing?.artworks as unknown as { slug: string } | null | undefined;
   if (artwork?.slug.startsWith("totehmpaper-")) return json({ error: "paper_resale_closed" }, 503);
   if (artwork?.slug === "totehmpaper") {
-    const result = await paperCheckout(admin, user.id, edition);
+    const result = await paperCheckout(admin, user.id, edition, null, site);
     return json(result.body, result.status);
   }
 
@@ -86,8 +87,8 @@ Deno.serve(async (req) => {
       }],
       metadata: meta,
       payment_intent_data: { metadata: meta },
-      success_url: `${SITE_SPACE}/market?owned=${encodeURIComponent(String(r.slug))}`,
-      cancel_url: `${SITE_SPACE}/market?art=${encodeURIComponent(String(r.slug))}`,
+      success_url: `${site}/market?owned=${encodeURIComponent(String(r.slug))}`,
+      cancel_url: `${site}/market?art=${encodeURIComponent(String(r.slug))}`,
     });
     await admin.rpc("art_reservation_session", { p_reservation: r.reservation, p_session: session.id });
     return json({ url: session.url, amount: r.price_cents, currency: r.currency });

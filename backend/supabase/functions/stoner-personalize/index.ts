@@ -5,7 +5,7 @@ const PROJECT = Deno.env.get("SUPABASE_URL") || "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const MODEL = "gpt-4.1-mini"; // Verified Responses API + JSON mode; do not override with stale env config.
-const ALLOWED = new Set(["https://www.totehm.space","https://totehm.space"]);
+const ALLOWED = new Set(["https://www.totehm.space","https://totehm.space","https://www.higher.boutique","https://higher.boutique"]);
 import { CANONICAL_WHY } from "./canonical.ts";
 // The author's WHY originals are permanent editorial references, never public second texts.
  // They remain available in the frontend as a fallback if personalization fails.
