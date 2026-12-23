@@ -219,7 +219,7 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
   padding:5px 7px;color-scheme:dark}
 .bv-new-n{margin:0;text-align:center}
 @media(prefers-reduced-motion:no-preference){#bv-write[open] .bv-new{animation:tz-reveal .24s ease both}}
-/* GREATNESS : un film et le lien vers totehm.space. */
+/* GREATNESS : un film et le lien vers la galerie de New York. */
 #bxd{position:fixed;inset:0;z-index:9000;background:#000;opacity:0;visibility:hidden;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto;
   padding:max(58px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
@@ -838,6 +838,13 @@ body.is-paper #bq-top{visibility:hidden}
   background:#000;opacity:0;transition:opacity .16s linear}
 #paper video.on{opacity:1;z-index:2}
 #paper video.under{opacity:1;z-index:1;transition:none}
+/* L'exemple Streetwear : dans le vide entre les touches et l'autocollant, sans rien déplacer au-dessus. */
+#bq-piece{position:absolute;left:50%;translate:-50% 0;padding:0;border:0;background:none;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+#bq-piece[hidden]{display:none}
+#bq-piece img{display:block;width:100%;height:100%;object-fit:contain}
+#bq-piece:focus-visible{outline:1px solid #8a8a92;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){#bq-piece{animation:bq-piece .7s cubic-bezier(.22,.7,.2,1) both}}
+@keyframes bq-piece{from{opacity:0;transform:translateY(18px)}}
 #paper-tap{position:absolute;inset:0;z-index:3;background:none;border:0;padding:0;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){#paper video{transition:none}}
@@ -1461,6 +1468,8 @@ const PASSAGE=(()=>{
   <button type="button" id="bq-select" class="k2r is-select" data-hover-art aria-pressed="false" aria-label="Decode — search Totehm Cloths"><i class="k2k" aria-hidden="true"></i><span class="k2l">Decode</span></button>
   <button type="button" id="bq-flip" class="k2 k2-f bq-paper-key" data-hover-art aria-label="Turn it over — my board" aria-haspopup="dialog" aria-controls="hb"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 </div>
+<!-- 23/12 (Wah) : Play dope branding montre aussi le concept, sous les touches : le vêtement, son nom, sa TOTEHM Card (/card.js). -->
+<button type="button" id="bq-piece" aria-label="Discover 0.hope, a Totehm Cloth" hidden><img src="/assets/story/street-back.webp" alt="" width="1520" height="1140" loading="lazy"></button>
 </section>
 
 <!-- Wah : « garde l'image parental advisory qui renvoie sur totehm.com, le plaçant comme un réseau social sur
@@ -1563,7 +1572,7 @@ const PASSAGE=(()=>{
            quiconque a vu la pièce. On le DIT avant de payer. -->
       <p class="tz-blind" id="tz-od-public"></p>
       <p class="tz-blind" id="tz-paper-status" role="status"></p>
-      <a class="tz-quiet-btn" id="tz-buy-paper" href="https://www.totehm.space/paper" hidden>Discover TOTEHM Paper</a>
+      <a class="tz-quiet-btn" id="tz-buy-paper" href="/paper" hidden>Discover TOTEHM Paper</a>
       <button class="tz-cta" id="tz-od-go" type="button">Totehmize</button>
       <p class="tz-note" id="tz-od-note" role="status"></p>
     </section>
@@ -1588,7 +1597,7 @@ const PASSAGE=(()=>{
 <!-- Lecteur de la route historique /greatness. -->
 <div id="bxd" role="dialog" aria-label="Think same but opposite" aria-modal="true" inert>
   <video id="gt-vid" controls playsinline preload="none" aria-label="Think same but opposite"></video>
-  <a id="gt-go" class="btn-sig" href="https://www.totehm.space/new-york">Enter the New York space</a>
+  <a id="gt-go" class="btn-sig" href="/new-york">Enter the New York space</a>
   <button id="bxd-x" type="button" data-hover-art class="k2 k2-x bq-paper-key bq-close-key" aria-label="Close Think same but opposite"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 </div>
 
@@ -2883,7 +2892,7 @@ const GREAT=(()=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
     e.preventDefault();
     const url=e.currentTarget.href;
-    fermer(()=>ssoVersDomaine(sb,'space',url));
+    fermer(()=>{location.href=url;});
   };
   if(/^\/greatness\/?$/.test(location.pathname)&&!history.state?.great){
     try{
@@ -2894,6 +2903,22 @@ const GREAT=(()=>{
     montrer();
   }else if(history.state?.great) montrer();
   return { ouvrir, ouvert:()=>ouvert };
+})();
+
+/* L'EXEMPLE STREETWEAR (Wah, 23/12) : on touche le sweat, il zoome sur son nom ; le nom ouvre la TOTEHM Card, où tient le procédé. */
+const PIECE=(()=>{
+  const el=$('bq-piece'); let carte=null;
+  const charger=()=>carte||=import('/card.js').then(()=>globalThis.TOTEHM_CARD).catch(e=>{ carte=null; console.error('[card]',e?.message||e); });
+  function placer(){
+    if(el.hidden) return;
+    const haut=$('bq-keys').getBoundingClientRect().bottom+16, sceau=$('bq-sticker').getBoundingClientRect();
+    const large=Math.min(innerWidth*.86,460), bas=sceau.left<innerWidth/2+large/2?sceau.top:innerHeight;
+    const h=Math.max(96,Math.min(bas-14-haut,large*.75));
+    Object.assign(el.style,{top:haut-$('hero').getBoundingClientRect().top+'px',height:h+'px',width:h/.75+'px'});
+  }
+  addEventListener('resize',placer);
+  el.onclick=async()=>{ const c=await charger(); c?.tour('street',el.querySelector('img'),[.464,.7246,.536,.758]); };
+  return { montrer(){ el.hidden=false; placer(); charger(); }, cacher(){ el.hidden=true; }, etat:()=>el.hidden?null:(globalThis.TOTEHM_CARD?.touring()||'shown') };
 })();
 
 /* Deux pistes gardent le dernier film visible le temps que le suivant soit prêt. */
@@ -2971,6 +2996,7 @@ const PAPER=(()=>{
     }finally{ if(enCours===lecture) occupe=false; }
   }
   function repos(){
+    PIECE.cacher();
     if(pas<0&&!occupe&&!attente) return;
     ++lecture;
     attente?.arret.abort(); attente=null;
@@ -2980,8 +3006,8 @@ const PAPER=(()=>{
     $('paper-prompt').hidden=true;
     badge.setAttribute('href','#higher-slogan');
   }
-  $('paper-tap').onclick=()=>ssoVersDomaine(sb,'space','https://www.totehm.space/new-york');
-  return { demarrer(){ if(pas!==0) aller(0); }, avancer(){ aller(pas+1); }, repos, actif:()=>pas>=0, pas:()=>pas,
+  $('paper-tap').onclick=()=>{location.href='/new-york';};
+  return { demarrer(){ PIECE.montrer(); if(pas!==0) aller(0); }, avancer(){ PIECE.montrer(); aller(pas+1); }, repos, actif:()=>pas>=0, pas:()=>pas,
            etapes:()=>STEPS.length };
 })();
 
@@ -4154,7 +4180,7 @@ const TZ=(()=>{
 const BUILD='2026-12-17-streetwear-dispatch';
 window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_page:true,
   keys:{start:!!$('bq-start'), select:!!$('bq-select'), flip:!!$('bq-flip'), close:!!$('tz-x')},
-  sticker:$('bq-sticker')?.getAttribute('href')||null, great:GREAT.ouvert(),
+  sticker:$('bq-sticker')?.getAttribute('href')||null, piece:PIECE.etat(), great:GREAT.ouvert(),
   /* Le Totem Paper : combien de films sur le réseau (0 avant le premier clic), et où en est la méthode. */
   paper:{on:PAPER.actif(), step:PAPER.pas(), films:PAPER.etapes(),
          loaded:[...document.querySelectorAll('#paper video')].filter(v=>!!v.getAttribute('src')).length},
@@ -4249,7 +4275,7 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
     const parentBox = scope.closest(roots);
     const boxes = [...(parentBox ? [parentBox] : []),...scope.querySelectorAll(roots)];
     boxes.forEach(box => {
-      if (box.querySelector(':scope > .eco-box-zoom')) return;
+      if (box.querySelector(':scope > .eco-box-zoom') || box.closest('#lookup')) return;
       const text = box.querySelector('.v-name,.h-text,.r-text,.nm')?.textContent?.trim() || box.querySelector('textarea')?.value?.trim();
       if (!text) return;
       const on = box.classList.contains('is-zoom'), b = document.createElement('button');
@@ -4260,7 +4286,7 @@ window.__totehm_boutique=()=>({ build:BUILD, page:'home', mode:MODE.get(), one_p
     const parentButton = scope.closest(buttonSelector);
     const buttons = [...(parentButton ? [parentButton] : []),...scope.querySelectorAll(buttonSelector)];
     buttons.forEach(b => {
-      if (b.closest('#joy,#totehm-paper,#tz-papers,#tz-boxes,#tz-styles,#tz-report,#tz-cl-sizes,#tz-faq,#tz,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
+      if (b.closest('#lookup,.tour,#joy,#totehm-paper,#tz-papers,#tz-boxes,#tz-styles,#tz-report,#tz-cl-sizes,#tz-faq,#tz,#matter,#shots,#hb,.eco-sheet') || b.matches('.pick-habit,.h-T,.h-Ti,.h-x,.w-x,.cur,#totehmize,.eco-box-zoom,.mini-toggle,.rk-a')) return;
       const text = b.textContent.trim(); if (!text || /^[×+−\-↑↓←→↔↕✕✖?°\d\s]+$/.test(text)) return;
       if (/^sign\s*in\b/i.test(text)) {
         const leaf = b.querySelector('#member-txt,#conn-txt') || b;

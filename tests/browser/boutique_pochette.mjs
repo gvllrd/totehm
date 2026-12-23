@@ -65,6 +65,21 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   const papier=await pg.locator('#paper').boundingBox();
   ok(papier.y>=0&&papier.y+papier.height<higher.y&&!(await pg.locator('#conn-bar').isVisible()),
     viewport.width+' × '+viewport.height+' · le film reste entier au-dessus de Higher');
+  // L'exemple Streetwear tient sous les touches, sans déplacer Higher, et mène à sa TOTEHM Card.
+  await pg.waitForTimeout(800);
+  const ou=await pg.evaluate(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),p=r('#bq-piece'),k=r('#bq-keys'),s=r('#bq-sticker');
+    return {sous:p.top>=k.bottom,entier:p.bottom<=innerHeight||innerHeight<=568,libre:p.right<=s.left||p.bottom<=s.top||innerHeight<=568,haut:Math.round(p.height)};});
+  const encore=await pg.locator('#hi').boundingBox();
+  ok(ou.sous&&ou.entier&&ou.libre&&Math.abs(encore.y-higher.y)<1,viewport.width+' × '+viewport.height+' · l’exemple 0.hope est sous les touches, Higher n’a pas bougé '+JSON.stringify(ou));
+  await pg.locator('#bq-piece').click({position:{x:20,y:20}});
+  await pg.locator('.tour.is-near').waitFor();
+  await pg.locator('.tour-near').click({force:true});
+  await pg.locator('.tour-name').click();
+  await pg.locator('#cardName',{hasText:'0.hope'}).waitFor();
+  await pg.waitForTimeout(1100);
+  await pg.locator('#dismiss19').click();
+  await pg.locator('.tour').waitFor({state:'detached'});
+  ok(await pg.evaluate(()=>window.__totehm_boutique().piece==='shown'),viewport.width+' × '+viewport.height+' · zoom, nom projeté, TOTEHM Card, retour à l’exemple');
   await ctx.close();
 }
 
@@ -137,10 +152,10 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   ok(badges.every((art,i)=>art==='#higher-'+sequence[i]), 'les variantes Higher suivent les onze films de la méthode Stoner');
   await pg.screenshot({ path: OUT + '/paper_10.png' });
 
-  /* Un clic sur le film mène au SPACE, par le pont SSO. */
+  /* Un clic sur le film mène à la galerie de New York, sur le même site. */
   await pg.click('#paper-tap');
-  await pg.waitForURL(/totehm\.space\/new-york/, { timeout:10000 });
-  ok(/#sso=/.test(pg.url()), '§3 · un clic sur le film mène à totehm.space/new-york, par le pont SSO');
+  await pg.waitForURL(/higher\.boutique\/new-york/, { timeout:10000 });
+  ok(!/sso=/.test(pg.url()), '§3 · un clic sur le film mène à la galerie de New York, sur la boutique');
   await pg.goBack();
   await pg.waitForFunction(() => window.__totehm_boutique && document.querySelector('#bq-start'));
 
