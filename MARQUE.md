@@ -98,7 +98,7 @@ Origins présente un seul livre noir sur son socle cérémoniel, au bout du coul
 
 ## Totehmize
 
-Sur COM, les trois boxes portent les budgets artistiques dès 300 € pour Streetwear, 700 € pour Luxury et 900 € pour Artwork. Le Paper à 300 € ouvre la demande. La pochette Higher reprend l’accueil et les gestes de la Boutique en ligne le 14 décembre. Le Paper Higher, ses touches PS2 et la continuité avec l’atelier portent le Streetwear. Sur Space, Luxury et Artwork reprennent le fond noir, les touches en relief et les déplacements entre les vues, avec le Paper TOTEHM au centre du losange. Le papier déplié à cinq vues garde ses couleurs et la dissolution des glyphes.
+Sur COM, les trois boxes portent les budgets artistiques dès 300 € pour Streetwear, 700 € pour Luxury et 900 € pour Artwork. Le Paper à 300 € ouvre la demande : il est obligatoire pour les trois, Streetwear compris (Wah, 23/12). La pochette Higher reprend l’accueil et les gestes de la Boutique en ligne le 14 décembre. Le Paper Higher, ses touches PS2 et la continuité avec l’atelier portent le Streetwear. Sur Space, Luxury et Artwork reprennent le fond noir, les touches en relief et les déplacements entre les vues, avec le Paper TOTEHM au centre du losange. Le papier déplié à cinq vues garde ses couleurs et la dissolution des glyphes.
 
 ## Les vêtements
 Le Streetwear Totehmisé part d’un Element, d’une œuvre de référence et d’un vêtement vérifié. Higher signe l’illustration textile assistée par IA. L’artiste peut être local ou international. Dans Decode, les œuvres gardent leurs proportions sur fond noir. La lecture est verticale.

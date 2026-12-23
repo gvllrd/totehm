@@ -136,7 +136,7 @@ const examples27={
    ['Style','Portrait','A portrait of hope','Choose a style. Higher selects one of seven AI-assisted illustrations.',[['Style','Monochrome portrait'],['Selection','Higher']]],
    ['Print','Back','Worn on the back','The illustration is printed on your Totehm Cloth.',[['Garment','Champion S149'],['Placement','Back panel']]],
    ['Signature','Signature','Your name on the patch','Anyone who reads it can decode your words.',[['Name','0.hope'],['Patch','Perforated navy label']]],
-   ['Yours','Front','Higher over the heart','Choose your Cloth and make it yours.',[['Collection','Champion 2026'],['Planned edition','700 pieces']]]
+   ['Yours','Front','Higher over the heart','Choose your Cloth and make it yours.',[['Collection','Champion 2026'],['Planned edition','700 pieces'],['TOTEHM Paper','€300 · Required']]]
   ]
  }
 };
