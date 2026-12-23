@@ -150,6 +150,9 @@ const VIEWS27={
  visions:['Vision','#36498c','v'],stories:['My Story','#743169','w'],
  habits:['Habit','#333366','h'],repulsions:['Repulsion','#743169','r'],objectives:['Objective','#36498c','o']
 };
+/* Ce qu'un Totehm Cloth peut aussi porter : un message d'avant les box, une photo, un spot. */
+const PLAIN27={message:['Message','#333366'],media:['Photo','#333366'],spot:['Spot','#333366']};
+const view27=it=>VIEWS27[it.view]||PLAIN27[it.view];
 const INT27={fight:'#E24B4A',flow:'#e48b31',enrich:'#fcbe21',focus:'#378ADD',express:'#1D9E75',celebrate:'#7F77DD',love:'#639922'};
 const node27=(type,cls='',value='')=>{
  const n=document.createElement(type);n.className=cls;n.textContent=value;return n;
@@ -178,15 +181,17 @@ function scene27(it){
 /* La box, telle que totehm.com la montre : ses mots, ses intentions, ce qu'elle a appris. */
 function element26(it){
  const box=node27('div','box27'),marks=node27('span','marks27'),words=node27('div','words27',it.full);
- words.dir='auto';words.classList.toggle('short27',it.full.length<170);box.setAttribute('role','group');box.setAttribute('aria-label',VIEWS27[it.view][0]);
+ words.dir='auto';words.classList.toggle('short27',it.full.length<170);box.setAttribute('role','group');box.setAttribute('aria-label',view27(it)[0]);
+ if(it.closed)box.classList.add('closed27');
  for(const i of it.intentions||[]){
   if(!Object.hasOwn(INT27,i))continue;
   const line=node27('i');line.style.background=INT27[i];marks.append(line);
  }
  box.append(marks,words);
- if(it.learned?.length){
-  const list=node27('div','learned27');list.append(node27('b','','Learned from'));
-  for(const l of it.learned)list.append(node27('span','',l));
+ for(const [label,texts] of [['Learned from',it.learned||[]],...it.linked||[]]){
+  if(!texts.length)continue;
+  const list=node27('div','learned27');list.append(node27('b','',label));
+  for(const l of texts)list.append(node27('span','',l));
   box.append(list);
  }
  return box;
@@ -221,6 +226,7 @@ const PHOTOS27={
 function media27(it,media){
  if(media==='Origin')return scene27(it);
  if(media==='Certificate')return certificate27(it);
+ if(it.pictures?.[media])return later27(it.name+' · '+media,it.pictures[media]);
  if(!it.example)return exhibit27(it,media);
  const [src,alt,cls,at]=media==='Room'?['/assets/materialize/gallery.webp','Illustrative gallery interior in Lisbon','photo27']:PHOTOS27[it.key][media];
  const host=node27('span',cls),img=new Image();img.src=src;img.alt=alt;if(at)img.style.objectPosition=at;
@@ -239,9 +245,9 @@ function record19(input){
  $('search19').dataset.finish=finishes19[k];query19.value=it.name;
  $('matches').hidden=true;record.hidden=false;$('base20').hidden=false;
  archive19.dataset.view=it.view;
- archive19.style.setProperty('--skin',VIEWS27[it.view][1]);
+ archive19.style.setProperty('--skin',view27(it)[1]);
  $('class20').textContent=it.example?'Example':it.draft?'Draft':it.kind;
- const reminder=$('element27');reminder.textContent=(it.view==='stories'||it.view==='visions'?'My ':'')+VIEWS27[it.view][0].replace('My ','');reminder.setAttribute('aria-label',VIEWS27[it.view][0]+', read the words');
+ const reminder=$('element27');reminder.textContent=(it.view==='stories'||it.view==='visions'?'My ':'')+view27(it)[0].replace('My ','');reminder.setAttribute('aria-label',view27(it)[0]+', read the words');
  f.innerHTML='<div id="page21" aria-live="polite"></div><div id="roles22"></div><nav class="trail20" aria-label="Chapters"><div class="dots20"></div></nav>';
  const page=$('page21'),nav=f.querySelector('.dots20');
  let index=0,lock=0,start=null,block=0;
@@ -255,7 +261,7 @@ function record19(input){
  function show(n,animate=true){
   if(n<0||n>=chapters.length||closing23)return;
   const dir=n>index?1:-1;index=n;record.scrollTop=0;
-  const [chapter,media,title,desc,detail]=chapters[n];
+  const [chapter,media,title,desc,detail,build]=chapters[n];
   if(!it.example && !it.draft)mediaTask27?.abort();
   const visual=media27(it,media);
   shot.dataset.media=archive19.dataset.media=media;
@@ -263,21 +269,27 @@ function record19(input){
   shot.replaceChildren(visual);
   shot.setAttribute('aria-label','View '+chapters[(n+1)%chapters.length][0]);
   credits.forEach((b,i)=>b.setAttribute('aria-pressed',String(it.roles[i][2]===n)));
-  const heading=node27('div','',n===0?VIEWS27[it.view][0]:title);heading.id='work20';
+  const heading=node27('div','',n===0?view27(it)[0]:title);heading.id='work20';
   page.replaceChildren(heading);
   if(n===0){
     const box=element26(it);page.append(box);
     // the words are printed by the light of the chosen paper
-    if(motionAllowed.matches){
+    if(media==='Origin'&&motionAllowed.matches){
       box.style.clipPath='inset(0 0 100% 0)';
       archive19.addEventListener('projected',()=>{box.style.clipPath='';box.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:900,delay:180,fill:'backwards',easing:'cubic-bezier(.3,.6,.2,1)'})},{once:true});
     }
     if(it.bridge)page.append(node27('div','bridge27',it.bridge));
+    if(it.by){const line=node27('div','bridge27','Totehmized by '),a=node27('a','by27',it.by[0]);a.href=it.by[1];a.rel='noopener';line.append(a);page.append(line);}
   }else{
     if(desc)page.append(node27('div','prose21',desc));
-    if(Array.isArray(detail))figures27(page,detail,it)
+    if(Array.isArray(detail))figures27(page,detail,it);
+    build?.(page);
+  }
+  if(it.connect&&(n===chapters.length-1||it.closed&&n===0)){
+    const b=node27('button','begin27','Connect with my TOTEHM');b.type='button';b.dataset.ecoConnect='1';page.append(b);
   }
   buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===n));b.classList.toggle('past27',i<=n)});
+  nav.scrollLeft=buttons[n].offsetLeft-nav.offsetLeft-60;
   if(it.example&&n===chapters.length-1){
     const go=node27('a','begin27',k==='street'?'Totehmize':'Materialize');go.href=it.url;
     const preview=window.frameElement?.id==='space-discovery'?window.frameElement.closest('dialog'):null;
@@ -293,8 +305,9 @@ function record19(input){
  }
  show(0,false);
  reminder.onclick=()=>show(0);
- shot.onclick=()=>show((index+1)%chapters.length);
- $('stage20').textContent=it.example?'':it.draft?'Local preview':'Published · '+formatDate27(it.published);
+ /* Une vraie photo s'ouvre en grand là où la page sait le faire ; sinon, toucher la scène avance. */
+ shot.onclick=()=>{const img=it.zoom&&shot.querySelector('.workPhoto27 img');img?it.zoom(img.src):show((index+1)%chapters.length)};
+ $('stage20').textContent=it.example?'':it.draft?'Local preview':it.stage?it.stage:'Published · '+formatDate27(it.published);
  $('demo19').textContent=it.note;
  record.scrollTop=0;
  archive19.onkeydown=e=>{
@@ -454,6 +467,7 @@ function public27(d){
   files:Object.create(null),chapters:[['Words','Origin']],
   roles:[['Storyteller',owner||'Private',0],[role,artist||'Uncredited',1],['Brand',brand,2]],
   note:key==='bag'?'TOTEHM record. No affiliation with Hermès, Louis Vuitton or Gucci.':'Public TOTEHM record · '+kind,
+  linked:linked27(d.matter),
   bridge:artist?artist+' interpreted this element of '+(owner?owner+'’s':'a member’s')+' TOTEHM in '+title+'.':'These words are the source of the piece recorded by '+brand+'.'
  };
  if(it.view==='stories' && Array.isArray(d.matter?.repulsion)){
@@ -483,27 +497,86 @@ function public27(d){
  return it;
 }
 let mediaTask27=null;
-function exhibit27(it,slot){
- mediaTask27?.abort();
- const src=it.files[slot],host=node27('span','workPhoto27');
- const unavailable=()=>host.replaceChildren(node27('span','missing27','Image unavailable'));
- if(!src){unavailable();return host}
+/* Une image qui n'existe pas encore : sa place d'abord, puis elle, ou l'aveu qu'elle manque. */
+function later27(alt,source,live=()=>true){
+ const host=node27('span','workPhoto27'),unavailable=()=>host.replaceChildren(node27('span','missing27','Image unavailable'));
  host.append(node27('span','missing27','Opening image…'));
- const abort=mediaTask27=new AbortController();
- const imagePath='/object/sign/creation-gallery/'+src.split('/').map(encodeURIComponent).join('/');
- read27('/storage/v1'+imagePath,{expiresIn:300},abort).then(out=>{
-  if(abort.signal.aborted||!host.isConnected)return;
-  const signed=string27(out.signedURL||out.signedUrl);
-  const target=new URL(signed.startsWith('/object/')?'/storage/v1'+signed:signed,PROJECT27);
-  if(target.origin!==PROJECT27||!target.pathname.startsWith('/storage/v1/object/sign/creation-gallery/')||!target.searchParams.has('token'))throw Error();
-  const img=new Image();img.alt=it.name+' · '+slot;img.referrerPolicy='no-referrer';
-  img.onerror=unavailable;img.onload=()=>{if(host.isConnected)host.replaceChildren(img)};
-  img.src=target.href;
+ Promise.resolve(source).then(src=>{
+  if(!live())return;
+  if(!src)throw Error();
+  const img=new Image();img.alt=alt;img.referrerPolicy='no-referrer';
+  img.onerror=unavailable;img.onload=()=>host.replaceChildren(img);img.src=src;
  }).catch(unavailable);
  return host;
 }
-/* LE GESTE (Wah, 23/12) : on touche la pièce, elle zoome sur son étiquette ; on touche l'étiquette, son nom se projette en
-   touche ; on touche le nom, la TOTEHM Card s'ouvre. Aucun texte hors de la pièce. Cadres en parts de l'image. */
+function exhibit27(it,slot){
+ mediaTask27?.abort();
+ const src=it.files[slot],abort=mediaTask27=new AbortController();
+ if(!src)return later27('',null);
+ const imagePath='/object/sign/creation-gallery/'+src.split('/').map(encodeURIComponent).join('/');
+ return later27(it.name+' · '+slot,read27('/storage/v1'+imagePath,{expiresIn:300},abort).then(out=>{
+  const signed=string27(out.signedURL||out.signedUrl);
+  const target=new URL(signed.startsWith('/object/')?'/storage/v1'+signed:signed,PROJECT27);
+  if(target.origin!==PROJECT27||!target.pathname.startsWith('/storage/v1/object/sign/creation-gallery/')||!target.searchParams.has('token'))throw Error();
+  return target.href;
+ }),()=>!abort.signal.aborted);
+}
+/* Les mini-box liées, telles que le membre les a allumées. */
+function linked27(matter,today=v=>v){
+ return Object.entries(matter||{}).map(([key,items])=>{
+  const view=today(key);
+  return Object.hasOwn(VIEWS27,view)&&Array.isArray(items)?[view==='stories'?'Learned from':VIEWS27[view][0],items.map(m=>string27(m?.text)).filter(Boolean)]:null;
+ }).filter(row=>row?.[1].length);
+}
+/* UN TOTEHM CLOTH DÉCODÉ SUR HIGHER (Wah, 23/12) : la même carte noire. `d` vient de `cloth_page` ; `host` apporte ce que
+   seule la page sait faire : l'œuvre signée, mes photos, le dope, la page d'un membre, l'image en grand, le nom du jour d'une vue. */
+function cloth27(d,host={}){
+ let it;
+ if(d?.manual)it=public27(d);
+ else if(d?.found===true&&string27(d.name)){
+  const luxury=d.line==='luxury',owner=string27(d.owner),style=string27(d.style),garment=string27(d.garment);
+  const asked=d.legacy?'message':(host.view||String)(d.view),view=VIEWS27[asked]||PLAIN27[asked]?asked:'message';
+  const stage={making:'In the making',production:'In production',shipped:'Shipped',cancelled:'Cancelled'}[d.stage]||'';
+  const closed=d.level==='locked';
+  it={key:luxury?'bag':'street',kind:luxury?'Luxury':'Streetwear',brand:luxury?'TOTEHM':'Higher',name:d.name,owner,view,closed,stage,
+   full:closed?'This element is reserved for its owner and their subscribers.':d.legacy?'“'+string27(d.message)+'”':string27(d.text),
+   intentions:closed?[]:d.is||[],linked:closed?[]:linked27(d.matter,host.view),pictures:{},note:luxury?'TOTEHM record. No affiliation with Hermès, Louis Vuitton or Gucci.':'',
+   chapters:[['Words',VIEWS27[view]?'Origin':'Certificate']],
+   roles:[['Storyteller',owner||'Private',0],...(style?[['Style',style,1]]:[]),['Brand',luxury?'TOTEHM':'Higher',2]]};
+  if(d.art)it.pictures.Print=host.art;
+  if(d.garment_image)it.pictures.Garment=d.garment_image;
+  it.chapters.push(['Print',d.art?'Print':'Certificate',style||'The artwork',d.art?'':d.stage==='shipped'?'Artwork unavailable.':'The artwork lands with the cloth.']);
+  it.chapters.push([luxury?'Piece':'Cloth',it.pictures.Garment?'Garment':'Certificate',garment||'Totehm Cloth',string27(d.garment_details),
+   [['Size',string27(d.size)],['In this style',d.style_no?'#'+d.style_no+' of '+d.style_of:''],['Created',formatDate27(d.created_at)]]]);
+  (host.shots||[]).forEach((shot,i)=>{
+   it.pictures['Photo '+(i+1)]=shot.src;
+   if(!i)it.chapters.push(['Photos','Photo 1','My photos','',null,page=>{
+    const row=node27('div','shots27'),said=node27('div','prose21',string27(shot.txt));
+    host.shots.forEach((other,j)=>{const b=node27('button');b.type='button';b.setAttribute('aria-label',string27(other.txt)||'Photo '+(j+1));b.setAttribute('aria-pressed',String(!j));
+     b.append(later27('',other.src));
+     b.onclick=()=>{$('shot').replaceChildren(later27(string27(other.txt),other.src));said.textContent=string27(other.txt);for(const x of row.children)x.setAttribute('aria-pressed',String(x===b));};
+     row.append(b);});
+    page.append(said);if(host.shots.length>1)page.append(row);
+   }]);
+  });
+ }
+ if(!it)return null;
+ if(it.owner&&host.page)it.by=[it.owner,host.page(it.owner)];
+ if(host.dope){
+  const said=n=>{n=Math.max(0,Math.floor(Number(n)||0));const short=n<1e3?n:n<1e6?+(n/1e3).toFixed(n<1e4?1:0)+'k':+(n/1e6).toFixed(n<1e7?1:0)+'M';return n?short+(n===1?' dope':' dopes'):'Be the first'};
+  let count=d.dopes,mine=!!d.i_doped;
+  it.chapters.push(['Dope','Certificate',said(count),'',null,page=>{
+   const b=node27('button','begin27 dope27','Dope'),names=node27('div','dopers27'),paint=()=>{b.setAttribute('aria-pressed',String(mine));$('work20').textContent=said(count)};
+   const list=()=>host.dope.names?.().then(all=>names.replaceChildren(...all.map(n=>{const a=node27('a','',n);a.href=host.page(n);a.rel='noopener';return a})));
+   b.type='button';b.onclick=async()=>{b.disabled=true;const out=await host.dope.press();b.disabled=false;if(!out)return;count=out.count;mine=out.doped;paint();list()};
+   paint();page.append(b,names);list();
+  }]);
+ }
+ it.connect=!!host.connect;it.zoom=host.zoom;
+ return it;
+}
+/* LE GESTE (Wah, 23/12) : on touche la pièce, elle zoome sur son étiquette ; on touche le nom gravé, la TOTEHM Card s'ouvre
+   depuis lui. Aucune étape entre les deux, aucun texte hors de la pièce. Cadres en parts de l'image. */
 const TOURS={
  art:{close:'/assets/story/art-plaque.webp',ratio:1128/1350,label:[.073,.463,.93,.813],engraved:[.32,.502,.685,.622]},
  bag:{close:'/assets/story/bag-plaque.webp',ratio:1128/912,label:[.203,.324,.782,.68],engraved:[.304,.365,.697,.496]},
@@ -518,10 +591,9 @@ async function tour(k,piece,tag,onclose){
  if(touring)return;
  const T=TOURS[k],name=items[k].name,calm=!motionAllowed.matches,d=document.createElement('dialog');
  touring=d;d.className='tour';d.dataset.k=k;d.setAttribute('aria-label',name);
- d.innerHTML='<button type="button" class="tour-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button><button type="button" class="tour-near"><img alt=""><i></i></button><svg class="tour-beam" aria-hidden="true"><defs><linearGradient id="tour-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".62"/><stop offset="1" stop-opacity=".06"/></linearGradient></defs><path/></svg><button type="button" class="tour-name" hidden><span></span></button>';
- const near=d.querySelector('.tour-near'),img=near.querySelector('img'),halo=near.querySelector('i'),word=d.querySelector('.tour-name');
- near.setAttribute('aria-label',(k==='bag'?'Label':k==='street'?'Patch':'Plaque')+' engraved '+name);
- word.firstChild.textContent=name;word.setAttribute('aria-label',name+', open its TOTEHM Card');
+ d.innerHTML='<button type="button" class="tour-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button><button type="button" class="tour-near"><img alt=""><i></i></button>';
+ const near=d.querySelector('.tour-near'),img=near.querySelector('img'),halo=near.querySelector('i');
+ near.setAttribute('aria-label',(k==='bag'?'Label':k==='street'?'Patch':'Plaque')+' engraved '+name+', open its TOTEHM Card');
  img.src=T.close;
  await Promise.all([cardStyle,img.decode().catch(()=>{})]);
  document.body.append(d);d.showModal();near.focus({preventScroll:true});
@@ -531,11 +603,6 @@ async function tour(k,piece,tag,onclose){
   const w=label/(x1-x0),h=w/T.ratio;
   Object.assign(near.style,{width:w+'px',height:h+'px',left:W/2-w*(x0+x1)/2+'px',top:H*.4-h*(y0+y1)/2+'px'});
   const [a,b,c,e]=T.engraved;Object.assign(halo.style,{left:a*100+'%',top:b*100+'%',width:(c-a)*100+'%',height:(e-b)*100+'%'});
-  if(!word.hidden)beam();
- }
- function beam(){
-  const n=halo.getBoundingClientRect(),q=word.getBoundingClientRect();
-  d.querySelector('.tour-beam path').setAttribute('d',`M${n.left} ${n.bottom}H${n.right}L${q.right-3} ${q.top+1}H${q.left+3}Z`);
  }
  place();addEventListener('resize',place);
  /* le même mouvement pour les deux images : l'étiquette de l'une se pose exactement sur celle de l'autre */
@@ -565,21 +632,15 @@ async function tour(k,piece,tag,onclose){
   piece.closest('a,button')?.focus({preventScroll:true});
   onclose?.();
  }
- near.onclick=()=>{
-  if(!word.hidden){word.focus();return;}
-  word.hidden=false;d.classList.add('is-named');beam();
-  if(!calm){
-   const n=halo.getBoundingClientRect(),q=word.getBoundingClientRect();
-   word.animate([{transform:`translate(${n.left+n.width/2-q.left-q.width/2}px,${n.top+n.height/2-q.top-q.height/2}px) scale(${n.width/q.width},${n.height/q.height})`,opacity:0},{opacity:1,offset:.3},{transform:'none'}],{duration:620,easing:'cubic-bezier(.22,.7,.2,1)'});
-  }
-  word.focus({preventScroll:true});
- };
- word.onclick=()=>{
+ near.onclick=async()=>{
+  await arrive;
+  if(leaving||archive19.open)return;
+  d.classList.add('is-named');
   archive19.addEventListener('close',leave,{once:true});
-  find19(k,word);
+  find19(k,halo);
  };
  d.querySelector('.tour-close').onclick=leave;
  d.oncancel=e=>{e.preventDefault();leave();};
  d.onclick=e=>{if(e.target===d)leave();};
 }
-globalThis.TOTEHM_CARD={tour,open:find19,record:public27,close:dismiss23,touring:()=>touring?(archive19.open?'card':touring.classList.contains('is-named')?'name':'near'):archive19.open?'card':null};
+globalThis.TOTEHM_CARD={tour,open:find19,record:public27,cloth:cloth27,ready:cardStyle,close:dismiss23,touring:()=>touring?(archive19.open?'card':'near'):archive19.open?'card':null};

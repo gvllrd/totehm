@@ -17,8 +17,8 @@ const example=existsSync(profile)?JSON.parse(readFileSync(profile,'utf8')):{
   manual:true,found:true,name:'0.fixture',owner:'TestMember',line:'luxury',view:'stories',
   text:'A long personal story. '.repeat(12).trim(),matter:{stories:[{text:'A lesson.'}]},
   title:'Test title',garment:'Test object',technique:'Artistic simulation'};
-const fixture={...example,
-  exhibits:{...(patch?{patch:'patch'}:{}),...(reference?{reference:'nebula'}:{}),...(existsSync(trunk)?{final:'trunk'}:{})},dopes:3};
+const fixture={...example,public:true,level:'public',stage:'shipped',public_id:'fixture',published_at:'2026-12-20T10:00:00Z',
+  exhibits:{...(patch?{patch:'fixture/patch'}:{}),...(reference?{reference:'fixture/nebula'}:{}),...(existsSync(trunk)?{final:'fixture/trunk'}:{})},dopes:3};
 let app,device,settings;
 const snap=async name=>{
   await app.pg.screenshot({path:join(out,name+'-'+device+'.png'),animations:'disabled'});
@@ -37,7 +37,7 @@ async function done(test){
 }
 async function gallery(kind){
  const legacy=kind==='legacy',demo=kind==='luxury';
- const record=demo?fixture:{...fixture,reference_artist:'Test artist',artist:'Test artist',title:'Format study',garment:'',technique:'',name:'0.fixture',line:kind,exhibits:kind==='artwork'?{original:'portrait'}:{reference:'square',front:'wide',back:'pano'}};
+ const record=demo?fixture:{...fixture,reference_artist:'Test artist',artist:'Test artist',title:'Format study',garment:'',technique:'',name:'0.fixture',line:kind,exhibits:kind==='artwork'?{original:'fixture/portrait'}:{reference:'fixture/square',front:'fixture/wide',back:'fixture/pano'}};
  const pg=await run('boutique',{cloth_page:legacy?{found:true,legacy:true,message:'An early piece',name:'0.legacy',art:false}:{found:false},
    totehmization_decode:record,cloth_dopers:{dopers:[]},creation_dope:{ok:true,count:4,doped:true},cloth_dope:{ok:true,count:4,doped:true}},(url,req)=>{
    if(url.origin===com&&req.isNavigationRequest())return {status:200,contentType:'text/html',body:'<title>Member</title>'};
@@ -49,33 +49,25 @@ async function gallery(kind){
    return {status:200,contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#333366"/><circle cx="50%" cy="50%" r="80" fill="#743169"/></svg>`};
  });
  await pg.goto(higher+'/?decode='+encodeURIComponent(legacy?'0.legacy':record.name));
- await pg.locator('#decode-fs.show').waitFor();
- const pics=pg.locator('.dc-print img'),fs=pg.locator('#decode-fs');
- if(!legacy&&Object.keys(record.exhibits).length){
-   await pics.nth(Object.keys(record.exhibits).length-1).waitFor();
-   assert.equal(await pics.count(),Object.keys(record.exhibits).length);
-   for(const pic of await pics.all())assert(await pic.evaluate(async img=>{await img.decode();return Math.abs(img.getBoundingClientRect().width/img.getBoundingClientRect().height-img.naturalWidth/img.naturalHeight)<.03;}));
-   await snap('decode-'+kind);
-   if(demo){
-     // Expand the viewport for a second, uninterrupted proof of the complete scroll.
-     const previous=pg.viewportSize();
-     const proof=await pg.addStyleTag({content:'#decode-fs{padding-block:50px} #decode-msg{gap:34px} #decode-back{visibility:hidden}'});
-     await pg.setViewportSize({...previous,height:await fs.evaluate(e=>e.scrollHeight+12)});
-     await pg.screenshot({path:join(out,'timekiller-full-'+device+'.png'),animations:'disabled'});
-     await pg.setViewportSize(previous);await proof.evaluate(el=>el.remove());
+ await pg.waitForFunction(()=>document.querySelector('#lookup')?.open&&!document.querySelector('#lookup.animating26'));
+ const card=pg.locator('#lookup'),files=Object.keys(legacy?{}:record.exhibits),tabs=card.locator('.dots20 button');
+ assert((await card.innerText()).includes(legacy?'An early piece':fixture.text));
+ await snap('decode-'+kind);
+ for(let i=1,vues=0;i<await tabs.count();i++){
+   await tabs.nth(i).click();await pg.waitForTimeout(420);
+   if(await pg.locator('#shot .workPhoto27').count()){
+     await pg.locator('#shot img').waitFor();
+     assert(await pg.locator('#shot img').evaluate(async img=>{await img.decode();return getComputedStyle(img).objectFit==='contain'&&img.naturalWidth>0;}));
+     if(!vues++){await pg.locator('#shot').click();await pg.locator('#dc-full-img').click();await pg.locator('#dc-full.magnified[open]').waitFor();await pg.keyboard.press('Escape');assert(await card.evaluate(el=>el.open));}
    }
-   await pics.first().click();await pg.locator('#dc-full-img').click();await pg.locator('#dc-full.magnified').waitFor();
-   await pg.keyboard.press('Escape');
- }else await snap('decode-'+kind);
- await fs.evaluate(el=>el.scrollTop=el.scrollHeight);
- if(demo){
-   assert((await fs.innerText()).includes(fixture.text));await snap('timekiller-story');
+   if(i===await tabs.count()-1)assert(vues>=Math.min(files.length,1));
  }
- await pg.locator('#dc-tile').click();await pg.locator('#dc-tile[aria-pressed=true]').waitFor();
- assert.equal(await pg.locator('#dc-dope-n').innerText(),'4');
+ await card.locator('.dope27').click();await card.locator('.dope27[aria-pressed=true]').waitFor();
+ await card.getByText('4 dopes').waitFor();
  if(!legacy){
-   assert.equal(await pg.locator('.dc-sig a').getAttribute('href'),com+'/@'+fixture.owner);
-   await pg.locator('.dc-sig a').click();
+   await tabs.first().click();
+   assert.equal(await card.locator('.by27').getAttribute('href'),com+'/@'+fixture.owner);
+   await card.locator('.by27').click();
    await pg.waitForURL(u=>u.origin===com&&u.pathname==='/@'+fixture.owner);
  }
  await done('Decode '+kind);

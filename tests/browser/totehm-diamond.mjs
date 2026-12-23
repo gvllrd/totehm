@@ -310,12 +310,10 @@ async function direct(kind){
   const piece=pg.locator('#art-piece [data-order='+kind+']');
   await snap(kind+'-pochette');
   await tap(pg.locator('#tz-discover-open'));
-  // Discover : la pièce zoome, son nom se projette, la TOTEHM Card s'ouvre, dans la même page que l'entrée.
+  // Discover : la pièce zoome, son nom gravé ouvre la TOTEHM Card, dans la même page que l'entrée.
   const viewer=pg.frameLocator('#space-discovery');
   await viewer.locator('.tour.is-near').waitFor();
   await viewer.locator('.tour-near').click();
-  await snap(kind+'-nom-projete');
-  await viewer.locator('.tour-name').click();
   await viewer.locator('#cardName',{hasText:lux?'0.timekiller':'0.road'}).waitFor();
   await snap(kind+'-carte');
   await pg.waitForTimeout(1000);
@@ -365,14 +363,21 @@ async function direct(kind){
   await tap(pg.locator('#art-back'));await ready(pg,'left');
   await tap(proceed);await ready(pg,'right');
   const artist=pg.locator('#art-artist [data-order='+kind+']');
-  assert.equal(await artist.locator('input:visible').count(),0);
+  assert.equal(await artist.locator('.say-in:visible').count(),0);
+  assert.equal(await artist.locator('[name=budget]').inputValue(),String(min));
   await tap(artist.getByText('Find an artist',{exact:true}));
   assert(await artist.locator('[name=artist]').isHidden());
-  await artist.locator('[name=city]').fill('Lisbon');
-  await artist.locator('[name=country]').fill('Portugal');
+  const place=artist.locator('[name=place]');
+  await place.fill('Lisbon');
+  await tap(pg.locator('#art-artist [data-next=name]'));
+  await pg.getByText('Enter a city and a country, like Lisbon, Portugal.').waitFor();
+  await place.fill('Lisbon, Portugal');
   const next=pg.locator('#art-artist [data-next=name]');
-  await tap(artist.locator('[data-set-budget]'));
   const budget=artist.locator('[name=budget]');
+  await tap(artist.locator('[data-step="1"]'));
+  assert.equal(Number(await budget.inputValue())>min,true);
+  await tap(artist.locator('[data-step="-1"]'));
+  assert.equal(await budget.inputValue(),String(min));
   await budget.fill(String(min-.01));await snap(kind+'-artist');
   await tap(next);
   await pg.getByText(new RegExp('Enter a budget of at least €'+min)).waitFor();
@@ -380,6 +385,9 @@ async function direct(kind){
   await tap(next);await ready(pg,'name');
   await pg.locator('[name=signature]:visible').fill('studio');
   await pg.locator('#art-signatures .tz-note.ok:visible').waitFor();
+  const plate=await pg.locator('#art-signatures [data-order='+kind+']').evaluate(el=>{const r=s=>el.querySelector(s).getBoundingClientRect(),p=r('.plate'),n=r('.plate-name'),a=r('[data-epoch]'),b=r('[name=signature]');
+    return {x:p.x+p.width/2-innerWidth/2,y:(p.y+p.height/2)/innerHeight,nom:(a.left-n.left)-(n.right-b.right),rapport:p.width/p.height,entier:p.left>=0&&p.right<=innerWidth};});
+  assert(Math.abs(plate.x)<1&&plate.y>.33&&plate.y<.5&&Math.abs(plate.nom)<1&&Math.abs(plate.rapport-2)<.05&&plate.entier,JSON.stringify(plate));
   await snap(kind+'-signature');
   await tap(pg.locator('#art-name [data-next=down]'));await ready(pg,'down');
   assert.match(await pg.locator('.atelier-report:visible').innerText(),/Learning to slow down/);
@@ -401,11 +409,11 @@ async function direct(kind){
   if(lux)assert.match(payload.p_brief.support.path,/\/support\//);
   if(lux){
     assert.deepEqual(Object.keys(payload.p_brief).sort(),['artist_choice','brand','city','country','preferences','shots','support']);
-    assert.equal(payload.p_brief.preferences,'Plaque length: 40 mm');
+    assert.equal(payload.p_brief.preferences,'Plaque: 40 × 20 mm');
   }
   else{
     assert.equal(payload.p_brief.format,'Sculpture');assert.equal(payload.p_brief.dimensions,'H 70 × W 40.5 cm');assert.equal(payload.p_brief.medium,'Bronze');
-    assert.equal(payload.p_brief.brief,'Idea: Explore memory and movement.\nPlaque length: 60 mm');
+    assert.equal(payload.p_brief.brief,'Idea: Explore memory and movement.\nPlaque: 80 × 40 mm');
   }
   assert.equal(current.log.upload.length,1);
   await finish(kind+' en direct · taille ou support, zoom, artiste, seuil, Paper, envoi');

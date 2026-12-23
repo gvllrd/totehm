@@ -1,4 +1,4 @@
-// L'entrée de totehm.space : un SELECT à deux modes, une recherche par mode gravée dans la plaquette.
+// L'entrée de totehm.space : le menu de higher.boutique, avec l'encadré TOTEHM gravé au centre (laiton ou cuir).
 import assert from 'node:assert/strict';
 import { launch, page } from './harness.mjs';
 
@@ -13,62 +13,74 @@ try {
   for (const viewport of [{ width:360, height:640 }, { width:390, height:844 }, { width:1366, height:768 }]) {
     const w = viewport.width;
     const { pg, log } = await page(browser, { dir:'space', origin:space, session:false, viewport, rpc });
-    const state = () => pg.evaluate(() => ({ mode:__totehm_materialize().mode, hint:document.getElementById('name').placeholder,
-      go:document.getElementById('go').getAttribute('href'), offer:document.getElementById('offer').textContent,
-      shown:[...document.querySelectorAll('.piece')].filter(p => getComputedStyle(p).visibility === 'visible').map(p => p.dataset.m) }));
+    const state = () => pg.evaluate(() => { const { mode, decode, shown } = __totehm_materialize(); return { mode, decode, shown, go:document.getElementById('go').getAttribute('href'),
+      mine:document.getElementById('mine').getAttribute('href'), pieces:[...document.querySelectorAll('.piece')].filter(p => p.checkVisibility({ visibilityProperty:true })).map(p => p.dataset.m) }; });
+    const settle = () => pg.waitForFunction(() => { const m = __totehm_materialize(); return !m.turning && !document.getAnimations().some(a => a.playState === 'running' && a.effect.getTiming().iterations === 1); });
     await pg.goto(space + '/materialize');
     await pg.waitForTimeout(800);
-    assert.deepEqual(await state(), { mode:'artwork', hint:'Search an artwork', go:'/artwork?from=materialize', offer:'An artist turns one Element of your TOTEHM into an original artwork. From €900.', shown:['artwork'] });
-    const fits = async () => {
-      const m = await pg.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), e = document.documentElement;
-        return { x:e.scrollWidth - innerWidth, y:e.scrollHeight - innerHeight, piece:r('.piece[data-m=' + document.body.dataset.mode + ']>span').bottom, plaque:r('#plaque').top }; });
-      assert(m.x <= 0 && m.y <= 1, 'tout tient sur un écran ' + JSON.stringify(m));
-      assert(m.piece <= m.plaque, 'la plaquette ne couvre jamais la pièce ' + JSON.stringify(m));
-    };
-    await fits();
+    // Le menu de higher.boutique : l'encadré au centre, ses touches dessous, aucune pièce, aucun Paper.
+    assert.deepEqual(await state(), { mode:'artwork', decode:false, shown:false, go:'/artwork?from=materialize', mine:'/artwork?requests=1', pieces:[] });
+    const seen = await pg.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), hi = r('#hi'), k = r('#bq-keys'), e = document.documentElement, f = s => { const c = getComputedStyle(document.querySelector(s)); return [c.fontFamily.split(',')[0].replaceAll('"', ''), c.fontSize, c.textTransform, c.fontWeight].join(' '); };
+      return { centre:Math.abs(hi.x + hi.width / 2 - innerWidth / 2) < 1, dessous:k.top >= hi.bottom, dedans:k.left >= 0 && k.right <= innerWidth, x:e.scrollWidth - innerWidth, y:e.scrollHeight - innerHeight,
+        labels:['#discover .k2l', '#mode [data-m=artwork]', '#mode [data-m=luxury]', '#decode .k2l'].map(f), titre:f('h1').split(' ')[0] }; });
+    assert.deepEqual(seen, { centre:true, dessous:true, dedans:true, x:0, y:0, labels:['Space Mono 9px uppercase 400', 'Space Mono 9px uppercase 700', 'Space Mono 9px uppercase 400', 'Space Mono 9px uppercase 400'], titre:'Futura' });
+    assert(!/Paper|€/.test(await pg.locator('main').innerText()), 'ni Paper ni explication sur le premier écran');
     if (out) await pg.screenshot({ path:`${out}/entry_${w}_artwork.png` });
 
     await pg.click('#mode');
-    await pg.waitForTimeout(1100);
-    assert.deepEqual(await state(), { mode:'luxury', hint:'Search a luxury piece', go:'/luxury?from=materialize', offer:'An artist paints your own Hermès, Louis Vuitton or Gucci piece by hand. From €700.', shown:['luxury'] });
+    await settle();
+    assert.deepEqual(await state(), { mode:'luxury', decode:false, shown:false, go:'/luxury?from=materialize', mine:'/luxury?requests=1', pieces:[] });
     assert.equal(await pg.getAttribute('#mode', 'aria-checked'), 'true');
     assert.equal(new URL(pg.url()).search, '?mode=luxury');
-    await fits();
     if (out) await pg.screenshot({ path:`${out}/entry_${w}_luxury.png` });
     await pg.click('#mode [data-m=artwork]');
     assert.equal((await state()).mode, 'artwork');
     await pg.focus('#mode'); await pg.keyboard.press('Space');
     assert.equal((await state()).mode, 'luxury');
-    console.log(`PASS ${w}px : SELECT change la pièce, la plaquette, la recherche et la demande ; tout tient sur un écran`);
-
-    assert(!(await pg.locator('main').innerText()).includes('€'), 'aucune explication sur la page : tout est derrière la touche i');
+    await settle();
     await pg.click('#info');
     await pg.locator('#sheet', { hasText:'€300' }).waitFor();
     await pg.click('#shut');
-    await pg.click('#seek');
-    await pg.locator('#answer', { hasText:'Enter the name' }).waitFor();
-    await pg.fill('#name', 'nobody'); await pg.press('#name', 'Enter');
+    console.log(`PASS ${w}px : l'encadré TOTEHM, ses quatre touches et le sélecteur de totehm.com, sur un seul écran`);
+
+    await pg.click('#decode');
+    await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
+    assert.equal(await pg.inputValue('#name'), '0.');
+    for (const name of ['0.', '0.nobody', '0.timekillerseven']) {
+      await pg.fill('#name', name);
+      const off = await pg.evaluate(() => { const f = document.getElementById('hi').getBoundingClientRect(), i = document.getElementById('name'), b = i.getBoundingClientRect(), c = getComputedStyle(i), t = document.createElement('canvas').getContext('2d');
+        t.font = c.fontSize + ' ' + c.fontFamily; return { axe:Math.abs(b.x + b.width / 2 - f.x - f.width / 2), align:c.textAlign, tient:t.measureText(i.value).width <= b.width + 1 }; });
+      assert(off.axe < 1 && off.align === 'center' && off.tient, 'le nom reste au centre de son cadre ' + name + JSON.stringify(off));
+    }
+    await pg.fill('#name', '0.'); await pg.press('#name', 'Enter');
+    await pg.locator('#answer', { hasText:/name/i }).waitFor();
+    await pg.fill('#name', '0.nobody'); await pg.press('#name', 'Enter');
     await pg.locator('#answer', { hasText:'No published piece' }).waitFor();
     await pg.fill('#name', ' 0.Road '); await pg.press('#name', 'Enter');
     await pg.locator('#answer', { hasText:'0.road is an artwork.' }).waitFor();
     assert.equal(new URL(pg.url()).pathname, '/materialize');
-    console.log(`PASS ${w}px : la recherche Luxury ne montre pas une œuvre Artworks, elle la signale`);
+    console.log(`PASS ${w}px : Decode retourne l'encadré, le nom y reste centré, Luxury signale une œuvre Artworks`);
 
-    await pg.fill('#name', 'clock'); await pg.press('#name', 'Enter');
+    await pg.fill('#name', '0.clock'); await pg.press('#name', 'Enter');
     await pg.locator('#cardName', { hasText:'0.clock' }).waitFor();
     assert.equal(new URL(pg.url()).pathname, '/materialize');
     await pg.waitForTimeout(1100);
     await pg.click('#dismiss19');
     await pg.waitForFunction(() => !document.getElementById('lookup').open);
     assert.equal((await state()).mode, 'luxury');
-    console.log(`PASS ${w}px : la pièce trouvée ouvre sa TOTEHM Card sur la même page, la refermer laisse le même mode`);
+    await pg.click('#back');
+    await pg.waitForFunction(() => { const m = __totehm_materialize(); return !m.decode && m.face === 0 && !m.turning; });
+    console.log(`PASS ${w}px : la pièce trouvée ouvre sa TOTEHM Card sur la même page, puis l'encadré revient`);
 
-    // Discover : la pièce zoome, l'étiquette projette son nom, le nom ouvre la TOTEHM Card ; la refermer ramène à la pièce.
+    await pg.click('#discover');
+    await settle();
+    assert.deepEqual((await state()).pieces, ['luxury']);
+    assert(await pg.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return r('.piece[data-m=luxury]>span').top >= r('#bq-keys').bottom - 1 && r('#go').top >= r('.piece[data-m=luxury]>span').bottom - 1; }), 'la pièce sous les touches, Materialize sous la pièce');
+    if (out) await pg.screenshot({ path:`${out}/entry_${w}_piece.png` });
+    // Discover : la pièce zoome sur son étiquette, le nom gravé ouvre la TOTEHM Card ; la refermer ramène à la pièce.
     await pg.click('.piece[data-m=luxury]');
     await pg.waitForFunction(() => document.querySelector('.tour.is-near'));
-    assert.equal(await pg.locator('.tour-name').isVisible(), false);
     await pg.click('.tour-near');
-    await pg.click('.tour-name');
     await pg.locator('#cardName', { hasText:'0.timekiller' }).waitFor();
     await pg.locator('#lookup .settled27').waitFor();
     const card = await pg.evaluate(() => { const c = s => getComputedStyle(document.querySelector('#lookup ' + s)).fontFamily.split(',')[0], r = document.getElementById('record19');
@@ -79,7 +91,7 @@ try {
     await pg.waitForTimeout(450);
     await pg.click('#dismiss19');
     await pg.locator('.tour').waitFor({ state:'detached' });
-    console.log(`PASS ${w}px : Discover, de la pièce à son nom, puis à sa TOTEHM Card ; Quantico et Mono réservés au TOTEHM`);
+    console.log(`PASS ${w}px : Discover, de la pièce à son nom gravé, qui ouvre sa TOTEHM Card ; Quantico et Mono réservés au TOTEHM`);
     assert.deepEqual(log.errors, []);
     await pg.context().close();
   }

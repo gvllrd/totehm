@@ -29,14 +29,15 @@ const rpc = { reveal_cloth: lire, cloth_page: lire,
 const tables = { totehm_cloth_support: [{ max_pieces:50, claimed:3 }], profiles: [{ pseudo:'Vallerand' }], subscribers: [] };
 const ART = [];
 const functions = { 'cloth-art': b => { ART.push(b.name); return { url:'https://abujjbkbbiumxrokozph.supabase.co/storage/v1/object/sign/streetwear-generations/x/final.png?token=t' }; } };
-const geo = url => url.pathname === '/api/geo' ? { status:200, contentType:'application/json', body:'{"country":"FR","lisbon":false}' } : null;
+const geo = (url, req) => url.pathname === '/api/geo' ? { status:200, contentType:'application/json', body:'{"country":"FR","lisbon":false}' }
+  : req?.method() === 'GET' && url.pathname.includes('/object/sign/') ? { status:200, contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="100%" height="100%" fill="#333366"/></svg>' } : null;
 const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:false, network:geo });
 await pg.goto('https://www.higher.boutique/');
-await pg.waitForFunction(() => window.__totehm_boutique && document.querySelectorAll('#tz-joy [data-dir]').length===4);
+await pg.waitForFunction(() => window.__totehm_boutique);
 const d = await pg.evaluate(() => window.__totehm_boutique());
 
-ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && !d.member_window && await pg.locator('#tz-joy').isVisible(),
-  'la pochette affiche Higher, ses trois touches et le losange');
+ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(d.build) && d.keys.start && d.keys.select && d.keys.flip && !d.member_window,
+  'la pochette affiche Higher et ses trois touches');
 // 30/10 (Wah) : « la face verso du [Higher] doit avoir EXACTEMENT les mêmes
 // perforations que la face recto — logique, on retourne la même pièce ». Donc
 // UN SEUL masque dans le document, et les deux faces le référencent.
@@ -77,7 +78,7 @@ ok(dec.focus && dec.v === '0.' && dec.caret === 2 && /251, 213, 202/.test(dec.co
    && dec.dans && dec.papier && dec.ecrit && !dec.plein && dec.large < 260,
   '27/10 · le Higher se retourne SUR PLACE : le nom s\'écrit à son DOS (le même papier perforé), et rien ne passe en plein écran ' + JSON.stringify(dec));
 await pg.screenshot({ path: OUT + '/bq_dos.png' });
-await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique && document.querySelectorAll('#tz-joy [data-dir]').length===4);
+await pg.reload(); await pg.waitForFunction(() => window.__totehm_boutique);
 ok(await pg.locator('#higher-btn,#lisbon-btn,a[href="/market"],a[href="/origins"]').count()===0 && d.club_links === 0,
   'the physical homepage keeps its Cloth paths: no digital-art detour, no Club link');
 ok(d.champion && d.logos === 0, '2026 Champion collection names the validated collaboration');
@@ -87,70 +88,30 @@ await pg.waitForFunction(() => document.activeElement === document.querySelector
 await pg.waitForTimeout(700);   // le Higher finit de tourner : à 90° il n'a plus de largeur
 for(const [name, re, lvl] of [['0.hill', /Run the hill/, 'public'], ['0.lock', /reserved for its owner and their subscribers/, 'locked'], ['0.old', /I stay higher/, 'full']]){
   await pg.fill('#decode-q', name); await pg.press('#decode-q', 'Enter');
-  await pg.waitForFunction(n => document.querySelector('#decode-fs').classList.contains('show') && window.__totehm_boutique().decode, name);
-  ok(re.test(await pg.textContent('#decode-msg')) && (await pg.evaluate(() => window.__totehm_boutique().decode.level)) === lvl, 'decode ' + lvl + ': cloth_page');
-  /* 28/11 (Wah : « rendre le decode gratuit pour la street ») : sans compte, la rue lit la box imprimée,
-     puis on lui vend l'écosystème — [Subscribe to <nom>] mène à SA page d'abonnement sur COM. */
-  const abo = await pg.evaluate(() => { const a = document.querySelector('.dc-sig a'); return a ? { href: a.getAttribute('href'), mot: a.getAttribute('aria-label')||a.textContent.trim() } : null; });
-  if(lvl === 'public') ok(abo && abo.href === 'https://www.totehm.com/@nia' && abo.mot === 'nia' && !/collectors/.test(await pg.textContent('#decode-msg')),
-    '28/11 · Decode gratuit : la box imprimée se lit sans compte, puis [nia] · ' + JSON.stringify(abo));
+  await pg.waitForFunction(() => document.querySelector('#lookup')?.open && document.querySelector('#lookup .settled27, #lookup [data-media=Certificate]') && !document.querySelector('#lookup.animating26'));
+  const carte = () => pg.textContent('#lookup'), page = async t => { await pg.locator('#lookup .dots20 button', { hasText:t }).click(); await pg.waitForTimeout(420); return pg.textContent('#page21'); };
+  ok(re.test(await carte()) && (await pg.evaluate(() => window.__totehm_boutique().decode.level)) === lvl, 'decode ' + lvl + ' : la TOTEHM Card noire');
+  ok(await pg.textContent('#cardName') === CLOTHS[name].name && await pg.evaluate(() => getComputedStyle(document.querySelector('#lookup')).borderRadius) === '24px', 'la carte porte le nom décodé et son style');
+  const abo = await pg.evaluate(() => { const a = document.querySelector('#lookup .by27'); return a ? { href: a.getAttribute('href'), mot: a.textContent } : null; });
+  if(lvl === 'public') ok(abo && abo.href === 'https://www.totehm.com/@nia' && abo.mot === 'nia', '28/11 · Decode gratuit : la box imprimée se lit sans compte, puis [nia] ' + JSON.stringify(abo));
   else ok(!abo, '28/11 · pas d\'abonnement proposé sans totehmisateur montré · ' + name);
+  ok(new URL(pg.url()).searchParams.get('decode') === CLOTHS[name].name, 'l’adresse suit le Cloth décodé (elle se partage)');
   if(lvl === 'public'){
-    const txt=await pg.textContent('#decode-msg');
-    ok(!await pg.locator('#dc-piece,#dc-turn,.dc-scroll').count(),'Decode has one vertical gallery');
-    ok(await pg.locator('#decode-msg').evaluate(el=>{
-      const y=q=>el.querySelector(q).getBoundingClientRect().top;
-      return y('.dc-joint')<y('.dc-print')&&y('.dc-print')<y('.dc-bx')&&y('.dc-bx')<y('.dc-sig')&&y('.dc-sig')<y('#dc-tile');
-    }),'Signature, artwork, element, member and Dope in order');
-    /* ── QUI A DOPÉ : des TOTEHM VERSO, le nom en coral ─────────────────── */
-    const dope = await pg.evaluate(async () => {
-      document.querySelector('#dc-dope-n').click();
-      await new Promise(r => setTimeout(r, 120));
-      const a = document.querySelector('#dc-who a'), sp = a && a.querySelector('span');
-      return { ouverte: document.querySelector('#dc-who').classList.contains('is-open'),
-        qui: [...document.querySelectorAll('#dc-who a')].map(x => x.textContent.trim() + '>' + x.getAttribute('href')),
-        carre: a ? +(a.getBoundingClientRect().width / a.getBoundingClientRect().height).toFixed(2) : 0,
-        papier: a && a.querySelector('i') ? /svg/.test(getComputedStyle(a.querySelector('i')).maskImage || getComputedStyle(a.querySelector('i')).webkitMaskImage || '') : false,
-        couleur: sp ? getComputedStyle(sp).color : null };
-    });
-    ok(dope.ouverte && dope.qui.length === 2 && dope.qui[0] === 'nia>https://www.totehm.com/@nia',
-       'le NOMBRE ouvre la liste, et un nom mene a sa page d ABONNEMENT (/@nom) · ' + dope.qui.join(' '));
-    /* « Avec 2 ça va, mais avec 10 000 voire 231 999 tu fais comment ? » Le
-       NOMBRE se dit court ; la piece et le corps du texte ne bougent pas. */
-    const gros = await pg.evaluate(() => {
-      const dire = (n) => { window.__dcTest = n; return null; };
-      const b = document.querySelector('#dc-tile');
-      const avant = Math.round(b.getBoundingClientRect().width);
-      const corps = getComputedStyle(b.querySelector('.t')).fontSize;
-      return { avant, corps };
-    });
-    ok(gros.corps === '13px',
-       "09/11 · au verso, « dope » garde le corps 13 px du format de reference · " + gros.corps);
-    ok(dope.carre === 1 && dope.papier && dope.couleur === 'rgb(251, 213, 202)',
-       "09/11 · la liste est faite de TOTEHM VERSO, le nom en CORAL au milieu · " + JSON.stringify(dope));
-
-    await pg.waitForTimeout(120);
-    ok(/lands with the cloth/.test(txt) && !ART.length, 'not shipped: the artwork stays a surprise, cloth-art not called');
-    ok(/decode=0\.Hill/.test(pg.url()), 'the address follows the decoded cloth (shareable)');
-    ok(!/\bbox\b/i.test(txt), 'on screen: "element", never "box"');
-    /* Sans session, le bouton existe et dit le compte, mais ne dope pas : il connecte
-       d'abord. Le chemin connecte (le compte qui monte) n'est pas joue ici — cette page
-       de test tourne deconnectee, et un tap partirait vers `totehm.com/auth`. */
-    const pret = await pg.evaluate(() => { const b = document.querySelector('#dc-tile');
-      return { presse: b.getAttribute('aria-pressed'), actif: !b.disabled }; });
-    ok(pret.presse === 'false' && pret.actif && DOPE.length === 0,
-       'DOPE attend un geste : rien n est envoye au serveur tant qu on ne tape pas');
-    ok(!(await pg.$('#decode-msg .dc-pal, #decode-msg [style*="#E24B4A"] i')), 'no colour palette on the cloth page (Wah, 08/10 bis)');
+    ok(!/\bbox\b/i.test(await carte()), 'on screen: "element", never "box"');
     await pg.screenshot({ path: OUT + '/bq_decode_member.png' });
+    ok(/Ink Realism.*lands with the cloth/.test(await page('Print')) && !ART.length, 'not shipped: the artwork stays a surprise, cloth-art not called');
+    ok(/82% cotton.*#3 of 41/.test(await page('Cloth')), 'le vêtement, sa matière et son rang dans le style');
+    const dope = await page('Dope'), qui = await pg.evaluate(() => [...document.querySelectorAll('#lookup .dopers27 a')].map(a => a.textContent + '>' + a.getAttribute('href')));
+    ok(/12 dopes/.test(dope) && qui.join(' ') === 'nia>https://www.totehm.com/@nia wah>https://www.totehm.com/@wah', 'le dope, son nombre, et chaque nom mène à sa page ' + qui.join(' '));
+    ok(await pg.getAttribute('#lookup .dope27', 'aria-pressed') === 'false' && DOPE.length === 0, 'DOPE attend un geste : rien n est envoye au serveur tant qu on ne tape pas');
   }
   if(lvl === 'locked'){
-    ok(!/Run the hill/.test(await pg.textContent('#decode-msg')) && await pg.isVisible('#decode-msg [data-eco-connect]'), 'decode locked: no element text, CONNECT WITH MY TOTEHM');
-    ok(/in production/i.test(await pg.textContent('#decode-msg')) && /my story/i.test(await pg.textContent('#decode-msg .dc-bx')), 'locked still says the view (MY STORY, 19/11), the cloth and the stage');
-    ok('#743169' === await pg.evaluate(() => getComputedStyle(document.querySelector('#decode-msg .dc-bx')).getPropertyValue('--skin').trim()),
-       '09/11 · MY STORY fait une card rouge-violet');
+    ok(!/Run the hill/.test(await carte()) && await pg.isVisible('#lookup [data-eco-connect]'), 'decode locked: no element text, Connect with my TOTEHM');
+    ok(/In production/.test(await carte()) && await pg.evaluate(() => getComputedStyle(document.querySelector('#lookup .box27')).backgroundColor) === 'rgb(116, 49, 105)', 'la box réservée garde sa couleur (My Story) et son étape');
   }
-  await pg.click('#decode-back');
-  ok(!/decode=/.test(pg.url()), 'la croix referme et nettoie l adresse');
+  await pg.click('#dismiss19');
+  await pg.waitForFunction(() => !document.querySelector('#lookup').open && !location.search);
+  ok(!/decode=/.test(pg.url()) && await pg.evaluate(() => document.querySelector('#slogan').classList.contains('is-back')), 'la croix referme la carte, nettoie l’adresse, et laisse Decode ouvert');
 }
 await pg.fill('#decode-q', '0.none'); await pg.press('#decode-q', 'Enter');
 await pg.waitForFunction(() => /No creation/.test(document.querySelector('#dc-note').textContent));
@@ -161,17 +122,17 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
 {
   const { pg, log } = await page(browser, { dir:'boutique', origin:'https://www.higher.boutique', rpc, tables, functions, session:false, network:geo });
   await pg.goto('https://www.higher.boutique/?decode=0.sea');
-  await pg.waitForFunction(() => document.querySelector('#decode-fs').classList.contains('show') && document.querySelector('#dc-art img'));
-  const txt = await pg.textContent('#decode-msg');
-  ok(ART.includes('0.Sea') && /A studio by the sea/.test(txt) && /Save 10k/.test(txt) && /shipped/i.test(txt), 'shipped: the artwork shows (cloth-art), with the element, its matter and the stage');
-  const lecon=await pg.locator('.dc-bx .dc-mi.w').evaluate(el=>{const s=getComputedStyle(el);
-    return {label:el.previousElementSibling.textContent,texte:el.textContent,police:s.fontFamily,couleur:s.color,fond:s.backgroundColor,trait:s.textDecorationLine};});
-  ok(lecon.label==='learned from' && lecon.texte==='Start before dawn' && lecon.police.includes('Quantico')
-    && lecon.couleur==='rgb(255, 255, 255)' && lecon.fond==='rgb(116, 49, 105)' && lecon.trait==='none',
-    'Decode montre la mini-box liée en Quantico blanc sous « learned from »');
-  /* 09/11 (Wah) : la couleur de la CARD suit la vue — vision = le bleu clair. */
-  ok('#36498c' === await pg.evaluate(() => getComputedStyle(document.querySelector('#decode-msg .dc-bx')).getPropertyValue('--skin').trim()),
-     'une VISION fait une card bleu clair');
+  await pg.waitForFunction(() => document.querySelector('#lookup')?.open && document.querySelector('#lookup .settled27'));
+  const lies = await pg.evaluate(() => [...document.querySelectorAll('#lookup .learned27')].map(g => g.querySelector('b').textContent + ':' + [...g.querySelectorAll('span')].map(x => x.textContent + ' ' + getComputedStyle(x).fontFamily.split(',')[0]).join()).join(' | '));
+  ok(/A studio by the sea/.test(await pg.textContent('#page21')) && lies === 'Objective:Save 10k Quant | Learned from:Start before dawn Quant', 'Decode montre la box et ses mini-boxes DEDANS, en Quantico · ' + lies);
+  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#lookup .box27')).backgroundColor) === 'rgb(54, 73, 140)', 'une VISION fait une box bleu clair');
+  await pg.locator('#lookup .dots20 button', { hasText:'Print' }).click();
+  await pg.locator('#shot img').waitFor();
+  ok(ART.includes('0.Sea') && /Shipped/.test(await pg.textContent('#lookup')), 'shipped: the artwork shows (cloth-art)');
+  await pg.waitForTimeout(450); await pg.click('#shot');
+  ok(await pg.evaluate(() => document.querySelector('#dc-full').open), 'l’œuvre s’ouvre en grand');
+  await pg.keyboard.press('Escape');
+  ok(await pg.evaluate(() => !document.querySelector('#dc-full').open && document.querySelector('#lookup').open), 'Échap ne ferme que la couche du dessus');
   ok(!log.errors.length, 'deep link: no page error ' + log.errors.join(' | '));
   await pg.screenshot({ path: OUT + '/bq_decode_shipped.png', fullPage:true });
 }
@@ -249,22 +210,16 @@ ok(!log.errors.length, 'no page error: ' + log.errors.join(' | '));
   // Un tap sur « decode it » décode la pièce depuis le tableau, et montre MES photos.
   await pg.click('#hb-tabs button[data-hb-tab="cloths"]');
   await pg.click('#hb-cloths .hb-row [data-hb-decode]');
-  await pg.waitForFunction(() => document.querySelector('#decode-fs').classList.contains('show'));
-  await pg.waitForSelector('#dc-shots figure');
-  const ph = await pg.evaluate(() => { const l = [...document.querySelectorAll('#dc-shots figure')];
-    const mi = document.querySelector('.dc-bx .dc-mi');
-    return { n: l.length, m: l[0].classList.contains('m'), lieu: (l[1].querySelector('figcaption') || {}).textContent || '',
-      mat: mi ? mi.textContent.trim() : '', dedans: !!(mi && mi.closest('.dc-bx')),
-      curseur: l[0] ? getComputedStyle(l[0]).cursor : '' }; });
-  ok(ph.n === 2 && ph.m && ph.lieu === 'the hill' && ph.mat === 'Save 10k' && ph.dedans,
-    '26/10 · Decode montre TOUT ce qui a été sélectionné — et depuis le 06/11 les mini-boxes sont DANS leur box-mère ' + JSON.stringify(ph));
-  /* 06/11 (Wah) : « les media photos ou spots doivent pouvoir être affichés en full-screen ». */
-  await pg.click('#dc-shots figure:first-child');
-  const plein = await pg.evaluate(() => { const w = document.querySelector('#dc-full');
-    return { ouvert: w.classList.contains('show'), img: !!document.querySelector('#dc-full img[src]') }; });
-  ok(plein.ouvert && plein.img && ph.curseur === 'zoom-in', 'une photo tapée s ouvre en plein écran');
+  await pg.waitForFunction(() => document.querySelector('#lookup')?.open && document.querySelector('#lookup .settled27'));
+  await pg.locator('#lookup .dots20 button', { hasText:'Photos' }).click();
+  await pg.locator('#shot img').waitFor();
+  ok(await pg.locator('#lookup .shots27 button').count() === 2, '26/10 · Decode montre MES photos, media et spot');
+  await pg.locator('#lookup .shots27 button').nth(1).click();
+  ok(await pg.textContent('#lookup .prose21') === 'the hill', 'le spot dit son lieu');
+  await pg.waitForTimeout(450); await pg.locator('#shot img').waitFor(); await pg.click('#shot');
+  ok(await pg.evaluate(() => document.querySelector('#dc-full').open && !!document.querySelector('#dc-full img[src]')), 'une photo tapée s ouvre en plein écran');
   await pg.click('#dc-full-x');
-  ok(!(await pg.evaluate(() => document.querySelector('#dc-full').classList.contains('show'))), 'et la croix la referme');
+  ok(!(await pg.evaluate(() => document.querySelector('#dc-full').open)), 'et la croix la referme');
   await pg.screenshot({ path: OUT + '/bq_decode_mine.png' });
   ok(!log.errors.length, 'le Higher retourné : aucune erreur ' + log.errors.join(' | '));
   await pg.context().close();

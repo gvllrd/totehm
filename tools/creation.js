@@ -4,7 +4,9 @@ const TOTEHM_ORDER=(()=>{
   const formats=['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'];
   const epoch=()=>{const d=new Date();return Math.max(0,d.getUTCFullYear()-2026-(d.getUTCMonth()<5?1:0))+'.';};
   /* LE CAHIER DES CHARGES : ce qu'un artiste demande avant de chiffrer. Une rubrique à la fois, aucune obligatoire. */
-  const PLAQUE={artwork:[40,120,60],luxury:[20,60,40]};   // mm : mini, maxi, départ
+  /* La plaquette, en mm : [mini, maxi, départ] de la longueur, puis de la hauteur. */
+  const PLAQUE={artwork:[[40,120,80],[20,60,40]],luxury:[[20,60,40],[10,30,20]]};
+  const MARK='<svg class="mark" viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg>';
   const FLAT=['Canvas','Linen','Wood panel','Paper','Metal','Artist decides'];
   const SURFACE={'Sculpture':['Bronze','Stone','Wood','Ceramic','Resin','Steel','Artist decides'],
     'Fine-art photography':['Fine-art paper','Baryta paper','Aluminium','Acrylic glass','Artist decides'],
@@ -32,7 +34,9 @@ const TOTEHM_ORDER=(()=>{
     {key:'date',label:'Date'},
     {key:'idea',label:'Idea',photos:true}
   ];
-  const line=(key,label,max=200,extra='')=>`<input class="atelier-line" aria-label="${label}" name="${key}" placeholder="${label}" maxlength="${max}" ${extra}>`;
+  /* UNE SAISIE EST UNE BOX, comme sur totehm.com : le fond navy, le filet, et la question qui laisse sa place à la réponse. */
+  const say=(label,field)=>`<label class="say"><span>${label}</span>${field}</label>`;
+  const line=(key,label,max=200)=>say(label,`<textarea class="say-in" rows="1" name="${key}" placeholder=" " maxlength="${max}" enterkeyhint="next" autocomplete="off"></textarea>`);
   const snap=(role,title)=>`<div class="cv-snap" data-slot="${role}">
     <img hidden alt="${title}">
     <button class="cv-photo totehm-views" type="button"><span>${title}</span></button>
@@ -90,20 +94,26 @@ const TOTEHM_ORDER=(()=>{
     right.innerHTML=`<h2 class="brand-names">Artist</h2>
       ${options('artist_choice','Artist',artistChoices)}
       <div data-known hidden>${line('artist','Artist name')}</div>
-      <div data-locality hidden>${line('city','City',120)}${line('country','Country',120)}</div>
-      <div class="atelier-budget"><button type="button" class="tz-sz" data-set-budget>Budget · ${CREATION_BUDGET.from(kind)}</button>
-        ${line('budget','Budget in euros',16,'inputmode="decimal" hidden')}
-      </div>`;
-    namePanel.innerHTML=`<label class="atelier-sign" data-finish="${luxury?'terracotta':'brass'}"><span></span><input name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+      <div data-locality hidden>${line('place','City, country',240)}<input type="hidden" name="city"><input type="hidden" name="country"></div>
+      <div class="say say-money"><span>Budget · ${CREATION_BUDGET.from(kind).toLowerCase()}</span><div>
+        <button type="button" class="k2" data-step="-1" aria-label="Lower the budget"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+        <label><i>€</i><input name="budget" aria-label="Budget in euros" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
+        <button type="button" class="k2" data-step="1" aria-label="Raise the budget"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button></div></div>`;
+    const [long,high]=PLAQUE[kind];
+    namePanel.innerHTML=`<div class="plate-stage">
+        <label class="plate" data-finish="${luxury?'terracotta':'brass'}"><span class="plate-name"><b data-epoch></b><input name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span><span class="plate-mark">${MARK}</span></label>
+        ${['right','left','bottom','top'].map(side=>`<i class="plate-grip" data-grip="${side}" aria-hidden="true"></i>`).join('')}
+        <output data-long></output><output data-high></output></div>
       <p class="tz-note" data-available role="status">Sign your piece</p>
-      <label class="atelier-length"><input type="range" name="plaque" min="${PLAQUE[kind][0]}" max="${PLAQUE[kind][1]}" step="5" aria-label="Plaque length in millimetres"><output></output></label>`;
+      <div class="plate-size"><label>Length<input type="range" name="plaque" min="${long[0]}" max="${long[1]}" step="1" aria-label="Plaque length in millimetres"></label>
+        <label>Height<input type="range" name="plaque_height" min="${high[0]}" max="${high[1]}" step="1" aria-label="Plaque height in millimetres"></label></div>`;
     down.innerHTML=`<form novalidate>
       <div class="atelier-report"></div><p data-right class="tz-blind"></p>
       <a href="https://www.higher.boutique/paper" data-paper hidden>Discover TOTEHM Paper</a>
       <button type="submit" class="tz-cta">Totehmize</button>
       <output class="tz-note" role="status"></output></form>`;
     const all=[piece,right,namePanel,down];
-    const fields=Object.fromEntries(all.flatMap(panel=>[...panel.querySelectorAll('input[name]')]).map(el=>[el.name,el]));
+    const fields=Object.fromEntries(all.flatMap(panel=>[...panel.querySelectorAll('input[name],textarea[name]')]).map(el=>[el.name,el]));
     const value=key=>fields[key]?.value.trim()||'';
     const choice=()=>value('artist_choice'),known=()=>choice()==='known';
     const photos=new Map();
@@ -111,7 +121,7 @@ const TOTEHM_ORDER=(()=>{
     let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0;
     function fieldsForArtist(){
       right.querySelector('[data-known]').hidden=fields.artist.disabled=!known();
-      right.querySelector('[data-locality]').hidden=fields.city.disabled=fields.country.disabled=choice()!=='local';
+      right.querySelector('[data-locality]').hidden=fields.place.disabled=fields.city.disabled=fields.country.disabled=choice()!=='local';
     }
     function select(group,selected){
       fields[group.dataset.options].value=selected;
@@ -138,16 +148,36 @@ const TOTEHM_ORDER=(()=>{
       if(!button)return;
       if(group.classList.contains('is-folded')){group.classList.remove('is-folded');return;}
       select(group,button.dataset.value);
+      if(group.dataset.options==='artist_choice'&&choice()!=='studio')(known()?fields.artist:fields.place).focus({preventScroll:true});
     };
-    const setBudget=right.querySelector('[data-set-budget]');
-    setBudget.onclick=()=>{setBudget.hidden=true;fields.budget.hidden=false;fields.budget.focus();};
+    /* Une seule box ouverte à la fois : Entrée la referme et ouvre la suivante. « Lisbon, Portugal » : une box, deux réponses. */
+    const ruler=document.createElement('canvas').getContext('2d');
+    const wide=(text,size)=>{ruler.font='400 '+size+'px Quantico,sans-serif';return Math.ceil(ruler.measureText(text).width)+2;};
+    const place=()=>{const all=value('place').split(',').map(v=>v.trim()),last=all.length>1?all.pop():'';
+      fields.city.value=all.filter(Boolean).join(', ').slice(0,120);fields.country.value=last.slice(0,120);};
+    fields.place.addEventListener('input',place);
+    const floor=CREATION_BUDGET.minimum[kind]/100;
+    const money=()=>{const box=fields.budget;box.value=box.value.replace(/[^\d.,]/g,'');box.style.width=wide(box.value||'0',30)+'px';
+      right.querySelector('[data-step="-1"]').disabled=!(Number(box.value.replace(',','.'))>floor);};
+    fields.budget.addEventListener('input',money);
+    for(const key of right.querySelectorAll('[data-step]'))key.onclick=()=>{
+      const up=key.dataset.step==='1',now=Number(value('budget').replace(',','.'))||0,by=now-(up?0:1)<2000?50:now-(up?0:1)<10000?250:1000;
+      fields.budget.value=Math.max(floor,up?(Math.floor(now/by)+1)*by:(Math.ceil(now/by)-1)*by);money();
+      fields.budget.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    const growing=el=>{if(CSS.supports('field-sizing','content'))return;el.style.height='auto';el.style.height=el.scrollHeight+'px';};
+    right.addEventListener('input',e=>{if(e.target.matches('textarea'))growing(e.target);});
+    right.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'||!e.target.matches('.say-in,[name=budget]'))return;
+      e.preventDefault();e.target===fields.budget?e.target.blur():fields.budget.focus();
+    });
     const available=namePanel.querySelector('[data-available]');
     let timer,signatureRun=0,checked=null;
     const sign=()=>{
-      namePanel.querySelector('.atelier-sign span').textContent=epoch();
+      namePanel.querySelector('[data-epoch]').textContent=epoch();
       fields.signature.value=fields.signature.value.toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'');
       const raw=value('signature'),run=++signatureRun;
-      fields.signature.style.width=Math.max(1,raw.length)+'ch';
+      fields.signature.style.width=(raw?wide(raw,20):5)+'px';plaque();
       checked=null;clearTimeout(timer);
       available.classList.remove('ok');
       available.textContent=raw.length<2?(raw?'at least 2 characters':'Sign your piece'):'checking…';
@@ -176,7 +206,7 @@ const TOTEHM_ORDER=(()=>{
       if(side==='right'){
         if(!choice())return 'Choose how to find your artist.';
         if(known()&&value('artist').length<2)return 'Enter the artist’s name.';
-        if(choice()==='local'&&(value('city').length<2||value('country').length<2))return 'Enter a city and country.';
+        if(choice()==='local'&&(value('city').length<2||value('country').length<2))return 'Enter a city and a country, like Lisbon, Portugal.';
         if(!CREATION_BUDGET.parse(kind,value('budget')))return CREATION_BUDGET.error(kind);
       }
       if(side==='name'&&!/^[a-zA-Z0-9_-]{2,14}$/.test(value('signature')))return 'Use 2–14 letters, numbers, underscores or hyphens.';
@@ -206,7 +236,7 @@ const TOTEHM_ORDER=(()=>{
         <g fill="#4a4a5c"><circle cx="${px+18*k}" cy="${floor-person+12*k}" r="${12*k}"/><path d="M${px} ${floor-person+30*k}q${18*k} ${-9*k} ${36*k} 0l${-3*k} ${62*k}l${-5*k} ${78*k}h${-8*k}l${-2*k} ${-70*k}l${-2*k} ${70*k}h${-8*k}l${-5*k} ${-78*k}Z"/></g>
         ${H&&W?`<rect x="${x}" y="${y}" width="${W*k}" height="${H*k}" fill="${luxury?'#8a4329':'#333366'}" stroke="#fff" stroke-opacity=".75"/>`:''}</svg>`;
     }
-    const field=(key,label,max,mode='text')=>`<input class="spec-line" data-spec="${key}" aria-label="${label}" placeholder="${label}" maxlength="${max}" inputmode="${mode}" autocomplete="off">`;
+    const field=(key,label,max,mode='text')=>say(label,`<input class="say-in" data-spec="${key}" placeholder=" " maxlength="${max}" inputmode="${mode}" autocomplete="off">`);
     function rail(){
       for(const b of spec.querySelectorAll('[data-topic]')){
         const t=topics().find(x=>x.key===b.dataset.topic),v=said(t);
@@ -223,12 +253,13 @@ const TOTEHM_ORDER=(()=>{
       if(t){
         const a=answers[t.key];
         host.setAttribute('aria-label',t.label);
-        host.innerHTML=(t.key==='size'?scale()+`<div class="spec-size">${[['h','Height'],['w','Width'],['d','Depth']].map(([k,l])=>`<label>${l}<input data-size="${k}" inputmode="decimal" maxlength="6" autocomplete="off"><i>cm</i></label>`).join('')}</div>`:'')
+        host.innerHTML=(t.key==='size'?scale()+`<div class="spec-size">${[['h','Height'],['w','Width'],['d','Depth']].map(([k,l])=>`<label class="say"><span>${l}</span><input class="say-in" data-size="${k}" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off"><i>cm</i></label>`).join('')}</div>`:'')
           +(t.options?`<div class="tz-sizes" role="group">${t.options.map(o=>`<button type="button" class="tz-sz" data-pick="${o.replace('&','&amp;')}" aria-pressed="false">${o.replace('&','&amp;')}</button>`).join('')}</div>`:'')
           +(t.text?field(...t.text):'')
-          +(t.key==='date'?`<input class="spec-line" type="date" data-spec="date" aria-label="Needed by" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}">`:'')
-          +(t.key==='idea'?`<textarea class="spec-line" data-spec="idea" rows="3" maxlength="1000" aria-label="Your idea" placeholder="Colours, mood, what matters, what to avoid"></textarea>`:'');
+          +(t.key==='date'?say('Needed by',`<input class="say-in" type="date" data-spec="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}">`):'')
+          +(t.key==='idea'?say('Colours, mood, what matters, what to avoid',`<textarea class="say-in" data-spec="idea" rows="1" maxlength="1000" placeholder=" "></textarea>`):'');
         for(const i of host.querySelectorAll('[data-spec]'))i.value=answers[i.dataset.spec]||'';
+        for(const i of host.querySelectorAll('textarea'))growing(i);
         for(const i of host.querySelectorAll('[data-size]'))i.value=answers.size?.[i.dataset.size]||'';
         for(const b of host.querySelectorAll('[data-pick]')){const on=[].concat(a||[]).includes(b.dataset.pick);b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));}
         if(t.photos)host.append(photosBox);
@@ -274,6 +305,7 @@ const TOTEHM_ORDER=(()=>{
       }else if(el.dataset.spec){
         if(el.dataset.spec==='worth')el.value=el.value.replace(/[^\d]/g,'');
         answers[el.dataset.spec]=el.value;
+        if(el.matches('textarea'))growing(el);
       }
       rail();
     });
@@ -282,16 +314,34 @@ const TOTEHM_ORDER=(()=>{
       const rows=topics().map(t=>[t,said(t).trim()]).filter(([,v])=>v),out={},own=luxury?{item:'item'}:{size:'dimensions',surface:'medium',technique:'technique'};
       const lines=[];
       for(const [t,v] of rows)own[t.key]?out[own[t.key]]=v:lines.push((t.key==='date'?'Needed by':t.label)+': '+v);
-      lines.push('Plaque length: '+fields.plaque.value+' mm');
+      lines.push('Plaque: '+plaqueText());
       out[luxury?'preferences':'brief']=lines.join('\n');
       return out;
     }
-    const plaque=()=>{
-      const [low,high]=PLAQUE[kind],mm=Number(fields.plaque.value);
-      namePanel.querySelector('.atelier-length output').textContent=mm+' mm';
-      namePanel.querySelector('.atelier-sign').style.setProperty('--plaque',(168+132*(mm-low)/(high-low)).toFixed(0)+'px');
-    };
-    fields.plaque.addEventListener('input',plaque);
+    /* LA PLAQUETTE, à ses vraies proportions : on tire ses bords ou les deux réglages ; le nom y reste gravé au centre. */
+    const stage=namePanel.querySelector('.plate-stage'),plate=stage.querySelector('.plate'),engraved=plate.querySelector('.plate-name');
+    const plaqueText=()=>fields.plaque.value+' × '+fields.plaque_height.value+' mm';
+    let perMm=1;
+    function plaque(){
+      if(!stage.clientWidth)return;
+      const L=Number(fields.plaque.value),H=Number(fields.plaque_height.value);
+      perMm=Math.min((stage.clientWidth-64)/long[1],(stage.clientHeight-40)/high[1]);
+      const w=L*perMm,h=H*perMm;
+      stage.style.setProperty('--w',w.toFixed(1)+'px');stage.style.setProperty('--h',h.toFixed(1)+'px');
+      engraved.style.scale=Math.min(h*.46/engraved.offsetHeight,w*.88/engraved.offsetWidth).toFixed(3);
+      stage.querySelector('[data-long]').textContent=L+' mm';stage.querySelector('[data-high]').textContent=H+' mm';
+    }
+    for(const el of [fields.plaque,fields.plaque_height])el.addEventListener('input',plaque);
+    new ResizeObserver(plaque).observe(stage);
+    document.fonts?.load('400 20px Quantico').then(()=>{sign();money();},()=>{});
+    for(const grip of stage.querySelectorAll('[data-grip]')){
+      const side=grip.dataset.grip,flat=side==='left'||side==='right',field=flat?fields.plaque:fields.plaque_height,sense=side==='right'||side==='bottom'?1:-1;
+      let from=null;
+      grip.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+      grip.onpointerdown=e=>{from=[flat?e.clientX:e.clientY,Number(field.value)];grip.setPointerCapture(e.pointerId);};
+      grip.onpointermove=e=>{if(!from)return;field.value=from[1]+sense*2*((flat?e.clientX:e.clientY)-from[0])/perMm;plaque();};
+      grip.onpointerup=grip.onpointercancel=()=>{from=null;};
+    }
     function clearPhoto(role){
       const image=photos.get(role);
       if(image) URL.revokeObjectURL(image.src);
@@ -337,8 +387,8 @@ const TOTEHM_ORDER=(()=>{
       for(const field of Object.values(fields))field.value='';
       groups.forEach(group=>select(group,''));
       if(luxury)select(groups[1],'studio');
-      sign();fields.budget.hidden=true;setBudget.hidden=false;
-      answers={};topic='';drawSpec();fields.plaque.value=PLAQUE[kind][2];plaque();
+      fields.budget.value=floor;money();
+      answers={};topic='';drawSpec();fields.plaque.value=long[2];fields.plaque_height.value=high[2];sign();
       resetPhotos.forEach(clear=>clear());
       target.replaceChildren();note.replaceChildren();revision++;reviewRun++;rightsRun++;
       down.querySelector('[data-right]').textContent='';
@@ -394,7 +444,7 @@ const TOTEHM_ORDER=(()=>{
       const who=known()?value('artist'):choice()==='local'?detail(value('city'),value('country')):'TOTEHM chooses';
       slot('right','Artist',detail(who,'€'+value('budget')));
       slot('name','Name',epoch()+value('signature')).classList.add('tz-review-name');
-      const length=document.createElement('p');length.className='spec-row';length.innerHTML='<span>Plaque</span>';length.append(fields.plaque.value+' mm');target.querySelector('[data-slot=name] .tz-review-value').append(length);
+      const length=document.createElement('p');length.className='spec-row';length.innerHTML='<span>Plaque</span>';length.append(plaqueText());target.querySelector('[data-slot=name] .tz-review-value').append(length);
       note.replaceChildren();rights();
     }
     function fail(message,side){

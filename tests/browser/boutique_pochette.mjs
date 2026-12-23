@@ -74,7 +74,6 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.locator('#bq-piece').click({position:{x:20,y:20}});
   await pg.locator('.tour.is-near').waitFor();
   await pg.locator('.tour-near').click({force:true});
-  await pg.locator('.tour-name').click();
   await pg.locator('#cardName',{hasText:'0.hope'}).waitFor();
   await pg.waitForTimeout(1100);
   for(let i=0;i<4;i++) await pg.keyboard.press('ArrowRight');
@@ -82,7 +81,7 @@ for(const viewport of [{ width:320, height:568 }, { width:390, height:664 }, { w
   await pg.waitForTimeout(450);
   await pg.locator('#dismiss19').click();
   await pg.locator('.tour').waitFor({state:'detached'});
-  ok(await pg.evaluate(()=>window.__totehm_boutique().piece==='shown'),viewport.width+' × '+viewport.height+' · zoom, nom projeté, TOTEHM Card, retour à l’exemple');
+  ok(await pg.evaluate(()=>window.__totehm_boutique().piece==='shown'),viewport.width+' × '+viewport.height+' · zoom, nom touché, TOTEHM Card, retour à l’exemple');
   await ctx.close();
 }
 
