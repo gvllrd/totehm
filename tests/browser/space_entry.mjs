@@ -7,6 +7,8 @@ const browser = await launch();
 const record = { found:true, manual:true, public:true, level:'public', stage:'shipped', public_id:'p1', published_at:'2026-12-20T10:00:00Z', view:'visions', text:'Own my time' };
 const pieces = { road:{ ...record, name:'0.road', line:'artwork' }, clock:{ ...record, name:'0.clock', line:'luxury' } };
 const asked = [];
+const asks = [], visits = [];
+const garde = url => { if (url.hostname !== 'www.totehm.com') return null; visits.push(url.pathname); if (url.pathname === '/auth') asks.push(url.searchParams); return { status:200, contentType:'text/html', body:'com' }; };
 const rpc = { totehmization_decode: b => { asked.push(b.p_name); return pieces[b.p_name.replace(/^0\./, '')] || { found:false }; } };
 
 try {
@@ -95,9 +97,34 @@ try {
     assert.deepEqual(log.errors, []);
     await pg.context().close();
   }
-  const { pg } = await page(browser, { dir:'space', origin:space, session:false, network:url => url.pathname.endsWith('totehmization_decode') ? { status:503, body:'{}' } : null });
+  const { pg } = await page(browser, { dir:'space', origin:space, session:false, network:url => url.pathname.endsWith('totehmization_decode') ? { status:503, body:'{}' } : garde(url) });
   await pg.goto(space + '/luxury?from=materialize');
   await pg.click('#tz-x');
   await pg.waitForURL(space + '/materialize?mode=luxury');
   console.log('PASS fermer la demande Luxury ramène à l’entrée, en mode Luxury');
+  // Le coin membre de higher.boutique : CONNECT, puis le TOTEHM qui tourne, le nom au verso.
+  await pg.goto(space + '/materialize?mode=luxury');
+  await pg.locator('#conn-bar', { hasText:'CONNECT' }).waitFor();
+  await pg.click('#conn-bar');
+  await pg.waitForURL(u => u.hostname === 'www.totehm.com' && u.pathname === '/auth').catch(() => {});
+  const auth = asks.at(-1);
+  assert(auth && auth.get('client') === 'space' && auth.get('return') === '/materialize?mode=luxury' && !auth.has('prompt'), 'CONNECT part vers totehm.com/auth ' + auth);
+  for (const viewport of [{ width:320, height:568 }, { width:390, height:844 }, { width:1366, height:768 }]) {
+    const m = await page(browser, { dir:'space', origin:space, session:true, viewport, rpc:{ sso_epoch:1 }, tables:{ profiles:[{ pseudo:'Vallerand' }] }, functions:{ 'sso-mint':{ code:'c' } }, network:garde });
+    await m.pg.goto(space + '/materialize');
+    await m.pg.locator('#conn-bar.is-in .mcp-b[data-nom=Vallerand]').waitFor();
+    const angle = () => m.pg.evaluate(() => document.querySelector('.mcp').style.transform), avant = await angle();
+    await m.pg.waitForTimeout(700);
+    assert.notEqual(await angle(), avant, 'la pièce tourne');
+    const libre = await m.pg.evaluate(() => { const b = document.getElementById('conn-bar').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('h1')); const t = g.getBoundingClientRect(), e = document.documentElement;
+      return { titre:b.right <= t.left || b.bottom <= t.top, x:e.scrollWidth - innerWidth, y:e.scrollHeight - innerHeight }; });
+    assert.deepEqual(libre, { titre:true, x:0, y:0 }, viewport.width + 'px ' + JSON.stringify(libre));
+    if (out) await m.pg.screenshot({ path:`${out}/entry_member_${viewport.width}.png` });
+    await m.pg.click('#conn-bar');
+    await m.pg.waitForTimeout(500);
+    assert.equal(visits.at(-1), '/totehm');
+    assert.deepEqual(m.log.errors, []);
+    await m.pg.context().close();
+  }
+  console.log('PASS CONNECT mène à totehm.com/auth ; connecté, le TOTEHM tourne en haut à gauche et ramène à totehm.com');
 } finally { await browser.close(); }
