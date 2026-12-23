@@ -2,22 +2,18 @@ import assert from 'node:assert/strict';
 import { launch, page } from './harness.mjs';
 
 const space = 'https://www.totehm.space';
-const paths = [
-  '/', '/index.html', '/lisbon-space', '/new-york',
-  '/origin?from=new-york', '/origins?open=1',
-  '/play_lisbon_street?board=1', '/think_same_but_opposite?work=figher',
-  '/discover_lisbon', '/same_but_opposite', '/social'
-];
+// Les galeries et expériences sont redirigées vers higher.boutique par vercel.json (location_routing.mjs) :
+// /social est la seule page de totehm.space qui demande encore un ordinateur.
+const paths = ['/social'];
 const browser = await launch();
 
 async function assertNotice(pg, network, path) {
   network.length = 0;
   await pg.goto(space + path, { waitUntil:'commit' });
   await pg.waitForURL(space + '/desktop');
-  await pg.getByRole('heading', { name:'Open on a computer' }).waitFor();
-  assert.match(await pg.locator('main').innerText(), /3D galleries, sound and controls/);
+  await pg.getByRole('heading', { name:'Turn your story into art' }).waitFor();
   assert.equal(await pg.locator('canvas,video,iframe,script').count(), 0);
-  assert.equal(await pg.getByRole('link', {name:'Discover TOTEHM Paper'}).getAttribute('href'), '/paper');
+  assert.equal(await pg.getByRole('link', {name:'Discover TOTEHM Paper'}).getAttribute('href'), 'https://www.higher.boutique/paper');
   assert.equal(await pg.getByRole('link',{name:'Original Artwork'}).getAttribute('href'),'/artwork');
   assert.equal(await pg.getByRole('link',{name:'Luxury Hand-Painting'}).getAttribute('href'),'/luxury');
   assert(!network.some(({ url }) => /\/vendor\/three|\.glb$|\/storage\/v1\/|\/auth\/v1\/|\.mp4$/.test(url.pathname)),
@@ -43,7 +39,7 @@ try {
     }
     console.log('PASS mobile can open Paper, Discover, Market and terms');
     await phone.pg.setViewportSize({ width:844, height:390 });
-    await assertNotice(phone.pg, network, '/new-york');
+    await assertNotice(phone.pg, network, '/social');
   } finally {
     await phone.ctx.close();
   }

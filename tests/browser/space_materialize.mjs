@@ -11,7 +11,7 @@ try {
   for (const viewport of [{ width:390, height:844 }, { width:1366, height:768 }]) {
     const { pg, log } = await page(browser, { dir:'space', origin:space, session:false, viewport, rpc });
     const w = viewport.width;
-    await pg.goto(space + '/materialize');
+    await pg.goto(space + '/pieces');
     const tiles = await pg.$$eval('#choices .choice', cs => cs.map(c => ({
       k:c.dataset.k, service:c.querySelector('.service').textContent,
       href:c.querySelector('.destination').getAttribute('href'),
@@ -21,21 +21,19 @@ try {
       ['art', 'Totehmize Artwork', '/artwork?from=materialize', 'brass'],
       ['bag', 'Totehmize Luxury', '/luxury?from=materialize', 'terracotta']]);
     assert.deepEqual(await pg.$$eval('.returns a', as => as.map(a => a.getAttribute('href'))),
-      ['/studio', '/studio?find', '/paper', 'https://www.totehm.com/totehm?view=totehmize', '/']);
+      ['/studio', '/studio?find', 'https://www.higher.boutique/paper', 'https://www.totehm.com/totehm?view=totehmize', 'https://www.higher.boutique/gallery']);
     console.log(`PASS ${w}px : trois Totehmizations, chacune sur sa plaque, et les retours vers le Studio, le Paper et totehm.com`);
 
-    // MARQUE.md : 1 Quantico gras coral · 2 Quantico · 3 Space Mono · 4 Futura (Jost hors Apple)
+    // MARQUE.md : Quantico et Mono pour le TOTEHM et la saisie ; tout le reste en Futura normal (Jost hors Apple)
     const level = sel => pg.$eval(sel, e => { const c = getComputedStyle(e); return [c.fontFamily.split(',')[0], c.fontWeight, c.color]; });
-    assert.deepEqual(await level('#home .intro h1'), ['Quant', '700', 'rgb(251, 213, 202)']);
-    assert.deepEqual((await level('[data-k="street"].choice .service')).slice(0, 2), ['Quant', '400']);
-    assert.deepEqual((await level('.returns a')).slice(0, 2), ['Space', '400']);
-    assert.deepEqual((await level('[data-k="street"].choice .explore span')).slice(0, 2), ['Space', '400']);
+    assert.deepEqual(await level('#home .intro h1'), ['Futura', '400', 'rgb(251, 213, 202)']);
+    assert.deepEqual((await level('[data-k="street"].choice .service')).slice(0, 2), ['Futura', '400']);
+    assert.deepEqual((await level('.returns a')).slice(0, 2), ['Futura', '400']);
+    assert.deepEqual((await level('[data-k="street"].choice .explore span')).slice(0, 2), ['Futura', '400']);
     assert.deepEqual((await level('[data-k="street"].choice .pitch')).slice(0, 2), ['Futura', '400']);
-    await pg.evaluate(() => document.fonts.ready);
-    assert(await pg.evaluate(() => [...document.fonts].some(f => f.family === 'Quant' && f.weight === '700' && f.status === 'loaded')));
     assert.deepEqual(await pg.$$eval('#choices .preview', bs => bs.map(b => b.getAttribute('aria-label'))),
       ['Explore Totehmize Streetwear', 'Explore Totehmize Artwork', 'Explore Totehmize Luxury']);
-    console.log(`PASS ${w}px : quatre niveaux typographiques, Quantico Bold chargé, tuiles nommées pour les lecteurs d'écran`);
+    console.log(`PASS ${w}px : titres et textes en Futura normal, tuiles nommées pour les lecteurs d'écran`);
 
     await pg.click('[data-k="street"].choice .explore');
     await pg.locator('#gallery[data-k="street"]').waitFor();
@@ -50,7 +48,7 @@ try {
     await pg.click('#leave-discovery');
     console.log(`PASS ${w}px : Streetwear mène à higher.boutique, Artwork au formulaire de totehm.space`);
 
-    await pg.goto(space + '/materialize?piece=hope');
+    await pg.goto(space + '/pieces?piece=hope');
     await pg.locator('#gallery[data-k="street"]').waitFor();
     await pg.click('#leave-discovery');
     assert.equal(new URL(pg.url()).search, '');
@@ -66,7 +64,7 @@ try {
     await pg.goto(space + '/studio');
     assert(await pg.locator('#entry').isVisible());
     assert.equal(await pg.locator('#plate #inscribe').getAttribute('placeholder'), '0.totehmartworkname');
-    assert.deepEqual(await level('#studio .pane h1'), ['Quant', '700', 'rgb(251, 213, 202)']);
+    assert.deepEqual(await level('#studio .pane h1'), ['Futura', '400', 'rgb(251, 213, 202)']);
     await pg.fill('#inscribe', '0.dusk');
     assert.equal(await pg.locator('#finishes button').count(), 3);
     await pg.goto(space + '/studio?find');

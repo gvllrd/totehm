@@ -344,7 +344,7 @@ try{
     const meme=(i,j)=>{const a=rect(i),b=rect(j);return ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<2);};
     return meme('lv-slogan','lv-higher-slot')&&meme('gate-asteroid','lv-paper-slot');
   });
-  ok(b&&await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).getAttribute('href')==='https://www.totehm.space/stoner',
+  ok(b&&await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).getAttribute('href')==='https://www.higher.boutique/stoner',
     '↓ Get Higher : la composition ouvre Stoner et les deux objets sont posés');
   await pg.screenshot({path:OUT+'/proc_get_higher.png'});
   await pg.locator('#lvn-up').click();await vers(pg,'c');

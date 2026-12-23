@@ -310,32 +310,23 @@ async function direct(kind){
   const piece=pg.locator('#art-piece [data-order='+kind+']');
   await snap(kind+'-pochette');
   await tap(pg.locator('#tz-discover-open'));
-  const viewer=pg.locator('.te-zoom[open]');
-  await viewer.locator('.te-front img').evaluate(img=>img.decode());
-  await snap(kind+'-vue-entiere');
-  await tap(viewer.getByRole('button',{name:'Zoom in'}));
-  assert(await viewer.locator('.te-image-window').evaluate(el=>el.scrollWidth>el.clientWidth||el.scrollHeight>el.clientHeight));
-  await snap(kind+'-zoom-entier');
-  await tap(viewer.getByRole('button',{name:'View detail'}));
-  await viewer.locator('.te-back[aria-hidden=false] img').evaluate(img=>img.decode());
-  assert.match(await viewer.locator('.te-back img').getAttribute('src'),/-detail\.webp$/);
-  await tap(viewer.getByRole('button',{name:'Zoom in'}));
-  await viewer.locator('.te-image-window').evaluate(view=>new Promise(resolve=>requestAnimationFrame(()=>{
-    if(view.scrollWidth>view.clientWidth)resolve(view.scrollLeft>0);else resolve(true);
-  }))).then(aligned=>assert(aligned,'detail zoom opens on the patch side'));
-  assert(await viewer.locator('.te-back .te-patch').evaluate(el=>{
-    const plaque=el.getBoundingClientRect(),frame=el.closest('.te-image-window').getBoundingClientRect();
-    return plaque.left>=frame.left-1&&plaque.right<=frame.right+1&&plaque.top>=frame.top-1&&plaque.bottom<=frame.bottom+1;
-  }),'entire signature inside the zoom viewport');
-  await snap(kind+'-zoom-detail');
-  await tap(viewer.getByRole('button',{name:'Close preview'}));
+  // Discover : la pièce zoome, son nom se projette, la TOTEHM Card s'ouvre, dans la même page que l'entrée.
+  const viewer=pg.frameLocator('#space-discovery');
+  await viewer.locator('.tour.is-near').waitFor();
+  await viewer.locator('.tour-near').click();
+  await snap(kind+'-nom-projete');
+  await viewer.locator('.tour-name').click();
+  await viewer.locator('#cardName',{hasText:lux?'0.timekiller':'0.road'}).waitFor();
+  await snap(kind+'-carte');
+  await pg.waitForTimeout(1000);
+  await viewer.locator('#dismiss19').click();
+  await pg.locator('.space-preview').waitFor({state:'detached'});
   if(lux){
-    await piece.getByText(/Independent hand-painting/).waitFor();
+    assert.match(await pg.locator('#tz-cl-info').textContent(),/Independent hand-painting/);
     assert.deepEqual(await piece.locator('[data-options=brand] [role=radio]').allTextContents(),['Hermès','Louis Vuitton','Gucci']);
     await tap(piece.locator('[data-value="Louis Vuitton"]'));
     const camera=piece.locator('#tz-camera');
     await camera.getByText('Snap your piece').waitFor();
-    assert.equal(await piece.locator('input:not([type=hidden]):not([type=file]),details,[data-camera]').count(),0);
     assert.doesNotMatch(await piece.innerText(),/Take a photo|Art direction|Reference artwork|Reference artist|Add reference/);
     assert.equal(await camera.locator('svg').getAttribute('viewBox'),'0 0 600 200');
     assert.equal(await camera.evaluate(el=>getComputedStyle(el,'::before').content),'none');
@@ -345,9 +336,16 @@ async function direct(kind){
   }else{
     assert.equal(await piece.getByRole('radio').count(),7);
     await tap(piece.locator('[data-value="Sculpture"]'));
-    await tap(piece.locator('summary'));
-    await piece.locator('[name=dimensions]').fill('70 cm');
-    await piece.locator('[name=brief]').fill('Explore memory and movement.');
+    await tap(piece.locator('[data-topic=size]'));
+    await piece.locator('[data-size=h]').fill('70');
+    await tap(pg.locator('#tz-cl-next'));
+    await pg.getByText('Enter a height and a width in centimetres.').waitFor();
+    await piece.locator('[data-size=w]').fill('40,5');
+    await tap(piece.locator('[data-topic=surface]'));
+    await tap(piece.locator('[data-pick=Bronze]'));
+    await piece.locator('[data-topic=technique][aria-expanded=true]').waitFor();
+    await tap(piece.locator('[data-topic=idea]'));
+    await piece.locator('[data-spec=idea]').fill('Explore memory and movement.');
   }
   await piece.locator('[data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
   await piece.locator('[data-slot=support] img:not([hidden])').waitFor();
@@ -401,8 +399,14 @@ async function direct(kind){
   assert.equal(payload.p_artist,null);assert.equal(payload.p_brief.city,'Lisbon');assert.equal(payload.p_brief.country,'Portugal');
   assert(!payload.p_brief.reference);
   if(lux)assert.match(payload.p_brief.support.path,/\/support\//);
-  if(lux)assert.deepEqual(Object.keys(payload.p_brief).sort(),['artist_choice','brand','city','country','shots','support']);
-  else assert.equal(payload.p_brief.format,'Sculpture');
+  if(lux){
+    assert.deepEqual(Object.keys(payload.p_brief).sort(),['artist_choice','brand','city','country','preferences','shots','support']);
+    assert.equal(payload.p_brief.preferences,'Plaque length: 40 mm');
+  }
+  else{
+    assert.equal(payload.p_brief.format,'Sculpture');assert.equal(payload.p_brief.dimensions,'H 70 × W 40.5 cm');assert.equal(payload.p_brief.medium,'Bronze');
+    assert.equal(payload.p_brief.brief,'Idea: Explore memory and movement.\nPlaque length: 60 mm');
+  }
   assert.equal(current.log.upload.length,1);
   await finish(kind+' en direct · taille ou support, zoom, artiste, seuil, Paper, envoi');
 }

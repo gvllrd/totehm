@@ -33,7 +33,7 @@ const PLAFONDS = {
   'boutique/index.html': { story: 4, habit: 1 },              // ponts : la base dit encore `wisdom` · « your next steps » est le texte d'un film
   // 22/12 — étape A du transfert Space → boutique : copies exactes de space/ (dossier pas encore compté). Boucles physiques
   // `steps`, texte visible (« Ten steps », « four steps », « our wisdom ») et pont `wisdom` des box de Stoner. Ces plafonds
-  // descendent avec le lot vocabulaire de ces pages ; jusqu'à l'étape B, la même correction se fait aussi dans space/.
+  // descendent avec le lot vocabulaire de ces pages.
   'boutique/api/_origin-world.mjs': { habit: 4 },
   'boutique/discover_lisbon.html': { story: 1 },
   'boutique/gallery-fireplace.mjs': { habit: 3 },

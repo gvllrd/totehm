@@ -52,8 +52,11 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 .te-patch:empty{container-type:inline-size;display:grid;place-content:center;background:#333366}
 .te-patch:empty::after{content:var(--study-name);color:var(--coral);font:700 var(--study-size)/1 Quantico,sans-serif}
 .atelier-piece{background:none;border:none;padding:0;cursor:zoom-in}
-.atelier-piece .te-picture{height:clamp(128px,31dvh,350px)}
-.atelier-piece .te-picture img{width:auto;height:100%;max-width:78vw;object-fit:contain}
+.atelier-piece img{height:clamp(128px,31dvh,350px)}
+.atelier-piece img{display:block;width:auto;max-width:78vw;object-fit:contain}
+.space-preview{position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;margin:0;border:0;background:#000}
+.space-preview iframe{display:block;border:0;width:100%;height:100%}
+.space-preview button{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;color:white;background:black;border:0;font-size:24px}
 .atelier-fine,.creation summary,.cv-snap .tz-quiet-btn{font:400 12px/1.5 'Space Mono',monospace;color:#bdbdc6;margin:0}
 .atelier-fine{max-width:44ch}
 .creation details{width:min(100%,400px)}
@@ -77,6 +80,16 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 .atelier-sign input{border:0;outline:none;background:none;padding:0;min-width:1ch;max-width:85%}
 .atelier-sign:focus-within{filter:brightness(1.25)}
 .atelier-sign:not(:focus-within) input{border-bottom:1px solid var(--coral)}
+/* Le nom se grave sur la plaque de sa pièce, comme sur Materialize V27 : laiton pour Artwork, cuir terracotta pour Luxury. */
+.atelier-sign[data-finish]{width:min(100%,300px);height:auto;aspect-ratio:2.6;margin:auto;gap:0}
+.atelier-sign[data-finish]::before{clip-path:none!important;border-radius:5px;box-shadow:0 2px 0 #745128,0 12px 22px #0009;
+  background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(112deg,#a77428,#f3dd91 43%,#cda653 78%,#f1d580)!important}
+.atelier-sign[data-finish=terracotta]::before{border-radius:10px;box-shadow:0 3px #502611,0 12px 24px #0009;
+  background:repeating-radial-gradient(ellipse at 2px 3px,#ffffff0d 0 1px,transparent 1px 4px) 0 0/7px 5px,linear-gradient(120deg,#8a4329,#be7450,#8e472d)!important}
+.atelier-sign[data-finish] :is(span,input){box-sizing:content-box;height:1.6em;line-height:1.6em;padding:0;border:0;background:#46341b;color:#fce397}
+.atelier-sign[data-finish] span{padding-left:.45em}.atelier-sign[data-finish] input{padding-right:.45em}
+.atelier-sign[data-finish=terracotta] :is(span,input){background:#542819;color:#e69c6a}
+.atelier-sign[data-finish]:not(:focus-within) input{border-bottom:0}
 .atelier-report{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tz-review-value{font-size:16px}
 #art-artist .atelier-budget{margin-top:14px}
@@ -90,7 +103,7 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 }
 @keyframes appearPiece{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){#tz-roll,.art-paper{transition:none}}
-@media(max-height:790px){.atelier-piece .te-picture{height:clamp(120px,calc(100dvh - 550px),240px)}.creation,.tzv{gap:9px}}
+@media(max-height:790px){.atelier-piece img{height:clamp(120px,calc(100dvh - 550px),240px)}.creation,.tzv{gap:9px}}
 @media(max-width:370px){#art-piece .tz-sz{padding:7px 9px;font-size:11px;letter-spacing:.04em}}
 .tz-camera{display:grid;justify-items:center;gap:8px;width:100%}
 .tz-camera[hidden]{display:none}
@@ -109,4 +122,54 @@ body[data-art=artwork] .te-image-window.is-enlarged:has(.te-back[aria-hidden=fal
 #tz-camera-hint .tz-warn{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:#e0e0e0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #tz-camera:disabled{opacity:.5;cursor:wait}
 #tz-camera:focus-visible{outline:1px dashed #b6b6c4;outline-offset:3px}
+/* LE CAHIER DES CHARGES — un rail de rubriques ; chacune garde la réponse du membre sous son nom. */
+.spec{width:min(100%,460px);display:grid;gap:14px}
+.spec[hidden]{display:none}
+/* Le choix fait se replie sur lui-même ; on le touche pour le rouvrir. */
+.tz-sizes.is-folded .tz-sz:not(.is-on){display:none}
+.spec-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.spec-rail button{min-height:56px;min-width:0;padding:8px 5px;display:grid;align-content:center;gap:3px;border:1px dashed #44444f;border-radius:9px;
+  background:#0c0c10;color:#b8b8c4;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.spec-rail button:is(.is-said,[aria-expanded=true]){color:#fff;border-color:#e4e4ed}
+.spec-rail button[aria-expanded=true]{background:#1b1b22}
+.spec-rail b{font-size:12px;font-weight:400;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spec-rail b:empty{display:none}
+.spec-face{display:grid;justify-items:center;gap:12px;animation:spec-in .28s cubic-bezier(.22,.7,.2,1)}
+.spec-face[hidden]{display:none}
+@keyframes spec-in{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.spec-face{animation:none}}
+.spec-scale{display:block;width:min(100%,320px);height:auto}
+.spec-size{display:flex;justify-content:center;gap:18px}
+.spec-size label{position:relative;display:grid;gap:2px;font-size:13px;color:#b8b8c4}
+.spec-size input{width:78px;height:44px;padding:0 24px 0 4px;border:0;border-bottom:1px solid #626286;border-radius:0;background:none;color:#fff;font-size:19px;text-align:center}
+.spec-size i{position:absolute;right:2px;bottom:12px;font-size:12px;font-style:normal;color:#8f8f99}
+.spec-line{display:block;width:min(100%,320px);min-height:46px;padding:8px 4px;border:0;border-bottom:1px solid #626286;border-radius:0;
+  background:none;color:#fff;font-size:17px;text-align:center;color-scheme:dark}
+textarea.spec-line{width:100%;resize:vertical;line-height:1.5;text-align:left}
+.spec-line::placeholder{color:#8f8f99}
+.spec :is(input,textarea):focus{outline:none;border-bottom-color:#fff}
+.spec button:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.spec-row{margin:0;font-size:14px;line-height:1.35;white-space:pre-line}
+.spec-row span{display:block;font-size:12px;color:#a6a6b3}
+.atelier-sign[data-finish]{width:var(--plaque,198px);max-width:calc(100vw - 48px);height:76px;aspect-ratio:auto;position:relative;left:50%;transform:translateX(-50%);transition:width .2s ease-out}
+.atelier-length{display:flex;flex-direction:column;align-items:center;gap:0;font-size:14px}
+.atelier-length input{width:190px;height:44px;accent-color:#e4e4ed;cursor:pointer}
+.i-glyph{fill:#fff!important;stroke:none!important;width:58%!important;height:58%!important}
+.i-glyph text{font:italic 700 18px/1 'Montserrat',sans-serif}
+.tz-panel p+p{margin-top:8px}
+/* LA RÈGLE DES POLICES (Wah, 23/12) : Quantico et Mono pour le TOTEHM et ce que le membre saisit ; tout le reste en Futura normal. */
+body,.k2r .k2l,.brand-names,.tz-quiet-btn,.cv-snap .tz-quiet-btn,.tz-sz,.tz-cta,.tz-note,.tz-panel p,.tz-blind,.atelier-fine,.cv-snap .cv-photo,#tz-camera,
+.tz-review-label,.spec-rail span,.spec-size label,.spec-size i,.spec-row span,.spec-line::placeholder,.atelier-line::placeholder,#art-requests h2,#art-requests h3,#art-requests p{
+  font-family:Futura,'Futura PT',Jost,sans-serif;font-weight:400}
+.brand-names{font-size:clamp(20px,5.4vw,26px);color:#fff}
+.tz-sz{font-size:14.5px;letter-spacing:.01em}
+.tz-cta{font-size:17px;letter-spacing:.02em;text-transform:none}
+.tz-note,.tz-panel p,.tz-blind{font-size:15px;line-height:1.5}
+.tz-review-label{font-size:14px}
+.k2r .k2l{font-size:11.5px;letter-spacing:.05em;text-transform:none}
+#tz-camera{font-size:16px;letter-spacing:.02em;text-transform:none}
+.cv-snap .cv-photo{font-size:14px}
+.spec-rail span{font-size:14px}
+.atelier-line,.spec-line,.spec-size input,.spec-rail b,.spec-row,.tz-review-value,.tz-sz.is-on,.atelier-length output{font-family:Quantico,sans-serif;font-weight:400}
+@media(max-width:370px){#art-piece .tz-sz{font-size:13.5px;letter-spacing:0}}
 /* ══ fin Présentation de la demande artistique ══ */

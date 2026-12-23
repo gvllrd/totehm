@@ -9,43 +9,57 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "functions": {
-    "api/origin-world.mjs": { "includeFiles": "api/_origin-world.mjs" }
+    "api/origin-world.mjs": {
+      "includeFiles": "api/_origin-world.mjs"
+    }
   },
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:page(get_higher(?:\\.html)?)",
-      "has": [{ "type": "header", "key": "sec-ch-ua-mobile", "value": "\\?1" }],
-      "destination": "/paper",
-      "permanent": false
-    },
-    {
-      "source": "/:page(get_higher(?:\\.html)?)",
-      "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*" }],
-      "destination": "/paper",
-      "permanent": false
-    },
-    {
       "source": "/",
-      "has": [{ "type": "header", "key": "sec-ch-ua-mobile", "value": "\\?1" }],
+      "has": [
+        {
+          "type": "header",
+          "key": "sec-ch-ua-mobile",
+          "value": "\\?1"
+        }
+      ],
       "destination": "/materialize",
       "permanent": false
     },
     {
       "source": "/",
-      "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*" }],
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*"
+        }
+      ],
       "destination": "/materialize",
       "permanent": false
     },
     {
-      "source": "/:page((?:(?:index|lisbon-space|new-york|lisbon|discover_lisbon|origin|origins|play_lisbon_street|same_but_opposite|social|stoner-preview|think_same_but_opposite)(?:\\.html)?)?)",
-      "has": [{ "type": "header", "key": "sec-ch-ua-mobile", "value": "\\?1" }],
+      "source": "/:page(social(?:\\.html)?)",
+      "has": [
+        {
+          "type": "header",
+          "key": "sec-ch-ua-mobile",
+          "value": "\\?1"
+        }
+      ],
       "destination": "/desktop",
       "permanent": false
     },
     {
-      "source": "/:page((?:(?:index|lisbon-space|new-york|lisbon|discover_lisbon|origin|origins|play_lisbon_street|same_but_opposite|social|stoner-preview|think_same_but_opposite)(?:\\.html)?)?)",
-      "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*" }],
+      "source": "/:page(social(?:\\.html)?)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*"
+        }
+      ],
       "destination": "/desktop",
       "permanent": false
     },
@@ -161,62 +175,97 @@
     },
     {
       "source": "/",
-      "has": [{ "type": "query", "key": "take" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "take"
+        }
+      ],
       "destination": "/social",
       "permanent": false
     },
     {
       "source": "/index.html",
-      "has": [{ "type": "query", "key": "take" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "take"
+        }
+      ],
       "destination": "/social",
       "permanent": false
     },
     {
+      "source": "/:page(materialize|pieces)",
+      "has": [
+        {
+          "type": "query",
+          "key": "piece",
+          "value": "hope"
+        }
+      ],
+      "destination": "https://www.higher.boutique/",
+      "permanent": false
+    },
+    {
+      "source": "/pieces",
+      "destination": "/materialize",
+      "permanent": false
+    },
+    {
       "source": "/",
-      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "PT" }],
-      "destination": "/lisbon-space",
+      "destination": "/materialize",
       "permanent": false
     },
     {
       "source": "/index.html",
-      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "PT" }],
-      "destination": "/lisbon-space",
+      "destination": "/materialize",
       "permanent": false
     },
     {
-      "source": "/",
-      "destination": "/new-york",
+      "source": "/:page(get_higher|paper|stoner|stoner_terms|stoner-preview|market|discover|origin|origins|play_lisbon_street|same_but_opposite|think_same_but_opposite|new-york|lisbon-space)",
+      "destination": "https://www.higher.boutique/:page",
       "permanent": false
     },
     {
-      "source": "/index.html",
-      "destination": "/new-york",
+      "source": "/:page(get_higher|paper|stoner|stoner_terms|stoner-preview|market|discover|origin|origins|play_lisbon_street|same_but_opposite|think_same_but_opposite|new-york|lisbon-space).html",
+      "destination": "https://www.higher.boutique/:page",
       "permanent": false
     },
     {
       "source": "/lisbon",
-      "destination": "/play_lisbon_street",
+      "destination": "https://www.higher.boutique/play_lisbon_street",
+      "permanent": false
+    },
+    {
+      "source": "/lisbon.html",
+      "destination": "https://www.higher.boutique/play_lisbon_street",
       "permanent": false
     },
     {
       "source": "/discover_lisbon",
-      "destination": "/play_lisbon_street",
+      "destination": "https://www.higher.boutique/play_lisbon_street",
       "permanent": false
     },
     {
       "source": "/discover_lisbon.html",
-      "destination": "/play_lisbon_street",
+      "destination": "https://www.higher.boutique/play_lisbon_street",
+      "permanent": false
+    },
+    {
+      "source": "/global",
+      "destination": "https://www.higher.boutique/discover",
+      "permanent": false
+    },
+    {
+      "source": "/global.html",
+      "destination": "https://www.higher.boutique/discover",
       "permanent": false
     },
     {
       "source": "/luxury.html",
       "destination": "/luxury",
       "permanent": false
-    },
-    {
-      "source": "/global",
-      "destination": "/discover",
-      "permanent": true
     }
   ],
   "rewrites": [
@@ -242,22 +291,6 @@
     }
   ],
   "headers": [
-    {
-      "source": "/",
-      "headers": [
-        { "key": "Cache-Control", "value": "private, no-store" },
-        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" },
-        { "key": "Vary", "value": "X-Vercel-IP-Country" }
-      ]
-    },
-    {
-      "source": "/index.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "private, no-store" },
-        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" },
-        { "key": "Vary", "value": "X-Vercel-IP-Country" }
-      ]
-    },
     {
       "source": "/(.*)",
       "headers": [

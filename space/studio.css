@@ -76,3 +76,5 @@ body{background:black;min-height:100svh}
 }
 #studio #words26{display:block;width:min(100%,480px);box-sizing:border-box;margin:16px auto;padding:12px 16px;border:0;border-left:2px solid #fff;background:#2e3e7d;color:white;font:400 16px/1.45 Quant;resize:vertical}
 #studio #words26::placeholder{color:#d2d7ed}
+/* Wah, 23/12 : Quantico et Mono pour le TOTEHM et la saisie ; titres et textes en Futura normal. */
+html body #studio .pane :is(h1,h2){font-family:Futura,'Futura PT',Jost,sans-serif!important;font-weight:400!important}
