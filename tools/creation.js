@@ -1,12 +1,18 @@
 /* ══ Demande artistique ══ */
+/* LE QUESTIONNAIRE de totehm.space, un par mode. Toutes les réponses vivent dans `data` : l'écran les montre, le brouillon
+   les garde, l'envoi les lit. Le serveur (`totehmization_submit_v2`) fait foi pour les champs obligatoires et les minimums. */
 const TOTEHM_ORDER=(()=>{
-  const brands=['Hermès','Louis Vuitton','Gucci'];
+  const brands=['Hermès','Gucci','Louis Vuitton'];
+  const pieces=['Handbag','Travel bag','Trunk','Suitcase','Shoes','Small leather goods','Clothing','Accessory'];
   const formats=['Small painting','Medium painting','Large painting','Sculpture','Fine-art photography','Drawing or work on paper','Street-art mural'];
+  const shorter={'Fine-art photography':'Photography','Drawing or work on paper':'Work on paper','Street-art mural':'Mural',
+    known:'My artist',local:'Find an artist',studio:'TOTEHM chooses'};
   const epoch=()=>{const d=new Date();return Math.max(0,d.getUTCFullYear()-2026-(d.getUTCMonth()<5?1:0))+'.';};
-  /* LE CAHIER DES CHARGES : ce qu'un artiste demande avant de chiffrer. Une rubrique à la fois, aucune obligatoire. */
   /* La plaquette, en mm : [mini, maxi, départ] de la longueur, puis de la hauteur. */
   const PLAQUE={artwork:[[40,120,80],[20,60,40]],luxury:[[20,60,40],[10,30,20]]};
   const MARK='<svg class="mark" viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg>';
+  const DIRECTION=['Portrait','Landscape','Abstract','Geometric','Symbolic','Surreal','Lettering','Artist decides'];
+  const PALETTE=['Black & white','Muted','Vivid','Dark','Luminous','Artist decides'];
   const FLAT=['Canvas','Linen','Wood panel','Paper','Metal','Artist decides'];
   const SURFACE={'Sculpture':['Bronze','Stone','Wood','Ceramic','Resin','Steel','Artist decides'],
     'Fine-art photography':['Fine-art paper','Baryta paper','Aluminium','Acrylic glass','Artist decides'],
@@ -16,505 +22,524 @@ const TOTEHM_ORDER=(()=>{
     'Fine-art photography':['Colour','Black & white','Film','Digital','Artist decides'],
     'Drawing or work on paper':['Ink','Charcoal','Graphite','Pastel','Watercolour','Collage','Artist decides'],
     'Street-art mural':['Spray paint','Acrylic','Stencil','Paste-up','Mosaic','Artist decides']};
-  const topicsOf=(kind,format)=>kind==='luxury'?[
-    {key:'item',label:'Piece',options:['Bag','Trunk','Small leather goods','Shoes','Clothing','Accessory'],text:['model','Model, year',60]},
-    {key:'material',label:'Material',options:['Smooth leather','Grained leather','Suede','Coated canvas','Exotic leather','Textile','Not sure']},
-    {key:'zone',label:'Where',many:true,options:['Front','Back','Flap','Sides','Strap','Lining','Whole piece']},
+  /* Les précisions, une rubrique à la fois, aucune obligatoire. */
+  const topicsOf=(kind,step,format)=>step==='photo'?[
+    {key:'material',label:'Material',set:'surface',options:['Smooth leather','Grained leather','Suede','Coated canvas','Exotic leather','Textile','Not sure']},
+    {key:'condition',label:'Condition',set:'wear',options:['New','Light wear','Visible wear','Damaged']},
     {key:'size',label:'Size'},
-    {key:'condition',label:'Condition',options:['New','Light wear','Visible wear','Damaged']},
-    {key:'worth',label:'Value',text:['worth','Current value in €',12,'numeric']},
-    {key:'date',label:'Date'},
-    {key:'idea',label:'Idea'}
+    {key:'worth',label:'Value'}
   ]:[
-    {key:'size',label:'Size'},
-    {key:'surface',label:'Surface',options:SURFACE[format]||FLAT},
-    {key:'technique',label:'Technique',options:TECHNIQUE[format]||['Oil','Acrylic','Watercolour','Spray paint','Mixed media','Gold leaf','Artist decides']},
-    ...(/Sculpture|mural/.test(format)?[]:[{key:'frame',label:'Frame',options:['Unframed','Floating frame','Classic frame','Under glass']}]),
-    {key:'place',label:'Place',options:['Indoors','Outdoors'],text:['delivery','Delivery city',60]},
-    {key:'date',label:'Date'},
-    {key:'idea',label:'Idea',photos:true}
+    {key:'palette',label:'Colours',set:'palette',options:PALETTE},
+    ...(kind==='luxury'?[]:[
+      {key:'technique',label:'Technique',set:'technique',options:TECHNIQUE[format]||['Oil','Acrylic','Watercolour','Spray paint','Mixed media','Gold leaf','Artist decides']},
+      {key:'surface',label:'Surface',set:'surface',options:SURFACE[format]||FLAT},
+      ...(/Sculpture|mural/.test(format)?[]:[{key:'frame',label:'Frame',set:'frame',options:['Unframed','Floating frame','Classic frame','Under glass']}])]),
+    {key:'idea',label:'Idea'},
+    {key:'reference',label:'Reference'},
+    {key:'date',label:'Date'}
   ];
+  const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   /* UNE SAISIE EST UNE BOX, comme sur totehm.com : le fond navy, le filet, et la question qui laisse sa place à la réponse. */
   const say=(label,field)=>`<label class="say"><span>${label}</span>${field}</label>`;
-  const line=(key,label,max=200)=>say(label,`<textarea class="say-in" rows="1" name="${key}" placeholder=" " maxlength="${max}" enterkeyhint="next" autocomplete="off"></textarea>`);
-  const snap=(role,title)=>`<div class="cv-snap" data-slot="${role}">
-    <img hidden alt="${title}">
-    <button class="cv-photo totehm-views" type="button"><span>${title}</span></button>
-    <div><button type="button" class="tz-quiet-btn" data-camera>Take a photo</button>
-    <button type="button" class="tz-quiet-btn" hidden data-remove>Remove</button></div>
-    <input type="file" accept="image/jpeg,image/png,image/webp" hidden><input type="file" accept="image/*" capture="environment" hidden>
-    <p data-photo-note role="status" class="tz-note"></p></div>`;
-  const options=(key,label,rows)=>`<div role="radiogroup" aria-label="${label}" class="tz-sizes" data-options="${key}">
-    ${rows.map(([value,text])=>`<button type="button" class="tz-sz" role="radio" aria-checked="false" data-value="${value}">${text}</button>`).join('')}
-    <input type="hidden" name="${key}"></div>`;
-  function mount({sb,kind,plan,source,login,onSuccess,go}){
+  const line=(key,label,max=200,auto='off')=>say(label,`<textarea class="say-in" rows="1" data-key="${key}" placeholder=" " maxlength="${max}" enterkeyhint="done" autocomplete="${auto}"></textarea>`);
+  /* UN CHOIX EST UN DESSIN : gris au repos, blanc et cerné quand il est pris. Le retoucher le rend. */
+  const tile=(set,value,cls='')=>`<button type="button" class="tile${cls}" data-value="${esc(value)}" aria-pressed="false">${set?TOTEHM_ART.draw(set,value):''}<span>${esc(shorter[value]||value)}</span></button>`;
+  const tiles=(key,label,set,rows,{cls='',many=false,minor=99}={})=>`<div class="tiles ${cls}" data-tiles="${key}"${many?' data-many':''} role="group" aria-label="${label}">${rows.map((v,i)=>tile(set,v,(i>=minor?' is-minor':'')+(v==='Artist decides'?' is-open':''))).join('')}</div>`;
+  const within=(promise,ms)=>{let t;return Promise.race([promise,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timeout')),ms);})]).finally(()=>clearTimeout(t));};
+  const MAX=12582912,TYPES={'image/png':'png','image/webp':'webp','image/jpeg':'jpg'};
+  /* Une photo que le coffre refuserait (HEIC, plus de 12 Mo) est refaite en JPEG ; une photo acceptée part telle quelle. */
+  async function readable(file){
+    const src=URL.createObjectURL(file),img=new Image();img.src=src;
+    try{
+      await img.decode();
+      let blob=file,width=img.naturalWidth,height=img.naturalHeight;
+      if(!TYPES[file.type]||file.size>MAX)for(const side of [4096,2560]){
+        const k=Math.min(1,side/Math.max(width,height)),canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(width*k));canvas.height=Math.max(1,Math.round(height*k));
+        const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',.88));
+        if(!blob)throw new Error('image');
+        if(blob.size<=MAX){width=canvas.width;height=canvas.height;break;}
+      }
+      if(blob.size>MAX)throw new Error('size');
+      return {file:blob,width,height,key:crypto.randomUUID()+'.'+TYPES[blob.type]};
+    }finally{URL.revokeObjectURL(src);}
+  }
+  function mount({sb,kind,plan,path,source,login,onSuccess,onRequests,go,changed=()=>{},vault}){
     const luxury=kind==='luxury';
-    const panel=side=>plan.querySelector('[data-pos="'+side+'"] [data-order="'+kind+'"]');
-    const piece=panel('up'),right=panel('right'),namePanel=document.querySelector('#art-signatures [data-order="'+kind+'"]'),down=panel('down');
-    piece.innerHTML=luxury?`
-      <h2 class="brand-names">Hand-Painting</h2>
-      <button type="button" class="atelier-piece" aria-label="Discover 0.timekiller"></button>
-      ${options('brand','Brand',brands.map(v=>[v,v]))}
-      <div class="atelier-object" hidden>
-        <div class="tz-camera" id="tz-camera-stage" data-slot="support">
-          <img id="tz-camera-preview" alt="Photo preview" hidden>
-          <button type="button" id="tz-camera" class="cv-photo">
-            <svg id="tz-camera-paper" viewBox="0 0 600 200" aria-hidden="true">
-              <defs><mask id="art-camera-mask"><rect width="600" height="200" fill="white"/>
-      <circle cx="60" cy="0" r="14" fill="black"/><circle cx="140" cy="0" r="14" fill="black"/><circle cx="220" cy="0" r="14" fill="black"/><circle cx="300" cy="0" r="14" fill="black"/><circle cx="380" cy="0" r="14" fill="black"/><circle cx="460" cy="0" r="14" fill="black"/><circle cx="540" cy="0" r="14" fill="black"/>
-      <circle cx="60" cy="200" r="14" fill="black"/><circle cx="140" cy="200" r="14" fill="black"/><circle cx="220" cy="200" r="14" fill="black"/><circle cx="300" cy="200" r="14" fill="black"/><circle cx="380" cy="200" r="14" fill="black"/><circle cx="460" cy="200" r="14" fill="black"/><circle cx="540" cy="200" r="14" fill="black"/>
-      <circle cx="0" cy="70" r="14" fill="black"/><circle cx="0" cy="130" r="14" fill="black"/><circle cx="600" cy="70" r="14" fill="black"/><circle cx="600" cy="130" r="14" fill="black"/>
-    </mask></defs>
-              <g mask="url(#art-camera-mask)">
-                <rect width="600" height="200" fill="#fff" fill-opacity=".075"/>
-                <rect class="tz-camera-guide" x="18" y="18" width="564" height="164" fill="none"
-                  stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/>
-              </g>
-            </svg>
-            <span id="tz-camera-label">Snap your piece</span>
-          </button>
-          <input type="file" id="tz-camera-file" accept="image/*" capture="environment" hidden>
-          <p class="tz-note" data-photo-note role="status"></p>
-          <button type="button" class="tz-quiet-btn" hidden data-remove>Remove photo</button>
-        </div>
-      </div>
-      <div class="spec" hidden></div>`:`
-      <h2 class="brand-names">Original Artwork</h2>
-      <button type="button" class="atelier-piece" aria-label="Discover 0.road"></button>
-      ${options('format','Format',formats.map((v,i)=>[v,['Small painting','Medium painting','Large painting','Sculpture','Photography','Work on paper','Street Art'][i]]))}
-      <div class="spec" hidden></div>`;
-    const example=piece.querySelector('.atelier-piece');
-    const study = new Image();
-    study.src = luxury ? '/assets/story/bag-after.webp' : '/assets/story/art-work.webp';
-    study.alt = luxury ? '0.timekiller · Hand-painted bag' : '0.road · On the Road';
-    example.append(study);
-    example.onclick=()=>discoverPiece(kind);
-    const artistChoices=[['known','My artist'],['local','Find an artist']];
-    if(luxury)artistChoices.unshift(['studio','TOTEHM chooses']);
-    right.innerHTML=`<h2 class="brand-names">Artist</h2>
-      ${options('artist_choice','Artist',artistChoices)}
-      <div data-known hidden>${line('artist','Artist name')}</div>
-      <div data-locality hidden>${line('place','City, country',240)}<input type="hidden" name="city"><input type="hidden" name="country"></div>
-      <div class="say say-money"><span>Budget · ${CREATION_BUDGET.from(kind).toLowerCase()}</span><div>
-        <button type="button" class="k2" data-step="-1" aria-label="Lower the budget"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
-        <label><i>€</i><input name="budget" aria-label="Budget in euros" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
-        <button type="button" class="k2" data-step="1" aria-label="Raise the budget"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button></div></div>`;
-    const [long,high]=PLAQUE[kind];
-    namePanel.innerHTML=`<div class="plate-stage">
-        <label class="plate" data-finish="${luxury?'terracotta':'brass'}"><span class="plate-name"><b data-epoch></b><input name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span><span class="plate-mark">${MARK}</span></label>
+    const panel=step=>plan.querySelector('[data-pos="'+step+'"] [data-order="'+kind+'"]');
+    const P=Object.fromEntries(path.filter(step=>step!=='element').map(step=>[step,panel(step)]));
+    const floor=CREATION_BUDGET.minimum[kind]/100,[long,high]=PLAQUE[kind];
+    const blank=()=>({size:{},zone:[],artist_choice:luxury?'studio':'',budget:String(floor),plaque:String(long[2]),plaque_height:String(high[2])});
+    let data=blank();
+    const text=key=>String(data[key]??'').trim();
+    const money=`<div class="say say-money"><span>Budget · ${CREATION_BUDGET.from(kind).toLowerCase()}</span><div>
+        <button type="button" class="k2 bq-paper-key" data-step="-1" aria-label="Lower the budget"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+        <label><i>€</i><input data-key="budget" aria-label="Budget in euros" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
+        <button type="button" class="k2 bq-paper-key" data-step="1" aria-label="Raise the budget"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button></div></div>`;
+    const snap=(role,title,action)=>`<div class="snap" data-slot="${role}">
+      <button type="button" class="snap-view" data-camera aria-label="${action}">${TOTEHM_ART.camera}<b>${title}</b><img alt="" hidden></button>
+      <div class="snap-acts"><button type="button" data-gallery>Import from gallery</button><button type="button" data-remove hidden>Remove</button></div>
+      <input type="file" accept="image/*" capture="environment" hidden><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+      <p class="tz-note" data-photo-note role="status"></p></div>`;
+    if(luxury){
+      P.piece.innerHTML=`<p class="promise">Hand-painted on your luxury piece.</p>
+        ${tiles('brand','House','',brands,{cls:'is-house'})}
+        ${tiles('item','Your piece','piece',pieces,{cls:'is-piece',minor:6})}
+        <p class="legal">Independent artistic customization service. TOTEHM is not affiliated with, endorsed by or sponsored by Hermès, Gucci or Louis Vuitton.</p>`;
+      P.photo.innerHTML=`<h2>Show us your piece</h2>${line('model','Model, year',60)}
+        ${snap('support','Snap a piece','Snap a piece, take a photo')}<div class="spec" data-rail></div>`;
+      P.direction.innerHTML=`<h2>Choose an artistic direction</h2>${tiles('direction','Artistic direction','direction',DIRECTION)}
+        <h2>Where should it live?</h2><div data-zone></div>`;
+      P.artist.innerHTML=`<h2>Artist, budget and place</h2>${tiles('artist_choice','Artist','artist',['studio','known','local'])}
+        <div data-known hidden>${line('artist','Artist name')}</div>${money}${line('place','City, country',240,'address-level2')}`;
+    }else{
+      P.piece.innerHTML=`<p class="promise">An original artwork created from your TOTEHM.</p>
+        ${tiles('format','Format','work',formats,{cls:'is-work',minor:4})}<div data-size-box hidden></div>`;
+      P.direction.innerHTML=`<h2>Choose an artistic direction</h2>${tiles('direction','Artistic direction','direction',DIRECTION)}`;
+      P.artist.innerHTML=`<h2>Who creates it?</h2>${tiles('artist_choice','Artist','artist',['known','local'],{cls:'is-pair'})}
+        <div data-known hidden>${line('artist','Artist name')}</div>
+        <p class="hint">Name the artist you have in mind, or let TOTEHM look for one near you.</p>`;
+      P.place.innerHTML=`<h2>Budget and place</h2>${money}${line('place','City, country',240,'address-level2')}
+        ${tiles('setting','Where it will live','place',['Indoors','Outdoors'],{cls:'is-pair'})}`;
+    }
+    P.taste.innerHTML='<h2>Make it yours</h2><p class="hint">Everything here is optional.</p><div class="spec" data-rail></div>';
+    P.name.innerHTML=`<h2>Name your piece</h2><div class="plate-stage">
+        <label class="plate" data-finish="${luxury?'terracotta':'brass'}"><span class="plate-name"><b data-epoch></b><input data-key="signature" name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span><span class="plate-mark">${MARK}</span></label>
         ${['right','left','bottom','top'].map(side=>`<i class="plate-grip" data-grip="${side}" aria-hidden="true"></i>`).join('')}
         <output data-long></output><output data-high></output></div>
-      <p class="tz-note" data-available role="status">Sign your piece</p>
-      <div class="plate-size"><label>Length<input type="range" name="plaque" min="${long[0]}" max="${long[1]}" step="1" aria-label="Plaque length in millimetres"></label>
-        <label>Height<input type="range" name="plaque_height" min="${high[0]}" max="${high[1]}" step="1" aria-label="Plaque height in millimetres"></label></div>`;
-    down.innerHTML=`<form novalidate>
-      <div class="atelier-report"></div><p data-right class="tz-blind"></p>
-      <a href="https://www.higher.boutique/paper" data-paper hidden>Discover TOTEHM Paper</a>
-      <button type="submit" class="tz-cta">Totehmize</button>
-      <output class="tz-note" role="status"></output></form>`;
-    const all=[piece,right,namePanel,down];
-    const fields=Object.fromEntries(all.flatMap(panel=>[...panel.querySelectorAll('input[name],textarea[name]')]).map(el=>[el.name,el]));
-    const value=key=>fields[key]?.value.trim()||'';
-    const choice=()=>value('artist_choice'),known=()=>choice()==='known';
-    const photos=new Map();
-    const target=down.querySelector('.atelier-report'),note=down.querySelector('output'),action=down.querySelector('[type=submit]');
-    let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0;
-    function fieldsForArtist(){
-      right.querySelector('[data-known]').hidden=fields.artist.disabled=!known();
-      right.querySelector('[data-locality]').hidden=fields.place.disabled=fields.city.disabled=fields.country.disabled=choice()!=='local';
-    }
-    function select(group,selected){
-      fields[group.dataset.options].value=selected;
-      for(const button of group.querySelectorAll('[data-value]')){
-        const on=button.dataset.value===selected;
-        button.classList.toggle('is-on',on);
-        button.setAttribute('aria-checked',String(on));
-      }
-      if(group.dataset.options==='brand'){
-        piece.querySelector('.atelier-object').hidden=!selected;
-        piece.querySelector('.atelier-piece').hidden=!!selected;
-      }
-      if(['format','brand'].includes(group.dataset.options)){
-        group.classList.toggle('is-folded',!!selected);
-        if(!luxury)piece.querySelector('.atelier-piece').hidden=!!selected;
-        if(ready)drawSpec();
-      }
-      fieldsForArtist();
-    }
-    let ready=false;
-    const groups=[...piece.querySelectorAll('[data-options]'),right.querySelector('[data-options]')];
-    for(const group of groups)group.onclick=event=>{
-      const button=event.target.closest('[data-value]');
-      if(!button)return;
-      if(group.classList.contains('is-folded')){group.classList.remove('is-folded');return;}
-      select(group,button.dataset.value);
-      if(group.dataset.options==='artist_choice'&&choice()!=='studio')(known()?fields.artist:fields.place).focus({preventScroll:true});
-    };
-    /* Une seule box ouverte à la fois : Entrée la referme et ouvre la suivante. « Lisbon, Portugal » : une box, deux réponses. */
-    const ruler=document.createElement('canvas').getContext('2d');
-    const wide=(text,size)=>{ruler.font='400 '+size+'px Quantico,sans-serif';return Math.ceil(ruler.measureText(text).width)+2;};
-    const place=()=>{const all=value('place').split(',').map(v=>v.trim()),last=all.length>1?all.pop():'';
-      fields.city.value=all.filter(Boolean).join(', ').slice(0,120);fields.country.value=last.slice(0,120);};
-    fields.place.addEventListener('input',place);
-    const floor=CREATION_BUDGET.minimum[kind]/100;
-    const money=()=>{const box=fields.budget;box.value=box.value.replace(/[^\d.,]/g,'');box.style.width=wide(box.value||'0',30)+'px';
-      right.querySelector('[data-step="-1"]').disabled=!(Number(box.value.replace(',','.'))>floor);};
-    fields.budget.addEventListener('input',money);
-    for(const key of right.querySelectorAll('[data-step]'))key.onclick=()=>{
-      const up=key.dataset.step==='1',now=Number(value('budget').replace(',','.'))||0,by=now-(up?0:1)<2000?50:now-(up?0:1)<10000?250:1000;
-      fields.budget.value=Math.max(floor,up?(Math.floor(now/by)+1)*by:(Math.ceil(now/by)-1)*by);money();
-      fields.budget.dispatchEvent(new Event('input',{bubbles:true}));
-    };
-    const growing=el=>{if(CSS.supports('field-sizing','content'))return;el.style.height='auto';el.style.height=el.scrollHeight+'px';};
-    right.addEventListener('input',e=>{if(e.target.matches('textarea'))growing(e.target);});
-    right.addEventListener('keydown',e=>{
-      if(e.key!=='Enter'||!e.target.matches('.say-in,[name=budget]'))return;
-      e.preventDefault();e.target===fields.budget?e.target.blur():fields.budget.focus();
-    });
-    const available=namePanel.querySelector('[data-available]');
-    let timer,signatureRun=0,checked=null;
-    const sign=()=>{
-      namePanel.querySelector('[data-epoch]').textContent=epoch();
-      fields.signature.value=fields.signature.value.toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'');
-      const raw=value('signature'),run=++signatureRun;
-      fields.signature.style.width=(raw?wide(raw,20):5)+'px';plaque();
-      checked=null;clearTimeout(timer);
-      available.classList.remove('ok');
-      available.textContent=raw.length<2?(raw?'at least 2 characters':'Sign your piece'):'checking…';
-      if(raw.length<2)return;
-      timer=setTimeout(async()=>{
-        const {data,error}=await sb.rpc('name_available',{candidate:epoch()+raw});
-        if(run!==signatureRun)return;
-        checked=error?null:data===true;
-        available.classList.toggle('ok',checked===true);
-        available.textContent=error?'try again':checked?'available':'already taken';
-      },380);
-    };
-    fields.signature.addEventListener('input',sign);
-    fields.signature.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();plan.querySelector('[data-pos=name] .tz-advance').click();}});
-    function validate(side){
-      if(side==='up'){
-        if(pending)return 'Preparing your photo…';
-        if(!luxury&&!formats.includes(value('format')))return 'Choose a format.';
-        if(luxury&&!brands.includes(value('brand')))return 'Choose a brand.';
-        if(luxury&&!photos.has('support'))return 'Add a photo of your piece.';
-        const size=answers.size||{};
-        if(Object.values(size).some(v=>v)&&(!sizeText()||(size.d&&!number(size.d)))){topic='size';face();return 'Enter a height and a width in centimetres.';}
-        if(answers.date&&answers.date<=new Date().toISOString().slice(0,10)){topic='date';face();return 'Choose a later date.';}
-      }
-      if(side==='left'&&!source.selection())return 'Choose your Element.';
-      if(side==='right'){
-        if(!choice())return 'Choose how to find your artist.';
-        if(known()&&value('artist').length<2)return 'Enter the artist’s name.';
-        if(choice()==='local'&&(value('city').length<2||value('country').length<2))return 'Enter a city and a country, like Lisbon, Portugal.';
-        if(!CREATION_BUDGET.parse(kind,value('budget')))return CREATION_BUDGET.error(kind);
-      }
-      if(side==='name'&&!/^[a-zA-Z0-9_-]{2,14}$/.test(value('signature')))return 'Use 2–14 letters, numbers, underscores or hyphens.';
-      if(side==='name'&&checked!==true)return checked===false?'This name is already taken.':'Check your signature first.';
-      return '';
-    }
-    const spec=piece.querySelector('.spec');
-    let answers={},topic='';
-    const format=()=>value('format'),topics=()=>topicsOf(kind,format());
+      <p class="tz-note" data-available role="status"></p>
+      <div class="plate-size"><label>Length<input type="range" data-key="plaque" name="plaque" min="${long[0]}" max="${long[1]}" step="1" aria-label="Plaque length in millimetres"></label>
+        <label>Height<input type="range" data-key="plaque_height" name="plaque_height" min="${high[0]}" max="${high[1]}" step="1" aria-label="Plaque height in millimetres"></label></div>
+      <p class="hint">The name is engraved on the plaque. Tap it to write, pull its edges to size it.</p>`;
+    P.review.innerHTML=`<form novalidate><h2>Your request</h2><div class="atelier-report"></div>
+      <p class="tz-note" data-right role="status"></p>
+      <a class="quiet" href="https://www.higher.boutique/paper" data-paper hidden>Discover TOTEHM Paper</a>
+      <button type="button" class="quiet" data-see-requests hidden>Open My requests</button>
+      <button type="submit" class="cta">Send my request</button>
+      <output class="tz-note" role="status" aria-live="polite"></output></form>`;
+    const panels=Object.values(P),all=selector=>panels.flatMap(p=>[...p.querySelectorAll(selector)]);
+    const input=key=>all('[data-key="'+key+'"]')[0];
+    const report=P.review.querySelector('.atelier-report'),note=P.review.querySelector('output'),action=P.review.querySelector('[type=submit]');
+    const photos=new Map(),slots=new Map();
+    let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0,checked=null,timer=0,signatureRun=0;
+    const touch=()=>changed(kind);
+
+    /* ── LES DIMENSIONS, à l'échelle d'une personne d'1,70 m ── */
     const number=v=>{const n=Number(String(v||'').replace(',','.'));return Number.isFinite(n)&&n>0&&n<=2000?n:0;};
-    const sizeText=()=>{const {h,w,d}=answers.size||{};
-      return number(h)&&number(w)?'H '+number(h)+' × W '+number(w)+(number(d)?' × D '+number(d):'')+' cm':'';};
-    function said(t){
-      const a=answers[t.key];
-      if(t.key==='size')return sizeText();
-      if(t.key==='date')return a?new Date(a+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
-      if(t.key==='idea')return a||'';
-      const extra=t.text?(answers[t.text[0]]||'').trim():'';
-      return [].concat(t.key===t.text?.[0]?[]:a||[]).concat(extra?(t.key==='worth'?'€'+extra:extra):[]).join(' · ');
-    }
-    /* La pièce à l'échelle d'une personne d'1,70 m : on voit la taille qu'on demande. */
+    const sizeText=()=>{const {h,w,d}=data.size||{};return number(h)&&number(w)?'H '+number(h)+' × W '+number(w)+(number(d)?' × D '+number(d):'')+' cm':'';};
     function scale(){
-      const {h,w}=answers.size||{},H=number(h),W=number(w),top=Math.max(170,H+20),wide=W+90,k=Math.min(150/top,280/Math.max(wide,1));
-      const x=(300-wide*k)/2,floor=160,person=170*k,px=x+(W+50)*k,y=Math.max(floor-H*k-Math.max(0,(150-H)*k)/1.4,8);
-      return `<svg class="spec-scale" viewBox="0 0 300 166" role="img" aria-label="${H&&W?'Your piece next to a person 170 cm tall':'A person 170 cm tall'}">
-        <path d="M10 ${floor}H290" stroke="#3a3a46"/>
-        <g fill="#4a4a5c"><circle cx="${px+18*k}" cy="${floor-person+12*k}" r="${12*k}"/><path d="M${px} ${floor-person+30*k}q${18*k} ${-9*k} ${36*k} 0l${-3*k} ${62*k}l${-5*k} ${78*k}h${-8*k}l${-2*k} ${-70*k}l${-2*k} ${70*k}h${-8*k}l${-5*k} ${-78*k}Z"/></g>
-        ${H&&W?`<rect x="${x}" y="${y}" width="${W*k}" height="${H*k}" fill="${luxury?'#8a4329':'#333366'}" stroke="#fff" stroke-opacity=".75"/>`:''}</svg>`;
+      const {h,w}=data.size||{},H=number(h),W=number(w),top=Math.max(170,H+20),wide=W+90,k=Math.min(130/top,280/Math.max(wide,1));
+      const x=(300-wide*k)/2,ground=140,person=170*k,px=x+(W+50)*k,y=Math.max(ground-H*k-(luxury?0:Math.max(0,(150-H)*k)/1.4),8);
+      return `<svg class="spec-scale" viewBox="0 0 300 146" role="img" aria-label="${H&&W?'Your piece next to a person 170 cm tall':'A person 170 cm tall'}">
+        <path d="M10 ${ground}H290" stroke="#3a3a42"/>
+        <g fill="#55555f"><circle cx="${px+18*k}" cy="${ground-person+12*k}" r="${12*k}"/><path d="M${px} ${ground-person+30*k}q${18*k} ${-9*k} ${36*k} 0l${-3*k} ${62*k}l${-5*k} ${78*k}h${-8*k}l${-2*k} ${-70*k}l${-2*k} ${70*k}h${-8*k}l${-5*k} ${-78*k}Z"/></g>
+        ${H&&W?`<rect x="${x}" y="${y}" width="${W*k}" height="${H*k}" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-width="1.2"/>`:''}</svg>`;
     }
-    const field=(key,label,max,mode='text')=>say(label,`<input class="say-in" data-spec="${key}" placeholder=" " maxlength="${max}" inputmode="${mode}" autocomplete="off">`);
-    function rail(){
-      for(const b of spec.querySelectorAll('[data-topic]')){
-        const t=topics().find(x=>x.key===b.dataset.topic),v=said(t);
-        b.setAttribute('aria-expanded',String(t.key===topic));
-        b.classList.toggle('is-said',!!v);
-        b.querySelector('b').textContent=t.key==='size'&&v?[answers.size.h,answers.size.w,answers.size.d].filter(Boolean).join(' × '):v;
+    const sizeBox=()=>scale()+`<div class="spec-size">${[['h','Height'],['w','Width'],['d','Depth']].map(([k,l])=>`<label class="say"><span>${l}</span><input class="say-in" data-size="${k}" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="done"><i>cm</i></label>`).join('')}</div>`;
+
+    /* ── UNE RÉPONSE, DITE ── */
+    function said(key){
+      if(key==='size')return sizeText();
+      if(key==='date')return data.date?new Date(data.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+      if(key==='worth')return text('worth')?'€'+text('worth'):'';
+      if(key==='reference'){const n=['reference',...(luxury?[]:['support'])].filter(r=>photos.has(r)).length;return n?n+(n>1?' photos':' photo'):'';}
+      return [].concat(data[key]||[]).join(' · ').trim();
+    }
+
+    /* ── LES PRÉCISIONS : un rail de rubriques, une seule ouverte ── */
+    const references=document.createElement('div');references.className='snap-pair';
+    references.innerHTML=snap('reference','Reference artwork','Photograph a reference artwork')+(luxury?'':snap('support','A photo that matters','Photograph something that matters'));
+    function rail(step,first){
+      const host=P[step].querySelector('[data-rail]');let topic=first,onward=0;
+      const topics=()=>topicsOf(kind,step,data.format);
+      host.innerHTML='<div class="spec-rail"></div><div class="spec-face" role="group"></div>';
+      const keys=host.firstChild,facing=host.lastChild;
+      function face(){
+        const t=topics().find(x=>x.key===topic);
+        references.isConnected&&facing.contains(references)&&references.remove();
+        facing.hidden=!t;facing.replaceChildren();
+        if(t){
+          facing.setAttribute('aria-label',t.label);
+          facing.innerHTML=t.options?tiles(t.key,t.label,t.set,t.options,{cls:'is-swatch'}):
+            t.key==='size'?sizeBox():
+            t.key==='worth'?say('Current value in €','<input class="say-in" data-key="worth" placeholder=" " maxlength="12" inputmode="numeric" autocomplete="off" enterkeyhint="done">'):
+            t.key==='date'?say('Needed by',`<input class="say-in" type="date" data-key="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}">`):
+            t.key==='idea'?say('Colours, mood, what matters, what to avoid','<textarea class="say-in" data-key="idea" rows="2" maxlength="800" placeholder=" "></textarea>'):'';
+          if(t.key==='reference')facing.append(references);
+        }
+        paint();
       }
-    }
-    const photosBox=spec.ownerDocument.createElement('div');
-    if(!luxury){photosBox.className='atelier-photos';photosBox.innerHTML=snap('support','Add a photo')+snap('reference','Second photo');}
-    function face(){
-      const t=topics().find(x=>x.key===topic),host=spec.querySelector('.spec-face');
-      photosBox.remove();host.replaceChildren();host.hidden=!t;
-      if(t){
-        const a=answers[t.key];
-        host.setAttribute('aria-label',t.label);
-        host.innerHTML=(t.key==='size'?scale()+`<div class="spec-size">${[['h','Height'],['w','Width'],['d','Depth']].map(([k,l])=>`<label class="say"><span>${l}</span><input class="say-in" data-size="${k}" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off"><i>cm</i></label>`).join('')}</div>`:'')
-          +(t.options?`<div class="tz-sizes" role="group">${t.options.map(o=>`<button type="button" class="tz-sz" data-pick="${o.replace('&','&amp;')}" aria-pressed="false">${o.replace('&','&amp;')}</button>`).join('')}</div>`:'')
-          +(t.text?field(...t.text):'')
-          +(t.key==='date'?say('Needed by',`<input class="say-in" type="date" data-spec="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}">`):'')
-          +(t.key==='idea'?say('Colours, mood, what matters, what to avoid',`<textarea class="say-in" data-spec="idea" rows="1" maxlength="1000" placeholder=" "></textarea>`):'');
-        for(const i of host.querySelectorAll('[data-spec]'))i.value=answers[i.dataset.spec]||'';
-        for(const i of host.querySelectorAll('textarea'))growing(i);
-        for(const i of host.querySelectorAll('[data-size]'))i.value=answers.size?.[i.dataset.size]||'';
-        for(const b of host.querySelectorAll('[data-pick]')){const on=[].concat(a||[]).includes(b.dataset.pick);b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));}
-        if(t.photos)host.append(photosBox);
+      function draw(){
+        if(!topics().some(t=>t.key===topic))topic=first;
+        keys.innerHTML=topics().map(t=>`<button type="button" data-topic="${t.key}" aria-expanded="false"><span>${t.label}</span><b></b></button>`).join('');
+        face();
       }
-      rail();
-    }
-    function drawSpec(){
-      const ready=!!(luxury?value('brand'):format());
-      spec.hidden=!ready;
-      if(!ready){topic='';return;}
-      for(const t of topics())if(t.options&&answers[t.key]&&!t.many&&!t.options.includes(answers[t.key]))delete answers[t.key];
-      for(const key of ['frame'])if(!topics().some(t=>t.key===key))delete answers[key];
-      if(!topics().some(t=>t.key===topic))topic='';
-      photosBox.remove();
-      spec.innerHTML='<div class="spec-rail">'+topics().map(t=>`<button type="button" data-topic="${t.key}" aria-expanded="false"><span>${t.label}</span><b></b></button>`).join('')+'</div><div class="spec-face" role="group" hidden></div>';
-      face();
-    }
-    let onward;
-    spec.addEventListener('click',event=>{
-      const key=event.target.closest('[data-topic]'),pick=event.target.closest('[data-pick]');
-      if(key){clearTimeout(onward);topic=topic===key.dataset.topic?'':key.dataset.topic;face();spec.querySelector('.spec-face').scrollIntoView({block:'nearest',behavior:'smooth'});return;}
-      if(!pick)return;
-      const t=topics().find(x=>x.key===topic),v=pick.dataset.pick;
-      if(t.many){const set=new Set(answers[t.key]||[]);set.has(v)?set.delete(v):set.add(v);answers[t.key]=[...set];}
-      else if(answers[t.key]===v)delete answers[t.key];
-      else{
-        answers[t.key]=v;
+      function label(){
+        for(const b of keys.children){
+          const v=said(b.dataset.topic);
+          b.setAttribute('aria-expanded',String(b.dataset.topic===topic));b.classList.toggle('is-said',!!v);
+          b.querySelector('b').textContent=b.dataset.topic==='size'&&v?[data.size.h,data.size.w,data.size.d].filter(Boolean).join(' × '):v;
+        }
+      }
+      keys.addEventListener('click',e=>{
+        const b=e.target.closest('[data-topic]');if(!b)return;
+        clearTimeout(onward);topic=topic===b.dataset.topic?'':b.dataset.topic;face();
+        if(topic)facing.scrollIntoView({block:'nearest',behavior:'smooth'});
+      });
+      return {draw,label,topics,open(key){topic=key;face();},
         /* une réponse simple ouvre d'elle-même la rubrique suivante restée vide */
-        if(!t.text){clearTimeout(onward);const from=topic;onward=setTimeout(()=>{
-          const all=topics(),next=all.slice(all.findIndex(x=>x.key===from)+1).find(x=>!said(x));
-          if(topic===from&&next){topic=next.key;face();}
-        },420);}
+        next(){clearTimeout(onward);const from=topic;onward=setTimeout(()=>{
+          const rest=topics(),after=rest.slice(rest.findIndex(x=>x.key===from)+1).find(x=>!said(x.key));
+          if(topic===from&&after){topic=after.key;face();}
+        },480);}};
+    }
+    const rails={taste:rail('taste','palette'),...(luxury?{photo:rail('photo','material')}:{})};
+
+    /* ── L'ÉCRAN DIT CE QUE `data` CONTIENT ── */
+    const ruler=document.createElement('canvas').getContext('2d');
+    const wide=(value,size)=>{ruler.font='400 '+size+'px Quantico,sans-serif';return Math.ceil(ruler.measureText(value).width)+2;};
+    const growing=el=>{if(CSS.supports('field-sizing','content'))return;el.style.height='auto';el.style.height=el.scrollHeight+'px';};
+    function paint(){
+      for(const group of all('[data-tiles]')){
+        const picked=[].concat(data[group.dataset.tiles]||[]);
+        group.classList.toggle('is-answered',picked.length>0);
+        for(const b of group.children){const on=picked.includes(b.dataset.value);b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));}
       }
-      for(const b of spec.querySelectorAll('[data-pick]')){const on=[].concat(answers[t.key]||[]).includes(b.dataset.pick);b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));}
-      rail();
-    });
-    spec.addEventListener('input',event=>{
-      const el=event.target;
-      if(el.dataset.size){
-        el.value=el.value.replace(/[^\d.,]/g,'');
-        answers.size={...answers.size,[el.dataset.size]:el.value};
-        spec.querySelector('.spec-scale').outerHTML=scale();
-      }else if(el.dataset.spec){
-        if(el.dataset.spec==='worth')el.value=el.value.replace(/[^\d]/g,'');
-        answers[el.dataset.spec]=el.value;
+      for(const el of all('[data-key]')){
+        const v=data[el.dataset.key]??'';
+        if(document.activeElement!==el&&el.value!==String(v))el.value=v;
         if(el.matches('textarea'))growing(el);
       }
-      rail();
-    });
-    /* Ce que lit l'atelier : les champs du dossier quand ils existent, des lignes nommées pour le reste. */
-    function specBrief(){
-      const rows=topics().map(t=>[t,said(t).trim()]).filter(([,v])=>v),out={},own=luxury?{item:'item'}:{size:'dimensions',surface:'medium',technique:'technique'};
-      const lines=[];
-      for(const [t,v] of rows)own[t.key]?out[own[t.key]]=v:lines.push((t.key==='date'?'Needed by':t.label)+': '+v);
-      lines.push('Plaque: '+plaqueText());
-      out[luxury?'preferences':'brief']=lines.join('\n');
-      return out;
+      for(const el of all('[data-size]'))if(document.activeElement!==el)el.value=data.size?.[el.dataset.size]||'';
+      for(const el of all('[data-known]'))el.hidden=data.artist_choice!=='known';
+      const budget=input('budget');budget.style.width=wide(budget.value||'0',30)+'px';
+      for(const el of all('[data-step="-1"]'))el.disabled=!(Number(String(data.budget).replace(',','.'))>floor);
+      for(const r of Object.values(rails))r.label();
     }
-    /* LA PLAQUETTE, à ses vraies proportions : on tire ses bords ou les deux réglages ; le nom y reste gravé au centre. */
-    const stage=namePanel.querySelector('.plate-stage'),plate=stage.querySelector('.plate'),engraved=plate.querySelector('.plate-name');
-    const plaqueText=()=>fields.plaque.value+' × '+fields.plaque_height.value+' mm';
+    let zoneOf=null,formatOf=null;
+    /* La zone se dessine sur la pièce choisie ; la matière et la technique suivent le format. */
+    function redraw(){
+      if(luxury&&zoneOf!==(data.item||'')){
+        zoneOf=data.item||'';const parts=TOTEHM_ART.zonesOf(zoneOf);
+        data.zone=(data.zone||[]).filter(z=>parts.includes(z));
+        P.direction.querySelector('[data-zone]').innerHTML=`<div class="tiles is-swatch" data-tiles="zone" data-many role="group" aria-label="Where to paint">${parts.map(z=>`<button type="button" class="tile" data-value="${z}" aria-pressed="false">${TOTEHM_ART.zone(zoneOf,z)}<span>${z}</span></button>`).join('')}</div>`;
+      }
+      if(!luxury&&formatOf!==(data.format||'')){
+        formatOf=data.format||'';
+        for(const t of topicsOf(kind,'taste',data.format))if(t.options&&data[t.key]&&!t.options.includes(data[t.key]))delete data[t.key];
+        if(/Sculpture|mural/.test(formatOf))delete data.frame;
+        const box=P.piece.querySelector('[data-size-box]');
+        box.hidden=!formatOf;if(formatOf&&!box.childElementCount)box.innerHTML='<h2>Its dimensions</h2>'+sizeBox();
+        rails.taste.draw();
+      }
+      for(const old of all('.spec-scale'))old.outerHTML=scale();
+      paint();
+    }
+    for(const root of panels){
+      root.addEventListener('click',e=>{
+        const b=e.target.closest('[data-tiles] [data-value]'),by=e.target.closest('[data-step]');
+        if(by){
+          const up=by.dataset.step==='1',now=Number(text('budget').replace(',','.'))||0,step=now-(up?0:1)<2000?50:now-(up?0:1)<10000?250:1000;
+          data.budget=String(Math.max(floor,up?(Math.floor(now/step)+1)*step:(Math.ceil(now/step)-1)*step));input('budget').value=data.budget;paint();touch();return;
+        }
+        if(!b||!root.contains(b))return;
+        const group=b.closest('[data-tiles]'),key=group.dataset.tiles,v=b.dataset.value;
+        if('many' in group.dataset){const set=new Set(data[key]||[]);set.has(v)?set.delete(v):set.add(v);data[key]=[...set];}
+        else if(data[key]===v&&!['brand','format','artist_choice'].includes(key))delete data[key];
+        else{data[key]=v;for(const r of Object.values(rails))if(r.topics().some(t=>t.key===key))r.next();}
+        redraw();touch();
+        if(key==='artist_choice'&&v==='known')input('artist').focus({preventScroll:true});
+        if(key==='format')P.piece.querySelector('[data-size-box]').scrollIntoView({block:'nearest',behavior:'smooth'});
+      });
+      root.addEventListener('input',e=>{
+        const el=e.target;
+        if(el.dataset.size){el.value=el.value.replace(/[^\d.,]/g,'');data.size={...data.size,[el.dataset.size]:el.value};
+          for(const old of all('.spec-scale'))old.outerHTML=scale();}
+        else if(el.dataset.key){
+          const key=el.dataset.key;
+          if(key==='budget')el.value=el.value.replace(/[^\d.,]/g,'');
+          if(key==='worth')el.value=el.value.replace(/[^\d]/g,'');
+          if(key==='signature')el.value=el.value.toLowerCase().replace(/^\d+\./,'').replace(/[^a-z0-9_-]/g,'');
+          data[key]=el.value;
+          if(key==='signature')sign();
+          if(key==='plaque'||key==='plaque_height')plaque();
+        }else return;
+        paint();touch();
+      });
+      root.addEventListener('keydown',e=>{
+        if(e.key!=='Enter'||!e.target.matches('input:not([type=date]),textarea')||e.target.dataset.key==='idea')return;
+        e.preventDefault();e.target.blur();
+        if(e.target.dataset.key==='signature')plan.querySelector('[data-pos=name] .tz-advance').click();
+      });
+    }
+
+    /* ── LE NOM GRAVÉ ── */
+    const available=P.name.querySelector('[data-available]');
+    const say_=(message,ok=false)=>{available.classList.toggle('ok',ok);available.textContent=message;};
+    function sign(){
+      P.name.querySelector('[data-epoch]').textContent=epoch();
+      const raw=text('signature'),run=++signatureRun;
+      input('signature').style.width=(raw?wide(raw,20):5)+'px';plaque();
+      checked=null;clearTimeout(timer);
+      if(raw.length<2){say_(raw?'At least 2 characters.':'Sign your piece.');return;}
+      say_('Checking…');
+      timer=setTimeout(async()=>{
+        const {data:free,error}=await sb.rpc('name_available',{candidate:epoch()+raw});
+        if(run!==signatureRun)return;
+        checked=error?null:free===true;
+        say_(error?'This name could not be checked. Try again.':checked?epoch()+raw+' is available.':'This name is already taken.',checked===true);
+        touch();
+      },380);
+    }
+    /* La plaquette, à ses vraies proportions : on tire ses bords ou les deux réglages ; le nom y reste gravé au centre. */
+    const stage=P.name.querySelector('.plate-stage'),engraved=stage.querySelector('.plate-name');
+    const plaqueText=()=>data.plaque+' × '+data.plaque_height+' mm';
     let perMm=1;
     function plaque(){
       if(!stage.clientWidth)return;
-      const L=Number(fields.plaque.value),H=Number(fields.plaque_height.value);
+      const L=Number(data.plaque),H=Number(data.plaque_height);
       perMm=Math.min((stage.clientWidth-64)/long[1],(stage.clientHeight-40)/high[1]);
       const w=L*perMm,h=H*perMm;
       stage.style.setProperty('--w',w.toFixed(1)+'px');stage.style.setProperty('--h',h.toFixed(1)+'px');
       engraved.style.scale=Math.min(h*.46/engraved.offsetHeight,w*.88/engraved.offsetWidth).toFixed(3);
       stage.querySelector('[data-long]').textContent=L+' mm';stage.querySelector('[data-high]').textContent=H+' mm';
     }
-    for(const el of [fields.plaque,fields.plaque_height])el.addEventListener('input',plaque);
     new ResizeObserver(plaque).observe(stage);
-    document.fonts?.load('400 20px Quantico').then(()=>{sign();money();},()=>{});
+    document.fonts?.load('400 20px Quantico').then(()=>{input('signature').style.width=(text('signature')?wide(text('signature'),20):5)+'px';plaque();paint();},()=>{});
     for(const grip of stage.querySelectorAll('[data-grip]')){
-      const side=grip.dataset.grip,flat=side==='left'||side==='right',field=flat?fields.plaque:fields.plaque_height,sense=side==='right'||side==='bottom'?1:-1;
+      const side=grip.dataset.grip,flat=side==='left'||side==='right',key=flat?'plaque':'plaque_height',[min,max]=flat?long:high,sense=side==='right'||side==='bottom'?1:-1;
       let from=null;
       grip.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
-      grip.onpointerdown=e=>{from=[flat?e.clientX:e.clientY,Number(field.value)];grip.setPointerCapture(e.pointerId);};
-      grip.onpointermove=e=>{if(!from)return;field.value=from[1]+sense*2*((flat?e.clientX:e.clientY)-from[0])/perMm;plaque();};
-      grip.onpointerup=grip.onpointercancel=()=>{from=null;};
+      grip.onpointerdown=e=>{from=[flat?e.clientX:e.clientY,Number(data[key])];grip.setPointerCapture(e.pointerId);};
+      grip.onpointermove=e=>{if(!from)return;data[key]=String(Math.round(Math.min(max,Math.max(min,from[1]+sense*2*((flat?e.clientX:e.clientY)-from[0])/perMm))));plaque();paint();};
+      grip.onpointerup=grip.onpointercancel=()=>{if(from)touch();from=null;};
     }
-    function clearPhoto(role){
-      const image=photos.get(role);
-      if(image) URL.revokeObjectURL(image.src);
-      photos.delete(role);
-    }
-    function bindPhoto(slot){
-      const role=slot.dataset.slot,photo=slot.querySelector('img'),button=slot.querySelector('.cv-photo');
-      const [file,camera]=slot.querySelectorAll('input'),remove=slot.querySelector('[data-remove]');
-      const label=button.querySelector('span'),initial=label.textContent,feedback=slot.querySelector('[data-photo-note]');
+
+    /* ── LES PHOTOS ── */
+    for(const slot of [...all('[data-slot]'),...references.querySelectorAll('[data-slot]')]){
+      const role=slot.dataset.slot,view=slot.querySelector('.snap-view'),img=view.querySelector('img'),title=view.querySelector('b');
+      const [camera,gallery]=slot.querySelectorAll('input'),choose=slot.querySelector('[data-gallery]'),remove=slot.querySelector('[data-remove]');
+      const feedback=slot.querySelector('[data-photo-note]'),initial=view.getAttribute('aria-label');
       let generation=0;
-      function reset(){
-        generation++;clearPhoto(role);photo.removeAttribute('src');photo.hidden=remove.hidden=true;
-        label.textContent=initial;feedback.textContent='';
-      }
-      button.onclick=()=>file.click();
-      const cameraButton=slot.querySelector('[data-camera]');
-      if(cameraButton)cameraButton.onclick=()=>camera.click();
-      remove.onclick=reset;
-      const readPhoto=async event=>{
-        const item=event.target.files[0];event.target.value='';
-        if(!item) return;
-        const n=++generation, ext=({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'})[item.type];
-        if(!ext||!item.size||item.size>12582912){feedback.textContent='Choose a JPEG, PNG or WebP up to 12 MB.';return;}
-        const src=URL.createObjectURL(item),img=new Image();img.src=src;pending++;
-        try{
-          await img.decode();
-          if(n!==generation){URL.revokeObjectURL(src);return;}
-          clearPhoto(role);photo.src=src;photo.hidden=remove.hidden=false;label.textContent=camera?'Replace image':'Retake photo';
-          photos.set(role,{src,file:item,width:img.naturalWidth,height:img.naturalHeight,key:crypto.randomUUID()+'.'+ext});
-          feedback.textContent='';
-        }catch{
-          URL.revokeObjectURL(src);
-          if(n===generation)feedback.textContent='This image cannot be opened.';
-        }finally{pending--;}
+      const show=record=>{
+        const old=photos.get(role);if(old)URL.revokeObjectURL(old.src);
+        if(record){record.src??=URL.createObjectURL(record.file);photos.set(role,record);img.src=record.src;}
+        else{photos.delete(role);img.removeAttribute('src');}
+        slot.classList.toggle('has-photo',!!record);img.hidden=remove.hidden=!record;title.hidden=!!record;
+        view.setAttribute('aria-label',record?'Retake this photo':initial);
+        choose.textContent=record?'Replace from gallery':'Import from gallery';feedback.textContent='';paint();
       };
-      file.onchange=readPhoto;
-      if(camera)camera.onchange=readPhoto;
-      return reset;
+      const read=async e=>{
+        const file=e.target.files[0];e.target.value='';
+        if(!file)return;
+        const run=++generation;pending++;feedback.textContent='Preparing your photo…';slot.classList.add('is-reading');
+        try{
+          const record=await within(readable(file),20000);
+          if(run===generation){show(record);vault?.put(kind,role,record);touch();}
+        }catch(error){if(run===generation)feedback.textContent=error?.message==='size'?'This photo is over 12 MB. Choose a lighter one.':'This photo cannot be opened. Choose a JPEG, PNG or WebP.';}
+        finally{pending--;if(run===generation)slot.classList.remove('is-reading');touch();}
+      };
+      view.onclick=()=>camera.click();choose.onclick=()=>gallery.click();
+      camera.onchange=gallery.onchange=read;
+      remove.onclick=()=>{generation++;show(null);vault?.del(kind,role);touch();view.focus({preventScroll:true});};
+      slots.set(role,{show,stop(){generation++;show(null);}});
     }
-    const resetPhotos=[...piece.querySelectorAll('[data-slot]'),...photosBox.querySelectorAll('[data-slot]')].map(bindPhoto);
-    ready=true;
-    function reset(){
-      for(const field of Object.values(fields))field.value='';
-      groups.forEach(group=>select(group,''));
-      if(luxury)select(groups[1],'studio');
-      fields.budget.value=floor;money();
-      answers={};topic='';drawSpec();fields.plaque.value=long[2];fields.plaque_height.value=high[2];sign();
-      resetPhotos.forEach(clear=>clear());
-      target.replaceChildren();note.replaceChildren();revision++;reviewRun++;rightsRun++;
-      down.querySelector('[data-right]').textContent='';
+
+    /* ── CE QU'IL MANQUE : [la phrase, la rubrique à ouvrir] ou null ── */
+    function check(step){
+      const locality=()=>{const all=text('place').split(',').map(v=>v.trim()).filter(Boolean);return all.length>1&&all[0].length>1&&all.at(-1).length>1;};
+      const near=()=>data.artist_choice==='local'&&!locality()?['Enter a city and a country, like Lisbon, Portugal.']:null;
+      const amount=()=>CREATION_BUDGET.parse(kind,text('budget'))?null:[CREATION_BUDGET.error(kind)];
+      const sized=()=>{const {h,w,d}=data.size||{};return (h||w||d)&&(!sizeText()||(d&&!number(d)))?['Enter a height and a width in centimetres.','size']:null;};
+      if(step==='piece')return luxury?(brands.includes(data.brand)?null:['Choose a house.']):(formats.includes(data.format)?sized():['Choose a format.']);
+      if(step==='photo')return pending?['Preparing your photo…']:!photos.has('support')?['Add a photo of your piece.']:sized();
+      if(step==='element')return source.selection()?null:['Choose your Element.'];
+      if(step==='taste')return pending?['Preparing your photo…']:data.date&&data.date<=new Date().toISOString().slice(0,10)?['Choose a later date.','date']:null;
+      if(step==='artist')return !data.artist_choice?['Choose how to find your artist.']:data.artist_choice==='known'&&text('artist').length<2?['Enter the artist’s name.']:luxury?amount()||near():null;
+      if(step==='place')return amount()||near();
+      if(step==='name')return !/^[a-zA-Z0-9_-]{2,14}$/.test(text('signature'))?['Use 2 to 14 letters, numbers, underscores or hyphens.']:
+        checked===true?null:[checked===false?'This name is already taken.':'Checking this name. One moment.'];
+      return null;
     }
-    function user(next){
-      if(uid&&next!==uid) reset();
-      uid=next;
+    function validate(step){
+      const missing=check(step);
+      if(missing?.[1]&&rails[step])rails[step].open(missing[1]);
+      return missing?missing[0]:'';
     }
-    async function rights(){
-      const status=down.querySelector('[data-right]'), link=down.querySelector('[data-paper]');
-      const run=++rightsRun;
-      if(!uid){status.textContent='Connect to check your TOTEHM Paper.';link.hidden=true;return false;}
-      const {data,error}=await sb.rpc('paper_status');
-      if(run!==rightsRun)return null;
-      if(error){status.textContent='Paper status unavailable.';return null;}
-      status.textContent='TOTEHM Paper · €300 · '+(data?.totehmize?'Confirmed':'Required to submit');
-      link.hidden=!!data?.totehmize;
-      return !!data?.totehmize;
+
+    /* ── CE QUE LIT L'ATELIER : les champs du dossier quand ils existent, des lignes nommées pour le reste ── */
+    function place(){
+      const parts=text('place').split(',').map(v=>v.trim()).filter(Boolean),country=parts.length>1?parts.pop():'';
+      return {city:parts.join(', ').slice(0,120),country:country.slice(0,120)};
     }
-    const detail=(...parts)=>parts.filter(Boolean).join(' · ');
-    function review(){
-      const run=++reviewRun, selection=source.selection();
-      target.replaceChildren();
-      function slot(side,label,text){
-        const cell=document.createElement('div');cell.className='tz-slot';
-        cell.dataset.slot=side==='left'?'box':side;
-        const title=document.createElement('span');title.className='tz-review-label';title.textContent=label;
-        const content=document.createElement('div');content.className='tz-review-value';
-        content.textContent=text;
-        const edit=document.createElement('button');edit.type='button';edit.className='tz-review-edit';
-        edit.setAttribute('aria-label','Edit '+label);edit.onclick=()=>go(side);
-        cell.append(title,content,edit);target.append(cell);return content;
+    function brief(){
+      const lines=[],out={artist_choice:data.artist_choice},local=data.artist_choice==='local';
+      const add=(label,value)=>{if(value)lines.push(label+': '+value);};
+      add('Direction',said('direction'));
+      if(luxury){
+        out.brand=data.brand;const item=[data.item,text('model')].filter(Boolean).join(' · ');if(item)out.item=item;
+        add('Zone',said('zone'));add('Material',said('material'));add('Condition',said('condition'));add('Size',sizeText());add('Value',said('worth'));
+      }else{
+        out.format=data.format;if(sizeText())out.dimensions=sizeText();
+        if(data.surface)out.medium=data.surface;if(data.technique)out.technique=data.technique;
+        add('Frame',said('frame'));add('Setting',said('setting'));
       }
-      const box=slot('left','Element','Choose an Element');
+      add('Colours',said('palette'));add('Needed by',said('date'));
+      if(local)Object.assign(out,place());else add('Location',text('place'));
+      add('Plaque',plaqueText());add('Idea',text('idea'));
+      out[luxury?'preferences':'brief']=lines.join('\n').slice(0,1800);
+      return out;
+    }
+
+    /* ── LE RÉCAPITULATIF ── */
+    async function rights(){
+      const status=P.review.querySelector('[data-right]'),link=P.review.querySelector('[data-paper]'),run=++rightsRun;
+      if(!uid){status.textContent='Connect to send your request. Your answers stay here.';link.hidden=true;action.textContent='Connect with my TOTEHM';return false;}
+      action.textContent='Send my request';
+      const {data:paper,error}=await sb.rpc('paper_status');
+      if(run!==rightsRun)return null;
+      if(error){status.textContent='Your TOTEHM Paper could not be checked. Try again.';return null;}
+      status.textContent='TOTEHM Paper · €300 · '+(paper?.totehmize?'Confirmed':'Required to submit');
+      link.hidden=!!paper?.totehmize;
+      return !!paper?.totehmize;
+    }
+    const open=new Set(['requested','qualified','accepted','alternative','artist_agreed','quoted','customer_accepted','paid','in_production','suspended','payment_review']);
+    const mine=async()=>{const {data:rows,error}=await sb.rpc('totehmization_mine');if(error||!Array.isArray(rows))throw error||new Error('mine');return rows;};
+    function review(){
+      const run=++reviewRun,selection=source.selection();
+      report.replaceChildren();
+      const slot=(step,label,art,rows,main)=>{
+        const cell=document.createElement('div');cell.className='tz-slot';cell.dataset.slot=step;
+        const title=document.createElement('span');title.className='tz-review-label';title.textContent=label;
+        const body=document.createElement('div');body.className='tz-review-value';
+        if(art){const pic=document.createElement('i');pic.className='slot-art';pic.innerHTML=art;cell.append(pic);}
+        if(main)body.append(main);
+        for(const [name,value] of rows||[]){if(!value)continue;const row=document.createElement('p');row.className='spec-row';
+          const head=document.createElement('span');head.textContent=name;row.append(head,value);body.append(row);}
+        if(!body.childNodes.length){body.classList.add('is-empty');body.textContent='No preference';}
+        const edit=document.createElement('button');edit.type='button';edit.className='tz-review-edit';edit.setAttribute('aria-label','Edit '+label);edit.onclick=()=>go(step);
+        cell.append(title,body,edit);report.append(cell);return body;
+      };
+      const picture=(body,role,alt)=>{const p=photos.get(role);if(!p)return;const img=new Image();img.src=p.src;img.alt=alt;img.className='tz-review-image';body.classList.remove('is-empty');if(!body.childElementCount)body.textContent='';body.append(img);};
+      if(luxury){
+        slot('piece','Piece',TOTEHM_ART.draw('piece',data.item),null,[data.brand,data.item].filter(Boolean).join(' · ')||'Choose a house');
+        picture(slot('photo','Photo',null,[['Model',text('model')],['Material',said('material')],['Condition',said('condition')],['Size',sizeText()],['Value',said('worth')]]),'support','Your piece');
+        slot('direction','Direction',TOTEHM_ART.draw('direction',data.direction),[['Style',said('direction')],['Zone',said('zone')]]);
+      }else{
+        slot('piece','Artwork',TOTEHM_ART.draw('work',data.format),[['Dimensions',sizeText()]],data.format||'Choose a format');
+        slot('direction','Direction',TOTEHM_ART.draw('direction',data.direction),[['Style',said('direction')]]);
+      }
+      const box=slot('element','Element',null,null,selection?'':'Choose an Element');
       if(selection){
-        box.innerHTML=source.boxHTML(selection.project.box,selection.project.matter);
+        box.classList.remove('is-empty');box.innerHTML=source.boxHTML(selection.project.box,selection.project.matter);
         for(const media of selection.editor.selectedPhotos())selection.editor.photoUrl(media).then(src=>{
           if(run!==reviewRun||!src)return;
           const img=new Image();img.src=src;img.alt='Selected media';img.className='tz-review-image';box.append(img);
         });
       }
-      const details=slot('up',luxury?'Luxury':'Artwork',luxury?
-        value('brand'):value('format'));
-      for(const t of topics()){
-        const v=said(t);if(!v)continue;
-        const row=document.createElement('p'),name=document.createElement('span');
-        row.className='spec-row';name.textContent=t.label;row.append(name,v);details.append(row);
-      }
-      for(const [role,image] of photos){
-        const img=new Image();img.src=image.src;img.className='tz-review-image';
-        img.alt=role==='support'?'Your piece':'Reference';details.append(img);
-      }
-      const who=known()?value('artist'):choice()==='local'?detail(value('city'),value('country')):'TOTEHM chooses';
-      slot('right','Artist',detail(who,'€'+value('budget')));
-      slot('name','Name',epoch()+value('signature')).classList.add('tz-review-name');
-      const length=document.createElement('p');length.className='spec-row';length.innerHTML='<span>Plaque</span>';length.append(plaqueText());target.querySelector('[data-slot=name] .tz-review-value').append(length);
-      note.replaceChildren();rights();
-    }
-    function fail(message,side){
-      note.textContent=message;
-      if(side)go(side,message);
-    }
-    down.querySelector('form').onsubmit=async event=>{
-      event.preventDefault();
-      if(busy)return;
-      if(pending)return fail('Preparing your photo. Try again in a moment.');
-      if(!uid){login();return;}
-      const selection=source.selection(),startUid=uid,version=revision;
-      const artistChoice=choice();
-      const amount=CREATION_BUDGET.parse(kind,value('budget')), name=value('signature');
-      const attached=[...photos.entries()];
-      const brief=Object.fromEntries(['brand','city','country','format']
-        .filter(key=>value(key)&&!fields[key].disabled).map(key=>[key,value(key)]));
-      const artist=known()?value('artist'):null;
+      const taste=slot('taste','Preferences',null,[['Colours',said('palette')],['Technique',said('technique')],['Surface',said('surface')],['Frame',said('frame')],['Idea',text('idea')],['Needed by',said('date')]]);
+      picture(taste,'reference','Reference artwork');if(!luxury)picture(taste,'support','A photo that matters');
+      const who=data.artist_choice==='known'?text('artist'):data.artist_choice==='local'?'Find an artist near me':data.artist_choice==='studio'?'TOTEHM chooses':'Choose an artist';
+      if(luxury)slot('artist','Artist and budget',null,[['Budget','€'+text('budget')],['Location',text('place')]],who).parentNode.classList.add('is-wide');
+      else{slot('artist','Artist',null,null,who);slot('place','Budget and place',null,[['Location',text('place')],['Setting',said('setting')]],'€'+text('budget'));}
+      slot('name','Name',null,[['Plaque',plaqueText()]],epoch()+text('signature')).classList.add('tz-review-name');
       note.replaceChildren();
-      for(const side of ['up','left','right','name']){
-        const message=validate(side);
-        if(message)return fail(message,side);
-      }
-      Object.assign(brief,specBrief());
-      brief.artist_choice=artistChoice;
-      brief.shots=[...selection.project.shots];
+      const see=P.review.querySelector('[data-see-requests]');see.hidden=true;
+      rights();
+      if(uid)mine().then(rows=>{const now=rows.find(r=>open.has(r.status));if(run!==reviewRun||!now)return;
+        note.textContent=(now.creation_name||'A request')+' is already in progress. One request at a time.';see.hidden=false;},()=>{});
+    }
+    P.review.querySelector('[data-see-requests]').onclick=()=>onRequests();
+    function fail(message,step){
+      note.textContent=message;note.scrollIntoView({block:'nearest'});
+      if(step)go(step,message);
+    }
+    /* ── L'ENVOI : jamais deux fois, jamais de fausse confirmation, jamais d'attente sans fin ── */
+    P.review.querySelector('form').onsubmit=async e=>{
+      e.preventDefault();
+      if(busy)return;
+      if(!uid){login();return;}
+      for(const step of path){const message=validate(step);if(message)return fail(message,step);}
+      const selection=source.selection(),startUid=uid,version=revision,name=text('signature'),full=epoch()+name;
+      const amount=CREATION_BUDGET.parse(kind,text('budget')),body=brief(),box=selection.project.box;
+      body.shots=[...selection.project.shots];
       const pick=selection.project.matter.map(item=>({...item}));
-      const box=selection.project.box;
-      busy=action.disabled=true;
-      note.textContent='Starting your creation…';
+      const artist=data.artist_choice==='known'?text('artist'):null;
+      busy=action.disabled=true;plan.setAttribute('aria-busy','true');note.textContent='Checking your request…';
       const valid=()=>uid===startUid&&version===revision;
+      const done=()=>{const sent={kind,name:full,photo:!!photos.size};reset();onSuccess(sent);};
+      let asked=false;
       try{
         const access=await rights();
         if(!valid())return;
-        if(access===null)throw new Error('Paper unavailable');
+        if(access===null)throw new Error('paper');
         if(!access){fail('A confirmed TOTEHM Paper is required to submit.');return;}
-        const result=await sb.rpc('name_available',{candidate:epoch()+name.toLowerCase()});
+        const free=await sb.rpc('name_available',{candidate:full});
         if(!valid())return;
-        if(result.error)throw result.error;
-        if(result.data!==true){fail('This name is already taken.','name');return;}
-        for(const [role,image] of attached){
-          const path=startUid+'/'+role+'/'+image.key;
-          if(image.saved!==path){
-            const {error}=await sb.storage.from('creation-originals').upload(path,image.file,{contentType:image.file.type});
+        if(free.error)throw free.error;
+        if(free.data!==true){checked=false;say_('This name is already taken.');fail('This name is already taken.','name');return;}
+        for(const [role,photo] of [...photos]){
+          const file=startUid+'/'+role+'/'+photo.key;
+          if(photo.saved!==file){
+            note.textContent='Sending your photo…';
+            const {error}=await within(sb.storage.from('creation-originals').upload(file,photo.file,{contentType:photo.file.type}),90000);
             if(!valid())return;
-            if(error)throw error;
-            image.saved=path;
+            /* déjà déposée par une tentative coupée : le même fichier, au même endroit */
+            if(error&&!/exist|duplicate/i.test(String(error.message||error.error||'')))throw error;
+            photo.saved=file;
           }
-          brief[role]={path,width:image.width,height:image.height};
+          body[role]={path:file,width:photo.width,height:photo.height};
         }
-        const {data,error}=await sb.rpc('totehmization_submit_v2',{p_kind:kind,p_box_kind:box.kind,p_box_ref:String(box.ref),
-          p_artist:artist,p_budget_cents:amount,p_creation_name:name,p_pick:pick,p_brief:brief,
+        note.textContent='Sending your request…';asked=true;
+        const {data:result,error}=await sb.rpc('totehmization_submit_v2',{p_kind:kind,p_box_kind:box.kind,p_box_ref:String(box.ref),
+          p_artist:artist,p_budget_cents:amount,p_creation_name:name,p_pick:pick,p_brief:body,
           p_support_id:null,p_variant_id:null});
         if(!valid())return;
         if(error)throw error;
-        if(data?.id){reset();onSuccess();return;}
+        if(result?.id){done();return;}
         const errors={
-          active_request:['You already have an active request.'],name_taken:['This name is already taken.','name'],
-          invalid_media:['Check the selected image.','up'],invalid_brief:['Check the details of your piece or reference.','up'],
-          artist_required:['Enter the artist’s name.','right'],locality_required:['Enter a city and country.','right'],
+          active_request:['You already have an active request.'],name_taken:['This name is already taken.','name'],bad_name:['Choose another name.','name'],
+          invalid_media:['Check your photo.',luxury?'photo':'taste'],invalid_brief:['Check the details of your piece.','piece'],
+          artist_required:['Enter the artist’s name.','artist'],locality_required:['Enter a city and a country.',luxury?'artist':'place'],
           paper_required:['A confirmed TOTEHM Paper is required.'],
-          box_unavailable:['Choose an available Element.','left'],budget_too_low:[CREATION_BUDGET.error(kind),'right']
+          box_unavailable:['Choose an available Element.','element'],budget_too_low:[CREATION_BUDGET.error(kind),luxury?'artist':'place']
         };
-        fail(...(errors[data?.error]||['Check your request and try again.']));
-      }catch{if(valid())fail('Could not start your creation. Try again.');}
-      finally{busy=action.disabled=false;}
+        fail(...(errors[result?.error]||['Your request was not accepted. Check it and try again.']));
+        if(result?.error==='active_request')P.review.querySelector('[data-see-requests]').hidden=false;
+      }catch{
+        if(!valid())return;
+        if(!asked){fail('Nothing was sent. Check your connection and try again.');return;}
+        /* La réponse s'est perdue : on relit mes demandes avant de dire quoi que ce soit. */
+        note.textContent='Confirming your request…';
+        try{
+          const rows=await mine();
+          if(!valid())return;
+          if(rows.some(r=>r.kind===kind&&String(r.creation_name||'').toLowerCase()===full)){done();return;}
+          fail('Your request was not recorded. Try again.');
+        }catch{if(valid()){fail('We could not confirm your request. Open My requests before sending it again.');P.review.querySelector('[data-see-requests]').hidden=false;}}
+      }finally{busy=action.disabled=false;plan.removeAttribute('aria-busy');}
     };
-    reset();
-    return {user,review,validate,busy:()=>busy,reset};
+    function clear(){
+      data=blank();zoneOf=formatOf=null;revision++;reviewRun++;rightsRun++;
+      slots.forEach(s=>s.stop());
+      const box=P.piece.querySelector('[data-size-box]');if(box)box.replaceChildren();
+      report.replaceChildren();note.replaceChildren();P.review.querySelector('[data-right]').textContent='';
+      for(const r of Object.values(rails))r.draw();
+      redraw();sign();
+    }
+    /* Rendre le questionnaire nu, coffre à photos compris. */
+    function reset(){vault?.del(kind);clear();touch();}
+    clear();
+    return {reset,review,validate,check,busy:()=>busy,
+      user(next){if(uid&&next!==uid)reset();uid=next;},
+      /* Le brouillon : des réponses, jamais une photo (elles ont leur coffre). */
+      snapshot:()=>JSON.parse(JSON.stringify(data)),
+      restore(saved){data={...blank(),...saved,size:{...saved?.size},zone:[...saved?.zone||[]]};zoneOf=formatOf=null;for(const r of Object.values(rails))r.draw();redraw();sign();},
+      photo(role,record){if(record&&!photos.has(role)&&slots.has(role)){slots.get(role).show(record);touch();}},
+      started(){const now=data,empty=blank();return photos.size>0||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(empty[k])&&(Array.isArray(now[k])||typeof now[k]==='object'?Object.values(now[k]).some(Boolean):!!now[k]));}};
   }
-  return {mount};
+  return {mount,pieces,formats};
 })();
 /* ══ fin Demande artistique ══ */

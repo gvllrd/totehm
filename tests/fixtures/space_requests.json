@@ -1,0 +1,89 @@
+{
+  "luxury": {
+    "p_kind": "luxury",
+    "p_box_kind": "vision",
+    "p_box_ref": "77777777-7777-4777-8777-777777777777",
+    "p_artist": null,
+    "p_budget_cents": 75000,
+    "p_creation_name": "dusk",
+    "p_pick": [],
+    "p_brief": {
+      "artist_choice": "studio",
+      "brand": "Hermès",
+      "item": "Handbag · Kelly 28, 2019",
+      "preferences": "Direction: Symbolic\nZone: Flap\nColours: Vivid\nLocation: Lisbon, Portugal\nPlaque: 40 × 20 mm",
+      "shots": [],
+      "support": {
+        "path": "{support}",
+        "width": 300,
+        "height": 400
+      }
+    },
+    "p_support_id": null,
+    "p_variant_id": null
+  },
+  "artwork": {
+    "p_kind": "artwork",
+    "p_box_kind": "story",
+    "p_box_ref": "11111222-3333-4444-8555-666667777777",
+    "p_artist": "Emmanuelle Levesque",
+    "p_budget_cents": 90000,
+    "p_creation_name": "paris",
+    "p_pick": [],
+    "p_brief": {
+      "artist_choice": "known",
+      "format": "Large painting",
+      "dimensions": "H 200 × W 160.5 cm",
+      "brief": "Direction: Abstract\nSetting: Indoors\nColours: Dark\nLocation: Paris, France\nPlaque: 80 × 40 mm",
+      "shots": [],
+      "reference": {
+        "path": "{reference}",
+        "width": 960,
+        "height": 726
+      }
+    },
+    "p_support_id": null,
+    "p_variant_id": null
+  },
+  "luxury_minimal": {
+    "p_kind": "luxury",
+    "p_box_kind": "vision",
+    "p_box_ref": "77777777-7777-4777-8777-777777777777",
+    "p_artist": null,
+    "p_budget_cents": 70000,
+    "p_creation_name": "short",
+    "p_pick": [],
+    "p_brief": {
+      "artist_choice": "studio",
+      "brand": "Louis Vuitton",
+      "preferences": "Plaque: 40 × 20 mm",
+      "shots": [],
+      "support": {
+        "path": "{support}",
+        "width": 300,
+        "height": 400
+      }
+    },
+    "p_support_id": null,
+    "p_variant_id": null
+  },
+  "artwork_minimal": {
+    "p_kind": "artwork",
+    "p_box_kind": "vision",
+    "p_box_ref": "77777777-7777-4777-8777-777777777777",
+    "p_artist": null,
+    "p_budget_cents": 90000,
+    "p_creation_name": "short",
+    "p_pick": [],
+    "p_brief": {
+      "artist_choice": "local",
+      "format": "Fine-art photography",
+      "city": "Lisbon",
+      "country": "Portugal",
+      "brief": "Plaque: 80 × 40 mm",
+      "shots": []
+    },
+    "p_support_id": null,
+    "p_variant_id": null
+  }
+}

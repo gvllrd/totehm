@@ -145,7 +145,19 @@ async function comLaunch(kind){
   const link=pg.locator('#lv-tz-'+(kind==='luxury'?'hand':kind));
   await Promise.all([pg.waitForURL(u=>u.origin===destination&&u.pathname===path),tap(link)]);
   const street=kind==='streetwear', editor=street?'#tz-chantier':'[data-source-editor]';
-  if(street)await boutiqueReady(pg,'left');else await ready(pg,'left');
+  const advance=()=>tap(pg.locator('.tzv:not([inert]) .tz-advance:visible'));
+  if(street)await boutiqueReady(pg,'left');
+  else{
+    // totehm.space ouvre la première question du mode, l'Element reçu déjà en place.
+    await ready(pg,'piece');await pg.getByText('Your Element is already in place.').waitFor();
+    await tap(pg.locator('.tzv:not([inert]) [data-value="'+(kind==='luxury'?'Hermès':'Medium painting')+'"]'));await advance();
+    if(kind==='luxury'){
+      await ready(pg,'photo');
+      await pg.locator('.tzv:not([inert]) [data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
+      await pg.locator('.tzv:not([inert]) [data-slot=support] img:visible').waitFor();await advance();
+    }
+    await ready(pg,'direction');await advance();await ready(pg,'element');
+  }
   await pg.locator(editor+' .bp-text').filter({hasText:habit.t}).waitFor();
   await pg.waitForURL(u=>!u.searchParams.has('request')&&!u.hash.includes('sso='));
   assert.equal(issued,1);assert.equal(redeemed,1);
@@ -166,17 +178,9 @@ async function comLaunch(kind){
     await tap(pg.locator('#tz-x'));
     await pg.waitForFunction(()=>document.body.dataset.mode==='neutre');
   }else{
-    await tap(pg.locator(editor+' [data-bp=continue]'));await ready(pg,'up');
-    await tap(pg.locator('#tz-kind'));
-    await tap(pg.locator('#tz-kind'));
     assert.equal(await pg.evaluate(()=>window.__totehm_space_order().element),'story');
-    await tap(pg.locator(kind==='luxury'?'[data-value="Hermès"]':'[data-value="Sculpture"]'));
-    if(kind==='luxury'){
-      await pg.locator('#tz-hp [data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
-      await pg.locator('#tz-hp [data-slot=support] img:not([hidden])').waitFor();
-    }
-    await tap(pg.locator('#tz-cl-next'));await ready(pg,'right');
-    await boutiqueGesture(pg,-1);await ready(pg,'left');
+    await tap(pg.locator(editor+' [data-bp=continue]'));await ready(pg,'taste');
+    await boutiqueGesture(pg,-1);await ready(pg,'element');
     assert.match(await pg.locator(editor+' .bp-box').innerText(),/Learning to slow down/);
   }
   await finish('COM → '+kind+' · SSO, sélection reçue, édition et retour');
@@ -296,137 +300,15 @@ async function studio(){
   assert(!current.log.functions.some(x=>x.name.includes('checkout')));
   await finish('Streetwear · style seul, sans artiste, budget à saisir ni référence');
 }
-async function direct(kind){
-  const lux=kind==='luxury', min=lux?700:900;
-  let paper=false;
-  const pg=await setup({origin:space,rpc:{paper_status:()=>({totehmize:paper})}});
-  await pg.goto(space+'/'+kind);
-  await ready(pg,'up');
-  assert.equal(await pg.locator('#art-joy,.td-joy,.td-stick,.space-mode-switch').count(),0);
-  assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  const select=pg.getByRole('button',{name:'Select Artworks or Luxury'});
-  assert.equal(await select.getAttribute('aria-pressed'),String(lux));
-  assert.equal(await pg.locator('#art-piece input:visible').count(),0);
-  const piece=pg.locator('#art-piece [data-order='+kind+']');
-  await snap(kind+'-pochette');
-  await tap(pg.locator('#tz-discover-open'));
-  // Discover : la pièce zoome, son nom gravé ouvre la TOTEHM Card, dans la même page que l'entrée.
-  const viewer=pg.frameLocator('#space-discovery');
-  await viewer.locator('.tour.is-near').waitFor();
-  await viewer.locator('.tour-near').click();
-  await viewer.locator('#cardName',{hasText:lux?'0.timekiller':'0.road'}).waitFor();
-  await snap(kind+'-carte');
-  await pg.waitForTimeout(1000);
-  await viewer.locator('#dismiss19').click();
-  await pg.locator('.space-preview').waitFor({state:'detached'});
-  if(lux){
-    assert.match(await pg.locator('#tz-cl-info').textContent(),/Independent hand-painting/);
-    assert.deepEqual(await piece.locator('[data-options=brand] [role=radio]').allTextContents(),['Hermès','Louis Vuitton','Gucci']);
-    await tap(piece.locator('[data-value="Louis Vuitton"]'));
-    const camera=piece.locator('#tz-camera');
-    await camera.getByText('Snap your piece').waitFor();
-    assert.doesNotMatch(await piece.innerText(),/Take a photo|Art direction|Reference artwork|Reference artist|Add reference/);
-    assert.equal(await camera.locator('svg').getAttribute('viewBox'),'0 0 600 200');
-    assert.equal(await camera.evaluate(el=>getComputedStyle(el,'::before').content),'none');
-    assert.equal(await piece.locator('#tz-camera-file').getAttribute('capture'),'environment');
-    await tap(pg.locator('#tz-cl-next'));
-    await pg.getByText('Add a photo of your piece.').waitFor();
-  }else{
-    assert.equal(await piece.getByRole('radio').count(),7);
-    await tap(piece.locator('[data-value="Sculpture"]'));
-    await tap(piece.locator('[data-topic=size]'));
-    await piece.locator('[data-size=h]').fill('70');
-    await tap(pg.locator('#tz-cl-next'));
-    await pg.getByText('Enter a height and a width in centimetres.').waitFor();
-    await piece.locator('[data-size=w]').fill('40,5');
-    await tap(piece.locator('[data-topic=surface]'));
-    await tap(piece.locator('[data-pick=Bronze]'));
-    await piece.locator('[data-topic=technique][aria-expanded=true]').waitFor();
-    await tap(piece.locator('[data-topic=idea]'));
-    await piece.locator('[data-spec=idea]').fill('Explore memory and movement.');
-  }
-  await piece.locator('[data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
-  await piece.locator('[data-slot=support] img:not([hidden])').waitFor();
-  await tap(select);
-  assert.equal(new URL(pg.url()).pathname,lux?'/artwork':'/luxury');
-  assert.equal(await pg.locator('#art-piece input:visible').count(),0);
-  await tap(select);
-  assert.equal(new URL(pg.url()).pathname,'/'+kind);
-  assert.equal(await piece.locator('[role=radio][aria-checked=true]').innerText(),lux?'Louis Vuitton':'Sculpture');
-  assert(await piece.locator('[data-slot=support] img:not([hidden])').isVisible());
-  await tap(pg.locator('#tz-cl-next'));await ready(pg,'left');
-  await unfold(pg,'stories');
-  await tap(pg.locator('[data-source-list] button').filter({hasText:story.text}));
-  await tap(pg.locator('[data-source-editor] [data-bp=mini]'));
-  const proceed=pg.locator('#art-picked [data-bp=continue]');
-  await tap(proceed);await ready(pg,'right');
-  await tap(pg.locator('#art-back'));await ready(pg,'left');
-  await tap(proceed);await ready(pg,'right');
-  const artist=pg.locator('#art-artist [data-order='+kind+']');
-  assert.equal(await artist.locator('.say-in:visible').count(),0);
-  assert.equal(await artist.locator('[name=budget]').inputValue(),String(min));
-  await tap(artist.getByText('Find an artist',{exact:true}));
-  assert(await artist.locator('[name=artist]').isHidden());
-  const place=artist.locator('[name=place]');
-  await place.fill('Lisbon');
-  await tap(pg.locator('#art-artist [data-next=name]'));
-  await pg.getByText('Enter a city and a country, like Lisbon, Portugal.').waitFor();
-  await place.fill('Lisbon, Portugal');
-  const next=pg.locator('#art-artist [data-next=name]');
-  const budget=artist.locator('[name=budget]');
-  await tap(artist.locator('[data-step="1"]'));
-  assert.equal(Number(await budget.inputValue())>min,true);
-  await tap(artist.locator('[data-step="-1"]'));
-  assert.equal(await budget.inputValue(),String(min));
-  await budget.fill(String(min-.01));await snap(kind+'-artist');
-  await tap(next);
-  await pg.getByText(new RegExp('Enter a budget of at least €'+min)).waitFor();
-  await budget.fill(String(min));
-  await tap(next);await ready(pg,'name');
-  await pg.locator('[name=signature]:visible').fill('studio');
-  await pg.locator('#art-signatures .tz-note.ok:visible').waitFor();
-  const plate=await pg.locator('#art-signatures [data-order='+kind+']').evaluate(el=>{const r=s=>el.querySelector(s).getBoundingClientRect(),p=r('.plate'),n=r('.plate-name'),a=r('[data-epoch]'),b=r('[name=signature]');
-    return {x:p.x+p.width/2-innerWidth/2,y:(p.y+p.height/2)/innerHeight,nom:(a.left-n.left)-(n.right-b.right),rapport:p.width/p.height,entier:p.left>=0&&p.right<=innerWidth};});
-  assert(Math.abs(plate.x)<1&&plate.y>.33&&plate.y<.5&&Math.abs(plate.nom)<1&&Math.abs(plate.rapport-2)<.05&&plate.entier,JSON.stringify(plate));
-  await snap(kind+'-signature');
-  await tap(pg.locator('#art-name [data-next=down]'));await ready(pg,'down');
-  assert.match(await pg.locator('.atelier-report:visible').innerText(),/Learning to slow down/);
-  const submit=pg.getByRole('button',{name:'Totehmize'});
-  await tap(submit);await pg.getByText(/confirmed TOTEHM Paper is required to submit/).waitFor();
-  assert.equal(current.log.upload.length,0);
-  paper=true;
-  await tap(pg.getByRole('button',{name:'Edit Name'}));await ready(pg,'name');
-  await tap(pg.locator('#art-name [data-next=down]'));await ready(pg,'down');
-  await pg.getByText('TOTEHM Paper · €300 · Confirmed').waitFor();
-  await snap(kind+'-recapitulatif');await tap(submit);
-  await pg.getByRole('status').filter({hasText:/creation is in the atelier/i}).waitFor();
-  const payload=current.log.rpc.find(entry=>entry.name==='totehmization_submit_v2')?.body;
-  assert.equal(payload.p_kind,kind);assert.equal(payload.p_box_kind,'story');assert.equal(payload.p_box_ref,story.id);
-  assert.deepEqual(payload.p_pick,[{kind:'habits',text:habit.t}]);
-  assert.equal(payload.p_budget_cents,min*100);
-  assert.equal(payload.p_artist,null);assert.equal(payload.p_brief.city,'Lisbon');assert.equal(payload.p_brief.country,'Portugal');
-  assert(!payload.p_brief.reference);
-  if(lux)assert.match(payload.p_brief.support.path,/\/support\//);
-  if(lux){
-    assert.deepEqual(Object.keys(payload.p_brief).sort(),['artist_choice','brand','city','country','preferences','shots','support']);
-    assert.equal(payload.p_brief.preferences,'Plaque: 40 × 20 mm');
-  }
-  else{
-    assert.equal(payload.p_brief.format,'Sculpture');assert.equal(payload.p_brief.dimensions,'H 70 × W 40.5 cm');assert.equal(payload.p_brief.medium,'Bronze');
-    assert.equal(payload.p_brief.brief,'Idea: Explore memory and movement.\nPlaque: 80 × 40 mm');
-  }
-  assert.equal(current.log.upload.length,1);
-  await finish(kind+' en direct · taille ou support, zoom, artiste, seuil, Paper, envoi');
-}
 async function legacy(){
   const pg=await setup({origin:higher,rpc:{totehmization_redeem:{kind:'habit',ref:habit.t}}});
   await pg.goto(higher+'/?mode=luxury&request='+token);
-  await pg.waitForURL(u=>u.origin===space&&u.pathname==='/luxury');await ready(pg,'left');
-  await pg.locator('[data-source-editor] .bp-text').filter({hasText:habit.t}).waitFor();
+  await pg.waitForURL(u=>u.origin===space&&u.pathname==='/luxury');await ready(pg,'piece');
+  await pg.locator('[data-source-editor] .bp-text').filter({hasText:habit.t}).waitFor({state:'attached'});
   assert(!pg.url().includes('request='));
   await pg.goto(higher+'/luxury?paid=1');
-  await pg.waitForURL(u=>u.origin===space&&u.pathname==='/luxury'&&u.searchParams.get('paid')==='1');
-  await pg.getByRole('heading',{name:'My luxury requests'}).waitFor();
+  await pg.waitForURL(u=>u.origin===space&&u.pathname==='/materialize'&&u.searchParams.get('request_payment')==='complete');
+  await pg.getByRole('heading',{name:'My requests'}).waitFor();
   await pg.locator('#art-status').filter({hasText:/Payment status/}).waitFor();
   await pg.goto(higher+'/streetwear?view=collection');
   await boutiqueReady(pg,'up');await pg.getByRole('radio',{name:'M'}).waitFor();
@@ -435,34 +317,17 @@ async function legacy(){
 async function noAccess(){
   const pg=await setup({origin:space,rpc:{totehmization_redeem:{error:'handoff_unavailable'}}});
   await pg.goto(space+'/artwork?request='+token);
-  await pg.getByText(/previous Element is unavailable/).waitFor();
-  assert(await pg.getByRole('button',{name:'Unfold my TOTEHM'}).isVisible());
+  await pg.locator('.tzv:not([inert]) [data-alert]').filter({hasText:/previous Element is unavailable/}).waitFor();
   assert.equal(await pg.locator('[data-source-editor] .bp-text').count(),0);
   await finish('Jeton expiré ou indisponible · aucune box importée');
 }
-async function record(){
-  const pg=await setup({origin:space,video:true});
-  await pg.goto(space+'/luxury');await ready(pg,'up');
-  await pg.waitForTimeout(500);await snap('space-luxury-piece');
-  await tap(pg.locator('#tz-kind'));await pg.waitForTimeout(500);
-  await tap(pg.locator('[data-value="Sculpture"]'));
-  await tap(pg.locator('#tz-cl-next'));await ready(pg,'left');
-  await boutiqueGesture(pg,-1);await ready(pg,'up');
-  await tap(pg.locator('#tz-kind'));await pg.waitForTimeout(440);
-  const video=pg.video();
-  await finish('Mouvement du losange sur Space');
-  await video.saveAs(join(out,'space-losange-mobile.webm'));
-  await video.delete();
-}
-
 try{
-  for(device of ['desktop','mobile']){
+  for(device of process.argv[3]?[process.argv[3]]:['desktop','mobile']){
     await compare();
     await comLaunch('streetwear');await directStreetwear();await studio();
-    for(const kind of ['luxury','artwork']){await comLaunch(kind);await direct(kind);}
+    for(const kind of ['luxury','artwork']){await comLaunch(kind);}
     await legacy();await noAccess();
   }
-  await record();
 }catch(error){
   if(current){console.error(current.pg.url(),current.log.errors);await snap('echec');}
   throw error;

@@ -266,6 +266,11 @@
       "source": "/luxury.html",
       "destination": "/luxury",
       "permanent": false
+    },
+    {
+      "source": "/artwork.html",
+      "destination": "/artwork",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -278,8 +283,12 @@
       "destination": "/"
     },
     {
+      "source": "/artwork",
+      "destination": "/materialize"
+    },
+    {
       "source": "/luxury",
-      "destination": "/artwork"
+      "destination": "/materialize"
     },
     {
       "source": "/s/:id/i",

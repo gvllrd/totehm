@@ -56,7 +56,7 @@ check(config.rewrites.some(rule=>rule.source==='/s/:id'&&rule.destination==='/ap
 for(const path of ['/vendor/hls.min.js','/video-capture.mjs','/cities.json','/assets/signs/stop.svg','/lisbon-street-access.mjs'])check(!redirect(path),path+' reste servi');
 // Un code SSO n'ouvre que le domaine qu'il nomme : les liens internes visent la boutique directement, jamais une redirection de Space.
 const old=new RegExp('https://www\\.totehm\\.space/(?:'+moved.join('|')+')(?![\\w-])');
-for(const file of ['com/totehm.html','boutique/index.html','boutique/higher.html','boutique/atelier.html','space/materialize.html','space/pieces.html','space/studio.html','space/artwork.html','space/desktop.html'])check(!old.test(await readFile(new URL('../../'+file,import.meta.url),'utf8')),file+' ne passe plus par une page déplacée');
+for(const file of ['com/totehm.html','boutique/index.html','boutique/higher.html','boutique/atelier.html','space/materialize.html','space/pieces.html','space/studio.html','space/desktop.html'])check(!old.test(await readFile(new URL('../../'+file,import.meta.url),'utf8')),file+' ne passe plus par une page déplacée');
 // Le Discover est sur l'entrée ; la pièce Streetwear, sur higher.boutique.
 check(redirect('/pieces',PHONE,'piece=road')?.to==='/materialize'&&!redirect('/materialize',PHONE,'piece=road'),'Les liens ?piece=road ouvrent la pièce sur l’entrée');
 for(const page of ['materialize','pieces'])check(redirect('/'+page,PHONE,'piece=hope')?.to===HIGHER+'/','/'+page+'?piece=hope part vers la boutique');

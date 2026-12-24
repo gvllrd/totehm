@@ -11,11 +11,12 @@ const TOTEHM_SOURCE=(()=>{
     return '<div class="dc-bx" style="--skin:'+views[view][1]+'"><div class="dc-vw">'+views[view][2]+'</div>'+
       TOTEHM_ELEMENT.render(row)+TOTEHM_ELEMENT.selected(items)+'</div>';
   }
-  function mount({sb,host,login,continueTo,addOptions,onAdd}){
+  function mount({sb,host,login,continueTo,addOptions,onAdd,changed=()=>{}}){
     const paper=host.querySelector('[data-source-paper]'),list=host.querySelector('[data-source-list]');
     const edit=host.querySelector('[data-source-editor]'),change=host.querySelector('[data-source-change]');
     const note=host.querySelector('[data-source-note]');
     let uid=null,rows=null,loading=null,project=null,editor=null,view='',version=0,selectionVersion=0;
+    let slot='';const kept={};   // un Element par mode : passer d'Artworks à Luxury ne mélange rien
     const picker=TOTEHM_VIEWS.mount(paper,{
       onUnfold(){if(!uid){login();return false;}return true;},
       onOpen(){load().then(paint);},
@@ -33,7 +34,8 @@ const TOTEHM_SOURCE=(()=>{
         button.onclick=()=>choose(row);
         return button;
       }));
-      note.textContent=available.length?'':'No saved elements in this view.';
+      note.textContent=available.length?'':'Nothing saved in this view yet. ';
+      if(!available.length){const add=document.createElement('a');add.href='https://www.totehm.com/totehm';add.textContent='Add it to my TOTEHM';note.append(add);}
       if(onAdd){
         const add=document.createElement('button');
         add.type='button';add.className='k2 bq-paper-key';add.dataset.bvPlus='1';
@@ -51,7 +53,11 @@ const TOTEHM_SOURCE=(()=>{
       note.textContent='Opening your TOTEHM…';
       const promise=sb.rpc('my_totehm').then(({data,error})=>{
         if(run!==version)return;
-        if(error){note.textContent='Your TOTEHM could not be loaded. Try again.';return;}
+        if(error){
+          note.textContent='Your TOTEHM could not be loaded. ';
+          const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent='Try again';
+          again.onclick=()=>load(true).then(paint);note.append(again);return;
+        }
         rows=Object.fromEntries(Object.entries(views).map(([v,[kind]])=>{
           const seen=new Set(), items=Array.isArray(data?.[v])?data[v]:[];
           return [v,items.flatMap(item=>{
@@ -79,8 +85,10 @@ const TOTEHM_SOURCE=(()=>{
       list.replaceChildren();note.textContent='';
       editor=HIGHER_PROJECT.editor(edit,sb,project,{
         viewName:key=>key==='wisdom'?'stories':key,
-        proceed:()=>continueTo('left')
+        change:changed,
+        proceed:()=>continueTo()
       });
+      kept[slot]=project;changed();
       if(focus)editor.focus();
     }
     change.onclick=()=>{
@@ -117,15 +125,34 @@ const TOTEHM_SOURCE=(()=>{
       if(!data?.kind||!data?.ref){note.textContent='The previous Element is unavailable. Choose another.';return false;}
       return preselect(data);
     }
-    function reset(){
-      version++;selectionVersion++;rows=null;loading=null;project=null;view='';editor?.stop();editor=null;
+    /* Le chantier nu : aucun Element choisi, le TOTEHM replié. */
+    function clear(){
+      selectionVersion++;project=null;view='';editor?.stop();editor=null;
       note.textContent='';list.replaceChildren();paper.hidden=false;change.hidden=true;picker.set();
     }
+    function reset(){
+      version++;rows=null;loading=null;for(const key of Object.keys(kept))delete kept[key];clear();
+    }
+    function swap(next){
+      if(slot===next)return;
+      slot=next;clear();
+      const mine=kept[next];
+      if(mine&&mine.owner===uid)choose(mine.box,{remembered:mine,focus:false});
+    }
+    /* La demande est partie : son Element est rendu, l'autre mode garde le sien. */
+    function release(key=slot){delete kept[key];if(key===slot)clear();changed();}
+    async function restore(saved){
+      if(!uid)return;
+      for(const [key,p] of Object.entries(saved||{}))if(p?.box&&p.owner===uid&&!kept[key])kept[key]={...p,uploads:[]};
+      const mine=kept[slot];
+      if(mine&&!project&&!await preselect(mine.box,{remembered:mine}))delete kept[slot];
+    }
+    const snapshot=()=>JSON.parse(JSON.stringify(kept));
     function user(member){
       if(uid!==member)reset();
       uid=member;
     }
-    return {user,load,preselect,redeem,reset,boxHTML,selection:()=>project&&{project,editor}};
+    return {user,load,preselect,redeem,reset,swap,release,restore,snapshot,boxHTML,selection:()=>project&&{project,editor}};
   }
   return {mount};
 })();

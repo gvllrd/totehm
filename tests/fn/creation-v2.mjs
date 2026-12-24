@@ -99,6 +99,35 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   assert.equal(bag.status,'requested');
   assert.equal((await mine()).find(r=>r.id===bag.id).brief.preferences,'Blue');
   await action(bag.id,'cancel');
+  /* Les dossiers que totehm.space envoie vraiment (tests/browser/space_request.mjs les compare aux siens) : chacun est
+     enregistré, relu intact par My requests, refusé en double, puis qualifié pour l'atelier. */
+  const dossiers=JSON.parse(await read('tests/fixtures/space_requests.json'));
+  await as(null,'postgres');
+  for(const d of Object.values(dossiers))await sql(`insert into fixture_boxes values ($1,$2,$3,'{"text":"Walk through Paris at dusk","is":["love"]}') on conflict do nothing`,[member,d.p_box_kind,d.p_box_ref]);
+  for(const [name,d] of Object.entries(dossiers)){
+    const sent=JSON.parse(JSON.stringify(d.p_brief).replace(/\{(support|reference)\}/g,(_,slot)=>photo(slot).path));
+    const post=()=>val('select totehmization_submit_v2(p_kind=>$1,p_box_kind=>$2,p_box_ref=>$3,p_artist=>$4,p_budget_cents=>$5,p_creation_name=>$6,p_pick=>$7,p_brief=>$8,p_support_id=>null,p_variant_id=>null)',
+      [d.p_kind,d.p_box_kind,d.p_box_ref,d.p_artist,d.p_budget_cents,d.p_creation_name,JSON.stringify(d.p_pick),JSON.stringify(sent)]);
+    await as(member);
+    const kept=await post();
+    assert.equal(kept.status,'requested',name+' '+JSON.stringify(kept));
+    assert.equal((await post()).error,'active_request',name);
+    const own=(await mine()).find(r=>r.id===kept.id);
+    assert.equal(own.kind,d.p_kind);assert.equal(own.artist,d.p_artist);assert.equal(own.budget_cents,d.p_budget_cents);
+    assert.match(own.creation_name,new RegExp('^\\d+\\.'+d.p_creation_name+'$'));assert.equal(own.box.text,'Walk through Paris at dusk');
+    for(const [key,value] of Object.entries(sent)){
+      if(key==='shots')continue;
+      const back=own.brief[key];
+      assert.deepEqual(value.path?{path:back.path,width:Number(back.width),height:Number(back.height)}:back,value,name+' '+key);
+    }
+    await as(null,'service_role');
+    const receipt=await dispatch('space-'+name.replace('_','-'));
+    assert(receipt.processed>=1,name+' '+JSON.stringify(receipt));
+    await as(founder);
+    assert.equal((await val('select totehmization_queue()')).find(x=>x.id===kept.id).status,'qualified',name);
+    await as(member);await action(kept.id,'cancel');
+  }
+  console.log('PASS Space dossiers, complete and minimal: recorded, read back unchanged, refused twice and qualified for the atelier');
   for(const kind of ['streetwear','artwork','luxury']){
     const min=Number(await val('select totehmization_minimum($1)',[kind]));
     assert.equal(min,limits.minimum[kind]);
