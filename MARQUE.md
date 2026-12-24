@@ -82,7 +82,8 @@ développement personnel, un réseau social classique, une marque streetwear cla
 - **Coral `#fbd5ca`** = le NOM d'un TOTEHM (toujours sur son papier navy perforé, même au coin membre), la méthode Stoner, le « Get » de [Get Higher], le titre de niveau 1. Nulle part ailleurs : CONNECT WITH MY TOTEHM est un bouton normal.
 - **Deux familles réservées, une pour le reste** (arbitrage du fondateur, 23/12/2026) : Quantico, puis Space Mono, pour ce que l'utilisateur saisit et pour son TOTEHM
   (nom de la pièce, texte des boxes, noms des vues) ; tout le reste, titres compris, en Futura normal, sans gras (Jost hors des appareils Apple).
-  Exception (Wah, 23/12) : les libellés SOUS les touches de manette sont en Space Mono, capitales, 9 px, comme sur totehm.com.
+  Exceptions : les libellés SOUS les touches de manette sont en Space Mono, capitales, comme sur totehm.com ; sur totehm.space seulement, les phrases d'identité
+  (« Materialize your TOTEHM » et la promesse de chaque mode) sont en Quantico gras corail `#fbd5ca`, sans animation. Son encadré TOTEHM est noir, lettres blanches, à peine levé.
   Une saisie est une box navy au filet blanc, jamais un mot souligné ; un nom gravé reste au centre de son cadre, « 0. » compris.
   Aucun surlignage de texte ou de slogan. L'entrée de totehm.space, Materialize, le Studio et la TOTEHM Card l'appliquent ; les autres pages suivent à leur prochaine retouche.
 - **La TOTEHM Card** (23/12/2026) : une carte numérique noire, la même en recherche, en Discover et pour un Totehm Cloth décodé. Sa seule couleur est celle de la box, au centre ; le TOTEHM s'y déploie.

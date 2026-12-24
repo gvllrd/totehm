@@ -11,8 +11,8 @@ La vue haute de totehm.com projette autour du Paper animé trois visuels détour
 | Branche | Signature | Destination | Budget artistique dès | Point de départ |
 |---|---|---|---:|---|
 | Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement, taille et style puis signature |
-| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Element, marque acceptée et photo privée avec « Snap your piece » |
-| Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Element, format et artiste ou recherche locale. Brief, dimensions et photos facultatifs |
+| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Maison acceptée et photo privée avec « Snap a piece », puis Element |
+| Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Format, Element et artiste ou recherche locale. Direction, dimensions et photos facultatives |
 
 Higher confie le choix de l’artiste au studio. Le membre passe du style à la signature. Le récapitulatif annonce le prix de départ du devis et le dossier V2 utilise le minimum de 300 €. La touche Totehmize lance la création. Sur Space, le membre peut nommer un artiste ou demander une recherche locale avec ville et pays. Luxury permet aussi de laisser le studio choisir. Les marques acceptées sont Hermès, Louis Vuitton et Gucci. La photo de l’objet reste privée.
 
@@ -20,7 +20,7 @@ Higher confie le choix de l’artiste au studio. Le membre passe du style à la 
 
 La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Style et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Le sélecteur issu de `7d66b2f` affiche les trois premières positions actives du catalogue Streetwear partagé.
 
-Sur Space, la touche SELECT d’origine bascule entre Artworks et Luxury sans rechargement. Chaque mode garde ses choix dans la page et les deux partagent le même Element. Les plans et les gestes de Higher sont communs aux deux sites dans `tools/atelier_roll.css` et `tools/atelier_steps.js`. Le parcours passe de la pièce à l’Element, puis à l’artiste, à la signature au verso du Paper et au récapitulatif modifiable. L’arrivée avec un Element présélectionné ouvre sa vue en premier. Les écrans inactifs restent inertes.
+Sur Space, une seule page porte l’entrée et les deux questionnaires. Aucun mode n’est choisi d’avance. Une touche Artworks ou Luxury ouvre directement ses huit questions, posées sur deux losanges. Les plans et les gestes de Higher sont communs aux deux sites dans `tools/atelier_roll.css` et `tools/atelier_steps.js`. Artworks suit le format, la direction, l’Element, les préférences, l’artiste, le budget et le lieu, le nom, le récapitulatif. Luxury suit la maison et la pièce, la photo, la direction et la zone, l’Element, les préférences, l’artiste et le budget, le nom, le récapitulatif. Chaque mode garde ses réponses, son Element et ses photos. L’arrivée avec un Element présélectionné ouvre la première question du mode, l’Element déjà en place. Les écrans inactifs restent inertes.
 
 Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique de 15 minutes. La destination vérifie la propriété et laisse le choix modifiable avec ses mini-boxes et ses médias.
 
@@ -38,7 +38,7 @@ Chaque média de démonstration garde ses proportions, y compris au zoom. `patch
 
 ## Routes, données et recette
 
-- `/streetwear` et ses anciens liens de sélection convergent sur la Boutique. `/luxury`, `/luxury.html` et `?mode=luxury` sur la Boutique transmettent vers Space. Ce passage termine d’abord une éventuelle connexion Boutique, puis utilise le pont Space. Les retours des anciennes sessions Checkout restent lisibles. `space/artwork.html` sert les parcours `/artwork` et `/luxury` par réécriture locale au domaine, avec un suivi par branche.
+- `/streetwear` et ses anciens liens de sélection convergent sur la Boutique. `/luxury`, `/luxury.html` et `?mode=luxury` sur la Boutique transmettent vers Space. Ce passage termine d’abord une éventuelle connexion Boutique, puis utilise le pont Space. Les retours des anciennes sessions Checkout restent lisibles. `space/materialize.html` sert `/materialize`, `/artwork` et `/luxury` par réécriture locale au domaine, avec un seul suivi pour les deux modes.
 - Le dispatch n8n V2 qualifie et oriente les dossiers automatiquement. Voir [Demandes artistiques V2](../backend/n8n/README.md#demandes-artistiques-v2).
 - La migration `20261217124500_creation_choices.sql` remplace seulement la soumission V2. Elle vérifie les choix, recopie le nom du style depuis le catalogue et contrôle le propriétaire des originaux privés. Les demandes passent dans Conquer et les événements de revue dans `creation_tasks`. Le flux de génération des vêtements payés reste distinct.
 - La migration `20261216114427_totehmization_diamond.sql` conserve la file V2 ainsi que les droits, journaux et consentements. Elle valide la localité, la marque Luxury et les trois minimums. Chaque nouvelle demande conserve son minimum artistique. Les anciens dossiers gardent leur règle et leurs devis. En recherche locale, l’artiste reste à renseigner dans le dossier avant tout accord ou partage.
@@ -49,10 +49,11 @@ python3 tools/recopier.py --check
 node tests/browser/boutique_pochette.mjs
 node tests/fn/totehmization-sql.mjs
 node tests/browser/totehm-diamond.mjs /tmp/totehm-diamond
+node tests/browser/space_request.mjs /tmp/totehm-space
 node tests/browser/creation-v2.mjs /tmp/totehm-decode
 ```
 
-Le harnais sert les pages des trois origines localement, simule Supabase et SSO, compare la pochette à `1b53fa8` et enregistre la navigation Chromium. Les captures correspondent aux fenêtres 390 × 844 et 1280 × 840. La capture Space en mouvement suit les touches et les retours du même navigateur tactile.
+Le harnais sert les pages des trois origines localement, simule Supabase et SSO, compare la pochette à `1b53fa8` et enregistre la navigation Chromium. Les captures correspondent aux fenêtres 390 × 844 et 1280 × 840. `space_request.mjs` parcourt Space en 320, 375, 390, 430, 768 et 1366 px.
 
 ## Vérification et retour ciblé du 17 décembre
 
