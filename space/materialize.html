@@ -1050,6 +1050,15 @@ body.is-atelier .wing{opacity:1;visibility:visible;transition:opacity .4s .16s,v
 /* ══ fin ps2.js ══ */
 </script>
 <script type="module">
+/* UN FICHIER PERDU EN ROUTE se redemande ; après trois essais, la page le dit et se recharge d'une touche. Jamais une page muette. */
+for(const [name,file] of [['TOTEHM_ART','illustrations'],['TOTEHM_CARD','card']])for(let n=1;!globalThis[name];n++){
+  if(n===4){
+    const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent='Try again';again.onclick=()=>location.reload();
+    document.getElementById('answer').replaceChildren('The connection dropped. ',again);throw new Error(file+'.js missing');
+  }
+  await new Promise(done=>setTimeout(done,500*(n-1)));
+  await new Promise(done=>{const s=document.createElement('script');s.src='/'+file+'.js?retry='+n;s.onload=s.onerror=done;document.head.append(s);});
+}
 /* LE RÉSEAU EN RETRAIT : la page vit avant lui et sans lui. Chaque appel attend le client, jamais plus que son délai. */
 const SB_URL='https://abujjbkbbiumxrokozph.supabase.co',SSO_FN=SB_URL+'/functions/v1/';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
@@ -2241,7 +2250,7 @@ const ATELIER_STEPS=(()=>{
 })();
 /* ══ fin Atelier · séquence Higher ══ */
 
-const BUILD='2026-12-24-un-seul-parcours';
+const BUILD='2026-12-24-fichier-perdu';
 const KINDS=['artwork','luxury'];
 const WORDS={artwork:{one:'artwork',label:'Artworks'},luxury:{one:'luxury',label:'Luxury'}};
 const MOUVEMENT_REDUIT=matchMedia('(prefers-reduced-motion:reduce)');

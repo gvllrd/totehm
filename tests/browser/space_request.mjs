@@ -1,6 +1,6 @@
 // totehm.space : les deux parcours de bout en bout, du choix du mode à My requests, avec leurs refus et leurs pannes.
 // Scénarios A (Luxury), B (Artworks), C (Discover) et D (changement de mode), à toutes les largeurs.
-// LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|D|E|F|G|H|R]
+// LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|D|E|F|G|H|R|S]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, page, USER } from './harness.mjs';
@@ -283,6 +283,19 @@ Object.assign(suites, {
     app.log.errors = app.log.errors.filter(e => !/503|\[client\]/.test(e));
     await done(app, 'H · le brouillon survit au réseau et ne passe jamais à un autre membre');
   },
+  /* S — Un fichier de la page se perd en route : il est redemandé ; s'il manque pour de bon, la page le dit */
+  async S(size) {
+    for (const file of ['card', 'illustrations']) {
+      let lost = 0; const app = await open(size), { pg } = app;
+      await app.ctx.route(new RegExp('/' + file + '\\.js(\\?|$)'), r => lost++ < 2 ? r.abort() : r.fallback());
+      await pg.goto(space + '/materialize'); await pg.locator('#conn-bar.is-in').waitFor(); await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); await choose(pg, 'Hermès');
+      app.log.errors = app.log.errors.filter(e => !/ERR_FAILED|Failed to load/.test(e)); await done(app, 'S · ' + file + '.js perdu deux fois, la page se répare seule');
+    }
+    let down = true; const app = await open(size), { pg } = app; await app.ctx.route(/\/card\.js/, r => down ? r.abort() : r.fallback());
+    await pg.goto(space + '/materialize'); await pg.locator('#answer', { hasText:'The connection dropped.' }).waitFor(); down = false;
+    await pg.getByRole('button', { name:'Try again' }).click(); await pg.locator('#conn-bar.is-in').waitFor();
+    app.log.errors = app.log.errors.filter(e => !/ERR_FAILED|Failed to load|card\.js missing/.test(e)); await done(app, 'S · fichier introuvable : la page le dit, une touche la relance');
+  },
   /* R — My requests : devis, paiement, annulation, et l'encadré retourné à la main */
   async R(size) {
     const quote = { artistic_cents:100000, support_cents:20000, total_cents:120000, terms:'Six weeks.' }, seen = [];
@@ -306,7 +319,7 @@ Object.assign(suites, {
 });
 const failed = [];
 try {
-  for (const [name, sizes] of Object.entries({ A:SIZES, B:SIZES, M:[[390, 844]], C:SIZES, D:[[320, 568], [390, 844], [1366, 768]], E:[[390, 844], [1366, 768]], F:[[390, 844]], G:[[390, 844]], H:[[390, 844]], R:[[390, 844], [1366, 768]] })) {
+  for (const [name, sizes] of Object.entries({ A:SIZES, B:SIZES, M:[[390, 844]], C:SIZES, D:[[320, 568], [390, 844], [1366, 768]], E:[[390, 844], [1366, 768]], F:[[390, 844]], G:[[390, 844]], H:[[390, 844]], S:[[390, 844]], R:[[390, 844], [1366, 768]] })) {
     if (only && !only.includes(name)) continue;
     await Promise.all(sizes.map(size => suites[name](size).catch(error => { failed.push(name + size[0]); console.log(`FAIL ${name} ${size[0]}px : ${String(error?.stack || error).slice(0, 900)}`); })));
   }
