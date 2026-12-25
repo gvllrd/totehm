@@ -10,9 +10,9 @@ La vue haute de totehm.com projette autour du Paper animé trois visuels détour
 
 | Branche | Signature | Destination | Budget artistique dès | Point de départ |
 |---|---|---|---:|---|
-| Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Element, vêtement, taille et style puis signature |
-| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Maison acceptée et photo privée avec « Snap a piece », puis Element |
-| Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Format, Element et artiste ou recherche locale. Direction, dimensions et photos facultatives |
+| Streetwear | Higher | `higher.boutique/streetwear` | 300 € | Box de My Grind, la vie de tous les jours ; vêtement, taille et style puis signature |
+| Luxury | TOTEHM | `totehm.space/luxury` | 700 € | Maison acceptée et photo privée avec « Snap a piece », style, puis une box de My Story |
+| Artwork | TOTEHM | `totehm.space/artwork` | 900 € | Format, style, une box de My Vision, puis artiste ou recherche locale. Dimensions et photos facultatives |
 
 Higher confie le choix de l’artiste au studio. Le membre passe du style à la signature. Le récapitulatif annonce le prix de départ du devis et le dossier V2 utilise le minimum de 300 €. La touche Totehmize lance la création. Sur Space, le membre peut nommer un artiste ou demander une recherche locale avec ville et pays. Luxury permet aussi de laisser le studio choisir. Les marques acceptées sont Hermès, Louis Vuitton et Gucci. La photo de l’objet reste privée.
 
@@ -20,7 +20,7 @@ Higher confie le choix de l’artiste au studio. Le membre passe du style à la 
 
 La Boutique reprend `boutique/index.html` au commit `1b53fa8` du 13 décembre, en ligne le 14 décembre. La pochette ouvre sur le Higher et ses trois touches historiques. Play lance Stoner, Decode retourne le Higher et la troisième touche ouvre le tableau privé. Le premier scroll ou glissé ouvre Cloth. Le Higher remonte sans changer d’échelle. Le sélecteur natif à cinq vues, les écrans Style et Review et la signature au verso du Higher gardent leurs déplacements d’origine. Le sélecteur issu de `7d66b2f` affiche les trois premières positions actives du catalogue Streetwear partagé.
 
-Sur Space, une seule page porte l’entrée et les deux questionnaires. Une seule touche SELECT, Artworks · Luxury, dit le mode. Le défilement ouvre ses huit questions, posées sur deux losanges ; la touche reste sous l’encadré et change de questionnaire. Les plans et les gestes de Higher sont communs aux deux sites dans `tools/atelier_roll.css` et `tools/atelier_steps.js`. Artworks suit le format, la direction, l’Element, les préférences, l’artiste, le budget et le lieu, le nom, le récapitulatif. Luxury suit la maison et la pièce, la photo, la direction et la zone, l’Element, les préférences, l’artiste et le budget, le nom, le récapitulatif. Chaque mode garde ses réponses, son Element et ses photos. L’arrivée avec un Element présélectionné ouvre la première question du mode, l’Element déjà en place. Les écrans inactifs restent inertes.
+Sur Space, une seule page porte l’entrée et les deux questionnaires. Une seule touche SELECT, Artworks · Luxury, dit le mode. Le défilement ouvre ses huit questions, posées sur deux losanges ; la touche reste sous l’encadré et change de questionnaire. Les plans et les gestes de Higher sont communs aux deux sites dans `tools/atelier_roll.css` et `tools/atelier_steps.js`. Artworks suit le format, le style, la box de My Vision, les préférences, l’artiste, le budget et le lieu, le nom, le récapitulatif. Luxury suit la maison et la pièce, la photo, le style et la zone, la box de My Story, les préférences, l’artiste et le budget, le nom, le récapitulatif. Chaque mode garde ses réponses, sa box et ses photos. Une box présélectionnée choisit son mode et ouvre sa première question, déjà en place ; une box de My Grind est renvoyée vers le streetwear de higher.boutique. totehm.com et higher.boutique proposent encore les trois branches pour chaque box. Les écrans inactifs restent inertes.
 
 Un choix depuis COM passe par le code SSO et un jeton de demande à usage unique de 15 minutes. La destination vérifie la propriété et laisse le choix modifiable avec ses mini-boxes et ses médias.
 

@@ -63,7 +63,7 @@ const TOTEHM_ART=(()=>{
       +tone('M18 66C20 34 40 20 58 30S88 24 100 38V68Z')+line('M18 66C20 34 40 20 58 30S88 24 100 38')+fine('M28 66C30 46 44 34 58 42S84 40 92 52')+person(74,82,.92)
   };
 
-  /* ── LA DIRECTION ARTISTIQUE : un même châssis, sept regards ─────────────────────────────── */
+  /* ── LE STYLE ARTISTIQUE : un même châssis, neuf regards ─────────────────────────────────── */
   const sheet=line('M24 8H96V84H24Z'),clip=d=>d;
   const direction={
     Portrait:sheet+tone('M42 84C42 66 52 62 60 62S78 66 78 84Z')+line('M41 84C42 67 51 62 60 62S78 67 79 84')+line('M48 38C48 26 54 21 60 21S72 26 72 38S66 56 60 56S48 50 48 38Z')
@@ -75,7 +75,12 @@ const TOTEHM_ART=(()=>{
       +fine('M60 14V26M60 66V78M38 22L46 31M82 22L74 31M38 70L46 61M82 70L74 61'),
     Surreal:sheet+line('M24 62H96')+tone('M48 62V34H72V62Z')+line('M48 62V34H72V62')+line('M72 62V34L84 40V68L72 62')+fine('M51.5 62V38H68.5V62')+fine('M56 26a4 4 0 1 0 8 0a4 4 0 1 0 -8 0')+fine('M30 20C33 16 38 18 38 21C42 20 43 25 39 25H31C28 25 27 21 30 20Z')+fine('M72 66L88 82M60 66V80M48 66L32 80'),
     Lettering:sheet+tone('M34 26H86V34H64V66H56V34H34Z')+line('M34 26H86V34H64V66H56V34H34Z')+fine('M30 22H90M30 70H90')+fine('M34 76C40 72 44 80 50 76S62 72 68 76S80 80 86 75'),
-    'Artist decides':'<path class="d" d="M24 8H96V84H24Z"/>'+line('M50 62L70 34')+tone('M70 34C74 26 82 22 84 24S80 34 73 37Z')+line('M70 34C74 26 82 22 84 24S80 34 73 37Z')+line('M68 32L75 38')+fine('M40 66C44 58 50 64 50 62')+line('M50 62C46 60 42 62 40 68C45 69 50 67 50 62Z')
+    /* rêveur : une lune voilée, des brumes qui débordent les unes sur les autres, rien n'a de bord net */
+    Dreamlike:sheet+'<path class="p" style="fill-opacity:.12" d="M42 34a18 18 0 1 0 36 0a18 18 0 1 0 -36 0"/><path class="p" style="fill-opacity:.16" d="M47 34a13 13 0 1 0 26 0a13 13 0 1 0 -26 0"/><path class="p" style="fill-opacity:.34" d="M52 34a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/>'
+      +tone('M24 58C34 50 44 60 56 54S82 48 96 56V84H24Z')+tone('M24 68C38 60 50 72 64 64S88 62 96 68V84H24Z')
+      +fine('M24 58C34 50 44 60 56 54S82 48 96 56M24 63C36 55 47 66 60 59S85 55 96 62M24 68C38 60 50 72 64 64S88 62 96 68M24 76C40 69 54 79 68 73S90 71 96 75'),
+    /* dépouillé : un horizon, un point */
+    Minimal:sheet+line('M24 60H96')+'<path class="s" d="M66 44a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>'
   };
 
   /* ── LA LUMIÈRE DE L'ŒUVRE ──────────────────────────────────────────────────────────────── */
@@ -188,10 +193,57 @@ const TOTEHM_ART=(()=>{
     known:line('M24 66H96')+line('M30 58C34 36 44 24 46 32S34 60 42 56S52 40 56 42S50 58 58 54S66 40 70 44S68 56 76 52S86 46 92 48')+fine('M26 72H60'),
     local:line('M60 74C46 56 42 48 42 38A18 18 0 0 1 78 38C78 48 74 56 60 74Z')+line('M53 38a7 7 0 1 0 14 0a7 7 0 1 0 -14 0')+fine('M38 66C28 68 24 71 24 74C24 79 40 82 60 82S96 79 96 74C96 71 92 68 82 66')
   };
+  /* ── LA TAILLE : la pièce choisie, à l'échelle, grandit à côté d'une personne d'1,70 m ou d'un téléphone de 15 cm ─────────
+     at   le corps de l'objet dans son dessin [x0, y0, x1, y1] : c'est lui qu'on mesure ; une anse dépasse (over, en parts de sa hauteur)
+     cm   sa taille au repos [hauteur, largeur] ; step, l'arrondi quand on le tire
+     k    l'échelle, en unités du dessin par centimètre ; eye, au mur, à hauteur du regard ; plinth, son socle en centimètres ; flat, libre dans les deux sens */
+  const bust=tone('M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z')+line('M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z')+fine('M46 24C52 28 42 34 47 42C52 48 49 56 46 61');
+  const paint=[27,20,69,60],picture=canvas(27,20,42,40);
+  const SIZES={
+    Handbag:{at:[22,40,98,82],cm:[22,30],k:2.3,over:.72,phone:1},'Travel bag':{at:[16,38,104,82],cm:[30,48],k:2,over:.5,phone:1},
+    Trunk:{at:[14,34,106,82],cm:[55,110],k:.8},Suitcase:{at:[36,24,84,82],cm:[55,40],k:.8,over:.3},
+    Shoes:{at:[14,47,104,82],cm:[11,29],k:4.2,step:.5,phone:1},'Small leather goods':{at:[18,39,106,82],cm:[10,19],k:5.4,step:.5,phone:1},
+    Clothing:{at:[22,20,98,80],cm:[70,55],k:.8,eye:1},Accessory:{at:[32,16,88,80],cm:[13,11],k:4.6,step:.5,phone:1},
+    'Small painting':{at:paint,flat:1,cm:[40,50],k:.8,eye:1,body:picture},'Medium painting':{at:paint,flat:1,cm:[80,100],k:.8,eye:1,body:picture},'Large painting':{at:paint,flat:1,cm:[150,190],k:.8,eye:1,body:picture},
+    Sculpture:{at:[36,18,57,62],cm:[70,34],k:.8,plinth:50,body:bust},
+    'Fine-art photography':{at:[27,22,69,60],flat:1,cm:[60,80],k:.8,eye:1},'Drawing or work on paper':{at:[32,20,60,62],flat:1,cm:[70,50],k:.8,eye:1},
+    'Street-art mural':{at:[8,10,112,82],flat:1,cm:[240,360],k:.4,step:5}
+  };
+  const EYE=125,CX=122,GROUND=190,TALL=166,WIDE=224;
+  const bare=s=>s.replace(/<path class="g"[^>]*>/g,'').replace(/<g class="p".*?<\/g>/g,'');
+  const sizeOf=name=>SIZES[name]||SIZES.Handbag;
+  const foot=(s,h)=>s.eye?Math.max(0,EYE-h/2):s.plinth||0;
+  /* La caméra reste où elle est tant que l'objet tient dans la vue ; au-delà, elle recule. */
+  const camera_=(name,h,w)=>{const s=sizeOf(name);return Math.min(s.k,TALL/(foot(s,h)+h*(1+(s.over||0))),WIDE/w);};
+  /* Le dessin, et le coin que l'on tire. */
+  function scale(name,h,w,d,k){
+    const s=sizeOf(name),[x0,y0,x1,y1]=s.at,up=foot(s,h),x=CX-w*k/2,y=GROUND-(up+h)*k,sx=w*k/(x1-x0),sy=h*k/(y1-y0),n=v=>v.toFixed(2);
+    const deep=Math.min(d*k*.5,24),base=GROUND+(up&&!s.plinth?-up*k:0),right=x+w*k;
+    /* la profondeur : le flanc d'une œuvre au mur, la place que prend au sol un objet posé */
+    const side=!deep?'':s.eye?tone('M'+n(right)+' '+n(y)+'l'+n(deep)+' '+n(-deep*.5)+'V'+n(base-deep*.5)+'L'+n(right)+' '+n(base)+'Z')+fine('M'+n(x)+' '+n(y)+'l'+n(deep)+' '+n(-deep*.5)+'H'+n(right+deep)+'V'+n(base-deep*.5)+'L'+n(right)+' '+n(base)+'M'+n(right)+' '+n(y)+'l'+n(deep)+' '+n(-deep*.5))
+      :tone('M'+n(x)+' '+GROUND+'H'+n(right)+'l'+n(-deep*.55)+' '+n(deep)+'H'+n(x-deep*.55)+'Z')+fine('M'+n(x)+' '+GROUND+'l'+n(-deep*.55)+' '+n(deep)+'H'+n(right-deep*.55)+'L'+n(right)+' '+GROUND);
+    const under=s.plinth?line('M'+n(CX-w*k*.5-3)+' '+GROUND+'V'+n(GROUND-up*k)+'H'+n(CX+w*k*.5+3)+'V'+GROUND):'';
+    const near=s.phone?'<g class="q"><rect x="'+n(286-3.6*k)+'" y="'+n(GROUND-15*k)+'" width="'+n(7.2*k)+'" height="'+n(15*k)+'" rx="'+n(1.1*k)+'"/>'+fine('M'+n(286-1*k)+' '+n(GROUND-13.7*k)+'h'+n(2*k)+'M'+n(286-1.3*k)+' '+n(GROUND-1*k)+'h'+n(2.6*k))+'</g>'
+      :person(286,GROUND,+n(170*k/51));
+    return {svg:'<path class="g" d="M8 '+GROUND+'H312"/>'+near+'<g class="o">'+side+under+'<g transform="translate('+n(x-x0*sx)+' '+n(y-y0*sy)+') scale('+sx.toFixed(4)+' '+sy.toFixed(4)+')">'+bare(s.body||piece[name]||work[name]||piece.Handbag)+'</g></g>',
+      grip:[right,y],beside:s.phone?'a phone':'a person 170 cm tall'};
+  }
+  /* L'inverse : un point de la vue, et la taille qui y pose le coin. Une œuvre plate s'étire dans les deux sens ; un objet garde ses proportions `like` [hauteur, largeur]. */
+  function pull(name,px,py,k,like){
+    const s=sizeOf(name),step=s.step||1,top=(GROUND-py)/k,least=step*8;
+    const h=s.eye?(top>=2*EYE?top:2*(top-EYE)):top-(s.plinth||0),fit=(v,most)=>Math.round(Math.max(least,Math.min(most,v))/step)*step;
+    const most=s.eye?2*(TALL/k-EYE):(TALL/k-(s.plinth||0))/(1+(s.over||0));
+    const w=2*(px-CX)/k,wide=Math.floor(WIDE/k);
+    if(!s.flat){const [lh,lw]=like,f=Math.min((h*lh+w/2*lw/2)/(lh*lh+lw*lw/4),most/lh,wide/lw),g=Math.max(f,least/Math.min(lh,lw));return {h:Math.round(g*lh/step)*step,w:Math.round(g*lw/step)*step,step};}
+    return {h:fit(h,Math.floor(most)),w:fit(w,wide),step};
+  }
+  /* Une peinture change de nom en grandissant. */
+  const paintingOf=(h,w)=>{const m=Math.max(h,w);return m<=60?'Small painting':m<=130?'Medium painting':'Large painting';};
+  const size={rest:name=>sizeOf(name).cm,camera:camera_,scale,pull,step:name=>sizeOf(name).step||1,paintingOf};
   const camera=line('M14 26V14H26M94 14H106V26M106 66V78H94M26 78H14V66')+line('M34 34H46L50 28H70L74 34H86Q89 34 89 37V63Q89 66 86 66H34Q31 66 31 63V37Q31 34 34 34Z')
     +line('M48 50a12 12 0 1 0 24 0a12 12 0 1 0 -24 0')+fine('M53 50a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M80 39.5H84');
   const sets={piece,work,direction,palette,surface,technique,frame,place,wear,artist};
   const boxes={surface:'24 14 74 66',technique:'24 14 74 66',wear:'24 14 74 66',palette:'14 6 92 80',direction:'18 2 84 88',frame:'18 2 84 88'};
-  return {zone,zonesOf,draw:(set,name)=>sets[set]?.[name]?svg(sets[set][name],boxes[set]):'',camera:svg(camera),has:(set,name)=>!!sets[set]?.[name],sets:Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,Object.keys(v)]))};
+  return {zone,zonesOf,size,draw:(set,name)=>sets[set]?.[name]?svg(sets[set][name],boxes[set]):'',camera:svg(camera),has:(set,name)=>!!sets[set]?.[name],sets:Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,Object.keys(v)]))};
 })();
 globalThis.TOTEHM_ART=TOTEHM_ART;

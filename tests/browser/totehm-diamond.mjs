@@ -13,7 +13,11 @@ const oldHTML=execFileSync('git',['show',referenceCommit+':boutique/index.html']
 const token='00112233-4455-4677-8899-aabbccddeeff',code='a'.repeat(64);
 const habit={t:'Run before sunrise',t0:'Run before sunrise',is:['flow']};
 const story={id:'11111222-3333-4444-8555-666667777777',text:'Learning to slow down',is:['focus']};
-const totehm={signed_in:true,habits:[habit],objectives:[],objs:{},repulsions:[],stories:[story],visions:[]};
+const vision={id:'77777777-7777-4777-8777-777777777777',text:'Walk through Paris at dusk',is:['love']};
+const totehm={signed_in:true,habits:[habit],objectives:[],objs:{},repulsions:[],stories:[story],visions:[vision]};
+/* Chaque branche part de sa vue : My Grind en streetwear, My Story en luxe, My Vision en œuvre. */
+const BOX={streetwear:{view:'habits',kind:'habit',ref:habit.t,text:habit.t},luxury:{view:'stories',kind:'story',ref:story.id,text:story.text,skin:'#743169',style:'Symbolic',says:'Your Story is in place. It becomes a luxury piece.'},
+  artwork:{view:'visions',kind:'vision',ref:vision.id,text:vision.text,skin:'#36498c',style:'Abstract',says:'Your Vision is in place. It becomes an artwork.'}};
 const front='/assets/totehmize/forever-front.webp';
 const cloth={id:token,title:'Champion S149',image_url:higher+front,max_pieces:12,claimed:1,
   printful_variant_map:{M:{sync_variant_id:1234,availability:'active'}}};
@@ -21,7 +25,7 @@ const styles=['Calçada','Linocut Stack','Perforation'].map((name,i)=>({
   name,id:'style-'+i,description:'Style details '+i,active:true,status:'active',scope:'streetwear',
   image_url:higher+front,remaining_capacity:7,position:i+1}));
 const defaults={sso_epoch:1,name_available:true,my_totehm:totehm,my_landing:{signed_in:true,pseudo:'fixture'},
-  my_box_matter:({p_kind})=>p_kind==='story'?{text:story.text,matter:{habits:[{text:habit.t}]}}:{text:habit.t,matter:{stories:[story]}},
+  my_box_matter:({p_kind})=>p_kind==='story'?{text:story.text,matter:{habits:[{text:habit.t}]}}:p_kind==='vision'?{text:vision.text,matter:{habits:[{text:habit.t}]}}:{text:habit.t,matter:{stories:[story]}},
   my_box_shots:[],totehmization_supports:[cloth],totehmization_mine:[],my_boutique_board:{signed_in:true,cloths:[],luxury:[]},
   totehmization_handoff:{token},totehmization_submit_v2:{id:token,status:'requested'}};
 let current,device;
@@ -109,10 +113,10 @@ async function compare(){
   }
 }
 async function comLaunch(kind){
-  let issued=0,redeemed=0;
+  let issued=0,redeemed=0;const from=BOX[kind];
   const pg=await setup({origin:com,cross:true,rpc:{
-    totehmization_handoff:body=>{assert.deepEqual(body,{p_box_kind:'habit',p_box_ref:habit.t});issued++;return {token};},
-    totehmization_redeem:body=>{assert.deepEqual(body,{p_token:token});redeemed++;return {kind:'habit',ref:habit.t};}
+    totehmization_handoff:body=>{assert.deepEqual(body,{p_box_kind:from.kind,p_box_ref:from.ref});issued++;return {token};},
+    totehmization_redeem:body=>{assert.deepEqual(body,{p_token:token});redeemed++;return {kind:from.kind,ref:from.ref};}
   }});
   await pg.goto(com+'/totehm');
   await pg.waitForSelector('body.lv-c:not(.ses-attente)');
@@ -138,9 +142,9 @@ async function comLaunch(kind){
     await snap('com-info');
     await tap(info.getByRole('button',{name:'Close Totehmization info'}));
   }
-  await tap(pg.locator('#tz-choose'));await unfold(pg,'habits');
+  await tap(pg.locator('#tz-choose'));await unfold(pg,from.view);
   if(kind==='streetwear')await snap('com-selecteur');
-  await tap(pg.locator('#tz-source-list button').filter({hasText:habit.t}).first());
+  await tap(pg.locator('#tz-source-list button').filter({hasText:from.text}).first());
   const destination=kind==='streetwear'?higher:space, path='/'+kind;
   const link=pg.locator('#lv-tz-'+(kind==='luxury'?'hand':kind));
   await Promise.all([pg.waitForURL(u=>u.origin===destination&&u.pathname===path),tap(link)]);
@@ -148,29 +152,33 @@ async function comLaunch(kind){
   const advance=()=>tap(pg.locator('.tzv:not([inert]) .tz-advance:visible'));
   if(street)await boutiqueReady(pg,'left');
   else{
-    // totehm.space ouvre la première question du mode, l'Element reçu déjà en place.
-    await ready(pg,'piece');await pg.getByText('Your Element is already in place.').waitFor();
+    // totehm.space ouvre la première question du mode, la box reçue déjà en place.
+    await ready(pg,'piece');await pg.getByText(from.says).waitFor();
     await tap(pg.locator('.tzv:not([inert]) [data-value="'+(kind==='luxury'?'Hermès':'Medium painting')+'"]'));await advance();
     if(kind==='luxury'){
       await ready(pg,'photo');
       await pg.locator('.tzv:not([inert]) [data-slot=support] input[type=file]').first().setInputFiles('space/assets/totehmize/timekiller.webp');
       await pg.locator('.tzv:not([inert]) [data-slot=support] img:visible').waitFor();await advance();
     }
-    await ready(pg,'direction');await advance();await ready(pg,'element');
+    await ready(pg,'direction');await tap(pg.locator('.tzv:not([inert]) [data-value='+from.style+']:visible'));await advance();await ready(pg,'element');
   }
-  await pg.locator(editor+' .bp-text').filter({hasText:habit.t}).waitFor();
+  await pg.locator(editor+(street?' .bp-text':' .dc-bx .nm')).filter({hasText:from.text}).waitFor();
   await pg.waitForURL(u=>!u.searchParams.has('request')&&!u.hash.includes('sso='));
   assert.equal(issued,1);assert.equal(redeemed,1);
   assert.equal(current.log.functions.filter(r=>r.name==='sso-mint').at(-1).body.target,street?'boutique':'space');
   assert.equal(current.log.functions.filter(r=>r.name==='sso-redeem').length,1);
   await snap(kind+'-element-recu');
-  if(street)await tap(pg.getByRole('button',{name:'Unfold my TOTEHM'}));
-  else await tap(pg.getByRole('button',{name:'Change Element'}));
-  await tap(pg.locator('[data-bv-view=stories]'));
-  const box=street?pg.locator('#tz-boxes [data-tz-kind=story]'):pg.locator('[data-source-list] button');
-  await tap(box.filter({hasText:story.text}));
-  assert.match(await pg.locator(editor+' .bp-box').innerText(),/Learning to slow down/);
-  assert.equal(await pg.locator(editor+' .bp-box').evaluate(el=>el.style.getPropertyValue('--skin')),'#743169');
+  if(street){
+    await tap(pg.getByRole('button',{name:'Unfold my TOTEHM'}));
+    await tap(pg.locator('[data-bv-view=stories]'));
+    await tap(pg.locator('#tz-boxes [data-tz-kind=story]').filter({hasText:story.text}));
+    assert.match(await pg.locator(editor+' .bp-box').innerText(),/Learning to slow down/);
+    assert.equal(await pg.locator(editor+' .bp-box').evaluate(el=>el.style.getPropertyValue('--skin')),'#743169');
+  }else{
+    await tap(pg.getByRole('button',{name:'Change box'}));
+    await tap(pg.locator('[data-source-list] button').filter({hasText:from.text}));
+    assert.equal(await pg.locator(editor+' .dc-bx').evaluate(el=>el.style.getPropertyValue('--skin')),from.skin);
+  }
   if(street){
     await tap(pg.locator('#tz-chantier [data-bp=continue]'));await boutiqueReady(pg,'up');
     await boutiqueGesture(pg,-1);await boutiqueReady(pg,'center');
@@ -178,10 +186,10 @@ async function comLaunch(kind){
     await tap(pg.locator('#tz-x'));
     await pg.waitForFunction(()=>document.body.dataset.mode==='neutre');
   }else{
-    assert.equal(await pg.evaluate(()=>window.__totehm_space_order().element),'story');
-    await tap(pg.locator(editor+' [data-bp=continue]'));await ready(pg,'taste');
+    assert.equal(await pg.evaluate(()=>window.__totehm_space_order().element),from.kind);
+    await advance();await ready(pg,'taste');
     await boutiqueGesture(pg,-1);await ready(pg,'element');
-    assert.match(await pg.locator(editor+' .bp-box').innerText(),/Learning to slow down/);
+    assert.equal(await pg.locator(editor+' .dc-bx .nm').innerText(),from.text);
   }
   await finish('COM → '+kind+' · SSO, sélection reçue, édition et retour');
 }
@@ -301,10 +309,10 @@ async function studio(){
   await finish('Streetwear · style seul, sans artiste, budget à saisir ni référence');
 }
 async function legacy(){
-  const pg=await setup({origin:higher,rpc:{totehmization_redeem:{kind:'habit',ref:habit.t}}});
+  const pg=await setup({origin:higher,rpc:{totehmization_redeem:{kind:'story',ref:story.id}}});
   await pg.goto(higher+'/?mode=luxury&request='+token);
   await pg.waitForURL(u=>u.origin===space&&u.pathname==='/luxury');await ready(pg,'piece');
-  await pg.locator('[data-source-editor] .bp-text').filter({hasText:habit.t}).waitFor({state:'attached'});
+  await pg.locator('[data-source-editor] .dc-bx .nm').filter({hasText:story.text}).waitFor({state:'attached'});
   assert(!pg.url().includes('request='));
   await pg.goto(higher+'/luxury?paid=1');
   await pg.waitForURL(u=>u.origin===space&&u.pathname==='/materialize'&&u.searchParams.get('request_payment')==='complete');
@@ -317,8 +325,8 @@ async function legacy(){
 async function noAccess(){
   const pg=await setup({origin:space,rpc:{totehmization_redeem:{error:'handoff_unavailable'}}});
   await pg.goto(space+'/artwork?request='+token);
-  await pg.locator('.tzv:not([inert]) [data-alert]').filter({hasText:/previous Element is unavailable/}).waitFor();
-  assert.equal(await pg.locator('[data-source-editor] .bp-text').count(),0);
+  await pg.locator('.tzv:not([inert]) [data-alert]').filter({hasText:/This box is unavailable/}).waitFor();
+  assert.equal(await pg.locator('[data-source-editor] .dc-bx').count(),0);
   await finish('Jeton expiré ou indisponible · aucune box importée');
 }
 try{

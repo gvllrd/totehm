@@ -11,7 +11,9 @@ const TOTEHM_ORDER=(()=>{
   /* La plaquette, en mm : [mini, maxi, départ] de la longueur, puis de la hauteur. */
   const PLAQUE={artwork:[[40,120,80],[20,60,40]],luxury:[[20,60,40],[10,30,20]]};
   const MARK='<svg class="mark" viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg>';
-  const DIRECTION=['Portrait','Landscape','Abstract','Geometric','Symbolic','Surreal','Lettering','Artist decides'];
+  /* LE STYLE : neuf, toujours choisi. Une Vision est abstraite et rêveuse, une Story se lit et se porte : l'ordre le dit. */
+  const DIRECTION={artwork:['Abstract','Dreamlike','Surreal','Minimal','Symbolic','Geometric','Landscape','Portrait','Lettering'],
+    luxury:['Symbolic','Portrait','Lettering','Geometric','Abstract','Surreal','Landscape','Minimal','Dreamlike']};
   const PALETTE=['Black & white','Muted','Vivid','Dark','Luminous','Artist decides'];
   const FLAT=['Canvas','Linen','Wood panel','Paper','Metal','Artist decides'];
   const SURFACE={'Sculpture':['Bronze','Stone','Wood','Ceramic','Resin','Steel','Artist decides'],
@@ -83,28 +85,31 @@ const TOTEHM_ORDER=(()=>{
       <div class="snap-acts"><button type="button" data-gallery>Import from gallery</button><button type="button" data-remove hidden>Remove</button></div>
       <input type="file" accept="image/*" capture="environment" hidden><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
       <p class="tz-note" data-photo-note role="status"></p></div>`;
+    /* Le questionnaire se laisse aussi ouvert que le membre le veut ; trois réponses comptent d'abord. */
+    const OPEN='<p class="hint">Leave this as open as you like. The piece, its style and your budget matter most.</p>';
+    const style=`<h2>Choose an artistic style</h2><p class="hint">It guides the artist. The interpretation stays free.</p>${tiles('direction','Artistic style','direction',DIRECTION[kind])}`;
     if(luxury){
-      P.piece.innerHTML=`<p class="promise">Hand-painted on your luxury piece.</p>
+      P.piece.innerHTML=`<h2>Your luxury piece</h2>${OPEN}
         ${tiles('brand','House','',brands,{cls:'is-house'})}
         ${tiles('item','Your piece','piece',pieces,{cls:'is-piece',minor:6})}
         <p class="legal">Independent artistic customization service. TOTEHM is not affiliated with, endorsed by or sponsored by Hermès, Gucci or Louis Vuitton.</p>`;
       P.photo.innerHTML=`<h2>Show us your piece</h2>${line('model','Model, year',60)}
         ${snap('support','Snap a piece','Snap a piece, take a photo')}<div class="spec" data-rail></div>`;
-      P.direction.innerHTML=`<h2>Choose an artistic direction</h2>${tiles('direction','Artistic direction','direction',DIRECTION)}
+      P.direction.innerHTML=`${style}
         <h2>Where should it live?</h2><div data-zone></div>`;
       P.artist.innerHTML=`<h2>Artist, budget and place</h2>${tiles('artist_choice','Artist','artist',['studio','known','local'])}
         <div data-known hidden>${line('artist','Artist name')}</div>${money}${line('place','City, country',240,'address-level2')}`;
     }else{
-      P.piece.innerHTML=`<p class="promise">An original artwork created from your TOTEHM.</p>
+      P.piece.innerHTML=`<h2>Your artwork</h2>${OPEN}
         ${tiles('format','Format','work',formats,{cls:'is-work',minor:4})}<div data-size-box hidden></div>`;
-      P.direction.innerHTML=`<h2>Choose an artistic direction</h2>${tiles('direction','Artistic direction','direction',DIRECTION)}`;
+      P.direction.innerHTML=style;
       P.artist.innerHTML=`<h2>Who creates it?</h2>${tiles('artist_choice','Artist','artist',['known','local'],{cls:'is-pair'})}
         <div data-known hidden>${line('artist','Artist name')}</div>
         <p class="hint">Name the artist you have in mind, or let TOTEHM look for one near you.</p>`;
       P.place.innerHTML=`<h2>Budget and place</h2>${money}${line('place','City, country',240,'address-level2')}
         ${tiles('setting','Where it will live','place',['Indoors','Outdoors'],{cls:'is-pair'})}`;
     }
-    P.taste.innerHTML='<h2>Make it yours</h2><p class="hint">Everything here is optional.</p><div class="spec" data-rail></div>';
+    P.taste.innerHTML='<h2>Say more, or let the artist surprise you</h2><p class="hint">Everything here is optional. The less you say, the freer the artist.</p><div class="spec" data-rail></div>';
     P.name.innerHTML=`<h2>Name your piece</h2><div class="plate-stage">
         <label class="plate" data-finish="${luxury?'terracotta':'brass'}"><span class="plate-name"><b data-epoch></b><input data-key="signature" name="signature" aria-label="Creation name" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span><span class="plate-mark">${MARK}</span></label>
         ${['right','left','bottom','top'].map(side=>`<i class="plate-grip" data-grip="${side}" aria-hidden="true"></i>`).join('')}
@@ -114,6 +119,7 @@ const TOTEHM_ORDER=(()=>{
         <label>Height<input type="range" data-key="plaque_height" name="plaque_height" min="${high[0]}" max="${high[1]}" step="1" aria-label="Plaque height in millimetres"></label></div>
       <p class="hint">The name is engraved on the plaque. Tap it to write, pull its edges to size it.</p>`;
     P.review.innerHTML=`<form novalidate><h2>Your request</h2><div class="atelier-report"></div>
+      <div class="freedom"><h3>An artistic interpretation</h3><p>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p><p>You approve the quote before work begins.</p></div>
       <p class="tz-note" data-right role="status"></p>
       <a class="quiet" href="https://www.higher.boutique/paper" data-paper hidden>Discover TOTEHM Paper</a>
       <button type="button" class="quiet" data-see-requests hidden>Open My requests</button>
@@ -126,18 +132,69 @@ const TOTEHM_ORDER=(()=>{
     let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0,checked=null,timer=0,signatureRun=0;
     const touch=()=>changed(kind);
 
-    /* ── LES DIMENSIONS, à l'échelle d'une personne d'1,70 m ── */
+    /* ── LES DIMENSIONS ── */
     const number=v=>{const n=Number(String(v||'').replace(',','.'));return Number.isFinite(n)&&n>0&&n<=2000?n:0;};
     const sizeText=()=>{const {h,w,d}=data.size||{};return number(h)&&number(w)?'H '+number(h)+' × W '+number(w)+(number(d)?' × D '+number(d):'')+' cm':'';};
-    function scale(){
-      const {h,w}=data.size||{},H=number(h),W=number(w),top=Math.max(170,H+20),wide=W+90,k=Math.min(130/top,280/Math.max(wide,1));
-      const x=(300-wide*k)/2,ground=140,person=170*k,px=x+(W+50)*k,y=Math.max(ground-H*k-(luxury?0:Math.max(0,(150-H)*k)/1.4),8);
-      return `<svg class="spec-scale" viewBox="0 0 300 146" role="img" aria-label="${H&&W?'Your piece next to a person 170 cm tall':'A person 170 cm tall'}">
-        <path d="M10 ${ground}H290" stroke="#3a3a42"/>
-        <g fill="#55555f"><circle cx="${px+18*k}" cy="${ground-person+12*k}" r="${12*k}"/><path d="M${px} ${ground-person+30*k}q${18*k} ${-9*k} ${36*k} 0l${-3*k} ${62*k}l${-5*k} ${78*k}h${-8*k}l${-2*k} ${-70*k}l${-2*k} ${70*k}h${-8*k}l${-5*k} ${-78*k}Z"/></g>
-        ${H&&W?`<rect x="${x}" y="${y}" width="${W*k}" height="${H*k}" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-width="1.2"/>`:''}</svg>`;
+    /* L'OBJET GRANDIT : la pièce choisie, dessinée à l'échelle. On tire son coin, elle suit le doigt ; on écrit un chiffre, elle y va.
+       Tant qu'on n'y touche pas, elle reste grise, à une taille courante, et rien n'est demandé à l'artiste. */
+    const ART=TOTEHM_ART.size,sizer=document.createElement('div');sizer.className='sizer';
+    sizer.innerHTML=`<div class="size-stage"><svg class="ill size-view" viewBox="0 0 320 216" role="img"></svg><button type="button" class="size-grip" aria-label="Pull to make it grow. Arrow keys work too."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M10 8H16V14"/></svg></button></div>
+      <div class="size-says"><p class="hint" data-size-says></p><button type="button" class="quiet" data-size-open hidden>Leave its size open</button></div>
+      <div class="spec-size">${[['h','Height'],['w','Width'],['d','Depth']].map(([k,l])=>`<label class="say"><span>${l}</span><input class="say-in" data-size="${k}" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="done"><i>cm</i></label>`).join('')}</div>`;
+    const view=sizer.querySelector('.size-view'),pullKey=sizer.querySelector('.size-grip'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+    let drawn=null,growth=0,pulled=null;
+    const subject=()=>(luxury?data.item:data.format)||'Handbag',isPainting=()=>/painting$/.test(data.format||'');
+    /* Un seul côté écrit : l'autre suit les proportions du dessin, à l'écran seulement. */
+    function target(){
+      const name=subject(),[rh,rw]=ART.rest(name),{h,w,d}=data.size||{},H=number(h)||(number(w)?number(w)*rh/rw:rh),W=number(w)||(number(h)?number(h)*rw/rh:rw);
+      return {name,h:H,w:W,d:number(d),k:pulled?pulled.k:ART.camera(name,H,W)};
     }
-    const sizeBox=()=>scale()+`<div class="spec-size">${[['h','Height'],['w','Width'],['d','Depth']].map(([k,l])=>`<label class="say"><span>${l}</span><input class="say-in" data-size="${k}" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="done"><i>cm</i></label>`).join('')}</div>`;
+    function show(s){
+      drawn=s;const out=ART.scale(s.name,s.h,s.w,s.d,s.k);
+      view.innerHTML=out.svg;pullKey.style.left=out.grip[0]/3.2+'%';pullKey.style.top=out.grip[1]/2.16+'%';
+      view.setAttribute('aria-label',(shorter[s.name]||s.name)+' next to '+out.beside+(sizeText()?', '+sizeText():''));
+    }
+    function grow(at=drawn){
+      cancelAnimationFrame(growth);growth=0;
+      const to=target(),said=!!(data.size?.h||data.size?.w||data.size?.d);
+      sizer.classList.toggle('is-said',said);sizer.querySelector('[data-size-open]').hidden=!said;
+      const says=sizer.querySelector('[data-size-says]');says.classList.toggle('is-out',said);says.textContent=luxury?'Pull it until it is your piece, or leave its size open.':'Pull it and it grows, or leave its size to the artist.';
+      if(!at||pulled||calm.matches||!sizer.isConnected){show(to);return;}
+      if(['h','w','d','k'].every(p=>Math.abs(at[p]-to[p])<.01)){show(to);return;}
+      const from={...at},t0=performance.now();
+      const tick=now=>{const p=Math.min(1,(now-t0)/520),e=1-(1-p)**4,mix=q=>from[q]+(to[q]-from[q])*e;
+        show({name:to.name,h:mix('h'),w:mix('w'),d:mix('d'),k:mix('k')});growth=p<1?requestAnimationFrame(tick):0;};
+      show({...from,name:to.name});growth=requestAnimationFrame(tick);
+    }
+    /* Une taille est celle d'UN objet : `of` le retient. Une peinture qui grandit change de format, sa touche s'allume. */
+    function measured(size){
+      data.size=size.h||size.w||size.d?{...size,of:subject()}:{};
+      const h=number(size.h),w=number(size.w);
+      if(!luxury&&isPainting()&&h&&w){const name=ART.paintingOf(h,w);if(name!==data.format){data.format=data.size.of=name;redraw();return;}}
+      grow();paint();
+    }
+    const spot=e=>{const r=view.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*216];};
+    pullKey.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+    pullKey.onpointerdown=e=>{
+      e.stopPropagation();cancelAnimationFrame(growth);const t=target();show(t);
+      const [x,y]=spot(e),[gx,gy]=ART.scale(t.name,t.h,t.w,t.d,t.k).grip;
+      pulled={k:t.k,dx:gx-x,dy:gy-y,like:[t.h,t.w],moved:false};pullKey.setPointerCapture(e.pointerId);sizer.classList.add('is-pulled');
+    };
+    pullKey.onpointermove=e=>{
+      if(!pulled)return;const [x,y]=spot(e),out=ART.pull(subject(),x+pulled.dx,y+pulled.dy,pulled.k,pulled.like);
+      if(!pulled.moved&&out.h===Math.round(drawn.h/out.step)*out.step&&out.w===Math.round(drawn.w/out.step)*out.step)return;
+      pulled.moved=true;measured({...data.size,h:String(out.h),w:String(out.w)});
+    };
+    pullKey.onpointerup=pullKey.onpointercancel=()=>{if(!pulled)return;const {moved}=pulled;pulled=null;sizer.classList.remove('is-pulled');grow();if(moved)touch();};
+    pullKey.addEventListener('keydown',e=>{
+      const by={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowRight:[0,1],ArrowLeft:[0,-1]}[e.key];if(!by)return;
+      e.preventDefault();e.stopPropagation();
+      const t=target(),step=ART.step(t.name)*(e.shiftKey?10:1),on=(v,n)=>String(Math.max(step,Math.round((v+n*step)*2)/2));
+      measured({...data.size,h:on(t.h,by[0]),w:on(t.w,by[1])});touch();
+    });
+    sizer.querySelector('[data-size-open]').onclick=()=>{measured({});touch();pullKey.focus({preventScroll:true});};
+    /* Chaque fois qu'il arrive à l'écran, l'objet part plus petit et prend sa taille : on comprend qu'il grandit. */
+    const settled=()=>{const t=target();grow({...t,h:t.h*.55,w:t.w*.55});};
 
     /* ── UNE RÉPONSE, DITE ── */
     function said(key){
@@ -158,16 +215,17 @@ const TOTEHM_ORDER=(()=>{
       const keys=host.firstChild,facing=host.lastChild;
       function face(){
         const t=topics().find(x=>x.key===topic);
-        references.isConnected&&facing.contains(references)&&references.remove();
+        for(const kept of [references,sizer])if(facing.contains(kept))kept.remove();
         facing.hidden=!t;facing.replaceChildren();
         if(t){
           facing.setAttribute('aria-label',t.label);
           facing.innerHTML=t.options?tiles(t.key,t.label,t.set,t.options,{cls:'is-swatch'}):
-            t.key==='size'?sizeBox():
+            t.key==='size'?'':
             t.key==='worth'?say('Current value in €','<input class="say-in" data-key="worth" placeholder=" " maxlength="12" inputmode="numeric" autocomplete="off" enterkeyhint="done">'):
             t.key==='date'?say('Needed by',`<input class="say-in" type="date" data-key="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}">`):
             t.key==='idea'?say('Colours, mood, what matters, what to avoid','<textarea class="say-in" data-key="idea" rows="2" maxlength="800" placeholder=" "></textarea>'):'';
           if(t.key==='reference')facing.append(references);
+          if(t.key==='size'){facing.append(sizer);settled();}
         }
         paint();
       }
@@ -199,7 +257,7 @@ const TOTEHM_ORDER=(()=>{
 
     /* ── L'ÉCRAN DIT CE QUE `data` CONTIENT ── */
     const ruler=document.createElement('canvas').getContext('2d');
-    const wide=(value,size)=>{ruler.font='400 '+size+'px Quantico,sans-serif';return Math.ceil(ruler.measureText(value).width)+2;};
+    const wide=(value,size,family='Quantico,sans-serif')=>{ruler.font='400 '+size+'px '+family;return Math.ceil(ruler.measureText(value).width)+2;};
     const growing=el=>{if(CSS.supports('field-sizing','content'))return;el.style.height='auto';el.style.height=el.scrollHeight+'px';};
     function paint(){
       for(const group of all('[data-tiles]')){
@@ -214,7 +272,7 @@ const TOTEHM_ORDER=(()=>{
       }
       for(const el of all('[data-size]'))if(document.activeElement!==el)el.value=data.size?.[el.dataset.size]||'';
       for(const el of all('[data-known]'))el.hidden=data.artist_choice!=='known';
-      const budget=input('budget');budget.style.width=wide(budget.value||'0',30)+'px';
+      const budget=input('budget');budget.style.width=wide(budget.value||'0',30,getComputedStyle(budget).fontFamily)+'px';
       for(const el of all('[data-step="-1"]'))el.disabled=!(Number(String(data.budget).replace(',','.'))>floor);
       for(const r of Object.values(rails))r.label();
     }
@@ -222,19 +280,20 @@ const TOTEHM_ORDER=(()=>{
     /* La zone se dessine sur la pièce choisie ; la matière et la technique suivent le format. */
     function redraw(){
       if(luxury&&zoneOf!==(data.item||'')){
-        zoneOf=data.item||'';const parts=TOTEHM_ART.zonesOf(zoneOf);
+        zoneOf=data.item||'';if(zoneOf&&data.size?.of&&data.size.of!==zoneOf)data.size={};const parts=TOTEHM_ART.zonesOf(zoneOf);
         data.zone=(data.zone||[]).filter(z=>parts.includes(z));
         P.direction.querySelector('[data-zone]').innerHTML=`<div class="tiles is-swatch" data-tiles="zone" data-many role="group" aria-label="Where to paint">${parts.map(z=>`<button type="button" class="tile" data-value="${z}" aria-pressed="false">${TOTEHM_ART.zone(zoneOf,z)}<span>${z}</span></button>`).join('')}</div>`;
       }
       if(!luxury&&formatOf!==(data.format||'')){
         formatOf=data.format||'';
+        if(formatOf&&data.size?.of&&data.size.of!==formatOf)data.size={};
         for(const t of topicsOf(kind,'taste',data.format))if(t.options&&data[t.key]&&!t.options.includes(data[t.key]))delete data[t.key];
         if(/Sculpture|mural/.test(formatOf))delete data.frame;
         const box=P.piece.querySelector('[data-size-box]');
-        box.hidden=!formatOf;if(formatOf&&!box.childElementCount)box.innerHTML='<h2>Its dimensions</h2>'+sizeBox();
+        box.hidden=!formatOf;if(formatOf&&!box.childElementCount){box.innerHTML='<h2>Its size</h2>';box.append(sizer);settled();}
         rails.taste.draw();
       }
-      for(const old of all('.spec-scale'))old.outerHTML=scale();
+      if(sizer.isConnected)grow();
       paint();
     }
     for(const root of panels){
@@ -255,8 +314,7 @@ const TOTEHM_ORDER=(()=>{
       });
       root.addEventListener('input',e=>{
         const el=e.target;
-        if(el.dataset.size){el.value=el.value.replace(/[^\d.,]/g,'');data.size={...data.size,[el.dataset.size]:el.value};
-          for(const old of all('.spec-scale'))old.outerHTML=scale();}
+        if(el.dataset.size){el.value=el.value.replace(/[^\d.,]/g,'');const size={...data.size,[el.dataset.size]:el.value};data.size=size.h||size.w||size.d?{...size,of:subject()}:{};grow();}
         else if(el.dataset.key){
           const key=el.dataset.key;
           if(key==='budget')el.value=el.value.replace(/[^\d.,]/g,'');
@@ -268,6 +326,7 @@ const TOTEHM_ORDER=(()=>{
         }else return;
         paint();touch();
       });
+      root.addEventListener('change',e=>{if(e.target.dataset.size){measured({...data.size});touch();}});
       root.addEventListener('keydown',e=>{
         if(e.key!=='Enter'||!e.target.matches('input:not([type=date]),textarea')||e.target.dataset.key==='idea')return;
         e.preventDefault();e.target.blur();
@@ -355,7 +414,8 @@ const TOTEHM_ORDER=(()=>{
       const sized=()=>{const {h,w,d}=data.size||{};return (h||w||d)&&(!sizeText()||(d&&!number(d)))?['Enter a height and a width in centimetres.','size']:null;};
       if(step==='piece')return luxury?(brands.includes(data.brand)?null:['Choose a house.']):(formats.includes(data.format)?sized():['Choose a format.']);
       if(step==='photo')return pending?['Preparing your photo…']:!photos.has('support')?['Add a photo of your piece.']:sized();
-      if(step==='element')return source.selection()?null:['Choose your Element.'];
+      if(step==='direction')return data.direction?null:['Choose an artistic style.'];
+      if(step==='element')return source.selection()?null:[luxury?'Choose a Story.':'Choose a Vision.'];
       if(step==='taste')return pending?['Preparing your photo…']:data.date&&data.date<=new Date().toISOString().slice(0,10)?['Choose a later date.','date']:null;
       if(step==='artist')return !data.artist_choice?['Choose how to find your artist.']:data.artist_choice==='known'&&text('artist').length<2?['Enter the artist’s name.']:luxury?amount()||near():null;
       if(step==='place')return amount()||near();
@@ -377,7 +437,7 @@ const TOTEHM_ORDER=(()=>{
     function brief(){
       const lines=[],out={artist_choice:data.artist_choice},local=data.artist_choice==='local';
       const add=(label,value)=>{if(value)lines.push(label+': '+value);};
-      add('Direction',said('direction'));
+      add('Style',said('direction'));
       if(luxury){
         out.brand=data.brand;const item=[data.item,text('model')].filter(Boolean).join(' · ');if(item)out.item=item;
         add('Zone',said('zone'));add('Material',said('material'));add('Condition',said('condition'));add('Size',sizeText());add('Value',said('worth'));
@@ -418,7 +478,7 @@ const TOTEHM_ORDER=(()=>{
         if(main)body.append(main);
         for(const [name,value] of rows||[]){if(!value)continue;const row=document.createElement('p');row.className='spec-row';
           const head=document.createElement('span');head.textContent=name;row.append(head,value);body.append(row);}
-        if(!body.childNodes.length){body.classList.add('is-empty');body.textContent='No preference';}
+        if(!body.childNodes.length){body.classList.add('is-empty');body.textContent='Left to the artist';}
         const edit=document.createElement('button');edit.type='button';edit.className='tz-review-edit';edit.setAttribute('aria-label','Edit '+label);edit.onclick=()=>go(step);
         cell.append(title,body,edit);report.append(cell);return body;
       };
@@ -426,17 +486,18 @@ const TOTEHM_ORDER=(()=>{
       if(luxury){
         slot('piece','Piece',TOTEHM_ART.draw('piece',data.item),null,[data.brand,data.item].filter(Boolean).join(' · ')||'Choose a house');
         picture(slot('photo','Photo',null,[['Model',text('model')],['Material',said('material')],['Condition',said('condition')],['Size',sizeText()],['Value',said('worth')]]),'support','Your piece');
-        slot('direction','Direction',TOTEHM_ART.draw('direction',data.direction),[['Style',said('direction')],['Zone',said('zone')]]);
+        slot('direction','Style',TOTEHM_ART.draw('direction',data.direction),[['Zone',said('zone')]],said('direction')||'Choose a style');
       }else{
         slot('piece','Artwork',TOTEHM_ART.draw('work',data.format),[['Dimensions',sizeText()]],data.format||'Choose a format');
-        slot('direction','Direction',TOTEHM_ART.draw('direction',data.direction),[['Style',said('direction')]]);
+        slot('direction','Style',TOTEHM_ART.draw('direction',data.direction),null,said('direction')||'Choose a style');
       }
-      const box=slot('element','Element',null,null,selection?'':'Choose an Element');
+      const box=slot('element',luxury?'My Story':'My Vision',null,null,selection?'':luxury?'Choose a Story':'Choose a Vision');
       if(selection){
-        box.classList.remove('is-empty');box.innerHTML=source.boxHTML(selection.project.box,selection.project.matter);
-        for(const media of selection.editor.selectedPhotos())selection.editor.photoUrl(media).then(src=>{
-          if(run!==reviewRun||!src)return;
-          const img=new Image();img.src=src;img.alt='Selected media';img.className='tz-review-image';box.append(img);
+        box.classList.remove('is-empty');box.innerHTML=source.sheet(selection.project.box,selection.project.matter);
+        selection.photos().then(list=>{
+          if(run!==reviewRun||!list.length)return;
+          const row=document.createElement('div');row.className='lien-rang';box.append(row);
+          for(const x of list){const pic=source.picture(x);pic.title=x.txt;row.append(pic);}
         });
       }
       const taste=slot('taste','Preferences',null,[['Colours',said('palette')],['Technique',said('technique')],['Surface',said('surface')],['Frame',said('frame')],['Idea',text('idea')],['Needed by',said('date')]]);
@@ -464,7 +525,6 @@ const TOTEHM_ORDER=(()=>{
       for(const step of path){const message=validate(step);if(message)return fail(message,step);}
       const selection=source.selection(),startUid=uid,version=revision,name=text('signature'),full=epoch()+name;
       const amount=CREATION_BUDGET.parse(kind,text('budget')),body=brief(),box=selection.project.box;
-      body.shots=[...selection.project.shots];
       const pick=selection.project.matter.map(item=>({...item}));
       const artist=data.artist_choice==='known'?text('artist'):null;
       busy=action.disabled=true;plan.setAttribute('aria-busy','true');note.textContent='Checking your request…';
@@ -492,6 +552,10 @@ const TOTEHM_ORDER=(()=>{
           }
           body[role]={path:file,width:photo.width,height:photo.height};
         }
+        /* Les Spots et les médias choisis ailleurs dans le TOTEHM rejoignent la box avant l'envoi. */
+        if(selection.project.links.length)note.textContent='Linking your Spots and media…';
+        body.shots=await within(selection.settle(),90000);
+        if(!valid())return;
         note.textContent='Sending your request…';asked=true;
         const {data:result,error}=await sb.rpc('totehmization_submit_v2',{p_kind:kind,p_box_kind:box.kind,p_box_ref:String(box.ref),
           p_artist:artist,p_budget_cents:amount,p_creation_name:name,p_pick:pick,p_brief:body,
@@ -504,13 +568,13 @@ const TOTEHM_ORDER=(()=>{
           invalid_media:['Check your photo.',luxury?'photo':'taste'],invalid_brief:['Check the details of your piece.','piece'],
           artist_required:['Enter the artist’s name.','artist'],locality_required:['Enter a city and a country.',luxury?'artist':'place'],
           paper_required:['A confirmed TOTEHM Paper is required.'],
-          box_unavailable:['Choose an available Element.','element'],budget_too_low:[CREATION_BUDGET.error(kind),luxury?'artist':'place']
+          box_unavailable:['Choose an available box.','element'],budget_too_low:[CREATION_BUDGET.error(kind),luxury?'artist':'place']
         };
         fail(...(errors[result?.error]||['Your request was not accepted. Check it and try again.']));
         if(result?.error==='active_request')P.review.querySelector('[data-see-requests]').hidden=false;
-      }catch{
+      }catch(error){
         if(!valid())return;
-        if(!asked){fail('Nothing was sent. Check your connection and try again.');return;}
+        if(!asked){fail(error?.message==='links'?'Too many photos for this box. Remove one and try again.':'Nothing was sent. Check your connection and try again.',error?.message==='links'?'element':undefined);return;}
         /* La réponse s'est perdue : on relit mes demandes avant de dire quoi que ce soit. */
         note.textContent='Confirming your request…';
         try{
@@ -536,7 +600,7 @@ const TOTEHM_ORDER=(()=>{
       user(next){if(uid&&next!==uid)reset();uid=next;},
       /* Le brouillon : des réponses, jamais une photo (elles ont leur coffre). */
       snapshot:()=>JSON.parse(JSON.stringify(data)),
-      restore(saved){data={...blank(),...saved,size:{...saved?.size},zone:[...saved?.zone||[]]};zoneOf=formatOf=null;for(const r of Object.values(rails))r.draw();redraw();sign();},
+      restore(saved){data={...blank(),...saved,size:{...saved?.size},zone:[...saved?.zone||[]]};if(!DIRECTION[kind].includes(data.direction))delete data.direction;zoneOf=formatOf=null;for(const r of Object.values(rails))r.draw();redraw();sign();},
       photo(role,record){if(record&&!photos.has(role)&&slots.has(role)){slots.get(role).show(record);touch();}},
       started(){const now=data,empty=blank();return photos.size>0||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(empty[k])&&(Array.isArray(now[k])||typeof now[k]==='object'?Object.values(now[k]).some(Boolean):!!now[k]));}};
   }
