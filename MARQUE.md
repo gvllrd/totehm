@@ -84,7 +84,7 @@ développement personnel, un réseau social classique, une marque streetwear cla
   (nom de la pièce, texte des boxes, noms des vues) ; tout le reste, titres compris, en Futura normal, sans gras (Jost hors des appareils Apple).
   Exceptions : les libellés SOUS les touches de manette sont en Space Mono, capitales, comme sur totehm.com ; sur totehm.space seulement, les phrases d'identité
   (« Materialize your TOTEHM » et la promesse de chaque mode) sont en Quantico gras corail `#fbd5ca`, sans animation. Son encadré TOTEHM est noir, lettres blanches, à peine levé.
-  Une saisie est une box navy au filet blanc, jamais un mot souligné ; un nom gravé reste au centre de son cadre, « 0. » compris.
+  Une saisie est une box navy au filet blanc, noire au filet blanc sur totehm.space (Wah, 25/12), jamais un mot souligné ; un nom gravé reste au centre de son cadre, « 0. » compris.
   Aucun surlignage de texte ou de slogan. L'entrée de totehm.space, Materialize, le Studio et la TOTEHM Card l'appliquent ; les autres pages suivent à leur prochaine retouche.
 - **La TOTEHM Card** (23/12/2026) : une carte numérique noire, la même en recherche, en Discover et pour un Totehm Cloth décodé. Sa seule couleur est celle de la box, au centre ; le TOTEHM s'y déploie.
 - **Icônes des touches en gris.** Le blanc marque le Higher et le logo TOTEHM. Les explications se lisent dans la police de leur niveau,

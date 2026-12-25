@@ -34,6 +34,14 @@ const at = (pg, step) => pg.waitForFunction(s => __totehm_materialize().step ===
 const next = pg => live(pg).locator('.tz-advance:visible').click();
 const choose = (pg, value) => live(pg).locator(`[data-value="${value}"]:visible`).click();
 const field = (pg, key) => live(pg).locator(`[data-key=${key}]:visible`);
+/* UNE touche SELECT dit le mode ; à l'arrivée le défilement ouvre son questionnaire, dedans la même touche en change. */
+async function begin(pg, kind) {
+  const state = () => pg.evaluate(() => { const { mode, inside } = __totehm_materialize(); return { mode, inside }; });
+  if ((await state()).mode !== kind) await pg.click('#mode');
+  if (!(await state()).inside) { await pg.mouse.move(160, 440); await pg.mouse.wheel(0, 200); }
+  await pg.waitForFunction(k => __totehm_materialize().inside && __totehm_materialize().mode === k, kind);
+  assert.equal(await pg.locator('#mode').getAttribute('aria-checked'), String(kind === 'luxury'));
+}
 /* À chaque étape : rien ne déborde, l'encadré n'a pas bougé d'un pixel, la question commence sous lui. */
 const frames = new WeakMap();
 /* Le dossier envoyé est, mot pour mot, celui que tests/fn/creation-v2.mjs fait enregistrer par la vraie fonction SQL. */
@@ -47,9 +55,11 @@ async function steady(app, where) {
   const m = await app.pg.evaluate(() => {
     const r = s => document.querySelector(s).getBoundingClientRect(), v = document.querySelector('.tzv:not([inert])'), hi = r('#hi');
     const wide = [...v.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width && !e.closest('.ill,svg,.plate-scene') && (b.left < -1 || b.right > innerWidth + 1); }).map(e => e.className || e.tagName);
-    return { x:document.documentElement.scrollWidth - innerWidth, vx:v.scrollWidth - v.clientWidth, wide, hi:[hi.x, hi.y, hi.width, hi.height].map(Math.round), centre:Math.abs(hi.x + hi.width / 2 - innerWidth / 2) < 1.5, dessous:v.getBoundingClientRect().top >= hi.bottom - 1 };
+    /* Aucun bleu navy pour saisir : une box de saisie est noire ou grise. */
+    const navy = [...v.querySelectorAll('.say')].filter(e => e.offsetParent).map(e => getComputedStyle(e).backgroundColor).filter(c => { const [r, g, b] = c.match(/\d+/g).map(Number); return b - Math.min(r, g) > 8; });
+    return { navy, x:document.documentElement.scrollWidth - innerWidth, vx:v.scrollWidth - v.clientWidth, wide, hi:[hi.x, hi.y, hi.width, hi.height].map(Math.round), centre:Math.abs(hi.x + hi.width / 2 - innerWidth / 2) < 1.5, dessous:v.getBoundingClientRect().top >= hi.bottom - 1 };
   });
-  assert(m.x <= 0 && m.vx <= 0 && !m.wide.length && m.centre && m.dessous, `${app.w}px ${where} ${JSON.stringify(m)}`);
+  assert(m.x <= 0 && m.vx <= 0 && !m.wide.length && !m.navy.length && m.centre && m.dessous, `${app.w}px ${where} ${JSON.stringify(m)}`);
   if (!frames.has(app)) frames.set(app, m.hi);
   assert.deepEqual(m.hi, frames.get(app), `${app.w}px ${where} : l'encadré reste en place`);
 }
@@ -63,7 +73,7 @@ async function element(app, view = 'vision') {
 }
 async function luxury(app, { house = 'Hermès', name = 'dusk' } = {}) {
   const { pg } = app;
-  await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); await steady(app, 'maison');
+  await begin(pg, 'luxury'); await at(pg, 'piece'); await steady(app, 'maison');
   await next(pg); await live(pg).locator('[data-alert]', { hasText:/./ }).waitFor(); await at(pg, 'piece');
   await choose(pg, house); await choose(pg, 'Handbag'); await app.shot('luxury_1_piece'); await next(pg); await at(pg, 'photo');
   await next(pg); await live(pg).locator('[data-alert]', { hasText:/photo/i }).waitFor(); await at(pg, 'photo');
@@ -82,7 +92,7 @@ async function luxury(app, { house = 'Hermès', name = 'dusk' } = {}) {
 }
 async function artwork(app, { name = 'paris' } = {}) {
   const { pg } = app;
-  await pg.click('#pick [data-mode=artwork]'); await at(pg, 'piece'); await steady(app, 'œuvre');
+  await begin(pg, 'artwork'); await at(pg, 'piece'); await steady(app, 'œuvre');
   await choose(pg, 'Large painting');
   await live(pg).locator('[data-size=h]').fill('200'); await live(pg).locator('[data-size=w]').fill('160,5'); await steady(app, 'dimensions'); await app.shot('artwork_1_piece');
   await next(pg); await at(pg, 'direction'); await choose(pg, 'Abstract'); await app.shot('artwork_2_direction');
@@ -140,7 +150,7 @@ const suites = {
     assert.equal(p.p_brief.format, 'Large painting'); assert.equal(p.p_brief.dimensions, 'H 200 × W 160.5 cm'); assert.equal(p.p_brief.artist_choice, 'known');
     assert.match(p.p_brief.reference.path, /\/reference\//); assert(p.p_brief.brief.includes('Direction: Abstract') && p.p_brief.brief.includes('Location: Paris, France'), p.p_brief.brief);
     for (const alien of ['brand', 'item', 'support', 'preferences']) assert(!(alien in p.p_brief), 'aucun champ Luxury : ' + alien);
-    await pg.click('#mine'); await found(app, ['0.paris', 'Large painting', 'Emmanuelle Levesque', story.text]);
+    await pg.click('#mine'); await pg.locator('#art-requests[open]').waitFor(); await found(app, ['0.paris', 'Large painting', 'Emmanuelle Levesque', story.text]);
     await done(app, 'B · Artworks, du choix à My requests, dimensions, référence et artiste');
   },
   /* M — Le strict nécessaire : tout ce qui est facultatif reste vide et le dossier part quand même */
@@ -160,37 +170,45 @@ const suites = {
   async C(size) {
     const app = await open(size), { pg } = app;
     await pg.goto(space + '/materialize'); await pg.click('#discover');
-    assert.deepEqual(await pg.locator('#discover-room .show').evaluateAll(s => s.map(e => e.dataset.m)), ['artwork', 'luxury']);
-    await pg.locator('#discover-room .show[data-m=artwork] img').first().evaluate(i => i.decode()); await app.shot('discover');
-    await pg.locator('#discover-room>.in>[data-close]').click();
-    await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); await choose(pg, 'Gucci'); await choose(pg, 'Shoes');
+    assert.deepEqual(await pg.locator('#discover-room .piece').evaluateAll(s => s.map(e => [e.dataset.piece, e.innerText.trim().toUpperCase()])), [['art', 'ARTWORKS'], ['bag', 'LUXURY']]);
+    await pg.locator('#discover-room img').evaluateAll(all => Promise.all(all.map(i => i.decode())));
+    assert(await pg.evaluate(() => { const room = document.getElementById('discover-room'); return room.scrollHeight <= room.clientHeight + 1 && [...room.querySelectorAll('.piece')].every(p => { const r = p.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width > 110; }); }), 'les deux pièces tiennent sur un écran');
+    await app.shot('discover'); await pg.locator('#discover-room>.in>[data-close]').click();
+    await begin(pg, 'luxury'); await at(pg, 'piece'); await choose(pg, 'Gucci'); await choose(pg, 'Shoes');
     await next(pg); await at(pg, 'photo'); await field(pg, 'model').fill('Horsebit 1953');
     const before = await live(pg).evaluate(v => { v.scrollTop = 80; return [__totehm_materialize().step, v.scrollTop]; });
-    await pg.click('#side-discover'); await pg.locator('#discover-room .show[data-m=luxury] .piece').click();
-    await pg.locator('#viewer[open] img').waitFor(); await pg.click('#view-pane'); await pg.locator('#view-pane.is-near').waitFor();
-    assert(await pg.evaluate(() => document.querySelector('#view-pane img').getBoundingClientRect().width > innerWidth * .95), 'la loupe agrandit');
-    await pg.click('#viewer [data-close]'); assert(await pg.locator('#discover-room[open]').count());
-    await pg.locator('#discover-room>.in>[data-close]').click();
+    for (const [k, name, box, words] of [['art', '0.road', 'visions', 'This Vision becomes an original artwork.'], ['bag', '0.timekiller', 'stories', 'This Story is painted on a luxury piece.']]) {
+      await pg.click('#discover'); const small = await pg.locator(`.piece[data-piece=${k}] i`).evaluate(e => e.getBoundingClientRect().width);
+      await pg.click(`.piece[data-piece=${k}]`); await pg.locator('#near-room.is-there').waitFor(); assert.equal(await pg.evaluate(() => __totehm_materialize().discover), 'piece'); await app.shot('discover_' + k + '_1');
+      const plate = await pg.locator('#near i').evaluate(e => { const r = e.getBoundingClientRect(); return { w:r.width, seen:r.left > 0 && r.right < innerWidth && r.top > 0 && r.bottom < innerHeight }; });
+      assert(plate.w > small * 1.4 && plate.seen, 'la pièce s’approche, sa plaque à l’écran ' + JSON.stringify([small, plate]));
+      await pg.click('#near'); await pg.locator('.tour.is-near').waitFor(); await app.shot('discover_' + k + '_2');
+      await pg.click('.tour-near'); await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.locator('#lookup .settled27').waitFor(); await pg.waitForTimeout(1200); await app.shot('discover_' + k + '_3');
+      assert.equal(await pg.locator('#lookup').getAttribute('data-view'), box); assert((await pg.locator('#page21').innerText()).includes(words));
+      assert(await pg.evaluate(() => { const b = document.querySelector('#lookup .box27').getBoundingClientRect(), c = document.getElementById('lookup').getBoundingClientRect(); return b.width > c.width * .8 && b.height > 110; }), 'la box tient la première page');
+      await pg.click('#dismiss19'); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
+      await pg.locator('#discover-room>.in>[data-close]').click();
+    }
     assert.deepEqual(await live(pg).evaluate(v => [__totehm_materialize().step, v.scrollTop]), before, 'la même question, à la même hauteur');
     assert.equal(await field(pg, 'model').inputValue(), 'Horsebit 1953');
     await pg.click('#art-back'); await at(pg, 'piece');
     assert.deepEqual(await live(pg).locator('[data-order=luxury] [aria-pressed=true]').evaluateAll(b => b.map(e => e.dataset.value)), ['Gucci', 'Shoes']);
-    await done(app, 'C · Discover montre les deux univers, zoome et rend la question comme elle était');
+    await done(app, 'C · Discover : la pièce, sa plaque, le nom, la Card et sa box ; puis la question comme elle était');
   },
   /* D — Un mode ne contamine jamais l'autre */
   async D(size) {
     const app = await open(size), { pg } = app;
-    await pg.goto(space + '/materialize'); await pg.click('#pick [data-mode=artwork]'); await at(pg, 'piece'); await choose(pg, 'Sculpture');
+    await pg.goto(space + '/materialize'); await begin(pg, 'artwork'); await at(pg, 'piece'); await choose(pg, 'Sculpture');
     await live(pg).locator('[data-size=h]').fill('70'); await live(pg).locator('[data-size=w]').fill('40'); await live(pg).locator('[data-size=d]').fill('30');
     await next(pg); await at(pg, 'direction'); await choose(pg, 'Geometric'); await next(pg); await element(app, 'story');
     const hi = await pg.locator('#hi').boundingBox();
-    await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); assert.equal(new URL(pg.url()).pathname, '/luxury');
+    await begin(pg, 'luxury'); await at(pg, 'piece'); assert.equal(new URL(pg.url()).pathname, '/luxury');
     assert.deepEqual(await pg.locator('#hi').boundingBox(), hi, 'l’encadré ne bouge pas d’un mode à l’autre');
     assert.equal(await live(pg).locator('[aria-pressed=true]:visible').count(), 0, 'Luxury commence vide');
     await choose(pg, 'Louis Vuitton'); await choose(pg, 'Trunk'); await next(pg); await at(pg, 'photo');
     await live(pg).locator('[data-slot=support] input:not([capture])').setInputFiles(PHOTO); await live(pg).locator('[data-slot=support] img:visible').waitFor();
     await next(pg); await at(pg, 'direction'); await choose(pg, 'Lettering'); await choose(pg, 'Whole piece'); await next(pg); await element(app, 'vision');
-    await pg.click('#pick [data-mode=artwork]'); await at(pg, 'element');
+    await begin(pg, 'artwork'); await at(pg, 'element');
     await pg.locator('#art-picked .bp-text', { hasText:story.text }).waitFor();
     await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist'); await choose(pg, 'local'); await next(pg); await at(pg, 'place');
     await next(pg); await at(pg, 'place'); await live(pg).locator('[data-alert]', { hasText:/city/i }).waitFor();
@@ -201,28 +219,27 @@ const suites = {
     assert(!p.p_brief.support);
     for (const alien of ['Louis', 'Trunk', 'Lettering', 'Whole piece', vision.id]) assert(!all.includes(alien), 'rien de Luxury : ' + alien);
     assert.equal(app.log.upload.length, 0);
-    await pg.click('#pick [data-mode=luxury]'); await at(pg, 'element'); await pg.locator('#art-picked .bp-text', { hasText:vision.text }).waitFor();
+    await begin(pg, 'luxury'); await at(pg, 'element'); await pg.locator('#art-picked .bp-text', { hasText:vision.text }).waitFor();
     await done(app, 'D · changer de mode garde les deux questionnaires, chacun chez soi');
   },
   /* E — Molette, clavier, retour du navigateur, rechargement : la navigation de higher.boutique et le brouillon */
   async E(size) {
     const app = await open(size), { pg } = app;
     await pg.goto(space + '/materialize');
-    assert.equal(await pg.locator('#pick [aria-pressed=true]').count(), 0, 'aucun mode choisi d’avance');
-    await pg.click('#fresh'); await pg.locator('#answer', { hasText:'Choose Artworks or Luxury.' }).waitFor();
-    await pg.click('#pick [data-mode=artwork]'); await at(pg, 'piece'); await choose(pg, 'Medium painting');
+    await pg.click('#mine'); await pg.locator('#art-requests[open]').waitFor(); await pg.click('#art-new'); await at(pg, 'piece'); await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on'));
+    await begin(pg, 'artwork'); await at(pg, 'piece'); await choose(pg, 'Medium painting');
     await live(pg).locator('[data-size=h]').fill('90'); await live(pg).locator('[data-size=w]').fill('70');
     const wheel = async dy => { await pg.mouse.move(size[0] / 2, size[1] * .7); for (let i = 0; i < 12; i++) await pg.mouse.wheel(0, dy * 90); };
     await live(pg).evaluate(v => v.scrollTo(0, 1e5)); await pg.waitForTimeout(450); await wheel(1); await at(pg, 'direction'); await pg.waitForTimeout(500);
     await live(pg).evaluate(v => v.scrollTo(0, 0)); await wheel(-1); await at(pg, 'piece'); await pg.waitForTimeout(500);
-    await next(pg); await at(pg, 'direction'); await choose(pg, 'Surreal'); await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); await choose(pg, 'Hermès'); await choose(pg, 'Handbag'); await next(pg); await at(pg, 'photo');
+    await next(pg); await at(pg, 'direction'); await choose(pg, 'Surreal'); await begin(pg, 'luxury'); await at(pg, 'piece'); await choose(pg, 'Hermès'); await choose(pg, 'Handbag'); await next(pg); await at(pg, 'photo');
     await live(pg).locator('[data-slot=support] input:not([capture])').setInputFiles(PHOTO); await live(pg).locator('[data-slot=support] img:visible').waitFor(); await pg.waitForTimeout(500);
     await pg.reload(); await at(pg, 'photo'); await live(pg).locator('[data-slot=support] img:visible').waitFor();
-    await pg.click('#pick [data-mode=artwork]'); await at(pg, 'direction'); assert.equal(await live(pg).locator('[aria-pressed=true]:visible').getAttribute('data-value'), 'Surreal');
+    await begin(pg, 'artwork'); await at(pg, 'direction'); assert.equal(await live(pg).locator('[aria-pressed=true]:visible').getAttribute('data-value'), 'Surreal');
     await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on'));
     assert.equal(new URL(pg.url()).pathname, '/materialize'); await pg.locator('#answer', { hasText:'Your answers are kept.' }).waitFor();
-    await pg.click('#pick [data-mode=luxury]'); await at(pg, 'photo'); await pg.goBack(); await pg.waitForFunction(() => !__totehm_materialize().inside);
-    await pg.click('#fresh'); await pg.getByRole('button', { name:'Start again' }).click(); await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece');
+    await begin(pg, 'luxury'); await at(pg, 'photo'); await pg.goBack(); await pg.waitForFunction(() => !__totehm_materialize().inside);
+    await pg.click('#mine'); await pg.click('#art-new'); await pg.getByRole('button', { name:'Start again' }).click(); await at(pg, 'piece'); assert.equal(await pg.evaluate(() => __totehm_materialize().mode), 'luxury');
     assert.equal(await live(pg).locator('[aria-pressed=true]:visible').count(), 0);
     await done(app, 'E · molette, retour, rechargement et New request : le brouillon tient, et ne s’efface que sur demande');
   },
@@ -258,7 +275,7 @@ const suites = {
       if (url.pathname === '/auth/v1/verify') return { status:200, contentType:'application/json', body:JSON.stringify({ access_token:'test-at', refresh_token:'test-rt', token_type:'bearer', expires_in:3600, user:USER }) };
       return null; } }), { pg } = app;
     await pg.goto(space + '/materialize'); await pg.locator('#conn-bar', { hasText:'CONNECT' }).waitFor();
-    await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); await choose(pg, 'Hermès'); await choose(pg, 'Travel bag'); await next(pg); await at(pg, 'photo');
+    await begin(pg, 'luxury'); await at(pg, 'piece'); await choose(pg, 'Hermès'); await choose(pg, 'Travel bag'); await next(pg); await at(pg, 'photo');
     await live(pg).locator('[data-slot=support] input:not([capture])').setInputFiles(PHOTO); await live(pg).locator('[data-slot=support] img:visible').waitFor(); await next(pg); await at(pg, 'direction'); await choose(pg, 'Portrait'); await choose(pg, 'Whole piece'); await next(pg); await at(pg, 'element');
     await pg.click('#art-login'); await pg.waitForURL(/www\.totehm\.com\/auth/);
     assert.equal(ask.get('client'), 'space'); assert.equal(ask.get('return'), '/luxury');
@@ -288,7 +305,7 @@ Object.assign(suites, {
     for (const file of ['card', 'illustrations']) {
       let lost = 0; const app = await open(size), { pg } = app;
       await app.ctx.route(new RegExp('/' + file + '\\.js(\\?|$)'), r => lost++ < 2 ? r.abort() : r.fallback());
-      await pg.goto(space + '/materialize'); await pg.locator('#conn-bar.is-in').waitFor(); await pg.click('#pick [data-mode=luxury]'); await at(pg, 'piece'); await choose(pg, 'Hermès');
+      await pg.goto(space + '/materialize'); await pg.locator('#conn-bar.is-in').waitFor(); await begin(pg, 'luxury'); await at(pg, 'piece'); await choose(pg, 'Hermès');
       app.log.errors = app.log.errors.filter(e => !/ERR_FAILED|Failed to load/.test(e)); await done(app, 'S · ' + file + '.js perdu deux fois, la page se répare seule');
     }
     let down = true; const app = await open(size), { pg } = app; await app.ctx.route(/\/card\.js/, r => down ? r.abort() : r.fallback());

@@ -507,12 +507,13 @@ body:not([data-tzv="name"]) #tz-nm-note{display:none}
 .spec-scale{display:block;width:min(100%,320px);height:auto;margin:0 auto}
 [data-size-box]{display:grid;gap:10px;width:100%}
 .spec-size{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-/* UNE SAISIE EST UNE BOX (Wah, 23/12) : jamais un trait sous un mot. La question remplit la box vide, puis coiffe la réponse. */
-.say{position:relative;display:block;width:min(100%,380px);margin:0 auto;padding:10px 16px 12px 17px;background:#26264d;border-left:2px solid #6d6d9c;
+/* UNE SAISIE EST UNE BOX, NOIRE ICI (Wah, 25/12) : aucun bleu navy pour saisir une réponse sur totehm.space. La question remplit la box vide, puis
+   coiffe la réponse ; le filet blanc dit qu'elle est remplie. */
+.say{position:relative;display:block;width:min(100%,380px);margin:0 auto;padding:10px 16px 12px 17px;background:#151518;border-left:2px solid #5d5d66;
   text-align:left;color:#fff;cursor:text;transition:background-color .2s,border-color .2s}
-.say:has(.say-in:not(:placeholder-shown)),.say-money{background:#333366;border-color:#fff}
-.say:focus-within{background:#3c3c78;border-color:#fff}
-.say>span{display:block;width:76.9%;pointer-events:none;font:400 13px/1.4 Futura,'Futura PT',Jost,sans-serif;color:#c3c3e2;transform-origin:0 0;transition:transform .2s cubic-bezier(.22,.7,.2,1),color .2s}
+.say:has(.say-in:not(:placeholder-shown)),.say-money{background:#1d1d21;border-color:#fff}
+.say:focus-within{background:#29292e;border-color:#fff}
+.say>span{display:block;width:76.9%;pointer-events:none;font:400 13px/1.4 Futura,'Futura PT',Jost,sans-serif;color:#b8b8c2;transform-origin:0 0;transition:transform .2s cubic-bezier(.22,.7,.2,1),color .2s}
 .say:has(.say-in:placeholder-shown):not(:focus-within)>span{transform:translateY(13px) scale(1.3);color:#fff;white-space:nowrap}
 .say-in{display:block;width:100%;min-height:28px;margin:0;padding:2px 0 0;border:0;border-radius:0;background:none;outline:none;resize:none;overflow:hidden;field-sizing:content;
   color:#fff;caret-color:#fff;font:400 18px/1.42 Quantico,sans-serif;color-scheme:dark;overflow-wrap:anywhere}
@@ -522,16 +523,16 @@ input.say-in{field-sizing:fixed}
 .spec-size .say{width:100%;padding-right:32px}
 .spec-size .say>span{width:86.9%}
 .spec-size .say:has(.say-in:placeholder-shown):not(:focus-within)>span{transform:translateY(13px) scale(1.15)}
-.say i{position:absolute;right:10px;bottom:14px;font:400 13px/1.4 Futura,'Futura PT',Jost,sans-serif;color:#c3c3e2}
+.say i{position:absolute;right:10px;bottom:14px;font:400 13px/1.4 Futura,'Futura PT',Jost,sans-serif;color:#b8b8c2}
 .say-money{padding:12px 14px 16px;cursor:default}
 .say-money>span{width:auto;text-align:center}
 .say-money>div{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .say-money .k2{--k2-d:44px;color:#fff}
 .say-money .k2:disabled{opacity:.32}
 .say-money label{display:flex;align-items:baseline;justify-content:center;flex:1;min-width:0;gap:4px;cursor:text;font:400 30px/1.3 Quantico,sans-serif;color:#fff}
-.say-money label i{position:static;font:inherit;color:#c3c3e2}
+.say-money label i{position:static;font:inherit;color:#b8b8c2}
 .say-money input{max-width:100%;padding:0;border:0;border-radius:0;background:none;outline:none;color:inherit;caret-color:#fff;font:inherit}
-.say-money .k2{--key-color:#45457f}
+.say-money .k2{--key-color:#55555f}
 .spec button:focus-visible,.spec-rail button:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .creation>[data-known]:not([hidden]){width:100%}
 /* LE RÉCAPITULATIF : chaque case ramène à sa question. */
@@ -604,10 +605,10 @@ input.say-in{field-sizing:fixed}
 /* ══ fin Présentation de la demande artistique ══ */
 </style>
 <style>
-/* TOTEHM.SPACE, UNE SEULE PAGE : la promesse, l'encadré TOTEHM, le sélecteur Artworks / Luxury, puis le questionnaire du mode
-   choisi, au même endroit. Aucun mode n'est choisi d'avance. La navigation est celle de higher.boutique : l'encadré monte, les
-   vues arrivent en losange autour de lui, au défilement. Quantico gras corail pour les promesses de la plateforme ; Quantico et
-   Mono pour le TOTEHM et ce que le membre saisit ; Futura pour le reste. */
+/* TOTEHM.SPACE, UNE SEULE PAGE. L'arrivée est celle de higher.boutique : l'encadré TOTEHM, une rangée de touches PS2, le vide.
+   UNE touche SELECT porte les deux modes, Artworks et Luxury. Au défilement, l'encadré et ses touches montent, le questionnaire
+   du mode choisi arrive dessous ; la même touche en change. L'encadré reste noir partout. Quantico gras corail pour les promesses
+   de la plateforme ; Quantico et Mono pour le TOTEHM et ce que le membre saisit ; Futura pour le reste. */
 @font-face{font-family:'Space Mono';src:url(/assets/materialize/space.woff2);font-display:swap}
 @font-face{font-family:'Space Mono';src:url(/assets/materialize/space-bold.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Quantico;src:url(/assets/materialize/quant.woff2);font-display:swap}
@@ -624,15 +625,14 @@ body.is-atelier,body.is-room{overflow:hidden}
 a{color:inherit;text-underline-offset:.3em}
 :focus-visible{outline:1px solid #fff;outline-offset:3px}
 /* ── L'ENTRÉE ── */
-main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;
-  padding:calc(max(12px,env(safe-area-inset-top)) + 58px) 16px 52px}
-h1{margin:clamp(14px,8svh,84px) 0 0;font:700 clamp(19.5px,6.15vw,40px)/1.15 Quantico,sans-serif;color:var(--coral)}
-.lead{margin:10px 0 0;max-width:34ch;font-size:16px;line-height:1.45;color:#b8b8c2;text-wrap:balance}
-#place{flex:none;display:grid;place-items:center;width:100%;margin-top:clamp(26px,6svh,60px)}
-#anchor{position:relative;z-index:40;display:grid;justify-items:center;gap:10px;width:max-content;max-width:100%}
+main{position:relative;height:100vh;height:100svh;min-height:380px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+h1{margin:max(62px,calc(33svh - 86px)) 0 0;font:700 clamp(19.5px,6.15vw,34px)/1.15 Quantico,sans-serif;color:var(--coral)}
+#place{flex:none;display:grid;place-items:center;width:100%;margin-top:clamp(20px,4svh,34px)}
+#anchor{position:relative;z-index:40;display:grid;justify-items:center;gap:26px;width:max-content;max-width:100%}
 #anchor::before{content:'';position:absolute;z-index:-1;left:50%;top:-64px;width:min(100vw,640px);height:230px;translate:-50% 0;pointer-events:none;
   background:radial-gradient(closest-side,#ffffff1c,#ffffff0d 50%,transparent)}
-body.is-atelier #anchor{position:fixed;top:var(--tz-higher-top);left:0;right:0;width:max-content;margin-inline:auto}
+body.is-atelier #anchor{position:fixed;top:var(--tz-higher-top);left:0;right:0;gap:10px;width:max-content;margin-inline:auto}
 body.is-atelier #anchor::before{opacity:.6}
 .home{transition:opacity .32s ease,visibility 0s}
 body.is-atelier .home{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
@@ -664,44 +664,48 @@ body.is-atelier .home{opacity:0;visibility:hidden;transition:opacity .2s ease,vi
   color:#fff;caret-color:currentColor;font:400 23px/1 Quantico,sans-serif;text-transform:lowercase;-webkit-user-select:text;user-select:text}
 #name::-webkit-search-cancel-button{display:none}
 #sl-name{color:#fff;font:400 19px/1 var(--say)}
-/* LE SÉLECTEUR : deux touches SELECT, aucune enfoncée à l'arrivée ; la choisie s'allume. */
-#pick{display:flex;justify-content:center;gap:clamp(14px,6vw,30px)}
-#pick .k2r{min-width:66px;min-height:46px;padding:4px 2px 5px;gap:7px;--k2r-w:40px;--k2r-h:19px;touch-action:manipulation}
-#pick .k2l,.dock .k2l,#side-discover .k2l{font-size:11px;letter-spacing:.08em;color:#d0d0d8;opacity:1}
-:is(#pick,.dock) .k2r .k2k,#side-discover .k2k{background:linear-gradient(#5a5a65 0,#36363e 42%,#202026)}
-#pick .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55);transition:transform .12s ease,box-shadow .12s ease,background .24s ease}
-#pick .k2r:is(:active,.is-press) .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
-#pick [aria-pressed=true] .k2k{transform:translateY(2px);background:linear-gradient(#54548f,#333366 60%,#26264f);box-shadow:inset 0 1px 0 #ffffff42,0 1px 0 #15152e,0 0 14px #5656a86b}
-#pick [aria-pressed=true] .k2l{color:#fff;font-weight:700}
-#pick.is-calling .k2k{animation:se-call .56s ease-in-out 2 alternate}
-@keyframes se-call{to{filter:brightness(2.1)}}
-#answer{min-height:24px;margin:16px 0 0;max-width:36ch;font-size:15px;line-height:1.5;color:#c3c3cc}
+/* LA RANGÉE DE HIGHER : START Discover, SELECT Artworks · Luxury, SELECT Decode, et la touche qui retourne l'encadré.
+   Au défilement elle monte avec l'encadré : Discover à gauche, le mode au centre, l'information à droite. */
+#keys{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4.6vw,26px);max-width:100%}
+#keys .k2r{min-width:44px;min-height:46px;padding:4px 2px 5px;gap:7px;touch-action:manipulation}
+#keys .is-select{--k2r-w:34px;--k2r-h:18px}
+#keys .k2l{font-size:10.5px;letter-spacing:.06em;color:#d0d0d8;opacity:1}
+#keys .k2k{background:linear-gradient(#5a5a65 0,#36363e 42%,#202026)}
+#keys .is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55);transition:transform .12s ease,box-shadow .12s ease}
+#keys .is-select:is(:active,.is-press) .k2k,#decode[aria-pressed=true] .k2k{transform:translateY(3px) scaleY(.82);filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+#mode .k2l{display:flex;gap:9px;color:#8a8a92}
+#mode [data-m]{transition:color .2s}
+#mode [data-m]::after{content:attr(data-m);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700}
+#mode[aria-checked=false] [data-m=Artworks],#mode[aria-checked=true] [data-m=Luxury]{color:#fff;font-weight:700}
+#side{display:none;align-items:center;gap:10px}
+body.is-atelier #keys{display:grid;grid-template-columns:1fr auto 1fr;width:min(100vw - 28px,540px)}
+body.is-atelier #keys>:is(#decode,#mine){display:none}
+body.is-atelier #discover{justify-self:start}
+body.is-atelier #side{display:flex;justify-self:end}
+#map{display:flex;align-items:center;gap:6px;color:#a3a3ad;font:400 11px/1 'Space Mono',monospace}
+#map svg{width:18px;height:42px;overflow:visible}
+#map path{fill:none;stroke:#34343c}
+#map rect{fill:#000;stroke:#6b6b76;stroke-width:1.1;transition:fill .3s,stroke .3s}
+#map .is-done{fill:#6b6b76}
+#map .is-here{fill:#fff;stroke:#fff}
+#answer{min-height:24px;margin:18px 0 0;max-width:36ch;font-size:15px;line-height:1.5;color:#c3c3cc}
 #answer button{min-height:32px;padding:0 4px;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
-/* LES QUATRE TOUCHES DU BAS : la touche, son nom dessous. */
-.dock{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,380px);margin-top:clamp(14px,3.4svh,34px)}
-.dock :is(.k2r,.cap){width:100%;justify-self:stretch;display:grid;grid-template-columns:100%;grid-template-rows:46px auto;justify-items:center;align-items:center;gap:7px;min-width:0;padding:4px 0;border:0;background:none;color:inherit;cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.dock .k2l{white-space:normal;line-height:1.3;align-self:start;max-width:9ch;text-align:center;font-family:'Space Mono',monospace;text-transform:uppercase}
-.dock .is-select{--k2r-w:34px;--k2r-h:20px}
-.dock .is-select .k2k{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
-.dock [aria-pressed=true] .k2k{background:linear-gradient(#54548f,#333366 60%,#26264f)}
-.cap:hover .k2l,.cap:active .k2l{color:#fff}
-.cap:focus-visible{outline:none}.cap:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
-.mc-terms{margin-top:auto;padding-top:30px}
-body .mc-terms{position:static;font:400 12.5px/1.2 var(--say);letter-spacing:0;text-transform:none;color:#85858e}
+/* Le geste de Higher, dit une fois : on défile, ou on touche. */
+#begin{margin:auto 0 30px;min-height:44px;padding:8px 14px;border:0;background:none;color:#a3a3ad;font:400 15px/1.4 var(--say);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;justify-items:center;gap:3px}
+#begin svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){#begin:hover{color:#fff}}
+@media(prefers-reduced-motion:no-preference){#begin svg{animation:se-down 2.6s ease-in-out infinite}}
+@keyframes se-down{0%,60%,100%{transform:none}30%{transform:translateY(4px)}}
+body .mc-terms{left:max(12px,env(safe-area-inset-left));font:400 12.5px/1.2 var(--say);letter-spacing:0;text-transform:none;color:#85858e}
 #conn-bar{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
 #conn-bar.is-in{position:fixed!important}
 /* ── LES TOUCHES RONDES : la fermeture de la fenêtre Greatness de totehm.com, à l'identique ── */
-body .k2.bq-paper-key::before,.cap>i::before{background-color:color-mix(in srgb,var(--key-color,var(--navy)) 32%,#08080c);background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
+body .k2.bq-paper-key::before{background-color:color-mix(in srgb,var(--key-color,var(--navy)) 32%,#08080c);background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
   box-shadow:0 4px 0 var(--key-color,var(--navy)),0 6px 5px rgba(0,0,0,.42)}
-body .k2.bq-paper-key:is(:active,.is-press)::before,.cap:is(:active,.is-press)>i::before{transform:translateY(4px);background-color:color-mix(in srgb,var(--key-color,var(--navy)) 48%,#08080c);
+body .k2.bq-paper-key:is(:active,.is-press)::before{transform:translateY(4px);background-color:color-mix(in srgb,var(--key-color,var(--navy)) 48%,#08080c);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color,var(--navy));transition-duration:.035s}
-body .k2.bq-paper-key>svg,.cap>i>svg{width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
-body :is(.k2.corner,.k2.k2-x)>svg,.cap>i>svg{stroke:#626286}
-.cap>i{position:relative;isolation:isolate;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
-.cap>i::before{content:'';position:absolute;inset:1px;z-index:-1;border-radius:inherit;transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-.cap:is(:active,.is-press)>i>svg{transform:translateY(4px);transition-duration:.035s}
-.cap:hover>i::before{filter:brightness(1.2)}.cap:focus-visible>i::before{filter:brightness(1.7)}
+body .k2.bq-paper-key>svg{width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
+body :is(.k2.corner,.k2.k2-x)>svg{stroke:#626286}
 .corner{position:fixed!important;z-index:41;top:max(12px,env(safe-area-inset-top))!important}
 .corner.is-right{right:max(12px,env(safe-area-inset-right))!important}
 .corner.is-left{left:max(12px,env(safe-area-inset-left))}
@@ -710,16 +714,6 @@ body #info>svg{fill:#7d7da3;stroke:none}
 /* ── L'ATELIER ── */
 .tzv{padding-top:14px}
 .tzv>[data-order]{gap:14px}
-.wing{position:fixed;z-index:40;top:calc(var(--tz-higher-top) + var(--hi-h) + 10px);height:46px;display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
-body.is-atelier .wing{opacity:1;visibility:visible;transition:opacity .4s .16s,visibility 0s}
-#side-discover{left:max(8px,calc(50vw - 300px));min-width:56px;justify-content:center;gap:6px}
-#side-discover .k2l{font-size:9px;letter-spacing:.06em}
-#map{right:max(12px,calc(50vw - 296px));gap:8px;color:#a3a3ad;font:400 11px/1 'Space Mono',monospace}
-#map svg{width:18px;height:42px;overflow:visible}
-#map path{fill:none;stroke:#34343c}
-#map rect{fill:#000;stroke:#6b6b76;stroke-width:1.1;transition:fill .3s,stroke .3s}
-#map .is-done{fill:#6b6b76}
-#map .is-here{fill:#fff;stroke:#fff}
 .tzv .tz-advance{margin-top:4px}
 .tz-note[data-alert]{color:var(--coral)}
 #art-stage{display:grid;justify-items:center;gap:16px;width:100%}
@@ -743,33 +737,47 @@ body.is-atelier .wing{opacity:1;visibility:visible;transition:opacity .4s .16s,v
 .room h2{margin:0 56px;font:400 21px/40px var(--say);text-align:center}
 .room .corner.is-right{right:max(12px,calc(50vw - 518px),env(safe-area-inset-right))!important}
 .room .corner.is-left{left:max(12px,calc(50vw - 518px))}
-/* DISCOVER */
-.shows{display:grid;gap:64px;margin-top:26px}
-.show{display:grid;justify-items:center;gap:16px;text-align:center;scroll-margin-top:70px}
-.show .promise{max-width:17em}
-.piece{display:block;width:min(100%,430px);padding:0;border:0;background:none;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
-.piece>span{position:relative;display:block;width:100%;aspect-ratio:var(--r)}
-.show[data-m=artwork] .piece>span{--r:.945;overflow:hidden}
-.show[data-m=luxury] .piece>span{--r:1.607}
-.piece img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.show[data-m=artwork] .piece img{left:-9.38%;top:-13.15%;width:118.86%;height:130.28%;max-width:none}
-.credit{margin:0;font-size:15.5px;line-height:1.45;color:#d4d4dc}
-.credit b{display:block;font:400 21px/1.35 Quantico,sans-serif;color:#fff}
-.concept{margin:0;max-width:46ch;font-size:13px;color:#8f8f99;text-wrap:balance}
-.takes{display:flex;justify-content:center;gap:10px;width:min(100%,430px)}
-.takes button{flex:1 1 0;min-width:0;max-width:150px;padding:0;border:0;background:none;color:#b8b8c2;font:400 13px/1.3 var(--say);cursor:zoom-in;display:grid;gap:7px;align-content:start;-webkit-tap-highlight-color:transparent}
-.takes img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;background:#0c0c0e}
-.takes img.is-whole{object-fit:contain}
-.show-acts{display:grid;justify-items:center;gap:2px;width:100%}
-@media(min-width:860px){.shows{grid-template-columns:1fr 1fr;gap:40px}.show{grid-template-rows:auto 470px;align-content:start}.show .piece{align-self:center}}
-@media(hover:hover){.takes button:hover{color:#fff}}
-/* LA LOUPE */
-#viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#d4d4dc}
-#viewer::backdrop{background:#000}
-#view-pane{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;display:grid;place-items:safe center;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:none;cursor:zoom-in}
-#view-pane img{display:block;max-width:none;width:var(--w);height:auto}
-#view-pane.is-near{cursor:zoom-out}
-#view-text{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 20px max(20px,env(safe-area-inset-bottom));font-size:14px;text-align:center;background:linear-gradient(transparent,#000c 40%);pointer-events:none}
+#discover-room .corner.is-right{right:max(12px,env(safe-area-inset-right))!important}
+/* DISCOVER : deux pièces finies, rien d'autre. On touche la pièce, elle s'approche ; on touche sa plaque, puis le nom gravé, et la
+   TOTEHM Card se projette. Un même filet montre, à chaque distance, où poser le doigt. */
+#discover-room>.in{width:100%;min-height:100%;display:grid;grid-template-rows:1fr auto;justify-items:center;padding-inline:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.pieces{--tall:calc((100svh - 212px)/2);display:grid;gap:22px;justify-items:center;align-content:center;padding-top:34px}
+.piece{display:grid;justify-items:center;gap:10px;padding:0;border:0;background:none;color:#d0d0d8;cursor:zoom-in;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.piece>span,#near>span{position:relative;display:block;width:var(--w);aspect-ratio:var(--r)}
+.piece[data-piece=art]{--r:.9464;--w:min(100vw - 40px,var(--tall)*.9464)}
+.piece[data-piece=bag]{--r:1.6069;--w:min(100vw - 40px,var(--tall)*1.6069)}
+.piece img,#near img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.piece b{font:400 10.5px/1.2 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.piece i,#near i{position:absolute;outline:1px solid var(--tone,#d8b25c);outline-offset:3px;opacity:0;pointer-events:none}
+:is(.piece,#near)[data-piece=bag]{--tone:#e69c6a}
+.piece[data-piece=art] i{outline-color:#8a6a1c}
+@media(prefers-reduced-motion:no-preference){
+  .room[open] .piece i,#near.is-there i{animation:se-ring 2.4s ease-in-out infinite}
+  .room[open] .piece>span{animation:se-rise .7s var(--ease) backwards}.room[open] .piece+.piece>span{animation-delay:.09s}
+}
+@media(prefers-reduced-motion:reduce){.piece i,#near i{opacity:.8}}
+@keyframes se-ring{0%,100%{opacity:0}50%{opacity:.95}}
+@keyframes se-rise{from{opacity:0;transform:translateY(18px)}}
+@media(hover:hover){.piece:hover{color:#fff}}
+.concept{margin:18px 0 0;font-size:13px;line-height:1.45;color:#8f8f99;text-align:center}
+@media(min-aspect-ratio:1/1){
+  .pieces{--tall:min(100svh - 150px,560px);grid-auto-flow:column;gap:clamp(28px,7vw,110px);align-items:end;padding-top:8px}
+  .piece[data-piece=bag]{--w:min(44vw,var(--tall)*1.12)}
+}
+/* LA PIÈCE DE PRÈS */
+#near-room{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#000}
+#near-room::backdrop{background:none}
+#near{position:absolute;display:block;padding:0;border:0;background:none;cursor:zoom-in;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#near:focus-visible{outline:none}
+#near:focus-visible i{opacity:.95;animation:none}
+#near-room .corner{transition:opacity .25s}
+#near-room:not(.is-there) .corner{opacity:0}
+body.is-off :is(#lookup,.tour,#near-room){opacity:0!important;transition:none!important}
+body.is-off #lookup::backdrop{opacity:0!important}
+/* La box dont tout part tient la première page de la Card. */
+#lookup[data-mode=example][data-media=Origin] .box27{box-shadow:0 0 0 1px #ffffff24,0 0 40px -6px var(--skin)}
+@media(min-height:880px){#lookup[data-mode=example][data-media=Origin] .words27{font-size:16.5px;line-height:1.5}}
+#lookup[data-mode=example] .bridge27{position:relative;color:#e4e4ea}
 /* MES DEMANDES */
 #art-status{margin:20px auto 0;max-width:44ch;text-align:center;color:#c3c3cc}
 #art-status:empty{display:none}
@@ -811,8 +819,8 @@ body.is-atelier .wing{opacity:1;visibility:visible;transition:opacity .4s .16s,v
 #lookup #dismiss19 path{stroke-width:2.4}
 :is(#lookup #dismiss19,.tour .tour-close):active::before{transform:translateY(4px);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--navy)}
 :is(#lookup #dismiss19,.tour .tour-close):active svg{transform:translateY(4px)}
-@media(max-width:350px){#side-discover{left:4px}#map{right:8px;gap:5px}#pick{gap:8px}.dock .k2l{font-size:9.5px;letter-spacing:.04em}}
-@media(max-height:560px){h1{margin-top:0}#place{margin-top:18px}}
+@media(max-width:350px){#keys .k2l{font-size:9.5px;letter-spacing:.03em}#map>span{display:none}}
+@media(max-height:560px){h1{margin-top:clamp(8px,12svh,62px)}#place{margin-top:16px}#anchor{gap:16px}#answer{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}}
 /* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
    L'élément porte la classe `mc` ; la page pose `is-in` quand le membre est connecté (rien d'autre à faire),
@@ -870,34 +878,29 @@ body.is-atelier .wing{opacity:1;visibility:visible;transition:opacity .4s .16s,v
 <header class="home"><button id="conn-bar" class="mc" type="button" hidden>CONNECT</button></header>
 <main>
 <h1 class="home">Materialize your TOTEHM</h1>
-<p class="lead home">An original artwork, or your luxury piece painted by hand.</p>
 <div id="place"><div id="anchor">
-<div class="hi" id="hi" role="button" tabindex="0" aria-label="TOTEHM. Choose Artworks or Luxury to begin">
+<div class="hi" id="hi" role="button" tabindex="0" aria-label="TOTEHM. Begin your request">
 <div class="slogan" id="slogan">
 <div class="hi-face hi-front"><svg class="mark" viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg><svg class="glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="hi-light" width="100" height="100" fill="#000" opacity="0"/></svg></div>
 <div class="hi-face" id="sl-back" aria-hidden="true" inert><svg class="glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="hi-light" width="100" height="100" fill="#000" opacity="0"/></svg><span id="sl-name">My requests</span>
 <form id="search" role="search" novalidate hidden><input id="name" type="search" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Decode a piece by its engraved name"></form></div>
 </div></div>
-<div id="pick" role="group" aria-label="Choose Artworks or Luxury">
-<button type="button" class="k2r is-select" data-mode="artwork" aria-pressed="false" aria-controls="tz"><i class="k2k" aria-hidden="true"></i><span class="k2l">Artworks</span></button>
-<button type="button" class="k2r is-select" data-mode="luxury" aria-pressed="false" aria-controls="tz"><i class="k2k" aria-hidden="true"></i><span class="k2l">Luxury</span></button>
+<div id="keys" role="group" aria-label="TOTEHM.SPACE">
+<button type="button" id="discover" class="k2r is-start" aria-haspopup="dialog"><i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span></button>
+<button type="button" id="mode" class="k2r is-select" role="switch" aria-checked="false" aria-label="Luxury instead of Artworks"><i class="k2k" aria-hidden="true"></i><span class="k2l"><span data-m="Artworks">Artworks</span><span data-m="Luxury">Luxury</span></span></button>
+<button type="button" id="decode" class="k2r is-select" aria-pressed="false" aria-label="Decode, search a TOTEHM Card by its engraved name"><i class="k2k" aria-hidden="true"></i><span class="k2l">Decode</span></button>
+<button type="button" id="mine" class="k2 k2-f bq-paper-key" aria-label="Turn it over, my requests" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
+<div id="side"><div id="map" role="img"><span></span><svg viewBox="0 0 18 42" aria-hidden="true"></svg></div>
+<button type="button" id="info" class="k2 bq-paper-key" aria-label="Information" aria-haspopup="dialog" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18.6" text-anchor="middle">i</text></svg></button></div>
 </div>
 </div></div>
 <p id="answer" class="home" role="status"></p>
-<div class="dock home" role="group" aria-label="TOTEHM.SPACE">
-<button type="button" id="discover" class="k2r is-start" aria-haspopup="dialog"><i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span></button>
-<button type="button" id="decode" class="k2r is-select" aria-pressed="false" aria-label="Decode, find a piece by its engraved name"><i class="k2k" aria-hidden="true"></i><span class="k2l">Decode</span></button>
-<button type="button" id="mine" class="cap" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.2h8v11.6H4zM6.3 5.6h3.4M6.3 8h3.4M6.3 10.4h1.9"/></svg></i><span class="k2l">My requests</span></button>
-<button type="button" id="fresh" class="cap"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M8 3v10"/></svg></i><span class="k2l">New request</span></button>
-</div>
+<button type="button" id="begin" class="home">Scroll to begin<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></button>
 <a class="mc-terms home" href="https://www.totehm.com/terms">Simple terms of use</a>
 </main>
-<button type="button" id="info" class="k2 bq-paper-key corner is-right home" aria-label="Information" aria-haspopup="dialog" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18.6" text-anchor="middle">i</text></svg></button>
 <button type="button" id="undecode" class="k2 k2-x bq-paper-key corner is-right" aria-label="Close Decode" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
 <button type="button" id="art-back" class="k2 bq-paper-key corner is-left" aria-label="Previous question" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
 <button type="button" id="tz-x" class="k2 k2-x bq-paper-key corner is-right" aria-label="Close, keep my answers" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
-<button type="button" id="side-discover" class="k2r is-start wing" aria-haspopup="dialog"><i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span></button>
-<div id="map" class="wing" role="img"><span></span><svg viewBox="0 0 18 42" aria-hidden="true"></svg></div>
 <div id="tz" class="is-sec" aria-label="Your request" role="region">
 <div id="tz-roll">
 <section class="tzv" data-pos="piece" tabindex="-1" aria-label="Your piece" aria-hidden="true" inert>
@@ -972,35 +975,15 @@ body.is-atelier .wing{opacity:1;visibility:visible;transition:opacity .4s .16s,v
 
 <dialog id="discover-room" class="room" aria-label="Discover"><div class="in">
 <button type="button" class="k2 k2-x bq-paper-key corner is-right" data-close aria-label="Close Discover"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
-<h2>Discover</h2>
-<div class="shows">
-<section class="show" data-m="artwork" aria-label="Artworks">
-<p class="promise">An original artwork created from your TOTEHM.</p>
-<button type="button" class="piece" data-zoom="/assets/story/art-work.webp" data-text="0.road · On the Road, Emmanuelle Levesque. Concept preview." aria-label="Zoom on 0.road, an original artwork with its engraved plaque"><span><img src="/assets/story/art-work.webp" alt="" loading="lazy"></span></button>
-<p class="credit"><b>0.road</b>On the Road, Emmanuelle Levesque<br>Oil on canvas, 36 × 36 cm</p>
-<div class="takes">
-<button type="button" data-zoom="/assets/story/art-plaque.webp" data-text="The name of the piece, engraved on brass."><img src="/assets/story/art-plaque.webp" alt="" loading="lazy">Engraved plaque</button>
-<button type="button" data-zoom="/assets/materialize/gallery.webp" data-text="The first viewing. Illustrative gallery interior, Lisbon."><img src="/assets/materialize/gallery.webp" alt="" loading="lazy">First viewing</button>
+<div class="pieces">
+<button type="button" class="piece" data-piece="art" aria-label="0.road, an original artwork. Come closer"><span><img src="/assets/story/art-cut.webp" alt="" loading="lazy"><i></i></span><b>Artworks</b></button>
+<button type="button" class="piece" data-piece="bag" aria-label="0.timekiller, a luxury piece painted by hand. Come closer"><span><img src="/assets/story/bag-cut.webp" alt="" loading="lazy"><i></i></span><b>Luxury</b></button>
 </div>
-<p class="concept">Concept preview. No commission or artist partnership is implied.</p>
-<div class="show-acts"><button type="button" class="cta" data-begin="artwork">Create my artwork</button><button type="button" class="quiet" data-card="art">Open its TOTEHM Card</button></div>
-</section>
-<section class="show" data-m="luxury" aria-label="Luxury">
-<p class="promise">Hand-painted on your luxury piece.</p>
-<button type="button" class="piece" data-zoom="/assets/story/bag-after.webp" data-text="0.timekiller · Hermès Sac à dépêches 21. Concept preview." aria-label="Zoom on 0.timekiller, a hand-painted Hermès bag with its leather label"><span><img src="/assets/story/bag-cut.webp" alt="" loading="lazy"></span></button>
-<p class="credit"><b>0.timekiller</b>Hermès, Sac à dépêches 21<br>Acrylic painted by hand on Epsom calfskin<br>Reference artist, Anastasia Vandycheva</p>
-<div class="takes">
-<button type="button" data-zoom="/assets/materialize/before.webp" data-text="The piece before painting."><img src="/assets/materialize/before.webp" alt="" loading="lazy" style="object-position:50% 78%">Before</button>
-<button type="button" data-zoom="/assets/story/bag-plaque.webp" data-text="The name of the piece, engraved on leather."><img src="/assets/story/bag-plaque.webp" alt="" loading="lazy">Leather label</button>
-<button type="button" data-zoom="/assets/totehmize/timekiller.webp" data-text="Louis Vuitton Monogram trunk. Painted trunk shown as a visual study."><img src="/assets/totehmize/timekiller.webp" alt="" class="is-whole" loading="lazy">Louis Vuitton trunk, visual study</button>
-</div>
-<p class="concept">Concept previews. Artist participation unconfirmed. No affiliation with Hermès, Louis Vuitton or Gucci.</p>
-<div class="show-acts"><button type="button" class="cta" data-begin="luxury">Paint my piece</button><button type="button" class="quiet" data-card="bag">Open its TOTEHM Card</button></div>
-</section>
-</div></div></dialog>
+<p class="concept">Concept previews. No affiliation with Hermès.</p>
+</div></dialog>
 
-<dialog id="viewer" aria-label="Zoom"><div id="view-pane" tabindex="0" role="button" aria-label="Zoom in or out"><img alt=""></div><p id="view-text"></p>
-<button type="button" class="k2 k2-x bq-paper-key corner is-right" data-close aria-label="Close zoom"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button></dialog>
+<dialog id="near-room" aria-label="The finished piece"><button type="button" id="near"><span><img alt=""><i></i></span></button>
+<button type="button" class="k2 k2-x bq-paper-key corner is-right" data-back aria-label="Back to Discover"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button></dialog>
 
 <dialog id="art-requests" class="room" aria-labelledby="art-requests-title"><div class="in">
 <button type="button" class="k2 bq-paper-key corner is-left" id="art-new" aria-label="New request"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
@@ -1146,7 +1129,7 @@ const TOTEHM_ORDER=(()=>{
     {key:'date',label:'Date'}
   ];
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-  /* UNE SAISIE EST UNE BOX, comme sur totehm.com : le fond navy, le filet, et la question qui laisse sa place à la réponse. */
+  /* UNE SAISIE EST UNE BOX, noire : le filet, et la question qui laisse sa place à la réponse. */
   const say=(label,field)=>`<label class="say"><span>${label}</span>${field}</label>`;
   const line=(key,label,max=200,auto='off')=>say(label,`<textarea class="say-in" rows="1" data-key="${key}" placeholder=" " maxlength="${max}" enterkeyhint="done" autocomplete="${auto}"></textarea>`);
   /* UN CHOIX EST UN DESSIN : gris au repos, blanc et cerné quand il est pris. Le retoucher le rend. */
@@ -2250,7 +2233,7 @@ const ATELIER_STEPS=(()=>{
 })();
 /* ══ fin Atelier · séquence Higher ══ */
 
-const BUILD='2026-12-24-fichier-perdu';
+const BUILD='2026-12-25-comme-higher';
 const KINDS=['artwork','luxury'];
 const WORDS={artwork:{one:'artwork',label:'Artworks'},luxury:{one:'luxury',label:'Luxury'}};
 const MOUVEMENT_REDUIT=matchMedia('(prefers-reduced-motion:reduce)');
@@ -2450,7 +2433,7 @@ const PATH={
   artwork:['piece','direction','element','taste','artist','place','name','review']
 };
 const SPOTS=[[0,-1],[-1,0],[1,0],[0,1],[0,2],[-1,3],[1,3],[0,4],[0,5]];
-const plan=$('tz'),roll=$('tz-roll'),anchor=$('anchor'),said=$('answer'),ask=$('name'),pick=$('pick');
+const plan=$('tz'),roll=$('tz-roll'),anchor=$('anchor'),said=$('answer'),ask=$('name'),mode=$('mode');
 const VUE=Object.fromEntries([...plan.querySelectorAll('.tzv')].map(v=>[v.dataset.pos,v]));
 const steps={};
 let me,kind=null,inside=false,here='center',ecrit=false,run=null,touched=false;
@@ -2506,28 +2489,32 @@ function go(step,message=''){
   $('art-back').hidden=step==='out';
   save();
 }
-/* Choisir un mode, c'est commencer : ses questions prennent la place de l'autre, qui garde les siennes. */
+/* Une touche, deux modes : les questions de l'un prennent la place de celles de l'autre, qui garde ses réponses. */
 function select(next){
   if(next===kind)return;
   kind=next;document.body.dataset.art=next;
   for(const area of plan.querySelectorAll('[data-order]'))area.hidden=area.dataset.order!==next;
-  for(const b of pick.children)b.setAttribute('aria-pressed',String(b.dataset.mode===next));
+  mode.setAttribute('aria-checked',String(next==='luxury'));
   for(const [step,view] of Object.entries(VUE)){
     const i=step==='out'?8:PATH[next].indexOf(step),[x,y]=SPOTS[Math.max(i,0)];
     view.hidden=i<0;view.style.setProperty('--vx',x);view.style.setProperty('--vy',y);
   }
   source.swap(next);
 }
-/* L'encadré et son sélecteur montent d'un bloc, à la même échelle, et redescendent de même : jamais redessinés. */
+/* L'encadré et ses touches montent chacun à leur place, à la même échelle, et redescendent de même : jamais redessinés. */
+const RISE=['hi','discover','mode'];
 function dock(on,still){
-  const a=anchor.getBoundingClientRect();
-  $('place').style.height=on?a.height+'px':'';
+  const from=RISE.map(id=>$(id).getBoundingClientRect());
+  $('place').style.height=on?anchor.getBoundingClientRect().height+'px':'';
   document.body.classList.toggle('is-atelier',on);
-  const b=anchor.getBoundingClientRect();
-  if(!still&&!MOUVEMENT_REDUIT.matches)anchor.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'});
+  if(!still&&!MOUVEMENT_REDUIT.matches){
+    const t={duration:480,easing:'cubic-bezier(.22,.61,.36,1)'};
+    RISE.forEach((id,i)=>{const a=from[i],b=$(id).getBoundingClientRect();$(id).animate([{translate:`${a.left-b.left}px ${a.top-b.top}px`},{translate:'0 0'}],t);});
+    for(const id of on?['side']:['decode','mine'])$(id).animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],t);
+  }
   for(const el of document.querySelectorAll('.home'))el.inert=on;
   $('art-back').hidden=$('tz-x').hidden=!on;
-  $('hi').setAttribute('aria-label',on?'TOTEHM. Turn it over to open My requests':'TOTEHM. Choose Artworks or Luxury to begin');
+  $('hi').setAttribute('aria-label',on?'TOTEHM. Turn it over to open My requests':'TOTEHM. Begin your request');
 }
 function enter(next,{step,still=false,url=true}={}){
   if(busy())return;
@@ -2558,7 +2545,7 @@ function leave({url=true}={}){
   setTimeout(()=>{if(!inside)plan.classList.remove('is-on');},500);
   document.title=TITLE;
   if(from!=='out'&&(orders[kind].started()||source.selection()))said.textContent='Your answers are kept.';
-  pick.querySelector('[data-mode='+kind+']').focus({preventScroll:true});
+  mode.focus({preventScroll:true});
   if(url){if(history.state?.inside)history.back();else history.replaceState(null,'','/materialize');}
   save();
 }
@@ -2582,16 +2569,17 @@ function aller(d){
   if(d>0){const missing=orders[kind].validate(here);if(missing)return go(here,missing);}
   go(step);
 }
-function call(){
-  said.textContent='Choose Artworks or Luxury.';
-  pick.classList.remove('is-calling');void pick.offsetWidth;pick.classList.add('is-calling');
-}
 const atBottom=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-2;
 ATELIER_STEPS.bind({current:()=>here,active:()=>inside,VUE,sansDialogue,libre,
   accueilLibre:()=>!inside&&!ecrit&&sansDialogue()&&!HI.occupe()&&atBottom(),
-  commencer:()=>kind?enter(kind):call(),voisin,aller,close:()=>leave()});
-pick.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)enter(b.dataset.mode);});
-pick.addEventListener('animationend',()=>pick.classList.remove('is-calling'));
+  commencer:()=>enter(kind),voisin,aller,close:()=>leave()});
+mode.onclick=()=>{
+  if(busy()||HI.occupe())return;
+  const next=kind==='luxury'?'artwork':'luxury';
+  if(inside)return enter(next);
+  select(next);save();
+};
+$('begin').onclick=()=>{if(HI.occupe())return;if(ecrit)closeDecode();enter(kind);};
 plan.addEventListener('click',e=>{
   if(e.target.closest('[data-next]'))aller(1);
   else if(e.target.closest('[data-value]'))hush();
@@ -2611,69 +2599,94 @@ $('art-login').onclick=()=>login();
 $('sent-requests').onclick=()=>requests.open();
 $('sent-home').onclick=()=>leave();
 /* New request : un questionnaire neuf. Une demande commencée ne s'efface jamais sans qu'on le dise. */
-$('fresh').onclick=$('art-new').onclick=()=>{
+$('art-new').onclick=()=>{
   if($('art-requests').open)$('art-requests').close();
   if(ecrit)closeDecode();
   if(inside)leave();
   const kept=KINDS.filter(k=>orders[k].started()||draft.source?.[k]);
-  if(!kept.length)return call();
+  if(!kept.length)return enter(kind);
   const button=(text,act)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=act;return b;};
   const k=kept.includes(kind)?kind:kept[0];
   said.replaceChildren('A request is in progress. ',button('Resume',()=>enter(k)),' ',button('Start again',()=>{
     for(const old of KINDS){orders[old].reset();source.release(old);delete steps[old];}
-    write();call();
+    write();enter(kind);
   }));
 };
 
-/* ── DISCOVER, UN SEUL : les deux univers, par-dessus la page. Dessous, rien n'a bougé. ── */
-const room=$('discover-room'),viewer=$('viewer'),pane=$('view-pane');
-for(const d of [room,viewer,$('art-requests'),$('sheet')]){
+/* ── DISCOVER, UN SEUL : deux pièces finies, par-dessus la page. Dessous, rien n'a bougé. ── */
+const room=$('discover-room'),nearRoom=$('near-room'),near=$('near');
+for(const d of [room,$('art-requests'),$('sheet')]){
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});
   d.addEventListener('close',()=>document.body.classList.toggle('is-room',!!document.querySelector('.room[open]')));
 }
 function showRoom(d){if(!d.open)d.showModal();document.body.classList.add('is-room');}
-function discover(line){
-  showRoom(room);
-  const part=line&&room.querySelector('.show[data-m='+line+']');
-  if(part)part.scrollIntoView({block:'start'});else if(kind&&innerWidth<860&&inside)room.querySelector('.show[data-m='+kind+']').scrollIntoView({block:'start'});else room.scrollTop=0;
-}
-$('discover').onclick=$('side-discover').onclick=()=>discover();
+function discover(){showRoom(room);room.scrollTop=0;}
+$('discover').onclick=discover;
 $('info').onclick=()=>$('sheet').showModal();
-const tour=k=>TOTEHM_CARD.tour(k,room.querySelector('.show[data-m='+(k==='bag'?'luxury':'artwork')+'] .piece>span'),
-  k==='bag'?[.652,.832,.733,.898]:[.466,.906,.547,.941],null);
-room.addEventListener('click',e=>{
-  const zoom=e.target.closest('[data-zoom]'),card=e.target.closest('[data-card]'),begin=e.target.closest('[data-begin]');
-  if(begin){room.close();enter(begin.dataset.begin);}
-  else if(card)tour(card.dataset.card);
-  else if(zoom){
-    const img=pane.querySelector('img');
-    img.src=zoom.dataset.zoom;img.alt=zoom.dataset.text;$('view-text').textContent=zoom.dataset.text;
-    viewer.showModal();frame();pane.focus({preventScroll:true});img.decode().then(frame,()=>{});
-  }
-});
-/* La loupe : un doigt approche là où il touche, on se promène en glissant, un autre recule. */
-let near=false;
-function frame(x=.5,y=.5){
-  const img=pane.querySelector('img'),r=(img.naturalWidth||1)/(img.naturalHeight||1);
-  const fit=Math.min(pane.clientWidth-24,(pane.clientHeight-110)*r,Math.max(img.naturalWidth,240)*1.4);
-  pane.style.setProperty('--w',(near?Math.max(fit*2.4,Math.min(img.naturalWidth,1800)):fit)+'px');
-  pane.classList.toggle('is-near',near);
-  if(near){pane.scrollLeft=x*pane.scrollWidth-pane.clientWidth/2;pane.scrollTop=y*pane.scrollHeight-pane.clientHeight/2;}
+/* La place de la plaque, en parts de l'image : le filet s'y pose, l'approche la prend pour centre. */
+const TAG={art:[.466,.906,.547,.941],bag:[.652,.832,.733,.898]};
+const ring=(i,[a,b,c,d])=>Object.assign(i.style,{left:a*100+'%',top:b*100+'%',width:(c-a)*100+'%',height:(d-b)*100+'%'});
+for(const el of room.querySelectorAll('.piece'))ring(el.querySelector('i'),TAG[el.dataset.piece]);
+/* Chaque Card dit ce que devient SA box : une Vision en œuvre originale, une Story peinte sur une pièce de luxe. */
+examples27.art.bridge='It starts with one box of a TOTEHM. This Vision becomes an original artwork.';
+examples27.bag.bridge='It starts with one box of a TOTEHM. This Story is painted on a luxury piece.';
+/* On touche la pièce : elle vient à nous, sa plaque au centre. On touche la plaque : la gravure remplit l'écran. On touche le nom :
+   la TOTEHM Card se projette. Les deux derniers gestes sont ceux de card.js, le même sur Higher. Fermer ramène aux deux pièces. */
+let piece=null,moving=null;
+function placeNear(){
+  if(!piece)return;
+  const k=piece.dataset.piece,[x0,y0,x1,y1]=TAG[k],from=piece.firstElementChild.getBoundingClientRect(),r=from.width/from.height;
+  const w=Math.min(Math.max(from.width*1.9,innerWidth*(k==='bag'?1.7:1.45)),1500),h=w/r;
+  near.style.setProperty('--w',w+'px');near.style.setProperty('--r',r);
+  near.style.left=innerWidth/2-w*(x0+x1)/2+'px';near.style.top=innerHeight*(innerHeight>innerWidth?.66:.6)-h*(y0+y1)/2+'px';
 }
-pane.onclick=e=>{
-  const img=pane.querySelector('img'),r=img.getBoundingClientRect();
-  near=!near;frame(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)));
-};
-pane.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();near=!near;frame();}};
-viewer.addEventListener('close',()=>{near=false;});
-addEventListener('resize',()=>{if(viewer.open)frame();});
-/* Le dernier chapitre de la Card mène au mode, ici même. */
+function travel(back){
+  if(MOUVEMENT_REDUIT.matches)return Promise.resolve();
+  const a=piece.firstElementChild.getBoundingClientRect(),b=near.getBoundingClientRect(),t={duration:back?520:760,easing:'cubic-bezier(.5,0,.16,1)',direction:back?'reverse':'normal',fill:'both'};
+  near.style.transformOrigin='0 0';
+  const all=[near.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transform:'none'}],t),
+    nearRoom.animate([{backgroundColor:'#0000'},{backgroundColor:'#000',offset:.6},{backgroundColor:'#000'}],t)];
+  piece.firstElementChild.style.visibility='hidden';
+  return Promise.all(all.map(x=>x.finished)).catch(()=>{}).then(()=>all.forEach(x=>x.cancel()));
+}
+function approach(el){
+  if(piece)return;
+  piece=el;const k=el.dataset.piece,img=el.querySelector('img');
+  near.dataset.piece=k;near.querySelector('img').src=img.currentSrc||img.src;ring(near.querySelector('i'),TAG[k]);
+  near.setAttribute('aria-label',(k==='bag'?'0.timekiller, its leather label':'0.road, its brass plaque')+'. Come closer');
+  placeNear();nearRoom.showModal();near.focus({preventScroll:true});
+  moving=travel(false).then(()=>{nearRoom.classList.add('is-there');moving=null;});
+}
+async function retreat(){
+  if(!piece||nearRoom.classList.contains('is-leaving'))return;
+  nearRoom.classList.add('is-leaving');await moving;
+  nearRoom.classList.remove('is-there');await travel(true);
+  const from=piece;piece=null;from.firstElementChild.style.visibility='';
+  nearRoom.classList.remove('is-leaving');if(nearRoom.open)nearRoom.close();
+  if(room.open)from.focus({preventScroll:true});
+}
+room.addEventListener('click',e=>{const el=e.target.closest('.piece');if(el)approach(el);});
+near.onclick=async()=>{await moving;if(piece&&!TOTEHM_CARD.touring())TOTEHM_CARD.tour(piece.dataset.piece,near.firstElementChild,TAG[piece.dataset.piece],retreat);};
+nearRoom.querySelector('[data-back]').onclick=retreat;
+nearRoom.oncancel=e=>{e.preventDefault();retreat();};
+nearRoom.onclick=e=>{if(e.target===nearRoom)retreat();};
+addEventListener('resize',placeNear);
+/* Le dernier chapitre de la Card mène au mode, ici même : la Card, la plaque et la pièce s'effacent d'un coup, puis le questionnaire arrive. */
+async function clear(){
+  document.body.classList.add('is-off');TOTEHM_CARD.close();
+  while($('lookup').open||nearRoom.open||document.querySelector('.tour')){
+    for(const d of document.querySelectorAll('#lookup,.tour,#near-room'))for(const a of d.getAnimations({subtree:true}))try{a.finish();}catch(_){}
+    await new Promise(done=>setTimeout(done,16));
+  }
+  if(room.open)room.close();
+  document.body.classList.remove('is-off');
+}
 document.addEventListener('click',e=>{
   const begin=e.target.closest?.('#lookup .begin27');
   const next=begin&&/\/(artwork|luxury)(?:\?|$)/.exec(begin.getAttribute('href')||'')?.[1];
   if(!next||e.metaKey||e.ctrlKey||e.shiftKey)return;
   e.preventDefault();e.stopPropagation();
-  TOTEHM_CARD.close();if(room.open)room.close();enter(next);
+  clear().then(()=>enter(next));
 },true);
 
 /* ── DECODE : l'encadré se retourne, on y écrit le nom gravé ── */
@@ -2687,7 +2700,7 @@ function fit(){
 document.fonts?.ready.then(fit);addEventListener('resize',fit);
 const prefix=()=>{const d=new Date(),y=d.getFullYear();return Math.max((d.getMonth()>=5?y:y-1)-2026,0)+'.';};
 const clean=v=>v.trim().toLowerCase().replace(/\s+/g,'');
-function face(on){ecrit=on;$('decode').setAttribute('aria-pressed',on);$('info').hidden=on;$('undecode').hidden=!on;}
+function face(on){ecrit=on;$('decode').setAttribute('aria-pressed',on);$('undecode').hidden=!on;}
 function decode(){
   if(HI.occupe()||ecrit)return;
   face(true);HI.bloquer(true);$('sl-name').hidden=true;$('search').hidden=false;
@@ -2725,11 +2738,16 @@ $('search').onsubmit=async e=>{
 };
 ask.oninput=()=>{stop();said.replaceChildren();fit();};
 /* L'encadré : un doigt commence, le verso retourné à la main ouvre mes demandes. */
-const press=()=>{if(HI.occupe()||ecrit||inside)return;kind?enter(kind):call();};
+const press=()=>{if(HI.occupe()||ecrit||inside)return;enter(kind);};
 $('hi').onclick=press;
 $('hi').onkeydown=e=>{if(e.target===$('hi')&&!ecrit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press();}};
 HI.surVerso=()=>requests.open();
-$('mine').onclick=()=>{if(ecrit)closeDecode();requests.open();};
+/* La touche qui retourne : le verso montre « My requests », puis elles s'ouvrent. Fermées, l'encadré revient à l'endroit. */
+$('mine').onclick=()=>{
+  if(HI.occupe())return;
+  if(ecrit){closeDecode();return requests.open();}
+  HI.aller(1,()=>requests.open());
+};
 
 /* ── MES DEMANDES : les deux modes, leurs statuts et leurs suites ── */
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -2950,6 +2968,7 @@ addEventListener('pageshow',e=>{if(!e.persisted)return;if(HI.face()===1&&!ecrit)
 /* ── L'ARRIVÉE ── */
 for(const k of KINDS)if(draft.data?.[k])orders[k].restore(draft.data[k]);
 for(const k of KINDS)if(PATH[k].includes(draft.steps?.[k]))steps[k]=draft.steps[k];
+select(KINDS.includes(draft.kind)?draft.kind:'artwork');
 vault.sweep();
 for(const k of KINDS)for(const role of ['support','reference'])vault.get(k,role).then(record=>{
   if(record)orders[k].photo(role,record);
@@ -2964,11 +2983,11 @@ else if(wantedKind){
   const piece=asked.get('piece');
   if(piece==='road'||piece==='timekiller'){
     const url=new URL(location.href);url.searchParams.delete('piece');history.replaceState(history.state,'',url);
-    discover(piece==='road'?'artwork':'luxury');
+    select(piece==='road'?'artwork':'luxury');discover();
   }
 }
 window.__totehm_materialize=()=>({build:BUILD,mode:kind,inside,step:here,decode:ecrit,face:HI.face(),turning:HI.occupe(),searching:!!run,
-  discover:room.open?TOTEHM_CARD.touring()||'room':null,requests:requests.isOpen(),member:me===undefined?'unknown':!!me});
+  discover:room.open?TOTEHM_CARD.touring()||(piece?'piece':'room'):null,requests:requests.isOpen(),member:me===undefined?'unknown':!!me});
 window.__totehm_space_order=()=>({build:BUILD,kind,view:here,element:source.selection()?.project.box.kind||null});
 </script>
 <script>

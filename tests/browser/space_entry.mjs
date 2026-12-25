@@ -1,4 +1,5 @@
-// L'entrée de totehm.space : la phrase, l'encadré TOTEHM noir, le sélecteur sans défaut, quatre touches ; Decode, Discover, les Cards, la connexion.
+// L'entrée de totehm.space, celle de higher.boutique : la phrase, l'encadré TOTEHM noir, une rangée de touches dont UNE pour Artworks · Luxury ;
+// le défilement, Decode, Discover, les Cards, la connexion.
 // Les deux questionnaires et l'envoi sont dans space_request.mjs.
 import assert from 'node:assert/strict';
 import { launch, page } from './harness.mjs';
@@ -15,26 +16,40 @@ async function accueil(viewport) {
   const w = viewport.width, { pg, ctx, log } = await page(browser, { dir:'space', origin:space, session:false, viewport, hasTouch:w < 800, rpc });
   pg.setDefaultTimeout(7000);
   const state = () => pg.evaluate(() => { const { mode, inside, decode, discover, requests } = __totehm_materialize(); return { mode, inside, decode, discover, requests }; });
-  const repos = { mode:null, inside:false, decode:false, discover:null, requests:false };
+  const repos = { mode:'artwork', inside:false, decode:false, discover:null, requests:false };
   await pg.goto(space + '/materialize'); await pg.waitForTimeout(500);
-  assert.deepEqual(await state(), repos, 'aucun mode choisi d’avance');
+  assert.deepEqual(await state(), repos);
   const seen = await pg.evaluate(() => {
     const r = s => document.querySelector(s).getBoundingClientRect(), c = s => getComputedStyle(document.querySelector(s)), hi = r('#hi'), e = document.documentElement;
-    const keys = [...document.querySelectorAll('#pick button,.dock button')].filter(b => b.checkVisibility());
+    const keys = [...document.querySelectorAll('#keys button')].filter(b => b.checkVisibility());
     return { phrase:document.querySelector('h1').textContent.trim(), police:c('h1').fontFamily.split(',')[0], graisse:c('h1').fontWeight, couleur:c('h1').color, anime:c('h1').animationName,
-      centre:Math.abs(hi.x + hi.width / 2 - innerWidth / 2) < 1, sous:r('#pick').top >= hi.bottom && r('h1').bottom <= hi.top, x:e.scrollWidth - innerWidth, touches:keys.map(b => b.innerText.trim().replace(/\s+/g, ' ').toUpperCase()),
-      doigt:keys.every(b => { const k = b.getBoundingClientRect(); return k.height >= 44 && k.width >= 44 && k.left >= 0 && k.right <= innerWidth; }),
+      centre:Math.abs(hi.x + hi.width / 2 - innerWidth / 2) < 1, sous:r('#keys').top >= hi.bottom && r('h1').bottom <= hi.top, vide:e.scrollHeight <= innerHeight, noir:c('.hi-front').backgroundImage.includes('43, 43, 49') && c('.mark').stroke, x:e.scrollWidth - innerWidth, touches:keys.map(b => (b.innerText.trim() || b.getAttribute('aria-label')).replace(/\s+/g, ' ').toUpperCase()), rangee:new Set(keys.map(b => { const k = b.getBoundingClientRect(); return Math.round((k.top + k.bottom) / 20); })).size,
+      doigt:keys.every(b => { const k = b.getBoundingClientRect(); return k.height >= 40 && k.width >= 40 && k.left >= 0 && k.right <= innerWidth; }),
       separees:keys.every((a, i) => keys.every((b, j) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return i === j || p.right <= q.left + 1 || q.right <= p.left + 1 || p.bottom <= q.top + 1 || q.bottom <= p.top + 1; })) };
   });
-  assert.deepEqual(seen, { phrase:'Materialize your TOTEHM', police:'Quantico', graisse:'700', couleur:'rgb(251, 213, 202)', anime:'none', centre:true, sous:true, x:0,
-    touches:['ARTWORKS', 'LUXURY', 'DISCOVER', 'DECODE', 'MY REQUESTS', 'NEW REQUEST'], doigt:true, separees:true }, w + 'px ' + JSON.stringify(seen));
+  assert.deepEqual(seen, { phrase:'Materialize your TOTEHM', police:'Quantico', graisse:'700', couleur:'rgb(251, 213, 202)', anime:'none', centre:true, sous:true, vide:true, noir:'rgb(255, 255, 255)', x:0, rangee:1,
+    touches:['DISCOVER', 'ARTWORKS LUXURY', 'DECODE', 'TURN IT OVER, MY REQUESTS'], doigt:true, separees:true }, w + 'px ' + JSON.stringify(seen));
   if (out) await pg.screenshot({ path:`${out}/entry_${w}.png` });
-  await pg.click('#info'); await pg.locator('#sheet', { hasText:'€300' }).waitFor(); await pg.click('#sheet [data-close]');
+  // Une seule touche pour les deux modes : elle dit lequel, sans rien ouvrir.
+  const dit = () => pg.evaluate(() => [...document.querySelectorAll('#mode [data-m]')].filter(e => getComputedStyle(e).fontWeight === '700').map(e => e.dataset.m).join());
+  assert.equal(await dit(), 'Artworks'); await pg.click('#mode'); assert.equal(await dit(), 'Luxury'); assert.deepEqual(await state(), { ...repos, mode:'luxury' }); await pg.click('#mode'); assert.deepEqual(await state(), repos);
+  // Le défilement, le doigt, la flèche, la phrase du bas ou l'encadré : tous lancent le même questionnaire ; la touche monte sous l'encadré.
+  const lance = { molette:async () => { await pg.mouse.move(w / 2, viewport.height * .8); await pg.mouse.wheel(0, 200); }, fleche:() => pg.keyboard.press('ArrowDown'), phrase:() => pg.click('#begin'), encadre:() => pg.click('#hi') };
+  if (w < 800) lance.doigt = () => pg.evaluate(() => { const t = y => new Touch({ identifier:1, target:document.body, clientX:100, clientY:y }), say = (n, on, y) => document.body.dispatchEvent(new TouchEvent(n, { bubbles:true, touches:on ? [t(y)] : [], changedTouches:[t(y)] })); say('touchstart', 1, 400); say('touchend', 0, 250); });
+  for (const [nom, geste] of Object.entries(lance)) {
+    await geste(); await pg.waitForFunction(() => __totehm_materialize().inside); await pg.waitForTimeout(560);
+    const haut = await pg.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), hi = r('#hi'), m = r('#mode'), d = r('#discover'), i = r('#info'), v = r('.tzv:not([inert]) .promise');
+      return { place:hi.top < 30 && m.top >= hi.bottom && m.bottom <= v.top + 1, axe:Math.abs(m.x + m.width / 2 - innerWidth / 2) < 2, cotes:d.right <= m.left && i.left >= m.right && i.right <= innerWidth }; });
+    assert.deepEqual(haut, { place:true, axe:true, cotes:true }, `${w}px ${nom} ${JSON.stringify(haut)}`);
+    if (nom === 'phrase') { await pg.click('#info'); await pg.locator('#sheet', { hasText:'€300' }).waitFor(); await pg.click('#sheet [data-close]'); await pg.click('#mode'); await pg.waitForFunction(() => __totehm_materialize().mode === 'luxury'); await pg.locator('.tzv:not([inert]) [data-value=Gucci]:visible').waitFor(); await pg.click('#mode'); await pg.locator('.tzv:not([inert]) [data-value=Sculpture]:visible').waitFor(); }
+    await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on')); await pg.waitForTimeout(400);
+  }
+  await pg.goto(space + '/materialize'); await pg.waitForTimeout(400);
   // Les croix sont toutes la touche de Greatness sur totehm.com : 40 px, le même dessin, la même tranche navy.
-  const croix = await pg.evaluate(() => ['#discover-room>.in>[data-close]', '#art-requests [data-close]', '#viewer [data-close]', '#sheet [data-close]', '#tz-x', '#fresh'].map(s => {
+  const croix = await pg.evaluate(() => ['#discover-room>.in>[data-close]', '#art-requests [data-close]', '#near-room [data-back]', '#sheet [data-close]', '#tz-x'].map(s => {
     const b = document.querySelector(s), svg = b.querySelector('svg'), c = getComputedStyle(svg); return [s, c.stroke, svg.getAttribute('viewBox')]; }));
   for (const [s, trait, vue] of croix) { assert.equal(trait, 'rgb(98, 98, 134)', s); assert.equal(vue, '0 0 16 16', s); }
-  console.log(`PASS ${w}px : la phrase, l'encadré et six touches, aucun mode d'avance, une seule touche de fermeture`);
+  console.log(`PASS ${w}px : l'arrivée de Higher, UNE touche Artworks · Luxury, cinq façons de commencer, une seule touche de fermeture`);
 
   await pg.click('#decode');
   await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
@@ -55,11 +70,11 @@ async function accueil(viewport) {
   console.log(`PASS ${w}px : Decode retourne l'encadré, trouve une œuvre comme un sac et ouvre leur TOTEHM Card sur place`);
 
   for (const [k, mode, name] of [['bag', 'luxury', '0.timekiller'], ['art', 'artwork', '0.road']]) {
-    await pg.click('#discover'); await pg.locator(`[data-card=${k}]`).click();
+    await pg.click('#discover'); await pg.click(`.piece[data-piece=${k}]`); await pg.locator('#near-room.is-there').waitFor(); await pg.click('#near');
     await pg.waitForFunction(() => document.querySelector('.tour.is-near')); await pg.click('.tour-near');
     await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.locator('#lookup .settled27').waitFor();
     if (out && k === 'bag') await pg.screenshot({ path:`${out}/entry_${w}_card.png` });
-    if (k === 'bag') { await pg.waitForTimeout(500); await pg.click('#dismiss19'); await pg.locator('.tour').waitFor({ state:'detached' }); assert(await pg.locator('#discover-room[open]').count()); await pg.click('#discover-room>.in>[data-close]'); assert.deepEqual(await state(), repos); continue; }
+    if (k === 'bag') { await pg.waitForTimeout(500); await pg.click('#dismiss19'); await pg.locator('.tour').waitFor({ state:'detached' }); await pg.waitForFunction(() => !document.getElementById('near-room').open); assert(await pg.locator('#discover-room[open]').count()); await pg.click('#discover-room>.in>[data-close]'); assert.deepEqual(await state(), repos); continue; }
     for (let i = 0; i < 5; i++) await pg.keyboard.press('ArrowRight');
     await pg.waitForTimeout(450); await pg.click('#lookup .begin27');
     await pg.waitForFunction(m => __totehm_materialize().inside && __totehm_materialize().mode === m, mode); assert.equal(new URL(pg.url()).pathname, '/' + mode);

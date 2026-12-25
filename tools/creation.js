@@ -39,7 +39,7 @@ const TOTEHM_ORDER=(()=>{
     {key:'date',label:'Date'}
   ];
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-  /* UNE SAISIE EST UNE BOX, comme sur totehm.com : le fond navy, le filet, et la question qui laisse sa place à la réponse. */
+  /* UNE SAISIE EST UNE BOX, noire : le filet, et la question qui laisse sa place à la réponse. */
   const say=(label,field)=>`<label class="say"><span>${label}</span>${field}</label>`;
   const line=(key,label,max=200,auto='off')=>say(label,`<textarea class="say-in" rows="1" data-key="${key}" placeholder=" " maxlength="${max}" enterkeyhint="done" autocomplete="${auto}"></textarea>`);
   /* UN CHOIX EST UN DESSIN : gris au repos, blanc et cerné quand il est pris. Le retoucher le rend. */
