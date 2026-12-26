@@ -15,11 +15,11 @@ const NONE = { owned:false, edition_id:null, edition_no:null, stoner:false, tote
 const MINE = { ...NONE, owned:true, edition_id:'ed-FIXTURE', edition_no:11, stoner:true, totehmize:true, art_experiences:true };
 if (out) await mkdir(out, { recursive:true });
 const browser = await launch();
-async function open([width, height] = [390, 844], { quote = OPEN, right = NONE, session = true, checkout = { url:stripe } } = {}, path = '/paper') {
+async function open([width, height] = [390, 844], { quote = OPEN, right = NONE, session = true, checkout = { url:stripe }, down = null } = {}, path = '/paper') {
   const app = await page(browser, { dir:'boutique', origin, session, viewport:{ width, height }, hasTouch:width < 800, deviceScaleFactor:width < 800 ? 2 : 1,
     rpc:{ paper_status:right }, functions:{ 'higher-checkout':body => body.quote ? quote : checkout },
-    network:url => [stripe, space, 'https://www.totehm.com'].some(site => url.href.startsWith(site)) ? { contentType:'text/html', body:'<h1>' + url.host + '</h1>' } : null });
-  app.pg.setDefaultTimeout(6000); app.w = width;
+    network:url => down?.(url) || ([stripe, space, 'https://www.totehm.com'].some(site => url.href.startsWith(site)) ? { contentType:'text/html', body:'<h1>' + url.host + '</h1>' } : null) });
+  app.pg.setDefaultTimeout(6000); app.w = width; if (down) await app.pg.clock.install();
   app.key = name => app.pg.getByRole('button', { name, exact:true }).or(app.pg.getByRole('link', { name, exact:true }));
   app.keys = () => app.pg.locator('main :is(.cta,.quiet):visible').allTextContents();
   app.said = words => app.pg.getByText(words, { exact:true }).waitFor();
@@ -27,7 +27,7 @@ async function open([width, height] = [390, 844], { quote = OPEN, right = NONE, 
   app.pay = async () => { await app.pg.getByRole('checkbox').check(); await app.key('Continue to checkout').click(); await app.pg.waitForURL(stripe); };
   app.shot = async name => { if (out) { await app.pg.waitForTimeout(1800); await app.pg.screenshot({ path:`${out}/${name}_${width}.png` }); } };
   app.done = async message => { assert.deepEqual(app.log.errors, [], message); console.log(`PASS ${width}px : ${message}`); await app.ctx.close(); };
-  await app.pg.goto(origin + path);
+  await app.pg.goto(origin + path, { waitUntil:down ? 'commit' : 'load' });
   return app;
 }
 const failed = [];
@@ -112,6 +112,16 @@ try {
     run('refus', async () => {
       const app = await open([390, 844], { checkout:{ error:'paper_purchase_pending' } }); await app.pg.getByRole('checkbox').check(); await app.key('Continue to checkout').click(); await app.said('A Paper checkout is already in progress. Try again once it has expired.'); assert.equal(app.buys().length, 1); await app.done('un refus du serveur se dit et ne change aucun droit');
     }),
+    /* Un script refusé, une bibliothèque refusée, un réseau muet : la page le dit et se relance, sans perdre la demande. */
+    ...[['script refusé', '/paper.mjs', 403], ['bibliothèque refusée', '@supabase/supabase-js', 503], ['réseau muet', '/paper.mjs', 0]].map(([name, file, status]) => run(name, async () => {
+      let on = true; const app = await open([390, 844], { down:url => on && url.pathname.includes(file) ? status ? { status, contentType:'text/html', body:'' } : new Promise(() => {}) : null }, '/paper?for=artwork'), { pg } = app;
+      if (!status) { await app.said('Checking availability…'); await pg.clock.fastForward(12000); }
+      await app.said('Paper availability could not be checked. Try again.'); assert.deepEqual(await app.keys(), ['Check again', 'Discover Stoner']); await brand(app);
+      assert(await pg.evaluate(() => document.getElementById('paper-again').getBoundingClientRect().top - document.getElementById('paper-edition').getBoundingClientRect().bottom >= 16), 'la touche respire'); if (status === 403) await app.shot('vente_panne');
+      on = false; await app.key('Check again').click(); await app.said('€300'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner'], 'la demande est toujours là');
+      await pg.clock.fastForward(12000); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner'], 'une page qui répond ne se croit jamais en panne');
+      app.log.errors = app.log.errors.filter(e => !/ 403| 503/.test(e)); await app.done(name + ' : la page le dit, une touche la relance');
+    })),
     run('immobile', async () => {
       const app = await open(); await app.pg.emulateMedia({ reducedMotion:'reduce' }); await app.pg.reload(); await app.said('€300'); assert.equal(await app.pg.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0); await app.done('mouvement réduit : tout est déjà posé');
     }),

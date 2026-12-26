@@ -7,10 +7,10 @@ const origin = 'https://www.totehm.com', out = process.argv[2], sale = 'https://
 const QUOTE = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false };
 const NONE = { owned:false, edition_no:null, stoner:false, totehmize:false, art_experiences:false, primary_open:true };
 const browser = await launch();
-async function open(size, { quote = QUOTE, right = NONE, session = false, mint = { code:'a'.repeat(64) }, network = null } = {}, path = '/paper') {
+async function open(size, { quote = QUOTE, right = NONE, session = false, mint = { code:'a'.repeat(64) }, network = null, clock = false } = {}, path = '/paper') {
   const app = await page(browser, { dir:'com', origin, session, viewport:{ width:size[0], height:size[1] }, hasTouch:size[0] < 800, deviceScaleFactor:size[0] < 800 ? 2 : 1, rpc:{ paper_status:right },
     functions:{ 'higher-checkout':quote, 'sso-mint':mint }, network:(url, req, log) => network?.(url, req, log) || (url.origin === 'https://www.higher.boutique' || url.origin === 'https://www.totehm.space' ? { contentType:'text/html', body:'<h1>' + url.pathname + '</h1>' } : null) });
-  app.pg.setDefaultTimeout(6000); await app.pg.goto(origin + path);
+  app.pg.setDefaultTimeout(6000); if (clock) await app.pg.clock.install(); await app.pg.goto(origin + path);
   app.said = words => app.pg.locator('#state', { hasText:words }).waitFor();
   app.keys = () => app.pg.locator('.piece :is(.cta,.quiet):visible').allTextContents();
   app.done = async message => { assert.deepEqual(app.log.errors, [], message); console.log(`PASS ${size[0]}px : ${message}`); await app.ctx.close(); };
@@ -52,6 +52,10 @@ try {
       await app.said('The price could not be checked.'); assert.deepEqual(await app.keys(), ['Try again']); assert.equal(await app.pg.locator('#price').isVisible(), false, 'aucun prix inventé');
       down = false; await app.pg.click('#again'); await app.pg.getByText('€300').waitFor(); assert.deepEqual(await app.keys(), ['Get my TOTEHM Paper']);
       app.log.errors = app.log.errors.filter(e => !/503/.test(e)); await app.done('prix illisible : la page le dit, une touche relit');
+    }),
+    run('session muette', async () => {
+      const app = await open([390, 844], { session:true, clock:true, network:url => url.host === 'esm.sh' ? new Promise(() => {}) : null }, '/paper?for=artwork'), { pg } = app;
+      await app.said('Checking the sale…'); await pg.clock.fastForward(9000); await pg.getByText('€300').waitFor(); assert.deepEqual(await app.keys(), ['Get my TOTEHM Paper', 'Back to my request']); await app.done('le droit du membre ne répond pas : la page s’ouvre comme à un visiteur');
     }),
     run('faux prix', async () => { for (const quote of [{ ...QUOTE, amount:'300' }, { ...QUOTE, currency:'€' }, { error:'x' }]) { const app = await open([390, 844], { quote }); await app.said('The price could not be checked.'); assert.deepEqual(await app.keys(), ['Try again']); await app.done('réponse incomplète refusée'); } }),
     run('titulaire', async () => {

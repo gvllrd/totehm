@@ -82,6 +82,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .edition{margin-top:2px;color:#a3a3ad;font-size:14.5px;line-height:1.45}
 [data-state=owned] .edition{margin-top:12px;color:#fff;font-size:20px}
 form{display:grid;justify-items:center;gap:16px;width:100%;margin-top:16px}
+#paper-again{margin-top:16px}
 .consent{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;max-width:48ch;color:#dcdce4;font-size:14.5px;line-height:1.45;text-align:left;cursor:pointer}
 /* La case : un creux noir, comme toute saisie. Cochée, elle s'allume du bleu qui fait avancer. */
 .consent input{appearance:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:1px solid #8f8f99;border-radius:7px;background:#000;box-shadow:var(--creux);cursor:pointer;transition:box-shadow .25s,border-color .25s}
@@ -90,7 +91,7 @@ form{display:grid;justify-items:center;gap:16px;width:100%;margin-top:16px}
 .consent input:checked::before{transform:rotate(-45deg);opacity:1}
 [data-state=guest] #paper-action{--key-color:var(--navy)}
 .state{margin-top:14px;max-width:42ch;color:#dcdce4;font-size:15px;text-wrap:balance}
-.state:empty{display:none}
+.state:empty,main:not([data-state=loading]) #paper-again{display:none}
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;margin-top:18px}
 .acts .cta{margin-inline:calc((100% - min(100%,320px))/2)}
 .foot{padding:clamp(26px,5vh,44px) 20px calc(env(safe-area-inset-bottom) + 28px)}
@@ -132,6 +133,7 @@ form{display:grid;justify-items:center;gap:16px;width:100%;margin-top:16px}
 </label>
 <button class="cta" id="paper-action" type="submit"></button>
 </form>
+<button class="cta" id="paper-again" type="button" onclick="location.reload()" hidden>Check again</button>
 <p id="paper-feedback" class="state" role="status">Checking availability…</p>
 <div class="acts">
 <a class="quiet" id="paper-request" href="https://www.totehm.space/" hidden>Back to my request</a>
@@ -143,6 +145,15 @@ form{display:grid;justify-items:center;gap:16px;width:100%;margin-top:16px}
 </section>
 </main>
 <footer class="foot"><p class="legal"><a href="/stoner_terms" id="paper-terms">Simple terms of use</a></p></footer>
-<script type="module" src="/paper.mjs"></script>
+<script>
+/* Un script refusé, un réseau muet : la page le dit et se relance, jamais d'attente sans fin. Dès qu'il répond, paper.mjs reprend la main. */
+function paperStuck(){
+  if(document.getElementById('sale').dataset.state!=='loading')return;
+  document.getElementById('paper-feedback').textContent='Paper availability could not be checked. Try again.';
+  document.getElementById('paper-again').hidden=false;
+}
+setTimeout(paperStuck,12000);
+</script>
+<script type="module" src="/paper.mjs" onerror="paperStuck()"></script>
 </body>
 </html>

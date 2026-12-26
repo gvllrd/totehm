@@ -12,7 +12,7 @@ Legacy Luxury entries forward to `totehm.space/luxury`, keeping the selection an
 
 ## The TOTEHM Paper sale
 
-`totehm.com/paper` presents the Paper and `/paper` sells it here. A member who comes from a request (`?for=artwork` or `?for=luxury` on totehm.space, `?for=streetwear` here) keeps it through Stripe: the browser tab remembers the request during the payment, and the main key brings the new owner back to it. The page shows one main key at a time, reads the price, the sale state and the consent from the server, and opens no payment when the consent differs. The sale is closed. What Wah validates, the opening and the closing are in [the release guide](../backend/supabase/PAPER_RELEASE.md). Tests: `tests/browser/boutique_paper.mjs`, and `tests/browser/totehm-diamond.mjs` for a Streetwear request sent after the purchase.
+`totehm.com/paper` presents the Paper and `/paper` sells it here. A member who comes from a request (`?for=artwork` or `?for=luxury` on totehm.space, `?for=streetwear` here) keeps it through Stripe: the browser tab remembers the request during the payment, and the main key brings the new owner back to it. The page shows one main key at a time, reads the price, the sale state and the consent from the server, and opens no payment when the consent differs. When its script or the network does not answer, the page says so within twelve seconds and offers « Check again », which keeps the request. The sale is closed. What Wah validates, the opening and the closing are in [the release guide](../backend/supabase/PAPER_RELEASE.md). Tests: `tests/browser/boutique_paper.mjs`, and `tests/browser/totehm-diamond.mjs` for a Streetwear request sent after the purchase.
 
 ## Local verification and rollback
 

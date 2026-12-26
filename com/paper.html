@@ -210,7 +210,7 @@ function paint(){
 }
 async function refresh(){
   const n=++run;
-  const [q,p]=await Promise.all([sale(),right()]);
+  const [q,p]=await Promise.all([sale(),Promise.race([right(),new Promise(r=>setTimeout(r,9000,null))])]);
   if(n!==run)return;
   quote=q;paper=p;paint();
 }
