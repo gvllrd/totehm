@@ -15,4 +15,4 @@
 
 ## Intermédiation artistique
 
-Totehmize utilise la touche SELECT PS2 native sur COM puis le même sélecteur sans surlignement sur COM, Space Artwork et HIGHER. Space Artwork reprend noir, navy, Space Mono et les éléments natifs. Les vêtements vivent dans HIGHER.
+[totehm.space est la référence de marque](../../MARQUE.md#totehmspace-la-référence) : la matière de la TOTEHM Card, les touches noires à ombre colorée, Futura, les illustrations au trait et les sept fils. Quantico et Space Mono restent dans le TOTEHM et ses boxes. Totehmize utilise la même touche SELECT, sans surlignement, sur COM, Space et HIGHER. Les vêtements vivent dans HIGHER. Un nom se grave, une box s'interprète : aucun mot de formulaire.

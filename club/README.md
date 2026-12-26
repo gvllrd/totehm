@@ -1,6 +1,7 @@
 # club/README.md — figher.club
 
 > L'état ACTUEL et les pièges (≤ 60 lignes). Un lot réécrit ces lignes, en place. **Règle n° 1 : les boxes sont le branding essentiel ; conserver partout leur rendu natif intégral, sans réinterprétation locale (voir `MARQUE.md`, règle n° 1).**
+> **La marque : [totehm.space est la référence](../MARQUE.md#totehmspace-la-référence) (Wah, 26/12).** Le Club garde son dessin présent et prend la charte à sa prochaine retouche : copier `tools/charte.css`, garder le Radar, Grid, Refine, la box spatio-temporelle et la tuile ADD SPOTS TO GRIND.
 
 **La sixième vue** prolonge la vue → Spots de totehm.com, référence de l’atterrissage sur ordinateur et téléphone. Le Radar remplace la Map. Grid, Refine, la localisation et la tuile d’ajout suivent les commandes de la vue de droite. Le Club permet de trouver les Spots autorisés des membres et de publier depuis le Radar ou Grid.
 **À QUOI SERT LE CLUB** (Wah, 14/11) Le Club fait se rencontrer les membres autour d’une action, d’un lieu et d’un moment. Une Habit Box représente l’habitude. Une Grind Box réunit cette Habit avec le WHY des Objectives et Visions et le combat des Repulsions. Un Spot matérialise une Grind Box dans le temps et l’espace.
