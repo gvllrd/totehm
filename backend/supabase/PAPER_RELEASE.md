@@ -30,7 +30,7 @@ La vente s’ouvre quand les huit points sont réglés. Aucun n’est supposé a
 | 5 | **Les huit événements Stripe** | Sans eux, un remboursement ou un litige ne retire aucun droit et un paiement différé n’attribue aucun numéro | Geeks |
 | 6 | **Le visage Stripe** : nom public, logo, couleurs, contact, moyens de paiement, règles Radar | La page de paiement affiche « Higher » sans logo ni email de contact | Créatifs |
 | 7 | **L’offre** : 777 000 exemplaires, un Paper par compte, sort des six premiers numéros | L’accord du fondateur | Financiers |
-| 8 | **La répétition** : un achat complet avec Stripe en mode test | Une base de recette, qui n’existe pas encore : la production refuse le mode test | Geeks |
+| 8 | **La répétition** : un achat complet avec Stripe en mode test | Une base de recette, qui n’existe pas encore : la production refuse le mode test. Le plan gratuit de Supabase s’arrête à [deux projets actifs](https://supabase.com/docs/guides/platform/billing-on-supabase), déjà pris : il faut en mettre un en pause le temps de la répétition, ou passer au plan payant | Geeks, Financiers |
 
 La revente reste fermée et suit sa propre validation.
 
