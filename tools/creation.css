@@ -3,38 +3,19 @@
    seul blanc par question. Quantico et Space Mono pour le TOTEHM et ses boxes, Futura pour tout le reste. Jamais de surlignement :
    ni trait sous un mot, ni fond derrière lui. Une touche prend une des trois couleurs, selon ce qu'elle fait : bleu clair pour
    avancer et voir, rouge-violet pour fermer et retirer, navy pour le TOTEHM et le retour. */
-:root{--navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--gris:#8f8f99;--ligne:#26262c;--say:Futura,'Futura PT',Jost,sans-serif;
-  --r:13px;--touche:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013);--creux:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14}
 .tzv{font-family:var(--say);font-size:15px;line-height:1.5}
 .tzv>*{max-width:560px}
 .creation,.creation form{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;min-width:0;overflow-wrap:anywhere}
 .creation>*,.creation form>*{flex:none}
 .tzv h2{margin:0;font:400 clamp(19px,5.2vw,24px)/1.25 var(--say);color:#fff;text-align:center;text-wrap:balance}
-/* L'ÉCRIN : la matière de la TOTEHM Card, sa tranche de lumière et sa lueur, dans la couleur du mode. */
-.ecrin{position:relative;padding:24px 18px 22px;border-radius:24px;background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);
-  box-shadow:0 0 0 1px #000,0 2px 0 1px #1b1b20,0 5px 0 1px #09090b,0 30px 80px -26px var(--skin),0 22px 44px #000}
-.ecrin::before{content:'';position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;
-  background:conic-gradient(from var(--turn),#ffffff8c,#3a3a42 9%,#1c1c21 32%,var(--light) 47%,#1c1c21 62%,#34343b 88%,#ffffff8c);
-  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-@media(min-width:700px){.ecrin{padding:30px 28px 28px}}
-.hint{margin:-6px 0 0;max-width:42ch;font-size:14.5px;color:#a3a3ad;text-align:center;text-wrap:balance;justify-self:center}
-.legal{margin:0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#8f8f99;text-align:center;text-wrap:pretty}
-/* LES TOUCHES : chacune est une petite Card. Noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans
-   l'ombre qu'elle jette. */
-:is(.quiet,.cta,.action,:where(.snap-acts) button){--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:inline-block;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:var(--r);
-  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#ececf2;font:400 14.5px/1.45 var(--say);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
-  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);transition:filter .25s,transform .12s,box-shadow .25s}
-.cta{--key-color:var(--blue);min-height:54px;width:min(100%,320px);padding:11px 22px;color:#fff;font-size:17px;line-height:1.3;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
-:is(.quiet,.cta,.action,:where(.snap-acts) button):active:not(:disabled){transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
-:is(.cta,.action):disabled{opacity:.45;cursor:default}
-@media(hover:hover){:is(.quiet,.cta,.action,:where(.snap-acts) button):not(:disabled):hover{filter:brightness(1.22)}}
 .tz-note{font:400 14.5px/1.5 var(--say)}
 .tz-note.ok{color:#dcdce4}
-/* L'ILLUSTRATION : un trait, un gris. Elle passe au blanc avec son choix. */
-.ill{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-.ill .f{stroke-width:.8;opacity:.75}.ill .t{fill:currentColor;fill-opacity:.09;stroke:none}.ill .g{stroke-width:.8;opacity:.5}
-.ill .d{stroke-width:1;stroke-dasharray:3 3}.ill .s{fill:currentColor;fill-opacity:.55;stroke:none}.ill .p{fill:currentColor;fill-opacity:.5;stroke:none}
-.ill .m{stroke-width:9}.ill .q{opacity:.34}
+[data-right]{text-wrap:balance}
+[data-tiles=zone] .ill .i{opacity:.36}
+:is(.is-on,.slot-art,.sent-art,.ask-art,.sizer:is(.is-said,.is-pulled)) .ill .i{opacity:.95}
+/* La box choisie a ses intentions : leurs fils restent vifs, les autres reculent. */
+:is(.slot-art,.sent-art,.ask-art)[data-is]:not([data-is='']) .ill .i{opacity:.24}
+[data-is~=fight] .ill .i-fight,[data-is~=flow] .ill .i-flow,[data-is~=enrich] .ill .i-enrich,[data-is~=love] .ill .i-love,[data-is~=express] .ill .i-express,[data-is~=focus] .ill .i-focus,[data-is~=celebrate] .ill .i-celebrate{opacity:1!important}
 .tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;width:100%}
 .tile{grid-column:span 4;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0;min-height:52px;padding:9px 7px 10px;
   border:0;border-radius:var(--r);background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne),inset 0 1px 0 #ffffff14;color:var(--gris);font:400 13.5px/1.2 var(--say);text-align:center;cursor:pointer;
@@ -60,7 +41,7 @@
 .is-swatch .tile{flex:0 0 calc((100% - 24px) / 4);padding:7px 5px 8px;font-size:12.5px;gap:5px}
 .is-swatch:is(:has(>:last-child:nth-child(3)),:has(>:last-child:nth-child(5)),:has(>:last-child:nth-child(6))) .tile{flex-basis:calc((100% - 16px) / 3)}
 .is-swatch .ill{max-width:92px}
-@media(max-width:350px){.spec-rail span{font-size:12px}.spec-rail button{flex:1 1 auto;min-width:22%;padding-inline:6px}.tile{font-size:12.5px;padding-inline:5px}.is-swatch .tile{flex-basis:calc((100% - 16px) / 3)}}
+@media(max-width:350px){.tile{font-size:12.5px;padding-inline:5px}.is-swatch .tile{flex-basis:calc((100% - 16px) / 3)}}
 /* LA PHOTO : un viseur. Un doigt ouvre l'appareil ; la galerie est juste dessous. */
 .snap{display:grid;justify-items:center;gap:4px;width:100%}
 .snap-view{position:relative;display:grid;place-items:center;align-content:center;gap:2px;width:min(100%,340px);min-height:190px;padding:14px;border:0;border-radius:var(--r);
@@ -92,6 +73,7 @@
 .spec-rail span{font-size:14px;line-height:1.25}
 .spec-rail b{font:400 12px/1.25 var(--say);color:#c9c9d2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spec-rail b:empty{display:none}
+@media(max-width:350px){.spec-rail button{padding-inline:3px}.spec-rail span{font-size:12.5px}.spec-rail b{font-size:11.5px}}
 .spec-face{display:grid;justify-items:center;gap:12px;animation:spec-in .28s cubic-bezier(.22,.7,.2,1)}
 .spec-face[hidden]{display:none}
 @keyframes spec-in{from{opacity:0;transform:translateY(-6px)}}
@@ -112,6 +94,11 @@
 .size-grip:focus-visible{outline:none}.size-grip:focus-visible::before{outline:1px solid #fff;outline-offset:3px}
 .size-says{display:grid;place-items:center;min-height:44px;width:100%}.size-says>*{grid-area:1/1;margin:0}.size-says .is-out{visibility:hidden}
 .sizer .quiet{--key-color:var(--rep)}
+/* LA VILLE et sa touche cœur, puis la phrase qui répond. */
+.say-heart{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:min(100%,380px)}
+/* Leur place est gardée : rien ne bouge sous le doigt quand la phrase arrive. */
+.echo{margin:-2px 0 0;min-height:3em;font-size:16px;color:#e4e4ed;text-align:center;text-wrap:balance}.echo span{display:inline-block;white-space:pre-wrap}
+.echo+.hint{margin-top:-10px;min-height:1.5em}.echo+.hint[hidden]{display:block;visibility:hidden}
 .spec-size{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 /* UNE SAISIE est un creux de la carte, noir : aucun bleu navy pour saisir une réponse sur totehm.space. La question remplit le creux,
    puis coiffe la réponse. Le filet à gauche et le Quantico restent à la box du TOTEHM. */
@@ -129,7 +116,8 @@ input.say-in{field-sizing:fixed}
 .say:has([data-key=idea])>span{width:83%}
 .say:has([data-key=idea]:placeholder-shown):not(:focus-within)>span{white-space:normal;transform:translateY(6px) scale(1.2)}
 .spec-size .say{width:100%;padding-right:32px}
-.spec-size .say>span{width:86.9%}
+.spec-size .say>span{width:max-content;white-space:nowrap}
+@media(max-width:350px){.spec-size{gap:6px}.spec-size .say{padding-left:10px;padding-right:21px}.spec-size .say i{right:7px;font-size:11px}}
 .spec-size .say:has(.say-in:placeholder-shown):not(:focus-within)>span{transform:translateY(13px) scale(1.15)}
 .say i{position:absolute;right:10px;bottom:14px;font:400 13px/1.4 var(--say);color:#b8b8c2}
 .say-money{padding:12px 14px 16px;cursor:default}
@@ -156,10 +144,26 @@ input.say-in{field-sizing:fixed}
 .tz-review-image{height:auto;max-height:190px;width:auto;max-width:100%;background:none}
 .spec-row{margin:0;font:400 15px/1.35 var(--say);color:#e4e4ed;white-space:pre-line}
 .spec-row span{display:block;font:400 12.5px/1.4 var(--say);color:#8f8f99}
+/* CE QUI RÉSISTE : une phrase, et la touche qui règle. */
+.reach{display:grid;justify-items:center;gap:10px;width:100%;text-align:center}.reach:empty{display:none}
+.reach p{margin:0 0 2px;max-width:40ch;font-size:15px;line-height:1.5;color:#dcdce4;text-wrap:balance}
 /* CE QUE L'ARTISTE EN FAIT */
+/* LE TOTEHM PAPER, au bout du parcours : il se pose dans sa lumière et mène à totehm.com/paper, où on le découvre. */
+.due{position:relative;isolation:isolate;display:grid;justify-items:center;gap:22px;width:100%;padding:26px 4px 0;text-align:center}
+.due::before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:250px;pointer-events:none;
+  background:conic-gradient(from 150deg at 50% -56px,#0000,#c9cdf00f 12deg,#e4e6ff24 25deg,#eef0ff2b 30deg,#e4e6ff24 35deg,#c9cdf00f 48deg,#0000 60deg);
+  -webkit-mask:linear-gradient(#0000,#000 16%,#0000);mask:linear-gradient(#0000,#000 16%,#0000)}
+.due a{display:block;width:clamp(124px,37vw,156px);border-radius:4px;transition:width .5s cubic-bezier(.2,.7,.2,1),filter .25s;-webkit-tap-highlight-color:transparent}
+.due a:focus-visible{outline:1.5px solid #fff;outline-offset:6px}
+.due[data-due=owned] a{width:76px}.due[data-due=owned]::before{height:150px}
+.due p{position:relative;z-index:1;margin:0;max-width:34ch;font-size:15px;line-height:1.5;color:#c9c9d2;text-wrap:balance}
+.paper-sheet{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1px 0 #0009) drop-shadow(0 7px 9px #000c) drop-shadow(0 2px 20px #3d3d80)}
+@media(hover:hover){.due a:hover{filter:brightness(1.12)}}
+@media(prefers-reduced-motion:no-preference){.due:not(.is-seen) .paper-sheet{opacity:0}.due.is-seen .paper-sheet{animation:due-pose .9s cubic-bezier(.2,.7,.2,1) backwards}}
+@keyframes due-pose{0%{opacity:0;transform:translateY(-26px) scale(1.16)}60%{opacity:1;transform:translateY(2px) scale(.985)}}
 .freedom{width:100%;padding:4px 4px 0;text-align:center}
-.freedom h3{margin:0 0 6px;font:400 18px/1.3 var(--say);color:#fff}
-.freedom p{margin:0 auto 6px;max-width:46ch;font-size:14.5px;line-height:1.5;color:#b8b8c2;text-wrap:pretty}
+.freedom h3{margin:0 0 6px;padding-top:8px;font:400 18px/1.3 var(--say);color:#fff}
+.freedom p{margin:0 auto 6px;max-width:46ch;font-size:14.5px;line-height:1.5;color:#b8b8c2;text-wrap:balance}
 /* LA BOX : celle de totehm.com, inchangée. L'étui la tient comme une feuille : elle y glisse, son bas pris dans la fente. */
 .etui{position:relative;overflow:hidden;width:100%;padding:16px 14px 0;border-radius:18px;background:linear-gradient(180deg,#000,#08080a);box-shadow:inset 0 2px 10px #000,inset 0 0 0 1px #ffffff17}
 .etui>.dc-bx{box-shadow:0 18px 0 var(--skin),0 -1px 0 #ffffff2e,0 -10px 22px -8px #000}
@@ -203,6 +207,15 @@ input.say-in{field-sizing:fixed}
 .dc-bx .tick{position:absolute;left:0;top:0;bottom:0;width:3px;display:flex;flex-direction:column}
 .dc-bx .tick i{flex:1 1 0;display:block}
 .dc-bx .nm{font:400 15px/1.5 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;word-break:break-word}
+/* LA FEUILLE VIERGE : le contour d'une box, sa question, un curseur. Écrite, elle est la box. */
+.is-blank .dc-bx{background:color-mix(in srgb,var(--skin) 24%,#060608);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--skin) 78%,#fff)}
+.is-blank:not(.is-said) .nm{color:#ffffffa6}
+.is-blank .nm::after{content:'';display:inline-block;width:1px;height:1.1em;margin-left:3px;vertical-align:-.18em;background:#fff}
+@media(prefers-reduced-motion:no-preference){.is-blank .nm::after{animation:se-curseur 1.15s step-end infinite}}
+@keyframes se-curseur{50%{opacity:0}}
+.dc-bx textarea.nm{display:block;width:100%;min-height:48px;margin:0;padding:0;border:0;border-radius:0;outline:none;background:none;color:#fff;caret-color:#fff;font-size:16px;resize:none;overflow:hidden;field-sizing:content}
+.dc-bx textarea.nm::placeholder{color:#ffffffa6;opacity:1}
+[data-liens]{display:contents}
 .dc-bx .sb{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(255,255,255,.74);margin-top:5px;display:flex;flex-wrap:wrap;gap:0 10px}
 .dc-grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:9px}

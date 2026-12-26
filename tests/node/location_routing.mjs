@@ -40,10 +40,15 @@ function redirect(path,headers=DESKTOP,query=''){
  }
 }
 for(const headers of visitors)for(const path of ['/','/index.html'])check(redirect(path,headers,'sso=abc')?.to==='/materialize',path+' ouvre Materialize pour tous, sans choix par pays');
-const moved=['get_higher','paper','stoner','stoner_terms','stoner-preview','market','discover','origin','origins','play_lisbon_street','same_but_opposite','think_same_but_opposite','new-york','lisbon-space'];
+const moved=['get_higher','stoner','stoner_terms','stoner-preview','market','discover','origin','origins','play_lisbon_street','same_but_opposite','think_same_but_opposite','new-york','lisbon-space'];
 for(const page of moved){
  for(const headers of visitors)for(const suffix of ['','.html'])check(redirect('/'+page+suffix,headers)?.to===HIGHER+'/'+page,'/'+page+suffix+' part vers la même page de la boutique');
  check(boutiqueFiles.has(page+'.html')||boutique.rewrites.some(rule=>rule.source==='/'+page),'/'+page+' existe bien sur la boutique');
+}
+// Le TOTEHM Paper se découvre sur totehm.com ; un retour de paiement, lui, revient toujours à la vente.
+for(const headers of visitors)for(const path of ['/paper','/paper.html']){
+ check(redirect(path,headers)?.to==='https://www.totehm.com/paper'&&redirect(path,headers,'for=artwork')?.to==='https://www.totehm.com/paper',path+' part vers la page du Paper');
+ for(const back of ['success','cancelled'])check(redirect(path,headers,'payment='+back)?.to===HIGHER+'/paper',path+'?payment='+back+' revient à la vente');
 }
 for(const path of ['/lisbon','/lisbon.html','/discover_lisbon','/discover_lisbon.html'])check(redirect(path)?.to===HIGHER+'/play_lisbon_street',path);
 check(redirect('/global')?.to===HIGHER+'/discover','/global');
@@ -55,7 +60,7 @@ check(config.rewrites.some(rule=>rule.source==='/s/:id'&&rule.destination==='/ap
 // com et club chargent encore ces fichiers depuis totehm.space : aucune règle ne les déplace.
 for(const path of ['/vendor/hls.min.js','/video-capture.mjs','/cities.json','/assets/signs/stop.svg','/lisbon-street-access.mjs'])check(!redirect(path),path+' reste servi');
 // Un code SSO n'ouvre que le domaine qu'il nomme : les liens internes visent la boutique directement, jamais une redirection de Space.
-const old=new RegExp('https://www\\.totehm\\.space/(?:'+moved.join('|')+')(?![\\w-])');
+const old=new RegExp('https://www\\.totehm\\.space/(?:paper|'+moved.join('|')+')(?![\\w-])');
 for(const file of ['com/totehm.html','boutique/index.html','boutique/higher.html','boutique/atelier.html','space/materialize.html','space/pieces.html','space/studio.html','space/desktop.html'])check(!old.test(await readFile(new URL('../../'+file,import.meta.url),'utf8')),file+' ne passe plus par une page déplacée');
 // Le Discover est sur l'entrée ; la pièce Streetwear, sur higher.boutique.
 check(redirect('/pieces',PHONE,'piece=road')?.to==='/materialize'&&!redirect('/materialize',PHONE,'piece=road'),'Les liens ?piece=road ouvrent la pièce sur l’entrée');

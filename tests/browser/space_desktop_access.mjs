@@ -13,7 +13,7 @@ async function assertNotice(pg, network, path) {
   await pg.waitForURL(space + '/desktop');
   await pg.getByRole('heading', { name:'Turn your story into art' }).waitFor();
   assert.equal(await pg.locator('canvas,video,iframe,script').count(), 0);
-  assert.equal(await pg.getByRole('link', {name:'Discover TOTEHM Paper'}).getAttribute('href'), 'https://www.higher.boutique/paper');
+  assert.equal(await pg.getByRole('link', {name:'Discover TOTEHM Paper'}).getAttribute('href'), 'https://www.totehm.com/paper');
   assert.equal(await pg.getByRole('link',{name:'Original Artwork'}).getAttribute('href'),'/artwork');
   assert.equal(await pg.getByRole('link',{name:'Luxury Hand-Painting'}).getAttribute('href'),'/luxury');
   assert(!network.some(({ url }) => /\/vendor\/three|\.glb$|\/storage\/v1\/|\/auth\/v1\/|\.mp4$/.test(url.pathname)),

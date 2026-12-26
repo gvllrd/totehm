@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>TOTEHM Paper</title>
+<meta name="description" content="One numbered Paper. It gives you the right to ask an artist to interpret your Vision or your Story.">
+<link rel="canonical" href="https://www.totehm.com/paper">
+<meta property="og:site_name" content="TOTEHM"><meta property="og:title" content="TOTEHM Paper">
+<meta property="og:description" content="One numbered Paper. It gives you the right to ask an artist to interpret your Vision or your Story.">
+<meta property="og:url" content="https://www.totehm.com/paper"><meta property="og:type" content="website">
+<meta property="og:image" content="https://www.totehm.com/assets/charte/paper.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/charte/jost.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jost;src:url(/assets/charte/jost.woff2);font-weight:400 700;font-display:swap}
+/* ══ LA CHARTE — copié de tools/charte.css dans chaque page (jamais importé) ══
+   La référence de marque des quatre plateformes, tenue par totehm.space. Trois proportions : 60 % de noir ; 30 % de matière,
+   de blanc et de gris ; 10 % de couleur, dans l'ombre d'une touche, dans une tranche de lumière ou dans un fil, jamais derrière
+   un mot. La page donne `--skin` (My Vision #36498c, My Story #743169, le TOTEHM #333366) et `--light`, sa lueur. */
+@property --turn{syntax:'<angle>';inherits:false;initial-value:-40deg}
+:root{--navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--gris:#8f8f99;--ligne:#26262c;--say:Futura,'Futura PT',Jost,sans-serif;
+  --r:13px;--touche:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013);--creux:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14}
+/* L'ÉCRIN : la matière de la TOTEHM Card, sa tranche de lumière et sa lueur, dans la couleur du mode. */
+.ecrin{position:relative;padding:24px 18px 22px;border-radius:24px;background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);
+  box-shadow:0 0 0 1px #000,0 2px 0 1px #1b1b20,0 5px 0 1px #09090b,0 30px 80px -26px var(--skin),0 22px 44px #000}
+.ecrin::before{content:'';position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--turn),#ffffff8c,#3a3a42 9%,#1c1c21 32%,var(--light) 47%,#1c1c21 62%,#34343b 88%,#ffffff8c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(min-width:700px){.ecrin{padding:30px 28px 28px}}
+.hint{margin:-6px 0 0;max-width:42ch;font-size:14.5px;color:#a3a3ad;text-align:center;text-wrap:balance;justify-self:center}
+.legal{margin:0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#8f8f99;text-align:center;text-wrap:pretty}
+/* LES TOUCHES : chacune est une petite Card. Noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans
+   l'ombre qu'elle jette. */
+:is(.quiet,.cta,.action,:where(.snap-acts) button){--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:inline-block;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:var(--r);
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#ececf2;font:400 14.5px/1.45 var(--say);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);transition:filter .25s,transform .12s,box-shadow .25s}
+.cta{--key-color:var(--blue);min-height:54px;width:min(100%,320px);padding:11px 22px;color:#fff;font-size:17px;line-height:1.3;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
+:is(.quiet,.cta,.action,:where(.snap-acts) button):active:not(:disabled){transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
+a:is(.cta,.quiet){display:inline-grid;place-content:center}
+:is(.cta,.action):disabled{opacity:.45;cursor:default}
+@media(hover:hover){:is(.quiet,.cta,.action,:where(.snap-acts) button):not(:disabled):hover{filter:brightness(1.22)}}
+/* LA TOUCHE RONDE, seule ou dans un coin. Bleu : avancer, voir, ajouter. Rouge-violet : fermer, retirer. Navy : le TOTEHM, le retour. */
+.rond{--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box;box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .25s,transform .12s}
+.rond svg{width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rond:active{transform:translateY(1px);filter:brightness(1.3)}
+@media(hover:hover){.rond:hover{filter:brightness(1.22)}}
+/* L'ENCADRÉ TOTEHM, immobile : noir, lettres blanches, un cadre à peine levé. */
+.encadre{position:relative;display:grid;place-items:center;width:min(74vw,310px,100vw - 132px);aspect-ratio:527/100;border-radius:2px;background:linear-gradient(172deg,#2b2b31,#151518 34%,#0c0c0e 70%,#18181b);
+  box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #000,0 0 0 1px #050506,0 2px 1px #0009,0 12px 22px -6px #000}
+.encadre::before{content:'';position:absolute;inset:clamp(4px,1.6%,5px);border-radius:1px;background:linear-gradient(178deg,#000,#050506 60%,#09090b);box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
+.encadre svg{position:relative;width:90%;height:90%;fill:none;stroke:#fff;stroke-width:6.2}
+/* L'ILLUSTRATION : un trait, un gris. Elle passe au blanc avec son choix. */
+.ill{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ill .f{stroke-width:.8;opacity:.75}.ill .t{fill:currentColor;fill-opacity:.09;stroke:none}.ill .g{stroke-width:.8;opacity:.5}
+.ill .d{stroke-width:1;stroke-dasharray:3 3}.ill .s{fill:currentColor;fill-opacity:.55;stroke:none}.ill .p{fill:currentColor;fill-opacity:.5;stroke:none}
+.ill .m{stroke-width:9}.ill .q{opacity:.34}
+/* LES SEPT INTENTIONS, aux couleurs de l'arbre : des fils, jamais une surface. Retenus au repos, vifs quand l'œuvre est choisie. */
+.ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
+.i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
+/* ══ fin charte ══ */
+/* ══ TOTEHM Paper — la page où on le découvre. Elle le montre et dit ce qu'il ouvre ; il se vend sur higher.boutique/paper, et le
+   prix comme l'ouverture de la vente viennent du serveur. ══ */
+:root{color-scheme:dark;--skin:var(--navy);--light:#8f9ad6;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{margin:0;min-height:100dvh;color:#f2f2f4;font:400 16px/1.5 var(--say);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0;font-weight:400}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+:is(a,button):focus-visible{outline:1.5px solid #fff;outline-offset:3px}
+.head{position:relative;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 0}
+.head .encadre{justify-self:center}
+/* LA LUMIÈRE sort de la plaque et tombe sur le Paper, comme elle projette la TOTEHM Card. */
+.light{position:absolute;z-index:-1;inset:-6px 0 auto;height:min(76vh,560px);pointer-events:none;
+  background:conic-gradient(from 150deg at 50% -78px,#0000,#c9cdf012 11deg,#e4e6ff2e 25deg,#eef0ff36 30deg,#e4e6ff2e 35deg,#c9cdf012 49deg,#0000 60deg);
+  -webkit-mask:linear-gradient(#0000,#000 14%,#0000);mask:linear-gradient(#0000,#000 14%,#0000)}
+.piece{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:560px;margin:0 auto;padding:clamp(14px,3.4vh,34px) 20px 0;text-align:center}
+.feuille{display:block;width:clamp(196px,min(74vw,43vh),356px);height:auto;margin-bottom:6px;overflow:visible}
+.papier{filter:drop-shadow(0 1px 0 #0009) drop-shadow(0 16px 20px #000c) drop-shadow(0 22px 46px #333366)}
+.feuille .i{stroke-width:.9;opacity:.72}
+.piece h1{font-size:clamp(27px,8vw,36px);line-height:1.15;color:#fff;text-wrap:balance}
+.say{max-width:34ch;margin-top:10px;color:#c9c9d2;font-size:17px;line-height:1.45;text-wrap:balance}
+.price{margin-top:18px;color:#fff;font-size:25px;line-height:1.2}
+.price span{display:block;margin-top:4px;color:#a3a3ad;font-size:14.5px;line-height:1.45}
+.state{min-height:1.5em;margin-top:14px;color:#dcdce4;font-size:15px;text-wrap:balance}
+.state:empty{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.piece .acts{flex-direction:column;align-self:stretch;margin-top:18px}
+/* CE QU'IL OUVRE : trois dessins, les sept fils dans chacun. */
+.opens{position:relative;z-index:1;display:grid;gap:clamp(38px,7vh,58px);max-width:560px;margin:clamp(58px,11vh,104px) auto 0;padding:0 20px}
+.opens article{display:grid;grid-template-columns:clamp(88px,27vw,132px) minmax(0,1fr);gap:4px clamp(16px,5vw,30px)}
+.opens .ill{color:#c9c9d2}
+.opens .i{opacity:.86}
+.opens h2{color:#fff;font-size:19px;line-height:1.25;text-wrap:balance}
+.opens p{margin-top:6px;color:#a3a3ad;font-size:15px;line-height:1.5;text-wrap:pretty}
+.opens .acts{margin-top:14px}
+.opens .pair{display:grid;gap:14px;align-content:start}
+.foot{position:relative;z-index:1;max-width:560px;margin:clamp(54px,10vh,92px) auto 0;padding:0 20px calc(env(safe-area-inset-bottom) + 42px)}
+.foot .legal{margin:0 auto}
+@media(min-width:700px){.opens article{grid-template-columns:150px minmax(0,1fr)}}
+@media(max-height:620px) and (max-width:480px){.feuille{width:clamp(168px,36vh,224px)}}
+/* UN SEUL MOUVEMENT, à l'arrivée : la lumière se pose, les fils descendent des perforations et se nouent. */
+@media(prefers-reduced-motion:no-preference){
+  .light{animation:lueur 1.4s var(--ease) backwards}
+  .papier{animation:pose 1.1s var(--ease) backwards}
+  .feuille .i{stroke-dasharray:1;animation:fil 1.5s cubic-bezier(.4,0,.2,1) calc(.45s + var(--n)*90ms) backwards}
+  .noeud{animation:lueur .7s ease 2s backwards}
+}
+@keyframes lueur{from{opacity:0}}
+@keyframes pose{from{opacity:0;transform:translateY(-12px)}}
+@keyframes fil{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header class="head">
+<a class="rond" id="back" href="/totehm" aria-label="Back to TOTEHM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></a>
+<a class="encadre" href="/totehm" aria-label="TOTEHM"><svg viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg></a>
+</header>
+<main>
+<section class="piece" aria-labelledby="title"><i class="light" aria-hidden="true"></i>
+<svg class="feuille" viewBox="-34 -4 292.88 334" role="img" aria-label="The TOTEHM Paper: a navy sheet with perforated edges, seven threads leaving its perforations">
+<defs><linearGradient id="jour" x1=".32" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".19"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<linearGradient id="tranche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".3" stop-color="#cfd4ff" stop-opacity=".2"/><stop offset="1" stop-color="#8f9ad6" stop-opacity=".12"/></linearGradient>
+<linearGradient id="fil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<g class="ill"><path class="i i-fight" pathLength="1" style="--n:3" d="M12.86 112.04C-3.14 113.04 -27.00 132.04 -27.00 206.00C-27.00 250.00 78.44 274.00 112.44 300"/><path class="i i-flow" pathLength="1" style="--n:2" d="M12.86 168.06C-3.14 169.06 -11.00 188.06 -11.00 214.00C-11.00 258.00 95.44 267.00 112.44 300"/><path class="i i-enrich" pathLength="1" style="--n:1" d="M56.42 211.22C56.42 254.08 105.16 264 112.44 300"/><path class="i i-love" pathLength="1" style="--n:0" d="M112.44 211.22C112.44 254.08 112.44 264 112.44 300"/><path class="i i-express" pathLength="1" style="--n:1" d="M168.46 211.22C168.46 254.08 119.72 264 112.44 300"/><path class="i i-focus" pathLength="1" style="--n:2" d="M212.02 168.06C228.02 169.06 235.88 188.06 235.88 214.00C235.88 258.00 129.44 267.00 112.44 300"/><path class="i i-celebrate" pathLength="1" style="--n:3" d="M212.02 112.04C228.02 113.04 251.88 132.04 251.88 206.00C251.88 250.00 146.44 274.00 112.44 300"/></g><path class="noeud" d="M112.03999999999999 300h.8v30h-.8Z" fill="url(#fil)"/>
+<g class="papier"><path fill="#333366" d="M0 0H42.56A13.86 13.86 0 0 0 70.28 0H98.58A13.86 13.86 0 0 0 126.30 0H154.60A13.86 13.86 0 0 0 182.32 0H224.88V42.16A13.86 13.86 0 0 0 224.88 69.88V98.18A13.86 13.86 0 0 0 224.88 125.90V154.20A13.86 13.86 0 0 0 224.88 181.92V224.08H182.32A13.86 13.86 0 0 0 154.60 224.08H126.30A13.86 13.86 0 0 0 98.58 224.08H70.28A13.86 13.86 0 0 0 42.56 224.08H0V181.92A13.86 13.86 0 0 0 0 154.20V125.90A13.86 13.86 0 0 0 0 98.18V69.88A13.86 13.86 0 0 0 0 42.16Z"/><path fill="#626286" d="M20.65 0H37.84V224.08H20.65Z"/><path fill="url(#jour)" d="M0 0H42.56A13.86 13.86 0 0 0 70.28 0H98.58A13.86 13.86 0 0 0 126.30 0H154.60A13.86 13.86 0 0 0 182.32 0H224.88V42.16A13.86 13.86 0 0 0 224.88 69.88V98.18A13.86 13.86 0 0 0 224.88 125.90V154.20A13.86 13.86 0 0 0 224.88 181.92V224.08H182.32A13.86 13.86 0 0 0 154.60 224.08H126.30A13.86 13.86 0 0 0 98.58 224.08H70.28A13.86 13.86 0 0 0 42.56 224.08H0V181.92A13.86 13.86 0 0 0 0 154.20V125.90A13.86 13.86 0 0 0 0 98.18V69.88A13.86 13.86 0 0 0 0 42.16Z"/><path fill="none" stroke="url(#tranche)" stroke-width=".9" d="M0 0H42.56A13.86 13.86 0 0 0 70.28 0H98.58A13.86 13.86 0 0 0 126.30 0H154.60A13.86 13.86 0 0 0 182.32 0H224.88V42.16A13.86 13.86 0 0 0 224.88 69.88V98.18A13.86 13.86 0 0 0 224.88 125.90V154.20A13.86 13.86 0 0 0 224.88 181.92V224.08H182.32A13.86 13.86 0 0 0 154.60 224.08H126.30A13.86 13.86 0 0 0 98.58 224.08H70.28A13.86 13.86 0 0 0 42.56 224.08H0V181.92A13.86 13.86 0 0 0 0 154.20V125.90A13.86 13.86 0 0 0 0 98.18V69.88A13.86 13.86 0 0 0 0 42.16Z"/>
+<path fill="#fff" d="M79.87 48.03H146.58V57.66H118.05V110.39H126.28V114.75H100.18V110.39H108.41V57.66H79.87Z"/><path fill="#fff" d="M92.92 123.26L87.47 123.26L87.47 121.84L100.02 121.84L100.02 123.26L94.56 123.26L94.56 137.36L92.92 137.36ZM113.98 137.5C112.44 137.5 111.05 137.16 109.8 136.47C108.56 135.78 107.58 134.84 106.88 133.64C106.18 132.44 105.83 131.09 105.83 129.59C105.83 128.1 106.18 126.76 106.88 125.56C107.58 124.37 108.56 123.42 109.8 122.73C111.05 122.05 112.44 121.7 113.98 121.7C115.52 121.7 116.91 122.05 118.14 122.73C119.38 123.41 120.35 124.35 121.06 125.56C121.77 126.76 122.13 128.1 122.13 129.59C122.13 131.09 121.77 132.45 121.06 133.66C120.35 134.85 119.38 135.8 118.14 136.48C116.91 137.16 115.52 137.5 113.98 137.5ZM113.98 136.03C115.21 136.03 116.32 135.76 117.31 135.2C118.3 134.64 119.08 133.87 119.64 132.89C120.2 131.91 120.48 130.81 120.48 129.59C120.48 128.39 120.2 127.29 119.64 126.31C119.08 125.32 118.3 124.55 117.31 124C116.32 123.45 115.21 123.17 113.98 123.17C112.75 123.17 111.64 123.45 110.64 124C109.65 124.55 108.87 125.32 108.3 126.31C107.72 127.29 107.44 128.39 107.44 129.59C107.44 130.81 107.72 131.91 108.3 132.89C108.87 133.87 109.65 134.64 110.64 135.2C111.64 135.76 112.75 136.03 113.98 136.03ZM133.39 123.26L127.94 123.26L127.94 121.84L140.48 121.84L140.48 123.26L135.03 123.26L135.03 137.36L133.39 137.36ZM90.43 165.63L90.43 168.28L75.03 168.28L75.03 147.04L90.01 147.04L90.01 149.68L78.06 149.68L78.06 156.2L88.71 156.2L88.71 158.78L78.06 158.78L78.06 165.63ZM118.62 147.04L118.62 168.28L115.59 168.28L115.59 158.81L103.38 158.81L103.38 168.28L100.35 168.28L100.35 147.04L103.38 147.04L103.38 156.17L115.59 156.17L115.59 147.04ZM149.67 168.28L149.64 152.81L141.97 165.7L140.58 165.7L132.89 152.88L132.89 168.28L129.98 168.28L129.98 147.04L132.47 147.04L141.33 161.96L150.08 147.04L152.56 147.04L152.59 168.28Z"/></g></svg>
+<h1 id="title">TOTEHM Paper</h1>
+<p class="say" id="say">It gives you the right to ask an artist to interpret your Vision or your Story.</p>
+<p class="price" id="price" hidden></p>
+<p class="state" id="state" role="status">Checking the sale…</p>
+<div class="acts">
+<a class="cta" id="get" href="https://www.higher.boutique/paper" hidden>Get my TOTEHM Paper</a>
+<button class="quiet" id="again" type="button" hidden>Try again</button>
+<a class="quiet" id="return" href="https://www.totehm.space/" hidden>Back to my request</a>
+</div>
+<noscript><p class="state">Turn on JavaScript to see the price, or open the <a href="https://www.higher.boutique/paper">sale page</a>.</p></noscript>
+</section>
+
+<section class="opens" aria-label="What the Paper opens">
+<article><div class="pair" aria-hidden="true"><svg class="ill" viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="g" d="M12 82H108"/><path class="t" d="M29 8h62v60h-62Z"/><path d="M29 8h62v60h-62Z"/><path class="i i-fight" d="M55.91 62V52.04"/><path class="i i-flow" d="M57.27 62V50.96"/><path class="i i-enrich" d="M58.64 62V49.88"/><path class="i i-love" d="M60 62V48.8"/><path class="i i-express" d="M61.36 62V49.88"/><path class="i i-focus" d="M62.73 62V50.96"/><path class="i i-celebrate" d="M64.09 62V52.04"/><path class="i i-fight" d="M55.91 52.04C55.91 41.85 34.58 45.79 34.58 35.6"/><path class="i i-flow" d="M57.27 50.96C57.27 34.37 42.64 40.79 42.64 24.2"/><path class="i i-enrich" d="M58.64 49.88C58.64 29.87 51.94 37.61 51.94 17.6"/><path class="i i-love" d="M60 48.8C60 27.22 60.62 35.58 60.62 14"/><path class="i i-express" d="M61.36 49.88C61.36 29.49 68.68 37.39 68.68 17"/><path class="i i-focus" d="M62.73 50.96C62.73 33.62 77.36 40.34 77.36 23"/><path class="i i-celebrate" d="M64.09 52.04C64.09 40.36 85.42 44.88 85.42 33.2"/><path class="i i-fight n" d="M55.91 52.04C55.91 44.08 41.4 47.16 41.4 39.2M55.91 52.04C55.91 47.8 33.34 49.44 33.34 45.2"/><path class="i i-flow n" d="M57.27 50.96C57.27 36.97 49.46 42.39 49.46 28.4M57.27 50.96C57.27 38.46 37.68 43.3 37.68 30.8"/><path class="i i-enrich n" d="M58.64 49.88C58.64 32.84 56.9 39.44 56.9 22.4M58.64 49.88C58.64 32.1 46.98 38.98 46.98 21.2"/><path class="i i-love n" d="M60 48.8C60 30.94 64.34 37.86 64.34 20M60 48.8C60 36.15 58.14 41.05 58.14 28.4"/><path class="i i-express n" d="M61.36 49.88C61.36 35.07 72.4 40.81 72.4 26M61.36 49.88C61.36 35.82 64.34 41.26 64.34 27.2"/><path class="i i-focus n" d="M62.73 50.96C62.73 38.83 80.46 43.53 80.46 31.4M62.73 50.96C62.73 39.95 73.64 44.21 73.64 33.2"/><path class="i i-celebrate n" d="M64.09 52.04C64.09 44.45 78.6 47.39 78.6 39.8M64.09 52.04C64.09 47.06 86.66 48.98 86.66 44"/><path class="i i-fight b" d="M34.58 35.6h.01M41.4 39.2h.01M33.34 45.2h.01"/><path class="i i-flow b" d="M42.64 24.2h.01M49.46 28.4h.01M37.68 30.8h.01"/><path class="i i-enrich b" d="M51.94 17.6h.01M56.9 22.4h.01M46.98 21.2h.01"/><path class="i i-love b" d="M60.62 14h.01M64.34 20h.01M58.14 28.4h.01"/><path class="i i-express b" d="M68.68 17h.01M72.4 26h.01M64.34 27.2h.01"/><path class="i i-focus b" d="M77.36 23h.01M80.46 31.4h.01M73.64 33.2h.01"/><path class="i i-celebrate b" d="M85.42 33.2h.01M78.6 39.8h.01M86.66 44h.01"/></svg><svg class="ill" viewBox="0 0 120 92" aria-hidden="true" focusable="false"><g class="q"><path class="g" d="M12 82H108"/><path class="t" d="M27 40H93L98 82H22Z"/><path d="M27 40H93L98 79Q98 82 95 82H25Q22 82 22 79Z"/><path d="M43 40V29C43 10 77 10 77 29V40"/><path class="f" d="M47 40V30C47 15 73 15 73 30V40"/><path d="M26.5 45Q60 66 93.5 45"/><path class="f" d="M27.5 48.5Q60 70 92.5 48.5"/><path d="M55 55H65V65Q60 69 55 65Z"/><path class="f" d="M60 58.5V63"/><path class="f" d="M39 40V44M43 40V45M77 40V45M81 40V44"/><path class="f" d="M26 77H94"/></g><clipPath id="front"><path d="M27 40H93L98 82H22Z"/></clipPath><path class="t" d="M27 40H93L98 82H22Z"/><g clip-path="url(#front)"><path class="i i-fight" d="M52.61 82.84V75.48"/><path class="i i-flow" d="M55.08 82.84V74.57"/><path class="i i-enrich" d="M57.54 82.84V73.67"/><path class="i i-love" d="M60 82.84V72.76"/><path class="i i-express" d="M62.46 82.84V73.67"/><path class="i i-focus" d="M64.92 82.84V74.57"/><path class="i i-celebrate" d="M67.39 82.84V75.48"/><path class="i i-fight" d="M52.61 75.48C52.61 67.54 29.63 70.62 29.63 62.68"/><path class="i i-flow" d="M55.08 74.57C55.08 60.95 38.66 66.22 38.66 52.6"/><path class="i i-enrich" d="M57.54 73.67C57.54 57.17 50.15 63.55 50.15 47.06"/><path class="i i-love" d="M60 72.76C60 54.64 60.82 61.65 60.82 43.53"/><path class="i i-express" d="M62.46 73.67C62.46 56.54 70.67 63.17 70.67 46.05"/><path class="i i-focus" d="M64.92 74.57C64.92 60.33 80.52 65.84 80.52 51.59"/><path class="i i-celebrate" d="M67.39 75.48C67.39 66.29 90.37 69.85 90.37 60.66"/><path class="i i-fight n" d="M52.61 75.48C52.61 69.11 37.84 71.57 37.84 65.2"/><path class="i i-flow n" d="M55.08 74.57C55.08 64.08 46.87 68.14 46.87 57.64"/><path class="i i-enrich n" d="M57.54 73.67C57.54 60.61 55.9 65.66 55.9 52.6"/><path class="i i-love n" d="M60 72.76C60 58.7 64.92 64.14 64.92 50.08"/><path class="i i-express n" d="M62.46 73.67C62.46 61.54 74.77 66.24 74.77 54.11"/><path class="i i-focus n" d="M64.92 74.57C64.92 64.7 83.8 68.52 83.8 58.65"/><path class="i i-celebrate n" d="M67.39 75.48C67.39 69.42 82.16 71.77 82.16 65.7"/><path class="i i-fight b" d="M29.63 62.68h.01M37.84 65.2h.01"/><path class="i i-flow b" d="M38.66 52.6h.01M46.87 57.64h.01"/><path class="i i-enrich b" d="M50.15 47.06h.01M55.9 52.6h.01"/><path class="i i-love b" d="M60.82 43.53h.01M64.92 50.08h.01"/><path class="i i-express b" d="M70.67 46.05h.01M74.77 54.11h.01"/><path class="i i-focus b" d="M80.52 51.59h.01M83.8 58.65h.01"/><path class="i i-celebrate b" d="M90.37 60.66h.01M82.16 65.7h.01"/></g><path d="M27 40H93L98 82H22Z"/></svg></div><div>
+<h2>An artist interprets your words</h2>
+<p>My Vision becomes an artwork, from €900. My Story becomes a luxury piece painted by hand, from €700. The Paper is separate from this budget, and you approve the quote before the work begins.</p>
+<div class="acts"><a class="quiet" href="https://www.totehm.space/artwork">Compose an artwork</a><a class="quiet" href="https://www.totehm.space/luxury">Entrust a luxury piece</a></div>
+</div></article>
+<article><div aria-hidden="true"><svg class="ill" viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="g" d="M12 82H108"/><path class="t" d="M28 40Q60 74 92 40Q60 56 28 40Z"/><path d="M28 40Q60 74 92 40"/><path class="f" d="M31 33Q60 58 89 33"/><path class="f" d="M34 18Q60 6 86 18"/><path class="i i-fight" d="M36.96 48.19Q33.43 54.23 28.02 55.40"/><path class="i i-flow" d="M44.64 53.08Q41.81 60.35 37.82 61.76"/><path class="i i-enrich" d="M52.32 56.02Q50.71 64.27 48.56 65.87"/><path class="i i-love" d="M60.00 57.00Q60.00 65.64 60.00 67.32"/><path class="i i-express" d="M67.68 56.02Q69.29 64.27 71.44 65.87"/><path class="i i-focus" d="M75.36 53.08Q78.19 60.35 82.18 61.76"/><path class="i i-celebrate" d="M83.04 48.19Q86.57 54.23 91.98 55.40"/></svg></div><div>
+<h2>You practise with Stoner</h2>
+<p>A method of mental practice. You rehearse what you want to achieve, and what you want to repel.</p>
+<div class="acts"><a class="quiet" href="https://www.higher.boutique/discover">Discover Stoner</a></div>
+</div></article>
+<article><div aria-hidden="true"><svg class="ill" viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="g" d="M12 82H108"/><path class="t" d="M38 82V34A22 22 0 0 1 82 34V82Z"/><path d="M38 82V34A22 22 0 0 1 82 34V82"/><path class="f" d="M33 82V34A27 27 0 0 1 87 34V82"/><path class="f" d="M27 82H93M22 86H98"/><path class="i i-fight" d="M42.60 20.54Q41.40 50.27 42.60 80"/><path class="i i-flow" d="M48.40 15.31Q49.60 47.65 48.40 80"/><path class="i i-enrich" d="M54.20 12.78Q53.00 46.39 54.20 80"/><path class="i i-love" d="M60.00 12.00Q61.20 46.00 60.00 80"/><path class="i i-express" d="M65.80 12.78Q64.60 46.39 65.80 80"/><path class="i i-focus" d="M71.60 15.31Q72.80 47.65 71.60 80"/><path class="i i-celebrate" d="M77.40 20.54Q76.20 50.27 77.40 80"/></svg></div><div>
+<h2>You enter the reserved artworks</h2>
+<p>Lisbon, New York and Origins keep experiences for those who hold a Paper. They are visited on a computer.</p>
+</div></article>
+</section>
+</main>
+<footer class="foot"><p class="legal">The Paper is sold on higher.boutique, individually numbered. Read the <a href="https://www.higher.boutique/stoner_terms">simple terms of use</a>.</p></footer>
+
+<script type="module">
+/* La page ne vend rien elle-même : elle lit le prix et l'ouverture de la vente au serveur, et le droit du membre s'il est connecté. */
+const $=id=>document.getElementById(id);
+const SB_URL='https://abujjbkbbiumxrokozph.supabase.co',FN=SB_URL+'/functions/v1/';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
+/* On arrive de sa demande sur totehm.space : la page sait y ramener. */
+const from=new Map([['artwork','https://www.totehm.space/artwork'],['luxury','https://www.totehm.space/luxury']]).get(new URLSearchParams(location.search).get('for'));
+const head=token=>({'content-type':'application/json',apikey:SB_ANON,authorization:'Bearer '+(token||SB_ANON)});
+let sb,session=null,quote,paper=null,run=0;
+
+async function sale(){
+  try{
+    const r=await fetch(FN+'higher-checkout',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(8000),headers:head(),body:JSON.stringify({quote:true})});
+    const q=r.ok?await r.json():null;
+    return q&&Number.isSafeInteger(q.amount)&&q.amount>0&&/^[a-z]{3}$/.test(q.currency)&&Number.isSafeInteger(q.left)&&typeof q.primary_open==='boolean'?q:null;
+  }catch{return null;}
+}
+/* Le droit du membre ne se demande que s'il existe une session ici ; sans réponse, la page reste celle d'un visiteur. */
+async function right(){
+  session=null;
+  try{
+    if(!localStorage.getItem('sb-abujjbkbbiumxrokozph-auth-token'))return null;
+    sb??=(await import('https://esm.sh/@supabase/supabase-js@2')).createClient(SB_URL,SB_ANON);
+    session=(await sb.auth.getSession()).data?.session||null;
+    if(!session)return null;
+    const {data,error}=await sb.rpc('paper_status').abortSignal(AbortSignal.timeout(8000));
+    return error?null:data;
+  }catch{return null;}
+}
+function paint(){
+  const mine=paper?.owned===true,open=quote?.primary_open===true&&quote.left>0&&(!paper||paper.primary_open!==false);
+  const price=quote&&new Intl.NumberFormat('en',{style:'currency',currency:quote.currency,minimumFractionDigits:quote.amount%100?2:0}).format(quote.amount/100);
+  $('say').textContent=mine?'It is yours. You can ask an artist to interpret your Vision or your Story.'
+    :from?'Your request is composed. The Paper gives you the right to send it.':'It gives you the right to ask an artist to interpret your Vision or your Story.';
+  $('price').hidden=mine||!price;
+  $('price').textContent=price||'';
+  const detail=document.createElement('span');detail.textContent='Paid once. Individually numbered.';$('price').append(detail);
+  $('state').textContent=mine?(Number.isSafeInteger(paper.edition_no)?'Your Paper № '+new Intl.NumberFormat('en').format(paper.edition_no):'')
+    :!quote?'The price could not be checked.'
+    :open?''
+    :(quote.primary_open&&quote.left<=0?'Every Paper of this edition has been assigned.':'The Paper is not on sale right now.')+(from?' Your answers stay in this tab for 24 hours.':'');
+  $('get').hidden=mine||!open;
+  $('again').hidden=mine||!!quote;
+  $('return').hidden=!from;
+  $('return').classList.toggle('cta',mine);$('return').classList.toggle('quiet',!mine);
+}
+async function refresh(){
+  const n=++run;
+  const [q,p]=await Promise.all([sale(),right()]);
+  if(n!==run)return;
+  quote=q;paper=p;paint();
+}
+if(from){$('return').href=$('back').href=from;$('back').setAttribute('aria-label','Back to my request');$('return').hidden=false;}
+$('again').onclick=()=>{$('again').hidden=true;$('state').textContent='Checking the sale…';refresh();};
+/* Le membre connecté ici arrive connecté à la vente (sso-mint, comme depuis l'accueil) ; sinon le lien suffit. */
+$('get').addEventListener('click',async e=>{
+  if(!session||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  e.preventDefault();
+  const link=$('get');if(link.hasAttribute('aria-busy'))return;link.setAttribute('aria-busy','true');
+  let code='';
+  try{const r=await fetch(FN+'sso-mint',{method:'POST',signal:AbortSignal.timeout(5000),headers:head(session.access_token),body:JSON.stringify({target:'boutique'})});if(r.ok)code=(await r.json()).code||'';}catch{}
+  link.removeAttribute('aria-busy');
+  location.href=link.href+(code?'#sso='+encodeURIComponent(code):'');
+});
+addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&quote!==undefined)refresh();});
+refresh();
+</script>
+</body>
+</html>

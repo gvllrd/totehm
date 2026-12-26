@@ -21,7 +21,7 @@ try {
       ['art', 'Totehmize Artwork', '/artwork?from=materialize', 'brass'],
       ['bag', 'Totehmize Luxury', '/luxury?from=materialize', 'terracotta']]);
     assert.deepEqual(await pg.$$eval('.returns a', as => as.map(a => a.getAttribute('href'))),
-      ['/studio', '/studio?find', 'https://www.higher.boutique/paper', 'https://www.totehm.com/totehm?view=totehmize', 'https://www.higher.boutique/gallery']);
+      ['/studio', '/studio?find', 'https://www.totehm.com/paper', 'https://www.totehm.com/totehm?view=totehmize', 'https://www.higher.boutique/gallery']);
     console.log(`PASS ${w}px : trois Totehmizations, chacune sur sa plaque, et les retours vers le Studio, le Paper et totehm.com`);
 
     // MARQUE.md : Quantico et Mono pour le TOTEHM et la saisie ; tout le reste en Futura normal (Jost hors Apple)

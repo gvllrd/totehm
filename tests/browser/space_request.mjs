@@ -1,6 +1,6 @@
 // totehm.space : les deux parcours de bout en bout, du choix du mode à My requests, avec leurs refus et leurs pannes.
 // Scénarios A (Luxury), B (Artworks), C (Discover) et D (changement de mode), à toutes les largeurs.
-// LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|D|E|F|G|H|L|N|R|S|T]
+// LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|K|D|E|F|G|H|L|N|P|R|S|T|V|W|X]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, page, USER } from './harness.mjs';
@@ -34,6 +34,8 @@ const at = (pg, step) => pg.waitForFunction(s => __totehm_materialize().step ===
 const next = pg => live(pg).locator('.tz-advance:visible').click();
 const choose = (pg, value) => live(pg).locator(`[data-value="${value}"]:visible`).click();
 const field = (pg, key) => live(pg).locator(`[data-key=${key}]:visible`);
+/* Un visiteur neuf : le brouillon en cours d'écriture d'abord posé, puis effacé. */
+const oubli = async pg => { await pg.waitForTimeout(350); await pg.evaluate(() => sessionStorage.clear()); };
 /* UNE touche SELECT dit le mode ; à l'arrivée le défilement ouvre son questionnaire, dedans la même touche en change. */
 async function begin(pg, kind) {
   const state = () => pg.evaluate(() => { const { mode, inside } = __totehm_materialize(); return { mode, inside }; });
@@ -63,11 +65,27 @@ async function steady(app, where) {
   if (!frames.has(app)) frames.set(app, m.hi);
   assert.deepEqual(m.hi, frames.get(app), `${app.w}px ${where} : l'encadré reste en place`);
 }
+/* Les papiers du TOTEHM sont carrés, dans Safari aussi : une rangée qui les étire (align-items:stretch) leur y ôte leur hauteur. */
+const papers = () => { window.squares = where => { const all = [...where.querySelectorAll('.sfv-sq')].filter(e => e.offsetParent); return !!all.length && getComputedStyle(all[0].parentElement).alignItems !== 'stretch' && all.every(e => Math.abs(e.offsetWidth - e.offsetHeight) <= 1 && e.offsetWidth > 24); }; };
+/* La TOTEHM Card est un rectangle, comme celui qui est gravé : angles nets, mots lisibles dans leur box, rien qui dépasse. */
+async function rectangle(pg) {
+  await pg.waitForFunction(() => { const b = document.querySelector('#lookup .settled27') && document.querySelector('#lookup .box27'); return b && !b.getAnimations().some(a => a.playState === 'running'); });
+  await pg.evaluate(papers);
+  const card = await pg.evaluate(() => { const at = e => e.getBoundingClientRect(), c = document.getElementById('lookup'), b = c.querySelector('.box27'), w = b.querySelector('.words27'), r = at(c), x = at(b), k = at(document.getElementById('dismiss19')), first = at(w), n = at(document.getElementById('cardName'));
+    return { ratio:r.width / r.height, radius:parseFloat(getComputedStyle(c).borderTopLeftRadius), share:x.width / r.width, high:x.height / r.height, whole:b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1, clear:first.top >= n.bottom - 4 || first.left > n.right || first.right < n.left,
+      seen:!!document.elementFromPoint(first.left + first.width / 2, first.top + 8)?.closest('.box27') && getComputedStyle(b).clipPath === 'none' && getComputedStyle(b).opacity === '1',
+      square:squares(c), inside:r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, close:k.left >= 0 && k.right <= innerWidth && k.top >= 0, page:document.documentElement.scrollWidth <= innerWidth, words:parseFloat(getComputedStyle(w).fontSize) }; });
+  assert(card.ratio > 1.38 && card.ratio < 2.6 && card.radius <= 4, 'un rectangle allongé, aux angles nets ' + JSON.stringify(card));
+  assert(card.inside && card.close && card.page && card.seen && card.clear && card.words >= 13, 'les mots se lisent, dans la Card, dans l’écran ' + JSON.stringify(card));
+  assert(card.share > .45 && card.high > .5 && card.square, 'la box tient la première page, le TOTEHM reste carré ' + JSON.stringify(card));
+  return card;
+}
 /* Le TOTEHM s'ouvre tout seul sur la vue du mode : My Vision pour Artworks, My Story pour Luxury. */
 const BOX = '#art-picked .dc-bx .nm';
 async function element(app) {
   const { pg } = app, view = await pg.evaluate(() => __totehm_materialize().mode) === 'luxury' ? 'story' : 'vision';
   await at(pg, 'element'); assert.equal(await live(pg).locator('[data-next]').isVisible(), false, 'pas de suite sans box');
+  await pg.evaluate(papers); assert(await pg.evaluate(() => squares(document.querySelector('.tzv:not([inert])'))), 'le TOTEHM est carré');
   await pg.locator('#tz-totem').click();
   const boxes = pg.locator('#art-elements [data-tz-kind]'); await boxes.first().waitFor();
   assert.deepEqual(await boxes.evaluateAll(b => [...new Set(b.map(e => e.dataset.tzKind))]), [view], 'seules les boxes du mode');
@@ -87,10 +105,10 @@ async function luxury(app, { house = 'Hermès', name = 'dusk' } = {}) {
   await next(pg); await at(pg, 'taste'); await choose(pg, 'Vivid'); await steady(app, 'preferences'); await app.shot('luxury_5_preferences');
   await next(pg); await at(pg, 'artist'); await steady(app, 'budget');
   if (await live(pg).locator('[data-value=studio]').getAttribute('aria-pressed') !== 'true') await choose(pg, 'studio');
-  await live(pg).locator('[data-step="1"]:visible').click(); await field(pg, 'place').fill('Lisbon, Portugal'); await app.shot('luxury_6_budget');
+  await live(pg).locator('[data-step="1"]:visible').click(); await field(pg, 'place').fill('Lisbon'); await app.shot('luxury_6_budget');
   await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill(name);
   await live(pg).getByText(`0.${name} is available.`).waitFor(); await steady(app, 'nom'); await app.shot('luxury_7_nom');
-  await next(pg); await at(pg, 'review'); await live(pg).getByText('TOTEHM Paper · €300').waitFor(); await steady(app, 'recapitulatif'); await app.shot('luxury_8_recapitulatif');
+  await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await steady(app, 'recapitulatif'); await app.shot('luxury_8_recapitulatif');
 }
 async function artwork(app, { name = 'paris' } = {}) {
   const { pg } = app;
@@ -101,11 +119,21 @@ async function artwork(app, { name = 'paris' } = {}) {
   await next(pg); await element(app); await app.shot('artwork_3_element');
   await next(pg); await at(pg, 'taste'); await choose(pg, 'Dark'); await live(pg).locator('[data-topic=reference]:visible').click();
   await live(pg).locator('[data-slot=reference] input:not([capture])').setInputFiles(REFERENCE); await live(pg).locator('[data-slot=reference] img:visible').waitFor(); await steady(app, 'reference'); await app.shot('artwork_4_reference');
-  await next(pg); await at(pg, 'artist'); await next(pg); await at(pg, 'artist'); await live(pg).locator('[data-alert]', { hasText:/artist/i }).waitFor();
-  await choose(pg, 'known'); await field(pg, 'artist').fill('Emmanuelle Levesque'); await app.shot('artwork_5_artist');
-  await next(pg); await at(pg, 'place'); await field(pg, 'place').fill('Paris, France'); await choose(pg, 'Indoors'); await steady(app, 'lieu'); await app.shot('artwork_6_budget');
+  await next(pg); await at(pg, 'artist'); await next(pg); await at(pg, 'artist'); await live(pg).locator('[data-alert]', { hasText:/hand/i }).waitFor();
+  await choose(pg, 'known'); await field(pg, 'artist').fill('Emmanuelle Levesque'); await field(pg, 'place').fill('Paris'); await app.shot('artwork_5_artist');
+  await next(pg); await at(pg, 'place'); await choose(pg, 'Indoors'); await steady(app, 'lieu'); await app.shot('artwork_6_budget');
   await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill(name); await live(pg).getByText(`0.${name} is available.`).waitFor();
-  await next(pg); await at(pg, 'review'); await live(pg).getByText('TOTEHM Paper · €300').waitFor(); await steady(app, 'recapitulatif'); await app.shot('artwork_8_recapitulatif');
+  await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await steady(app, 'recapitulatif'); await app.shot('artwork_8_recapitulatif');
+}
+/* Les seules réponses obligatoires, jusqu'à la question voulue. */
+async function walk(app, kind, until) {
+  const { pg } = app, luxe = kind === 'luxury';
+  await pg.goto(space + '/' + kind); await at(pg, 'piece'); if (until === 'piece') return;
+  await choose(pg, luxe ? 'Louis Vuitton' : 'Medium painting'); await next(pg);
+  if (luxe) { await at(pg, 'photo'); if (until === 'photo') return; await live(pg).locator('[data-slot=support] input:not([capture])').setInputFiles(PHOTO); await live(pg).locator('[data-slot=support] img:visible').waitFor(); await next(pg); }
+  await at(pg, 'direction'); if (until === 'direction') return; await choose(pg, 'Minimal'); await next(pg);
+  await at(pg, 'element'); if (until === 'element') return; await element(app); await next(pg);
+  await at(pg, 'taste'); if (until === 'taste') return; await next(pg); await at(pg, 'artist');
 }
 const send = pg => live(pg).getByRole('button', { name:'Send my request' }).click();
 async function found(app, words) {
@@ -162,8 +190,8 @@ const suites = {
       await pg.goto(space + '/' + kind); await at(pg, 'piece'); await choose(pg, kind === 'luxury' ? 'Louis Vuitton' : 'Fine-art photography'); await next(pg);
       if (kind === 'luxury') { await at(pg, 'photo'); await live(pg).locator('[data-slot=support] input:not([capture])').setInputFiles(PHOTO); await live(pg).locator('[data-slot=support] img:visible').waitFor(); await next(pg); }
       await at(pg, 'direction'); await choose(pg, 'Minimal'); await next(pg); await element(app); await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist');
-      if (kind === 'artwork') { await choose(pg, 'local'); await next(pg); await at(pg, 'place'); await field(pg, 'place').fill('Lisbon, Portugal'); }
-      await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('short'); await live(pg).getByText('0.short is available.').waitFor(); await next(pg); await at(pg, 'review'); await live(pg).getByText('TOTEHM Paper · €300').waitFor();
+      if (kind === 'artwork') { await choose(pg, 'local'); await field(pg, 'place').fill('Lisbon'); await next(pg); await at(pg, 'place'); }
+      await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('short'); await live(pg).getByText('0.short is available.').waitFor(); await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor();
       await send(pg); await at(pg, 'out'); dossier(kind + '_minimal', app.sent()[0]);
       await done(app, 'M · ' + kind + ', les seules réponses obligatoires suffisent');
     }
@@ -187,7 +215,16 @@ const suites = {
       await pg.click('#near'); await pg.locator('.tour.is-near').waitFor(); await app.shot('discover_' + k + '_2');
       await pg.click('.tour-near'); await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.locator('#lookup .settled27').waitFor(); await pg.waitForTimeout(1200); await app.shot('discover_' + k + '_3');
       assert.equal(await pg.locator('#lookup').getAttribute('data-view'), box); assert((await pg.locator('#page21').innerText()).includes(words));
-      assert(await pg.evaluate(() => { const b = document.querySelector('#lookup .box27').getBoundingClientRect(), c = document.getElementById('lookup').getBoundingClientRect(); return b.width > c.width * .8 && b.height > 110; }), 'la box tient la première page');
+      const card = await rectangle(pg); assert(card.whole, 'les mots entiers ' + JSON.stringify(card));
+      /* chaque page : rien ne déborde, et la touche de la dernière se voit entière */
+      const total = await pg.locator('#lookup .dots20 button').count();
+      for (let i = 1; i < total; i++) {
+        await pg.locator('#lookup .dots20 button').nth(i).click(); await pg.waitForTimeout(520);
+        const page = await pg.evaluate(() => { const c = document.getElementById('lookup'), r = c.getBoundingClientRect(), p = document.getElementById('page21').getBoundingClientRect(), shot = [...c.querySelectorAll('#shot img')].filter(e => e.offsetParent), go = c.querySelector('.begin27'), g = go?.getBoundingClientRect();
+          return { ratio:r.width / r.height, text:p.left >= 0 && p.right <= innerWidth + 9 && p.bottom <= innerHeight && p.height > 30, shot:shot.every(i => !/gallery\.webp/.test(i.currentSrc) && i.naturalWidth > 0), go:!g || (g.top >= 0 && g.bottom <= innerHeight && document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2)?.closest('.begin27') === go), page:document.documentElement.scrollWidth <= innerWidth }; });
+        assert(page.text && page.shot && page.go && page.page && Math.abs(page.ratio - card.ratio) < .05, `page ${i} de la Card ` + JSON.stringify(page));
+        if (/^(gallery|yours)$/i.test((await pg.locator('#lookup .dots20 button').nth(i).innerText()).trim())) await app.shot('card_' + k + '_' + i);
+      }
       await pg.click('#dismiss19'); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
       await pg.locator('#discover-room>.in>[data-close]').click();
     }
@@ -196,6 +233,36 @@ const suites = {
     await pg.click('#art-back'); await at(pg, 'piece');
     assert.deepEqual(await live(pg).locator('[data-order=luxury] [aria-pressed=true]').evaluateAll(b => b.map(e => e.dataset.value)), ['Gucci', 'Shoes']);
     await done(app, 'C · Discover : la pièce, sa plaque, le nom, la Card et sa box ; puis la question comme elle était');
+  },
+  /* K — La Card se manie : au clavier, à la molette, au doigt, sans mouvement ; une fiche très longue, une fiche de deux mots */
+  async K(size) {
+    const base = { found:true, manual:true, public:true, level:'public', stage:'shipped', published_at:'2026-12-20T10:00:00Z', line:'artwork', view:'visions', owner:'kai', is:['love'], exhibits:{} };
+    const long = 'Unhurried afternoons along the river, everyone I love at the same table, laughing about the years we thought we had lost. '.repeat(3).slice(0, 300).trim();
+    const cards = { '0.long':{ ...base, name:'0.long', public_id:'p1', text:long, matter:{ objectives:[{ text:'Cook for twelve people every last Sunday of the month' }], habits:[{ text:'Call one friend before breakfast' }] } }, '0.calm':{ ...base, name:'0.calm', public_id:'p2', view:'stories', line:'luxury', text:'Slow down' } };
+    const app = await open(size, { session:false, rpc:{ totehmization_decode:b => cards[b.p_name] || { found:false } } }), { pg } = app;
+    const page = () => pg.locator('#lookup .dots20 button').evaluateAll(all => all.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    const turned = async (n, say) => { await pg.waitForFunction(k => [...document.querySelectorAll('#lookup .dots20 button')].findIndex(b => b.getAttribute('aria-pressed') === 'true') === k, n).catch(async () => assert.fail(say + ' : page ' + await page() + ' au lieu de ' + n)); await pg.waitForTimeout(470); };
+    await pg.goto(space + '/materialize'); await pg.click('#discover'); await pg.click('.piece[data-piece=art]'); await pg.locator('#near-room.is-there').waitFor(); await pg.click('#near'); await pg.locator('.tour.is-near').waitFor(); await pg.click('.tour-near');
+    await pg.locator('#lookup .settled27').waitFor(); await rectangle(pg);
+    await pg.keyboard.press('ArrowRight'); await turned(1, 'flèche droite'); await pg.keyboard.press('End'); await turned(4, 'fin'); await pg.keyboard.press('ArrowLeft'); await turned(3, 'flèche gauche'); await pg.keyboard.press('Home'); await turned(0, 'début');
+    const on = await pg.locator('#lookup').boundingBox(), x = on.x + on.width * .6, y = on.y + on.height / 2;
+    if (size[0] >= 700) { await pg.mouse.move(x, y); await pg.mouse.wheel(0, 120); await turned(1, 'molette'); await pg.mouse.wheel(0, 120); await turned(2, 'molette'); await pg.mouse.wheel(0, -120); await turned(1, 'molette arrière'); }
+    else { const hand = await app.ctx.newCDPSession(pg), touch = (type, dx) => hand.send('Input.dispatchTouchEvent', { type, touchPoints:type === 'touchEnd' ? [] : [{ x:x + dx, y:y + dx / 12 }] });
+      for (const [dx, n] of [[-90, 1], [-90, 2], [90, 1]]) { await touch('touchStart', 0); for (const part of [.25, .5, .75, 1]) await touch('touchMove', dx * part); await touch('touchEnd'); await turned(n, 'glissé du doigt'); } }
+    await pg.keyboard.press('Escape'); await pg.waitForFunction(() => !document.getElementById('lookup').open); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
+    await pg.locator('#discover-room>.in>[data-close]').click();
+    /* sans mouvement : le même rectangle, ses mots là d'emblée */
+    await pg.emulateMedia({ reducedMotion:'reduce' }); await pg.click('#decode'); await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
+    await pg.fill('#name', '0.long'); await pg.press('#name', 'Enter'); await pg.locator('#cardName', { hasText:'0.long' }).waitFor(); const card = await rectangle(pg); await app.shot('card_long');
+    assert.equal(await pg.evaluate(() => document.getElementById('lookup').getAnimations({ subtree:true }).filter(a => a.playState === 'running').length), 0, 'rien ne bouge');
+    /* 300 caractères et leur matière : lus en entier, ou en défilant dans la box sans tourner la page */
+    if (!card.whole) { const b = await pg.locator('#lookup .box27').boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.wheel(0, 400); await pg.waitForFunction(() => { const e = document.querySelector('#lookup .box27'); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }); assert.equal(await page(), 0, 'la molette lit les mots, elle ne tourne pas la page'); }
+    assert((await pg.locator('#lookup .box27').innerText()).includes(long.slice(-40)), 'les 300 caractères');
+    await pg.click('#dismiss19'); await pg.waitForFunction(() => !document.getElementById('lookup').open); if (await pg.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches)) await pg.waitForFunction(() => document.activeElement?.id === 'name'); else assert.notEqual(size[0], 1366, 'un ordinateur a un clavier');
+    /* deux mots tiennent la page, en grand */
+    await pg.emulateMedia({ reducedMotion:'no-preference' }); await pg.fill('#name', '0.calm'); await pg.press('#name', 'Enter'); await pg.locator('#cardName', { hasText:'0.calm' }).waitFor(); await pg.locator('#lookup .settled27').waitFor(); await pg.waitForTimeout(1200);
+    const short = await rectangle(pg); assert(short.whole && short.words >= (size[0] < 700 ? 21 : 28), 'deux mots se lisent en grand ' + short.words); await app.shot('card_calm');
+    await done(app, 'K · la Card au clavier, à la molette ou au doigt, sans mouvement ; 300 caractères, puis deux mots');
   },
   /* D — Un mode ne contamine jamais l'autre */
   async D(size) {
@@ -212,10 +279,10 @@ const suites = {
     await next(pg); await at(pg, 'direction'); await choose(pg, 'Lettering'); await choose(pg, 'Whole piece'); await next(pg); await element(app);
     await begin(pg, 'artwork'); await at(pg, 'element');
     await pg.locator(BOX, { hasText:vision.text }).waitFor();
-    await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist'); await choose(pg, 'local'); await next(pg); await at(pg, 'place');
-    await next(pg); await at(pg, 'place'); await live(pg).locator('[data-alert]', { hasText:/city/i }).waitFor();
-    await field(pg, 'place').fill('Porto, Portugal'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('slow'); await live(pg).getByText('0.slow is available.').waitFor(); await next(pg); await at(pg, 'review');
-    await live(pg).getByText('TOTEHM Paper · €300').waitFor(); await send(pg); await at(pg, 'out');
+    await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist'); await choose(pg, 'local'); await next(pg);
+    await at(pg, 'artist'); await live(pg).locator('[data-alert]', { hasText:/city/i }).waitFor();
+    await field(pg, 'place').fill('Porto'); await next(pg); await at(pg, 'place'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('slow'); await live(pg).getByText('0.slow is available.').waitFor(); await next(pg); await at(pg, 'review');
+    await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await send(pg); await at(pg, 'out');
     const p = app.sent()[0], all = JSON.stringify(p);
     assert.equal(p.p_kind, 'artwork'); assert.equal(p.p_box_ref, vision.id); assert.equal(p.p_brief.dimensions, 'H 70 × W 40 × D 30 cm'); assert.equal(p.p_brief.city, 'Porto');
     assert(!p.p_brief.support);
@@ -288,6 +355,34 @@ const suites = {
   }
 };
 Object.assign(suites, {
+  /* P — le TOTEHM Paper ferme le parcours : il se découvre sur totehm.com, et la demande attend, entière, au retour */
+  async P(size) {
+    const pay = 'https://www.totehm.com/paper?for=', sale = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false }, rows = [];
+    let mine = false;
+    const right = () => ({ owned:mine, edition_id:mine ? 'ed-FIXTURE' : null, edition_no:mine ? 11 : null, stoner:mine, totehmize:mine, art_experiences:mine, primary_open:true });
+    const app = await open(size, { rows, ecosystem:true, rpc:{ paper_status:right }, functions:{ 'higher-checkout':sale } }), { pg } = app;
+    const keys = () => live(pg).locator('.cta:visible,.quiet:visible').allTextContents();
+    await walk(app, 'luxury'); await choose(pg, 'studio'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('amber'); await live(pg).getByText('0.amber is available.').waitFor();
+    await next(pg); await at(pg, 'review'); const link = live(pg).getByRole('link', { name:'Discover the TOTEHM Paper' }); await link.waitFor();
+    assert.deepEqual(await keys(), ['Discover the TOTEHM Paper'], 'sans Paper, une seule suite : le découvrir');
+    assert.deepEqual(await live(pg).locator('a[href*="/paper"]:visible').evaluateAll(all => all.map(a => a.href)), [pay + 'luxury', pay + 'luxury']);
+    await live(pg).locator('.due:visible').scrollIntoViewIfNeeded(); await pg.waitForFunction(() => { const s = [...document.querySelectorAll('.tzv:not([inert]) .due .paper-sheet')].find(e => e.getClientRects().length); return getComputedStyle(s).opacity === '1' && !s.getAnimations().length; }); await steady(app, 'le Paper au bout du parcours'); await app.shot('paper_1_recapitulatif');
+    await link.click(); await pg.waitForURL(pay + 'luxury'); await pg.getByRole('heading', { name:'TOTEHM Paper' }).waitFor(); await pg.getByText('€300').waitFor(); await app.shot('paper_2_page');
+    await pg.locator('#return').click(); await at(pg, 'review'); await live(pg).locator('.tz-slot', { hasText:'0.amber' }).waitFor(); await live(pg).locator('.tz-review-image').first().waitFor();
+    /* Acheté dans un autre onglet : au retour, le droit se relit sans recharger la page. */
+    assert.deepEqual(await keys(), ['Discover the TOTEHM Paper']); mine = true; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); assert.deepEqual(await keys(), ['Send my request']);
+    await send(pg); await at(pg, 'out'); assert.equal(app.sent().length, 1); assert.equal(app.sent()[0].p_creation_name, 'amber');
+    await done(app, 'P · le Paper au bout du parcours, sa page sur totehm.com, la demande intacte au retour');
+    const guest = await open(size, { session:false, ecosystem:true }); await walk(guest, 'artwork', 'element');
+    await guest.pg.evaluate(() => sessionStorage.setItem('totehm-request', JSON.stringify({ id:'11111111-1111-4111-8111-111111111111', at:Date.now(), owner:null, kind:'artwork', steps:{ artwork:'review' }, data:{ artwork:{ format:'Medium painting', direction:'Minimal', budget:'900', artist_choice:'studio', signature:'amber' } }, source:{} })));
+    await guest.pg.reload(); await at(guest.pg, 'review');
+    await live(guest.pg).getByText('Connect to send your request.').waitFor(); assert.deepEqual(await live(guest.pg).locator('.cta:visible,.quiet:visible').allTextContents(), ['Discover the TOTEHM Paper', 'Connect with my TOTEHM']);
+    await done(guest, 'P · un visiteur voit le Paper, puis se connecte');
+    const mute = await open(size, { network:url => url.pathname.endsWith('/paper_status') ? { status:500, contentType:'application/json', body:'{"message":"down"}' } : null }); await mute.pg.addInitScript(() => { if (!sessionStorage.getItem('totehm-request')) sessionStorage.setItem('totehm-request', JSON.stringify({ id:'11111111-1111-4111-8111-111111111111', at:Date.now(), owner:null, kind:'artwork', steps:{ artwork:'review' }, data:{ artwork:{ format:'Medium painting' } }, source:{} })); });
+    await mute.pg.goto(space + '/artwork'); await at(mute.pg, 'review'); await live(mute.pg).getByText('Your TOTEHM Paper could not be checked. Try again.').waitFor(); assert.deepEqual(await live(mute.pg).locator('.cta:visible').allTextContents(), ['Send my request']);
+    mute.log.errors = mute.log.errors.filter(e => !/500/.test(e)); await done(mute, 'P · droit illisible : la page le dit, sans rien affirmer');
+  },
   /* H — Le brouillon est à son membre : un réseau muet ne l'efface pas, un autre membre ne le voit jamais */
   async H(size) {
     let down = false;
@@ -323,11 +418,11 @@ Object.assign(suites, {
     await pg.waitForFunction(() => [...document.querySelectorAll('#art-picked .lien img')].filter(i => i.naturalWidth > 0).length >= 3); await steady(app, 'liens'); await app.shot('artwork_liens');
     await pg.waitForTimeout(500); lent = true; await pg.reload(); await at(pg, 'element'); await shot('s1').waitFor();   // le membre est reconnu bien après la page
     lent = false; await shot('m2').waitFor(); await shot('m1').waitFor(); await pg.waitForTimeout(300); assert.deepEqual(await pris(), ['m1', 'm2', 'new1', 's1'], 'le brouillon garde les liens');
-    await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist'); await choose(pg, 'local'); await next(pg); await at(pg, 'place'); await field(pg, 'place').fill('Lisbon, Portugal'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('links'); await live(pg).getByText('0.links is available.').waitFor();
-    await next(pg); await at(pg, 'review'); await live(pg).getByText('TOTEHM Paper · €300').waitFor(); assert.equal(await live(pg).locator('[data-slot=element]:visible .bp-image').count(), 4, 'le récapitulatif montre les quatre photos'); await app.shot('artwork_liens_recap');
+    await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist'); await choose(pg, 'local'); await field(pg, 'place').fill('Lisbon'); await next(pg); await at(pg, 'place'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('links'); await live(pg).getByText('0.links is available.').waitFor();
+    await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); assert.equal(await live(pg).locator('[data-slot=element]:visible .bp-image').count(), 4, 'le récapitulatif montre les quatre photos'); await app.shot('artwork_liens_recap');
     full = true; await send(pg); await live(pg).locator('[data-alert]', { hasText:'Too many photos' }).waitFor(); await at(pg, 'element'); assert.equal(app.sent().length, 0, 'jamais une demande sans ses photos');
     full = false; await pg.evaluate(() => 0); for (const step of ['taste', 'artist', 'place', 'name', 'review']) { await next(pg); await at(pg, step); }
-    await live(pg).getByText('TOTEHM Paper · €300').waitFor(); await send(pg); await at(pg, 'out');
+    await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await send(pg); await at(pg, 'out');
     const p = app.sent()[0], ajouts = app.log.rpc.filter(c => c.name === 'element_media_add').map(c => c.body);
     assert.deepEqual([...p.p_brief.shots].sort(), ['m1', 'new1', 'new2', 'new3'], 'les quatre partent, tous lisibles par le serveur'); assert.equal(p.p_pick.length, 1);
     assert.deepEqual(ajouts.map(a => [a.p_kind, a.p_ref, a.p_name]), [['v', vision.id, null], ['v', vision.id, 'Spot · Lisbon · 10 Dec 2026'], ['v', vision.id, 'Nebula']]); assert(ajouts.every(a => a.p_path.startsWith(USER.id + '/m-')));
@@ -339,16 +434,103 @@ Object.assign(suites, {
     const app = await open(size, { rpc:{ totehmization_redeem:b => b.p_token.startsWith('a') ? { kind:'story', ref:story.id } : { kind:'habit', ref:'Run before sunrise' } } }), { pg } = app, mode = () => pg.evaluate(() => __totehm_materialize().mode);
     for (const [path, want, text, words] of [['/luxury?wear=vision:' + vision.id, 'artwork', vision.text, 'It becomes an artwork.'], ['/artwork?request=aaaaaaaa-1111-4111-8111-111111111111', 'luxury', story.text, 'It becomes a luxury piece.']]) {
       await pg.goto(space + path); await live(pg).locator('[data-alert]', { hasText:words }).waitFor(); assert.equal(await mode(), want); assert(!/wear=|request=/.test(pg.url()), pg.url());
-      await pg.locator('#art-picked .dc-bx .nm', { hasText:text }).waitFor({ state:'attached' }); await pg.evaluate(() => sessionStorage.clear());
+      await pg.locator('#art-picked .dc-bx .nm', { hasText:text }).waitFor({ state:'attached' }); await oubli(pg);
     }
     await pg.goto(space + '/artwork?request=bbbbbbbb-1111-4111-8111-111111111111'); const lien = pg.getByRole('link', { name:'Take this box to higher.boutique' }); await lien.waitFor();
     assert.equal(await lien.getAttribute('href'), 'https://www.higher.boutique/streetwear?wear=habit%3ARun%20before%20sunrise');
-    await pg.evaluate(() => sessionStorage.clear()); await pg.goto(space + '/artwork'); await at(pg, 'piece'); await choose(pg, 'Street-art mural'); await next(pg); await at(pg, 'direction'); await choose(pg, 'Abstract'); await next(pg); await at(pg, 'element');
-    await live(pg).getByText('My Vision is abstract and dreamlike. It becomes an artwork.').waitFor(); await pg.locator('#tz-totem').click(); await pg.locator('#art-elements [data-tz-kind=vision]').first().waitFor(); await pg.waitForTimeout(600);
-    await pg.locator('#bv-grind-toggle').click(); await pg.locator('#art-where', { hasText:'It becomes streetwear on higher.boutique.' }).waitFor(); assert.equal(await pg.locator('#art-where a').getAttribute('href'), 'https://www.higher.boutique/streetwear'); await steady(app, 'grind');
-    await pg.locator('#bv-story').click(); await pg.locator('#art-where', { hasText:'It becomes a luxury piece.' }).waitFor(); assert.equal(await pg.locator('#art-elements [data-tz-kind=story]').count(), 0, 'une Story ne part jamais en Artworks'); await steady(app, 'autre vue'); await app.shot('artwork_autre_vue');
-    await pg.getByRole('button', { name:'Open Luxury' }).click(); await pg.waitForFunction(() => __totehm_materialize().mode === 'luxury' && __totehm_materialize().step === 'element'); await element(app); assert.equal(await pg.locator('#art-title').innerText(), 'Your Story');
-    await done(app, 'N · chaque vue mène à sa branche, et le dit');
+    await oubli(pg); await pg.goto(space + '/artwork'); await at(pg, 'piece'); await choose(pg, 'Street-art mural'); await next(pg); await at(pg, 'direction'); await choose(pg, 'Abstract'); await next(pg); await at(pg, 'element');
+    await live(pg).getByText('My Vision is abstract and dreamlike. It becomes an artwork.').waitFor(); /* Artworks ne lit que My Vision, Luxury que My Story : au doigt comme au clavier, aucune autre vue ne s'ouvre. */
+    const views = () => pg.locator('#art-views').evaluate(v => [...v.querySelectorAll('[data-bv-view],#bv-grind-toggle,#tz-totem')].filter(b => b.checkVisibility({ opacityProperty:true, visibilityProperty:true })).map(b => b.dataset.bvView || b.id));
+    assert.deepEqual(await views(), ['tz-totem']); await pg.locator('#tz-totem').focus(); await pg.keyboard.press('Enter');
+    await pg.locator('#art-elements [data-tz-kind=vision]').first().waitFor(); await pg.waitForTimeout(900);
+    assert.deepEqual(await views(), ['visions']); assert.equal(await pg.evaluate(() => document.activeElement.dataset.bvView), 'visions', 'le clavier suit'); assert.equal(await pg.locator('#art-elements [data-tz-kind]:not([data-tz-kind=vision])').count(), 0); await steady(app, 'My Vision seule'); await app.shot('artwork_une_vue');
+    await walk(app, 'luxury', 'element'); await live(pg).getByText('My Story is what made you. It becomes a luxury piece.').waitFor(); await pg.locator('#tz-totem').click(); await pg.locator('#art-elements [data-tz-kind=story]').first().waitFor(); await pg.waitForTimeout(900);
+    assert.deepEqual(await views(), ['stories']); assert.equal(await pg.locator('#art-elements [data-tz-kind]:not([data-tz-kind=story])').count(), 0); await app.shot('luxury_une_vue');
+    await pg.locator('#art-elements [data-tz-kind]').first().click(); assert.equal(await pg.locator('#art-title').innerText(), 'Your Story');
+    await done(app, 'N · chaque mode ne lit que sa vue ; un lien mène à la sienne');
+  },
+  /* W — Une box s'écrit dans le parcours, sans passer par le TOTEHM : gardée, reprise à la connexion, créée une seule fois, à l'envoi */
+  /* X · la faisabilité : ce qui ne tient pas se dit sur place, avec la touche qui le règle ; ce qui ferme la porte ferme la suite. */
+  async X(size) {
+    /* Le navigateur date parfois la première image d'avant le geste : la pièce ne passe jamais sous zéro. */
+    const early = pg => pg.addInitScript(() => { const frame = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => frame(now => f(now - 60)); });
+    const date = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), long = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    const reach = pg => live(pg).locator('[data-reach]:visible'), fix = async (pg, name) => { await reach(pg).getByRole('button', { name, exact:true }).click(); assert.equal(await live(pg).locator('[data-alert]').textContent(), '', 'réglé, l’avertissement se retire'); };
+    const stop = async (pg, step, words) => { await reach(pg).getByText(words).waitFor(); await next(pg); await at(pg, step); await live(pg).locator('[data-alert]', { hasText:'One detail to settle first.' }).waitFor(); };
+    const sizes = pg => live(pg).locator('[data-size]:visible').evaluateAll(all => all.map(i => i.value)), write = async (pg, all) => { for (const [k, v] of Object.entries(all)) await live(pg).locator(`[data-size=${k}]:visible`).fill(v); await live(pg).locator('[data-size=d]:visible').blur(); };
+    { const app = await open(size), { pg } = app; await pg.goto(space + '/artwork'); await at(pg, 'piece'); await choose(pg, 'Large painting');
+      await write(pg, { h:'400', w:'300' }); await stop(pg, 'piece', 'Paintings are made up to 300 × 200 cm, so they can travel.'); await steady(app, 'trop grand'); await app.shot('possible_1');
+      await fix(pg, 'Make it 266.5 × 200 cm'); assert.deepEqual(await sizes(pg), ['266.5', '200', '']); await reach(pg).getByText('As large as a painting is made here.').waitFor();
+      /* Le doigt et les flèches s'arrêtent d'eux-mêmes au possible. */
+      await live(pg).locator('.size-grip:visible').focus(); for (let i = 0; i < 6; i++) await pg.keyboard.press('Shift+ArrowUp'); assert.deepEqual(await sizes(pg), ['300', '200', ''], 'la peinture s’arrête à 300 × 200');
+      await write(pg, { h:'250', w:'350' }); await fix(pg, 'Make it a mural'); assert.equal(await live(pg).locator('[data-tiles=format] .is-on').getAttribute('data-value'), 'Street-art mural'); assert.deepEqual(await sizes(pg), ['250', '350', '']); assert.equal(await live(pg).locator('[data-reach] p:visible').count(), 0);
+      await write(pg, { h:'2600' }); await stop(pg, 'piece', 'Murals go up to 20 × 10 m.'); await write(pg, { h:'250' });
+      await choose(pg, 'Medium painting'); await write(pg, { h:'100', w:'80', d:'30' }); await stop(pg, 'piece', 'Keep it under 10 cm deep.'); await fix(pg, 'Make it 100 × 80 × 10 cm'); await next(pg); await at(pg, 'direction'); await choose(pg, 'Minimal'); await next(pg); await element(app); await next(pg); await at(pg, 'taste');
+      /* Le matériau et sa technique, puis la date. */
+      const topic = async key => { const b = live(pg).locator(`[data-topic=${key}]:visible`); await pg.waitForTimeout(560); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); };
+      await topic('technique'); await choose(pg, 'Watercolour'); await topic('surface'); await choose(pg, 'Metal'); await stop(pg, 'taste', 'Watercolour does not hold on metal.'); await app.shot('possible_2');
+      await fix(pg, 'Choose Acrylic'); await topic('surface'); await choose(pg, 'Canvas');
+      await topic('date'); await field(pg, 'date').fill(date(3)); await stop(pg, 'taste', 'The work itself takes about two weeks.'); await fix(pg, 'Choose ' + long(date(14))); assert.equal(await field(pg, 'date').inputValue(), date(14));
+      await reach(pg).getByText('your date is a wish.').waitFor(); await steady(app, 'date'); await app.shot('possible_3'); await next(pg); await at(pg, 'artist');
+      await choose(pg, 'local'); await field(pg, 'place').fill('Paris'); await pg.waitForTimeout(900); await next(pg); await at(pg, 'place'); await choose(pg, 'Outdoors'); await stop(pg, 'place', 'Canvas does not last outdoors.'); await app.shot('possible_4'); await fix(pg, 'Paint it on metal');
+      await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('reach'); await live(pg).getByText('0.reach is available.').waitFor(); await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor();
+      const kept = await live(pg).locator('[data-within]:visible').innerText(); assert.match(kept, /your date is a wish/); await live(pg).locator('.freedom:visible', { hasText:'you receive another proposal. You approve the quote before work begins.' }).scrollIntoViewIfNeeded(); await app.shot('possible_5');
+      await send(pg); await at(pg, 'out'); const b = app.sent()[0].p_brief; assert.deepEqual([b.dimensions, b.medium, b.technique], ['H 100 × W 80 × D 10 cm', 'Metal', 'Acrylic']); assert.match(b.brief, new RegExp('Needed by: ' + long(date(14))));
+      await done(app, 'X · Artworks : taille, matière, date et lieu, chacun réglé d’une touche'); }
+    { const app = await open(size), { pg } = app; await pg.goto(space + '/artwork'); await at(pg, 'piece'); await choose(pg, 'Sculpture'); await next(pg); await at(pg, 'direction'); await choose(pg, 'Minimal'); await next(pg); await element(app); await next(pg); await at(pg, 'taste');
+      await live(pg).locator('[data-topic=technique]:visible').click(); await choose(pg, 'Cast'); await pg.waitForTimeout(560); await choose(pg, 'Stone'); await stop(pg, 'taste', 'Stone is carved.'); await fix(pg, 'Choose Carved'); await next(pg); await at(pg, 'artist');
+      await done(app, 'X · Sculpture : la pierre se taille'); }
+    { const app = await open(size), { pg } = app; await early(pg); await walk(app, 'luxury', 'photo'); await live(pg).locator('[data-slot=support] input:not([capture])').setInputFiles(PHOTO); await live(pg).locator('[data-slot=support] img:visible').waitFor();
+      await live(pg).locator('[data-topic=size]:visible').click(); await write(pg, { h:'300', w:'250' }); await stop(pg, 'photo', 'A piece of this size? Check the numbers.'); await fix(pg, 'Leave its size open'); assert.deepEqual(await sizes(pg), ['', '', '']);
+      await live(pg).locator('[data-topic=condition]:visible').click(); await choose(pg, 'Damaged'); await reach(pg).getByText('Paint covers, it does not repair.').waitFor(); await steady(app, 'abîmée'); await next(pg); await at(pg, 'direction');
+      await done(app, 'X · Luxury : une erreur de frappe s’arrête, une pièce abîmée se dit'); }
+  },
+  async W(size) {
+    const NEW = '99999999-9999-4999-8999-999999999999';
+    const world = (view, more = {}) => {
+      const made = [], add = b => { made.push({ id:NEW, text:b.p_text, is:[] }); return NEW; };
+      return { made, rpc:{ paper_status:{ owned:true, totehmize:true }, my_totehm:() => ({ ...totehm, [view]:[...made, ...totehm[view]] }), vision_create:add, story_create:add,
+        vision_rename:b => { made.find(x => x.id === b.p_id).text = b.p_text; return null; }, my_box_matter:() => ({ text:made[0]?.text || '', matter:{} }), ...more } };
+    };
+    const calls = (app, name) => app.log.rpc.filter(c => c.name === name).map(c => c.body);
+    const finish = async (app, luxe, name) => {
+      const { pg } = app; await next(pg); await at(pg, 'taste'); await next(pg); await at(pg, 'artist'); await choose(pg, 'known'); await field(pg, 'artist').fill('Emmanuelle Levesque'); await next(pg);
+      if (!luxe) { await at(pg, 'place'); await next(pg); } await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill(name); await live(pg).getByText(`0.${name} is available.`).waitFor(); await next(pg); await at(pg, 'review');
+    };
+    for (const kind of ['artwork', 'luxury']) {
+      const luxe = kind === 'luxury', view = luxe ? 'stories' : 'visions', words = luxe ? 'I left the bank with one suitcase' : 'A sea that glows when nobody looks', w = world(view);
+      let down = 1;
+      const app = await open(size, { session:false, rpc:w.rpc, network:url => url.pathname.endsWith('/rpc/totehmization_submit_v2') && down-- > 0 ? { status:500, contentType:'application/json', body:'{"message":"down"}' } : null }), { pg } = app;
+      await walk(app, kind, 'element'); await pg.locator('#art-login').waitFor(); await steady(app, 'feuille vierge'); await app.shot(kind + '_ecrire_1');
+      await next(pg).catch(() => {}); await at(pg, 'element');
+      await pg.locator('#art-blank').click(); assert.equal(await pg.evaluate(() => document.activeElement.tagName), 'TEXTAREA', 'un toucher et l’on écrit');
+      await next(pg); await at(pg, 'element'); await live(pg).locator('[data-alert]', { hasText:'Write a few words first.' }).waitFor();
+      await pg.locator('#art-picked textarea').click(); await pg.keyboard.type(words + '  ', { delay:8 }); await pg.keyboard.press('Enter');
+      assert.equal(await pg.locator('#art-picked textarea').inputValue(), words); assert.equal(await pg.locator('#art-title').innerText(), luxe ? 'Your Story' : 'Your Vision');
+      await live(pg).getByText('It stays here until you send.').waitFor(); assert.equal(await live(pg).locator('[data-lien]').count(), 0); await steady(app, 'box écrite'); await app.shot(kind + '_ecrire_2');
+      await finish(app, luxe, 'words'); await live(pg).getByText('Connect to send your request.').waitFor(); assert((await live(pg).locator('[data-slot=element]:visible').innerText()).includes(words)); await app.shot(kind + '_ecrire_3');
+      await pg.waitForTimeout(400); await pg.reload(); await at(pg, 'review'); await live(pg).locator('[data-slot=element]:visible .nm', { hasText:words }).waitFor();
+      /* Le membre se connecte : ses mots l'attendent, rien n'est encore créé. */
+      await pg.evaluate(u => localStorage.setItem('sb-abujjbkbbiumxrokozph-auth-token', JSON.stringify({ access_token:'test-at', refresh_token:'test-rt', token_type:'bearer', expires_in:3600, expires_at:Math.floor(Date.now() / 1000) + 3600, user:u })), USER);
+      await pg.reload(); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await live(pg).locator('[data-slot=element]:visible .nm', { hasText:words }).waitFor();
+      assert.equal(w.made.length, 0, 'rien dans le TOTEHM avant l’envoi');
+      await send(pg); await live(pg).locator('[data-alert],[data-note],.tz-note', { hasText:'Your request was not recorded. Try again.' }).first().waitFor();
+      await send(pg); await at(pg, 'out');
+      assert.deepEqual(calls(app, luxe ? 'story_create' : 'vision_create'), [{ p_text:words }], 'une seule box, malgré l’envoi repris'); assert.equal(calls(app, luxe ? 'vision_create' : 'story_create').length, 0);
+      const p = app.sent().at(-1); assert.equal(p.p_box_kind, luxe ? 'story' : 'vision'); assert.equal(p.p_box_ref, NEW); assert.deepEqual(p.p_pick, []);
+      app.log.errors = app.log.errors.filter(e => !/500/.test(e)); await done(app, 'W · ' + kind + ' : une box écrite dans le parcours part avec la demande, une seule fois');
+    }
+    /* Les mots d'une box déjà là : c'est elle. */
+    { const w = world('visions'), app = await open(size, { rpc:w.rpc }), { pg } = app; await walk(app, 'artwork', 'element'); await pg.locator('#art-blank').click(); await pg.keyboard.type(vision.text); await finish(app, false, 'same');
+      await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await send(pg); await at(pg, 'out'); assert.equal(w.made.length, 0); assert.equal(app.sent()[0].p_box_ref, vision.id); await done(app, 'W · les mots d’une box existante la reprennent'); }
+    /* Une photo ajoutée crée la box ; retouchée ensuite, elle est renommée, jamais doublée. */
+    { const media = [], w = world('visions', { my_spot_shots:[], element_media_list:() => ({ ok:true, items:media }), my_box_shots:() => media, element_media_add:b => { media.push({ id:'m1', kind:'media', bucket:'element-media', path:b.p_path, txt:'', at:'2026-12-26' }); return { ok:true, id:'m1' }; } });
+      const app = await open(size, { rpc:w.rpc }), { pg } = app; await walk(app, 'artwork', 'element'); await pg.locator('#art-blank').click();
+      const file = live(pg).locator('.lien-add input'); await file.setInputFiles(REFERENCE); await live(pg).getByText('Write a few words first, then add your photo.').waitFor();
+      await pg.locator('#art-picked textarea').fill('A garden above the clouds'); await file.setInputFiles(REFERENCE); await live(pg).locator('.lien[data-shot=m1][aria-pressed=true]').waitFor(); await live(pg).getByText('It is now in My Vision in your TOTEHM, private.').waitFor(); await steady(app, 'photo dans la box écrite'); await app.shot('artwork_ecrire_photo');
+      await pg.locator('#art-picked textarea').fill('A garden far above the clouds'); await finish(app, false, 'garden'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await send(pg); await at(pg, 'out');
+      assert.equal(w.made.length, 1); assert.equal(w.made[0].text, 'A garden far above the clouds'); assert.equal(calls(app, 'element_media_add')[0].p_ref, NEW); assert.equal(app.sent()[0].p_box_ref, NEW); assert.deepEqual(app.sent()[0].p_brief.shots, ['m1']);
+      await done(app, 'W · une photo crée la box, une retouche la renomme'); }
   },
   /* S — Un fichier de la page se perd en route : il est redemandé ; s'il manque pour de bon, la page le dit */
   async S(size) {
@@ -391,6 +573,26 @@ Object.assign(suites, {
     assert((await said())[0] > 55); assert.match(await live(pg).locator('[data-topic=size] b').innerText(), /^\d+ × \d+$/); await steady(app, 'taille de la malle'); await app.shot('taille_malle');
     await done(app, 'T · l’objet grandit sous le doigt, au clavier et au chiffre ; sa taille peut rester ouverte');
   },
+  /* V — La ville, rien que la ville : tapée au doigt, elle ouvre la suite. Le pays se trouve seul ; une ville inconnue ne bloque rien */
+  async V(size) {
+    for (const [kind, typed, city, country, after] of [['artwork', 'lisbon', 'Lisbon', 'Portugal', 'place'], ['luxury', 'Montreal', 'Montréal', 'Canada', 'name'], ['artwork', 'Saint-Loup-des-Bois', 'Saint-Loup-des-Bois', 'To confirm', 'place'], ['luxury', 'Paris, Texas', 'Paris', 'Texas', 'name']]) {
+      const app = await open(size), { pg } = app;
+      await walk(app, kind, 'artist'); await choose(pg, 'local'); await next(pg); await at(pg, 'artist'); await live(pg).locator('[data-alert]', { hasText:/city/i }).waitFor();
+      await field(pg, 'place').click(); await pg.keyboard.type(typed, { delay:15 }); assert.equal(await field(pg, 'place').inputValue(), typed, 'la ville s’écrit');
+      /* La phrase arrive, le champ reprend le nom exact : la touche ne se dérobe jamais. */
+      const key = () => live(pg).locator('.tz-advance:visible').evaluate(b => { const v = b.closest('.tzv'); return Math.round(b.getBoundingClientRect().top + v.scrollTop); }), place = await key();
+      await steady(app, 'ville'); await pg.waitForTimeout(700); assert.equal(await key(), place, 'la phrase ne déplace pas la suite');
+      /* Le cœur ouvre « The same space. », sur la ville écrite, et rend la main où elle était. */
+      const heart = live(pg).locator('[data-heart]:visible'), sheet = pg.locator('#same-space'); await heart.click(); await sheet.locator('.verse', { hasText:city }).first().waitFor();
+      assert.equal(await sheet.locator('#same-art svg').count(), 1); assert.equal(await sheet.evaluate(d => d.scrollWidth <= d.clientWidth), true); await pg.keyboard.press('Escape'); await sheet.waitFor({ state:'hidden' });
+      assert.equal(await heart.evaluate(b => b === document.activeElement), true); await at(pg, 'artist'); await next(pg); await at(pg, after);
+      if (after === 'place') { await next(pg); await at(pg, 'name'); }
+      await live(pg).locator('[name=signature]:visible').fill('near'); await live(pg).getByText('0.near is available.').waitFor(); await next(pg); await at(pg, 'review');
+      await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); await send(pg); await at(pg, 'out');
+      const { p_brief:b } = app.sent()[0]; assert.deepEqual([b.artist_choice, b.city, b.country], ['local', city, country]);
+      await done(app, 'V · ' + kind + ' : « ' + typed + ' » suffit, le dossier dit ' + city + ', ' + country);
+    }
+  },
   /* R — My requests : devis, paiement, annulation, et l'encadré retourné à la main */
   async R(size) {
     const quote = { artistic_cents:100000, support_cents:20000, total_cents:120000, terms:'Six weeks.' }, seen = [];
@@ -414,7 +616,7 @@ Object.assign(suites, {
 });
 const failed = [];
 try {
-  for (const [name, sizes] of Object.entries({ A:SIZES, B:SIZES, M:[[390, 844]], C:SIZES, D:[[320, 568], [390, 844], [1366, 768]], E:[[390, 844], [1366, 768]], F:[[390, 844]], G:[[390, 844]], H:[[390, 844]], L:[[320, 568], [390, 844], [1366, 768]], N:[[320, 568], [390, 844], [1366, 768]], T:[[320, 568], [390, 844], [1366, 768]], S:[[390, 844]], R:[[390, 844], [1366, 768]] })) {
+  for (const [name, sizes] of Object.entries({ A:SIZES, B:SIZES, M:[[390, 844]], C:SIZES, K:[[320, 568], [390, 844], [768, 1024], [1366, 768]], D:[[320, 568], [390, 844], [1366, 768]], E:[[390, 844], [1366, 768]], F:[[390, 844]], G:[[390, 844]], P:[[320, 568], [390, 844], [1366, 768]], H:[[390, 844]], L:[[320, 568], [390, 844], [1366, 768]], N:[[320, 568], [390, 844], [1366, 768]], T:[[320, 568], [390, 844], [1366, 768]], S:[[390, 844]], V:[[320, 568], [390, 844]], W:[[320, 568], [390, 844], [1366, 768]], X:[[320, 568], [390, 844], [1366, 768]], R:[[390, 844], [1366, 768]] })) {
     if (only && !only.includes(name)) continue;
     await Promise.all(sizes.map(size => suites[name](size).catch(error => { failed.push(name + size[0]); console.log(`FAIL ${name} ${size[0]}px : ${String(error?.stack || error).slice(0, 900)}`); })));
   }

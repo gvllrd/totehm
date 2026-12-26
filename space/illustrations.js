@@ -1,6 +1,8 @@
 /* LES ILLUSTRATIONS DE TOTEHM.SPACE — une seule bibliothèque pour Artworks et Luxury, chargée par /materialize avant son script.
    Une seule grammaire : l'élévation de face, un trait de 1,5, un trait fin de .8 pour la matière, un sol, aucun aplat de couleur.
-   Le trait prend `currentColor` : gris au repos, blanc quand le choix est fait. Rien ici ne vient d'une marque ni d'une photo. */
+   Le trait prend `currentColor` : gris au repos, blanc quand le choix est fait. Rien ici ne vient d'une marque ni d'une photo.
+   LES SEPT INTENTIONS sont le seul endroit coloré : sept fils, dans l'ordre et les couleurs du mode arbre de totehm.com. Ils sont
+   le trait de l'œuvre, jamais une surface ; le cadre, le mur et la personne restent gris. */
 const TOTEHM_ART=(()=>{
   const svg=(body,box='0 0 120 92')=>'<svg class="ill" viewBox="'+box+'" aria-hidden="true" focusable="false">'+body+'</svg>';
   const fine=d=>'<path class="f" d="'+d+'"/>', line=d=>'<path d="'+d+'"/>', tone=d=>'<path class="t" d="'+d+'"/>';
@@ -8,6 +10,11 @@ const TOTEHM_ART=(()=>{
   const dash=d=>'<path class="d" d="'+d+'"/>';
   /* une suite de traits : n lignes, chacune donnée par sa fonction */
   const rows=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const SEVEN=['fight','flow','enrich','love','express','focus','celebrate'],nb=v=>+v.toFixed(2);
+  const thread=(i,d,cls='')=>d?'<path class="i i-'+SEVEN[i]+cls+'" d="'+d+'"/>':'';
+  const threads=(f,cls)=>SEVEN.map((_,i)=>thread(i,f(i,i-3),cls)).join('');
+  /* le début d'une courbe : [départ, deux poignées, arrivée], coupée à t (de Casteljau) */
+  const until=([a,b,c,d],t)=>{const m=(p,q)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],ab=m(a,b),bc=m(b,c),cd=m(c,d),x=m(ab,bc),y=m(bc,cd);return [ab,x,m(x,y)];};
   /* un hasard fixe : la même illustration à chaque visite */
   const seeded=s=>()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
 
@@ -49,18 +56,43 @@ const TOTEHM_ART=(()=>{
 
   /* ── LES ŒUVRES, toutes à la même échelle : une personne d'1,70 m et le même sol ─────────── */
   const person=(x,y=82,k=1)=>'<g class="p" transform="translate('+x+' '+y+') scale('+k+')"><circle cx="0" cy="-47" r="4"/><path d="M-6 -39Q0 -42.5 6 -39L7 -20H4.4L3.4 0H.6L0 -18L-.6 0H-3.4L-4.4 -20H-7Z"/></g>';
-  const canvas=(x,y,w,h)=>tone('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z')+line('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z')
-    +fine('M'+(x+w*.12)+' '+(y+h*.72)+'Q'+(x+w*.36)+' '+(y+h*.36)+' '+(x+w*.55)+' '+(y+h*.6)+'T'+(x+w*.9)+' '+(y+h*.3));
+  /* L'ARBRE : sept fils serrés au pied, qui s'ouvrent en s'affinant, un bourgeon au bout. Il grandit avec la toile : une pousse, un
+     jeune arbre, un grand arbre. Chaque cime est [écart, hauteur], en parts de la toile. */
+  const TREE=[
+    [[-.3,.5],[-.21,.33],[-.1,.24],[0,.16],[.1,.22],[.2,.31],[.3,.47]],
+    [[-.37,.5],[-.26,.3],[-.12,.19],[.01,.12],[.13,.17],[.25,.28],[.37,.46]],
+    [[-.41,.46],[-.28,.27],[-.13,.16],[.01,.1],[.14,.15],[.28,.25],[.41,.42]]];
+  const FORK=[[],[[-.27,.55],[-.16,.4],[-.05,.3],[.06,.25],[.18,.33],[.29,.42],[.27,.56]],[[-.3,.52],[-.17,.34],[-.05,.24],[.07,.2],[.2,.3],[.33,.39],[.3,.53]]];
+  const TWIG=[[],[],[[-.43,.62],[-.36,.38],[-.21,.22],[-.03,.34],[.07,.32],[.22,.42],[.43,.6]]];
+  function tree(x,y,w,h,age){
+    const cx=x+w/2,foot=y+h*.9,gap=w*[.05,.03,.022][age],bend=y+h*[.76,.7,.68][age];
+    const at=([dx,dy])=>[cx+dx*w,y+dy*h];
+    const branch=(i,d,tip)=>{if(!tip)return '';const a=cx+d*gap,b=bend+Math.abs(d)*h*.018,[tx,ty]=at(tip),m=(b-ty)*.62;return 'M'+nb(a)+' '+nb(b)+'C'+[a,b-m,tx,ty+m,tx,ty].map(nb).join(' ');};
+    return threads((i,d)=>'M'+nb(cx+d*gap)+' '+nb(foot)+'V'+nb(bend+Math.abs(d)*h*.018))+threads((i,d)=>branch(i,d,TREE[age][i]))
+      +threads((i,d)=>branch(i,d,FORK[age][i])+branch(i,d,TWIG[age][i]),' n')
+      +(age?threads(i=>[TREE[age][i],FORK[age][i],TWIG[age][i]].filter(Boolean).map(tip=>{const [tx,ty]=at(tip);return 'M'+nb(tx)+' '+nb(ty)+'h.01';}).join(''),' b'):'');
+  }
+  const canvas=(x,y,w,h,age)=>tone('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z')+line('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z')+tree(x,y,w,h,age);
+  /* la sculpture : les fils montent dans la matière, suivent sa torsion et s'arrêtent en chemin */
+  const bust=(()=>{
+    const d='M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z';
+    const left=[[42,62],[38,54],[34,50],[42,42],[50,34],[32,28],[46,18]],right=[[50,62],[54,58],[60,50],[52,44],[38,34],[58,24],[46,18]];
+    return tone(d)+line(d)+threads((i,k)=>{
+      const p=left.map((v,j)=>[0,1].map(c=>v[c]+(right[j][c]-v[c])*(i+1)/8)),[a,b,c]=until(p.slice(3),[.12,.4,.62,.78,.58,.34,.1][i]);
+      return 'M'+p[0].map(nb).join(' ')+'C'+p.slice(1,4).flat().map(nb).join(' ')+'C'+[a,b,c].flat().map(nb).join(' ');
+    });
+  })();
   const work={
-    'Small painting':ground()+canvas(47,38,13,15)+person(88),
-    'Medium painting':ground()+canvas(35,27,30,35)+person(88),
-    'Large painting':ground()+canvas(12,12,62,56)+person(92),
-    Sculpture:ground()+line('M34 82V62H58V82')+fine('M37 62V82M55 62V82')+tone('M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z')
-      +line('M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z')+fine('M46 24C52 28 42 34 47 42C52 48 49 56 46 61')+person(88),
-    'Fine-art photography':ground()+tone('M27 22H69V60H27Z')+line('M27 22H69V60H27Z')+line('M34 29H62V53H34Z')+fine('M34 47L42 39L48 45L54 37L62 46')+fine('M55 33.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0')+person(92),
-    'Drawing or work on paper':ground()+tone('M32 20H60V62H32Z')+line('M32 20H56L60 24V62H32Z')+fine('M56 20V24H60')+line('M43 17H49V23H43Z')+fine('M37 50C40 34 46 32 48 40S54 46 56 34')+fine('M37 55H52')+person(88),
+    'Small painting':ground()+canvas(47,38,13,15,0)+person(88),
+    'Medium painting':ground()+canvas(35,27,30,35,1)+person(88),
+    'Large painting':ground()+canvas(12,12,62,56,2)+person(92),
+    Sculpture:ground()+line('M34 82V62H58V82')+fine('M37 62V82M55 62V82')+bust+person(88),
+    'Fine-art photography':ground()+tone('M27 22H69V60H27Z')+line('M27 22H69V60H27Z')+line('M34 29H62V53H34Z')+fine('M34 41L40 36L45 40.6H51L56.5 34.5L62 39')
+      +threads((i,d)=>'M'+nb(48+d*4.2)+' 53C'+nb(48+d*2.6)+' 47.5 '+nb(48+d*1.3)+' 44 '+nb(48+d*.8)+' 41')+person(92),
+    'Drawing or work on paper':ground()+tone('M32 20H60V62H32Z')+line('M32 20H56L60 24V62H32Z')+fine('M56 20V24H60')+line('M43 17H49V23H43Z')+threads((i,d)=>{const y=42.5+d*4.1,n=[4,5,3,5,4,5,2][i];return 'M36.5 '+nb(y)+rows(n,k=>'q1 '+(k%2?1.7:-1.7)+' 2 0t2 0');})+person(88),
     'Street-art mural':ground(6,114)+line('M8 82V10H112V82')+fine(rows(7,r=>rows(6,c=>{const x=8+c*20+(r%2?10:0);return x<100?'M'+x+' '+(20+r*9)+'v4':'';})))
-      +tone('M18 66C20 34 40 20 58 30S88 24 100 38V68Z')+line('M18 66C20 34 40 20 58 30S88 24 100 38')+fine('M28 66C30 46 44 34 58 42S84 40 92 52')+person(74,82,.92)
+      +threads((i,d)=>{const y=70+d*1.5,[tx,ty]=[[30,24],[48,19],[66,17],[84,20],[98,29],[104,41],[103,54]][i],bx=[20,26,33,41,48,54,58][i];return 'M8 '+nb(y)+'H'+bx+'C'+nb(bx+(tx-bx)*.7)+' '+nb(y)+' '+nb(tx-(tx-bx)*.35)+' '+nb(ty+(y-ty)*.42)+' '+tx+' '+ty;})
+      +threads((i,d)=>{const y=70+d*1.5,[tx,ty]=[[20,35],[38,29],[56,28],[73,29],[88,36],[95,49],[92,62]][i],bx=[20,26,33,41,48,54,58][i]-7;return 'M'+bx+' '+nb(y)+'C'+nb(bx+(tx-bx)*.75)+' '+nb(y)+' '+nb(tx-(tx-bx)*.3)+' '+nb(ty+(y-ty)*.45)+' '+tx+' '+ty;},' n')+person(74,82,.92)
   };
 
   /* ── LE STYLE ARTISTIQUE : un même châssis, neuf regards ─────────────────────────────────── */
@@ -159,12 +191,19 @@ const TOTEHM_ART=(()=>{
     'Under glass':line('M30 12H90V80H30Z')+line('M44 28H76V64H44Z')+fine('M38 58L62 20M46 72L84 24M70 74L86 52')
   };
   const place={
-    Indoors:ground()+line('M18 82V14H102V82')+line('M44 24H76V50H44Z')+fine('M24 82V60H34V82M52 82V68H80V82M56 68V62H76V68')+fine('M48 44Q56 32 62 40T72 34'),
-    Outdoors:ground(6,114)+line('M40 82V26H80V82')+line('M50 36H70V60H50Z')+fine('M10 82V54Q10 44 18 44T26 54V82M94 82V60Q94 48 102 48T110 60V82')+fine('M88 20a6 6 0 1 0 12 0a6 6 0 1 0 -12 0')+fine('M54 54Q59 44 62 49T68 44')
+    Indoors:ground()+line('M18 82V14H102V82')+line('M44 24H76V50H44Z')+fine('M24 82V60H34V82M52 82V68H80V82M56 68V62H76V68')+tree(44,24,32,26,1),
+    Outdoors:ground(6,114)+line('M40 82V26H80V82')+line('M50 36H70V60H50Z')+fine('M10 82V54Q10 44 18 44T26 54V82M94 82V60Q94 48 102 48T110 60V82')+fine('M88 20a6 6 0 1 0 12 0a6 6 0 1 0 -12 0')+tree(50,36,20,24,1)
   };
 
-  /* ── OÙ PEINDRE : la pièce choisie en retrait, la partie à peindre en tramé ───────────────── */
-  const hatch=(d,id)=>'<clipPath id="'+id+'"><path d="'+d+'"/></clipPath><g clip-path="url(#'+id+')">'+fine(rows(30,i=>'M'+(i*6-50)+' 90L'+(i*6+36)+' 4'))+'</g><path d="'+d+'"/>';
+  /* ── OÙ PEINDRE : la pièce choisie en retrait, la partie à peindre en clair, et l'arbre qui y pousse ──────────────────────── */
+  const bounds=d=>{   // le cadre d'un tracé en coordonnées absolues
+    const xs=[],ys=[];
+    for(const [,c,all] of d.matchAll(/([MLHVCSQTA])([^A-Za-z]*)/g)){const n=(all.match(/-?[\d.]+/g)||[]).map(Number);
+      if(c==='H')xs.push(...n);else if(c==='V')ys.push(...n);else if(c==='A'){xs.push(n[5]);ys.push(n[6]);}else n.forEach((v,i)=>(i%2?ys:xs).push(v));}
+    const x=Math.min(...xs),y=Math.min(...ys);return [x,y,Math.max(...xs)-x,Math.max(...ys)-y];
+  };
+  const painted=(d,id)=>'<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>'+tone(d)+'<g clip-path="url(#'+id+')">'
+    +(/[a-z]/.test(d)?tree(32,18,56,66,1):d.split('Z').filter(Boolean).map(bounds).map(([x,y,w,h])=>tree(x-w*.04,y-h*.06,w*1.08,h*1.2,Math.min(w,h)<24?0:1)).join(''))+'</g><path d="'+d+'"/>';
   const areas={
     Handbag:{Front:'M27 40H93L98 82H22Z',Back:'M34 48H86L89 75H31Z',Flap:'M26.5 40H93.5V45Q60 66 26.5 45Z',Sides:'M27 40H38L35 82H22ZM82 40H93L98 82H85Z',Strap:'M43 40V29C43 10 77 10 77 29V40H73V30C73 15 47 15 47 30V40Z',Lining:'M27 40Q60 30 93 40Q60 50 27 40Z'},
     'Travel bag':{Front:'M42 48H78V82H42Z',Back:'M22 50H98V76H22Z',Sides:'M16 47Q16 38 26 38H34V82H25Q16 82 16 75ZM86 38H94Q104 38 104 47V75Q104 82 95 82H86Z',Strap:'M42 40V31C42 17 78 17 78 31V40H74V32C74 21 46 21 46 32V40Z'},
@@ -177,11 +216,12 @@ const TOTEHM_ART=(()=>{
   };
   const zonesOf=name=>[...Object.keys(areas[name]||areas.Handbag),'Whole piece'];
   let serial=0;
-  function zone(name,part){
-    const own=areas[name]?name:'Handbag',id='z'+(++serial);
-    const d=areas[own][part]||piece[own].match(/class="t" d="([^"]+)"/)[1]+(areas[own].Strap||'');
-    return svg('<g class="q">'+piece[own]+'</g>'+hatch(d,id));
+  function zone(name,parts){
+    const own=areas[name]?name:'Handbag',whole=piece[own].match(/class="t" d="([^"]+)"/)[1]+(areas[own].Strap||'');
+    return svg('<g class="q">'+piece[own]+'</g>'+[].concat(parts).map(part=>painted(areas[own][part]||whole,'z'+(++serial))).join(''));
   }
+  /* LA PIÈCE D'UNE DEMANDE, au récapitulatif, à l'envoi et dans My requests : l'œuvre choisie, ou la pièce de luxe avec ce que l'artiste y peint. */
+  const wish=({kind,format,item,zones=[]})=>kind!=='luxury'?svg(work[format]||work['Medium painting']):zones.length?zone(item,zones):svg(piece[item]||piece.Handbag);
   const wear={
     New:edge+fine('M38 32H56M38 36H48')+line('M76 26L78 32L84 34L78 36L76 42L74 36L68 34L74 32Z'),
     'Light wear':edge+fine('M40 34L46 30M66 58L76 52M52 48L56 46'),
@@ -193,18 +233,31 @@ const TOTEHM_ART=(()=>{
     known:line('M24 66H96')+line('M30 58C34 36 44 24 46 32S34 60 42 56S52 40 56 42S50 58 58 54S66 40 70 44S68 56 76 52S86 46 92 48')+fine('M26 72H60'),
     local:line('M60 74C46 56 42 48 42 38A18 18 0 0 1 78 38C78 48 74 56 60 74Z')+line('M53 38a7 7 0 1 0 14 0a7 7 0 1 0 -14 0')+fine('M38 66C28 68 24 71 24 74C24 79 40 82 60 82S96 79 96 74C96 71 92 68 82 66')
   };
+  /* ── LE MÊME LIEU : vous d'un côté de la ville, l'artiste de l'autre, sept étoiles et la même lune au-dessus. Une seule ligne part de
+     vous, dessine les toits, et devient l'arbre sur la toile. Elle se trace une fois, à l'ouverture. ─────────────────────── */
+  function meeting(kind){
+    const city='M41 113C49 111 47 132 57 132H64V108H76V116H84V96H100V132H106C112 104 140 104 146 132H154V84L161 72L168 84V132H175V106H192V114H201V92H217V132H224C232 132 231 118 240 117';
+    const star=[[78,52],[104,30],[131,55],[191,46],[216,24],[236,58],[262,38]];
+    const art=kind==='luxury'?piece.Handbag.replace(ground(),''):canvas(27,20,42,40,1);let n=0;
+    return '<svg class="ill meeting" viewBox="0 0 320 144" aria-hidden="true" focusable="false">'
+      +'<path class="g" d="M14 132H306"/><path class="moon" d="M154 28a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path class="t" d="M154 28a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>'
+      +person(33,132,.68)+person(292,132,.68)
+      +'<path class="way" pathLength="1" d="'+city+'"/>'
+      +(kind==='luxury'?line('M240 132V121H280V132')+'<g transform="translate(231.5 80.4) scale(.475)">'+art+'<g class="bloom">'+tree(24,42,72,42,1)+'</g></g>'
+        :line('M247 132L254 118M273 132L266 118')+'<g class="bloom" transform="translate(221.6 71) scale(.8)">'+art+'</g>')
+      +threads(i=>'M'+star[i].join(' ')+'h.01',' b star').replace(/<path /g,()=>'<path style="--i:'+(n++)+'" ')+'</svg>';
+  }
   /* ── LA TAILLE : la pièce choisie, à l'échelle, grandit à côté d'une personne d'1,70 m ou d'un téléphone de 15 cm ─────────
      at   le corps de l'objet dans son dessin [x0, y0, x1, y1] : c'est lui qu'on mesure ; une anse dépasse (over, en parts de sa hauteur)
      cm   sa taille au repos [hauteur, largeur] ; step, l'arrondi quand on le tire
      k    l'échelle, en unités du dessin par centimètre ; eye, au mur, à hauteur du regard ; plinth, son socle en centimètres ; flat, libre dans les deux sens */
-  const bust=tone('M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z')+line('M46 18C58 24 38 34 52 44C60 50 54 58 50 62H42C38 54 34 50 42 42C50 34 32 28 46 18Z')+fine('M46 24C52 28 42 34 47 42C52 48 49 56 46 61');
-  const paint=[27,20,69,60],picture=canvas(27,20,42,40);
+  const paint=[27,20,69,60],picture=age=>canvas(27,20,42,40,age);
   const SIZES={
     Handbag:{at:[22,40,98,82],cm:[22,30],k:2.3,over:.72,phone:1},'Travel bag':{at:[16,38,104,82],cm:[30,48],k:2,over:.5,phone:1},
     Trunk:{at:[14,34,106,82],cm:[55,110],k:.8},Suitcase:{at:[36,24,84,82],cm:[55,40],k:.8,over:.3},
     Shoes:{at:[14,47,104,82],cm:[11,29],k:4.2,step:.5,phone:1},'Small leather goods':{at:[18,39,106,82],cm:[10,19],k:5.4,step:.5,phone:1},
     Clothing:{at:[22,20,98,80],cm:[70,55],k:.8,eye:1},Accessory:{at:[32,16,88,80],cm:[13,11],k:4.6,step:.5,phone:1},
-    'Small painting':{at:paint,flat:1,cm:[40,50],k:.8,eye:1,body:picture},'Medium painting':{at:paint,flat:1,cm:[80,100],k:.8,eye:1,body:picture},'Large painting':{at:paint,flat:1,cm:[150,190],k:.8,eye:1,body:picture},
+    'Small painting':{at:paint,flat:1,cm:[40,50],k:.8,eye:1,body:picture(0)},'Medium painting':{at:paint,flat:1,cm:[80,100],k:.8,eye:1,body:picture(1)},'Large painting':{at:paint,flat:1,cm:[150,190],k:.8,eye:1,body:picture(2)},
     Sculpture:{at:[36,18,57,62],cm:[70,34],k:.8,plinth:50,body:bust},
     'Fine-art photography':{at:[27,22,69,60],flat:1,cm:[60,80],k:.8,eye:1},'Drawing or work on paper':{at:[32,20,60,62],flat:1,cm:[70,50],k:.8,eye:1},
     'Street-art mural':{at:[8,10,112,82],flat:1,cm:[240,360],k:.4,step:5}
@@ -244,6 +297,15 @@ const TOTEHM_ART=(()=>{
     +line('M48 50a12 12 0 1 0 24 0a12 12 0 1 0 -24 0')+fine('M53 50a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M80 39.5H84');
   const sets={piece,work,direction,palette,surface,technique,frame,place,wear,artist};
   const boxes={surface:'24 14 74 66',technique:'24 14 74 66',wear:'24 14 74 66',palette:'14 6 92 80',direction:'18 2 84 88',frame:'18 2 84 88'};
-  return {zone,zonesOf,size,draw:(set,name)=>sets[set]?.[name]?svg(sets[set][name],boxes[set]):'',camera:svg(camera),has:(set,name)=>!!sets[set]?.[name],sets:Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,Object.keys(v)]))};
+  /* ── LE TOTEHM PAPER : la feuille navy de totehm.com, ses douze perforations, sa lettre. Le tracé est celui de com/paper.html. ── */
+  const sheetOf='M0 0H42.56A13.86 13.86 0 0 0 70.28 0H98.58A13.86 13.86 0 0 0 126.30 0H154.60A13.86 13.86 0 0 0 182.32 0H224.88V42.16A13.86 13.86 0 0 0 224.88 69.88V98.18A13.86 13.86 0 0 0 224.88 125.90V154.20A13.86 13.86 0 0 0 224.88 181.92V224.08H182.32A13.86 13.86 0 0 0 154.60 224.08H126.30A13.86 13.86 0 0 0 98.58 224.08H70.28A13.86 13.86 0 0 0 42.56 224.08H0V181.92A13.86 13.86 0 0 0 0 154.20V125.90A13.86 13.86 0 0 0 0 98.18V69.88A13.86 13.86 0 0 0 0 42.16Z';
+  let papers=0;
+  const paper=()=>{const n='paper'+(++papers),stop=(o,c,a)=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a+'"/>';
+    return '<svg class="paper-sheet" viewBox="-1 -1 226.88 226.08" aria-hidden="true" focusable="false"><defs><linearGradient id="'+n+'" x1=".32" y1="0" x2=".62" y2="1">'
+      +stop(0,'#fff',.19)+stop(.5,'#fff',0)+stop(.5,'#000',0)+stop(1,'#000',.3)+'</linearGradient><linearGradient id="'+n+'e" x1="0" y1="0" x2="0" y2="1">'
+      +stop(0,'#fff',.62)+stop(.3,'#cfd4ff',.2)+stop(1,'#8f9ad6',.12)+'</linearGradient></defs><path fill="#333366" d="'+sheetOf+'"/><path fill="#626286" d="M20.65 0H37.84V224.08H20.65Z"/>'
+      +'<path fill="url(#'+n+')" d="'+sheetOf+'"/><path fill="none" stroke="url(#'+n+'e)" d="'+sheetOf+'"/>'
+      +'<path fill="#fff" d="M79.87 48.03H146.58V57.66H118.05V110.39H126.28V114.75H100.18V110.39H108.41V57.66H79.87Z"/><path fill="#fff" d="M92.92 123.26L87.47 123.26L87.47 121.84L100.02 121.84L100.02 123.26L94.56 123.26L94.56 137.36L92.92 137.36ZM113.98 137.5C112.44 137.5 111.05 137.16 109.8 136.47C108.56 135.78 107.58 134.84 106.88 133.64C106.18 132.44 105.83 131.09 105.83 129.59C105.83 128.1 106.18 126.76 106.88 125.56C107.58 124.37 108.56 123.42 109.8 122.73C111.05 122.05 112.44 121.7 113.98 121.7C115.52 121.7 116.91 122.05 118.14 122.73C119.38 123.41 120.35 124.35 121.06 125.56C121.77 126.76 122.13 128.1 122.13 129.59C122.13 131.09 121.77 132.45 121.06 133.66C120.35 134.85 119.38 135.8 118.14 136.48C116.91 137.16 115.52 137.5 113.98 137.5ZM113.98 136.03C115.21 136.03 116.32 135.76 117.31 135.2C118.3 134.64 119.08 133.87 119.64 132.89C120.2 131.91 120.48 130.81 120.48 129.59C120.48 128.39 120.2 127.29 119.64 126.31C119.08 125.32 118.3 124.55 117.31 124C116.32 123.45 115.21 123.17 113.98 123.17C112.75 123.17 111.64 123.45 110.64 124C109.65 124.55 108.87 125.32 108.3 126.31C107.72 127.29 107.44 128.39 107.44 129.59C107.44 130.81 107.72 131.91 108.3 132.89C108.87 133.87 109.65 134.64 110.64 135.2C111.64 135.76 112.75 136.03 113.98 136.03ZM133.39 123.26L127.94 123.26L127.94 121.84L140.48 121.84L140.48 123.26L135.03 123.26L135.03 137.36L133.39 137.36ZM90.43 165.63L90.43 168.28L75.03 168.28L75.03 147.04L90.01 147.04L90.01 149.68L78.06 149.68L78.06 156.2L88.71 156.2L88.71 158.78L78.06 158.78L78.06 165.63ZM118.62 147.04L118.62 168.28L115.59 168.28L115.59 158.81L103.38 158.81L103.38 168.28L100.35 168.28L100.35 147.04L103.38 147.04L103.38 156.17L115.59 156.17L115.59 147.04ZM149.67 168.28L149.64 152.81L141.97 165.7L140.58 165.7L132.89 152.88L132.89 168.28L129.98 168.28L129.98 147.04L132.47 147.04L141.33 161.96L150.08 147.04L152.56 147.04L152.59 168.28Z"/></svg>';};
+  return {zone,zonesOf,wish,paper,size,draw:(set,name)=>sets[set]?.[name]?svg(sets[set][name],boxes[set]):'',camera:svg(camera),meeting,has:(set,name)=>!!sets[set]?.[name],sets:Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,Object.keys(v)]))};
 })();
 globalThis.TOTEHM_ART=TOTEHM_ART;

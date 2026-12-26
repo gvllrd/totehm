@@ -223,12 +223,28 @@
       "permanent": false
     },
     {
-      "source": "/:page(get_higher|paper|stoner|stoner_terms|stoner-preview|market|discover|origin|origins|play_lisbon_street|same_but_opposite|think_same_but_opposite|new-york|lisbon-space)",
+      "source": "/:page(paper(?:\\.html)?)",
+      "has": [
+        {
+          "type": "query",
+          "key": "payment"
+        }
+      ],
+      "destination": "https://www.higher.boutique/paper",
+      "permanent": false
+    },
+    {
+      "source": "/:page(paper(?:\\.html)?)",
+      "destination": "https://www.totehm.com/paper",
+      "permanent": false
+    },
+    {
+      "source": "/:page(get_higher|stoner|stoner_terms|stoner-preview|market|discover|origin|origins|play_lisbon_street|same_but_opposite|think_same_but_opposite|new-york|lisbon-space)",
       "destination": "https://www.higher.boutique/:page",
       "permanent": false
     },
     {
-      "source": "/:page(get_higher|paper|stoner|stoner_terms|stoner-preview|market|discover|origin|origins|play_lisbon_street|same_but_opposite|think_same_but_opposite|new-york|lisbon-space).html",
+      "source": "/:page(get_higher|stoner|stoner_terms|stoner-preview|market|discover|origin|origins|play_lisbon_street|same_but_opposite|think_same_but_opposite|new-york|lisbon-space).html",
       "destination": "https://www.higher.boutique/:page",
       "permanent": false
     },

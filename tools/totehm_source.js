@@ -1,8 +1,8 @@
 /* ══ Élément de départ Totehmize ══ */
-/* LA BOX DE DÉPART, sur totehm.space. La vue dit ce que la box devient : My Vision, abstraite et rêveuse, une œuvre (Artworks) ;
-   My Story, une pièce de luxe (Luxury) ; My Grind, la vie de tous les jours, le streetwear de higher.boutique. Le TOTEHM s'ouvre
-   donc sur la vue du mode ; les deux autres disent où elles mènent. La box choisie glisse dans son étui, avec ses mots liés, et les
-   Spots et les médias du TOTEHM s'y lient. */
+/* LA BOX DE DÉPART, sur totehm.space. Un mode, une vue : My Vision, abstraite et rêveuse, devient une œuvre (Artworks) ; My Story, une
+   pièce de luxe (Luxury). Le TOTEHM s'ouvre sur cette vue-là et sur aucune autre. On y choisit une box, ou on l'écrit ici, sans passer
+   par le TOTEHM : une feuille vierge glisse dans l'étui. Elle reste dans le brouillon et ne rejoint le TOTEHM, privée, qu'à l'envoi ou
+   avec sa première photo. Les mots liés, les Spots et les médias du TOTEHM se lient à la box. */
 const TOTEHM_SOURCE=(()=>{
   const views={
     habits:['habit','#333366','Habits'],objectives:['objective','#36498c','Objectives'],repulsions:['repulsion','#743169','Repulsions'],
@@ -10,7 +10,10 @@ const TOTEHM_SOURCE=(()=>{
   };
   const HOME={artwork:'visions',luxury:'stories'},LETTER={vision:'v',story:'w'};
   const WORDS={habits:'how',objectives:'why',repulsions:'instead',stories:'learned from',visions:'sees'},TONE={objectives:'o',repulsions:'r',stories:'w',visions:'v'};
-  const MAX=12;   // le serveur garde les douze photos les plus récentes d'une box
+  const MAX=12,LONG=300;   // le serveur garde les douze photos les plus récentes d'une box, et les 300 premiers signes de ses mots
+  const MAKE={vision:'vision_create',story:'story_create'},AMEND={vision:'vision_rename',story:'story_rename'};
+  const NOUN={vision:'Vision',story:'Story'},ASKS={vision:'What do you see that no one sees yet?',story:'What made you who you are?'};
+  const bare=value=>String(value??'').replace(/\s+/g,' ').trim();
   const perKind=kind=>Object.keys(views).find(view=>views[view][0]===kind);
   /* La branche d'une box : le mode qui la reçoit, ou null pour le Grind. */
   const branch=kind=>Object.keys(HOME).find(mode=>views[HOME[mode]][0]===kind)||null;
@@ -23,22 +26,24 @@ const TOTEHM_SOURCE=(()=>{
   const sheet=(row,items=[])=>'<div class="etui">'+boxHTML(row,TOTEHM_ELEMENT.selected(items))+'</div>';
   const day=at=>{const t=Date.parse(at);return Number.isFinite(t)?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(t):'';};
 
-  function mount({sb,host,login,elsewhere=()=>{},changed=()=>{}}){
+  function mount({sb,host,login,changed=()=>{}}){
     const q=s=>host.querySelector(s);
-    const paper=q('[data-source-paper]'),list=q('[data-source-list]'),edit=q('[data-source-editor]'),change=q('[data-source-change]');
+    const paper=q('[data-source-paper]'),blank=q('[data-source-blank]'),list=q('[data-source-list]'),edit=q('[data-source-editor]'),change=q('[data-source-change]');
     const note=q('[data-source-note]'),onward=q('[data-source-next]');
     let uid=null,rows=null,loading=null,project=null,view='',version=0,selectionVersion=0,own=null,owning=null,album=null,albumLoading=null;
-    let slot='';const kept={},signed=new Map();   // une box par mode : passer d'Artworks à Luxury ne mélange rien
+    let slot='';const kept={},words={},signed=new Map();   // une box par mode : passer d'Artworks à Luxury ne mélange rien
+    let tell=()=>{};
     const home=()=>HOME[slot];
     const picker=TOTEHM_VIEWS.mount(paper,{
       onUnfold(){if(!uid){login();return false;}return true;},
-      /* Le TOTEHM déplié, la vue du mode s'avance d'elle-même. */
-      onOpen(){view=home();load().then(paint);setTimeout(()=>{if(!paper.hidden&&picker.state().open)picker.set({open:true,view});},360);},
-      onView(next){if(next!==home())away(next);view=home();picker.set({open:true,view});load().then(paint);}
+      /* Le TOTEHM se déplie sur la vue du mode, à sa place ; le clavier l'y suit. */
+      onOpen(){view=home();load().then(paint);setTimeout(()=>{
+        if(paper.hidden||!picker.state().open)return;
+        const held=document.activeElement;picker.set({open:true,view});if(held===document.body||paper.contains(held))q('[data-bv-view='+view+']').focus({preventScroll:true});
+      },360);},
+      onView(){view=home();picker.set({open:true,view});load().then(paint);}
     });
     host.style.setProperty('--perfo',getComputedStyle(paper).getPropertyValue('--perfo'));
-    paper.addEventListener('click',e=>{if(e.target.closest('#bv-grind-toggle')){e.stopPropagation();away('habits');}},true);
-    function away(next){elsewhere(branch(views[next][0]));}
     const quiet=(text,act)=>{const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=text;b.onclick=act;return b;};
 
     /* ── LES BOXES DE LA VUE ── */
@@ -54,11 +59,7 @@ const TOTEHM_SOURCE=(()=>{
         button.onclick=()=>choose(row);
         return button;
       }));
-      note.replaceChildren();
-      if(!available.length){
-        const add=document.createElement('a');add.className='quiet';add.href='https://www.totehm.com/totehm';add.textContent='Add it to my TOTEHM';
-        note.append('Nothing saved in '+views[view][2]+' yet. ',add);
-      }
+      note.textContent=available.length?'':'Nothing saved in '+views[view][2]+' yet. Write the first one here.';
     }
     async function load(refresh=false){
       if(!uid||(!refresh&&rows))return;
@@ -170,9 +171,11 @@ const TOTEHM_SOURCE=(()=>{
     async function add(file){
       const p=project;
       if(!file||!p)return;
+      if(!written(p)){say('Write a few words first, then add your photo.');return;}
       if(count()>=MAX){say('A box carries up to '+MAX+' photos.');return;}
       say('Adding your photo…');edit.querySelector('.lien-add').classList.add('is-reading');
       try{
+        await ensure(p);
         await ownPhotos();
         const x=await attach(file,'',p);
         p.shots.push(x.id);changed();
@@ -183,6 +186,7 @@ const TOTEHM_SOURCE=(()=>{
     /* Avant l'envoi : ce qui vient d'ailleurs rejoint la box. Rend les photos que le serveur saura lire. */
     async function settle(){
       const p=project,member=uid,linked=p.links.length;
+      await ensure(p);
       for(const x of [...p.links]){
         const {data,error}=await sb.storage.from(x.bucket).download(x.path);
         if(error||!data)throw error||new Error('photo');
@@ -200,10 +204,71 @@ const TOTEHM_SOURCE=(()=>{
       return [...(mine||[]).filter(x=>p.shots.includes(x.id)),...p.links];
     }
 
+    /* ── ÉCRIRE ICI : la feuille vierge pose sa question, ou garde les mots déjà écrits ── */
+    const written=p=>!p.written||bare(p.box.text).length>1;
+    function invite(){
+      if(!slot)return;
+      const kind=views[home()][0],said=bare(words[slot]);
+      blank.hidden=paper.hidden;blank.classList.toggle('is-said',!!said);
+      blank.innerHTML=boxHTML({kind,text:said||ASKS[kind]});
+      blank.setAttribute('aria-label',said?'Your words: '+said:'Write your '+NOUN[kind]);
+    }
+    blank.onclick=()=>{
+      selectionVersion++;
+      project={...HIGHER_PROJECT.draft(uid,'box',{text:words[slot]||'',ref:'',kind:views[home()][0],is:[]}),links:[],written:true};
+      show();edit.querySelector('textarea').focus({preventScroll:true});
+    };
+    function page(p,sleeve){
+      const kind=p.box.kind,field=document.createElement('textarea'),fate=edit.querySelector('[data-fate]');
+      sleeve.innerHTML=boxHTML({...p.box,text:''});
+      Object.assign(field,{className:'nm',rows:1,maxLength:LONG,placeholder:ASKS[kind],value:p.box.text,enterKeyHint:'done'});
+      field.setAttribute('aria-label','Your '+NOUN[kind]);
+      sleeve.querySelector('.nm').replaceWith(field);
+      const grow=()=>{if(CSS.supports('field-sizing','content')||!field.scrollHeight)return;field.style.height='auto';field.style.height=field.scrollHeight+'px';};
+      tell=()=>{
+        const left=LONG-field.value.length,at=views[perKind(kind)][2];
+        const line=left<=40?left+' characters left.':p.box.ref?'It is now in '+at+' in your TOTEHM, private.':
+          uid?'It stays here until you send. It then joins '+at+' in your TOTEHM, private.':'It stays here until you send. Connect to link your Spots and photos to it.';
+        if(fate.textContent!==line)fate.textContent=line;
+      };
+      field.oninput=()=>{p.box.text=words[slot]=field.value;grow();tell();changed();};
+      field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();field.blur();}};
+      field.onblur=()=>{const text=bare(field.value);if(text!==field.value){p.box.text=words[slot]=field.value=text;grow();tell();changed();}};
+      new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))grow();}).observe(field);
+      grow();tell();
+    }
+    /* La box écrite ici rejoint le TOTEHM quand il le faut. Les mêmes mots y sont déjà ? C'est cette box-là : un envoi repris n'en crée
+       jamais deux. Retouchée ensuite, seule celle qui est née ici change. */
+    async function ensure(p){
+      if(!p.written)return;
+      const member=uid,{kind,ref}=p.box,text=bare(p.box.text);
+      if(ref&&p.said===text)return;
+      if(ref){
+        const {error}=await sb.rpc(AMEND[kind],{p_id:ref,p_text:text});
+        if(error)throw error;
+        p.said=text;return;
+      }
+      await load(true);
+      if(member!==uid)throw new Error('member');
+      if(!rows)throw new Error('box');
+      const same=rows[perKind(kind)].find(row=>bare(row.text)===text);
+      if(same){
+        Object.assign(p.box,same);delete p.written;delete words[slot];
+        if(project===p&&!edit.hidden)compose();
+      }else{
+        const {data,error}=await sb.rpc(MAKE[kind],{p_text:text});
+        if(error||!data)throw error||new Error('box');
+        if(member!==uid)throw new Error('member');
+        Object.assign(p.box,{text,ref:String(data)});p.said=text;rows=null;
+        if(project===p)tell();
+      }
+      changed();
+    }
+
     /* ── LA BOX CHOISIE ── */
     const ADD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>';
     async function compose(){
-      const p=project;own=null;owning=null;
+      const p=project;own=p.box.ref?null:[];owning=null;tell=()=>{};
       const draw=matter=>{
         const groups=Object.entries(matter?.matter||{}).filter(([,xs])=>Array.isArray(xs)&&xs.length).map(([kind,xs])=>{
           const v=kind==='wisdom'?'stories':kind;
@@ -212,18 +277,24 @@ const TOTEHM_SOURCE=(()=>{
         edit.querySelector('.etui').innerHTML=boxHTML({...p.box,text:matter?.text||p.box.text},groups);
         edit.querySelector('[data-words]').hidden=!groups;
       };
-      edit.innerHTML='<div class="etui is-in"></div><p class="hint" data-words hidden>Tap the linked words you want to include.</p>'+
-        '<div data-lien="spot" class="lien-part"><h3>Spots</h3><div class="lien-rang"></div><p class="hint" data-empty hidden></p></div>'+
-        '<div data-lien="media" class="lien-part"><h3>Media</h3><div class="lien-rang"><label class="lien-add"><span class="k2 bq-paper-key">'+ADD+'</span><input type="file" accept="image/*" aria-label="Add a photo to this box"><small>Add</small></label></div><p class="hint" data-empty hidden></p></div>'+
-        '<p class="tz-note" data-lien-note role="status"></p>';
-      edit.querySelector('input[type=file]').onchange=e=>{const f=e.target.files[0];e.target.value='';add(f);};
-      draw(null);
-      const both=()=>{if(project===p&&edit.childElementCount){strip('spot');strip('media');}};
-      const failed=()=>{if(project===p)edit.querySelector('[data-lien-note]').replaceChildren('Your Spots and media could not be loaded. ',quiet('Try again',()=>{say('');gather();}));};
-      const gather=()=>{ownPhotos().then(both,failed);everyPhoto().then(both,failed);both();};
-      gather();
+      edit.innerHTML='<div class="etui is-in"></div>'+(p.written?'<p class="hint" data-fate role="status"></p>':'<p class="hint" data-words hidden>Tap the linked words you want to include.</p>')+
+        '<div data-liens></div><p class="tz-note" data-lien-note role="status"></p>';
+      if(p.written)page(p,edit.querySelector('.etui'));else draw(null);
+      if(uid)liens();
+      if(p.written)return;
       const {data,error}=await sb.rpc('my_box_matter',{p_kind:p.box.kind,p_ref:p.box.ref});
       if(project===p&&!error&&data?.text)draw(data);
+    }
+    /* Les Spots et les médias du TOTEHM : dès que le membre est là. */
+    function liens(){
+      const p=project;
+      edit.querySelector('[data-liens]').innerHTML='<div data-lien="spot" class="lien-part"><h3>Spots</h3><div class="lien-rang"></div><p class="hint" data-empty hidden></p></div>'+
+        '<div data-lien="media" class="lien-part"><h3>Media</h3><div class="lien-rang"><label class="lien-add"><span class="k2 bq-paper-key">'+ADD+'</span><input type="file" accept="image/*" aria-label="Add a photo to this box"><small>Add</small></label></div><p class="hint" data-empty hidden></p></div>';
+      edit.querySelector('input[type=file]').onchange=e=>{const f=e.target.files[0];e.target.value='';add(f);};
+      const both=()=>{if(project===p&&edit.querySelector('[data-lien]')){strip('spot');strip('media');}};
+      const failed=()=>{if(project===p)edit.querySelector('[data-lien-note]').replaceChildren('Your Spots and media could not be loaded. ',quiet('Try again',()=>{say('');gather();}));};
+      const gather=()=>{if(p.box.ref)ownPhotos().then(both,failed);everyPhoto().then(both,failed);both();};
+      gather();
     }
     edit.addEventListener('click',e=>{
       const b=e.target.closest('[data-word]');if(!b||!project)return;
@@ -233,28 +304,33 @@ const TOTEHM_SOURCE=(()=>{
       b.setAttribute('aria-pressed',String(i<0));changed();
     });
     function choose(row,{remembered=null,shot='',focus=true}={}){
-      if(!uid)return;
+      if(!uid&&!remembered?.written)return;
       selectionVersion++;
       const current=project?.owner===uid&&project.box.ref===row.ref&&project.box.kind===row.kind;
       if(!current)project=remembered?{...remembered,box:row,links:[...remembered.links||[]]}:{...HIGHER_PROJECT.draft(uid,'box',row),links:[]};
       if(shot&&!project.shots.includes(shot))project.shots.push(shot);
-      view=perKind(row.kind);
+      if(project.written)words[slot]=project.box.text;
+      show();
+      if(focus)host.focus({preventScroll:true});
+    }
+    function show(){
+      view=perKind(project.box.kind);
       picker.set({view});
-      paper.hidden=true;change.hidden=edit.hidden=false;change.textContent='Change box';onward.hidden=false;
+      paper.hidden=blank.hidden=true;change.hidden=edit.hidden=false;change.textContent='Change box';onward.hidden=false;
       list.replaceChildren();note.textContent='';
       compose();
       kept[slot]=project;changed();
-      if(focus)host.focus({preventScroll:true});
     }
     change.onclick=()=>{
       if(!paper.hidden){
-        paper.hidden=true;edit.hidden=onward.hidden=false;list.replaceChildren();note.textContent='';
+        paper.hidden=blank.hidden=true;edit.hidden=onward.hidden=false;list.replaceChildren();note.textContent='';
         change.textContent='Change box';
         return;
       }
+      if(!written(project)){release();return;}   // une feuille restée blanche ne se garde pas
       paper.hidden=false;edit.hidden=onward.hidden=true;change.textContent='Keep this box';
-      picker.set({view});
-      paper.querySelector('#tz-totem').click();
+      picker.set({view});invite();
+      if(uid)paper.querySelector('#tz-totem').click();
     };
     async function preselect(want,options){
       if(!want||!uid)return false;
@@ -281,32 +357,37 @@ const TOTEHM_SOURCE=(()=>{
     }
     /* Le chantier nu : aucune box choisie, le TOTEHM replié. */
     function clear(){
-      selectionVersion++;project=null;own=owning=null;view='';edit.replaceChildren();edit.hidden=onward.hidden=true;
-      note.textContent='';list.replaceChildren();paper.hidden=false;change.hidden=true;picker.set();
+      selectionVersion++;project=null;own=owning=null;view='';tell=()=>{};edit.replaceChildren();edit.hidden=onward.hidden=true;
+      note.textContent='';list.replaceChildren();paper.hidden=false;change.hidden=true;picker.set();invite();
     }
     function reset(){
-      version++;rows=loading=album=albumLoading=null;signed.clear();for(const key of Object.keys(kept))delete kept[key];clear();
+      version++;rows=loading=album=albumLoading=null;signed.clear();for(const key of Object.keys(HOME)){delete kept[key];delete words[key];}clear();
     }
     function swap(next){
       if(slot===next)return;
       slot=next;paper.dataset.home=home();clear();
       const mine=kept[next];
-      if(mine&&mine.owner===uid)choose(mine.box,{remembered:mine,focus:false});
+      if(mine&&(mine.owner||null)===uid)choose(mine.box,{remembered:mine,focus:false});
     }
     /* La demande est partie : sa box est rendue, l'autre mode garde la sienne. */
-    function release(key=slot){delete kept[key];if(key===slot)clear();changed();}
+    function release(key=slot){delete kept[key];delete words[key];if(key===slot)clear();changed();}
+    /* Avant de savoir qui est là, seule revient une box écrite ici sans être connecté ; celles d'un membre attendent son retour. */
     async function restore(saved){
-      if(!uid)return;
-      for(const [key,p] of Object.entries(saved||{}))if(p?.box&&p.owner===uid&&!kept[key]&&branch(p.box.kind)===key)kept[key]={...p,links:p.links||[],uploads:[]};
+      for(const [key,p] of Object.entries(saved||{}))if(p?.box&&(p.owner||null)===uid&&(uid||p.written)&&!kept[key]&&branch(p.box.kind)===key)kept[key]={...p,links:p.links||[],uploads:[]};
       const mine=kept[slot];
-      if(mine&&!project&&!await preselect(mine.box,{remembered:mine})&&rows&&!project)delete kept[slot];   // un réseau muet ne coûte pas la box
+      if(!mine||project)return;
+      if(mine.written)choose(mine.box,{remembered:mine,focus:false});
+      else if(!await preselect(mine.box,{remembered:mine})&&rows&&!project)delete kept[slot];   // un réseau muet ne coûte pas la box
     }
-    const snapshot=()=>JSON.parse(JSON.stringify(kept));
+    const snapshot=()=>JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(kept).filter(([,p])=>written(p)))));
     function user(member){
-      if(uid!==member)reset();
-      uid=member;
+      if(uid===member)return;
+      if(uid||!Object.keys(kept).length){reset();uid=member;return;}
+      uid=member;   // écrite avant la connexion, la box suit son auteur ; rien ne bouge sous sa plume
+      for(const p of Object.values(kept))p.owner=uid;
+      tell();if(project)liens();
     }
-    return {user,load,preselect,redeem,reset,swap,release,restore,snapshot,sheet,picture,selection:()=>project&&{project,photos,settle}};
+    return {user,load,preselect,redeem,reset,swap,release,restore,snapshot,sheet,picture,chosen:()=>!!project,selection:()=>project&&written(project)?{project,photos,settle}:null};
   }
   return {mount,branch};
 })();
