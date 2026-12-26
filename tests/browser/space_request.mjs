@@ -355,12 +355,13 @@ const suites = {
   }
 };
 Object.assign(suites, {
-  /* P — le TOTEHM Paper ferme le parcours : il se découvre sur totehm.com, et la demande attend, entière, au retour */
+  /* P — le TOTEHM Paper ferme le parcours : il se découvre sur totehm.com, se vend sur higher.boutique, et la demande attend, entière, au retour */
   async P(size) {
-    const pay = 'https://www.totehm.com/paper?for=', sale = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false }, rows = [];
+    const pay = 'https://www.totehm.com/paper?for=', shop = 'https://www.higher.boutique/paper', stripe = 'https://checkout.stripe.com/c/pay/cs_test_fixture', rows = [];
+    const sale = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false, consent_version:'paper-immediate-access-2026-12-12', consent_text:'I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.' };
     let mine = false;
     const right = () => ({ owned:mine, edition_id:mine ? 'ed-FIXTURE' : null, edition_no:mine ? 11 : null, stoner:mine, totehmize:mine, art_experiences:mine, primary_open:true });
-    const app = await open(size, { rows, ecosystem:true, rpc:{ paper_status:right }, functions:{ 'higher-checkout':sale } }), { pg } = app;
+    const app = await open(size, { rows, ecosystem:true, rpc:{ paper_status:right }, functions:{ 'higher-checkout':b => b.quote ? sale : { url:stripe }, 'sso-mint':{} }, network:url => url.href === stripe ? { contentType:'text/html', body:'<h1>Stripe</h1>' } : null }), { pg } = app;
     const keys = () => live(pg).locator('.cta:visible,.quiet:visible').allTextContents();
     await walk(app, 'luxury'); await choose(pg, 'studio'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('amber'); await live(pg).getByText('0.amber is available.').waitFor();
     await next(pg); await at(pg, 'review'); const link = live(pg).getByRole('link', { name:'Discover the TOTEHM Paper' }); await link.waitFor();
@@ -372,8 +373,13 @@ Object.assign(suites, {
     /* Acheté dans un autre onglet : au retour, le droit se relit sans recharger la page. */
     assert.deepEqual(await keys(), ['Discover the TOTEHM Paper']); mine = true; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); assert.deepEqual(await keys(), ['Send my request']);
+    /* Acheté dans cet onglet : la page du Paper, la vente, Stripe, puis la touche qui rend le membre à sa demande. */
+    mine = false; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await link.click(); await pg.waitForURL(pay + 'luxury'); await pg.getByRole('link', { name:'Get my TOTEHM Paper' }).click(); await pg.waitForURL(shop + '?for=luxury');
+    await pg.getByRole('checkbox').check(); await pg.getByRole('button', { name:'Continue to checkout' }).click(); await pg.waitForURL(stripe); mine = true; await pg.goto(shop + '?payment=success'); await pg.getByText('Your Paper № 11').waitFor(); await app.shot('paper_3_achete');
+    await pg.getByRole('link', { name:'Back to my request' }).click(); await pg.waitForURL(space + '/luxury'); await at(pg, 'review'); await live(pg).locator('.tz-slot', { hasText:'0.amber' }).waitFor(); await live(pg).locator('.tz-review-image').first().waitFor();
+    await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); assert.deepEqual(await keys(), ['Send my request']);
     await send(pg); await at(pg, 'out'); assert.equal(app.sent().length, 1); assert.equal(app.sent()[0].p_creation_name, 'amber');
-    await done(app, 'P · le Paper au bout du parcours, sa page sur totehm.com, la demande intacte au retour');
+    await done(app, 'P · le Paper au bout du parcours, sa page sur totehm.com, sa vente sur higher.boutique, la demande intacte au retour');
     const guest = await open(size, { session:false, ecosystem:true }); await walk(guest, 'artwork', 'element');
     await guest.pg.evaluate(() => sessionStorage.setItem('totehm-request', JSON.stringify({ id:'11111111-1111-4111-8111-111111111111', at:Date.now(), owner:null, kind:'artwork', steps:{ artwork:'review' }, data:{ artwork:{ format:'Medium painting', direction:'Minimal', budget:'900', artist_choice:'studio', signature:'amber' } }, source:{} })));
     await guest.pg.reload(); await at(guest.pg, 'review');

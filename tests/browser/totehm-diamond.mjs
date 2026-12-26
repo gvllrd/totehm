@@ -279,8 +279,7 @@ async function directStreetwear(){
   assert.equal(current.log.upload.length,0);
   await finish('Streetwear · S149, trois styles, Paper, signature et envoi V2');
 }
-async function studio(){
-  const pg=await setup({origin:higher,rpc:{paper_status:{totehmize:true}}});
+async function compose(pg){
   await pg.goto(higher+'/streetwear');await boutiqueReady(pg,'left');
   await unfold(pg,'stories');
   await tap(pg.locator('#tz-boxes [data-tz-kind=story]'));
@@ -294,6 +293,10 @@ async function studio(){
   await pg.locator('#nm-q').fill('mycloth');
   await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
   await tap(pg.locator('#tzv-name [data-next=down]'));await boutiqueReady(pg,'down');
+}
+async function studio(){
+  const pg=await setup({origin:higher,rpc:{paper_status:{totehmize:true}}});
+  await compose(pg);
   await tap(pg.locator('#tz-od-go'));
   await pg.getByText(/Your creation is in the atelier. Follow it in My Totehmizations/).waitFor();
   const calls=current.log.rpc.filter(x=>x.name==='totehmization_submit_v2');
@@ -307,6 +310,30 @@ async function studio(){
   assert.equal(current.log.upload.length,0);
   assert(!current.log.functions.some(x=>x.name.includes('checkout')));
   await finish('Streetwear · style seul, sans artiste, budget à saisir ni référence');
+}
+/* La demande attend son TOTEHM Paper : la vente sait d'où vient le membre, et l'y ramène avec tous ses choix. */
+async function paperReturn(){
+  let right={owned:false,edition_id:null,edition_no:null,stoner:false,totehmize:false,art_experiences:false,primary_open:false};
+  const pg=await setup({origin:higher,rpc:{paper_status:()=>right}});
+  await compose(pg);
+  await tap(pg.getByRole('link',{name:'Discover TOTEHM Paper'}).filter({visible:true}));
+  await pg.waitForURL(u=>u.pathname==='/paper');assert.equal(new URL(pg.url()).search,'?for=streetwear');
+  right={...right,owned:true,edition_id:'ed-FIXTURE',edition_no:11,stoner:true,totehmize:true,art_experiences:true};
+  await pg.reload();await pg.getByText('Your Paper № 11',{exact:true}).waitFor();
+  await tap(pg.getByRole('link',{name:'Back to my request'}));await boutiqueReady(pg,'left');
+  await pg.locator('#tz-chantier .bp-text').filter({hasText:story.text}).waitFor();
+  await pg.waitForFunction(()=>{const{tz}=window.__totehm_boutique();return tz.supports===1&&tz.size&&tz.style;});
+  /* Rien à ressaisir : le vêtement est déjà choisi, le style et le nom attendent, le Paper est confirmé. */
+  await tap(pg.locator('#tz-chantier [data-bp=continue]'));await boutiqueReady(pg,'right');
+  await tap(pg.locator('#tzv-style [data-next=name]'));await boutiqueReady(pg,'name');
+  assert.equal(await pg.locator('#nm-q').inputValue(),'mycloth');await pg.waitForFunction(()=>window.__totehm_boutique().tz.named);
+  await tap(pg.locator('#tzv-name [data-next=down]'));await boutiqueReady(pg,'down');
+  await pg.locator('#tz-paper-status').filter({hasText:'Confirmed'}).waitFor();
+  await tap(pg.locator('#tz-od-go'));await pg.getByText(/Your creation is in the atelier. Follow it in My Totehmizations/).waitFor();
+  assert.equal(current.log.rpc.filter(x=>x.name==='totehmization_submit_v2').length,1);
+  /* L'accueil tourne la page vers ses ateliers ; vers toute autre adresse, le navigateur y renonce et le dit. Sans effet. */
+  current.log.errors=current.log.errors.filter(e=>!e.includes('ViewTransition opt-in disabled'));
+  await finish('Streetwear · sans Paper, la vente ramène à la demande avec tous ses choix');
 }
 async function legacy(){
   const pg=await setup({origin:higher,rpc:{totehmization_redeem:{kind:'story',ref:story.id}}});
@@ -332,7 +359,7 @@ async function noAccess(){
 try{
   for(device of process.argv[3]?[process.argv[3]]:['desktop','mobile']){
     await compare();
-    await comLaunch('streetwear');await directStreetwear();await studio();
+    await comLaunch('streetwear');await directStreetwear();await studio();await paperReturn();
     for(const kind of ['luxury','artwork']){await comLaunch(kind);}
     await legacy();await noAccess();
   }

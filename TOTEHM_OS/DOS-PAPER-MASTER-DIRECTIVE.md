@@ -2,26 +2,26 @@
 
 **Version 1 · Direction, Geeks, Financiers, Avocats, Vendeurs et Robots · validation de mise en service en attente**
 
-**WHY** — Le tarif public de référence est de 17 USD. Six numéros existent, dont cinq issus de sessions Stripe de test sans compte propriétaire rattaché. Le lot prépare une vente à 300 € et des droits vérifiables par les quatre domaines.
+**WHY** — Le Paper est à 300 € et ses droits sont vérifiés par les quatre domaines. Six numéros existent, dont cinq issus de sessions Stripe de test sans compte propriétaire rattaché. La vente est fermée et attend sa validation.
 
-**HOW** — Les équipes requalifient les six numéros en place, éprouvent les paiements en bac à sable et ouvrent l’acquisition mobile après validation. Les équipes traitent les demandes artistiques dans une file commune.
+**HOW** — La base, les fonctions et les deux pages sont en service. Après validation, les équipes branchent les événements Stripe, envoient la confirmation à l’acheteur, répètent un achat en mode test, puis ouvrent d’un seul geste réversible. Les demandes artistiques arrivent dans une file commune.
 
-**WHAT** — La première décision porte sur le tarif, les conditions, la reprise des six numéros, puis l’ouverture de la seule vente primaire. Les demandes, la revente, les emails et Stripe Connect ont chacun leur périmètre d’activation.
+**WHAT** — La première décision porte sur les [huit points à valider](../backend/supabase/PAPER_RELEASE.md#ce-que-le-fondateur-valide), puis sur l’ouverture de la seule vente primaire. Les demandes, la revente, les emails et Stripe Connect ont chacun leur périmètre d’activation.
 
 ## État constaté
 
-Lecture du 12 décembre 2026. La branche locale historique `codex/totehm-md` pointe vers `5e55907`. GitHub `main` et la base du chantier local sont à `7d66b2f`. La branche isolée `codex/master-directive` a repris `6270363` puis `7d66b2f`, les deux retouches Refine publiées pendant le chantier. Le HTML public de totehm.com et de figher.club est identique octet pour octet à `7d66b2f`. Les entrées publiques Boutique et Space correspondent aussi aux mêmes fichiers dans `7d66b2f`. Pour les deux projets, Vercel indique respectivement les déploiements `544463a` et `fe5f400` contenant ces mêmes fichiers.
+Lecture du 26 décembre 2026 pour la vente du Paper, sans aucune écriture. Le détail et le geste d’ouverture sont dans le [mode d’emploi de la vente](../backend/supabase/PAPER_RELEASE.md).
 
 | Contrôle en production | Résultat agrégé |
 |---|---|
-| `artworks`, `art_collections` | `totehmpaper`, 17 USD, 777 000 au tirage, compteur de six, commission de revente de 7 % |
-| `art_editions` | Six lignes, numéros jusqu’à 6, un `owner_id`, aucune réservation ouverte |
-| `art_transfers` | Six reprises `backfill` à zéro. Le registre ne conserve aucune référence Stripe directement sur ces reprises. |
-| `stoner_access` | Cinq accès source `stripe` avec une référence `cs_test_` et date identique à la reprise correspondante. Zéro référence `cs_live_` et aucun compte Auth confirmé correspondant à ces cinq lignes. Un accès offert est rattaché à un compte confirmé. |
-| Contrôles de migration | Les deux signatures attendues de `_figher` et `my_collection` sont présentes. Les cinq tables vérifiées ont RLS active. |
-| Fonctions Edge | `artwork-checkout` v26, `market-checkout` v13, `stoner-gate` v42, `stripe-webhook` v55, `stoner-personalize` v4 |
-| Acquisition mobile | `/paper` répond 404 sur le site publié. L’ancienne entrée mobile `/get_higher?paper=1` renvoie sur `/desktop?paper=1`. |
-| The Shelf | Le catalogue contient deux supports Champion actifs avec photos et variantes synchronisées. La disponibilité réelle, l’autorisation des visuels et les trois supports supplémentaires restent à confirmer. |
+| `artworks` | `totehmpaper`, 30 000 centimes EUR, 777 000 au tirage, compteur de six, ventes primaire et secondaire fermées |
+| `art_editions` | Six lignes en `historical_review`, numéros jusqu’à 6, un `owner_id`, aucune réservation ouverte |
+| `art_transfers` | Six reprises `backfill` à zéro, aucun achat. Le registre ne conserve aucune référence Stripe directement sur ces reprises. |
+| `stoner_access` | Cinq accès source `stripe` issus de sessions de test et un accès offert rattaché à un compte confirmé |
+| Fonctions Edge | `higher-checkout` v49, `market-checkout` v15, `stripe-webhook` v57, `stoner-gate` v43, `stoner-personalize` v6, `artwork-checkout` v27 (vente retirée, réponse 410) |
+| Stripe live | Une destination active, 5 événements sur les 13 attendus. Aucun email ne confirme l’achat. |
+| Acquisition | `totehm.com/paper` fait découvrir le Paper, `higher.boutique/paper` le vend, sur téléphone comme sur ordinateur. La demande commencée, Artworks, Luxury ou Streetwear, suit jusqu’au paiement et l’acheteur y revient. |
+| The Shelf | Relevé du 12 décembre : le catalogue contient deux supports Champion actifs avec photos et variantes synchronisées. La disponibilité réelle, l’autorisation des visuels et les trois supports supplémentaires restent à confirmer. |
 
 ## Éléments préparés
 
@@ -34,7 +34,7 @@ Lecture du 12 décembre 2026. La branche locale historique `codex/totehm-md` poi
 
 | Périmètre | Arbitrage ou preuve |
 |---|---|
-| Vente primaire à 300 € | Valider le prix public TTC, la TVA par cas, le droit de rétractation et sa preuve sur support durable si applicable. Confirmer le plafond de 777 000 et la règle d’un exemplaire par compte. Vérifier la clé Stripe active, les événements reçus et les restrictions Radar, puis effectuer le cycle complet en bac à sable. [Conditions proposées](DOS-PAPER-CONDITIONS.md). [Checkout Stripe](https://docs.stripe.com/checkout/fulfillment?ui=full-page) · [Stripe Radar](https://docs.stripe.com/radar) · [Directive droits des consommateurs](https://eur-lex.europa.eu/eli/dir/2011/83/oj/eng) |
+| Vente primaire à 300 € | Régler les [huit points à valider](../backend/supabase/PAPER_RELEASE.md#ce-que-le-fondateur-valide) : vendeur, TVA, conditions et rétractation, confirmation à l’acheteur, événements Stripe, visage Stripe, offre, répétition en mode test. [Conditions, rétractation et confirmation proposées](DOS-PAPER-CONDITIONS.md). [Checkout Stripe](https://docs.stripe.com/checkout/fulfillment?ui=full-page) · [Stripe Radar](https://docs.stripe.com/radar) · [Directive droits des consommateurs](https://eur-lex.europa.eu/eli/dir/2011/83/oj/eng) |
 | Historique | Conserver les cinq numéros de test, leurs accès historiques et l’accès offert. Valider leur classification avant de retirer ou de convertir un droit historique. Un changement de statut commercial demande une preuve de règlement réel. |
 | Vêtements | Approuver le fournisseur et les droits des visuels, puis relever à date stock, tailles, références et témoins pour les cinq supports. Le sélecteur n’expose que les supports vérifiés individuellement. |
 | Demandes et devis | Valider les 30 %, leur assiette hors TVA et les lignes du devis. Le calcul local propose une assiette égale à la rémunération artistique. Confirmer le contrat, le délai de paiement, la responsabilité de l’encaissement et le traitement des litiges. Tester la recette interne et le paiement du devis séparément. |
@@ -45,9 +45,9 @@ Lecture du 12 décembre 2026. La branche locale historique `codex/totehm-md` poi
 ## Exécution et retour arrière
 
 1. Vérifier la tête de `main`, les quotas Vercel, les versions Edge et les contrôles du [runbook Paper](../backend/supabase/PAPER_RELEASE.md). Photographier l’état des offres et compter les réservations en cours avant le basculement.
-2. Après validation du périmètre, appliquer les migrations additives en gardant les ventes nouvelles fermées. Vérifier droits, historique et absence de dépassement. Préparer les bundles des fonctions modifiées et les versions Vercel à restaurer.
+2. Les migrations et les fonctions sont en service, ventes fermées. Vérifier droits, historique et absence de dépassement avant d’ouvrir, et relever les versions Vercel à restaurer.
 3. Recetter une vente à 300 € de bout en bout avec Stripe en test, dont paiement refusé, webhook dupliqué, concurrence, remboursement, litige et reprise mobile. Ouvrir P0 indépendamment du calendrier des demandes et devis.
-4. Activer et contrôler seulement la vente primaire approuvée. Les vérifications de P1 et P2 ont leur propre périmètre. Toute publication externe demande la version et les cibles validées.
+4. Ouvrir seulement la vente primaire approuvée, avec [le script d’ouverture](../backend/supabase/release/paper_open_primary.sql) qui refuse tout écart, puis contrôler le premier achat. Les vérifications de P1 et P2 ont leur propre périmètre. Toute publication externe demande la version et les cibles validées.
 5. En retour arrière, fermer d’abord le checkout, conserver en service le règlement des sessions déjà créées, vérifier les paiements en attente et les preuves, puis restaurer les interfaces si besoin. Appliquer le [SQL de fermeture des ventes](../backend/supabase/rollback/paper_close_sales.sql) et le [SQL de fermeture des nouvelles demandes](../backend/supabase/rollback/20261212120010_totehmization_requests.sql) selon le périmètre. Conserver les lignes de propriété, de règlement et d’accès historiques.
 
 ## Recette locale

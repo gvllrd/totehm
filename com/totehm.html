@@ -18158,7 +18158,7 @@ function installerBoutonsPerfo(selecteur){
         revenir(Math.max(180,restant));
       });
       $('lvd-x').addEventListener('click',()=>fermer());
-      $('mw-get-higher').onclick=()=>ssoVersDomaine(sb,'boutique','https://www.higher.boutique/paper');
+      $('mw-get-higher').onclick=()=>{ location.href='/paper'; };   /* le Paper se découvre ici, puis se vend sur higher.boutique */
       window.addEventListener('keydown',e=>{
         if(!ouvert) return;
         if(e.key==='Escape'){

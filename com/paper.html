@@ -70,7 +70,8 @@ html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflo
 body{margin:0;min-height:100dvh;color:#f2f2f4;font:400 16px/1.5 var(--say);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0;font-weight:400}
-a{color:inherit;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+:is(.legal,.state) a{color:#ececf2}
 :is(a,button):focus-visible{outline:1.5px solid #fff;outline-offset:3px}
 .head{position:relative;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 0}
 .head .encadre{justify-self:center}
@@ -165,8 +166,9 @@ a{color:inherit;-webkit-tap-highlight-color:transparent}
 const $=id=>document.getElementById(id);
 const SB_URL='https://abujjbkbbiumxrokozph.supabase.co',FN=SB_URL+'/functions/v1/';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-/* On arrive de sa demande sur totehm.space : la page sait y ramener. */
-const from=new Map([['artwork','https://www.totehm.space/artwork'],['luxury','https://www.totehm.space/luxury']]).get(new URLSearchParams(location.search).get('for'));
+/* On arrive de sa demande, sur totehm.space ou higher.boutique : la page sait y ramener, et la page de vente aussi. */
+const kind=new URLSearchParams(location.search).get('for');
+const from=new Map([['artwork','https://www.totehm.space/artwork'],['luxury','https://www.totehm.space/luxury'],['streetwear','https://www.higher.boutique/streetwear']]).get(kind);
 const head=token=>({'content-type':'application/json',apikey:SB_ANON,authorization:'Bearer '+(token||SB_ANON)});
 let sb,session=null,quote,paper=null,run=0;
 
@@ -212,7 +214,7 @@ async function refresh(){
   if(n!==run)return;
   quote=q;paper=p;paint();
 }
-if(from){$('return').href=$('back').href=from;$('back').setAttribute('aria-label','Back to my request');$('return').hidden=false;}
+if(from){$('get').href+='?for='+kind;$('return').href=$('back').href=from;$('back').setAttribute('aria-label','Back to my request');$('return').hidden=false;}
 $('again').onclick=()=>{$('again').hidden=true;$('state').textContent='Checking the sale…';refresh();};
 /* Le membre connecté ici arrive connecté à la vente (sso-mint, comme depuis l'accueil) ; sinon le lien suffit. */
 $('get').addEventListener('click',async e=>{

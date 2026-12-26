@@ -25,6 +25,7 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - [Losange Totehmize](TOTEHM_OS/TOTEHMIZE-LOSANGE.md) · trois destinations, marques, budgets et recette locale du 16 décembre.
 - [Fondations locales de la Totehmisation V2](TOTEHM_OS/TOTEHMISATION_V2.md) · trois demandes, galerie Decode, droits et recette hors ligne.
 - [Galeries](TOTEHM_OS/GALERIES.md) · la demande d'un membre proposée aux galeries, qui acceptent ou contre-proposent : base, fonction, flux et pages testés hors ligne. Rien n'est appliqué ni envoyé avant les conditions et le oui de Wah.
+- [Vente du TOTEHM Paper](backend/supabase/PAPER_RELEASE.md) · base, fonctions et pages en service, vente fermée. Huit points à valider, puis un geste d'ouverture et un geste de fermeture prêts et testés.
 
 - [Totehmize et Artwork Space](TOTEHM_OS/DOS-PAPER-MASTER-DIRECTIVE.md#correctif-du-13-décembre--artwork-dans-space) · décisions Supabase 77 à 81 · branche `codex/directive-artwork-space`. La validation porte sur les trois interfaces et la recherche interne. L’activation commerciale du Paper suit son lot propre.
 

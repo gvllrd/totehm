@@ -11,6 +11,7 @@ import time
 TESTS = Path(__file__).resolve().parent
 REPO = TESTS.parents[1]
 MIGRATION = REPO / 'backend/supabase/migrations/20261212120000_paper_authority.sql'
+OPENING = REPO / 'backend/supabase/release/paper_open_primary.sql'
 ROLLBACK = REPO / 'backend/supabase/rollback/paper_close_sales.sql'
 BUYER = '20000000-0000-0000-0000-000000000001'
 OTHER_BUYER = '20000000-0000-0000-0000-000000000002'
@@ -63,6 +64,35 @@ def main():
             sql(subprocess.check_output([sys.executable, TESTS / 'paper_authority_local.py'], text=True))
             sql(MIGRATION.read_text())
             print(sql((TESTS / 'paper_authority_selftest.sql').read_text()))
+            # The opening script changes one flag, or nothing at all.
+            sale = "(select id from public.artworks where slug='totehmpaper')"
+            for broken, why in (
+                ("update public.artworks set price_cents=29000 where slug='totehmpaper'", 'price, currency or edition'),
+                ("update public.artworks set currency='usd' where slug='totehmpaper'", 'price, currency or edition'),
+                ("update public.artworks set edition_total=776999 where slug='totehmpaper'", 'price, currency or edition'),
+                ("update public.artworks set edition_sold=0 where slug='totehmpaper'", 'numbers already assigned'),
+                ("update public.artworks set edition_sold=777000 where slug='totehmpaper'", 'nothing left'),
+                ("update public.artworks set paper_resale_open=true where slug='totehmpaper'", 'resale'),
+                (f"insert into auth.users(id,email,email_confirmed_at) values ('{BUYER}','parallel@example.test',now()); "
+                 f"insert into public.art_reservations(kind,artwork_id,buyer_id,price_cents,currency,until) "
+                 f"values ('primary',{sale},'{BUYER}',30000,'eur',now()+interval '1 hour')", 'pending checkout'),
+            ):
+                before = sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';")
+                refused = subprocess.run(psql, text=True, capture_output=True,
+                                         input='begin; ' + broken + ';\n' + OPENING.read_text().replace('begin;', '', 1))
+                assert refused.returncode and why in refused.stderr, (broken, refused.stderr)
+                assert sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';") == before, broken
+            before = json.loads(sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';"))
+            assert before['paper_primary_open'] is False
+            quote = json.loads(sql(OPENING.read_text()))
+            assert quote['primary_open'] and not quote['resale_open'], quote
+            assert (quote['amount'], quote['currency'], quote['consent_version']) == (30000, 'eur', CONSENT), quote
+            after = json.loads(sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';"))
+            assert {k for k in after if after[k] != before[k]} == {'paper_primary_open'}, (before, after)
+            sql(ROLLBACK.read_text())
+            assert json.loads(sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';")) == before
+            print('PASS opening the primary sale changes one flag, refuses any drift, and closes back to the same row')
+
             sql(f"""
                 update public.artworks set paper_primary_open=true,paper_resale_open=true where slug='totehmpaper';
                 update public.art_collections set royalty_bps=900 where slug='totehmpaper';

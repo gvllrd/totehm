@@ -2,7 +2,7 @@
 // viennent du serveur, le droit vient de la session, et l'on revient à sa demande de totehm.space. Comptes et réseau simulés.
 // LANCER : node com_paper_page.mjs [dossier de captures]
 import assert from 'node:assert/strict';
-import { launch, page } from './harness.mjs';
+import { launch, page, USER } from './harness.mjs';
 const origin = 'https://www.totehm.com', out = process.argv[2], sale = 'https://www.higher.boutique/paper';
 const QUOTE = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false };
 const NONE = { owned:false, edition_no:null, stoner:false, totehmize:false, art_experiences:false, primary_open:true };
@@ -26,9 +26,9 @@ try {
     assert.deepEqual(app.log.functions, [{ name:'higher-checkout', body:{ quote:true } }], 'une lecture du prix, rien d’autre');
     assert.deepEqual(app.log.rpc, [], 'un visiteur ne demande aucun droit');
     const m = await pg.evaluate(() => ({ wide:document.documentElement.scrollWidth, screen:innerWidth, threads:[...document.querySelectorAll('.feuille .i')].map(p => p.classList[1]), coral:[...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).color === 'rgb(251, 213, 202)').length,
-      behind:[...document.querySelectorAll('h1,h2,p')].filter(e => { const c = getComputedStyle(e); return c.backgroundImage !== 'none' || c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.textDecorationLine !== 'none'; }).length,
+      behind:[...document.querySelectorAll('h1,h2,p')].filter(e => { const c = getComputedStyle(e); return c.backgroundImage !== 'none' || c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.textDecorationLine !== 'none'; }).length, lines:[...document.querySelectorAll('main a,footer a')].filter(e => getComputedStyle(e).textDecorationLine !== 'none').map(e => e.textContent),
       out:[...document.querySelectorAll('main *,header *')].filter(e => { const b = e.getBoundingClientRect(); return b.width && !e.closest('svg') && (b.left < -1 || b.right > innerWidth + 1); }).map(e => e.className || e.tagName) }));
-    assert.equal(m.wide, m.screen, 'rien ne dépasse'); assert.deepEqual(m.out, []); assert.deepEqual([m.coral, m.behind], [0, 0], 'ni corail, ni surlignement');
+    assert.equal(m.wide, m.screen, 'rien ne dépasse'); assert.deepEqual(m.out, []); assert.deepEqual([m.coral, m.behind], [0, 0], 'ni corail, ni surlignement'); assert.deepEqual(m.lines, [], 'aucun trait sous un mot');
     assert.deepEqual(m.threads, ['i-fight', 'i-flow', 'i-enrich', 'i-love', 'i-express', 'i-focus', 'i-celebrate'], 'les sept intentions, dans l’ordre de l’arbre');
     if (out) { await pg.waitForTimeout(2900); await pg.screenshot({ path:`${out}/paper_open_${size[0]}.png` }); await pg.screenshot({ path:`${out}/paper_full_${size[0]}.png`, fullPage:true }); }
     await app.done('le visiteur voit le Paper, son prix et la vente');
@@ -43,7 +43,7 @@ try {
     run('adresse', async () => {
       for (const path of ['/paper?for=constructor', '/paper?for=https://evil.example', '/paper?for=']) {
         const app = await open([390, 844], {}, path); await app.pg.getByText('€300').waitFor();
-        assert.deepEqual(await app.keys(), ['Get my TOTEHM Paper'], path); assert.equal(await app.pg.locator('#back').getAttribute('href'), '/totehm'); await app.done('« for » inconnu ignoré');
+        assert.deepEqual(await app.keys(), ['Get my TOTEHM Paper'], path); assert.equal(await app.pg.locator('#back').getAttribute('href'), '/totehm'); assert.equal(await app.pg.locator('#get').getAttribute('href'), sale, 'rien d’inconnu ne part vers la vente'); await app.done('« for » inconnu ignoré');
       }
     }),
     run('épuisée', async () => { const app = await open([390, 844], { quote:{ ...QUOTE, left:0 } }); await app.said('Every Paper of this edition has been assigned.'); assert.deepEqual(await app.keys(), []); await app.done('édition épuisée : aucune touche de vente'); }),
@@ -64,6 +64,20 @@ try {
       const app = await open([390, 844], { session:true }); await app.pg.getByText('€300').waitFor(); await app.pg.click('#get'); await app.pg.waitForURL(sale + '#sso=' + 'a'.repeat(64));
       assert.deepEqual(app.log.functions.filter(f => f.name === 'sso-mint'), [{ name:'sso-mint', body:{ target:'boutique' } }]); await app.done('le membre arrive connecté à la vente');
       const plain = await open([390, 844], { session:true, mint:{} }); await plain.pg.getByText('€300').waitFor(); await plain.pg.click('#get'); await plain.pg.waitForURL(sale); await plain.done('sans code de passage, le lien suffit');
+    }),
+    run('demande', async () => {
+      for (const [kind, home] of [['artwork', 'https://www.totehm.space/artwork'], ['luxury', 'https://www.totehm.space/luxury'], ['streetwear', 'https://www.higher.boutique/streetwear']]) {
+        const guest = await open([390, 844], {}, '/paper?for=' + kind); await guest.pg.getByText('€300').waitFor(); assert.equal(await guest.pg.locator('#get').getAttribute('href'), sale + '?for=' + kind); assert.equal(await guest.pg.locator('#return').getAttribute('href'), home); await guest.done('la vente sait de quelle demande vient le visiteur (' + kind + ')');
+      }
+      const app = await open([390, 844], { session:true }, '/paper?for=luxury'); await app.pg.getByText('€300').waitFor(); await app.pg.click('#get'); await app.pg.waitForURL(sale + '?for=luxury#sso=' + 'a'.repeat(64)); await app.done('le membre arrive connecté, avec sa demande');
+    }),
+    /* Dans les réglages du TOTEHM, « Get Higher » ouvre d'abord cette page, sur le même domaine : la session y est déjà. */
+    run('depuis le TOTEHM', async () => {
+      const app = await page(browser, { dir:'com', origin, viewport:{ width:1280, height:800 }, tables:{ profiles:[{ pseudo:'fixture' }], totehms:[{ user_id:USER.id, habits:[{ t:'Walk', is:['flow'] }] }] },
+        rpc:{ my_landing:{ signed_in:true, pseudo:'fixture' }, figher_access:{ signed_in:true, member:false }, paper_status:NONE }, functions:{ 'higher-checkout':QUOTE, 'sso-mint':{ code:'a'.repeat(64) } } }), { pg } = app; pg.setDefaultTimeout(9000);
+      await pg.emulateMedia({ reducedMotion:'reduce' }); await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.locator('#gate-enter').focus(); await pg.keyboard.press('ArrowLeft'); await pg.waitForSelector('#srch.is-open.is-pret');
+      await pg.click('#mw-get-higher'); await pg.waitForURL(origin + '/paper'); await pg.getByText('€300').waitFor(); assert.equal(await pg.locator('#get').getAttribute('href'), sale);
+      assert.deepEqual(app.log.functions.filter(f => f.name === 'sso-mint'), [], 'aucun passage à ouvrir'); assert(!app.log.errors.some(e => e.startsWith('pageerror')), JSON.stringify(app.log.errors)); console.log('PASS 1280px : le TOTEHM mène à la page découverte'); await app.ctx.close();
     }),
     run('immobile', async () => {
       const app = await open([390, 844]); await app.pg.emulateMedia({ reducedMotion:'reduce' }); await app.pg.reload(); await app.pg.getByText('€300').waitFor();

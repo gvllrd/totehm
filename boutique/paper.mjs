@@ -120,6 +120,22 @@ let state = 'loading';
 let paper;
 let quote;
 
+/* La demande d'où vient le membre : Artworks et Luxury sur totehm.space, Streetwear ici. La liste est fermée : aucune adresse n'est
+   lue dans l'URL. Le serveur fixe le retour de Stripe (`/paper?payment=…`) : l'onglet garde le mot le temps du paiement, puis le
+   rend à l'adresse. */
+const REQUESTS = new Map([['artwork', 'https://www.totehm.space/artwork'], ['luxury', 'https://www.totehm.space/luxury'],
+  ['streetwear', 'https://www.higher.boutique/streetwear']]);
+const CAME = 'totehm_paper_for';   // sessionStorage : la demande en attente pendant le paiement
+const came = [returnUrl.searchParams.get('for'), payment && ssoRead(sessionStorage, CAME)].find(kind => REQUESTS.has(kind)) || null;
+ssoStore(sessionStorage, CAME, null);
+if (came) {
+  returnUrl.searchParams.set('for', came);
+  history.replaceState(history.state, '', returnUrl.pathname + returnUrl.search + location.hash);
+  $('paper-request').href = REQUESTS.get(came);
+  $('paper-request').hidden = false;
+  $('back').href += '?for=' + came;
+}
+
 function clearReturn() {
   returnUrl.searchParams.delete('payment');
   history.replaceState(history.state, '', returnUrl.pathname + returnUrl.search + location.hash);
@@ -132,27 +148,32 @@ function hasCurrentConsent() {
 function paint() {
   const productPrice = quote ? formatPaperPrice(quote.amount, quote.currency) : '';
   const owned = state === 'owned';
+  $('sale').dataset.state = state;
   $('paper-price').textContent = productPrice;
   $('paper-price').hidden = !productPrice || owned;
   $('paper-edition').textContent = owned && Number.isSafeInteger(paper.edition_no)
     ? 'Your Paper № ' + new Intl.NumberFormat('en').format(paper.edition_no)
-    : 'Individually numbered · No recurring fee';
+    : 'Paid once. Individually numbered.';
   $('paper-stoner').hidden = paper?.stoner !== true;
+  $('paper-collection').hidden = !owned;
+  /* Une seule touche principale. À soi, le Paper ouvre d'abord la demande qui l'attendait. */
+  for (const [id, first] of [['paper-request', owned], ['paper-stoner', owned && !came]]) {
+    $(id).classList.toggle('cta', first);
+    $(id).classList.toggle('quiet', !first);
+  }
   const checkoutOpen = paper?.primary_open === true && quote?.primary_open === true && quote.left > 0;
   const termsUnavailable = checkoutOpen && !hasCurrentConsent();
   const canBuy = state === 'missing' && checkoutOpen && !termsUnavailable;
   const waiting = payment === 'success' && !owned;
-  form.hidden = owned || (state === 'missing' && !canBuy && !waiting && !!quote && !termsUnavailable);
+  form.hidden = owned || (waiting && poll && state !== 'guest') || (state === 'missing' && !canBuy && !waiting && !!quote && !termsUnavailable);
   consent.hidden = !canBuy || waiting;
   waiver.disabled = consent.hidden;
-  $('paper-terms').hidden = consent.hidden;
   action.textContent = state === 'guest' ? 'Connect with my TOTEHM'
     : waiting || state === 'error' || !quote || termsUnavailable ? 'Check again' : 'Continue to checkout';
-  action.disabled = busy || (waiting && poll && state !== 'guest');
-  if (owned && payment === 'success') {
-    feedback.textContent = 'Your Paper is available in My collection.';
-    payment = null;
-    clearReturn();
+  action.disabled = busy;
+  if (owned) {
+    feedback.textContent = came ? 'Go back to your request to send it.' : 'Your Paper is available in My collection.';
+    if (payment) { payment = null; clearReturn(); }
   } else if (waiting) {
     feedback.textContent = state === 'guest' ? 'Connect to check your payment.'
       : poll ? 'Checking your Paper…' : 'Payment confirmation is pending. Check again in a moment.';
@@ -213,7 +234,7 @@ form.addEventListener('submit', async event => {
     const result = await response.json();
     if (response.status === 401) { await ssoLogin(false); return; }
     const href = response.ok && stripeCheckoutUrl(result.url);
-    if (href) { location.assign(href); return; }
+    if (href) { ssoStore(sessionStorage, CAME, came); location.assign(href); return; }
     if (result.error === 'already_owns_paper') {
       await refresh();
       if (state !== 'owned') feedback.textContent = checkoutErrors.already_owns_paper;

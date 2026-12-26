@@ -18,7 +18,7 @@ Le dossier est prêt pour revue locale. Références de travail dans `AGENTS.md`
 | Luxury | 700 € | Titre et référence, photo distincte, marque, modèle et catégorie si connus. Collecte, réception, peinture à la main, patch et restitution. |
 | Artwork | 700 € | Création originale sans référence ni objet imposé. Brief, format, dimensions, support et technique facultatifs. |
 
-Le Paper coûte 300 € indépendamment du budget. Le membre peut préparer sa demande avant acquisition. Sur totehm.space, le brouillon reste 24 heures dans le navigateur du membre, photos comprises. Le Paper se découvre sur `totehm.com/paper`, s’achète sur higher.boutique, et la soumission relit le droit. La base verrouille le membre, exige un exemplaire confirmé et enregistre son identifiant. Le droit Stoner seul ne suffit pas. L’index existant limite le membre à une demande active, toute branche confondue. Après refus, annulation ou livraison, il peut soumettre à nouveau s’il est toujours éligible. Aucun crédit à vie n’est déduit. La perte du droit suspend les dossiers impayés selon la règle antérieure.
+Le Paper coûte 300 € indépendamment du budget. Le membre peut préparer sa demande avant acquisition. Sur totehm.space, le brouillon reste 24 heures dans le navigateur du membre, photos comprises. Le Paper se découvre sur `totehm.com/paper`, s’achète sur higher.boutique, puis le membre revient à sa demande. La soumission relit le droit. La base verrouille le membre, exige un exemplaire confirmé et enregistre son identifiant. Le droit Stoner seul ne suffit pas. L’index existant limite le membre à une demande active, toute branche confondue. Après refus, annulation ou livraison, il peut soumettre à nouveau s’il est toujours éligible. Aucun crédit à vie n’est déduit. La perte du droit suspend les dossiers impayés selon la règle antérieure.
 
 ## Parcours et conservation
 
@@ -49,7 +49,7 @@ python3 tests/sql/paper_authority_concurrency.py
 node tests/n8n/streetwear/offline.mjs
 node tests/n8n/creation-review.mjs
 mkdir -p /tmp/creation-v2
-node tests/browser/space_paper.mjs /tmp/creation-v2
+node tests/browser/boutique_paper.mjs /tmp/creation-v2
 for suite in creation-v2 com_master_directive boutique_totehmization boutique_home conquer
 do
   node "tests/browser/$suite.mjs" /tmp/creation-v2

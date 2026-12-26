@@ -9,6 +9,11 @@ const shared = { exports:{} };
 const originsCode = (await transform(fs.readFileSync(new URL('_shared/origins.ts', root), 'utf8'), {loader:'ts', format:'cjs'})).code;
 vm.runInNewContext(originsCode, {module:shared, exports:shared.exports});
 const origins = shared.exports, SPACE = origins.SITE_SPACE;
+// The real return address, read from the module the handlers import.
+const paper = { exports:{} };
+const paperCode = (await transform(fs.readFileSync(new URL('_shared/paper-checkout.ts', root), 'utf8').replace(/^import .*\n/gm, ''),
+  {loader:'ts', format:'cjs'})).code;
+vm.runInNewContext(paperCode, {...origins, module:paper, exports:paper.exports});
 const edition = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 let passed = 0;
 
@@ -38,8 +43,8 @@ async function call(name, body, options = {}) {
     },
     storage:{from:()=>({createSignedUrl:async file=>({data:{signedUrl:'https://synthetic.invalid/'+file}})})},
   };
-  async function paperCheckout(_, buyer, editionId, consentVersion) {
-    calls.push({name:'paperCheckout', args:{buyer, editionId, consentVersion}});
+  async function paperCheckout(_, buyer, editionId, consentVersion, returnSite) {
+    calls.push({name:'paperCheckout', args:{buyer, editionId, consentVersion, returnSite}});
     return {body:{url:'https://checkout.synthetic.invalid/paper',amount:30000,currency:'eur'},status:200};
   }
   class Stripe {
@@ -52,7 +57,8 @@ async function call(name, body, options = {}) {
   const source = fs.readFileSync(new URL(name + '/index.ts', root), 'utf8').replace(/^import .*\n/gm, '');
   const code = (await transform(source,{loader:'ts',target:'es2022'})).code;
   vm.runInNewContext(code, {
-    ...origins, Stripe, createClient:()=>admin, paperCheckout, UUID_PATTERN:/^[0-9a-f-]{36}$/i,
+    ...origins, Stripe, createClient:()=>admin, paperCheckout, paperReturnSite:paper.exports.paperReturnSite,
+    UUID_PATTERN:/^[0-9a-f-]{36}$/i,
     Deno:{env:{get:()=> 'synthetic-only'},serve:f=>handler=f},
     fetch:()=>{throw Error('Network forbidden in this test');},
     Request, Response, Date, console:{error(){}},
@@ -73,6 +79,10 @@ r = await call('higher-checkout',{waiver:true,consent_version:'paper-immediate-a
 verify(r.status === 200 && r.body.amount === 30000 && r.calls[0].name === 'paperCheckout' &&
   r.calls[0].args.buyer === 'synthetic-user' && r.calls[0].args.editionId === null && r.calls[0].args.consentVersion === 'paper-immediate-access-2026-12-12',
   'primary Paper uses the authenticated member and the shared checkout');
+for(const [from, back] of [[origins.SITE_BOUT, origins.SITE_BOUT], ['https://higher.boutique', origins.SITE_BOUT], [SPACE, SPACE], ['https://elsewhere.invalid', SPACE]]) {
+  r = await call('higher-checkout',{waiver:true,consent_version:'paper-immediate-access-2026-12-12'},{origin:from});
+  verify(r.calls[0].args.returnSite === back,'a purchase started on ' + from + ' returns to ' + back);
+}
 r = await call('higher-checkout',{});
 verify(r.status === 400 && !r.calls.length,'waiver remains required');
 r = await call('higher-checkout',{waiver:true});
