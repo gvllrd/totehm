@@ -24,6 +24,7 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - [Vente créateurs](TOTEHM_OS/VENTE-CREATEURS.md) · prospection des influenceurs par `atelier` : base appliquée, fonction déployée, envoi coupé jusqu'à la validation des textes et du pied de mail.
 - [Losange Totehmize](TOTEHM_OS/TOTEHMIZE-LOSANGE.md) · trois destinations, marques, budgets et recette locale du 16 décembre.
 - [Fondations locales de la Totehmisation V2](TOTEHM_OS/TOTEHMISATION_V2.md) · trois demandes, galerie Decode, droits et recette hors ligne.
+- [Galeries](TOTEHM_OS/GALERIES.md) · la demande d'un membre proposée aux galeries, qui acceptent ou contre-proposent : base, fonction, flux et pages testés hors ligne. Rien n'est appliqué ni envoyé avant les conditions et le oui de Wah.
 
 - [Totehmize et Artwork Space](TOTEHM_OS/DOS-PAPER-MASTER-DIRECTIVE.md#correctif-du-13-décembre--artwork-dans-space) · décisions Supabase 77 à 81 · branche `codex/directive-artwork-space`. La validation porte sur les trois interfaces et la recherche interne. L’activation commerciale du Paper suit son lot propre.
 

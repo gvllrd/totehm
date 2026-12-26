@@ -163,3 +163,9 @@ Depuis la racine, le test local du pilote s’exécute avec `deno test --node-mo
 La qualification est le contrôle d’entrée. L’accord de l’artiste, les conditions du devis et sa validation suivent les étapes métier existantes. A–F, L et M servent les commandes historiques. La file V2 prépare la suite après règlement confirmé. Aucun dispatch vers Printful ni vers un artiste par ce workflow.
 
 Recette avec `node tests/fn/totehmization-sql.mjs`, `node tests/n8n/streetwear/offline.mjs` et les exécutions de Creation dispatch V2. Pour suspendre l’automatisation V2, dépublier le workflow. Les décisions en attente restent dans le journal et reprennent à la réactivation. Le routeur hors ligne `n8n_creation_review.json` sert de référence pour les anciennes tâches de revue.
+
+## Galeries
+
+`workflows/n8n_gallery_offers.js` porte le passage du jour des lettres aux galeries : rappel, délai, galerie suivante, nouvel essai après une panne. Il appelle la fonction `gallery` avec la clé de service, puis contrôle son reçu : `locked` (secret Supabase fermé), `off`, `review` ou `auto`, avec ce qui est écrit, parti, en attente et en échec. L’exécution échoue si aucune lettre ne peut partir. Le reste du temps, la base réveille la fonction elle-même à chaque geste, sans n8n.
+
+Recette avec `node tests/n8n/gallery-offers.mjs`. La source est dans le dépôt, le flux n’est pas créé dans n8n : voir [Galeries](../../TOTEHM_OS/GALERIES.md#ouvrir).
