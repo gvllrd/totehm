@@ -35,7 +35,7 @@ a.sd-tag{color:#fff}
 .spot-key.k2r{--k2r-w:40px;--k2r-h:40px;flex:none;min-width:52px;gap:6px;touch-action:manipulation}
 .spot-key.k2r>.paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--spot-vue,#0b0b0b)}
 .spot-key>.paper-key>svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.spot-key.k2r .k2l{color:#ececf2;font-size:12.5px;line-height:10px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.spot-key.k2r .k2l{color:#ececf2;font-size:12.5px;line-height:10px;text-shadow:0 0 2px #000,0 0 5px #000,0 0 10px #000}
 .spot-key.k2r .k2l::first-letter{text-transform:uppercase}
 .spot-key[data-go]>.paper-key{color:#fff}
 .spot-key[data-share]>.paper-key{color:#639922}
@@ -54,13 +54,13 @@ a.sd-tag{color:#fff}
   grid-template-columns:auto repeat(3,56px);grid-template-rows:56px 56px auto;
   grid-template-areas:". . h ." "ics g . d" ". . b ."}
 /* SA BOX (Wah : « à la manière de la box, une box noire transparente aux formes fluides et rondes ») : un disque noir
-   translucide et flouté sous les quatre touches — le média passe dessous et les couleurs restent lisibles. Il tient
-   dans les 12 px d'air de la rangée (192 px : les touches et leurs mots y laissent 12 px au bord). CALENDAR reste dehors.
-   Son bord se fond : sur la lueur d'une fiche il ne dessine aucun contour. */
-.spot-actions:has(>.spot-key)::before{content:"";grid-area:1/2/4/5;align-self:stretch;justify-self:stretch;margin:-12px;
-  z-index:-1;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  -webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);
-  pointer-events:none}
+   translucide et flouté sous les quatre touches — le média passe dessous et les couleurs restent lisibles ; sans
+   touche en bas, il s'allonge et garde leurs mots. Il tient dans les 12 px d'air de la rangée. CALENDAR reste dehors.
+   Son bord est une ombre du même noir : aucun contour sur la lueur d'une fiche. */
+.spot-actions:has(>.spot-key)::before{content:"";grid-area:1/2/4/5;align-self:stretch;justify-self:stretch;margin:-6px;
+  z-index:-1;border-radius:50%;background:rgba(0,0,0,.5);box-shadow:0 0 6px 3px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+.spot-actions:has(>.spot-key):not(:has(>[data-go]))::before{border-radius:99px}
 .spot-actions>.spot-key{justify-self:center}
 .spot-actions>.spot-key[data-share]{grid-area:h}
 .spot-actions>.spot-key:is([data-pass],[data-passes]){grid-area:g}
