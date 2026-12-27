@@ -51,6 +51,9 @@ try{
   ok(e6.deploye&&e6.vx&&e6.r.garde,nom+' · Totehm déployé, [Visualize it] ouvert au-dessus');
   const e7=await retour(pg);
   ok(e7.deploye&&!e7.vx&&e7.url==='/totehm',nom+' · « précédent » referme la visionneuse SEULE : le Totehm reste déployé');
+  /* 27/12 — la box en main est une couche : « précédent » la remet d'abord dans le TOTEHM. */
+  const e8b=await retour(pg);
+  ok(e8b.deploye&&e8b.url==='/totehm'&&!await pg.locator('#habits .habit.open').count(),nom+' · « précédent » remet la box en main dans le Totehm, qui reste déployé');
   const e8=await retour(pg);
   ok(!e8.deploye&&e8.vue==='c'&&e8.url==='/totehm'&&!e8.r.garde,nom+' · « précédent » replie le Totehm (le repli, en un mouvement) → '+JSON.stringify({deploye:e8.deploye,vue:e8.vue}));
   /* ── le verso ── */

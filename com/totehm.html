@@ -96,7 +96,7 @@ a:is(.cta,.quiet){display:inline-grid;place-content:center}
 /* POLICES — BASE : la page parle en Futura (Jost hors des appareils Apple). Quantico et Space Mono vivent dans le TOTEHM
    déployé (`#stage`) et dans ses boxes, qui nomment la leur où qu'elles soient posées ; un bouton hérite. */
 html{font-family:var(--say)}button,input,select,textarea{font-family:inherit}
-:where(#stage,.tb,.totehm-views,.lsh-sf){font-family:'Space Mono',monospace}
+:where(#stage),:where(.tb),:where(.totehm-views),:where(.lsh-sf){font-family:'Space Mono',monospace}
 :root{
   --coral:#fbd5ca;--g-light:#e0e0e0;--g-mid:#909090;--g-dark:#606060;--bg:#000;
   --navy:#333366;--blue:#36498c;--rep:#743169;--love:#639922;
@@ -674,7 +674,7 @@ body.ordering #vnow{display:none}
 /* La boîte ouverte est souvent la DERNIÈRE : sans marge sous elle, il n'y
    a plus rien à faire défiler et elle ne peut pas remonter en haut du
    cadre. La marge n'existe que quand une boîte est ouverte. */
-#habits:has(.habit.open){padding-bottom:70vh}
+#habits:has(.habit.open:not(.en-main)){padding-bottom:70vh}
 /* Mesuré à 390 px : la boîte touchait le bord droit de l'écran et la
    croix de suppression y était coupée. La ligne a sa marge. */
 .habit{position:relative;display:flex;align-items:center;min-height:30px;
@@ -3210,7 +3210,7 @@ body.lv-h #lv-totehmize .tz-card{animation:tz-project .6s cubic-bezier(.22,.61,.
 @media(max-width:360px){#lv-tz-info :is(th,td){padding-inline:4px}}
 #tz-choose,#tz-picker-close{--key-color:var(--blue);min-height:44px;background:var(--face);color:#ececf2;border:1px solid transparent;border-radius:var(--r);box-shadow:var(--lueur);padding:9px 18px;cursor:pointer;font:400 15px/1.35 var(--say)}
 #tz-picker-close{--key-color:var(--navy)}
-:is(#tz-choose,#tz-picker-close):active{transform:translateY(1px);filter:brightness(1.3)}
+#tz-choose:active,#tz-picker-close:active{transform:translateY(1px);filter:brightness(1.3)}
 #tz-source{background:var(--ecrin);color:white;border:1.5px solid transparent;border-radius:24px;box-shadow:0 0 0 1px #000,0 30px 90px -26px var(--navy),0 22px 44px #000;width:min(94vw,480px);max-height:85svh;margin:auto;padding:24px 20px;text-align:center;overscroll-behavior:contain;scrollbar-width:none;font:400 16px/1.45 var(--say)}
 #tz-source::backdrop{background:#000d}
 #tz-source-list{display:grid;gap:12px}
@@ -3560,7 +3560,7 @@ body.lv-verrou #mb-lock{display:flex}
 #mb-lock .mbl-s{font:400 14px/1.4 var(--say);color:#a3a3ad;min-height:15px;background:#000;border-radius:var(--r);padding:3px 12px}
 #mb-lock .mbl-s:empty{background:none}
 /* Un message commence par une majuscule ; une adresse ou un pseudo gardent les leurs. */
-:is(.mbl-t,.mbl-s,.mbo-p,.mbo-s,.mw-note,.srch-after:not(#self-mail),.mwc-say,.mb-result-note,#name-note,#lv-m-say,#rdr-map-note,.srch-meta)::first-letter{text-transform:uppercase}
+.mbl-t::first-letter,.mbl-s::first-letter,.mbo-p::first-letter,.mbo-s::first-letter,.mw-note::first-letter,.srch-after:not(#self-mail)::first-letter,.mwc-say::first-letter,.mb-result-note::first-letter,#name-note::first-letter,#lv-m-say::first-letter,#rdr-map-note::first-letter,.srch-meta::first-letter{text-transform:uppercase}
 #mb-lock .lvp-cta.is-appel{animation:mbl-appel .5s ease}
 @keyframes mbl-appel{50%{transform:scale(1.06)}}
 #mb-offre{display:none;flex-direction:column;align-items:center;gap:12px;text-align:center;margin-top:6px}
@@ -3685,7 +3685,7 @@ body.lv-b:not(.lv-mb) #lv-socket{opacity:0}
 .vs-n span+span{border-left:1px solid #ffffff12;padding-left:12px}
 .vs-n b{font:400 19px/1.25 var(--say);color:#fff;overflow-wrap:anywhere}
 .vs-n i{font-size:13px}
-:is(.vs-n,.vs-row,.vs-prix,.vs-pay,.vs-item){border-top:1px solid #ffffff12}
+.vs-n,.vs-row,.vs-prix,.vs-pay,.vs-item{border-top:1px solid #ffffff12}
 .vs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 9px 16px;min-height:52px}
 .vs-row.hide{display:none}
 .vs-row b{font:400 16px/1.2 var(--say);color:#fff}
@@ -4299,7 +4299,7 @@ body.lv-g #lv-socket,body.lv-d #lv-socket{opacity:0}
 /* 27/10 — PRENDRE UN SPOT (`NSPOT`) : le panneau du filtre ; une question à la fois, sous chaque choix son sens en petit */
 .ns-c{display:inline-block}
 .ns-c small{display:block;margin-top:2px;font-size:13px;color:#a3a3ad}
-:is(.ns-c small,.ns-tag,.ns-def,.lv-note)::first-letter{text-transform:uppercase}
+.ns-c small::first-letter,.ns-tag::first-letter,.ns-def::first-letter,.lv-note::first-letter{text-transform:uppercase}
 .ns-c.is-on small{color:#c3c3cc}
 .ns-tag{display:inline-block;padding:8px 2px;font:400 15px/1.3 var(--say);color:#c3c3cc}
 .ns-def{margin:0;font:400 14px/1.5 var(--say);color:#a3a3ad;max-width:46ch;text-wrap:pretty}
@@ -5011,6 +5011,289 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
   color:var(--com-key-label,#8a8a92)!important;
   text-decoration:none!important
 }
+/* ══ LA BOX EN MAIN · 27/12/2026 ══════════════════════════════════════
+   Wah : « un genre d'agrandissement de la box qui sort momentanément du TOTEHM pour être configurée … j'adore ce côté
+   rectangulaire des boxes et leur couleur indispensable … créer le désir d'entrer de la data … ça fait trop Excel ».
+   La box ouverte se DÉCOUPE du papier perforé et vient devant (`MAIN`) : le même rectangle, la même couleur, la même
+   police, en grand. Rien n'est un formulaire : une phrase qu'on écrit, des fenêtres noires taillées dans le papier où les
+   choix s'allument, des places vides qui ont déjà la couleur de la box qui va s'y poser.
+   `#main-hors` porte le double inerte qui rentre dans le trou : il lit les mêmes règles, d'où `:is(#habits,#main-hors)`. */
+#main-voile{position:fixed;inset:0;z-index:190;visibility:hidden;opacity:0;overflow:hidden;touch-action:none;cursor:pointer;
+  background:radial-gradient(80% 62% at 50% 44%,#00000057,#000000a3);-webkit-tap-highlight-color:transparent;
+  transition:opacity .3s ease,visibility 0s linear .3s}
+#main-voile.on{visibility:visible;opacity:1;transition:opacity .45s ease}
+/* la lumière de la box : les couleurs de ses intentions, plus fortes à mesure qu'elle est remplie */
+#main-halo{position:absolute;left:var(--x,0);top:var(--y,0);width:var(--l,0);height:var(--h,0);display:flex;pointer-events:none;
+  filter:blur(38px) saturate(1.25);transform:scale(1.03,1.06);opacity:calc(.16 + .7 * var(--vie,0));transition:opacity .8s ease}
+#main-halo i{flex:1;background:var(--c)}
+/* LE TROU : sa place dans le papier, noire comme une perforation, un fil de lumière sur l'arête */
+.trou,.habit.attend::after{background:#000;box-shadow:inset 0 5px 12px -3px #000,inset 0 1px 0 #ffffff38,0 0 0 1px #ffffff14,0 0 26px -2px color-mix(in oklab,var(--skin) 55%,#dfe3ff)}
+.trou{flex:0 0 auto;min-height:43px;margin-left:calc(var(--rl) + var(--rw) + 4px);margin-right:16px}
+.habit.attend .h-body,.habit.attend .tick{opacity:0;transition:none}   /* pas `visibility` : le clavier doit pouvoir y revenir */
+.habit.attend::after{content:"";position:absolute;inset:0 16px 0 calc(var(--rl) + var(--rw) + 4px);pointer-events:none}
+
+:is(#habits,#main-hors) .en-main{--m-pad:26px;--m-g:34px;--m-h:14px;position:fixed;inset:auto;left:var(--bx);top:var(--by);width:var(--bl);height:auto;
+  max-width:none;max-height:none;min-height:0;margin:0;padding:0;border:0;background:none;color:#fff;overflow:visible;display:block;
+  isolation:isolate;pointer-events:auto;outline:none;transform-origin:0 0;transition:top .26s cubic-bezier(.22,.61,.36,1)}
+.en-main:not(:popover-open){visibility:hidden}
+.en-main::before{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 50px 90px -30px #000,0 18px 40px -14px #000d}
+:is(#habits,#main-hors) .en-main .h-body{display:block;margin:0;padding:0;background:linear-gradient(180deg,#ffffff12,#fff0 120px),var(--skin);
+  overflow:hidden;transform:none;filter:none;transition:none;cursor:default;position:relative;z-index:0;box-shadow:inset 0 1px 0 #ffffff2e}
+/* le trait d'intention devient une tranche de lumière */
+:is(#habits,#main-hors) .en-main .tick{left:0;width:6px;overflow:visible;opacity:1;background:#ffffff2b;transition:none;z-index:3;pointer-events:none}
+:is(#habits,#main-hors) .en-main .tick:has(i){background:none}
+.en-main .tick i{position:relative;transform-origin:50% 0}
+.en-main .tick i::after{content:"";position:absolute;inset:0 calc(6px - var(--m-g)) 0 0;background:inherit;opacity:.42;
+  -webkit-mask:linear-gradient(90deg,#000,#0000);mask:linear-gradient(90deg,#000,#0000)}
+.en-main .rk{display:none}
+.en-main .eclat{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(100deg,#0000 20%,color-mix(in srgb,var(--c) 62%,#0000) 50%,#0000 80%)}
+
+/* LA PAGE — tout défile dedans ; le genre à gauche, la loupe et la croix toujours sous le pouce */
+:is(#habits,#main-hors) .en-main .v-col{display:flex;flex-flow:row wrap;align-content:flex-start;align-items:center;gap:0;width:100%;
+  max-height:var(--bh);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;cursor:default;
+  padding:var(--m-h) var(--m-pad) 18px var(--m-g)}
+.en-main .v-col::-webkit-scrollbar{display:none}
+:is(#habits,#main-hors) .en-main .v-col.is-zoom{max-height:calc(var(--bh) / 1.25)}
+.en-main.a-suivre .v-col{-webkit-mask:linear-gradient(#000 calc(100% - 46px),#0000);mask:linear-gradient(#000 calc(100% - 46px),#0000)}
+.en-main .v-col>*{flex:0 0 100%;min-width:0;max-width:100%}
+.en-main .v-col::before{content:attr(data-genre);order:-3;flex:1 1 0;min-width:0;position:sticky;top:calc(var(--m-h) * -1);z-index:3;margin:calc(var(--m-h) * -1) -136px -14px calc(var(--m-g) * -1);padding:var(--m-h) 136px 14px var(--m-g);
+  font:400 14px/40px Quantico,sans-serif;color:#ffffffa6;white-space:nowrap;pointer-events:none}
+/* on défile : la tête reste, et ce qui passe dessous s'éteint avant les deux touches */
+.en-main.defile .v-col::before{background:linear-gradient(var(--skin) 72%,#0000);box-shadow:inset 0 1px 0 #ffffff2e}
+.en-main .v-col[data-etat]::before{content:attr(data-genre) "  " attr(data-etat)}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .w-x,:is(#habits,#main-hors) :is(.en-main,.filtre) .loupe{position:sticky;top:0;right:auto;z-index:4;flex:0 0 40px;width:40px;height:40px;margin:0 -8px 0 16px;padding:0;
+  display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:50%;background:var(--face);box-shadow:var(--lueur);
+  color:#ececf2;font:400 23px/1 Quantico,sans-serif;transition:filter .15s ease,transform .12s ease}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .loupe{order:-2;margin-right:0;--key-color:#36498c}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .w-x{order:-1;--key-color:#743169}
+:is(.en-main,.filtre) .is-zoom>.w-x{zoom:.8}   /* comme la loupe : les deux touches ne bougent pas sous le doigt */
+:is(.en-main,.filtre) .loupe svg{width:18px;height:18px}
+:is(.en-main,.filtre) .w-x::after,:is(.en-main,.filtre) .loupe::after{content:"";position:absolute;inset:-4px}
+:is(.en-main,.filtre) .w-x:active,:is(.en-main,.filtre) .loupe:active{transform:translateY(1px);filter:brightness(1.3)}
+:is(.en-main,.filtre) :is(button,input):focus-visible{outline:1px solid #fff;outline-offset:3px}
+
+/* LA PHRASE — on l'écrit en grand ; sous les mots le papier se creuse, et le creux s'éteint là où ils ne vont pas */
+:is(#habits,#main-hors) .en-main .v-col>.v-name{display:block;min-width:0;min-height:1.16em;margin:8px 0 0;padding:0;background:none;outline:none;
+  font:400 var(--m-t,31px)/1.16 Quantico,sans-serif;letter-spacing:-.012em;color:#fff;caret-color:var(--curseur,#fff);cursor:text;
+  word-break:normal;overflow-wrap:anywhere;transform-origin:0 0;position:relative;transition:none}
+:is(#habits,#main-hors) .en-main .v-name[contenteditable]:focus{background:none}
+.en-main .v-name[contenteditable]::after{content:"";position:absolute;inset:-10px calc(var(--m-pad) * -1) -10px calc(6px - var(--m-g));z-index:-1;pointer-events:none;
+  background:#00000059;box-shadow:inset 0 9px 14px -11px #000,inset 0 -1px 0 #ffffff1f;-webkit-mask:linear-gradient(90deg,#000 34%,#0000 88%);mask:linear-gradient(90deg,#000 34%,#0000 88%);opacity:0;transition:opacity .2s ease}
+.en-main .v-name[contenteditable]:focus::after{opacity:1;transition:opacity .3s ease .42s}
+.en-main.pose .v-name[contenteditable]::after{transition:none}
+:is(#habits,#main-hors) .en-main .v-name[contenteditable]:empty::before{color:#ffffff70}
+
+/* LES RÉGLAGES — trois fenêtres noires taillées dans le papier */
+:is(#habits,#main-hors) :is(.en-main,.filtre) .v-sub{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;font:400 15px/1.35 Quantico,sans-serif;letter-spacing:0;text-transform:none;color:#ffffffc2}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .v-sub .v-b{position:relative;display:inline-block;flex:1 1 auto;max-width:100%;min-height:46px;padding:12px 13px 12px 40px;text-align:left;
+  background:linear-gradient(180deg,#141418,#050506);box-shadow:inset 0 1px 0 #ffffff26,0 12px 22px -14px #000;color:#fff;
+  font:400 15px/22px Quantico,sans-serif;letter-spacing:0;text-transform:none;transition:filter .15s ease,box-shadow .2s ease}
+:is(.en-main,.filtre) .v-sub .v-b::first-letter{text-transform:uppercase}
+:is(.en-main,.filtre) .v-sub .v-b b{font-weight:400}
+:is(.en-main,.filtre) .v-sub .v-b:active{opacity:1;filter:brightness(1.5)}
+:is(.en-main,.filtre) .v-sub .v-b[aria-expanded=true]{box-shadow:inset 0 0 0 1.5px #f2f2f4,0 12px 22px -14px #000}
+:is(.en-main,.filtre) .v-b:is(.b-int,.b-freq,.b-spot)::before{content:"";position:absolute;left:13px;top:14px;width:18px;height:18px;background:#fff;-webkit-mask:var(--i) center/18px no-repeat;mask:var(--i) center/18px no-repeat}
+:is(.en-main,.filtre) .v-b.b-freq{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M9 5v4l2.8 1.8'/%3E%3C/svg%3E")}
+:is(.en-main,.filtre) .v-b.b-spot{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 16.2S3.6 11.3 3.6 7.2a5.4 5.4 0 0 1 10.8 0c0 4.1-5.4 9-5.4 9z'/%3E%3Ccircle cx='9' cy='7.2' r='1.9'/%3E%3C/svg%3E")}
+/* l'intention : les sept fils de la marque */
+:is(#habits,#main-hors) :is(.en-main,.filtre) .v-b.b-int::before{-webkit-mask:repeating-linear-gradient(90deg,#000 0 1.7px,#0000 1.7px 2.72px);mask:repeating-linear-gradient(90deg,#000 0 1.7px,#0000 1.7px 2.72px);
+  background:linear-gradient(90deg,#E24B4A 0 14.3%,#e48b31 0 28.6%,#fcbe21 0 42.9%,#639922 0 57.2%,#1D9E75 0 71.5%,#378ADD 0 85.8%,#7F77DD 0)}
+:is(.en-main,.filtre) .v-b.b-freq .ic{display:none}
+:is(.en-main,.filtre) .v-b.b-freq.vit::after{content:" how often"}
+:is(.en-main,.filtre) .v-b.vit{animation:none}
+:is(.en-main,.filtre) .v-b.vit::before{animation:breathe 2.8s ease-in-out infinite}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .v-sub .in.date{color-scheme:dark;width:auto;min-height:46px;padding:10px 13px;font-size:16px;background:linear-gradient(180deg,#141418,#050506);box-shadow:inset 0 1px 0 #ffffff26,0 12px 22px -14px #000}
+
+/* CE QUE LA BOX DIT */
+:is(#habits,#main-hors) :is(.en-main,.filtre) .pk-say{font:400 14px/1.45 Quantico,sans-serif;letter-spacing:0;text-transform:none;color:#ffffffad;margin-top:13px}
+:is(.en-main,.filtre) .pk-say::first-letter{text-transform:uppercase}
+
+/* UN CHOIX OUVERT — une fenêtre noire d'un bord à l'autre du papier : ce qu'on y choisit s'allume */
+:is(#habits,#main-hors) :is(.en-main,.filtre) .pkw{margin:18px calc(var(--m-pad) * -1) 0 calc(var(--m-g) * -1);padding:18px var(--m-pad) 20px var(--m-g);
+  background:#000;box-shadow:inset 0 14px 22px -18px #000,inset 0 1px 0 #ffffff1c,inset 0 -1px 0 #ffffff12}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .v-col>.pkw{flex:0 0 calc(100% + var(--m-pad) + var(--m-g));max-width:none}
+:is(.en-main,.filtre) .pkw>.pk-say:first-child{margin-top:0}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in{font-family:Quantico,sans-serif;font-size:17px;line-height:24px;min-height:50px;padding:12px 14px;color:#fff;border-radius:0;
+  background:#111114;box-shadow:inset 0 2px 8px #000,inset 0 0 0 1px #ffffff21;transition:box-shadow .2s ease,background .2s ease}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in:focus{background:#0b0b0d;box-shadow:inset 0 2px 8px #000,inset 0 0 0 1.5px #f2f2f4;outline:none}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in::placeholder{color:#ffffff73}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw{margin:0}
+/* écrire dans la couleur de ce qu'on fabrique : une box vide qui attend ses mots */
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw.k-o{background:var(--blue)}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw.k-r{background:var(--rep)}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw.k-h{background:var(--navy)}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw.k-v{background:#2b3a73}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw.k-w{background:#5b2652}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw:is(.k-o,.k-r,.k-h,.k-v,.k-w){box-shadow:inset 0 1px 0 #ffffff2e,0 14px 30px -14px color-mix(in oklab,var(--blue) 60%,#dfe3ff)}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw:is(.k-o,.k-r,.k-h,.k-v,.k-w)::placeholder{color:#ffffffa6}
+
+/* LES SEPT INTENTIONS — sept faisceaux de lumière sur du noir */
+:is(#habits,#main-hors) :is(.en-main,.filtre) .ints{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+:is(.en-main,.filtre) .int{position:relative;min-height:112px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:10px 4px 11px;overflow:hidden;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--ic) 74%,#000),color-mix(in srgb,var(--ic) 20%,#000) 46%,#08080a 88%);
+  box-shadow:inset 0 -2px 0 var(--ic);transition:filter .16s ease,box-shadow .25s ease}
+:is(.en-main,.filtre) .int:active{filter:brightness(1.4)}
+:is(.en-main,.filtre) .int.on{background:var(--ic);color:#000;box-shadow:0 0 30px -2px var(--ic)}
+:is(.en-main,.filtre) .int-n{font-size:14px;line-height:1.2}
+:is(.en-main,.filtre) .int-p{display:block;font:400 12px/1.2 Quantico,sans-serif;letter-spacing:0;text-transform:lowercase;margin-top:3px;color:#ffffffa6}
+:is(.en-main,.filtre) .int-p::first-letter{text-transform:uppercase}
+:is(.en-main,.filtre) .int.on .int-p{color:#000}
+:is(.en-main,.filtre) .snds{margin-top:16px;gap:8px}
+:is(.en-main,.filtre) .snd{grid-template-columns:78px minmax(0,1fr) minmax(0,1fr);gap:6px}
+:is(.en-main,.filtre) .snd-n{font:400 14px/1.2 Quantico,sans-serif;letter-spacing:0;text-transform:none}
+
+/* LES RYTHMES, LES PIÈCES À REPRENDRE — des étiquettes qui se rangent, plus de liste qui défile dans la liste */
+:is(.en-main,.filtre) .pk-list{flex-flow:row wrap;gap:7px;margin-top:14px;max-height:none;overflow:visible}
+:is(.en-main,.filtre) .pk-list:empty{display:none}
+:is(.en-main,.filtre) .pk-o{flex:1 1 auto;text-align:center;min-height:44px;padding:11px 14px;font:400 15px/22px Quantico,sans-serif;background:var(--case);box-shadow:var(--case-bord);max-width:100%;overflow-wrap:anywhere;
+  transition:filter .15s ease,box-shadow .2s ease}
+:is(.en-main,.filtre) .pk-o.on{background:var(--case-on);box-shadow:var(--case-on-bord)}
+:is(.en-main,.filtre) .pk-o:active{filter:brightness(1.5)}
+:is(.en-main,.filtre) .pk-days{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+:is(.en-main,.filtre) .pk-days .pk-o{padding:11px 0}
+:is(.en-main,.filtre) .pk-list .pk-o:is(.k-o,.k-r,.k-h,.k-v,.k-w){flex:0 1 auto;text-align:left;box-shadow:inset 0 1px 0 #ffffff24}
+:is(.en-main,.filtre) .pk-list .pk-o.k-v{background:#2b3a73}
+:is(.en-main,.filtre) .pk-list .pk-o.k-w{background:#5b2652}
+
+/* POURQUOI, À LA PLACE DE QUOI — de vraies boxes, et des places vides qui ont déjà la couleur de celle qui viendra */
+:is(#habits,#main-hors) .en-main .minis{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+:is(#habits,#main-hors) .en-main .mg{flex:0 0 100%;margin-top:22px}
+:is(#habits,#main-hors) .en-main .mg-l{font:400 14px/1.3 Quantico,sans-serif;letter-spacing:0;text-transform:none;color:#ffffffad;margin-bottom:9px}
+.en-main .mg-l::first-letter{text-transform:uppercase}
+.en-main .mini{min-height:44px;padding:10px 14px;gap:10px;font:400 16px/1.35 Quantico,sans-serif;max-width:100%;text-align:left;box-shadow:inset 0 1px 0 #ffffff26,0 12px 22px -14px #000}
+.en-main .mini-w{padding-right:0}
+.en-main .mini-t{overflow-wrap:anywhere;min-width:0}
+.en-main .mini-x{align-self:stretch;width:38px;margin:-10px 0;font-size:19px;color:#ffffff9c}
+.en-main .dash{--k:#fff3;width:auto;min-height:44px;margin:0;padding:10px 15px;border:0;text-align:left;font:400 15px/22px Quantico,sans-serif;letter-spacing:0;text-transform:none;color:#ffffffd6;
+  background:linear-gradient(180deg,#0000008c,#00000059),var(--k);box-shadow:inset 0 3px 9px -2px #000000b0,inset 0 -1px 0 #ffffff1f;transition:filter .15s ease,color .15s ease}
+.en-main .dash.k-o{--k:var(--blue)}.en-main .dash.k-v{--k:#3d54a8}.en-main .dash.k-r{--k:var(--rep)}.en-main .dash.k-w{--k:#8a3a7c}.en-main .dash.k-h{--k:#4a4a92}
+.en-main .dash:active{filter:brightness(1.6)}
+.en-main .dash.on{--k:#0000;color:#fff}
+@media(hover:hover){.en-main .dash:hover,:is(.en-main,.filtre) :is(.int,.pk-o,.v-sub .v-b):hover{filter:brightness(1.35)}.en-main .pk-list .pk-o:hover{filter:brightness(1.35)}}
+
+/* LIRE LA BOX D'UN AUTRE — la même page, rien à écrire ; sa touche est « Copy » : la prendre pour soi */
+:is(#habits,#main-hors) .en-main .v-sub>span{font:400 16px/1.4 Quantico,sans-serif;letter-spacing:0;text-transform:none}
+.en-main .v-sub:has(>.copie){gap:4px 14px}
+.en-main .v-sub .copie{flex:0 0 100%;max-width:none;min-height:50px;margin:14px 0 0;padding:13px 16px;border-radius:0;text-align:left;color:#fff;font:400 16px/1.4 Quantico,sans-serif;letter-spacing:0;text-transform:none;
+  background:linear-gradient(180deg,#141418,#050506);box-shadow:inset 0 1px 0 #ffffff26,0 16px 34px -16px #8ea2f0;transition:filter .15s ease}
+.en-main .v-sub .copie.is-done{background:none;box-shadow:inset 0 0 0 1px #ffffff2b;color:#ffffffc2}
+@media(hover:hover){.en-main .v-sub .copie:not(.is-done):hover{background:linear-gradient(180deg,#1f1f26,#0b0b0d)}}
+body.ro .en-main .mini-w{padding-right:14px}
+:is(#habits,#main-hors) .en-main .minis>.cp-d{flex:0 0 100%;display:flex;align-items:center;gap:8px 14px;margin:0;padding:0;background:none;box-shadow:none}
+:is(#habits,#main-hors) .en-main .cp-d .pk-say{flex:1 1 140px;margin:0;color:#fff;font-size:16px}
+:is(#habits,#main-hors) .en-main .cp-say{margin-top:4px}
+.en-main .in.date{border:0;color-scheme:dark}
+:is(#habits,#main-hors) .en-main .cp-go{--k:#0000;min-height:46px;padding:11px 26px;color:#fff;background:linear-gradient(180deg,#141418,#050506);box-shadow:inset 0 1px 0 #ffffff26,0 16px 34px -16px #8ea2f0}
+
+/* LE BAS — qui la voit, l'effacer : deux mots calmes */
+:is(#habits,#main-hors) .en-main .v-col>.mg-aud{flex:1 1 auto;width:auto;margin-top:26px}
+.en-main .baud{margin:0;gap:6px 10px}
+.en-main .baud-k{width:13px;height:13px;stroke:#ffffff8c}
+.en-main .baud-o{padding:9px 0;font:400 13px/1.4 'Space Mono',ui-monospace,monospace;letter-spacing:-.01em;text-transform:none;color:#ffffff80}
+.en-main .baud-o::first-letter{text-transform:uppercase}
+.en-main .baud-n{font:400 13px/1.45 'Space Mono',ui-monospace,monospace;letter-spacing:-.01em;text-transform:none;color:#ffffffad}
+.en-main .baud-s{font-size:12px;color:#ffffff59}
+:is(#habits,#main-hors) .en-main .btn.g{flex:0 0 auto;width:auto;margin:26px 0 0 auto;padding:9px 0;background:none;font:400 13px/1.4 'Space Mono',ui-monospace,monospace;letter-spacing:-.01em;color:#ffffff80}
+@media(hover:hover){:is(#habits,#main-hors) .en-main .btn.g:hover{color:#fff}}
+.en-main .v-img{max-height:300px;margin-top:18px}
+
+@media(max-width:699px){
+  :is(#habits,#main-hors) .en-main{--m-pad:18px;--m-g:24px;--m-h:10px}
+  :is(#habits,#main-hors) .en-main .v-sub{margin-top:18px}
+  /* quatre puis trois : les deux rangées sont pleines */
+  :is(#habits,#main-hors) :is(.en-main,.filtre) .ints{grid-template-columns:repeat(12,minmax(0,1fr))}
+  :is(.en-main,.filtre) .ints:not(.sf-int-list)>.int{grid-column:span 3;min-height:84px}
+  :is(.en-main,.filtre) .ints:not(.sf-int-list)>.int:nth-child(n+5){grid-column:span 4}
+  :is(.en-main,.filtre) .int-n{font-size:13.5px}
+  .en-main .snd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:7px}
+  .en-main .snd .snd-n{grid-column:1 / -1}
+  .en-main .snd .snd-u{grid-column:auto}
+  .en-main .is-zoom .snd{grid-template-columns:minmax(0,1fr)}
+  :is(#habits,#main-hors) .en-main .snd .in{padding:12px 11px;font-size:16px}
+  .trou{min-height:43px}
+}
+/* LE FILTRE — le RÉGLAGE du TOTEHM : la même fenêtre noire que les réglages d'une box, en tête de liste */
+#habits .filtre{--m-pad:14px;--m-g:14px}
+#habits .filtre .h-body{background:linear-gradient(180deg,#141418,#050506);box-shadow:inset 0 1px 0 #ffffff26,0 18px 34px -20px #000;cursor:default}
+#habits .filtre .v-col{display:flex;flex-flow:row wrap;align-items:center;gap:0;padding:7px var(--m-pad) 15px var(--m-g)}
+#habits .filtre .v-col>*{flex:0 0 100%;min-width:0;max-width:100%}
+#habits .filtre .v-col>.v-name{order:-3;flex:1 1 0;padding:0;font:400 14px/40px Quantico,sans-serif;letter-spacing:0;text-transform:none;color:#ffffffa6}
+#habits .filtre .v-name::first-letter{text-transform:uppercase}
+#habits .filtre .v-col>.w-x,#habits .filtre .v-col>.loupe{position:relative;flex:0 0 38px;width:38px;height:38px;margin-right:-4px;margin-left:12px}
+#habits .filtre .v-sub{margin-top:9px}
+#habits .filtre .v-sub .v-b{background:var(--case);box-shadow:var(--case-bord)}
+#habits .filtre .v-sub .v-b[aria-expanded=true]{box-shadow:inset 0 0 0 1.5px #f2f2f4}
+#habits .filtre .v-col>.pkw{flex:0 0 100%;margin:14px 0 0;padding:0;background:none;box-shadow:none}
+#habits .filtre .btn.g{flex:0 0 auto;width:auto;margin:14px 0 -4px auto;padding:9px 0;background:none;font:400 14px/1.3 Quantico,sans-serif;color:#fff}
+#habits .filtre .btn.g::first-letter{text-transform:uppercase}
+/* UNE VUE VIDE — le trou de la première box, avec sa question et son curseur : on le touche, la box en sort */
+.place{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:3px;min-height:112px;margin:0 16px 0 calc(var(--rl) + var(--rw) + 4px);padding:20px 22px;border:0;border-radius:0;
+  background:#000;text-align:left;cursor:pointer;color:#ffffff9e;font:400 22px/1.3 Quantico,sans-serif;-webkit-tap-highlight-color:transparent;transition:color .2s ease,box-shadow .3s ease;
+  box-shadow:inset 0 5px 12px -3px #000,inset 0 1px 0 #ffffff38,0 0 0 1px #ffffff14,0 0 26px -2px color-mix(in oklab,var(--skin,#333366) 55%,#dfe3ff)}
+.place::before{content:"";flex:0 0 2px;height:1.2em;background:#fff;animation:curseur 1.15s step-end infinite}
+.place:is(:hover,:focus-visible,:active){color:#fff;box-shadow:inset 0 5px 12px -3px #000,inset 0 1px 0 #ffffff5c,0 0 0 1px #ffffff29,0 0 44px -2px color-mix(in oklab,var(--skin,#333366) 45%,#dfe3ff)}
+.place:focus-visible{outline:1px solid #fff;outline-offset:3px}
+@keyframes curseur{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.place::before{animation:none}}
+/* le mot du TOTEHM, au-dessus de la box */
+#dit:popover-open{position:fixed;inset:auto;left:50%;top:calc(var(--dit-y,0px) + max(14px,env(safe-area-inset-top)));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);height:auto;margin:0;
+  border:0;overflow:visible;padding:12px 18px;background:#000;box-shadow:inset 0 1px 0 #ffffff2e,0 18px 40px -12px #000;white-space:normal;
+  font:400 15px/1.35 Quantico,sans-serif;letter-spacing:0;text-transform:none;color:#fff}
+#dit:popover-open::first-letter{text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){#main-voile,#main-voile.on,#main-halo,:is(#habits,#main-hors) .en-main{transition:none}.en-main .v-b.vit::before{animation:none}}
+/* les petites lignes de la rangée, en voyage avec elle */
+.habit.pelure{position:fixed;inset:auto;display:block;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;color:#fff;overflow:visible;pointer-events:none;transform-origin:0 0}
+.habit.pelure .h-body{background:none;margin:0;box-sizing:border-box;transform-origin:0 0;transition:none}
+.habit.pelure .v-name{visibility:hidden}
+/* LE PAPIER, FERMÉ — la lumière vient du haut et s'éteint vers le bas : du noir posé sur la couleur, donc les trous restent
+   noirs. Viser une box la SOULÈVE de son trou : on sent qu'elle se détache. Aucune ombre décorative, aucun filet : le vide. */
+#floorview::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 78% at 50% 0,#0000 34%,#00000052 78%,#0000007a 100%)}
+/* à l'ordinateur, la même nuit se pose sur TOUT le papier, marge perforée comprise : c'est l'image de `#stage` ; elle monte
+   avec le reste de l'app quand le papier a fini de se déplier (`--nuit`). */
+@property --nuit{syntax:"<number>";inherits:true;initial-value:0}
+@media(min-width:700px){
+  #floorview::before{display:none}
+  #stage{--nuit:1;--nuit-p:radial-gradient(120% 96% at 50% 0,rgb(0 0 0 / 0) 34%,rgb(0 0 0 / calc(.3 * var(--nuit))) 76%,rgb(0 0 0 / calc(.46 * var(--nuit))) 100%);
+    background-image:var(--nuit-p),var(--logo-navy);transition:--nuit .55s ease}
+  #stage.v-w{background-image:var(--nuit-p),var(--logo-story)}
+  #stage.v-v{background-image:var(--nuit-p),var(--logo-visions)}
+  body.gate:not(.entered) #stage{--nuit:0;transition:none}
+}
+body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open])::before{content:"";position:absolute;inset:0 16px 0 calc(var(--rl) + var(--rw) + 4px);background:#000;opacity:0;transition:opacity .12s ease}
+body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]) .tick{transition:transform .2s cubic-bezier(.22,.61,.36,1)}
+@media(hover:hover){
+  body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]):hover::before{opacity:1}
+  body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]):hover .tick,
+  body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]):hover .h-body{transform:translate(3px,-3px)}
+  body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]):hover .h-body .h-body{transform:none}
+}
+body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]:active)::before{opacity:1}
+body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]:active) .tick,
+body:not(.ordering) #habits .habit:not(.en-main,.open,.filtre,.attend):has(.v-col[data-open]:active) .h-body{transform:translate(3px,-3px);transition-duration:.08s}
+/* ══ fin de la box en main ══ */
+/* REMIND ME ON TELEGRAM — une fente dans le papier entre deux trous ; l'avion la traverse et sa lumière reste derrière lui */
+.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:58px;margin-top:8px;padding:0 12px 0 15px;border:0;border-radius:0;cursor:pointer;text-align:left;
+  background:linear-gradient(180deg,#141418,#050506);box-shadow:inset 0 1px 0 #ffffff26,0 12px 22px -14px #000;color:#ffffffb8;font:400 16px/1.3 Quantico,sans-serif;
+  -webkit-tap-highlight-color:transparent;transition:color .3s ease,box-shadow .45s ease,filter .15s ease}
+.tg.on{color:#fff;box-shadow:inset 0 1px 0 #ffffff26,0 16px 34px -16px #8ea2f0}
+.tg-p{position:relative;flex:0 0 72px;height:36px;border-radius:18px;background:#000;overflow:hidden;
+  box-shadow:inset 0 2px 6px #000,inset 0 0 0 1px #ffffff24}
+/* le trou d'en face : on voit où il va */
+.tg-p::before{content:"";position:absolute;right:15px;top:15px;width:6px;height:6px;border-radius:50%;background:#ffffff3d;transition:opacity .2s ease}
+.tg.on .tg-p::before{opacity:0}
+.tg-p::after{content:"";position:absolute;inset:1px;border-radius:17px;background:linear-gradient(90deg,#36498c00 6%,#36498c 46%,#a9b8ff);transform:scaleX(.24);transform-origin:0 50%;opacity:0;
+  transition:transform .42s cubic-bezier(.22,.8,.3,1),opacity .3s ease}
+.tg.on .tg-p::after{transform:none;opacity:1}
+.tg-p i{position:absolute;z-index:1;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#050506;color:#9b9ba6;
+  transition:transform .42s cubic-bezier(.22,.8,.3,1),color .3s ease,background .3s ease,box-shadow .45s ease}
+.tg.on .tg-p i{transform:translateX(36px);background:#2f3f86;color:#fff;box-shadow:0 0 16px 1px #b9c5ff}
+.tg-p svg{display:block;width:28px;height:28px;fill:currentColor}
+.tg:active{filter:brightness(1.35)}
+.tg:focus-visible{outline:1px solid #fff;outline-offset:3px}
+@media(hover:hover){.tg:hover{filter:brightness(1.25)}.tg:not(.on):hover .tg-p i{transform:translateX(4px)}}
+:is(#habits,#main-hors) .en-main .pk-say.tg-n{margin-top:3px;color:#fff}
+@media(prefers-reduced-motion:reduce){.tg,.tg-p i,.tg-p::before,.tg-p::after{transition:none}}
 /* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
 /* Tout texte devient blanc sous la souris. Les dessins, surfaces
    et contrôles désactivés gardent leur apparence. */
@@ -5258,7 +5541,26 @@ div:not(:has(> :not(br,wbr))):hover,
 .int.on .int-p:hover,
 .sf-int-list .int.paper-ticket.on:hover,
 .sf-int-list .int.on .int-p:hover,
-.k2r .k2l span:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+.k2r .k2l span:hover,
+:is(#habits,#main-hors) :is(.en-main,.filtre) .w-x:hover,
+:is(#habits,#main-hors) :is(.en-main,.filtre) .loupe:hover,
+:is(#habits,#main-hors) :is(.en-main,.filtre) .v-sub:hover,
+:is(#habits,#main-hors) :is(.en-main,.filtre) .pk-say:hover,
+:is(.en-main,.filtre) .int.on:hover,
+:is(.en-main,.filtre) .int-p:hover,
+:is(.en-main,.filtre) .int.on .int-p:hover,
+:is(#habits,#main-hors) .en-main .mg-l:hover,
+.en-main .mini-x:hover,
+.en-main .dash:hover,
+.en-main .v-sub .copie.is-done:hover,
+.en-main .baud-o:hover,
+.en-main .baud-n:hover,
+.en-main .baud-s:hover,
+:is(#habits,#main-hors) .en-main .btn.g:hover,
+#habits .filtre .v-col>.v-name:hover,
+.place:hover,
+.tg:hover,
+.tg-p i:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .h-text:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .habit.open .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
 #habits .in.nw:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
@@ -5271,6 +5573,10 @@ div:not(:has(> :not(br,wbr))):hover,
 #mb-q:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .vs-in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 .ns-in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
+.en-main .v-col:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
+:is(#habits,#main-hors) .en-main .v-name[contenteditable]:empty:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::before{color:#fff!important}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
+:is(#habits,#main-hors) :is(.en-main,.filtre) .in.nw:is(.k-o,.k-r,.k-h,.k-v,.k-w):hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
@@ -6107,6 +6413,9 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
 
 
 </div><!-- /#stage -->
+<!-- LA BOX EN MAIN (`MAIN`) : le voile et la lumière derrière elle ; `#main-hors` porte le double qui rentre dans le trou. -->
+<div id="main-voile" aria-hidden="true"><div id="main-halo"></div></div>
+<div id="main-hors" aria-hidden="true" inert></div>
 
 <!-- ⚠️ LE TITRE VIT HORS DU CONTRÔLEUR · 22/09/2026, ET C'EST OBLIGÉ.
      Il était DANS `#joy`. Or `#joy` porte un `transform` (il se centre
@@ -6166,7 +6475,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseElementLink, resolveElementLink } from '/totehm-link.mjs';
 import {parsePracticeLink,installTelegramShell} from '/telegram-practice.mjs';
 import {createTrackingControls} from '/tracking.mjs';
-import {FREQS,checkInRhythm,CHECK_IN_CHOICES,totehmBotAsks} from '/habit-rhythm.mjs';
+import {FREQS,checkInRhythm,CHECK_IN_CHOICES,NEVER_ASKED,totehmBotAsks} from '/habit-rhythm.mjs';
 installTelegramShell();
 let lienElement=parseElementLink(location.hash), lienEnCours=false;
 let pratique=parsePracticeLink(location.hash), pratiqueEnCours=false;
@@ -6717,7 +7026,7 @@ let dernierEnvoi=null, envoiEnVol=null, envoiEncore=false;
    rechargement effaçait la saisie (mesuré). Une modification non confirmée (`NON_CONFIRME`, gardée dans le cache de CE compte)
    l'emporte désormais sur le serveur au démarrage et repart aussitôt ; elle n'existe qu'une fois le nuage lu (`CHARGE`).
    Les deux drapeaux sont déclarés avec `me` (plus haut) : `cacheEcrire` les lit. */
-function direSaved(){ $('fv-status').textContent='saved';
+function direSaved(){ $('fv-status').textContent='saved'; MAIN?.pose('saved');
   setTimeout(()=>{if($('fv-status').textContent==='saved')$('fv-status').textContent='';},1100); }
 function save(o){
   /* ══ LE VERROU ══ Un seul point de sortie pour toute écriture locale ET
@@ -6798,7 +7107,7 @@ async function cloudLoad(){
      nulle part ailleurs, qu'il se pose — le serveur est la référence. */
   data.forEach(r=>{(Array.isArray(r.habits)?r.habits:[]).forEach(s=>{const k=norm(s.t);if(s.t&&!seen[k]){seen[k]=1;
     const li=Array.isArray(s.is)?s.is.filter(z=>INT_BY_ID[z]):[];
-    habits.push({t:s.t, t0:s.t, f:FREQ_BY_ID[s.f]?s.f:null, ...(timingWords(s.rhythm_text)?{rhythm_text:timingWords(s.rhythm_text)}:{}),
+    habits.push({t:s.t, t0:s.t, f:FREQ_BY_ID[s.f]?s.f:null, ...(timingWords(s.rhythm_text)?{rhythm_text:timingWords(s.rhythm_text)}:{}), ...(s.tg===false?{tg:false}:{}),
       i:INT_BY_ID[s.i]?s.i:(li[0]||null), is:li, o:s.o||null});}});});
   /* L'ORDRE DU MEMBRE EST UNE DONNÉE. `state` est reconstruit de zéro
      ici : sans ce report, l'ordre choisi à la main était oublié au
@@ -11541,7 +11850,7 @@ const sonDe=i=>SONS[i]||{kind:'',url:''};
    fois.
 
    Cette ligne coûte quatre caractères et répond en trois secondes. */
-const BUILD='2026-12-27-matiere-space';
+const BUILD='2026-12-27-box-en-main';
 let open=null, ordering=false;
 
 /* ── L'IDENTITÉ D'UNE HABITUDE ───────────────────────────────────────
@@ -12109,11 +12418,11 @@ const groupe=(mot,contenu,sous)=>contenu
    Une répulsion n'est pas un titre : c'est ce qu'on fait À LA PLACE.
    Le mot juste fait la moitié du travail de la boîte. */
 const INVITE={
-  h:'what I do · how often',
-  t:'what am I after',
-  r:'what I do instead',
-  w:'what I learned',
-  v:'what I see'};
+  h:'What I do · how often',
+  t:'What am I after',
+  r:'What I do instead',
+  w:'What I learned',
+  v:'What I see'};
 function boiteHTML(o){
   /* ⚠️ EN LECTURE, UNE BOÎTE OUVERTE RESTE UNE BOÎTE : elle montre ses
      liens, elle ne se modifie pas. Le titre cesse d'être éditable, et
@@ -12591,7 +12900,8 @@ function lienObjectif(k,id,dejaIds){
   return lienPicker(k,id,dejaIds,OBJECTIVES.filter(t=>t.target_at).map(t=>({id:t.id,txt:t.text})),'a new objective','o');
 }
 /* En lecture : aucun « + lien » — absent, pas seulement caché (06/10). */
-const plus=(q,k,id,mot)=>RO?'':'<button type="button" class="dash'+(pkOn(q,k,id)?' on':'')+'"'
+const PLACE={objective:'o',vision:'v',repulsion:'r',habit:'h',story:'w'};
+const plus=(q,k,id,mot)=>RO?'':'<button type="button" class="dash k-'+(PLACE[mot]||'h')+(pkOn(q,k,id)?' on':'')+'"'
   +' data-pk="'+q+':'+k+':'+esc(String(id))+'">'+(pkOn(q,k,id)?'close':'+ '+mot)+'</button>';
 
 /* ══ LE FILTRE EST UNE BOÎTE · 15/09/2026 ════════════════════════════
@@ -12612,10 +12922,10 @@ const fpkOn=q=>!!pk&&pk.q===q&&pk.k==='f';
 function boiteFiltre(){
   const ai = filterI&&INT_BY_ID[filterI];
   const unit =
-    '<button type="button" class="v-b" data-pk="fint:f:0" style="color:'
+    '<button type="button" class="v-b b-int" aria-expanded="'+fpkOn('fint')+'" data-pk="fint:f:0" style="color:'
       +(ai?intColor(filterI):'rgba(255,255,255,.62)')+'">'
       +esc(ai?intName(filterI):'any intention')+'</button>'
-   +'<button type="button" class="v-b" data-pk="ffreq:f:0">'
+   +'<button type="button" class="v-b b-freq" aria-expanded="'+fpkOn('ffreq')+'" data-pk="ffreq:f:0">'
       +esc(filterF?flabel(filterF):'any time frequency')+' \u25be</button>';
 
   let haut='';
@@ -12655,7 +12965,7 @@ function dis(mot,ms){
   const e=$('dit'); if(!e)return;
   clearTimeout(ditT);
   if(!mot){ e.classList.remove('on'); return; }
-  e.textContent=mot; e.classList.add('on');
+  e.textContent=mot; e.classList.add('on'); MAIN?.mot();
   ditT=setTimeout(()=>e.classList.remove('on'),ms||3000);
 }
 /* 19/11 — les objectifs sans date sont partis dans Vision (migration `une_seule_box_le_why`) : on le dit
@@ -12667,6 +12977,300 @@ function annonceWhy(v){
   dis('Undated objectives are now in Vision',6000);   /* une ligne, au téléphone (390 px) */
 }
 
+/* ══ LA BOX EN MAIN · 27/12/2026 ══════════════════════════════════════
+   Wah : « un genre d'agrandissement de la box qui sort momentanément du TOTEHM pour être configurée ; elle se décolle du
+   TOTEHM pour aller se mettre bien dans la vue de l'écran, ordinateur ou téléphone … créer le désir d'entrer de la data ».
+   Ouvrir une box la DÉCOUPE du papier : son rectangle laisse un trou noir à sa place, elle vient devant, s'agrandit et
+   s'écrit en grand. La refermer (×, Échap, « précédent », un tap à côté) la remet dans son trou.
+   · C'est le MÊME nœud (`#habits .habit.open`) qui monte dans la couche du dessus (`popover`) : aucun câblage ne change.
+     Un navigateur sans cette API ouvre la box à sa place, dans la liste.
+   · `renderZone` réécrit la liste à chaque geste : `avant()` retient où était la box, `apres()` la remonte SANS rejouer
+     l'envol (09/09 : « la boîte SAUTAIT à chaque clic »). Seul un changement de box vole.
+   · Une couche qui passe devant (visionneuse, verso, prise de média, repli) la fait attendre ; elle revient ensuite.
+   · Elle s'éclaire à mesure qu'on la remplit (`vie`) : la lumière derrière elle prend la couleur de ses intentions. */
+var MAIN=(()=>{
+  const PEUT=typeof HTMLElement.prototype.showPopover==='function';
+  const doux=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const voile=$('main-voile'), halo=$('main-halo'), hors=$('main-hors'), liste=$('habits');
+  const GENRE={h:'Habit',t:'Objective',r:'Repulsion',w:'My story',v:'Vision'};
+  const SORT='cubic-bezier(.2,.84,.24,1)', RENTRE='cubic-bezier(.45,.02,.2,1)';
+  const diag={envols:0, retours:0, fondus:0};
+  let tenue=null, depart=null, vol=null, cachee=false, clic=false, clavier=false, attente=0;
+  const cle=()=>open?open.kind+':'+open.id:'';
+  const enMain=()=>liste.querySelector('.habit.en-main');
+  const rangee=k=>{ const c=liste.querySelector('[data-open="'+CSS.escape(k)+'"]'); return c?c.closest('.habit'):null; };
+  const on=()=>!!tenue&&!cachee;
+  /* Ce qui passe DEVANT le TOTEHM : la couche du dessus le couvrirait, donc la box attend dessous. */
+  const devant=()=>{ const c=document.body.classList;
+    return ['gate','folding','is-xo','is-vx','searching','is-coin'].some(x=>c.contains(x))
+      ||CAP.ouvert()||$('member-window').classList.contains('show'); };
+
+  /* D'OÙ ELLE PART — la touche +, la place d'une vue vide, une mini-box : posé par le geste, consommé par l'ouverture qui suit. Sinon, sa rangée
+     (ou elle-même, si on la reprend en plein retour). */
+  function depuis(el){ if(!PEUT||!el) return; const r=el.getBoundingClientRect(); if(r.width) depart={r, nom:null, h:el.matches('.place')?el.offsetHeight:0, t:performance.now()}; }
+  function deLaRangee(k){
+    const el=vol&&vol.cle===k?vol.g:rangee(k); if(!el) return null;
+    const c=el.querySelector('.h-body'), n=el.querySelector('.v-name'), r=c.getBoundingClientRect(); if(!r.width) return null;
+    const b=n.getBoundingClientRect();
+    return {r, nom:{x:b.left-r.left, y:b.top-r.top, t:parseFloat(getComputedStyle(n).fontSize)*(r.width/(c.offsetWidth||r.width))},
+            h:el===(vol&&vol.g)?vol.h:el.offsetHeight, col:el===(vol&&vol.g)?null:inerte(el.querySelector('.v-col').cloneNode(true)), t:performance.now()};
+  }
+  /* Un double ne se touche pas, ne se lit pas, ne se trouve pas : ni id, ni rôle, ni câblage. */
+  function inerte(g){
+    [g,...g.querySelectorAll('*')].forEach(n=>{ for(const a of [...n.attributes])
+      if(/^(id|role|tabindex|name)$/.test(a.name)||(a.name.startsWith('data-')&&a.name!=='data-say'&&a.name!=='data-genre')) n.removeAttribute(a.name);
+      if(n.hasAttribute('contenteditable')) n.setAttribute('contenteditable','false'); });
+    return g;
+  }
+  /* LA PELURE — les petites lignes de la rangée fermée font le trajet avec la box : elles s'effacent en partant, reviennent
+     en rentrant. Rien ne se coupe entre la liste et la main. */
+  function pelure(col,r,b,trajet,o,voir){
+    const p=document.createElement('div'), c=document.createElement('div'); p.className='habit timed pelure'; c.className='h-body'; c.append(col); p.append(c);
+    p.style.cssText='left:'+b.left+'px;top:'+b.top+'px'; c.style.cssText='width:'+r.width+'px;height:'+r.height+'px;transform:scale('+b.width/r.width+')';
+    hors.append(p); p.popover='manual'; p.showPopover(); p.animate(trajet,o);
+    const a=p.animate(voir,{...o,fill:'forwards'}); if(o.fill!=='forwards') a.onfinish=()=>p.remove(); return p;
+  }
+
+  /* CE QU'ON ÉCRIVAIT : le champ, ses mots, le curseur. Une réponse du serveur redessine la box ; la phrase continue.
+     Une touche qu'on vient d'actionner garde le focus aussi (`b`) : au clavier, on reprend là où l'on était. */
+  const CHAMPS=['fqin','spot','nw','son'];
+  function champ(el){
+    const a=document.activeElement; if(!a||a===el||!el.contains(a)) return null;
+    if(a.isContentEditable){ const s=getSelection(); return {q:'.v-name[contenteditable]', c:s&&s.rangeCount&&a.contains(s.anchorNode)?s.anchorOffset:null}; }
+    const d=CHAMPS.find(x=>a.dataset[x]!==undefined);
+    if(d) return {q:'[data-'+d+'="'+CSS.escape(a.dataset[d])+'"]', v:a.value, c:a.selectionStart};
+    const n=[...a.attributes].find(x=>x.name.startsWith('data-')&&x.value);
+    return n?{q:'['+n.name+'="'+CSS.escape(n.value)+'"]', b:true}:null;
+  }
+  function rendChamp(el,c){
+    const f=c&&el.querySelector(c.q); if(!f) return;
+    if(c.v!==undefined&&f.value!==c.v) f.value=c.v;
+    f.focus({preventScroll:true});
+    try{ if(c.v!==undefined) f.setSelectionRange(c.c,c.c); else if(!c.b) auBout(f,c.c); }catch(_){}
+  }
+  function auBout(f,ou){ const n=f.firstChild, r=document.createRange(), s=getSelection(); if(!n||n.nodeType!==3) return;
+    r.setStart(n,ou==null?n.length:Math.min(ou,n.length)); r.collapse(true); s.removeAllRanges(); s.addRange(r); }
+
+  /* COMBIEN ELLE EST REMPLIE, de 0 à 1 : c'est la force de la lumière, jamais un chiffre à l'écran. */
+  function vie(){
+    if(!open) return 0; const id=open.id, k=open.kind; let l=[];
+    if(k==='h'){ const x=habOf(id); if(!x) return 0;
+      l=[String(x.t||'').trim(), intIds(x).length, x.f||x.rhythm_text, spotDe(x), objectivesOfHab(x).length+visionsOfHab(x).length, repsOfHabX(x).length]; }
+    else if(k==='t'){ const t=objectiveOf(id); if(!t) return 0; l=[String(t.text||'').trim(), t.target_at, habsOfObjective(t).length, visionsOfObjective(t).length]; }
+    else if(k==='r'){ const r=repOf(id); if(!r) return 0; l=[String(r.text||'').trim(), habsOfRep(r).length, storiesOfRep(r).length]; }
+    else if(k==='w'){ const w=storyOf(id); if(!w) return 0; l=[String(w.t||'').trim(), repsOfStory(w).length]; }
+    else if(k==='v'){ const v=visOf(id); if(!v) return 0; l=[String(v.t||'').trim(), objectivesOfVision(v).length+habsOfObjective(v).length]; }
+    return l.filter(Boolean).length/(l.length||1);
+  }
+  function lumiere(el){
+    const cols=[...el.querySelectorAll('.tick i')].map(i=>i.style.background).filter(Boolean);
+    const s=cols.join('|')||'peau';
+    if(halo.dataset.s!==s){ halo.dataset.s=s; halo.innerHTML=(cols.length?cols:['var(--skin)']).map(c=>'<i style="--c:'+c+'"></i>').join(''); }
+    halo.style.setProperty('--skin',getComputedStyle(el).getPropertyValue('--skin'));
+    halo.style.setProperty('--vie',vie().toFixed(2));
+    el.style.setProperty('--curseur',cols[0]||'#fff');
+    return cols;
+  }
+  /* Sa largeur : tout le téléphone ; à l'ordinateur elle suit l'écran, sans jamais devenir une page. */
+  const large=()=>innerWidth<700?560:Math.max(588,Math.min(innerWidth*.42,760));
+  /* LE TITRE S'AJUSTE AUX MOTS : très grand quand ils sont peu, il rend de la place quand ils sont beaucoup. */
+  function taille(el,t){
+    const n=[...String(t||'')].length, tel=innerWidth<700;
+    el.style.setProperty('--m-t',(tel?(n<=30?31:n<=72?25:21):Math.round((n<=44?40:n<=110?31:25)*Math.sqrt(large()/588)))+'px');
+  }
+
+  /* OÙ ELLE SE POSE — dans ce que l'œil voit vraiment (`visualViewport` : le clavier du téléphone ne la couvre jamais).
+     Son haut est une ancre : elle grandit vers le bas quand un choix s'ouvre, et ne remonte que si la place manque. */
+  let lu=null;   /* où était la lumière : `glisse()` l'emmène avec la box, au compositeur */
+  function place(el){
+    if(!tenue||!el) return;
+    const vv=window.visualViewport, z=vv&&vv.scale>1.02;
+    const W=vv&&!z?vv.width:innerWidth, H=vv&&!z?vv.height:innerHeight, X=vv&&!z?vv.offsetLeft:0, Y=vv&&!z?vv.offsetTop:0;
+    const m=innerWidth<700?10:26, l=Math.min(large(),W-2*m), serre=H<innerHeight*.8;
+    el.style.setProperty('--bl',l+'px'); el.style.setProperty('--bh',Math.max(180,H-2*m)+'px');
+    const c=el.querySelector('.v-col'), h=c.offsetHeight*(parseFloat(getComputedStyle(c).zoom)||1);   /* la loupe compte */
+    if(tenue.ancre==null) tenue.ancre=Math.max(m,Math.min((H-h)*.42,H*(innerWidth<700?.13:.17)));
+    const haut=Math.max(m,Math.min(serre?m:tenue.ancre,H-m-h));
+    el.style.setProperty('--bx',(X+(W-l)/2)+'px'); el.style.setProperty('--by',(Y+haut)+'px');
+    halo.style.setProperty('--x',(X+(W-l)/2)+'px'); halo.style.setProperty('--y',(Y+haut)+'px');
+    halo.style.setProperty('--l',l+'px'); halo.style.setProperty('--h',h+'px');
+    const n={x:X+(W-l)/2, y:Y+haut, l, h};
+    if(lu&&!doux.matches&&voile.classList.contains('on')&&(Math.abs(lu.y-n.y)>2||Math.abs(lu.h-n.h)>2))
+      halo.animate([{transform:'translate('+(lu.x+lu.l/2-n.x-n.l/2)+'px,'+(lu.y+lu.h/2-n.y-n.h/2)+'px) scale('+(1.03*lu.l/n.l)+','+(1.06*lu.h/n.h)+')'},{transform:'scale(1.03,1.06)'}],{duration:280,easing:SORT});
+    lu=n; bord(el);
+  }
+  /* Ce qui dépasse en bas s'éteint doucement dans le papier : on sait qu'il y a une suite. */
+  function bord(el){ const c=el.querySelector('.v-col'); el.classList.toggle('a-suivre',c.scrollHeight-c.scrollTop-c.clientHeight>10); el.classList.toggle('defile',c.scrollTop>4); }
+  const ro=typeof ResizeObserver==='function'?new ResizeObserver(()=>{ if(on()) place(enMain()); }):null;
+
+  /* ── L'ENVOL : elle se soulève à sa place, puis vient devant en se dépliant ── */
+  const T=560, KP={offset:.2};
+  function decolle(el){
+    const d=depart; depart=null; diag.envols++;
+    const corps=el.querySelector('.h-body'), col=el.querySelector('.v-col'), nom=col.querySelector('.v-name');
+    if(doux.matches||!d||d.r.bottom<-40||d.r.top>innerHeight+40){ el.animate([{opacity:0},{opacity:1}],{duration:doux.matches?120:240,easing:'ease'}); return; }
+    const b=el.getBoundingClientRect(), n=nom.getBoundingClientRect(), s=d.r.width/b.width, h=d.r.height/s;
+    const x=d.r.left-b.left, y=d.r.top-b.top, la=(dy,k)=>'translate('+x+'px,'+(y+dy)+'px) scale('+(s*k)+')';
+    const trajet=[{transform:la(0,1),easing:'ease-out'},{...KP,transform:la(-9,1.03),easing:SORT},{transform:'none'}];
+    el.animate(trajet,{duration:T});
+    if(d.col) pelure(d.col,d.r,b,trajet,{duration:T},[{opacity:1},{...KP,opacity:1},{offset:.46,opacity:0},{opacity:0}]);
+    corps.animate([{height:h+'px'},{...KP,height:h+'px',easing:SORT},{height:b.height+'px'}],{duration:T});
+    el.animate([{opacity:0},{...KP,opacity:.7},{opacity:1}],{duration:T,pseudoElement:'::before'});
+    if(d.nom&&d.nom.t){ const k=(d.nom.t/s)/parseFloat(getComputedStyle(nom).fontSize);
+      const ici='translate('+(d.nom.x/s-(n.left-b.left))+'px,'+(d.nom.y/s-(n.top-b.top))+'px) scale('+k+')';
+      nom.animate([{transform:ici},{...KP,transform:ici,easing:SORT},{transform:'none'}],{duration:T}); }
+    else nom.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:T});
+    let i=0;   /* la loupe et la croix arrivent avec la box : on peut la rendre tout de suite */
+    for(const c of col.children) if(c!==nom){ const touche=c.matches('.loupe,.w-x');
+      c.animate([{opacity:0,transform:touche?'scale(.7)':'translateY(14px)'},{opacity:1,transform:'none'}],
+        {duration:touche?200:320,delay:touche?110:180+Math.min(i++,8)*34,easing:SORT,fill:'backwards'}); }
+    col.animate([{opacity:0},{opacity:1}],{duration:260,delay:180,fill:'backwards',pseudoElement:'::before'});
+    try{ navigator.vibrate&&navigator.vibrate(6); }catch(_){}
+  }
+  /* La même box, redessinée : elle glisse de sa taille d'avant à celle d'après, rien d'autre ne bouge. */
+  function suit(el){
+    const a=tenue.r, corps=el.querySelector('.h-body'), col=el.querySelector('.v-col'); col.scrollTop=tenue.defil||0; bord(el);
+    const p=pk?pk.q+':'+pk.k+(pk.neuf!=null?':2':''):'';
+    if(!doux.matches&&a&&a.width){
+      const b=el.getBoundingClientRect(), s=a.width/b.width, x=a.left-b.left, y=a.top-b.top, o={duration:280,easing:SORT};
+      if(Math.abs(s-1)>.004||Math.abs(x)>1||Math.abs(y)>1) el.animate([{transform:'translate('+x+'px,'+y+'px) scale('+s+')'},{transform:'none'}],o);
+      if(Math.abs(a.height/s-b.height)>2) corps.animate([{height:a.height/s+'px'},{height:b.height+'px'}],o);
+      const c=p&&p!==tenue.pk&&el.querySelector('.pkw'); if(c) c.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:260,easing:SORT});
+    }
+    /* un choix qui s'ouvre plus bas que l'écran se montre de lui-même */
+    if(p&&p!==tenue.pk){ const c=el.querySelector('.pkw'), r=c&&c.getBoundingClientRect(), v=col.getBoundingClientRect();
+      if(r&&r.bottom>v.bottom) col.scrollTo({top:col.scrollTop+Math.min(r.bottom-v.bottom+12,r.top-v.top-60),behavior:doux.matches?'auto':'smooth'}); }
+    tenue.pk=p;
+  }
+  /* UNE INTENTION CHOISIE TRAVERSE LA BOX : son trait pousse, sa couleur passe sur le papier. */
+  function eclat(el,neuves){
+    if(doux.matches||!neuves.length) return;
+    const e=document.createElement('span'); e.className='eclat'; e.style.setProperty('--c',neuves[0]); el.querySelector('.h-body').append(e);
+    e.animate([{transform:'translateX(-100%)',opacity:.9},{transform:'translateX(100%)',opacity:0}],{duration:760,easing:'cubic-bezier(.3,.1,.3,1)'}).onfinish=()=>e.remove();
+    el.querySelectorAll('.tick i').forEach(i=>{ if(neuves.includes(i.style.background)) i.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:420,easing:SORT}); });
+  }
+
+  /* ── LE RETOUR : un double inerte rentre dans le trou, la vraie rangée l'attend dessous ── */
+  function spectre(el){
+    finVol();
+    if(doux.matches||cachee||!el.matches(':popover-open')) return;
+    const g=el.cloneNode(true), b=el.getBoundingClientRect(), d=el.querySelector('.v-col').scrollTop;
+    g.className='habit timed en-main'; g.style.setProperty('--skin',getComputedStyle(el).getPropertyValue('--skin'));
+    const v=[...el.querySelectorAll('input')]; [...g.querySelectorAll('input')].forEach((n,i)=>{ n.setAttribute('value',v[i]?v[i].value:''); });
+    inerte(g); hors.append(g); g.popover='manual'; g.showPopover(); g.querySelector('.v-col').scrollTop=d;
+    vol={cle:tenue.cle, g, b, h:tenue.haut, parti:false, vise:false};
+  }
+  function rentre(){
+    if(!vol) return; const l=rangee(vol.cle);
+    if(vol.parti){ if(vol.vise&&l) l.classList.add('attend'); return; }
+    vol.parti=true; const g=vol.g, corps=g.querySelector('.h-body'), col=g.querySelector('.v-col'), nom=col.querySelector('.v-name');
+    const c=l&&l.querySelector('.h-body'), r=c&&c.getBoundingClientRect(), z=$('fv-inner').getBoundingClientRect(), b=vol.b, D=360;
+    [...col.children].forEach(n=>{ if(n!==nom) n.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards',easing:'ease-out'}); });
+    col.animate([{opacity:1},{opacity:0}],{duration:90,fill:'forwards',pseudoElement:'::before'});
+    let a; const o={duration:D,easing:RENTRE,fill:'forwards'};
+    if(r&&r.width&&r.bottom>z.top+4&&r.top<z.bottom-4){
+      vol.vise=true; diag.retours++; l.classList.add('attend');
+      const n=nom.getBoundingClientRect(), q=l.querySelector('.v-name'), m=q.getBoundingClientRect(), s=r.width/b.width;
+      const k=(parseFloat(getComputedStyle(q).fontSize)/s)/parseFloat(getComputedStyle(nom).fontSize);
+      const trajet=[{transform:'none'},{transform:'translate('+(r.left-b.left)+'px,'+(r.top-b.top)+'px) scale('+s+')'}];
+      a=g.animate(trajet,o);
+      vol.p=pelure(inerte(l.querySelector('.v-col').cloneNode(true)),r,b,trajet,o,[{opacity:0},{offset:.4,opacity:0},{opacity:1}]);
+      corps.animate([{height:b.height+'px'},{height:r.height/s+'px'}],o);
+      nom.animate([{transform:'none'},{transform:'translate('+((m.left-r.left)/s-(n.left-b.left))+'px,'+((m.top-r.top)/s-(n.top-b.top))+'px) scale('+k+')'}],o);
+      g.animate([{opacity:1},{opacity:0}],{...o,pseudoElement:'::before'});
+    }else{ diag.fondus++; a=g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px) scale(.96)'}],{duration:220,easing:'ease-in',fill:'forwards'}); }
+    const v=vol; a.onfinish=()=>{ if(vol===v) finVol(true); };
+  }
+  function finVol(pose){
+    if(!vol) return; const v=vol; vol=null; v.g.remove(); if(v.p) v.p.remove();
+    liste.querySelectorAll('.habit.attend').forEach(n=>n.classList.remove('attend'));
+    const l=pose&&v.vise&&rangee(v.cle);
+    if(l) l.querySelector('.h-body').animate([{filter:'brightness(1.5)'},{filter:'none'}],{duration:300,easing:'ease-out'});
+  }
+
+  /* ── monter, cacher, rendre ── */
+  function montre(el){
+    if(!el.matches(':popover-open')) el.showPopover();
+    voile.classList.add('on'); place(el);
+    if(ro){ ro.disconnect(); ro.observe(el.querySelector('.v-col')); }
+    if($('dit').classList.contains('on')) mot();
+  }
+  function lache(){
+    if(!tenue) return; const k=tenue.cle; tenue=null; cachee=false; clearTimeout(attente);
+    voile.classList.remove('on'); lu=null; if(ro) ro.disconnect();
+    if($('dit').matches(':popover-open')){ $('dit').hidePopover(); $('dit').removeAttribute('popover'); }
+    if(clavier&&(!document.activeElement||document.activeElement===document.body)){ const l=rangee(k); if(l) l.querySelector('[data-open]').focus({preventScroll:true}); }
+    clavier=false;
+  }
+  function avant(){
+    if(!PEUT) return;
+    const k=cle(), el=tenue&&enMain();
+    if(el){
+      tenue.defil=el.querySelector('.v-col').scrollTop; tenue.r=cachee?null:el.getBoundingClientRect();
+      const c=champ(el); tenue.champ=clic&&c&&!c.b?null:c;   /* un tap ailleurs dans la box ne rappelle pas le clavier du téléphone */
+      if(k!==tenue.cle) spectre(el);
+    }
+    if(k&&(!tenue||tenue.cle!==k)&&!(depart&&performance.now()-depart.t<1200)) depart=deLaRangee(k);
+  }
+  function apres(){
+    if(!PEUT) return;
+    const k=cle(); if(vol&&vol.cle===k) finVol();
+    rentre();
+    const el=k&&liste.querySelector('.habit.open'); if(!el){ lache(); return; }
+    const neuve=!tenue||tenue.cle!==k;
+    if(neuve) tenue={cle:k, ancre:null, r:null, defil:0, pk:'', cols:null, haut:(depart&&depart.h)||0, ne:performance.now(), vole:true};
+    const col=el.querySelector('.v-col'), nom=col.querySelector('.v-name'), genre=GENRE[open.kind]||'';
+    const trou=document.createElement('div'); trou.className='trou'; if(tenue.haut) trou.style.height=tenue.haut+'px'; el.before(trou);
+    el.classList.add('en-main'); el.setAttribute('popover','manual'); el.tabIndex=-1;
+    el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',genre); col.dataset.genre=genre;
+    col.addEventListener('scroll',()=>bord(el),{passive:true});
+    taille(el,nom.textContent); nom.enterKeyHint=open.kind==='h'&&!el.querySelector('.tick i')?'next':'done';
+    const cols=lumiere(el), neuves=tenue.cols?cols.filter(c=>!tenue.cols.includes(c)):[]; tenue.cols=cols;
+    cachee=devant(); if(cachee){ voile.classList.remove('on'); return; }
+    montre(el);
+    if(tenue.vole){ tenue.vole=false; decolle(el); tenue.pk=pk?pk.q+':'+pk.k:''; }
+    else{ el.classList.add('pose'); suit(el); eclat(el,neuves); if(tenue.champ) rendChamp(el,tenue.champ); }
+    tenue.champ=null;
+  }
+  /* Une couche passe devant, ou s'en va. */
+  function etat(){
+    const el=tenue&&enMain(); if(!el) return;
+    if(devant()){ if(cachee) return; cachee=true; tenue.defil=el.querySelector('.v-col').scrollTop; voile.classList.remove('on');
+      if(el.matches(':popover-open')){ const a=el.animate([{opacity:1},{opacity:0}],{duration:doux.matches?1:130,fill:'forwards'});
+        a.onfinish=()=>{ a.cancel(); if(cachee&&el.isConnected&&el.matches(':popover-open')) el.hidePopover(); }; } }
+    else if(cachee){ cachee=false; montre(el); el.querySelector('.v-col').scrollTop=tenue.defil||0;
+      if(tenue.vole){ tenue.vole=false; const t=el.previousElementSibling, r=t&&t.classList.contains('trou')&&t.getBoundingClientRect();
+        depart=r&&r.width?{r,nom:null,h:tenue.haut,t:performance.now()}:null; decolle(el); }
+      else el.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease'}); }
+  }
+  /* Le mot du TOTEHM (`dis`) se lit au-dessus de la box, dans la même couche. */
+  function mot(){ if(!on()) return; const d=$('dit'); if(d.matches(':popover-open')) d.hidePopover(); d.setAttribute('popover','manual'); d.showPopover(); }
+  /* « saved » : la page l'écrit en bas de l'écran, sous le voile ; ici il se lit à côté du genre, une seconde. */
+  function pose(m){ const c=on()&&enMain()?.querySelector('.v-col'); if(!c||!c.querySelector('.v-name').textContent.trim()) return;
+    c.dataset.etat=m; clearTimeout(attente); attente=setTimeout(()=>{ const d=enMain()?.querySelector('.v-col'); if(d) delete d.dataset.etat; },1300); }
+
+  if(PEUT){
+    new MutationObserver(etat).observe(document.body,{attributes:true,attributeFilter:['class']});
+    for(const id of ['member-window','cap']) if($(id)) new MutationObserver(etat).observe($(id),{attributes:true,attributeFilter:['class']});
+    const vv=window.visualViewport, bouge=()=>{ if(on()) place(enMain()); };
+    addEventListener('resize',()=>{ if(tenue) tenue.ancre=null; bouge(); });
+    if(vv){ vv.addEventListener('resize',bouge); vv.addEventListener('scroll',bouge); }
+    liste.addEventListener('click',()=>{ clic=true; setTimeout(()=>{ clic=false; },0); },true);
+    liste.addEventListener('input',e=>{ const el=on()&&enMain(); if(!el||!e.target.matches('.v-name')) return; taille(el,e.target.textContent); lumiere(el); });
+    voile.addEventListener('click',()=>{ if(on()&&performance.now()-tenue.ne>260) fermer(); });
+    /* Tab tourne dans la box : ce qui est derrière le voile n'est pas là. */
+    addEventListener('keydown',e=>{ clavier=e.key==='Escape'||e.key==='Enter';
+      if(e.key!=='Tab'||!on()) return; const el=enMain(); if(!el) return;
+      const l=[...el.querySelectorAll('button:not([disabled]),input,[contenteditable]:not([contenteditable=false]),a[href]')].filter(n=>n.getClientRects().length);
+      if(!l.length) return; const a=document.activeElement, i=l.indexOf(a);
+      if(e.shiftKey?i<=0:i===l.length-1||i<0){ e.preventDefault(); l[e.shiftKey?l.length-1:0].focus(); } },true);
+    addEventListener('pointerdown',()=>{ clavier=false; },true);
+  }
+  window.__totehm_main=()=>({...diag, api:PEUT, en_main:on(), cachee, box:tenue?tenue.cle.slice(0,1):'', vol:!!vol, vie:tenue?+vie().toFixed(2):0});
+  return {avant, apres, depuis, on, mot, pose, auBout, cachee:()=>!!tenue&&cachee,
+    renomme(a,b){ if(tenue&&tenue.cle===a) tenue.cle=b; }};
+})();
+
 /* ══ LES TROIS VUES ══════════════════════════════════════════════════ */
 /* Combien de boîtes dans la vue en cours : c'est ce qui dit à la
    dernière ligne que sa flèche ↓ n'a nulle part où aller. */
@@ -12674,6 +13278,7 @@ let NB=0;
 function renderZone(){
   habIds();
   const box=$('habits'); if(!box)return;
+  MAIN?.avant();
   const sc=$('fv-inner'); const keep = sc?sc.scrollTop:null;
   const change = lastView!==null && lastView!==view; lastView=view;
   const sens = change ? dernierSens : null;               /* lu AVANT paintZone (qui le consomme pour le nom) */
@@ -12697,7 +13302,10 @@ function renderZone(){
   const list=PLAN.liste();
   NB=list.length;
   let h=list.map((x,k)=>PLAN.rend(x,k)).join('');
-  if(!list.length) h+='<div class="void">'+(view==='habits'?((state.habits||[]).length?'—':''):(totehmLoaded?'':'…'))+'</div>';
+  /* 27/12 — une vue vide montre la PLACE de sa première box : son trou dans le papier, sa question, un curseur qui attend. */
+  if(!list.length&&me&&!RO&&(view==='habits'?CHARGE&&!(state.habits||[]).length:totehmLoaded))
+    h+='<button type="button" class="place" data-neuve="'+PLAN.add+'" aria-label="'+PLAN.mot+'"><span>'+esc(INVITE[PLAN.add])+'</span></button>';
+  else if(!list.length) h+='<div class="void">'+(view==='habits'?((state.habits||[]).length?'—':''):(totehmLoaded?'':'…'))+'</div>';
   const ajouter=$('box-add');
   ajouter.hidden=!me||!!RO;
   ajouter.dataset.add=PLAN.add;
@@ -12761,6 +13369,7 @@ function renderZone(){
     return d;
   };
   cable(box);
+  MAIN?.apres();
 }
 
 /* ── UNE HABITUDE ────────────────────────────────────────────────────
@@ -12783,9 +13392,9 @@ function vueHabitude(x,k){
   /* 09/10 : le serveur sépare et compte (`habit_spaces_split`) ; la page n'additionne rien. */
   const unit = ouverte&&!RO
     ? intBouton(x,'h')
-      +'<button type="button" class="v-b'+(x.f?'':' vit')+'" dir="auto" title="Time Frequency" data-pk="freq:h:'+esc(String(x.id))+'">'
+      +'<button type="button" class="v-b b-freq'+(x.f?'':' vit')+'" dir="auto" title="Time Frequency" aria-expanded="'+pkOn('freq','h',x.id)+'" data-pk="freq:h:'+esc(String(x.id))+'">'
       +(x.rhythm_text?esc(court(x.rhythm_text))+' ▾':x.f?esc(flabel(x.f))+' ▾':'+ <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+'</button>'
-      +'<button type="button" class="v-b" aria-label="where I usually do it" title="where I usually do it" data-pk="spot:h:'+esc(String(x.id))+'">'
+      +'<button type="button" class="v-b b-spot" aria-label="where I usually do it" title="where I usually do it" aria-expanded="'+pkOn('spot','h',x.id)+'" data-pk="spot:h:'+esc(String(x.id))+'">'
       +esc(lieu||'where I usually do it')+'</button>'
     : intMots(x)
       +(x.f?'<span class="v-frq">'+esc(flabel(x.f))+'</span>':'')
@@ -12821,9 +13430,46 @@ function vueHabitude(x,k){
   if(ouverte&&pkOn('spot','h',x.id)) haut=spotPicker(x);
   /* Un abonné lit les MOTS du créateur ; le propriétaire les a sur son bouton, et lit dessous ce que TotehmBot en fait. */
   if(ouverte&&RO&&x.rhythm_text)haut='<span class="pk-say" dir="auto">'+esc(x.rhythm_text)+'</span>'+haut;
-  if(ouverte&&!RO&&!haut&&(x.f||x.rhythm_text))haut='<span class="pk-say" role="status">'+esc(totehmBotAsks(x.f))+'</span>'+haut;
+  if(ouverte&&!RO)haut+=rappel(x,!haut);
   return ligne(boiteHTML({kind:'h',id:x.id,titre:x.t,unit,minis,ouverte,haut,tue:'Delete habit'}),
     ouverte?'open':'', intCols(x), k+1, x.id, k===0, k===NB-1);
+}
+
+/* ══ REMIND ME ON TELEGRAM · 27/12/2026 ═══════════════════════════════
+   Wah : « j'aime bien cette fonctionnalité mais avec un bouton plus stylé ». Chaque Habit a SON rappel : l'avion de Telegram
+   est le bouton ; il traverse la fente du papier, d'un trou à l'autre, et laisse sa lumière derrière lui.
+   · `tg:false` dans la box = TotehmBot ne la relance pas (`_in_grind`, côté serveur) ; absent = il la relance, comme avant.
+   · Il n'est allumé que si le rappel PEUT partir : Telegram lié, un Time Frequency que TotehmBot suit. Sinon, le toucher
+     mène à ce qui manque. TotehmBot ne relance que le GRIND (un objectif daté) : tant qu'il manque, une phrase le dit. */
+const rappelSuivi=x=>!!x.f&&!NEVER_ASKED.includes(x.f);
+function rappel(x,dire){
+  const suivi=rappelSuivi(x), lie=!LAND||!!LAND.telegram, veut=x.tg!==false, on=suivi&&lie&&veut;
+  const mot=x.f||x.rhythm_text?(veut?totehmBotAsks(x.f):'TotehmBot stays quiet'):'';
+  const manque=!suivi||!veut?'':!lie?'Connect Telegram to start'
+    :totehmLoaded&&!objectivesOfHab(x).some(t=>t.target_at)?'Give it a dated objective to start':'';
+  return '<button type="button" class="tg'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" data-tg="'+esc(String(x.id))+'">'
+      +'<span class="tg-l">Remind me on Telegram</span>'
+      +'<span class="tg-p" aria-hidden="true"><i><svg viewBox="0 0 24 24"><use href="#command-telegram"/></svg></i></span></button>'
+    +(dire&&mot?'<span class="pk-say" role="status">'+esc(mot)+'</span>':'')
+    +(dire&&manque?'<span class="pk-say tg-n">'+manque+'</span>':'');
+}
+let rappelAttend=false;   /* parti lier Telegram : au retour, la page relit s'il est lié */
+document.addEventListener('visibilitychange',async()=>{ if(document.hidden||!rappelAttend||!me||!lvRefresh) return;
+  await lvRefresh(); rappelAttend=!LAND?.telegram; if(open&&open.kind==='h') renderZone(); });
+function rappelBascule(el,x){
+  const coupe=el.getAttribute('aria-checked')==='true', change=coupe!==(x.tg===false);
+  if(coupe) x.tg=false; else delete x.tg;
+  if(change) save({maintenant:true});
+  if(x.tg!==false&&!rappelSuivi(x)){ pk={q:'freq',k:'h',id:String(x.id),txt:x.rhythm_text||''}; renderZone(); return; }
+  /* sur place : c'est le même bouton qui vole, il ne se redessine pas */
+  const t=document.createElement('template'); t.innerHTML=rappel(x,!pk); const n=t.content.firstElementChild;
+  el.className=n.className; el.setAttribute('aria-checked',n.getAttribute('aria-checked')); n.remove();
+  while(el.nextElementSibling?.matches('.pk-say')) el.nextElementSibling.remove();
+  el.after(t.content);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) el.querySelector('svg').animate(
+    [{transform:'none'},{transform:'rotate(-24deg) scale(.86)',offset:.38},{transform:'none'}],{duration:460,easing:'cubic-bezier(.22,.8,.3,1)'});
+  if(x.tg!==false&&LAND&&!LAND.telegram){ rappelAttend=true;
+    lierTelegram().then(ok=>dis(ok?'Press Start in Telegram':'Could not connect. Try again.'),()=>dis('Could not connect. Try again.')); }
 }
 
 /* ── UN OBJECTIF ─────────────────────────────────────────────────────
@@ -12920,7 +13566,7 @@ function vueRepulsion(r,k){
    objets HÉRITENT (voir `colsHeritees`). Le paramètre `kind` reste pour
    que la signature ne mente pas, mais il vaut toujours 'h'. */
 function intBouton(x,kind){ const l=intIds(x);
-  return '<button type="button" class="v-b'+(l.length?'':' vit')+'" data-pk="int:'+kind+':'+esc(String(x.id))+'">'
+  return '<button type="button" class="v-b b-int'+(l.length?'':' vit')+'" aria-expanded="'+pkOn('int',kind,x.id)+'" data-pk="int:'+kind+':'+esc(String(x.id))+'">'
     +(l.length?l.map(i=>'<b style="color:'+intColor(i)+'">'+esc(intName(i))+'</b>').join(' · ')
               :'set intention')+'</button>'; }
 function intMots(x){ const l=intIds(x);
@@ -12967,7 +13613,7 @@ function vueVision(v,k){
   /* La date se montre au geste. */
   const unit = (ouverte&&!RO&&!ts.length ? (VOBJ.has(String(v.id))||v.target_at
         ? '<input class="in date" type="date" data-date="'+esc(String(v.id))+'" value="'+esc(dateIn(v.target_at))+'" aria-label="give it a deadline">'
-        : '<button type="button" class="dash v-mkobj" data-vobj="'+esc(String(v.id))+'">Make it into an objective</button>') : '');
+        : '<button type="button" class="dash k-o v-mkobj" data-vobj="'+esc(String(v.id))+'">Make it into an objective</button>') : '');
   const pkVO = (ouverte&&pkOn('lien','vo',v.id)) ? lienObjectif('vo',v.id,ts.map(t=>String(t.id))) : '';
   const minis = groupe('how', ouverte
     ? ts.map(t=>miniDel('o',t.id,t.text,'data-unlink="vo:'+esc(String(v.id))+'|'+esc(String(t.id))+'"')).join('')
@@ -13046,10 +13692,15 @@ function ouvrir(kind,id,neuve,focus=true){
   /* MESURÉ : `scrollIntoView` ne bougeait le cadre que de 2 px — dans un
      document dont le corps ne défile pas, il ne trouve pas #fv-inner de
      façon fiable. On lui dit lequel, et de combien. */
-  requestAnimationFrame(()=>{const sc=$('fv-inner'); if(!sc)return;
-    sc.scrollTop=sc.scrollTop+b.getBoundingClientRect().top-sc.getBoundingClientRect().top-6;});
+  requestAnimationFrame(()=>{const sc=$('fv-inner'); if(!sc)return; const z=sc.getBoundingClientRect();
+    /* en main, c'est son TROU qui reste dans la liste : il se montre s'il est hors champ, sinon rien ne bouge */
+    const trou=$('habits').querySelector('.trou');
+    if(trou){ const r=trou.getBoundingClientRect();
+      if(r.top<z.top+6) sc.scrollTop+=r.top-z.top-6; else if(r.bottom>z.bottom-6) sc.scrollTop+=r.bottom-z.bottom+6; return; }
+    sc.scrollTop=sc.scrollTop+b.getBoundingClientRect().top-z.top-6;});
   const f=b.querySelector('.v-name[contenteditable]');
-  if(f&&focus&&(neuve||window.innerWidth>700))f.focus();
+  if(f&&focus&&(neuve||window.innerWidth>700)){ f.focus({preventScroll:true}); if(!neuve) MAIN.auBout(f); }
+  else if(MAIN.on()) b.focus({preventScroll:true});
 }
 async function ouvrirLienElement(){
   if(!lienElement||lienEnCours)return;
@@ -13135,8 +13786,22 @@ function effacerSiVide(){
   apres(sb.rpc('vision_delete',{p_id:id}));   /* une box vide est sans date : elle est dans la vue `visions` */
   diagWhy.vides=(diagWhy.vides||0)+1; wDirty=true; return true;
 }
+/* 27/12 — la même règle pour une Habit, une répulsion ou une story qu'on vient de créer : refermée sans un mot, sans un choix
+   ni un lien, elle n'a pas existé. Une box qui a DÉJÀ eu un texte sur le serveur (`t0`, ou lue sans `neuve`) ne s'efface jamais ainsi. */
+function effacerNeuve(){
+  const id=String(open.id), k=open.kind;
+  if(k==='h'){ const x=habOf(id);
+    if(!x||srv(x)||String(x.t||'').trim()||intIds(x).length||x.f||x.rhythm_text||x.o||spotDe(x)||repsOfHabX(x).length) return false;
+    wSlots.delete('h:'+id); state.habits=state.habits.filter(z=>z!==x); save(); return true; }
+  if(k==='r'){ const z=repOf(id); if(!z||!z.neuve||String(z.text||'').trim()||(z.hs||[]).length||(z.stories||[]).length) return false;
+    wSlots.delete('r:'+id); REPULSIONS=REPULSIONS.filter(y=>y!==z); apres(sb.rpc('repulsion_retire',{p_id:Number(id)})); wDirty=true; return true; }
+  if(k==='w'){ const z=storyOf(id); if(!z||!z.neuve||String(z.t||'').trim()||repsOfStory(z).length) return false;
+    wSlots.delete('w:'+id); STORIES=STORIES.filter(y=>y!==z); apres(sb.rpc('story_delete',{p_id:id})); wDirty=true; return true; }
+  return false;
+}
 function basculeWhy(){
   if(!open||RO||estProvisoire(open.id)) return;
+  if(effacerNeuve()) return;
   if((open.kind==='t'||open.kind==='v')&&effacerSiVide()) return;
   if(open.kind==='t'){ const t=objectiveOf(open.id);
     if(t&&!t.target_at&&deplacerWhy(t.id,true)) dis('No deadline · moved to Vision'); }
@@ -13216,7 +13881,7 @@ const estProvisoire = id => String(id).startsWith('tmp-');
 function baptise(liste, tmp, vrai){
   const o = liste.find(z=>String(z.id)===tmp); if(!o)return null;
   o.id = String(vrai);
-  if(open && String(open.id)===tmp) open.id = String(vrai);
+  if(open && String(open.id)===tmp){ MAIN.renomme(open.kind+':'+tmp,open.kind+':'+vrai); open.id = String(vrai); }
   if(pk   && String(pk.id)===tmp)   pk.id   = String(vrai);
   return o;
 }
@@ -13258,6 +13923,7 @@ async function creer(kind){
      Totehm d'un autre. La boîte [+ Add] est masquée en CSS — masquer
      n'est pas interdire. */
   if(RO)return;
+  MAIN.depuis($('habits').querySelector('.place')||$('box-add'));   /* elle sort de la place vide, sinon de la touche + */
   if(kind==='h'){
     const x={id:'h'+(++HSEQ), t:'', t0:'', f:null, i:null, is:[], o:null};
     state.habits.push(x); state.ord=true; save(); ouvrir('h',x.id,true); return;}
@@ -13272,7 +13938,7 @@ async function creer(kind){
     baptise(OBJECTIVES,tmp,data); renderZone(); rendCurseur(); return;}
 
   if(kind==='r'){
-    REPULSIONS.push({id:tmp,text:'',obstacle:'',hs:[],stories:[],is:[]});
+    REPULSIONS.push({id:tmp,text:'',obstacle:'',hs:[],stories:[],is:[],neuve:true});
     wDirty=true; ouvrir('r',tmp,true);
     const {data,error}=await sb.rpc('repulsion_create',{p_text:''});
     if(error||!data){console.error('[totehm] repulsion_create:',error&&error.message);
@@ -13280,7 +13946,7 @@ async function creer(kind){
     baptise(REPULSIONS,tmp,data); renderZone(); rendCurseur(); return;}
 
   if(kind==='w'){
-    STORIES.push({id:tmp,t:'',t0:'',is:[],os:[]});
+    STORIES.push({id:tmp,t:'',t0:'',is:[],os:[],neuve:true});
     wDirty=true; ouvrir('w',tmp,true);
     const {data,error}=await sb.rpc('story_create',{p_text:''});
     if(error||!data){console.error('[totehm] story_create:',error&&error.message);
@@ -13430,13 +14096,15 @@ function cable(box){
        qui les traite existait et n'était jamais atteint. */
     const el=e.target.closest('[data-fint],[data-ffq],[data-fclear],[data-fx],'
       +'[data-open],[data-x],[data-pk],[data-int],[data-mv],[data-go],'
-      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-from],[data-cpdate]');
+      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-from],[data-cpdate],[data-tg],[data-neuve]');
     if(!el)return;
     const d=el.dataset;
     if(d.vobj){ e.stopPropagation(); if(RO) return; VOBJ.add(d.vobj); renderZone();
       const i=box.querySelector('input[data-date="'+CSS.escape(d.vobj)+'"]');
       if(i){ i.focus({preventScroll:true}); try{ i.showPicker&&i.showPicker(); }catch(_){} }
       return; }
+    if(d.neuve){ e.stopPropagation(); if(!navBlocked()) creer(d.neuve); return; }
+    if(d.tg!==undefined){ e.stopPropagation(); const x=habOf(d.tg); if(x&&!RO) rappelBascule(el,x); return; }
     if(d.baud){ e.stopPropagation(); AUDB.basculer(el); return; }
     if(d.copy){ e.stopPropagation(); copierBox(el,d.copy); return; }
     /* la date d'une copie se choisit dans son champ : le tap n'ouvre ni ne ferme la box */
@@ -13492,7 +14160,7 @@ function cable(box){
       filterF=null; filterI=null; saveFilter(); pk=null; renderZone(); return; }
     /* ⚠️ `data-go` PASSE AVANT `data-open` : une mini-boîte vit DANS une
        boîte ouverte, et le `closest` remonterait sinon sur elle. */
-    if(d.go){ e.stopPropagation(); const p=d.go.split(':'); vaVers(p[0],p[1]); return; }
+    if(d.go){ e.stopPropagation(); const p=d.go.split(':'); MAIN.depuis(el.closest('.mini')||el); vaVers(p[0],p[1]); return; }
     if(d.open){ const p=d.open.split(':'); ouvrir(p[0],p[1]); return; }
     if(d.x!==undefined){ e.stopPropagation(); fermer(); return; }
     if(d.pk){ e.stopPropagation(); const p=d.pk.split(':'); pkSet(p[0],p[1],p[2]); return; }
@@ -13699,6 +14367,9 @@ function cable(box){
          ne peuvent pas diverger parce qu'elles sont la même chaîne. */
       pousse(t.dataset.edit);
       if(t.blur)t.blur();
+      /* 27/12 — une Habit qui vient de recevoir ses mots tend la suite : les sept intentions. */
+      const x=MAIN.on()&&!pk&&open.kind==='h'?habOf(open.id):null;
+      if(x&&String(x.t||'').trim()&&!intIds(x).length){ pk={q:'int',k:'h',id:String(x.id)}; renderZone(); }
       return true; }
     return false;
   };
@@ -13958,7 +14629,10 @@ function place(id,cible){
    Aucune ne charge quoi que ce soit — c'est la même page, la même session,
    la même mémoire. */
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&open){e.preventDefault();fermer();}});
+  if(e.key!=='Escape'||!open||MAIN?.cachee()) return;
+  /* En main, Échap (et « précédent ») la remet dans le TOTEHM ; le geste suivant, lui, replie le TOTEHM. */
+  if(MAIN?.on()) e.stopImmediatePropagation();
+  e.preventDefault(); fermer();});
 
 /* Arrivée depuis next_objective.html en pleine page : #settings ouvre
    directement le Dashboard membre (les réglages y vivent désormais). En
@@ -14117,6 +14791,7 @@ window.addEventListener('touchend',(e)=>{
      revenait à son point de départ**, exactement ce que Wah décrit — et
      symétriquement à droite, par la vision.
      Un geste né sur un contrôle appartient à ce contrôle. */
+  if(MAIN?.on())return;   /* une box en main : le doigt est chez elle, la vue ne change pas dessous */
   if(t0el&&t0el.closest&&t0el.closest('#recto-controls,#member-window,input,textarea,select,[contenteditable]'))return;
   const _ae=document.activeElement;
   if(_ae&&(_ae.tagName==='TEXTAREA'||_ae.tagName==='INPUT'))return;
@@ -14149,6 +14824,7 @@ window.addEventListener('touchend',(e)=>{
   let acc=0, t=0, accV=0, tV=0, froid=0, neuf=false;
   addEventListener('wheel',e=>{
     if(document.body.classList.contains('gate'))return;
+    if(MAIN?.on()){ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) e.preventDefault(); return; }
     /* Même raison qu'au doigt : le pavé a sa propre molette. */
     if(e.target&&e.target.closest&&e.target.closest('#joy'))return;
     if(Math.abs(e.deltaY) > Math.abs(e.deltaX)*1.6){

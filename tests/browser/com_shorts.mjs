@@ -569,6 +569,7 @@ try{
   await pg.locator('#habits [data-open]').first().evaluate(e=>e.click());await pg.waitForTimeout(300);
   ok(await pg.evaluate(()=>!document.getElementById('vmode')&&!document.querySelector('#habits [data-cap],#habits .m-f')),'en lecture : ni bascule, ni fichiers, ni capture');
   ok(!log.rpc.some(r=>r.name==='element_media_list')&&log.rpc.some(r=>r.name==='member_media'&&r.body.p_pseudo==='studio'),'en lecture : MES fichiers ne sont jamais lus — les SIENS (`member_media`)');
+  await pg.keyboard.press('Escape');await pg.waitForTimeout(500);   /* 27/12 — la box en main rentre d'abord */
   await pg.keyboard.press('Escape');await pg.waitForFunction(()=>document.body.classList.contains('gate'),null,{timeout:8000}).catch(()=>{});await pg.waitForTimeout(1500);
   ok(await pg.evaluate(()=>document.body.classList.contains('lv-membre')&&document.getElementById('lv-m-who').textContent==='studio'),'replié : on est dans SON écosystème ([Members] · studio)');
   await pg.click('#lvn-lf');await vers(pg,'g');await pg.waitForTimeout(900);

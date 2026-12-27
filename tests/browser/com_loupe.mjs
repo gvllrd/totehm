@@ -15,7 +15,8 @@ const LU={ok:true,pseudo:'studio',habits:[{t:'Deep practice',is:['focus']}],objs
   repulsions:[{id:71,text:'Put the phone away',is:['focus'],hs:['Deep practice']}],stories:[{id:'w1',text:'Attention is a choice',is:['focus']}],visions:[{id:'v1',text:'A focused life',is:['focus']}]};
 /* Les cinq vues depuis les habitudes : la croix (↑ objectifs, ↓ répulsions, ← sagesse, → visions), on revient au centre entre deux. */
 const TOUR=[['habits',[]],['objectives',['ArrowUp']],['repulsions',['ArrowDown','ArrowDown']],['stories',['ArrowUp','ArrowLeft']],['visions',['ArrowRight','ArrowRight']]];
-const mesure=pg=>pg.evaluate(()=>{const cols=[...document.querySelectorAll('#habits .v-col')];
+/* 27/12 — une box en main passe devant la liste : c'est ELLE qu'on mesure, les autres attendent sous le voile. */
+const mesure=pg=>pg.evaluate(()=>{const main=document.querySelector('#habits .habit.open .v-col'),cols=main?[main]:[...document.querySelectorAll('#habits .v-col')];
   return {vue:(window.__totehm_zone||{}).vue, n:cols.length, l:cols.map(c=>{const l=c.querySelector(':scope > .loupe');if(!l) return 'absente';
     l.scrollIntoView({block:'center'});const b=l.getBoundingClientRect(),cs=getComputedStyle(l);
     if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.3||b.width<12) return 'cachée';

@@ -76,6 +76,8 @@ try{
   check(!x.log.errors.some(e=>e.startsWith('pageerror')),'No runtime errors');await x.ctx.close();
  }
  {const x=await sample();await opened(x);
+  /* 27/12 — le premier Échap remet la box dans le TOTEHM, le second le replie. */
+  await x.pg.keyboard.press('Escape');await x.pg.waitForFunction(()=>!document.querySelector('#habits .habit.open')&&!document.body.classList.contains('gate'));
   await x.pg.keyboard.press('Escape');await x.pg.waitForFunction(()=>document.body.classList.contains('gate')&&!window.__totehm_lv().bouge);
   await enterMember(x);await x.pg.evaluate(h=>location.hash='#element=habit&ref='+encodeURIComponent(h),habit);
   await x.pg.waitForFunction(()=>!document.body.classList.contains('gate')&&!!document.querySelector('#habits .habit.open'));

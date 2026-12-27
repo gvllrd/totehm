@@ -49,8 +49,11 @@ try{
   check(!new URL(x.pg.url()).hash&&!x.log.network.some(u=>String(u).includes(encodeURIComponent(habit))),'The consumed outcome locator contains no Habit text');
   check(!await x.pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),'Native boxes fit this viewport');
   await x.pg.screenshot({path:out+'/habit-'+width+'.png'});
+  /* 27/12 — the box in hand is a layer: Back first puts it back in the TOTEHM, then folds the TOTEHM. */
+  await x.pg.evaluate(()=>window.__tg.backClick());await x.pg.waitForFunction(()=>!document.querySelector('#habits .habit.open'));
+  check(await x.pg.evaluate(()=>window.__tg.back&&!document.body.classList.contains('gate')),'Telegram Back follows the native Escape gesture and puts the box back');
   await x.pg.evaluate(()=>window.__tg.backClick());await x.pg.waitForFunction(()=>document.body.classList.contains('gate')&&!window.__tg.back);
-  check(await x.pg.locator('#habits .habit.open').count()===0,'Telegram Back follows the native Escape gesture and folds the TOTEHM');
+  check(await x.pg.locator('#habits .habit.open').count()===0,'Telegram Back then folds the TOTEHM');
   check(await x.pg.evaluate(()=>!window.__totehm_telegram().back),'At the native home, Telegram Back hides and the client can close normally');
   check(!x.log.errors.some(e=>e.startsWith('pageerror')),'No runtime errors');await x.ctx.close();
  }
