@@ -58,56 +58,121 @@ function creerLocalisation(){
 const localisationClub=creerLocalisation(), localisationPrise=creerLocalisation();
 const positionDepartClub = localisationClub();
 </script>
+<link rel="preload" href="/assets/charte/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://abujjbkbbiumxrokozph.supabase.co" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,700;1,900&family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,900&family=Quantico:wght@400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Jost;src:url(/assets/charte/jost.woff2);font-weight:400 700;font-display:swap}
+/* ══ LA CHARTE — copié de tools/charte.css dans chaque page (jamais importé) ══
+   La référence de marque des quatre plateformes, tenue par totehm.space. Trois proportions : 60 % de noir ; 30 % de matière,
+   de blanc et de gris ; 10 % de couleur, dans l'ombre d'une touche, dans une tranche de lumière ou dans un fil, jamais derrière
+   un mot. La page donne `--skin` (My Vision #36498c, My Story #743169, le TOTEHM #333366) et `--light`, sa lueur. */
+@property --turn{syntax:'<angle>';inherits:false;initial-value:-40deg}
+:root{--navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--gris:#8f8f99;--ligne:#26262c;--say:Futura,'Futura PT',Jost,sans-serif;
+  --r:13px;--touche:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013);--creux:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14}
+/* L'ÉCRIN : la matière de la TOTEHM Card, sa tranche de lumière et sa lueur, dans la couleur du mode. */
+.ecrin{position:relative;padding:24px 18px 22px;border-radius:24px;background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);
+  box-shadow:0 0 0 1px #000,0 2px 0 1px #1b1b20,0 5px 0 1px #09090b,0 30px 80px -26px var(--skin),0 22px 44px #000}
+.ecrin::before{content:'';position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--turn),#ffffff8c,#3a3a42 9%,#1c1c21 32%,var(--light) 47%,#1c1c21 62%,#34343b 88%,#ffffff8c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(min-width:700px){.ecrin{padding:30px 28px 28px}}
+.hint{margin:-6px 0 0;max-width:42ch;font-size:14.5px;color:#a3a3ad;text-align:center;text-wrap:balance;justify-self:center}
+.legal{margin:0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#8f8f99;text-align:center;text-wrap:pretty}
+/* LES TOUCHES : chacune est une petite Card. Noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans
+   l'ombre qu'elle jette. */
+:is(.quiet,.cta,.action,:where(.snap-acts) button){--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:inline-block;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:var(--r);
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#ececf2;font:400 14.5px/1.45 var(--say);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);transition:filter .25s,transform .12s,box-shadow .25s}
+.cta{--key-color:var(--blue);min-height:54px;width:min(100%,320px);padding:11px 22px;color:#fff;font-size:17px;line-height:1.3;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
+:is(.quiet,.cta,.action,:where(.snap-acts) button):active:not(:disabled){transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
+a:is(.cta,.quiet){display:inline-grid;place-content:center}
+:is(.cta,.action):disabled{opacity:.45;cursor:default}
+@media(hover:hover){:is(.quiet,.cta,.action,:where(.snap-acts) button):not(:disabled):hover{filter:brightness(1.22)}}
+/* LA TOUCHE RONDE, seule ou dans un coin. Bleu : avancer, voir, ajouter. Rouge-violet : fermer, retirer. Navy : le TOTEHM, le retour. */
+.rond{--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box;box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .25s,transform .12s}
+.rond svg{width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rond:active{transform:translateY(1px);filter:brightness(1.3)}
+@media(hover:hover){.rond:hover{filter:brightness(1.22)}}
+/* L'ENCADRÉ TOTEHM, immobile : noir, lettres blanches, un cadre à peine levé. */
+.encadre{position:relative;display:grid;place-items:center;width:min(74vw,310px,100vw - 132px);aspect-ratio:527/100;border-radius:2px;background:linear-gradient(172deg,#2b2b31,#151518 34%,#0c0c0e 70%,#18181b);
+  box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #000,0 0 0 1px #050506,0 2px 1px #0009,0 12px 22px -6px #000}
+.encadre::before{content:'';position:absolute;inset:clamp(4px,1.6%,5px);border-radius:1px;background:linear-gradient(178deg,#000,#050506 60%,#09090b);box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
+.encadre svg{position:relative;width:90%;height:90%;fill:none;stroke:#fff;stroke-width:6.2}
+/* L'ILLUSTRATION : un trait, un gris. Elle passe au blanc avec son choix. */
+.ill{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ill .f{stroke-width:.8;opacity:.75}.ill .t{fill:currentColor;fill-opacity:.09;stroke:none}.ill .g{stroke-width:.8;opacity:.5}
+.ill .d{stroke-width:1;stroke-dasharray:3 3}.ill .s{fill:currentColor;fill-opacity:.55;stroke:none}.ill .p{fill:currentColor;fill-opacity:.5;stroke:none}
+.ill .m{stroke-width:9}.ill .q{opacity:.34}
+/* LES SEPT INTENTIONS, aux couleurs de l'arbre : des fils, jamais une surface. Retenus au repos, vifs quand l'œuvre est choisie. */
+.ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
+.i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
+/* ══ fin charte ══ */
+/* ══ LA MATIÈRE — copié de tools/matiere.css dans chaque page (jamais importé) ══
+   Ce qu'un élément déjà nommé prend de la charte sans changer de nom, de place ni de geste.
+   Une FICHE est un écrin : `background:var(--ecrin);border:1.5px solid transparent`, sa lueur dans son ombre.
+   Une TOUCHE : `background:var(--face);border:1px solid transparent;box-shadow:var(--lueur)` ; elle ne donne que sa couleur,
+   `--key-color` : bleu pour avancer, voir, ajouter ; rouge-violet pour fermer, retirer, baisser ; navy pour le TOTEHM et le retour.
+   Un CHOIX est une case, éteinte (`--case`) ou allumée (`--case-on`). Une SAISIE est un creux noir (`--trou`). */
+:root{--ecrin:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,#8f9ad6 72%,#34343b) border-box #000;
+  --case:linear-gradient(172deg,#18181c,#0c0c0e 70%);--case-bord:inset 0 0 0 1px #26262c,inset 0 1px 0 #ffffff14;
+  --case-on:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);--case-on-bord:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px #8f9ad6;
+  --trou:#050506;--trou-bord:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff29;--trou-on:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+:where(button),:where(a),:where(summary),:where(label),:where([role=button]){--key-color:#333366;--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  --face:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;
+  --lueur:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
+/* ══ fin matiere ══ */
 :root{
-  --s1:#0b0b0d;--s2:#15151a;--s3:#212127;--s4:#2e2e36;--r:10px;
-  --mid:#b4b4b9;--lo:#9a9aa0;--dim:#707077;
-  --navy:#333366;--blue:#36498c;--rep:#743169;
+  --s2:#15151a;
+  --mid:#c3c3cc;--lo:#a3a3ad;--dim:#85858e;
   --tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%23333366'/%3E%3Ccircle cx='12' cy='0' r='3' fill='%23000'/%3E%3Ccircle cx='12' cy='24' r='3' fill='%23000'/%3E%3Ccircle cx='0' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='24' cy='12' r='3' fill='%23000'/%3E%3C/svg%3E");
   --q:'Quantico',sans-serif;--mono:'Space Mono',monospace;
   --top:calc(env(safe-area-inset-top,0px));--bot:calc(env(safe-area-inset-bottom,0px));
   --ease:cubic-bezier(.2,.9,.25,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#000;color:var(--mid);font-family:var(--mono);font-size:13px;
-  line-height:1.6;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+html,body{width:100%;height:100%;background:#000;color:var(--mid);font:400 16px/1.5 var(--say);
+  overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+/* Le Club parle en Futura (Jost hors des appareils Apple). Ce qui vient du TOTEHM et la box spatio-temporelle gardent
+   leurs caractères (règle n° 1). */
+:where(.habit,.sdata){font:400 13px/1.6 var(--mono);color:#b4b4b9}
 button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 .hide{display:none!important}
 [hidden]{display:none!important}
 
 /* ══ LE COIN MEMBRE — CONNECT WITH MY TOTEHM seul ; connecté, le nom, qui ramène à COM ══ */
 #who{position:fixed;top:calc(12px + var(--top));left:12px;z-index:96;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-#terms{font:400 8px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-decoration:none;padding:2px 4px}
 #member{position:relative;display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;
-  font-family:var(--q);font-weight:400;font-size:12px;color:#fbd5ca;padding:6px 4px}
+  font-family:var(--q);font-weight:400;font-size:12px;color:#fff;padding:6px 4px}
 #member-txt{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 #who .mc:not(.is-in){max-width:calc(62vw - 40px)!important}
 
 /* ══ LES COMMANDES DE LA VUE SPOTS — tools/spot_front.css ══ */
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select{
-  --k2r-w:30px;--k2r-h:18px;min-height:44px;min-width:48px;padding:6px 2px;touch-action:manipulation}
+  --k2r-w:34px;--k2r-h:18px;height:44px;min-width:48px;padding:6px 2px 0;gap:6px;justify-content:flex-start;touch-action:manipulation}
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select :is(.k2k,.k2l){pointer-events:none}
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select[aria-pressed="false"] .k2l{opacity:1}
-:where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select .k2k{
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.8),0 3px 0 #09090d,0 5px 6px rgba(0,0,0,.55)}
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{
-  transform:translateY(3px) scaleY(.82);filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition-duration:.04s}
+  transform:translateY(3px);filter:brightness(1.35);box-shadow:0 1px 5px -1px var(--key-color);transition-duration:.04s}
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
 #rdr-flt{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:var(--spot-flt-z,4);
   display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
 #rdr-flt .k2r{pointer-events:auto}
 #rdr-flt:has([aria-expanded="true"]){z-index:var(--spot-flt-open-z,9)}
-#rdr-flt .k2r:is(.is-on,[aria-expanded="true"]):not(:active,.is-press,.is-tap) .k2k{filter:brightness(1.25)}
+#rdr-flt .k2r:is(.is-on,[aria-expanded="true"]):not(:active,.is-press,.is-tap) .k2k{--key-color:var(--blue,#36498c);filter:brightness(1.35)}
 #rdr-mode{position:absolute;z-index:var(--spot-mode-z,6);left:50%;translate:-50% 0;
   bottom:calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 20px)}
-#rdr-mode .k2l{display:flex;gap:8px}
-#rdr-flt .k2l,#rdr-mode .k2l span{color:#8a8a92!important;text-decoration:none!important}
-#rdr-mode [aria-pressed="false"] .spot-mode-primary,#rdr-mode [aria-pressed="true"] .spot-mode-grid{font-weight:700}
+/* Très peu de hauteur : SELECT descend sous le libellé de Refine. */
+@media(max-height:350px) and (orientation:landscape){#rdr-mode{bottom:calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 4px)}}
+/* SELECT porte les deux modes : le choisi est blanc, l'autre recule. */
+#rdr-mode .k2l{display:flex;gap:9px}
+#rdr-flt .k2l{color:#d0d0d8!important;text-decoration:none!important}
+#rdr-mode .k2l span{color:#8a8a92!important;text-decoration:none!important;transition:color .2s}
+#rdr-mode [aria-pressed="false"] .spot-mode-primary,#rdr-mode [aria-pressed="true"] .spot-mode-grid{color:#fff!important;font-weight:600}
 #rdr-plus{position:absolute;inset:0 0 auto;z-index:var(--spot-add-z,6);pointer-events:none;padding-bottom:0}
 #rdr-plus .tl-add{pointer-events:auto}
 body.rdr-grid #rdr-plus{display:none}
@@ -117,25 +182,25 @@ body.rdr-grid #rdr-plus{display:none}
 @media(min-width:700px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
 @media(min-width:1200px){.spot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .spot-grid .tl{border-radius:50%}
-.spot-grid .tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.04);
-  outline:1px dashed rgba(255,255,255,.3);outline-offset:-9px;color:#fff}
-.spot-grid .tl-add-plus{display:block;font:400 30px/1 'Space Mono',monospace;transform:translateY(-2px)}
+.spot-grid .tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(90% 80% at 50% 6%,#c8c8e02b,#c8c8e00f 60%,#c8c8e008);
+  box-shadow:inset 0 1px 0 #ffffff24,0 18px 40px -18px var(--navy,#333366);outline:1px dashed rgba(255,255,255,.34);outline-offset:-9px;color:#fff;transition:filter .2s,outline-color .2s}
+.spot-grid .tl-add-plus{display:block;font:400 34px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);transform:translateY(-2px)}
 .spot-grid .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;
   text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
 #rdr-g-f .spot-grid .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
-.spot-grid .tl-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;background:rgba(255,255,255,.14)}
+.spot-grid .tl-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;filter:brightness(1.5)}
 @media(max-height:520px) and (orientation:landscape){
   #rdr-plus .tl-add{width:min(100%,max(88px,100dvh - 151px));justify-self:start}
 }
 @media(hover:hover){
-  .spot-grid .tl-add:hover{background:rgba(255,255,255,.1)}
+  .spot-grid .tl-add:hover{outline-color:#fff;filter:brightness(1.3)}
   .spot-grid .tl:not(.tl-add){transition:transform .22s ease,box-shadow .22s ease}
   .spot-grid .tl:not(.tl-add):hover{transform:scale(1.06);z-index:2}
 }
 @media(prefers-reduced-motion:reduce){.spot-grid .tl:not(.tl-add){transition:none;transform:none}}
-.spot-location.k2{--k2-d:40px;--joy-vue:#33333a;translate:-50% -50%}
+.spot-location.k2{--k2-d:40px;--joy-vue:var(--blue,#36498c);translate:-50% -50%}
 .spot-location>img{pointer-events:none;transition:transform .12s ease}
-.spot-location:is(:active,.is-press,.is-tap)>img{transform:translateY(4px);transition-duration:.035s}
+.spot-location:is(:active,.is-press,.is-tap)>img{transform:translateY(2px);transition-duration:.035s}
 .spot-location[aria-busy="true"]>img{opacity:.45}
 @media(prefers-reduced-motion:reduce){.spot-location>img,.spot-location::before{transition:none}}
 /* ══ fin LES COMMANDES DE LA VUE SPOTS ══ */
@@ -143,8 +208,8 @@ body.rdr-grid #rdr-plus{display:none}
 .club-front{--spot-flt-z:95;--spot-mode-z:95;--spot-add-z:93}
 #club-disc{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:max(12px,env(safe-area-inset-right));z-index:95;
   min-width:48px;min-height:44px;padding:4px;justify-content:center;touch-action:manipulation}
-#rdr-say{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 102px);left:10px;right:10px;z-index:91;text-align:center;margin:0;
-  font:400 9px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+#rdr-say{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 102px);left:14px;right:14px;z-index:94;text-align:center;margin:0;
+  font:400 14px/1.35 var(--say);color:#c3c3cc;text-shadow:0 0 8px #000,0 0 2px #000;text-wrap:balance;pointer-events:none}
 body:is(.is-detail,.is-nspot,.is-sf,.is-dc) :is(#rdr-mode,#rdr-flt,#rdr-plus,#club-disc,#who,#rdr-say){
   opacity:0;visibility:hidden;pointer-events:none}
 #cmp,#rdr-down,#rdr-list{display:none!important}
@@ -158,14 +223,29 @@ body:is(.is-detail,.is-nspot,.is-sf,.is-dc) :is(#rdr-mode,#rdr-flt,#rdr-plus,#cl
 body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(112px + var(--top));z-index:90;pointer-events:none;
   background:linear-gradient(#000 52%,rgba(0,0,0,0));opacity:0;transition:opacity .25s ease}
 body.rdr-grid::before,body.is-scrolled::before{opacity:1}
-.rd-top{position:relative;height:100dvh;min-height:340px}
+/* et sous la touche Radar · Grid, le même fondu : les tuiles descendent dans le noir */
+body::after{content:'';position:fixed;inset:auto 0 0;height:calc(234px + var(--bot));z-index:90;pointer-events:none;
+  background:linear-gradient(#0000,#000d 46%,#000 78%);opacity:0;transition:opacity .25s ease}
+body.rdr-grid::after{opacity:1}
+/* Téléphone couché : devant le cadran, SELECT garde sa place et son libellé passe à sa gauche ; sur la grille, un voile noir
+   tient derrière la touche seule et les tuiles restent entières. */
+@media(max-height:500px) and (orientation:landscape){
+  #rdr-mode [aria-pressed="false"] .k2l{position:absolute;right:100%;top:8px;pointer-events:auto}
+  body.rdr-grid::after{content:none}
+  body.rdr-grid #rdr-mode::before{content:'';position:absolute;z-index:-1;inset:-16px -44px;pointer-events:none;background:radial-gradient(closest-side,#000d 45%,#0000)}
+}
+/* LA LUMIÈRE DU RADAR naît au bord du cadran et s'éteint dans le noir, bleue puis navy, comme l'air autour de la Terre.
+   Le moteur donne le centre et le rayon (`--rd-x`, `--rd-y`, `--rd-r`). */
+.rd-top{position:relative;height:100dvh;min-height:340px;
+  background:radial-gradient(circle calc(var(--rd-r,0px)*1.7) at var(--rd-x,50%) var(--rd-y,50%),transparent 57.5%,color-mix(in srgb,#8f9ad6 38%,transparent) 59.2%,color-mix(in srgb,var(--blue) 30%,transparent) 66%,color-mix(in srgb,var(--navy) 15%,transparent) 82%,transparent)}
+.rd-map{background:radial-gradient(circle calc(var(--terre-r,0px)*1.55) at var(--terre,50% 50%),transparent 62%,color-mix(in srgb,#8f9ad6 46%,transparent) 64.6%,color-mix(in srgb,var(--blue) 30%,transparent) 72%,color-mix(in srgb,var(--navy) 12%,transparent) 86%,transparent)}
 #canvas,.rd-map{position:absolute;inset:0;width:100%;height:100%}
 #canvas{display:block;pointer-events:none}
-#rdr-position{position:absolute;translate:-50% -50%;pointer-events:none}
+#rdr-position{position:absolute;translate:-50% -50%;pointer-events:none;border-radius:50%;box-shadow:0 0 0 5px #33336638,0 0 22px 4px #8f9ad666}
 #rdr-position:not([hidden]) ~ #radar-empty{margin-top:15px}
 #radar-zone{position:absolute;clip-path:circle(50%);touch-action:none}
 #rdr-choix-carte{position:fixed;inset:0;z-index:99;background:#000}
-#rdr-pique{position:absolute;top:calc(18px + var(--top));left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px}
+#rdr-pique{position:absolute;top:calc(18px + var(--top));left:50%;transform:translateX(-50%);white-space:nowrap}
 .rd-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #rdr-base{filter:grayscale(1) invert(1) brightness(.72);pointer-events:none}
 #rdr-map{touch-action:none;cursor:grab}
@@ -173,27 +253,29 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 #rdr-locate{position:absolute;z-index:3;left:var(--loc-x,82%);top:var(--loc-y,75%);translate:-50% -50%;
   touch-action:manipulation}
 #rdr-loc-note{position:absolute;z-index:3;left:clamp(74px,var(--loc-x,80%),calc(100% - 74px));top:calc(var(--loc-y,75%) - 37px);
-  translate:-50% -50%;pointer-events:none;color:#d8d8e0;font-size:10px;background:#08080b;padding:2px 5px}
+  translate:-50% -50%;pointer-events:none;color:#dcdce4;font-size:14px;text-shadow:0 0 8px #000,0 0 2px #000}
 #rdr-loc-note:empty{display:none}
-#rdr-map-credit{position:absolute;right:6px;bottom:0;background:#000;color:#b8b8c2;padding:3px 5px;font-size:9px}
-#rdr-map-credit a{color:inherit}
+#rdr-map-credit{position:absolute;right:8px;bottom:2px;color:#a3a3ad;font-size:12px;text-shadow:0 0 6px #000}
+#rdr-map-credit a{color:inherit;text-decoration:none}
 #rdr-map-note{position:absolute;right:8px;bottom:max(8px,var(--bot));z-index:1;margin:0;
-  padding:4px 6px;background:#000;color:#d9d9e2;font:400 11px/1.4 var(--mono);pointer-events:none}
+  padding:4px 6px;color:#dcdce4;font:400 14px/1.4 var(--say);text-shadow:0 0 8px #000,0 0 2px #000;pointer-events:none}
 #rdr-map-note:empty{display:none}
 #radar-tools{display:contents}
 #radar-tools:not(.is-placed)>*{visibility:hidden}
 #cmp,#rdr-here,#rdr-down{position:absolute;z-index:5}
 #cmp,#rdr-down{translate:-50% 0}
-#cmp{font-size:8px;line-height:1.6;text-align:center;white-space:nowrap;min-height:42px}
+#cmp{text-align:center;white-space:nowrap;min-height:42px}
 #rdr-down{min-height:37px;white-space:nowrap;text-align:center}
-.empty{position:absolute;left:0;right:0;top:46%;padding:0 28px;text-align:center;font-size:10px;line-height:1.7;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.empty{position:absolute;left:0;right:0;top:46%;padding:0 28px;text-align:center;font:400 16px/1.5 var(--say);color:#c3c3cc;text-wrap:balance}
+.empty::first-letter{text-transform:uppercase}
+@media(max-width:360px){.empty{padding:0 10px;font-size:14px;line-height:1.4}}
 /* SOUS LE RADAR : les spots autour de moi, du plus proche au plus loin */
 #rdr-list{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px calc(90px + var(--bot))}
 #rdr-list:empty{display:none}
 #rdr-list .sfl{width:min(92vw,520px)}
 .rl{width:min(92vw,520px);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rl .sdata{margin-top:4px}
-.rl:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.rl:focus-visible{outline:1px solid #fff;outline-offset:3px}
 /* La grille suit le format circulaire des spots de Totehm. */
 .tl{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--s2);border-radius:50%;overflow:hidden;cursor:pointer;
   display:block;width:100%;text-align:left;-webkit-tap-highlight-color:transparent}
@@ -207,34 +289,35 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .tl-bx .habit .tick{display:none}
 .tl-bx .habit .h-body{padding:3px 0;background:none;text-align:center}
 .tl-bx .v-name{font:400 clamp(12px,3.8vw,16px)/1.15 Quantico,sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tl-kin{font:700 clamp(10px,2.7vw,12px)/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#eeeef4}
-.tl-kin{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9c9d6}
+/* la parenté, écrite dans la photo : le mot seul, porté par une ombre noire, sans fond */
+.tl-kin{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 clamp(12px,3.2vw,14px)/1.3 var(--say);color:#fff;text-shadow:0 0 3px #000,0 0 9px #000}
+.tl-kin::first-letter{text-transform:uppercase}
 .tl-meta{position:absolute;top:13%;left:50%;translate:-50% 0;display:flex;flex-direction:column;
   align-items:center;text-align:center;gap:3px;max-width:75%}
-.tl-kin{background:rgba(5,5,8,.88);padding:3px 6px}
 .tl:not(.tl-add) .tl-v{top:21%;right:16%}
-.tl:focus-visible{outline:2px solid #fff;outline-offset:2px}
-/* ══ LES PANNEAUX (filtre, prise) — le format de la vue de droite de totehm.com : ancrés en HAUT, sous le logo,
-   une question par groupe, la puce grise ajustée à son mot, son sens en petit dessous ══ */
-.sf{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;gap:9px;
+.tl:focus-visible{outline:1px solid #fff;outline-offset:3px}
+/* ══ LES PANNEAUX (Refine, prise) — ceux de la vue de droite de totehm.com : ancrés en HAUT, noirs, la lumière du TOTEHM
+   qui descend du haut, une question par groupe, une case par réponse et son sens en petit dessous ══ */
+.sf{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;gap:9px;
+  background:radial-gradient(min(680px,130vw) 420px at 50% -90px,color-mix(in srgb,var(--blue) 46%,transparent),color-mix(in srgb,var(--navy) 26%,transparent) 46%,transparent) no-repeat #000;
   padding:calc(70px + var(--top)) 14px calc(34px + var(--bot));overflow-y:auto;overscroll-behavior:contain}
 .sfg{width:min(92vw,420px);display:flex;flex-direction:column;gap:5px}
-.sfl{font:700 8.5px/1.3 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#6d6d74;margin:0}
-.sfr{display:flex;flex-wrap:wrap;gap:5px}
+.sfl{font:400 15px/1.35 var(--say);color:#a3a3ad;margin:0}
+.sfl::first-letter{text-transform:uppercase}
+.sfr{display:flex;flex-wrap:wrap;gap:8px}
 .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 .sfb{cursor:pointer;width:min(92vw,420px)}
-.sfb.is-on{filter:brightness(1.35);text-decoration:underline;text-underline-offset:3px}
-.sfb:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
 /* 14/11 — UNE HABIT PRIVÉE NE SE PREND PAS ICI (Wah) : grisée, non sélectionnable, et un bouton pour
    l'ouvrir à mes abonnés. La box garde son rendu natif (règle n° 1) : c'est l'OPACITÉ qui dit l'état,
    jamais une peau réinterprétée. */
 .sfb.is-off{cursor:default}
 .sfb.is-off>.tb,.sfb.is-off>*:not(.sfb-act){opacity:.42;filter:saturate(.5);pointer-events:none}
-.sfb-act{margin-top:4px}
-.sfc{border:0;border-radius:10px;padding:8px 11px;background:#1f1f24;color:#b0b0b0;cursor:pointer;
-  font:400 11.5px/1.3 var(--mono);text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
-.sfc.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.sfc:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.sfb-act{margin-top:6px}
+.sfc{border:0;border-radius:var(--r);padding:9px 15px;background:var(--case);box-shadow:var(--case-bord);color:#c3c3cc;cursor:pointer;
+  font:400 15px/1.3 var(--say);text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
+.sfc::first-letter{text-transform:uppercase}
+.sfc.is-on{background:var(--case-on);color:#fff;box-shadow:var(--case-on-bord)}
+.sfc:focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
 .sfa{justify-content:space-between;margin-top:6px}
 /* 24/11 (Wah) : le REFINE centré comme celui de totehm.com — titres, puces, boxes, ALL · CLOSE au milieu, et les
    intentions une par une, verticalement (la prise de spot garde sa colonne). */
@@ -243,23 +326,27 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 #rdr-sf .sfbx{align-items:center;text-align:start}   /* le centrage s'arrête AU BORD des boxes : leur rendu natif (règle n° 1) */
 #rdr-sf .ns-c{align-items:center}
 #rdr-sf .sfa{justify-content:center;gap:10px}
-.ns-c{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
-.ns-c small{font-size:9px;letter-spacing:.04em;color:#8a8a92}
-.ns-c.is-on small{color:#b8b8c2}
-.ns-tag{display:inline-block;padding:8px 2px;font:400 11.5px/1.3 var(--mono);color:#b8b8c2}
-.ns-def{margin:0;font:400 10.5px/1.55 var(--mono);color:#8a8a92;max-width:54ch}
-.ns-note-g{color:#b8b8c2}
-.ns-adr{display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%}
-.ns-adr .ns-adrin{flex:1 1 160px;min-width:0;background:#1f1f24;border-radius:10px;padding:9px 11px}
-.ns-hits{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:4px}
-.ns-hit{display:block;width:100%;text-align:left;border:0;border-radius:9px;padding:9px 11px;background:#1f1f24;
-  color:#b0b0b0;font:400 11px/1.4 var(--mono);cursor:pointer}
-.ns-hit.is-on{background:#3a3a42;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.ns-hit:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.ns-in{border:0;outline:0;color:#fff;font-family:var(--q);font-size:13px;color-scheme:dark}
-.ns-in:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.ns-min{width:76px}
-.ns-mot,.ns-place{width:100%;resize:none}
+.ns-c{display:inline-block}
+.ns-c small{display:block;margin-top:2px;font-size:13px;color:#a3a3ad}
+:is(.ns-c small,.ns-tag,.ns-def,.lv-note,.note,.chip,.sf-reset,#rdr-say)::first-letter{text-transform:uppercase}
+.ns-c.is-on small{color:#c3c3cc}
+.ns-tag{display:inline-block;padding:8px 2px;font:400 15px/1.3 var(--say);color:#c3c3cc}
+.ns-def{margin:0;font:400 14px/1.5 var(--say);color:#a3a3ad;max-width:46ch;text-wrap:pretty}
+.ns-note-g{color:#c3c3cc}
+.ns-adr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.ns-adr .ns-adrin{flex:1 1 160px;min-width:0}
+.ns-hits{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}
+.ns-hit{display:block;width:100%;text-align:left;border:0;border-radius:var(--r);padding:11px 15px;background:var(--case);box-shadow:var(--case-bord);
+  color:#c3c3cc;font:400 14.5px/1.4 var(--say);cursor:pointer}
+.ns-hit.is-on{background:var(--case-on);color:#fff;box-shadow:var(--case-on-bord)}
+.ns-hit:focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
+.ns-in{border:0;outline:0;color:#fff;background:var(--trou);box-shadow:var(--trou-bord);font-family:var(--say);font-size:16px;color-scheme:dark}
+.ns-in::placeholder{color:#85858e}
+.ns-in:focus{background:#0e0e11;box-shadow:var(--trou-on)}
+.ns-min{width:92px}
+.ns-place{width:100%;resize:none}
+.ns-mot{width:100%;resize:vertical;cursor:text;line-height:1.45;font-family:var(--q);
+  white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;text-overflow:clip}
 .ns-note:empty{display:none}
 @media(hover:hover){.ns-hit:hover,.sfc:hover{color:#fff}.sfb:hover .h-body{filter:brightness(1.18)}}
 
@@ -283,70 +370,77 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 @media(max-width:700px){.habit .tick{width:2px}}
 .sd-tag.sd-aud{display:inline-flex;align-items:center;gap:5px}
 .sd-aud .audb{min-width:0;min-height:0;color:inherit}
-.by{display:flex;align-items:center;gap:7px;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lo)}
-.tname{display:inline-block;width:fit-content;font-family:var(--q);font-weight:400;font-size:13px;color:#fbd5ca;background:var(--navy);
-  border:0;border-radius:0;padding:6px 10px;line-height:1.5;cursor:pointer;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.by{display:flex;align-items:center;gap:9px;margin-top:8px;font:400 15px/1.3 var(--say);color:#c3c3cc}
+.by>span::first-letter{text-transform:uppercase}
+.by>span{display:inline-block;color:#fff;text-shadow:0 0 3px #000,0 0 10px #000}
+.tname{display:inline-block;width:fit-content;font-family:var(--q);font-weight:400;font-size:14px;color:#fff;background:var(--navy);
+  border:0;border-radius:0;padding:6px 11px;line-height:1.5;cursor:pointer;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
 .acts-note{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .acts-note[hidden]{display:none}
-.btn{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--s3);
-  border:none;border-radius:var(--r);padding:8px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;width:fit-content}
-.btn:disabled{opacity:.35;cursor:default}
-.chip{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--lo);background:var(--s2);border:none;
-  border-radius:var(--r);padding:6px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left;width:fit-content}
-.note{font-size:10px;letter-spacing:.08em;color:var(--lo)}
-.note.no{color:#E24B4A}
+.btn{--key-color:var(--blue);min-height:44px;padding:8px 17px;border:0;border-radius:var(--r);background:none;font:400 15.5px/1.3 var(--say);color:#ececf2;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;width:fit-content}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{min-height:44px;padding:9px 16px;border:1px solid transparent;border-radius:var(--r);background:var(--face);box-shadow:var(--lueur);font:400 15px/1.3 var(--say);color:#ececf2;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left;width:fit-content;transition:filter .25s}
+.chip:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.note{font:400 14px/1.45 var(--say);color:#c3c3cc}
+.note.no{color:#e9c3e2}
 .portrait-media{position:relative;aspect-ratio:9/16;background:#000;overflow:hidden}
 .portrait-media>video,.portrait-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:block}
 .video-status{position:absolute;top:44%;left:12px;right:12px;text-align:center;pointer-events:none}
 .mini.is-off,.v-frq.is-off{opacity:.3;filter:grayscale(1);text-decoration:line-through}
 
 /* ══ AUDIENCE — copié depuis tools/audience_ui.css (13/10) ══ */
-.aud{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.aud button{display:inline-flex;align-items:center;gap:6px;font:700 10px/1 'Space Mono',monospace;letter-spacing:.08em;color:#9a9aa0;background:#15151a;border:none;border-radius:10px;padding:7px 9px;cursor:pointer;width:auto}
-.aud button.is-on{background:#2e2e36;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.aud svg,.audb svg{width:12px;height:12px;flex:0 0 auto}
-.audb{display:inline-flex;align-items:center;justify-content:center;color:#9a9aa0;min-width:20px;min-height:20px}
+.aud{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.aud button{display:inline-flex;align-items:center;gap:7px;min-height:40px;font:400 14px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#b9b9c3;background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne,#26262c),inset 0 1px 0 #ffffff14;border:none;border-radius:var(--r,13px);padding:8px 13px;cursor:pointer;width:auto}
+.aud button.is-on{background:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);color:#fff;box-shadow:inset 0 0 0 1.5px #f2f2f4}
+.aud svg,.audb svg{width:15px;height:15px;flex:0 0 auto}
+.audb{display:inline-flex;align-items:center;justify-content:center;color:#a3a3ad;min-width:20px;min-height:20px}
 @media(hover:hover){.aud button:hover,.audb:hover{color:#fff}}
 /* ══ fin AUDIENCE ══ */
 
 /* Les panneaux reprennent le rail du Refine. */
-#rdr-sf{background:#000;gap:14px;padding-top:calc(14px + var(--top))}
-.k2.sf-close{align-self:flex-end;--k2-d:42px;color:#8585a0}
+#rdr-sf{gap:14px;padding-top:calc(14px + var(--top))}
+.k2.sf-close{align-self:flex-end}
 .sf-nav{width:min(100%,470px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 @media(max-width:500px){.sf-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sf-nav button,.sf-page .sfc,#detail .btn{border:0;border-radius:0;
-  color:#c5c5d1;min-height:40px;padding:6px 7px;cursor:pointer;touch-action:manipulation}
-.sf-nav button{min-height:44px;font:700 10px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase}
-.sf-nav button[aria-pressed="true"],.sf-page .sfc.is-on{color:#fff}
+.sf-nav button,.sf-page .sfc,#detail .btn{border:0;cursor:pointer;touch-action:manipulation}
+.sf-nav button{min-height:46px;min-width:0;padding:7px 5px;color:#c3c3cc;font:400 14px/1.2 var(--say)}
+.sf-nav button::first-letter{text-transform:uppercase}
+.sf-nav button[aria-pressed="true"]{color:#fff}
 .sf-nav button:active,.sf-page .sfc:active,#detail .btn:active{transform:translateY(2px)}
 .sf-page{display:flex;flex-direction:column;align-items:center;gap:9px;width:min(100%,470px)}
 .sf-page .sfr{justify-content:center}
-.sf-page .sfl{color:#a7a7b6}
-.sf-page .sfc{padding-inline:10px}
-.sf-reset{margin-top:8px;background:none;color:#b4b4c0;border:0;padding:8px;cursor:pointer;font:400 10px/1 var(--mono);text-transform:uppercase}
+.sf-page .sfl{color:#c3c3cc}
+.sf-reset{margin-top:10px;min-height:44px;background:none;color:#a3a3ad;border:0;padding:8px 14px;cursor:pointer;font:400 15px/1.3 var(--say)}
+.sf-reset:focus-visible{outline:1px solid #fff;outline-offset:-3px;color:#fff}
 /* ══ L'INVITATION AU SPOT — tools/spot_pass.css ══ */
-/* ══ LE PASS D'UN SPOT · 23/11 ══ une feuille noire posée au centre : le pass de l'abonné, ou les passes du créateur.
+/* ══ LE PASS D'UN SPOT · 23/11 ══ un écrin posé au centre : le pass de l'abonné, ou les passes du créateur.
    z-index 420 : au-dessus de la visionneuse d'un spot ouvert par lien sur totehm.com (`#vx`, 410). */
-#spass{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82)}
+#spass{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:16px;background:#000d}
 #spass[hidden]{display:none}
-#spass .sp-c{width:min(92vw,380px);max-height:86dvh;overflow-y:auto;background:#0b0b0e;border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-#spass .sp-k{font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#8a8a92;margin:0}
-#spass .sp-n{font:400 26px/1.1 'Quantico',sans-serif;color:#fbd5ca;margin:0;word-break:break-word}
-#spass .sp-h{font:400 14px/1.4 'Quantico',sans-serif;color:#fff;margin:0}
-#spass .sp-code{font:700 34px/1 'Space Mono',monospace;letter-spacing:.3em;color:#fff;margin:4px 0 0 .3em}
-#spass .sp-p{font:400 10.5px/1.5 'Space Mono',monospace;color:#b8b8c2;margin:0}
-#spass .sp-l{width:100%;display:flex;flex-direction:column;gap:6px}
-#spass .sp-r{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#16161b;border-radius:12px;padding:8px 8px 8px 12px}
-#spass .sp-r b{font:400 15px/1.2 'Quantico',sans-serif;color:#fff;font-weight:400}
-#spass .sp-r i{font:400 10px/1 'Space Mono',monospace;font-style:normal;letter-spacing:.2em;color:#8a8a92}
-#spass .sp-f{display:flex;gap:6px;width:100%}
-#spass .sp-f input{flex:1;min-width:0;border:0;border-radius:10px;background:#1f1f24;color:#fff;padding:9px 12px;font:700 14px/1.2 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase}
-#spass button:not(.side-close){border:0;border-radius:10px;background:#1f1f24;color:#fff;cursor:pointer;padding:8px 12px;font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+#spass .sp-c{width:min(92vw,390px);max-height:86dvh;overflow-y:auto;scrollbar-width:none;border:1px solid transparent;border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;
+  background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,#8f9ad6 72%,#34343b) border-box;
+  box-shadow:0 0 0 1px #000,0 30px 80px -26px var(--navy,#333366),0 22px 44px #000;font-family:var(--say,Futura,'Futura PT',Jost,sans-serif)}
+#spass .sp-k{font:400 15px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#a3a3ad;margin:0}
+#spass .sp-k::first-letter,#spass button:not(.side-close)::first-letter{text-transform:uppercase}
+#spass .sp-n{font:400 28px/1.1 'Quantico',sans-serif;color:#fff;margin:0;word-break:break-word}
+#spass .sp-h{font:400 17px/1.4 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#fff;margin:0;text-wrap:balance}
+#spass .sp-code{font:400 40px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.24em;color:#fff;margin:6px 0 2px .24em}
+#spass .sp-p{font:400 14px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#b8b8c2;margin:0;text-wrap:balance}
+#spass .sp-l{width:100%;display:flex;flex-direction:column;gap:8px}
+#spass .sp-r{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne,#26262c),inset 0 1px 0 #ffffff14;border-radius:var(--r,13px);padding:8px 8px 8px 14px}
+#spass .sp-r b{font:400 16px/1.2 'Quantico',sans-serif;color:#fff;font-weight:400}
+#spass .sp-r i{font:400 14px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.14em;color:#a3a3ad}
+#spass .sp-f{display:flex;gap:8px;width:100%}
+#spass .sp-f input{flex:1;min-width:0;min-height:46px;border:0;border-radius:var(--r,13px);background:#050506;box-shadow:var(--creux,inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14);color:#fff;padding:9px 14px;font:400 18px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:.14em;text-transform:uppercase}
+#spass .sp-f input:focus{outline:none;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+#spass button:not(.side-close){--key-color:var(--blue,#36498c);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);min-height:40px;border:1px solid transparent;border-radius:var(--r,13px);color:#ececf2;cursor:pointer;padding:8px 15px;font:400 14.5px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
 #spass .side-close{position:sticky;top:0;z-index:1;flex:none;align-self:flex-end;margin:-10px -6px -8px 0}
-#spass button.is-sur{background:var(--rep);color:#fff}
-#spass button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+#spass button.is-sur{--key-color:var(--rep,#743169);color:#fff}
+#spass button:not(.side-close):focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
 /* ══ fin L'INVITATION AU SPOT ══ */
 /* ══ LES TOUCHES D'UN SPOT — tools/spot_card.css ══ */
 :root{--spot-data-radius:16px}
@@ -355,7 +449,7 @@ body.rdr-grid::before,body.is-scrolled::before{opacity:1}
 .sd-row:empty{display:none}
 .sd-tag{font:400 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b4b4b9;background:#15151a;
   border-radius:10px;padding:3px 8px;font-variant-numeric:tabular-nums;text-decoration:none}
-a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+a.sd-tag{color:#fff}
 .sd-say{margin:0;font:400 13px/1.45 'Quantico',sans-serif;color:#fff;
   min-width:0;max-height:min(12em,20dvh);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
 .sd-say:focus-visible{outline:1px solid var(--rail-color,#626286);outline-offset:2px}
@@ -378,14 +472,15 @@ a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255
    « disposées comme les touches d'une PlayStation » : le LOSANGE, calé à droite. △ en haut SHARE (vert, Love
    `#639922`) · ○ à droite DELETE (rouge-violet `#743169`) — TAKE sur le spot d'un autre · ✕ en bas GO (blanc) ·
    □ à gauche PASS(ES) (jaune, Enrich `#fcbe21`). CALENDAR (un spot à venir) se tient à gauche du losange. Une place
-   sans touche reste vide, comme sur la manette. Armée (« delete? »), la touche prend le rouge-violet.
-   LA COULEUR DE LA VUE (« à la manière des touches du TOTEHM en fonction des vues ») : le relief des touches lit
+   sans touche reste vide, comme sur la manette. Armée (« delete? »), son ombre passe au rouge-violet.
+   LA COULEUR DE LA VUE (« à la manière des touches du TOTEHM en fonction des vues ») : l'ombre des touches lit
    `--spot-vue`, comme le manche du TOTEHM lit `--joy-vue` (habitudes navy · objectifs bleu · répulsions rouge-violet) ;
    un spot montre une box Habit, donc navy. Une autre vue n'a qu'à poser `--spot-vue` sur `.spot-actions`. */
 .spot-key.k2r{--k2r-w:40px;--k2r-h:40px;flex:none;min-width:52px;gap:6px;touch-action:manipulation}
 .spot-key.k2r>.paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--spot-vue,#0b0b0b)}
 .spot-key>.paper-key>svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.spot-key.k2r .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.spot-key.k2r .k2l{color:#ececf2;font-size:12.5px;line-height:10px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.spot-key.k2r .k2l::first-letter{text-transform:uppercase}
 .spot-key[data-go]>.paper-key{color:#fff}
 .spot-key[data-share]>.paper-key{color:#639922}
 .spot-key:is([data-pass],[data-passes])>.paper-key{color:#fcbe21}
@@ -393,7 +488,6 @@ a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255
 .spot-key.is-sur>.paper-key{--joy-vue:#743169;color:#d698bb}
 .spot-key.k2r.is-sur .k2l{color:#d698bb}
 .spot-key:focus-visible{outline:none}
-.spot-key:focus-visible>.paper-key{filter:brightness(1.65)}
 .spot-key:disabled{opacity:.45;cursor:default}
 .spot-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
 /* LE LOSANGE (Wah, 02/12 : « remonte SHARE et descends GO pour faire plus losange ») : 3 colonnes et 3 rangées de
@@ -405,9 +499,11 @@ a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255
   grid-template-areas:". . h ." "ics g . d" ". . b ."}
 /* SA BOX (Wah : « à la manière de la box, une box noire transparente aux formes fluides et rondes ») : un disque noir
    translucide et flouté sous les quatre touches — le média passe dessous et les couleurs restent lisibles. Il tient
-   dans les 12 px d'air de la rangée (192 px : les touches et leurs mots y laissent 12 px au bord). CALENDAR reste dehors. */
+   dans les 12 px d'air de la rangée (192 px : les touches et leurs mots y laissent 12 px au bord). CALENDAR reste dehors.
+   Son bord se fond : sur la lueur d'une fiche il ne dessine aucun contour. */
 .spot-actions:has(>.spot-key)::before{content:"";grid-area:1/2/4/5;align-self:stretch;justify-self:stretch;margin:-12px;
   z-index:-1;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  -webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);
   pointer-events:none}
 .spot-actions>.spot-key{justify-self:center}
 .spot-actions>.spot-key[data-share]{grid-area:h}
@@ -432,9 +528,11 @@ a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255
 .dt-feed{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;
   touch-action:pan-y;scrollbar-width:none}
 .dt-feed::-webkit-scrollbar{display:none}
-.dt-s{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
-#detail .portrait-media{position:absolute;inset:calc(60px + var(--top)) 0 calc(22px + var(--bot));aspect-ratio:auto}
-#detail .portrait-media :is(img,video){object-fit:contain;object-position:50% 0}
+/* Sous le média, la lumière de la Habit : navy, elle monte de sa box et s'éteint dans le noir. */
+.dt-s{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;
+  background:radial-gradient(min(700px,140vw) 420px at 50% calc(100% - 130px - var(--bot)),color-mix(in srgb,var(--blue) 30%,transparent),color-mix(in srgb,var(--navy) 24%,transparent) 44%,transparent) no-repeat}
+#detail .portrait-media{position:absolute;inset:calc(60px + var(--top)) 0 calc(22px + var(--bot));aspect-ratio:auto;background:none}
+#detail .portrait-media :is(img,video){object-fit:contain;object-position:50% 0;background:none}
 .dt-info{position:absolute;left:50%;bottom:calc(20px + var(--bot));transform:translateX(-50%);
   width:min(calc(100% - 26px),520px);max-height:calc(100% - 90px - var(--top) - var(--bot));overflow:auto;
   scrollbar-width:thin;display:flex;flex-direction:column;gap:7px}
@@ -447,8 +545,8 @@ a.sd-tag{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255
 #detail .spot-data+.habit{margin-top:-3px}
 #detail .by{margin:0;justify-content:center}
 #detail .acts-note{justify-content:center;text-align:center;margin:0}
-#detail .btn:focus-visible,.sf-nav button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.k2.dt-close{position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));top:calc(11px + var(--top));--k2-d:41px;color:#8585a0}
+#detail .btn:focus-visible,.sf-nav button:focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
+.k2.dt-close{position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));top:calc(11px + var(--top))}
 #detail .media-sel{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:calc(9px + var(--top) + 32px)}
 #detail .media-sel .k2l{opacity:1;color:#e4e4ed;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #detail .dt-info{transition:opacity .22s ease,visibility 0s linear 0s}
@@ -456,10 +554,10 @@ body.media-nu #detail .dt-info{opacity:0;visibility:hidden;pointer-events:none;t
 @media(prefers-reduced-motion:reduce){#detail .dt-info{transition:none!important}}
 .dt-grab{position:absolute;z-index:4;top:calc(9px + var(--top));left:50%;transform:translateX(-50%);display:grid;place-items:center;
   width:120px;height:32px;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
-.dt-grab i{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.55)}
+.dt-grab i{display:block;width:40px;height:4px;border-radius:2px;background:#c3c3cc}
 .dt-grab:active{cursor:grabbing}
 .dt-grab:active i{background:#fff}
-.dt-grab:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.dt-grab:focus-visible{outline:1px solid #fff;outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){.view,#detail{transition:none!important}}
 body.is-detail .view{filter:brightness(.36);pointer-events:none}
 /* « Simple terms of use » tout en bas ; une vue qui DÉFILE (la grille ou la liste sous la carte) l'efface. */
@@ -469,15 +567,17 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 /* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
    L'élément porte la classe `mc` ; la page pose `is-in` quand le membre est connecté (rien d'autre à faire),
    et met le nom dans son `#member-txt` (ou son dernier enfant texte) : le bloc fait le reste.
-   Déconnecté : CONNECT WITH MY TOTEHM = un bouton normal (gris, 10 px de rayon, ajusté au label), jamais coral.
+   Déconnecté : « Connect with my TOTEHM » est la touche du TOTEHM : noire, son ombre navy, en Futura, ajustée au label.
    Connecté : LE TOTEHM, une seule pièce qui TOURNE (Wah) — recto le logo plein, verso le NOM du membre en
-   Quantico coral posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
+   Quantico blanc posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
    vu des deux côtés : les perforations sont symétriques, donc les deux faces ont la même silhouette.
    « Simple terms of use » (`mc-terms`) : tout en bas, discret ; la page l'efface sur une vue qui défile. */
-.mc:not(.is-in){font:700 10px/1.45 'Space Mono',monospace!important;letter-spacing:.06em!important;text-transform:uppercase!important;
-  color:#b0b0b0!important;background:#252529!important;border:0!important;border-radius:10px!important;padding:.65em .95em!important;
+.mc:not(.is-in){font:400 14px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif)!important;letter-spacing:0!important;text-transform:none!important;
+  color:#fff!important;border:1px solid transparent!important;border-radius:13px!important;padding:10px 16px!important;
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,color-mix(in oklab,var(--navy,#333366) 58%,#dfe3ff)) border-box!important;
   width:auto!important;height:auto!important;min-width:0!important;max-width:min(62vw,250px)!important;text-align:left!important;
-  white-space:normal!important;overflow-wrap:normal!important;box-shadow:none!important;gap:0!important;cursor:pointer}
+  white-space:normal!important;overflow-wrap:normal!important;box-shadow:0 6px 16px -4px #40407e!important;gap:0!important;cursor:pointer;transition:filter .25s,transform .12s}
+.mc:not(.is-in):active{transform:translateY(1px)}
 .mc:not(.is-in) *{font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit!important;
   max-width:none!important;white-space:normal!important;overflow:visible!important}
 /* ⚠️ LE PAPIER N'EST PLUS SUR LE BOUTON : il est sur ses DEUX FACES, sinon la pièce n'a pas d'envers.
@@ -504,15 +604,15 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
    ensemble, en `transform` seul. Les points sont les cases vides de la trame. */
 .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
   font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
-  color:#fbd5ca!important;background:none!important}
+  color:#fff!important;background:none!important}
 .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
   transform:translate(-50%,-50%);opacity:.5}
 @keyframes mc-pose{from{opacity:0;transform:scale(.86)}}
 @media(max-width:600px){.mc.is-in{--mc-s:58px}}
-.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 8px/1.3 'Space Mono',monospace;
-  letter-spacing:.08em;text-transform:uppercase;color:#707077;text-decoration:none;padding:4px;opacity:1;visibility:visible;
+.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 12.5px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  letter-spacing:0;text-transform:none;color:#85858e;text-decoration:none;padding:4px;opacity:1;visibility:visible;
   transition:opacity .25s,visibility 0s}
-@media(hover:hover){.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
+@media(hover:hover){.mc:not(.is-in):hover{filter:brightness(1.22)}.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
 @media(prefers-reduced-motion:reduce){.mc.is-in{animation:none}.mcp{will-change:auto}.mcp-l{display:none}.mc-terms{transition:none}}
 
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
@@ -544,7 +644,7 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
    Les règles du coin membre portent `!important` : celles-ci sont plus spécifiques, donc elles gagnent. */
 .tw .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
   font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
-  color:#fbd5ca!important;background:none!important;opacity:1!important}
+  color:#fff!important;background:none!important;opacity:1!important}
 /* la lettre vient du CSS : elle se voit, elle ne compte dans aucun `textContent` (voir totehm_word.js) */
 .tw .tn-l::after{content:attr(data-c)}
 .tw .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
@@ -565,15 +665,17 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
    textes, ses illustrations) : elle ne redessine jamais ces classes — `tests/node/discover_nomenclature.mjs` le refuse.
    LE 60 / 30 / 10, ICI, PAR CONSTRUCTION :
      60 %  le NOIR — tout le fond, tout le silence autour du texte (`#000`)
-     30 %  le TEXTE — les polices de la vue Higher my ChatGPT (Wah, 18/11) : l'idée (`.dc-h`) comme
-           `#chatgpt-title` (Space Mono gras, capitales espacées, blanc), son appui (`.dc-p`) comme `.lvs-sci` en un peu
-           plus grand et plus clair ; gris sombre pour la structure (rail, chevron)
-     10 %  l'ACCENT, UN SEUL — le corail du TOTEHM (`--dc-ac`), SACRÉ (Wah, 15/11) : il ne colore que le NOM du
-           membre et l'ART de Wah (le papier, la pièce). Ni le prix, ni le bouton : ils restent blancs et gris.
-           Rien d'autre n'est coloré, jamais : ni navy, ni rouge, ni dégradé.
+     30 %  le TEXTE — Futura en graisse normale, blanc pour l'idée (`.dc-h`), gris clair pour son appui (`.dc-p`) ; gris
+           sombre pour la structure (rail, chevron). Quantico ne sert qu'au NOM d'un TOTEHM (`.dc-n`), en blanc.
+     10 %  la COULEUR — une lueur derrière l'objet (`--dc-skin`, navy par défaut) et l'ombre des touches. Jamais une surface,
+           jamais derrière un mot.
    L'APPEL À L'ACTION (`.dc-cta`, facultatif : la classe `has-cta` sur l'hôte) reste sous CHAQUE écran. */
-.dc{--dc-ac:#fbd5ca;--dc-ins-t:84px;--dc-ins-x:24px;--dc-ins-b:132px;position:fixed;inset:0;z-index:20;margin:0;width:auto;background:#000;color:#ddd;overflow:hidden;
-  font-family:'Space Mono',monospace;-webkit-font-smoothing:antialiased;touch-action:pan-x;overscroll-behavior:none}
+.dc{--dc-ac:#fff;--dc-skin:var(--navy,#333366);--dc-light:color-mix(in oklab,var(--dc-skin) 62%,#dfe3ff);--dc-ins-t:84px;--dc-ins-x:24px;--dc-ins-b:132px;position:fixed;inset:0;z-index:20;margin:0;width:auto;background:#000;color:#ddd;overflow:hidden;
+  font:400 15px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);-webkit-font-smoothing:antialiased;touch-action:pan-x;overscroll-behavior:none}
+/* LA LUEUR DE L'OBJET, celle de la TOTEHM Card : posée derrière l'illustration, elle la suit d'un écran à l'autre. */
+.dc.is-illustre::before{content:"";position:absolute;z-index:0;left:50%;top:calc(var(--dc-hero-t,calc(var(--dc-ins-t) + 40px)) + var(--dc-hero-h,var(--dc-ill-h)) / 2);
+  width:min(128vw,820px);height:calc(var(--dc-hero-h,var(--dc-ill-h)) * 2.5);translate:-50% -50%;pointer-events:none;transition:top .5s ease;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--dc-light) 26%,transparent),color-mix(in srgb,var(--dc-skin) 30%,transparent) 44%,transparent)}
 .dc[hidden],.dc.hide{display:none}
 .dc-stage{position:absolute;inset:0}
 .dc-s{position:absolute;inset:var(--dc-ins-t) var(--dc-ins-x) var(--dc-ins-b);display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -583,36 +685,35 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 /* le sens du voyage se VOIT : l'écran qu'on quitte part vers le haut, le suivant monte d'en bas (et l'inverse au retour) */
 .dc-s.is-avant{transform:translateY(-14px)}
 .dc-s>*{max-width:min(100%,680px)}
-.dc-h{margin:0;font:700 clamp(14px,2.2vw,19px)/1.6 'Space Mono',monospace;color:#fff;letter-spacing:.16em;text-transform:uppercase}
-.dc-p{margin:0;font:400 clamp(13px,1.5vw,15px)/1.7 'Space Mono',monospace;color:#bdbdc4;white-space:pre-line;max-width:min(100%,540px)}
+.dc-h{margin:0;font:400 clamp(21px,3.1vw,31px)/1.24 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#fff;letter-spacing:0;text-transform:none;text-wrap:balance}
+.dc-p{margin:0;font:400 clamp(15px,1.7vw,17px)/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#c3c3cc;white-space:pre-line;max-width:min(100%,540px);text-wrap:pretty}
 .dc-ac{color:var(--dc-ac)}
-.dc-n{font-family:Quantico,sans-serif;font-weight:700;color:var(--dc-ac);text-transform:none;letter-spacing:.02em}   /* un NOM de membre, tel qu'il l'a écrit */
-.dc-big{margin:0;font:400 clamp(34px,6vw,60px)/1 Quantico,sans-serif;color:#fff;letter-spacing:.01em}
-.dc-big small{font:400 clamp(12px,1.6vw,16px)/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#888;margin-left:10px}
+.dc-n{font-family:Quantico,sans-serif;font-weight:400;color:#fff;text-transform:none;letter-spacing:.02em}   /* un NOM de membre, tel qu'il l'a écrit */
+.dc-big{margin:0;font:400 clamp(38px,6.4vw,64px)/1 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#fff;letter-spacing:-.01em}
+.dc-big small{font:400 clamp(14px,1.8vw,18px)/1 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;color:#a3a3ad;margin-left:10px}
 .dc-hi{display:inline-block;width:3.2em;height:1.07em;vertical-align:-.14em}   /* « Higher » est TOUJOURS le badge (BRAND) : jamais le mot en texte */
-.dc-fine{margin:0;font:400 11px/1.7 'Space Mono',monospace;letter-spacing:.06em;color:#888;max-width:420px}
-/* LE BOUTON — jamais corail (le corail est réservé au nom et à l'art), mais plus une étiquette plate : il a de la
-   PROFONDEUR (Wah, 25/11 : « des boutons noirs avec une profondeur, un petit effet 3D, comme de vrais boutons
-   console, tout en gardant du minimaliste »). Noir, une arête claire en haut, une ombre portée courte ; enfoncé, il
-   descend d'un pixel et son ombre disparaît. Aucune brillance, aucune couleur : la profondeur se lit en lumière. */
-.dc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;border:0;border-radius:12px;cursor:pointer;
-  background:linear-gradient(180deg,#232329 0%,#141418 58%,#0d0d10 100%);color:#e8e8e8;
-  font:700 12px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(0,0,0,.65),0 2px 5px rgba(0,0,0,.55);
-  transition:transform .12s ease,box-shadow .12s ease,opacity .15s ease}
-.dc-btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 2px 5px rgba(0,0,0,.7)}
+.dc-fine{margin:0;font:400 13px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;color:#8f8f99;max-width:420px;text-wrap:balance}
+/* LE BOUTON — une touche de la charte : noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans l'ombre
+   qu'elle jette. Bleu pour avancer ; `.is-quiet`, navy, pour le reste. Enfoncé, il descend d'un pixel et son ombre se resserre. */
+.dc-btn{--key-color:var(--blue,#36498c);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:11px 26px;border:1px solid transparent;border-radius:var(--r,13px);cursor:pointer;
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#fff;
+  font:400 17px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;text-decoration:none;
+  box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light);
+  transition:transform .12s ease,box-shadow .2s ease,filter .2s ease,opacity .15s ease}
+.dc-btn:active{transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
 .dc-cta{position:absolute;left:0;right:0;bottom:146px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 24px;z-index:2}
 .dc-cta:empty{display:none}
 .dc.has-cta{--dc-ins-b:214px}
 .dc.has-cta.is-last .dc-cta{bottom:96px}
 .dc-btn[disabled]{opacity:.45;pointer-events:none}
-.dc-btn.is-quiet{background:none;color:#bdbdbd;box-shadow:inset 0 0 0 1px #3a3a3a}
-.dc-lnk{background:none;border:0;padding:8px;cursor:pointer;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#888;text-decoration:none}
+.dc-btn.is-quiet{--key-color:var(--navy,#333366);min-height:44px;padding:8px 16px;color:#ececf2;font-size:15px;box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
+.dc-lnk{background:none;border:0;padding:10px 8px;cursor:pointer;font:400 14px/1.4 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;color:#a3a3ad;text-decoration:none}
 .dc-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .dc-slot{width:100%}
 .dc-slot:empty{display:none}
 /* « QUI » : une petite ligne au-dessus d'une illustration (« FROM », « TOTEHMIZED BY »…), un nom de membre dedans */
-.dc-who{display:block;margin-bottom:6px;font:400 11px/1.3 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#888}
+.dc-who{display:block;margin-bottom:6px;font:400 13px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;color:#a3a3ad}
 .dc-who .dc-n{text-transform:none;letter-spacing:.02em;font-size:14px}
 /* L'ÉCRAN ILLUSTRÉ (facultatif : `is-illustre` sur l'hôte) — Wah, 17/11 : chaque écran porte une illustration faite des
    éléments NATIFS du site (box, pièce, badge), dans un CADRE de même hauteur sur tous les écrans (`--dc-ill-h`) : le titre
@@ -628,31 +729,33 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 .dc-ill-in{flex:none;width:100%;transform-origin:50% 50%}
 .dc-ill-c .dc-ill-in{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 /* L'ÉCRAN LIBRE (facultatif : `is-libre` sur l'écran) — un formulaire, un panneau : il commence en haut, et son panneau
-   `.dc-libre` (avec `data-dc-libre`, que le moteur laisse au doigt et à la molette) défile chez lui */
+   `.dc-libre` (avec `data-dc-libre`, que le moteur laisse au doigt et à la molette) défile chez lui. Il va jusqu'aux bords de
+   l'écran et rend la marge en dedans : l'écrin qu'il porte garde sa lueur entière, que le défilement couperait. */
 .dc-s.is-libre{justify-content:flex-start;padding-top:10px}
-.dc-libre{max-height:100%;overflow-y:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.dc-libre{max-height:100%;overflow-y:auto;width:calc(100% + 2*var(--dc-ins-x));max-width:none;padding:4px var(--dc-ins-x) 44px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px}
 /* EN COUCHE par-dessus une page (facultatif) : `is-overlay`, invisible tant que `is-open` n'est pas posée ; `.dc-x` la referme */
 .dc.is-overlay{z-index:9000;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
 .dc.is-overlay.is-open{opacity:1;visibility:visible;transition:opacity .35s ease,visibility 0s}
-.dc-x{position:absolute;top:8px;right:8px;z-index:3;width:44px;height:44px;border:0;padding:0;background:none;color:#a0a0a0;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:color .15s}
-.dc-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+/* La touche qui referme est ronde et noire, son ombre rouge-violet, comme partout. */
+.dc-x{--key-color:var(--rep,#743169);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:3;width:44px;height:44px;border:1px solid transparent;border-radius:50%;padding:0;color:#ececf2;cursor:pointer;
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box;
+  box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);display:flex;align-items:center;justify-content:center;transition:filter .2s,transform .12s}
+.dc-x:active{transform:translateY(1px);filter:brightness(1.3)}
+.dc-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 /* la structure : rail, chevron — gris sombre, jamais de couleur. Ni numéro d'écran (« 1 / 10 »), ni consigne écrite : la flèche du bas, qui s'anime, dit le scroll */
 .dc-rail{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
-.dc-rail span{width:18px;height:2px;background:#242424;transition:background .3s}
+.dc-rail span{width:18px;height:2px;border-radius:1px;background:#2a2a31;transition:background .3s}
 .dc-rail{transition:opacity .4s ease}
-.dc-rail span.on{background:#bdbdbd}
-.dc-next{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:none;border:0;padding:10px;cursor:pointer;color:#a0a0a0;transition:color .15s,opacity .3s}
+.dc-rail span.on{background:#d9d9e2}
+.dc-next{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:none;border:0;padding:10px;cursor:pointer;color:#a3a3ad;transition:color .15s,opacity .3s}
 .dc-next svg{display:block;width:24px;height:24px;animation:dc-bob 1.6s ease-in-out infinite}
-.dc-next:focus-visible,.dc-btn:focus-visible,.dc-lnk:focus-visible,.dc-x:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-.dc-lnk:focus-visible{text-decoration:underline;text-underline-offset:3px}
+:is(.dc-next,.dc-btn,.dc-lnk,.dc-x):focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
 .dc.is-last .dc-next{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes dc-bob{0%,100%{transform:none;opacity:.4}50%{transform:translateY(6px);opacity:1}}
-/* LA LIGNE FRAPPÉE (`.dc-tw`) — Wah, 24/11 : la phrase de l'écran s'écrit à la machine, en Quantico blanc, comme
-   `totehm.space/get_higher?paper=1`. C'est la VOIX du récit : une phrase par écran, au-dessus de son explication.
-   Quantico reste en graisse normale (BRAND : le gras corail n'est que le « Get ») ; le curseur est blanc, jamais corail.
+/* LA LIGNE FRAPPÉE (`.dc-tw`) — la phrase de l'écran s'écrit lettre à lettre, en Futura blanc : c'est la VOIX du récit, une
+   phrase par écran, au-dessus de son explication. Le curseur est blanc.
    Le moteur la frappe quand son écran arrive, une seule fois (`is-frappe` pendant la frappe) ; mouvement réduit = déjà écrite. */
-.dc-tw{margin:0;font:400 clamp(19px,3vw,30px)/1.25 Quantico,sans-serif;color:#fff;letter-spacing:.01em;min-height:1.25em}
+.dc-tw{margin:0;font:400 clamp(22px,3.4vw,34px)/1.24 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#fff;letter-spacing:0;min-height:1.24em}
 .dc-tw::after{content:'';display:inline-block;width:.06em;height:.95em;background:#fff;vertical-align:-.1em;margin-left:.07em;opacity:0}
 .dc-tw.is-frappe::after{animation:dc-car 1s step-end infinite}
 @keyframes dc-car{0%,50%{opacity:1}51%,100%{opacity:0}}
@@ -660,7 +763,7 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
    (« Be in touch with »). Ce n'est pas une consigne de défilement (la nomenclature les refuse) : c'est le fil, et il ne
    vit que sur le PREMIER écran. Le rail des écrans se tait là, pour que l'écran 0 ne dise qu'une chose. */
 .dc-lead{position:absolute;left:0;right:0;bottom:56px;z-index:2;padding:0 24px;text-align:center;pointer-events:none;
-  font:400 11px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#888;
+  font:400 14px/1.4 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;color:#a3a3ad;
   opacity:0;transition:opacity .4s ease}
 .dc[data-i="0"] .dc-lead{opacity:1}
 .dc:has(.dc-lead)[data-i="0"] .dc-rail{opacity:0}
@@ -695,14 +798,14 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 .dc-o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   opacity:0;visibility:hidden;transition:opacity .5s ease,transform .5s ease,visibility 0s linear .5s}
 .dc-o.is-on{opacity:1;visibility:visible;transition:opacity .5s ease,transform .5s ease,visibility 0s}
-@media(hover:hover){.dc-btn:hover{background:#383838;opacity:1}.dc-next:hover,.dc-x:hover{color:#fff}.dc-lnk:hover{color:#fff}}
+@media(hover:hover){.dc-btn:hover,.dc-x:hover{filter:brightness(1.22)}.dc-next:hover,.dc-lnk:hover{color:#fff}}
 @media(max-width:650px){.dc{--dc-ins-t:76px;--dc-ins-x:20px;--dc-ins-b:140px}.dc-s{gap:16px}}
 /* un écran BAS (fenêtre réduite, téléphone couché) : tout se resserre et rien ne se chevauche — après la règle de largeur */
 @media(max-height:620px){
   .dc{--dc-ins-t:60px;--dc-ins-x:20px;--dc-ins-b:96px}.dc.has-cta{--dc-ins-b:150px}.dc-s{gap:12px}
   .dc-cta,.dc.has-cta.is-last .dc-cta{bottom:84px}.dc-next{bottom:12px}.dc-next svg{width:20px;height:20px}.dc-rail{bottom:56px}
-  .dc-h{font-size:clamp(13px,2vw,16px)}.dc-p{font-size:clamp(12px,1.4vw,14px);line-height:1.55}.dc-btn{min-height:42px;padding:9px 22px}
-  .dc-tw{font-size:clamp(17px,2.6vw,22px)}.dc-lead{bottom:44px}
+  .dc-h{font-size:clamp(18px,2.6vw,22px)}.dc-p{font-size:clamp(13.5px,1.5vw,15px);line-height:1.42}.dc-btn{min-height:44px;padding:8px 22px;font-size:16px}
+  .dc-tw{font-size:clamp(19px,2.8vw,25px)}.dc-lead{bottom:44px}
 }
 @media(max-height:440px){
   .dc{--dc-ins-t:50px;--dc-ins-x:20px;--dc-ins-b:50px}.dc.has-cta{--dc-ins-b:100px}
@@ -715,50 +818,53 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 @media(max-height:760px){.dc.is-illustre .dc-s{gap:14px}}
 @media(max-height:700px){.dc{--dc-ill-h:clamp(110px,19dvh,150px)}}
 @media(max-height:600px){.dc:not(.is-compact-art) :is(.dc-ill,.dc-hero){display:none}}
-@media(prefers-reduced-motion:reduce){.dc-s,.dc-s.is-on,.dc-s.is-avant{transition:none;transform:none}.dc-next svg{animation:none}.dc.is-overlay,.dc.is-overlay.is-open{transition:none}
+@media(prefers-reduced-motion:reduce){.dc.is-illustre::before{transition:none}.dc-s,.dc-s.is-on,.dc-s.is-avant{transition:none;transform:none}.dc-next svg{animation:none}.dc.is-overlay,.dc.is-overlay.is-open{transition:none}
   .dc-o{transition:opacity .2s ease}.dc-tw.is-frappe::after{animation:none}
   .dc-cta,.dc-tw{opacity:1!important;transition:none}}
 /* ══ fin DISCOVER ══ */
-/* FIGHER CLUB DISCOVER — native Radar visual storytelling */
-#cd-cta.paper-ticket{min-height:44px;padding:10px 24px;transform:none}
-/* The Club keeps the shared Discover engine. This Radar illustration is its own visual content. */
-#cd{--dc-ill-h:clamp(124px,26dvh,216px)}
-#cd .cd-scene{gap:clamp(12px,2.5dvh,22px)}
-#cd .cd-title{font:400 clamp(23px,5.8vw,39px)/1.2 Quantico,sans-serif;letter-spacing:.006em;text-transform:none;color:#f4f4f6;max-width:min(100%,690px)}
-#cd .cd-copy{font:400 clamp(12px,1.55vw,15px)/1.65 'Space Mono',monospace;letter-spacing:.012em;color:#b5b5bd;max-width:min(100%,440px)}
+/* LE DISCOVER DU CLUB raconte le Radar : le même cadran de verre noir, sa lumière, ses spots en points de couleur. Les textes
+   suivent la nomenclature (`tools/discover.css`) ; ici vit seulement ce que le Radar montre. */
+#cd-cta.paper-ticket{min-height:52px;padding:12px 28px;transform:none}
+#cd{--dc-ill-h:clamp(150px,35dvh,300px)}
+#cd .cd-copy{max-width:min(100%,440px);text-wrap:balance}
 #cd .cd-copy .tw{vertical-align:middle}
-#cd .cd-mark{position:absolute;top:calc(24px + var(--top));left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;white-space:nowrap;color:#a6a6b0;font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.16em;pointer-events:none}
+#cd .cd-mark{position:absolute;top:calc(20px + var(--top));left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:9px;white-space:nowrap;margin:0;color:#c3c3cc;font:400 15px/1.2 var(--say);pointer-events:none}
 #cd .cd-mark img{width:18px;height:18px;flex:none}
-#cd .cd-art{position:relative;width:200px;height:200px;isolation:isolate}
-#cd .cd-orbit{position:absolute;border:1px solid rgba(180,180,197,.24);border-radius:50%;transition:transform 1.05s cubic-bezier(.18,.86,.22,1),border-radius 1.05s ease,opacity .6s ease}
-#cd .cd-orbit-a{inset:13px;border-color:rgba(150,150,175,.38)}
-#cd .cd-orbit-b{inset:41px;border-color:rgba(145,145,164,.24)}
-#cd .cd-orbit-c{inset:69px;border-color:rgba(145,145,164,.2)}
-#cd .cd-axis{position:absolute;top:100px;left:12px;width:176px;border-top:1px solid rgba(170,170,186,.11);transition:transform .9s ease,opacity .5s ease}
+/* Dessiné sur 200, montré à 300 : le moteur le réduit au cadre de l'écran. */
+#cd .cd-cadran{width:300px;height:300px;margin:auto}
+#cd .cd-art{position:relative;width:200px;height:200px;isolation:isolate;transform:scale(1.5);transform-origin:0 0}
+#cd .cd-orbit{position:absolute;border:.7px solid #dfe3ff2e;border-radius:50%;transition:transform 1.05s cubic-bezier(.18,.86,.22,1),border-radius 1.05s ease,opacity .6s ease}
+#cd .cd-orbit-a{inset:13px;border:0;background:radial-gradient(closest-side,#17171f,#0a0a0e 62%,#11111b 90%,#232340)}
+#cd .cd-orbit-a::after{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;background:linear-gradient(150deg,#ffffff99,#4a4a55 18%,#24242c 46%,#8f9ad6 72%,#3a3a48);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#cd .cd-orbit-b{inset:41px}
+#cd .cd-orbit-c{inset:69px}
+#cd .cd-axis{position:absolute;top:100px;left:12px;width:176px;border-top:.7px solid #dfe3ff14;transition:transform .9s ease,opacity .5s ease}
 #cd .cd-axis-y{transform:rotate(90deg)}
-#cd .cd-sweep{position:absolute;inset:13px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 303deg,rgba(170,170,190,.02) 326deg,rgba(194,194,217,.21) 359deg,transparent 360deg);animation:cd-scan 12s linear infinite;opacity:.85;transition:opacity .6s ease}
+#cd .cd-sweep{position:absolute;inset:13px;border-radius:50%;background:conic-gradient(from 0deg,transparent 288deg,#8f9ad612 322deg,#a0aae65c 359.4deg,transparent 360deg);animation:cd-scan 12s linear infinite;transition:opacity .6s ease,scale 1.05s cubic-bezier(.18,.86,.22,1)}
 #cd .cd-connections{position:absolute;inset:0;width:200px;height:200px;overflow:visible}
-#cd .cd-connections path{fill:none;stroke:#b9b9cc;stroke-width:.9;stroke-dasharray:120;stroke-dashoffset:120;opacity:0;transition:stroke-dashoffset 1.1s ease .14s,opacity .45s ease}
-#cd .cd-you{position:absolute;left:100px;top:100px;width:28px;height:28px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 8px rgba(51,51,102,.12),0 0 20px rgba(51,51,102,.3);transition:transform .9s cubic-bezier(.18,.86,.22,1),box-shadow .8s ease}
+#cd .cd-connections path{fill:none;stroke:#dfe3ff;stroke-width:.7;stroke-dasharray:120;stroke-dashoffset:120;opacity:0;transition:stroke-dashoffset 1.1s ease .14s,opacity .45s ease}
+#cd .cd-you{position:absolute;left:100px;top:100px;width:28px;height:28px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 6px #33336640,0 0 24px 3px #8f9ad666;transition:transform .9s cubic-bezier(.18,.86,.22,1),box-shadow .8s ease}
 #cd .cd-you img{display:block;width:28px;height:28px}
-#cd .cd-node{--spot:#378add;position:absolute;top:100px;left:100px;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid var(--spot);border-radius:50%;background:#000;box-shadow:0 0 10px var(--spot);transform:translate(0,0);transition:transform 1.05s cubic-bezier(.18,.86,.22,1),opacity .6s ease,box-shadow .6s ease;z-index:2}
+#cd .cd-node{--spot:#378add;position:absolute;top:100px;left:100px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:0;border-radius:50%;background:var(--spot);box-shadow:0 0 14px 1px var(--spot);transform:translate(0,0);transition:transform 1.05s cubic-bezier(.18,.86,.22,1),opacity .6s ease,box-shadow .6s ease;z-index:2}
 #cd .cd-node-a{--spot:#e24b4a;transform:translate(-70px,-28px)}
 #cd .cd-node-b{--spot:#378add;transform:translate(64px,-40px)}
 #cd .cd-node-c{--spot:#1d9e75;transform:translate(34px,65px)}
-#cd .cd-node::before{content:'';position:absolute;inset:-7px;border:1px solid var(--spot);border-radius:50%;opacity:.3;animation:cd-breathe 2.8s ease-in-out infinite}
+#cd .cd-node::before{content:'';position:absolute;inset:-6px;border:.8px solid var(--spot);border-radius:50%;opacity:.3;animation:cd-breathe 2.8s ease-in-out infinite}
 #cd .cd-node-b::before{animation-delay:-1s}
 #cd .cd-node-c::before{animation-delay:-2s}
-#cd .cd-tick{position:absolute;left:98px;top:95px;width:4px;height:14px;background:#fff;border-radius:2px;transform-origin:center 5px;opacity:0;transition:opacity .5s ease,transform .9s ease}
+#cd .cd-tick{position:absolute;left:99.2px;top:95px;width:1.6px;height:11px;background:#fff;border-radius:1px;transform-origin:center 5px;opacity:0;transition:opacity .5s ease,transform .9s ease}
 #cd .cd-tick-a{transform:translate(-43px,-40px) rotate(-35deg)}
 #cd .cd-tick-b{transform:translate(45px,-32px) rotate(35deg)}
 #cd .cd-tick-c{transform:translate(0,64px) rotate(180deg)}
-#cd .cd-caption{position:absolute;bottom:0;left:0;right:0;height:15px;font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.14em;text-align:center;color:#a3a3b4;transition:opacity .35s ease,transform .55s ease;opacity:0;transform:translateY(8px);pointer-events:none}
+#cd .cd-caption{position:absolute;bottom:-8px;left:0;right:0;font:400 10.5px/1.3 var(--say);text-align:center;color:#c3c3cc;transition:opacity .35s ease,transform .55s ease;opacity:0;transform:translateY(8px);pointer-events:none}
 #cd[data-i="0"] .cd-caption[data-for="0"],#cd[data-i="1"] .cd-caption[data-for="1"],#cd[data-i="2"] .cd-caption[data-for="2"],#cd[data-i="3"] .cd-caption[data-for="3"],#cd[data-i="4"] .cd-caption[data-for="4"],#cd[data-i="5"] .cd-caption[data-for="5"],#cd[data-i="6"] .cd-caption[data-for="6"]{opacity:1;transform:none;transition-delay:.48s}
 #cd[data-i="1"] .cd-node-a,#cd[data-i="2"] .cd-node-a{transform:translate(-52px,-42px)}
 #cd[data-i="1"] .cd-node-b,#cd[data-i="2"] .cd-node-b{transform:translate(60px,-30px)}
 #cd[data-i="1"] .cd-node-c,#cd[data-i="2"] .cd-node-c{transform:translate(4px,64px)}
 #cd[data-i="1"] .cd-connections path,#cd[data-i="2"] .cd-connections path{stroke-dashoffset:0;opacity:.55}
 #cd[data-i="2"] .cd-orbit-a{transform:scale(.83)}
+#cd[data-i="2"] .cd-sweep{scale:.83}   /* le faisceau tient dans son cadran */
 #cd[data-i="2"] .cd-orbit-b{transform:scale(1.18)}
 #cd[data-i="3"] .cd-orbit-a{transform:scale(.77) rotate(45deg);border-radius:23%}
 #cd[data-i="3"] .cd-orbit-b{transform:scale(.84) rotate(45deg);border-radius:30%}
@@ -771,7 +877,8 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 #cd[data-i="4"] .cd-node-a{transform:translate(-65px,-55px)}
 #cd[data-i="4"] .cd-node-b{transform:translate(64px,-19px)}
 #cd[data-i="4"] .cd-node-c{transform:translate(-28px,60px)}
-#cd[data-i="4"] .cd-orbit-a{transform:scale(1.05);opacity:.9}
+#cd[data-i="4"] .cd-orbit-a{transform:scale(1.05)}
+#cd[data-i="4"] .cd-sweep{scale:1.05}
 #cd[data-i="4"] .cd-orbit-b{transform:scale(1.1)}
 #cd[data-i="5"] .cd-node-a{transform:translate(-62px,-48px);opacity:.28}
 #cd[data-i="5"] .cd-node-b{transform:translate(50px,4px);background:#378add;box-shadow:0 0 20px #378add,0 0 36px rgba(55,138,221,.5)}
@@ -781,92 +888,88 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 #cd[data-i="6"] .cd-node-a{transform:translate(-22px,-23px)}
 #cd[data-i="6"] .cd-node-b{transform:translate(26px,-12px)}
 #cd[data-i="6"] .cd-node-c{transform:translate(0,32px)}
-#cd[data-i="6"] .cd-you{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 13px rgba(51,51,102,.14),0 0 36px rgba(124,124,170,.3)}
+#cd[data-i="6"] .cd-you{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 11px #33336640,0 0 40px 6px #8f9ad680}
 #cd[data-i="6"] .cd-orbit-a{transform:scale(.8);opacity:.45}
 #cd[data-i="6"] .cd-orbit-b{transform:scale(.7);opacity:.55}
 #cd[data-i="6"] .cd-sweep{opacity:0}
 @keyframes cd-scan{to{transform:rotate(360deg)}}
 @keyframes cd-breathe{0%,100%{transform:scale(.8);opacity:.16}50%{transform:scale(1.12);opacity:.48}}
 @keyframes cd-live{0%{transform:scale(.55);opacity:.8}100%{transform:scale(2.4);opacity:0}}
-@media(max-width:600px){#cd .cd-mark{top:calc(18px + var(--top))}#cd .cd-title{font-size:clamp(22px,6.4vw,31px)}#cd .cd-copy{max-width:325px}}
-@media(max-height:700px){#cd{--dc-ill-h:clamp(106px,20dvh,154px)}#cd .cd-scene{gap:11px}#cd .cd-title{font-size:clamp(20px,5vw,29px)}}
-@media(max-height:570px){#cd .cd-mark{top:12px}#cd .cd-copy{font-size:11px;line-height:1.45}}
+@media(max-width:600px){#cd .cd-copy{max-width:325px}}
+@media(max-height:700px){#cd{--dc-ill-h:clamp(118px,27dvh,186px)}}
+@media(max-height:570px){#cd{--dc-ill-h:clamp(96px,23dvh,132px)}#cd .cd-mark{top:14px}}
 @media(prefers-reduced-motion:reduce){#cd .cd-sweep,#cd .cd-node::before{animation:none}#cd :is(.cd-node,.cd-orbit,.cd-you,.cd-caption,.cd-connections path){transition:none}}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
-   Wah (25/11) : « tous les CLOSE / FERMER / DELETE doivent avoir une forme bouton comme la touche croix de la manette
-   PS2, c'est-à-dire une croix rouge-violet sur un fond gris-noir, légèrement 3D : il faut que l'on sente que c'est
-   une touche. » La manette est l'objet de référence de toute l'interface : on navigue au MANCHE (BRAND.md), on ferme
-   et on zoome à la TOUCHE. Une seule nomenclature, ici ; on la change ICI puis `python3 tools/recopier.py`.
-     `.k2`    une touche RONDE (close, zoom, retournement) — gris-noir bombé, une arête claire en haut, une ombre
-              courte. Le GLYPHE porte la couleur, jamais le fond.
-     `.k2-x`  la croix, rouge-violet `#743169`   ·   `.k2-z` la loupe, blanche   ·   `.k2-f` le retournement, navy
-     `.k2-q`  le POINT D'INTERROGATION, bleu `#36498c` (03/12) : les explications d'une vue — la FAQ en
-              tiroirs du Hand Painting, le détail d'un vêtement. Une question se DEMANDE, elle ne se
-              déroule pas : c'est pourquoi elle n'est pas un Discover.
-     `.k2.is-s` la même touche en PLUS PETIT   ·   `.is-navy` en NAVY (le TOTEHM déployé)
-     `.k2r`   une touche et son intitulé DESSOUS, en Space Mono : SELECT et MODE sont des RECTANGLES à ANGLES
-              DROITS (Wah : « le Mine c'est un rectangle sans arrondis »), START est un TRIANGLE (« le play, c'est
-              un triangle ») — la touche EST la forme, rien n'est imprimé dessus.
-     `.k2j`   LE MANCHE : le dôme de la manette, le blanc RÉDUIT, et AUCUN noir autour (ni cerclage, ni puits, ni
-              ombre portée). Dans le TOTEHM déployé il prend la couleur de la vue et porte les trois points.
+   La manette est l'objet de référence de toute l'interface : on navigue au MANCHE, on ferme et on commande à la TOUCHE.
+   Une seule nomenclature, ici ; on la change ICI puis `python3 tools/recopier.py`.
+   LA MATIÈRE est celle de totehm.space (`tools/charte.css`) : chaque touche est NOIRE, une arête de lumière fine comme un
+   cheveu en fait le tour, et sa couleur ne vit que dans l'ombre qu'elle jette (`--key-color`, sa lueur `--key-light`).
+   Bleu clair `#36498c` : avancer, voir, ajouter. Rouge-violet `#743169` : fermer, retirer, baisser. Navy `#333366` : le
+   TOTEHM, la connexion, le retour. START, qui ouvre le Discover, porte les trois. Le glyphe est gris clair.
+     `.k2`    une touche RONDE (close, zoom, retournement)
+     `.k2-x`  la croix   ·   `.k2-z` la loupe   ·   `.k2-f` le retournement
+     `.k2-q`  le POINT D'INTERROGATION (03/12) : les explications d'une vue — la FAQ en tiroirs du Hand Painting, le
+              détail d'un vêtement. Une question se DEMANDE, elle ne se déroule pas : ce n'est pas un Discover.
+     `.k2.is-s` la même touche en PLUS PETIT   ·   `.is-navy` sur le navy du TOTEHM déployé
+     `.k2r`   une touche et son intitulé DESSOUS, en Futura : SELECT et MODE sont des RECTANGLES, START est un TRIANGLE
+              (Wah : « le play, c'est un triangle ») — la touche EST la forme, rien n'est imprimé dessus.
+     `.k2j`   LE MANCHE : le dôme de la manette, le blanc RÉDUIT, et RIEN autour (ni cerclage, ni puits, ni ombre
+              portée). Dans le TOTEHM déployé il prend la couleur de la vue et porte les trois points.
    **LA PORTÉE** (Wah, 26/11) : « les boutons PS2, c'est pour le FRONT des 5 vues ; après, quand on rentre dans les
-   détails, ils s'enlèvent. » Donc : l'atterrissage, le TOTEHM déployé et ce qui ferme une VUE portent la touche ;
-   un panneau de détail (la prise rapide, le questionnaire d'un spot, un filtre, une box) garde ses boutons à lui.
+   détails, ils s'enlèvent. » L'atterrissage, le TOTEHM déployé et ce qui ferme une VUE portent la touche ; un panneau de
+   détail (la prise rapide, le questionnaire d'un spot, un filtre, une box) garde ses boutons à lui.
    **ON SENT L'APPUI**, au doigt comme à la souris : `tools/ps2.js` pose `is-press` au `pointerdown` (le `:active`
-   d'un navigateur de téléphone n'est pas fiable), la touche s'enfonce et son ombre disparaît.
-   60 / 30 / 10 : la touche est noire (ou navy), le glyphe seul est coloré. */
-.k2{display:inline-flex;align-items:center;justify-content:center;flex:none;
+   d'un navigateur de téléphone n'est pas fiable), la touche s'enfonce et son ombre se resserre.
+   Les papiers du sélecteur (`.sf-key`, `tools/totehm_views.css`) sont des BOXES : la matière d'une touche ne les touche pas. */
+:where(.k2),:where(.k2r){--key-color:var(--navy,#333366)}
+:where(.k2),:where(.k2r),:where(.k2k){--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  --key-face:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box}
+.k2{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
   width:var(--k2-d,34px);height:var(--k2-d,34px);padding:0;border:0;border-radius:50%;cursor:pointer;
-  background:radial-gradient(circle at 50% 32%,#34343b 0 36%,#1d1d22 64%,#121216 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.8),0 2px 0 #08080a,0 4px 7px rgba(0,0,0,.55);
-  color:#d8d8e0;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,filter .2s ease}
-.k2>svg{width:calc(var(--k2-d,34px) * .44);height:calc(var(--k2-d,34px) * .44);display:block;fill:none;
-  stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.k2:active,.k2.is-press{transform:translateY(3px) scale(.96);
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
-.k2:focus-visible{outline:none;filter:brightness(1.65)}
+  color:#ececf2;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.k2:where(:not(.sf-key)){border:1px solid transparent;background:var(--key-face);
+  box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light)}
+.k2>svg{width:calc(var(--k2-d,34px) * .46);height:calc(var(--k2-d,34px) * .46);display:block;fill:none;
+  stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.k2:where(:not(.sf-key)):is(:active,.is-press){transform:translateY(1px);box-shadow:0 2px 7px -1px var(--key-color);filter:brightness(1.3)}
+.k2:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .k2[disabled]{opacity:.45;cursor:default}
-.k2.is-s{--k2-d:22px}
-.k2.is-s>svg{stroke-width:2.4}
-.k2-x{color:#743169}
-.k2-f{color:#333366}
-.k2-z{color:#d8d8e0}
-.k2-q{color:#36498c}
-.k2-q>svg>path{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-/* NAVY — dans le TOTEHM déployé (Wah, 26/11). Le corps prend le navy de la marque ; la croix reste rouge-violet,
-   et le retournement passe au BLANC (navy sur navy ne se verrait pas). */
-.k2.is-navy{background:radial-gradient(circle at 50% 32%,#3a3a6e 0 36%,#262650 64%,#15152e 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
-.k2.is-navy:active,.k2.is-navy.is-press{box-shadow:inset 0 2px 4px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0)}
-.k2.is-navy.k2-f{color:#fff}
-@media(hover:hover){.k2:hover{filter:brightness(1.25)}}
-/* L'INTITULÉ SOUS LA TOUCHE — comme sur la manette : le mot est imprimé SOUS le bouton, petit, espacé, gris. */
-.k2r{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:none;border:0;padding:0;cursor:pointer;
+.k2.is-s{--k2-d:24px}
+.k2.is-s>svg{stroke-width:2}
+.k2-x{--key-color:var(--rep,#743169)}
+.k2-f{--key-color:var(--navy,#333366)}
+.k2-z,.k2-q{--key-color:var(--blue,#36498c)}
+.k2-q>svg>path{stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+/* SUR LE NAVY du TOTEHM déployé, une lueur navy ne se verrait pas : la touche y jette une ombre noire. */
+.k2.is-navy{box-shadow:0 6px 14px -4px #000c,0 14px 24px -10px #000}
+@media(hover:hover){.k2:where(:not(.sf-key)):hover{filter:brightness(1.22)}}
+/* L'INTITULÉ SOUS LA TOUCHE, comme sur la manette. */
+.k2r{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;background:none;border:0;padding:0;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
-.k2r .k2k{position:relative;display:block;width:var(--k2r-w,28px);height:var(--k2r-h,18px);
-  background:linear-gradient(#34343c 0 38%,#1d1d22 72%,#121216 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.8),0 2px 0 #08080a,0 4px 7px rgba(0,0,0,.55);
-  transition:transform .12s ease,box-shadow .12s ease,filter .2s ease}
-.k2r .k2l{font:400 9px/1 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8a8a92;
+.k2r .k2k{position:relative;display:block;box-sizing:border-box;flex:none;width:var(--k2r-w,34px);height:var(--k2r-h,18px);
+  border:1px solid transparent;border-radius:4px;background:var(--key-face);
+  box-shadow:0 5px 12px -3px var(--key-color),0 12px 20px -9px var(--key-light);
+  transition:transform .12s ease,box-shadow .25s ease,filter .25s ease}
+.k2r .k2l{font:400 13px/1.1 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;color:#d0d0d8;
   white-space:nowrap;transition:color .2s ease}
-.k2r:active .k2k,.k2r.is-press .k2k{transform:translateY(3px) scaleY(.82);
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 rgba(0,0,0,0);filter:brightness(.82)}
+.k2r:active .k2k,.k2r.is-press .k2k{transform:translateY(1px);box-shadow:0 2px 6px -1px var(--key-color);filter:brightness(1.3)}
 .k2r.is-press .k2l{color:#fff}
 .k2r:focus-visible{outline:none}
-.k2r:focus-visible .k2k{filter:brightness(1.65)}
-.k2r:focus-visible .k2l{text-decoration:underline;text-underline-offset:3px}
-.k2r[aria-pressed="false"] .k2l{opacity:.5}
+.k2r:focus-visible .k2k{outline:1px solid #ffffffb0;outline-offset:5px}
+.k2r.is-start:focus-visible .k2k{outline:none}
+.k2r.is-start:focus-visible .k2k::before{filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff)}
+.k2r[aria-pressed="false"] .k2l{color:#96969f}
 .k2r.is-off{opacity:.55}
-.k2r.is-navy .k2k{background:linear-gradient(#3a3a6e 0 38%,#262650 72%,#15152e 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 0 #15152e,0 4px 7px rgba(0,0,0,.5)}
+.k2r.is-navy .k2k{box-shadow:0 5px 12px -3px #000c,0 12px 20px -9px #000}
 @media(hover:hover){.k2r:hover .k2k{filter:brightness(1.25)}.k2r:hover .k2l{color:#fff}}
-/* START EST un triangle (le play de la manette) : la même matière, taillée — donc une ombre PORTÉE, qui suit la
-   découpe, au lieu d'une ombre de boîte qui dessinerait un rectangle autour. MODE garde sa diode. */
-.k2r.is-start .k2k{--k2r-w:24px;--k2r-h:22px;clip-path:polygon(0 0,100% 50%,0 100%);box-shadow:none;
-  background:linear-gradient(#3a3a42 0 30%,#1d1d22 72%,#121216 100%);
-  filter:drop-shadow(0 2px 0 #08080a) drop-shadow(0 3px 5px rgba(0,0,0,.55))}
-.k2r.is-start:active .k2k,.k2r.is-start.is-press .k2k{transform:translateY(3px) scale(.92);
-  box-shadow:none;filter:brightness(.78) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+/* START EST un triangle (le play de la manette), taillé dans la même matière ; son ombre porte les trois couleurs de la
+   marque. MODE garde sa diode. */
+.k2r.is-start .k2k{--k2r-w:25px;--k2r-h:18px;isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none}
+.k2r.is-start .k2k::before{content:"";position:absolute;inset:-2px 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 22'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%2334343c'/%3E%3Cstop offset='.6' stop-color='%2319191d'/%3E%3Cstop offset='1' stop-color='%23101013'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.42'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.14'/%3E%3Cstop offset='1' stop-color='%238f9ad6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1.5 2.2 23 11 1.5 19.8Z' fill='url(%23a)' stroke='url(%23b)' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.k2r.is-start .k2k::after{content:"";position:absolute;z-index:-1;inset:7px -3px -7px;border-radius:50%;
+  background:linear-gradient(90deg,var(--rep,#743169) 12%,var(--navy,#333366) 48%,#4a62b8 88%);filter:blur(6px);opacity:.9}
+.k2r.is-start:is(:active,.is-press) .k2k{box-shadow:none}
 .k2r.is-mode .k2k::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;
   background:rgba(255,255,255,.18);transition:background .2s ease,box-shadow .2s ease}
 .k2r.is-mode[aria-pressed="true"] .k2k::after{background:#fff;box-shadow:0 0 5px rgba(255,255,255,.75)}
@@ -880,8 +983,8 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .k2j:active{cursor:grabbing}
 .k2j .k2j-c{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--k2j-c,#2e2e36) 93%,#fff) 0 8%,var(--k2j-c,#2e2e36) 54%,color-mix(in srgb,var(--k2j-c,#2e2e36) 72%,#000) 100%);
-  box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.04);
+  background:radial-gradient(circle at 50% 14%,color-mix(in srgb,var(--k2j-c,#2e2e36) 88%,#fff) 0,var(--k2j-c,#2e2e36) 36%,color-mix(in srgb,var(--k2j-c,#2e2e36) 66%,#000) 76%,color-mix(in srgb,var(--k2j-c,#2e2e36) 52%,#000) 100%);
+  box-shadow:inset 0 -7px 13px rgba(0,0,0,.4);
   transform:translate(var(--mx,0px),var(--my,0px));transition:transform .26s cubic-bezier(.22,.9,.3,1),background-color .42s ease}
 .k2j.tenu .k2j-c,.k2j:active .k2j-c{box-shadow:inset 0 -2px 4px rgba(0,0,0,.6),inset 0 3px 5px rgba(0,0,0,.4)}
 .k2j.tenu .k2j-c{transition:none}
@@ -897,56 +1000,58 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 .k2j.is-side .k2j-p{opacity:0}
 @media(prefers-reduced-motion:reduce){.k2,.k2r .k2k,.k2j .k2j-c,.k2j .k2j-p,.k2j .k2j-p i{transition:none}}
 /* ══ fin ps2 ══ */
-/* 06/12 (Wah) : « changer toutes les touches Close » du Club : la croix de totehm.com, partout — le capuchon navy
-   (arête de 4 px), le glyphe gris du logo. Refine, le fil des spots, la prise, le pass et le Discover. */
-.k2.side-close{color:#626286}
-.k2.side-close.sf-close{position:relative;--k2-d:40px}
-.k2.side-close.dt-close{--k2-d:40px}
+/* La touche Close est la même partout, celle de totehm.com (Wah, 06/12) : ronde, noire, son ombre rouge-violet
+   (`tools/paper_keys.css`). Refine, le fil des spots, la prise, le pass et le Discover. */
+.k2.side-close.sf-close{position:relative}
 .dc-x.side-close{width:40px;height:40px;border-radius:50%;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 /* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
-   La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
-.side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
+   La touche ronde de 40 px, celle de la charte : noire, une arête de lumière, et sa couleur seulement dans l'ombre qu'elle
+   jette. `--joy-vue` donne cette couleur : rouge-violet pour ce qui ferme (`.side-close`), la couleur de la vue dans le TOTEHM
+   déployé (`.face-controls`), celle de la box pour un spot. La face est portée par `::before` : le glyphe et la zone de
+   toucher ne bougent pas. Sur le navy du TOTEHM, l'ombre est noire, sinon elle ne se verrait pas. */
+.paper-key{--k2-d:40px;--joy-vue:var(--navy,#333366)}
+.side-close{--k2-d:40px;--joy-vue:var(--rep,#743169)}
+.face-controls>.k2{--key-shadow:0 5px 12px -3px #000b,0 10px 24px -8px var(--key-light)}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
-  background:none;box-shadow:none;transform:none;filter:none}
+  --key-color:var(--joy-vue);background:none;border:0;box-shadow:none;transform:none;filter:none}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)[hidden]{display:none}
-:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
-  background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
-  box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
-  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;
+  box-sizing:border-box;border:1px solid transparent;border-radius:inherit;background:var(--key-face);
+  box-shadow:var(--key-shadow,0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light));
+  transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)::before,
-.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
-  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
+.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(2px);filter:brightness(1.3);
+  box-shadow:0 2px 7px -1px var(--key-color);transition-duration:.035s}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)>svg,
-.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
+.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(2px);transition-duration:.035s}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-pressed="true"]::before,
-.k2r[aria-selected="true"]>.paper-key::before{
-  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
+.k2r[aria-selected="true"]>.paper-key::before{filter:brightness(1.45)}
 @media(hover:hover){
-  :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+  :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.22)}
 }
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):focus-visible{outline:none}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):focus-visible::before,
-.k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
+.k2r:focus-visible>.paper-key::before{outline:1px solid #fff;outline-offset:3px}
+.k2r:focus-visible>.k2k.paper-key{outline:none}
+@media(prefers-reduced-motion:reduce){:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{transition:none}}
 /* ══ fin paper_keys ══ */
-.side-close{--joy-vue:var(--navy,#333366)}   /* 06/12 : le capuchon navy de la croix de totehm.com (voir plus haut) */
 /* ══ LES ÉTAPES DE PRISE — copié de tools/spot_capture.css ══ */
 /* ── LA CAPTURE (PHOTO · VIDEO · IMPORT) : une feuille ancrée EN HAUT (le clavier mange le bas), qui naît de
    l'élément (`--cx/--cy`) et y retourne. Sur ordinateur, la caméra de l'appareil (getUserMedia) ; au doigt,
    l'appareil photo natif. ── */
 #cap{position:fixed;inset:0;z-index:240;display:flex;align-items:flex-start;justify-content:center;
-  background:rgba(0,0,0,.72);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .32s}
+  background:#000c;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .32s}
 #cap.is-on{opacity:1;visibility:visible;transition:opacity .28s ease}
 #cap-in{position:relative;margin-top:max(56px,9dvh);width:min(92vw,440px);display:flex;flex-direction:column;align-items:stretch;gap:12px;
   --capk-d:clamp(56px,16vw,68px);--capk-pas:calc(var(--capk-d) + 18px);
-  background:#000;border-radius:14px;padding:16px;transform-origin:var(--cx,50%) var(--cy,0px);
+  background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);border-radius:24px;padding:22px 18px;box-shadow:0 0 0 1px #2a2a31,0 30px 80px -26px var(--navy,#333366),0 22px 44px #000;transform-origin:var(--cx,50%) var(--cy,0px);
   transform:scale(.6);opacity:0;transition:transform .34s var(--gate-ease),opacity .25s ease}
 #cap.is-on #cap-in{transform:none;opacity:1}
 /* 27/10 — en ligne : la même feuille, DANS le panneau qui l'a demandée (la suite du geste, pas une fenêtre de plus) */
-#cap-in.is-inline{margin-top:0;width:min(92vw,420px);padding:0;background:none;border-radius:0;transform:none;opacity:1}
+#cap-in.is-inline{margin-top:0;width:min(92vw,420px);padding:0;background:none;border-radius:0;box-shadow:none;transform:none;opacity:1}
 #cap:has(#cap-row:not([hidden])){align-items:safe center;overflow-y:auto}
-#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){margin-top:max(48px,env(safe-area-inset-top));background:none}
+#cap-in:not(.is-inline):has(>#cap-row:not([hidden])){margin-top:max(48px,env(safe-area-inset-top));background:none;box-shadow:none}
 /* Les quatre capuchons ont le même diamètre. Le pas est identique sur les deux axes. */
 #cap-row{display:grid;grid-template-columns:repeat(3,var(--capk-pas));grid-template-rows:repeat(3,var(--capk-pas));
   justify-content:center}
@@ -955,60 +1060,63 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 #cap-row>[data-capk="video"]{grid-area:2/3}
 #cap-row>[data-capk="file"]{grid-area:3/2}
 #cap-row .k2r{justify-content:flex-start;gap:7px;--k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
-#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#e4e4ed;--joy-vue:var(--navy)}
-#cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;width:44%;height:44%}
-#cap-row .higher-info-icon{width:60%;height:60%}
-#cap-row .k2l{color:#e4e4ed;font-size:10px;font-weight:700;letter-spacing:.12em}
-#cap-aide{left:50%;bottom:calc(100% + 22px);translate:-50% 0;color:#e4e4ed;font:400 12px/1.55 'Space Mono',monospace}
+#cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#ececf2;--joy-vue:var(--blue)}
+#cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;stroke-width:1.5;width:42%;height:42%}
+#cap-row .higher-info-icon{width:56%;height:56%}
+#cap-row .k2l{color:#d0d0d8;font-size:14px}
+#cap-aide{left:50%;bottom:calc(100% + 22px);translate:-50% 0;color:#d6d6de;font:400 15px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif)}
 #cap-aide p{margin:0;text-wrap:pretty}
 #cap-aide p+p{margin-top:8px}
-#cap-aide strong{color:#fff}
+#cap-aide strong{color:#fff;font-weight:400}
 #cap-aide[hidden],#cap-row[hidden]~#cap-aide{display:none}
-.cap-b{flex:1;min-width:0;min-height:66px;border:0;border-bottom:2px solid var(--rail-color);border-radius:0;padding:12px 6px;
-  background:#15151b;color:#e4e4ed;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .14s;
-  font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.cap-b:active{transform:translateY(3px);background:#262634}
+.cap-b{flex:1;min-width:0;min-height:66px;border:1px solid transparent;border-radius:var(--r,13px);padding:12px 8px;
+  --key-color:var(--blue,#36498c);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;
+  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);
+  color:#ececf2;cursor:pointer;touch-action:manipulation;transition:transform .12s,filter .14s;
+  font:400 14.5px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.cap-b:active{transform:translateY(2px);filter:brightness(1.35)}
 .cap-b svg{width:24px;height:24px}
 .cap-b:disabled{opacity:.45;cursor:default}
-.cap-b:focus-visible,#cap-x:focus-visible,#cap-shot:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
-#cap-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:48dvh;background:#000;overflow:hidden}
+.cap-b:focus-visible,#cap-shot:focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
+#cap-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:48dvh;background:#000;border-radius:var(--r,13px);overflow:hidden}
 #cap-cam.hide{display:none}
 #cap-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cap-shot{position:absolute;left:50%;bottom:14px;width:58px;height:58px;margin-left:-29px;border-radius:50%;border:0;
   background:#fff;box-shadow:inset 0 0 0 4px #000,0 0 0 2px #fff;cursor:pointer}
 #cap-shot.is-rec{background:#e0453f}
-#cap-t{position:absolute;left:10px;top:10px;font:700 10px/1 'Space Mono',monospace;letter-spacing:.14em;color:#fff;background:rgba(0,0,0,.55);padding:4px 7px;border-radius:10px}
+#cap-t{position:absolute;left:10px;top:10px;font:400 14px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000,0 0 12px #000}
 #cap-t:empty{display:none}
 #cap-x,#prise-x{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 #cap-row[hidden],#cap-back[hidden],#prise .cap-b[hidden]{display:none}
 #cap-back{align-self:center}
 #cap-note:empty{display:none}
 /* Les rails d’Add et de Refine partagent les touches Spot. */
-.lsh-sf:has(>.take-rail){background:#000}
+.lsh-sf:has(>.take-rail){background-color:#000}
 .lsh-sf:has(>.take-rail)>.side-close{margin-bottom:12px}
 .lsh-sf:has(>.take-rail)>.side-close:disabled{opacity:.4}
 .take-rail{width:min(100%,420px);flex:none}
 .take-rail.is-spot{width:min(100%,600px)}
-:is(.take-rail,.spot-refine-rail) button{font-size:10px;letter-spacing:.06em}
-.take-rail button[aria-current="step"]{border-color:#a7a7ba;background:#272740;color:#fff}
-.take-rail button.is-done{border-color:var(--rail-color);color:#d8d8e1}
-.take-rail button:disabled{color:#777783;cursor:default}
+:is(.take-rail,.spot-refine-rail) button{font-size:13px;letter-spacing:0}
+.take-rail button[aria-current="step"]{color:#fff}
+.take-rail button.is-done{color:#d8d8e1}
+.take-rail button:disabled{color:#7d7d88;cursor:default}
 .take-rail.is-spot{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr))}
 @media(max-width:580px){.take-rail.is-spot{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #rdr-sf .spot-refine-rail{width:min(100%,480px);flex:none;grid-auto-flow:column;
   grid-auto-columns:minmax(0,1fr);grid-template-columns:none}
 @media(max-width:580px){#rdr-sf .spot-refine-rail{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
-:is(#rdr-new,#rdr-sf) .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff}
+:is(#rdr-new,#rdr-sf) .take-grind{border:0;border-radius:0;background:var(--navy);color:#fff;box-shadow:0 10px 22px -10px var(--navy)}
 .take-grind-context{display:flex;justify-content:center;gap:3px;margin-top:3px}
 .take-grind-context>i{display:block;width:18px;height:7px;background:var(--blue)}
 .take-grind-context>i+i{width:14px;background:var(--rep)}
 #rdr-new .take-grind.is-done{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 :is(#rdr-new,#rdr-sf) .take-grind:is([aria-current="step"],[aria-pressed="true"]){box-shadow:inset 0 0 0 1px #fff}
 #rdr-new .take-grind:disabled{color:#b4b4c0}
-:is(#rdr-new,#rdr-sf) .take-space-time{background:#000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#b4b4b9}
+:is(#rdr-new,#rdr-sf) .take-space-time{background:radial-gradient(130% 120% at 50% -40%,#24242b,#0d0d10 60%,#060607) #000;border:1px dashed rgba(255,255,255,.38);border-radius:var(--spot-data-radius,16px);color:#c3c3cc}
 #rdr-new .take-space-time.is-done{border-color:rgba(255,255,255,.65);color:#e4e4ed}
 :is(#rdr-new,#rdr-sf) .take-space-time:is([aria-current="step"],[aria-pressed="true"]){border-color:#fff;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:#fff}
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 12px 26px -14px var(--navy);color:#fff}
 #rdr-new .take-space-time:disabled{border-color:rgba(255,255,255,.24);color:#8a8a92}
 :is(#rdr-new,#rdr-sf) :is(.take-grind,.take-space-time):focus-visible{outline:2px solid #fff;outline-offset:2px}
 #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){
@@ -1024,7 +1132,7 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
   #rdr-new[data-etape-prise="media"]:has(.ns-cap #cap-row:not([hidden])){padding-bottom:max(8px,env(safe-area-inset-bottom))}
   #rdr-new:has(.ns-cap #cap-row:not([hidden]))>.side-close{margin-bottom:4px}
   #rdr-new .take-stage:has(.ns-cap #cap-row:not([hidden])){gap:8px}
-  #cap-in{--capk-d:clamp(30px,calc((100dvh - 200px) / 3 - 16px),56px);--capk-pas:calc(var(--capk-d) + 16px)}
+  #cap-in{--capk-d:clamp(30px,calc((100dvh - 208px) / 3 - 16px),56px);--capk-pas:calc(var(--capk-d) + 16px)}
   #cap-row .k2r{gap:4px}
 }
 @media(max-height:520px) and (min-width:540px){
@@ -1033,69 +1141,79 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 }
 @media(max-width:360px) and (min-height:521px){
   #rdr-new #cap-aide{bottom:auto;top:calc(100% + 56px);width:calc(100vw - 24px);
-    max-height:clamp(34px,100dvh - 480px,112px);padding:6px 8px;font-size:11.5px;line-height:1.35}
+    max-height:clamp(34px,100dvh - 480px,112px);padding:8px 14px;border-radius:14px;font-size:13px;line-height:1.35}
 }
 .take-stage{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,460px);flex:none;padding-top:10px;outline:0}
 .take-stage h2{margin:0;color:#f6f6fa;text-align:center;
-  font:700 14px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
-.take-stage>.sfg{gap:8px}
+  font:400 clamp(20px,5.4vw,24px)/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none;text-wrap:balance}
+.take-stage>.sfg{gap:10px}
 .take-stage :is(.sfg,.sf-cap,#cap-in.is-inline){max-width:100%}
-.lsh-sf .take-stage .sfl{color:#a6a6b3;font-size:10px}
-.take-stage .sfc.is-on{border-radius:0;background:#28283d;box-shadow:inset 0 -2px var(--rail-color)}
-.take-stage :is(.ns-hit,.ns-in,[data-ns="find"]){min-height:40px;border-radius:0}
+.lsh-sf .take-stage .sfl{color:#c3c3cc;font-size:15px}
+.take-stage .sfl::first-letter{text-transform:uppercase}
+.take-stage :is(.ns-hit,.ns-in,[data-ns="find"]){min-height:46px}
 @media(pointer:coarse){.take-stage .ns-in{font-size:16px}}
 .take-stage>.lv-note:empty{display:none}
-.take-stage .ns-c{min-height:42px;border-radius:0}
+.take-stage .ns-c{min-height:52px}
 .take-stage .sfr{gap:7px}
 .take-stage .ns-c:active,.take-primary:active{transform:translateY(2px)}
-.take-primary{min-height:44px;width:min(100%,280px);padding:10px 13px;border:0;border-bottom:2px solid var(--rail-color);
-  border-radius:0;background:#22222e;color:#fff;cursor:pointer;touch-action:manipulation;
-  font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.take-primary{min-height:52px;width:min(100%,280px);padding:10px 16px;border:0;
+  color:#fff;cursor:pointer;touch-action:manipulation;
+  font:400 17px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none}
 .take-primary:disabled{opacity:.4;cursor:default}
-.take-secondary{min-height:40px;padding:7px 10px;border:0;background:none;color:#c6c6d0;cursor:pointer;
-  font:700 10px/1.4 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
-:is(.take-primary,.take-secondary):focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+.take-secondary{min-height:44px;padding:8px 12px;border:0;background:none;color:#a3a3ad;cursor:pointer;
+  font:400 15px/1.4 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:0;text-transform:none}
+:is(.take-primary,.take-secondary):focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
 .take-preview{margin:0;width:min(100%,360px);display:flex;flex-direction:column;gap:7px;align-items:center}
-.take-preview :is(img,video){display:block;max-width:100%;max-height:min(35dvh,330px);object-fit:contain;background:#09090b}
+.take-preview :is(img,video){display:block;max-width:100%;max-height:min(35dvh,330px);object-fit:contain;background:#09090b;border-radius:var(--r,13px)}
 .take-preview audio{max-width:100%}
-.take-preview figcaption{color:#b0b0bd;max-width:100%;overflow-wrap:anywhere;text-align:center;font:400 10px/1.5 'Space Mono',monospace}
+.take-preview figcaption{color:#b0b0bd;max-width:100%;overflow-wrap:anywhere;text-align:center;font:400 13.5px/1.45 var(--say,Futura,'Futura PT',Jost,sans-serif)}
 .take-summary{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.take-summary .sfr{justify-content:center;row-gap:0}
-.take-summary .ns-tag{padding:4px 6px;background:#16161f;color:#d7d7e0}
+.take-summary .sfr{justify-content:center;gap:4px 18px}
+.take-summary .ns-tag{padding:0;color:#c3c3cc}
 .take-actions{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;flex-wrap:wrap}
 .take-stage.is-entering{animation:take-in .2s ease both}
 @keyframes take-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.take-stage.is-entering{animation:none}.cap-b{transition:none}}
 /* ══ fin LES ÉTAPES DE PRISE ══ */
 /* ══ LA FICHE i DU DISCOVER — tools/discover_info.css ══ */
+/* Le « i » est celui de Higher, en Montserrat Black Italic blanc, sur une touche ronde. Il ouvre un petit écrin : noir profond,
+   une tranche de lumière, la lueur de la page. */
 .higher-info-key{touch-action:manipulation}
-.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--navy);color:#fff}
-.higher-info-key>.paper-key>.higher-info-icon{width:48%;height:48%;fill:currentColor;stroke:none;font:italic 700 18px/1 'Montserrat',sans-serif}
+.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--blue,#36498c);color:#fff}
+.higher-info-key>.paper-key>.higher-info-icon{width:52%;height:52%;fill:currentColor;stroke:none;font:italic 900 19px/1 'Montserrat',sans-serif}
 .higher-info{position:absolute;z-index:3;width:min(370px,calc(100% - 24px));
-  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
-  padding:14px;background:#000;box-shadow:0 6px 24px #000;text-align:left}
+  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;
+  padding:20px 22px;border:1px solid transparent;border-radius:20px;text-align:left;color:#c9c9cf;font:400 15.5px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,color-mix(in oklab,var(--dc-skin,var(--navy,#333366)) 62%,#dfe3ff) 72%,#34343b) border-box;
+  box-shadow:0 0 0 1px #000,0 24px 60px -18px var(--dc-skin,var(--navy,#333366)),0 18px 40px #000}
 .higher-info[hidden]{display:none}
-.higher-info p+p{margin-top:8px}
+.higher-info p+p{margin-top:10px}
 /* ══ fin LA FICHE i DU DISCOVER ══ */
 
-#rdr-new{--rail-color:#626286;--gate-ease:var(--ease);background:#000;padding-top:max(10px,env(safe-area-inset-top))}
-#rdr-new .take-stage .sfl{color:#a6a6b3;font-size:10px}
+#rdr-new{--rail-color:#626286;--gate-ease:var(--ease);padding-top:max(10px,env(safe-area-inset-top))}
+#rdr-new .take-stage .sfl{color:#c3c3cc;font-size:15px}
 #rdr-new .side-close{position:sticky;top:max(10px,env(safe-area-inset-top));align-self:flex-end;flex:none;z-index:2;margin-bottom:12px}
 #rdr-new .side-close:disabled{opacity:.4}
-#rdr-new .lv-note,#cap-note{color:#adadb8;text-align:center;font:400 11px/1.5 var(--mono)}
-/* ══ LES BOUTONS GRIS PERFORÉS — tools/paper_ticket.css ══ */
-/* La face des boutons du Discover remplace les filets et le relief colorés. */
-:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){position:relative;isolation:isolate;
-  background:none;border:0;border-radius:0;box-shadow:none}
+#rdr-new .lv-note,#cap-note{color:#c3c3cc;text-align:center;font:400 14px/1.5 var(--say)}
+/* ══ LES BOUTONS PERFORÉS — tools/paper_ticket.css ══ */
+/* Un billet aux perforations du TOTEHM, dans la matière des touches : noir, une arête de lumière, sa couleur dans l'ombre.
+   La face est découpée (`paper_ticket.js`) ; l'arête et l'ombre sont posées sur l'élément, elles suivent donc la découpe.
+   Un ÉTAT ne pose que des variables (`--key-color`, `--ticket-filet`, `--ticket-eclat`) : choisi, le billet prend un filet blanc et sa lueur passe au bleu. */
+.paper-ticket{--key-color:var(--navy,#333366)}
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket){--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  position:relative;isolation:isolate;background:none;border:0;border-radius:0;box-shadow:none;
+  filter:drop-shadow(0 -.6px 0 #ffffff5c) drop-shadow(0 .6px 0 var(--key-light)) drop-shadow(0 6px 7px var(--key-color))}
 :is(.paper-ticket,:is(#lv,#detail) .spot-key>.paper-ticket)::before{content:'';position:absolute;inset:0;z-index:-1;
-  border-radius:0;background:var(--ticket-gris,#242429);clip-path:var(--ticket-decoupe,none);
-  box-shadow:none;transform:none;filter:none;pointer-events:none;transition:background-color .16s ease}
-:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--ticket-gris:#3a3a42}
+  border:0;border-radius:0;background:var(--ticket-gris,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013));clip-path:var(--ticket-decoupe,none);
+  box-shadow:var(--ticket-filet,none);transform:none;filter:var(--ticket-eclat,none);pointer-events:none;transition:filter .16s ease}
+:is(.paper-ticket[aria-pressed="true"],.paper-ticket[aria-current="step"],.paper-ticket.is-on){--key-color:var(--blue,#36498c);
+  --ticket-filet:inset 0 0 0 1px #fff;--ticket-eclat:brightness(1.5)}
 .spot-key.k2r:is(:active,.is-press,.is-tap)>.paper-ticket>svg{transform:none}
+:is(.paper-ticket,.spot-key.k2r>.paper-key.paper-ticket):disabled{filter:none}
 @media(hover:hover){
-  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-gris:#303037}
+  :is(.paper-ticket:not(:disabled,:active):hover,.spot-key:not(:disabled,:active,.is-press,.is-tap):hover>.paper-ticket){--ticket-eclat:brightness(1.35)}
 }
-:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-gris:#1b1b20}
+:is(.paper-ticket:active,.spot-key:is(:active,.is-press,.is-tap)>.paper-ticket){--ticket-eclat:brightness(1.7)}
 @media(prefers-reduced-motion:reduce){.paper-ticket::before{transition:none}}
 /* ══ fin paper_ticket.css ══ */
 /* ══ LES CHOIX DES SPOTS — tools/spot_choices.css ══ */
@@ -1105,17 +1223,18 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
   box-shadow:inset 0 0 0 1px #fff}
 .refine-int-colors{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
   width:min(100%,48px);height:7px;margin:3px auto 0}
-:is(#lv-sh-sf,#rdr-sf) .sfc[aria-pressed]{min-height:42px;padding:8px 11px;
-  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
-:is(#lv-sh-sf,#rdr-sf) .refine-paper{border:0;border-radius:0;background:none;color:#b0b0b0}
+/* UN CHOIX est une case noire de l'écrin : un cheveu de gris au repos, un trait blanc quand il est pris. */
+:is(#lv-sh-sf,#rdr-sf) .sfc[aria-pressed]{min-height:46px;padding:9px 15px;
+  font:400 15px/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);touch-action:manipulation}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper{border:0;border-radius:0;background:none;color:#c3c3cc}
 :is(#lv-sh-sf,#rdr-sf) .refine-paper[aria-pressed="true"]{color:#fff}
-#rdr-new :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
-  border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;
-  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
-#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
-#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-#rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#rdr-new :where(button.sfc[aria-pressed]){min-height:46px;padding:9px 15px;
+  border:0;border-radius:var(--r,13px);background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne,#26262c),inset 0 1px 0 #ffffff14;color:#b9b9c3;
+  font:400 15px/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);touch-action:manipulation}
+#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:var(--r,13px)}
+#rdr-new :is(.sfc,.ns-hit).is-on{background:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);color:#fff;
+  box-shadow:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px color-mix(in oklab,var(--navy,#333366) 62%,#dfe3ff)}
+#rdr-new .ns-in:focus{box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
 /* Les tuiles d'intention du TOTEHM portent leur couleur et leur pilier. */
 .int{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 26%,transparent),transparent);
   border:none;color:#fff;cursor:pointer;padding:7px 6px;text-align:center;transition:background .18s ease}
@@ -1128,9 +1247,11 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 .ints.sf-int-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:min(75vw,230px);
   max-height:min(42dvh,268px);padding:3px;overflow-y:auto;overscroll-behavior:contain}
 .sf-int-list .int{min-height:44px;background:none;border-radius:0;touch-action:manipulation}
-.sf-int-list .int.paper-ticket{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 28%,#242429),#242429)}
-.sf-int-list .int.paper-ticket:hover{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 45%,#242429),#242429)}
+.sf-int-list .int.paper-ticket{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 34%,#19191d),#131316)}
+.sf-int-list .int.paper-ticket:hover{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 52%,#19191d),#131316)}
 .sf-int-list .int.paper-ticket.on{--ticket-gris:var(--ic);color:#000}
+/* La couleur d'une intention ne s'éclaircit jamais : seule l'arête du papier change. */
+:is(#lv-sh-sf,#rdr-sf) .sf-int-list .int.paper-ticket::before{filter:none}
 .sf-int-list .int.on .int-p{color:#000}
 .sf-int-list .int:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* Les boxes gardent leur apparence native. La liste se replie autour du choix.
@@ -1148,8 +1269,10 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 :is(
 :is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
 div:not(:has(> :not(br,wbr))):hover,
-#terms:hover,
-#member:hover,
+.hint:hover,
+.legal:hover,
+:is(.quiet,.cta,.action,:where(.snap-acts) button):hover,
+:where(.habit,.sdata):hover,
 #rdr-flt .k2l:hover,
 #rdr-mode .k2l span:hover,
 .spot-grid .tl-add-title:hover,
@@ -1158,7 +1281,6 @@ div:not(:has(> :not(br,wbr))):hover,
 #rdr-map-credit:hover,
 #rdr-map-note:hover,
 .empty:hover,
-.tl-kin:hover,
 .sfl:hover,
 .sfc:hover,
 .ns-c small:hover,
@@ -1170,22 +1292,19 @@ div:not(:has(> :not(br,wbr))):hover,
 .v-sub:hover,
 .mg-l:hover,
 .by:hover,
-.tname:hover,
+.btn:hover,
 .chip:hover,
 .note:hover,
 .note.no:hover,
 .aud button:hover,
 .audb:hover,
-.k2.sf-close:hover,
 .sf-nav button:hover,
-.sf-page .sfc:hover,
-#detail .btn:hover,
 .sf-page .sfl:hover,
 .sf-reset:hover,
 #spass .sp-k:hover,
-#spass .sp-n:hover,
 #spass .sp-p:hover,
 #spass .sp-r i:hover,
+#spass button:not(.side-close):hover,
 .sd-tag:hover,
 .spot-key.k2r>.paper-key:hover,
 .spot-key.k2r .k2l:hover,
@@ -1195,36 +1314,24 @@ div:not(:has(> :not(br,wbr))):hover,
 .spot-key.is-sur>.paper-key:hover,
 .spot-key.k2r.is-sur .k2l:hover,
 .spot-loupe:hover,
-.k2.dt-close:hover,
 #detail .media-sel .k2l:hover,
-.mc:not(.is-in):hover,
-.tn-l:hover,
 .mc-terms:hover,
-.tw .tn-l:hover,
 .dc:hover,
 .dc-p:hover,
 .dc-ac:hover,
-.dc-n:hover,
 .dc-big small:hover,
 .dc-fine:hover,
-.dc-btn:hover,
 .dc-btn.is-quiet:hover,
 .dc-lnk:hover,
 .dc-who:hover,
 .dc-x:hover,
 .dc-next:hover,
 .dc-lead:hover,
-#cd .cd-title:hover,
-#cd .cd-copy:hover,
 #cd .cd-mark:hover,
 #cd .cd-caption:hover,
 .k2:hover,
-.k2-x:hover,
-.k2-f:hover,
-.k2-z:hover,
-.k2-q:hover,
 .k2r .k2l:hover,
-.k2.side-close:hover,
+.k2r[aria-pressed="false"] .k2l:hover,
 #cap-row .paper-key:hover,
 #cap-row .k2l:hover,
 #cap-aide:hover,
@@ -1237,6 +1344,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .take-secondary:hover,
 .take-preview figcaption:hover,
 .take-summary .ns-tag:hover,
+.higher-info:hover,
 #rdr-new .take-stage .sfl:hover,
 #rdr-new .lv-note:hover,
 #cap-note:hover,
@@ -1246,6 +1354,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .int.on .int-p:hover,
 .sf-int-list .int.paper-ticket.on:hover,
 .sf-int-list .int.on .int-p:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+.ns-in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style></head>
@@ -1259,7 +1368,7 @@ div:not(:has(> :not(br,wbr))):hover,
   </button>
 </div>
 <button id="club-disc" class="k2r is-start" type="button" aria-label="Start Discover">
-  <i class="k2k" aria-hidden="true"></i><span class="k2l">START</span>
+  <i class="k2k" aria-hidden="true"></i><span class="k2l">Start</span>
 </button>
 <div id="rdr-flt" role="group" aria-label="Spots: filters">
   <button type="button" class="k2r is-select" data-hover-art data-f="sf" aria-haspopup="dialog" aria-controls="rdr-sf" aria-expanded="false">
@@ -1270,20 +1379,20 @@ div:not(:has(> :not(br,wbr))):hover,
 <div id="rdr-plus" class="spot-grid"></div>
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="cd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover FIGHER CLUB" hidden>
   <div class="dc-hero" aria-hidden="true">
-    <div class="dc-o" data-o="0 1 2 3 4 5 6" id="cd-o"><div class="cd-art">
+    <div class="dc-o" data-o="0 1 2 3 4 5 6" id="cd-o"><div class="cd-cadran"><div class="cd-art">
       <span class="cd-orbit cd-orbit-a"></span><span class="cd-orbit cd-orbit-b"></span><span class="cd-orbit cd-orbit-c"></span>
       <span class="cd-axis"></span><span class="cd-axis cd-axis-y"></span><span class="cd-sweep"></span>
       <svg class="cd-connections" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 100 L48 58"/><path d="M100 100 L160 70"/><path d="M100 100 L104 164"/></svg>
       <span class="cd-node cd-node-a"></span><span class="cd-node cd-node-b"></span><span class="cd-node cd-node-c"></span>
       <span class="cd-you"><img src="/favicon.svg" alt="" width="28" height="28"></span>
       <span class="cd-tick cd-tick-a"></span><span class="cd-tick cd-tick-b"></span><span class="cd-tick cd-tick-c"></span>
-      <span class="cd-caption" data-for="0">REAL PEOPLE</span><span class="cd-caption" data-for="1">YOUR PEOPLE</span>
-      <span class="cd-caption" data-for="2">SHARED GRIND</span><span class="cd-caption" data-for="3">PLACE + TIME</span>
-      <span class="cd-caption" data-for="4">YOUR SPOT</span><span class="cd-caption" data-for="5">LIVE ENERGY</span>
-      <span class="cd-caption" data-for="6">YOUR NEXT MOVE</span>
-    </div></div>
+      <span class="cd-caption" data-for="0">Real people</span><span class="cd-caption" data-for="1">Your people</span>
+      <span class="cd-caption" data-for="2">Shared Grind</span><span class="cd-caption" data-for="3">Place and time</span>
+      <span class="cd-caption" data-for="4">Your Spot</span><span class="cd-caption" data-for="5">Live energy</span>
+      <span class="cd-caption" data-for="6">Your next move</span>
+    </div></div></div>
   </div>
-  <p class="cd-mark" aria-hidden="true"><img src="/favicon.svg" alt="">FIGHER CLUB</p>
+  <p class="cd-mark" aria-hidden="true"><img src="/favicon.svg" alt="">Figher Club</p>
   <div class="dc-stage">
     <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Meet in reality.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">With the right people.<br>At the right time.<br>In the right place.</p></div>
     <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Find your people.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">A shared Grind, not a random profile. It starts with your <span data-tw>TOTEHM</span>.</p></div>
@@ -1520,7 +1629,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-11-club-vue-spots';
+const BUILD = '2026-12-27-matiere-space';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
@@ -2095,7 +2204,7 @@ async function urlMoments(p){
 }
 
 /* ══ LE RADAR — les spots du Club à leur distance et à leur relèvement ══ */
-const RAD = { raf:0, W:0, H:0, compact:false, dpr:1, cx:0, cy:0, rpx:0, tx:0, ty:0, tr:0, range:1000, pts:[], lieux:[], seq:0,
+const RAD = { raf:0, W:0, H:0, compact:false, marge:14, dpr:1, cx:0, cy:0, rpx:0, tx:0, ty:0, tr:0, range:1000, pts:[], lieux:[], seq:0,
               head:0, headTo:null, turn:null, last:0, dirty:null, centre:null, z:1, pinch:null };
 try{ const v = parseFloat(localStorage.getItem('figher_portee')); if(v >= .05 && v <= 40) RAD.z = v; }catch(_){}
 const norm360 = d => ((d % 360) + 360) % 360, norm180 = d => ((d + 540) % 360) - 180;
@@ -2112,6 +2221,7 @@ const centre = () => POS || RAD.centre;
 const radarVisible=()=>!document.hidden&&MODE.get()==='radar'&&$('v-radar').scrollTop<RAD.H
   &&!document.body.matches('.is-nspot,.is-sf,.is-detail,.is-dc');
 const radarReduit=matchMedia('(prefers-reduced-motion: reduce)');
+const POLICE_RADAR='Futura, "Futura PT", Jost, sans-serif';
 function radarSize(){
   const c = $('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   const w=c.clientWidth, h=c.clientHeight;
@@ -2124,8 +2234,10 @@ function radarSize(){
   const bas=h-$('rdr-mode').getBoundingClientRect().bottom+50;
   const g=RAD.compact?{cx:w*.73,cy:(h+3)/2,R0:Math.max(40,Math.min(w*.54-62,h-67)*.46)}:geometrieSpot(w,h,bas);
   RAD.tx=g.cx; RAD.ty=g.cy;
-  /* L'espace du globe inclut les lettres de la boussole autour du cadran. */
-  RAD.tr=RAD.compact?g.R0:Math.max(40,g.R0-12);
+  /* L'espace du globe inclut les lettres de la boussole autour du cadran. Serré entre Refine et SELECT, le cadran leur
+     cède la place : N et S ne touchent jamais une touche. */
+  RAD.marge=RAD.compact?0:Math.max(14,30-(g.cy-g.R0-118));
+  RAD.tr=RAD.compact?g.R0:Math.max(40,g.R0-RAD.marge);
   if(redimensionne){ RAD.cx=RAD.tx; RAD.cy=RAD.ty; RAD.rpx=RAD.tr; }
   const em=$('radar-empty');
   em.style.top=Math.round(RAD.ty)+'px';
@@ -2226,44 +2338,57 @@ function draw(t){
     tools._layout=layout; tools.classList.add('is-placed');
     const placer=(id,x,y)=>Object.assign($(id).style,{left:x+'px',top:y+'px'});
     placer('cmp',cxOutils-ecartOutils,yOutils);
-    const position=positionToucheSpot({cx:RAD.cx,cy:RAD.cy,R0:RAD.rpx+(RAD.compact?0:12)},RAD.W,RAD.H);
+    const position=positionToucheSpot({cx:RAD.cx,cy:RAD.cy,R0:RAD.rpx+RAD.marge},RAD.W,RAD.H);
     placer('rdr-here',position.x,position.y);
     placer('rdr-down',cxOutils,yListe);
     placer('rdr-position',RAD.cx,RAD.cy);
     Object.assign(zone.style,{left:(RAD.cx-rHit)+'px',top:(RAD.cy-rHit)+'px',width:2*rHit+'px',height:2*rHit+'px'});
+    const scene=zone.parentElement.style;   /* la lumière autour du cadran (`.rd-top`) */
+    scene.setProperty('--rd-x',RAD.cx.toFixed(1)+'px'); scene.setProperty('--rd-y',RAD.cy.toFixed(1)+'px'); scene.setProperty('--rd-r',RAD.rpx.toFixed(1)+'px');
   }
   paintCmp();
   const x = $('canvas').getContext('2d'), { dpr, cx, cy, rpx } = RAD;
   x.setTransform(dpr, 0, 0, dpr, 0, 0); if(RAD.dirty) x.clearRect(...RAD.dirty);
   RAD.dirty = [cx - rpx - 42, cy - rpx - 42, (rpx + 42) * 2, (rpx + 42) * 2];
-  const g = x.createRadialGradient(cx, cy, 0, cx, cy, rpx); g.addColorStop(0, '#16161b'); g.addColorStop(1, '#0d0d10');
-  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, rpx, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 1;
-  for(let k = 1; k <= 4; k++){ x.beginPath(); x.arc(cx, cy, rpx * k / 4, 0, Math.PI * 2); x.stroke(); }
-  x.font = '9px "Space Mono", monospace'; x.fillStyle = 'rgba(255,255,255,.28)'; x.textAlign = 'left';
-  if(centre()) for(let k = 2; k <= 4; k += 2) x.fillText(fmtDist(RAD.range * k / 4), cx + 4, cy - rpx * k / 4 + 11);
+  /* LE CADRAN est un écrin rond : un verre noir plus clair à son bord, et la même tranche de lumière qu'une fiche. */
+  const teinte = (gr, ...l) => { l.forEach(([p, c]) => gr.addColorStop(p, c)); return gr; };
+  x.fillStyle = teinte(x.createRadialGradient(cx, cy, 0, cx, cy, rpx), [0, '#17171f'], [.6, '#0a0a0e'], [.9, '#11111b'], [1, '#20203a']);
+  x.beginPath(); x.arc(cx, cy, rpx, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(223,227,255,.1)'; x.lineWidth = 1;
+  for(let k = 1; k <= 3; k++){ x.beginPath(); x.arc(cx, cy, rpx * k / 4, 0, Math.PI * 2); x.stroke(); }
+  x.strokeStyle = teinte(x.createLinearGradient(cx - rpx * .5, cy - rpx * .87, cx + rpx * .5, cy + rpx * .87),
+    [0, '#ffffffb3'], [.2, '#4a4a55'], [.46, '#2a2a34'], [.74, '#8f9ad6'], [1, '#4a4a66']); x.lineWidth = 1.5;
+  x.beginPath(); x.arc(cx, cy, rpx, 0, Math.PI * 2); x.stroke(); x.lineWidth = 1;
+  x.font = '12px ' + POLICE_RADAR; x.fillStyle = '#8f8f99'; x.textAlign = 'left';
+  if(centre()) for(let k = 2; k <= 4; k += 2) x.fillText(fmtDist(RAD.range * k / 4), cx + 6, cy - rpx * k / 4 + 15);
   const phase=radarReduit.matches?null:t;
   const a = ((phase ?? 3500) / 14000 % 1) * Math.PI * 2 - Math.PI / 2;
-  const sw = x.createConicGradient ? x.createConicGradient(a - .55, cx, cy) : null;
-  if(sw){ sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(.0875, 'rgba(255,255,255,.07)'); sw.addColorStop(.0876, 'rgba(255,255,255,0)');
-    x.fillStyle = sw; x.beginPath(); x.arc(cx, cy, rpx, 0, Math.PI * 2); x.fill(); }
+  /* LE FAISCEAU : une tranche de lumière bleue, sa traîne qui s'éteint derrière elle. */
+  const traine = 1.25, bout = traine / (Math.PI * 2);
+  const sw = x.createConicGradient ? x.createConicGradient(a - traine, cx, cy) : null;
+  if(sw){ x.fillStyle = teinte(sw, [0, 'rgba(143,154,214,0)'], [bout * .55, 'rgba(143,154,214,.05)'], [bout, 'rgba(160,170,232,.3)'], [bout + .0001, 'rgba(143,154,214,0)'], [1, 'rgba(143,154,214,0)']);
+    x.beginPath(); x.arc(cx, cy, rpx, 0, Math.PI * 2); x.fill(); }
   const c = centre(), maintenant=Date.now(); RAD.pts = [];
   if(c) for(const { z, p } of RAD.lieux){
     const d = hav(c, p), b = (bearing(c, p) - RAD.head) * DEG, dehors = d > RAD.range;
     const r = Math.min(1, d / RAD.range) * rpx, px = cx + Math.sin(b) * r, py = cy - Math.cos(b) * r;
     const col=melange(z.intentions||z.habit_box?.ints||[]);
+    /* Le faisceau RÉVEILLE le spot qu'il traverse : sa lueur s'ouvre, puis retombe en deux secondes. */
+    const depuis=phase===null?9:((a-Math.atan2(py-cy,px-cx))%(Math.PI*2)+Math.PI*2)%(Math.PI*2), eveil=Math.max(0,1-depuis/.95);
+    if(eveil&&!dehors){ x.globalAlpha=.55*eveil*eveil; const lueur=x.createRadialGradient(px,py,0,px,py,34); lueur.addColorStop(0,col); lueur.addColorStop(1,'transparent');
+      x.fillStyle=lueur; x.beginPath(); x.arc(px,py,34,0,Math.PI*2); x.fill(); x.globalAlpha=1; }
     dessinerPointSpot(x,px,py,col,{plein:p.plein,etat:spotState(z,maintenant),t:phase,opacite:dehors ? .4 : 1});
     RAD.pts.push({ z, px, py });
   }
   x.globalAlpha = 1;
   for(let deg = 0; deg < 360; deg += 5){
     const an = (deg - RAD.head) * DEG, outer = rpx + 12, inner = outer - (deg % 45 === 0 ? 10 : deg % 15 === 0 ? 6 : 3);
-    x.strokeStyle = deg % 45 === 0 ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.25)';
+    x.strokeStyle = deg % 45 === 0 ? 'rgba(255,255,255,.75)' : 'rgba(223,227,255,.3)';
     x.beginPath(); x.moveTo(cx + Math.sin(an) * inner, cy - Math.cos(an) * inner); x.lineTo(cx + Math.sin(an) * outer, cy - Math.cos(an) * outer); x.stroke();
   }
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '9px "Space Mono"'; x.fillStyle = 'rgba(255,255,255,.65)';
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '13.5px ' + POLICE_RADAR; x.fillStyle = '#dcdce4';
   for(const [deg, label] of [[0,'N'],[90,'E'],[180,'S'],[270,'W']]){
-    const an = (deg - RAD.head) * DEG; x.fillText(label, cx + Math.sin(an) * (rpx + 24), cy - Math.cos(an) * (rpx + 24));
+    const an = (deg - RAD.head) * DEG; x.fillText(label, cx + Math.sin(an) * (rpx + 22), cy - Math.cos(an) * (rpx + 22));
   }
   RAD.raf = requestAnimationFrame(draw);
 }
@@ -2497,6 +2622,10 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       el.style.setProperty('--loc-x',x+'px');
       el.style.setProperty('--loc-y',y+'px');
     }
+    /* L'atmosphère de la Terre est un dégradé de la page : elle se pose à sa place et à son rayon. */
+    const vue=cv().parentElement.style;
+    vue.setProperty('--terre',Math.round(g.cx)+'px '+Math.round(g.cy)+'px');
+    vue.setProperty('--terre-r',Math.round(g.R0)+'px');
   }
   function coord(lng,lat){
     const l=lng*D, p=lat*D, c=Math.cos(p);
@@ -3320,7 +3449,7 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     const courant=suivre(); diag.mien++; ouvrir('<p class="sp-k">pass</p><p class="sp-p">…</p>');
     const {data,error}=await sb.rpc('spot_pass_mine',{p_spot:String(z.id)});
     if(!courant()) return;
-    if(error){ console.error('[spot_pass_mine]',error.message); ouvrir('<p class="sp-k">pass</p><p class="sp-p">try again</p>'); return; }
+    if(error){ console.error('[spot_pass_mine]',error.message); ouvrir('<p class="sp-k">pass</p><p class="sp-p">Try again</p>'); return; }
     if(!data||!data.ok){ const w=data&&data.why, nom=z.creator, abo=w==='not_subscriber'&&!!nom&&typeof versCreateur==='function';
       ouvrir('<p class="sp-k">pass</p><p class="sp-p">'+esc(({not_subscriber:'Subscribe to '+(nom||'this member')+' to get your pass to this spot.',banned:'This ecosystem is closed to you.',self:'This is your own spot.'})[w]||'This pass is not available.')+'</p>'
         +(abo?'<button type="button" data-sp="abo">subscribe</button>':''));
@@ -3338,7 +3467,7 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     const courant=suivre(); arme=null; clearTimeout(armeT); diag.listes++; ouvrir('<p class="sp-k">passes</p><p class="sp-p">…</p>');
     const {data,error}=await sb.rpc('spot_passes_for',{p_spot:String(z.id)});
     if(!courant()) return;
-    if(error||!data||!data.ok){ if(error) console.error('[spot_passes_for]',error.message); ouvrir('<p class="sp-k">passes</p><p class="sp-p">try again</p>'); return; }
+    if(error||!data||!data.ok){ if(error) console.error('[spot_passes_for]',error.message); ouvrir('<p class="sp-k">passes</p><p class="sp-p">Try again</p>'); return; }
     peindre(z,data.items||[]);
   }
   function peindre(z,l){
@@ -3356,8 +3485,8 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     const courant=suivre(); diag.verifs++; dit('…');
     const {data,error}=await sb.rpc('spot_pass_check',{p_spot:String(z.id),p_code:v});
     if(!courant()) return;
-    if(error){ console.error('[spot_pass_check]',error.message); dit('try again'); return; }
-    dit(data&&data.ok?'✓ '+data.pseudo+' · valid pass':({unknown:'unknown code',cut_off:'cut off · no longer subscribed'})[data&&data.why]||'not valid');
+    if(error){ console.error('[spot_pass_check]',error.message); dit('Try again'); return; }
+    dit(data&&data.ok?'✓ '+data.pseudo+' · valid pass':({unknown:'Unknown code',cut_off:'Cut off · no longer subscribed'})[data&&data.why]||'Not valid');
   }
   async function couper(z,b,l){
     const n=b.dataset.cut;
@@ -3366,7 +3495,7 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     clearTimeout(armeT); arme=null; b.disabled=true; dit('…');
     const courant=suivre(), ok=await couperAcces(n);
     if(!courant()) return;
-    if(!ok){ dit('try again'); b.disabled=false; return; }
+    if(!ok){ dit('Try again'); b.disabled=false; return; }
     diag.coupes++; await liste(z); if(ouvert()) dit(n+' is cut off.');
   }
   return {mien,liste,fermer,ouvert,etat:()=>({...diag,ouvert:ouvert()})};
@@ -3579,7 +3708,7 @@ async function lireSpotHistorique(id,rejoue=false){
 function actsSay(button, text, creator){
   const n=button.closest('.dt-info')?.querySelector('.acts-note'); if(!n) return;
   n.hidden = false;
-  n.innerHTML = esc(text) + (creator ? ' <button class="btn" type="button" data-com="/@' + encodeURIComponent(creator) + '">SUBSCRIBE</button>' : '');
+  n.innerHTML = esc(text) + (creator ? ' <button class="btn" type="button" data-com="/@' + encodeURIComponent(creator) + '">Subscribe</button>' : '');
 }
 function icsFor(z){
   const d = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -4280,13 +4409,13 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     let h=grp(now?'my position':'choose a place',c);
     if(N.ou==='ailleurs') h+=adresseHTML();
     if(N.pt&&!now) h+='<div class="sfg"><input class="sfc ns-in ns-place" type="text" maxlength="120" autocomplete="off"'
-      +' placeholder="the place · optional" aria-label="The place" data-nsi="place" value="'+esc(N.place)+'"></div>';
+      +' placeholder="The place · optional" aria-label="The place" data-nsi="place" value="'+esc(N.place)+'"></div>';
     return h;
   }
   function adresseHTML(){
     let h='<div class="sfg"><div class="sfl">the address</div><div class="ns-adr">'
       +'<input class="sfc ns-in ns-adrin" type="text" maxlength="160" autocomplete="off" enterkeyhint="search"'
-      +' placeholder="street, number, city" aria-label="The address" data-nsi="adr" value="'+esc(N.adr)+'">'
+      +' placeholder="Street, number, city" aria-label="The address" data-nsi="adr" value="'+esc(N.adr)+'">'
       +'<button type="button" class="sfc" data-ns="find"'+(N.adrBusy?' disabled':'')+'>'+(N.adrBusy?'reading…':'read it')+'</button>'
       +'</div>';
     if(N.adrErr) h+='<p class="lv-note" data-ns-address-error role="status">'+esc(N.adrErr)+'</p>';

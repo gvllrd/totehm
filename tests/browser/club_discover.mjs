@@ -31,8 +31,8 @@ try{
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('cd-cta'),'::before').clipPath.startsWith('path(evenodd,'));
   ok(await pg.locator('#cd-cta').evaluate(b=>{
     const face=getComputedStyle(b,'::before');
-    return face.backgroundColor==='rgb(36, 36, 41)'&&face.boxShadow==='none';
-  }),nom+' · le bouton Discover reprend le gris perforé de TOTEHM');
+    return face.backgroundImage.includes('radial-gradient')&&face.boxShadow==='none'&&getComputedStyle(b).filter.includes('drop-shadow');
+  }),nom+' · le bouton Discover est un papier noir perforé, sa couleur dans l’ombre');
   await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(800);
   ok((await E(pg)).i===1&&await pg.evaluate(()=>document.querySelectorAll('#cd .dc-s.is-on .tw').length===1),nom+' · ↓ : « A spot is your TOTEHM Habit in action. », le mot TOTEHM est la pièce');
   await pg.keyboard.press('Escape');await pg.waitForTimeout(600);

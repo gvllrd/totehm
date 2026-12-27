@@ -201,7 +201,7 @@ try{
   await date.focus();
   ok(await date.evaluate(e=>[e,e.closest('#rdr-new').querySelector('[data-v="later"][aria-pressed="true"]')].every(b=>{
     const s=getComputedStyle(b);
-    return s.borderRadius==='10px'&&s.boxShadow.includes('255, 255, 255, 0.45');
+    return s.borderRadius==='13px'&&s.boxShadow.includes('242, 242, 244');
   })),nom+' · l’option Later et le champ date actif ont le même filet blanc arrondi');
   await suite.click();
   await ns.locator('[data-ns="ou"][data-v="ailleurs"]').click();
@@ -274,11 +274,11 @@ try{
   ok(await del.textContent()==='delete?'&&await del.locator('svg').count()===1&&!log.rpc.some(r=>r.name==='spot_remove'),
     nom+' · Delete garde son icône et demande un deuxième appui');
   await pg.screenshot({path:OUT+'/club_spot_'+(tel?'tel':'ordi')+'.png'});
-  /* 06/12 (Wah) : les touches au format de totehm.com — croix au capuchon navy, touches du spot rondes, non perforées —
+  /* 06/12 (Wah) : les touches au format de totehm.com — croix à l'ombre rouge-violet (26/12), touches du spot rondes, non perforées —
      et la touche SELECT [Info] en haut au centre : le média seul, ou toutes les infos. */
   const forme=await pg.evaluate(()=>{const x=document.querySelector('#detail .dt-close'),k=document.querySelector('#detail .dt-s:not([inert]) .spot-key .paper-key');
     return {croix:getComputedStyle(x,'::before').boxShadow, perfo:k.classList.contains('paper-ticket'), rond:getComputedStyle(k).borderRadius};});
-  ok(/51, 51, 102/.test(forme.croix)&&!forme.perfo&&forme.rond==='50%',nom+' · croix au capuchon navy, touches du spot rondes → '+JSON.stringify(forme));
+  ok(/116, 49, 105/.test(forme.croix)&&!forme.perfo&&forme.rond==='50%',nom+' · croix à l’ombre rouge-violet, touches du spot rondes → '+JSON.stringify(forme));
   const info=()=>actif.evaluate(e=>getComputedStyle(e.querySelector('.dt-info')).visibility);
   const sel=pg.locator('#detail [data-media-sel]');
   const pos=await sel.evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<2&&r.top<110;});
