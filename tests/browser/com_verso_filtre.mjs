@@ -66,14 +66,14 @@ try{
      const n=r('#self-name'),m=r('#mw-mail'),d=r('#acct-wipe'),o=r('#mw-signout'),t=r('#srch-ui .mw-terms');
      return {fond:c('#self-h').backgroundColor, nomB:n.bottom, nomX:n.left+n.width/2, mailT:m.top, mailX:m.left+m.width/2, mail:document.getElementById('mw-mail').textContent,
        cMail:c('#mw-mail').color, cH:c('#mw-menu .vs-h').color, cI:c('.vs-n i').color, cSay:c('.mwc-say').color, cTerms:c('#srch-ui .mw-terms').color,
-       bD:{bg:c('#acct-wipe').backgroundColor,r:c('#acct-wipe').borderRadius,w:d.width,h:d.height,t:d.top}, bO:{bg:c('#mw-signout').backgroundColor,r:c('#mw-signout').borderRadius,h:o.height,t:o.top},
+       bD:{bg:c('#acct-wipe').backgroundImage,r:c('#acct-wipe').borderRadius,w:d.width,h:d.height,t:d.top}, bO:{bg:c('#mw-signout').backgroundImage,r:c('#mw-signout').borderRadius,h:o.height,t:o.top},
        ordre:t.top>d.bottom, txt:[document.getElementById('acct-wipe').textContent,document.getElementById('mw-signout').textContent]};});
    ok(e.fond==='rgb(51, 51, 102)'&&!/rgb\(0, 0, 0\)/.test(e.fond),nom+' · l\'identifiant sans boîte noire : à même le navy du papier → '+e.fond);
    ok(e.mail==='wah@example.test'&&e.mailT>=e.nomB-2&&e.mailT-e.nomB<24&&Math.abs(e.mailX-e.nomX)<3,nom+' · l\'email juste SOUS l\'identifiant, centré ('+Math.round(e.mailT-e.nomB)+' px)');
    const g={mail:lum(e.cMail),h:lum(e.cH),labels:lum(e.cI),phrase:lum(e.cSay),terms:lum(e.cTerms)};
    ok(Object.values(g).every(v=>v>=175),nom+' · les gris se lisent (luminance ≥ 175 sur 255) → '+JSON.stringify(g));
-   ok(e.bD.bg==='rgb(31, 31, 36)'&&e.bO.bg===e.bD.bg&&e.bD.r==='10px'&&e.bO.r==='10px'&&e.bD.h>=40&&Math.abs(e.bD.t-e.bO.t)<2&&e.ordre,
-     nom+' · DELETE MY TOTEHM et SIGN OUT : deux boutons gris côte à côte, les conditions dessous → '+e.txt.join(' · ')+' '+JSON.stringify({d:e.bD,o:e.bO,ordre:e.ordre}));
+   ok(e.bD.bg.includes('radial-gradient')&&e.bO.bg===e.bD.bg&&e.bD.r==='13px'&&e.bO.r==='13px'&&e.bD.h>=40&&Math.abs(e.bD.t-e.bO.t)<2&&e.ordre,
+     nom+' · DELETE MY TOTEHM et SIGN OUT : deux touches noires côte à côte, les conditions dessous → '+e.txt.join(' · ')+' '+JSON.stringify({d:e.bD,o:e.bO,ordre:e.ordre}));
    await pg.$eval('#acct-wipe',b=>b.click());await pg.waitForTimeout(150);
    const arme=await pg.evaluate(()=>({t:document.getElementById('acct-wipe').textContent,a:document.getElementById('acct-wipe').classList.contains('armed')}));
    ok(arme.a&&/tap again/i.test(arme.t)&&!log.rpc.some(x=>x.name==='delete_my_totehm'),nom+' · Delete demande un second tap (rien n\'est effacé au premier) → '+arme.t);

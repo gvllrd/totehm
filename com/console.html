@@ -28,107 +28,175 @@
 <meta name="description" content="My subscription, my subscribers, what I earn, what I subscribe to.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/charte/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400&display=swap" rel="stylesheet">
 <style>
-/* POLICES : Space Mono et Quantico, rien d'autre ; un bouton hérite. */
-html{font-family:'Space Mono',monospace}button,input,select,textarea{font-family:inherit}
-:root{
-  --bg:#000;--mid:#b0b0b0;--lo:#8d8d96;--dim:#5f5f66;--g1:#0c0c0e;--g2:#121214;--g3:#1b1b1f;--g4:#26262b;--g5:#34343a;
-  --no:#ff9a9a;--on:#a9d67c;--coral:#fbd5ca;--navy:#333366;--navy-d:#22224a;--blue-d:#263362;--rep-d:#51224a;--q:'Quantico',sans-serif;--mono:'Space Mono',monospace;
-}
+@font-face{font-family:Jost;src:url(/assets/charte/jost.woff2);font-weight:400 700;font-display:swap}
+/* ══ LA CHARTE — copié de tools/charte.css dans chaque page (jamais importé) ══
+   La référence de marque des quatre plateformes, tenue par totehm.space. Trois proportions : 60 % de noir ; 30 % de matière,
+   de blanc et de gris ; 10 % de couleur, dans l'ombre d'une touche, dans une tranche de lumière ou dans un fil, jamais derrière
+   un mot. La page donne `--skin` (My Vision #36498c, My Story #743169, le TOTEHM #333366) et `--light`, sa lueur. */
+@property --turn{syntax:'<angle>';inherits:false;initial-value:-40deg}
+:root{--navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--gris:#8f8f99;--ligne:#26262c;--say:Futura,'Futura PT',Jost,sans-serif;
+  --r:13px;--touche:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013);--creux:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14}
+/* L'ÉCRIN : la matière de la TOTEHM Card, sa tranche de lumière et sa lueur, dans la couleur du mode. */
+.ecrin{position:relative;padding:24px 18px 22px;border-radius:24px;background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);
+  box-shadow:0 0 0 1px #000,0 2px 0 1px #1b1b20,0 5px 0 1px #09090b,0 30px 80px -26px var(--skin),0 22px 44px #000}
+.ecrin::before{content:'';position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--turn),#ffffff8c,#3a3a42 9%,#1c1c21 32%,var(--light) 47%,#1c1c21 62%,#34343b 88%,#ffffff8c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(min-width:700px){.ecrin{padding:30px 28px 28px}}
+.hint{margin:-6px 0 0;max-width:42ch;font-size:14.5px;color:#a3a3ad;text-align:center;text-wrap:balance;justify-self:center}
+.legal{margin:0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#8f8f99;text-align:center;text-wrap:pretty}
+/* LES TOUCHES : chacune est une petite Card. Noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans
+   l'ombre qu'elle jette. */
+:is(.quiet,.cta,.action,:where(.snap-acts) button){--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:inline-block;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:var(--r);
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#ececf2;font:400 14.5px/1.45 var(--say);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);transition:filter .25s,transform .12s,box-shadow .25s}
+.cta{--key-color:var(--blue);min-height:54px;width:min(100%,320px);padding:11px 22px;color:#fff;font-size:17px;line-height:1.3;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
+:is(.quiet,.cta,.action,:where(.snap-acts) button):active:not(:disabled){transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
+a:is(.cta,.quiet){display:inline-grid;place-content:center}
+:is(.cta,.action):disabled{opacity:.45;cursor:default}
+@media(hover:hover){:is(.quiet,.cta,.action,:where(.snap-acts) button):not(:disabled):hover{filter:brightness(1.22)}}
+/* LA TOUCHE RONDE, seule ou dans un coin. Bleu : avancer, voir, ajouter. Rouge-violet : fermer, retirer. Navy : le TOTEHM, le retour. */
+.rond{--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box;box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .25s,transform .12s}
+.rond svg{width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rond:active{transform:translateY(1px);filter:brightness(1.3)}
+@media(hover:hover){.rond:hover{filter:brightness(1.22)}}
+/* L'ENCADRÉ TOTEHM, immobile : noir, lettres blanches, un cadre à peine levé. */
+.encadre{position:relative;display:grid;place-items:center;width:min(74vw,310px,100vw - 132px);aspect-ratio:527/100;border-radius:2px;background:linear-gradient(172deg,#2b2b31,#151518 34%,#0c0c0e 70%,#18181b);
+  box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #000,0 0 0 1px #050506,0 2px 1px #0009,0 12px 22px -6px #000}
+.encadre::before{content:'';position:absolute;inset:clamp(4px,1.6%,5px);border-radius:1px;background:linear-gradient(178deg,#000,#050506 60%,#09090b);box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
+.encadre svg{position:relative;width:90%;height:90%;fill:none;stroke:#fff;stroke-width:6.2}
+/* L'ILLUSTRATION : un trait, un gris. Elle passe au blanc avec son choix. */
+.ill{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ill .f{stroke-width:.8;opacity:.75}.ill .t{fill:currentColor;fill-opacity:.09;stroke:none}.ill .g{stroke-width:.8;opacity:.5}
+.ill .d{stroke-width:1;stroke-dasharray:3 3}.ill .s{fill:currentColor;fill-opacity:.55;stroke:none}.ill .p{fill:currentColor;fill-opacity:.5;stroke:none}
+.ill .m{stroke-width:9}.ill .q{opacity:.34}
+/* LES SEPT INTENTIONS, aux couleurs de l'arbre : des fils, jamais une surface. Retenus au repos, vifs quand l'œuvre est choisie. */
+.ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
+.i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
+/* ══ fin charte ══ */
+/* ══ LA MATIÈRE — copié de tools/matiere.css dans chaque page (jamais importé) ══
+   Ce qu'un élément déjà nommé prend de la charte sans changer de nom, de place ni de geste.
+   Une FICHE est un écrin : `background:var(--ecrin);border:1.5px solid transparent`, sa lueur dans son ombre.
+   Une TOUCHE : `background:var(--face);border:1px solid transparent;box-shadow:var(--lueur)` ; elle ne donne que sa couleur,
+   `--key-color` : bleu pour avancer, voir, ajouter ; rouge-violet pour fermer, retirer, baisser ; navy pour le TOTEHM et le retour.
+   Un CHOIX est une case, éteinte (`--case`) ou allumée (`--case-on`). Une SAISIE est un creux noir (`--trou`). */
+:root{--ecrin:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,#8f9ad6 72%,#34343b) border-box #000;
+  --case:linear-gradient(172deg,#18181c,#0c0c0e 70%);--case-bord:inset 0 0 0 1px #26262c,inset 0 1px 0 #ffffff14;
+  --case-on:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);--case-on-bord:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px #8f9ad6;
+  --trou:#050506;--trou-bord:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff29;--trou-on:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+:where(button),:where(a),:where(summary),:where(label),:where([role=button]){--key-color:#333366;--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  --face:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;
+  --lueur:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
+/* ══ fin matiere ══ */
+/* POLICES : la page parle en Futura (Jost hors des appareils Apple) ; Quantico porte le nom d'un TOTEHM. */
+html{font-family:var(--say)}button,input,select,textarea{font-family:inherit}
+:root{--q:'Quantico',sans-serif;--ease:cubic-bezier(.22,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--mid);font-family:var(--mono);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+html,body{background:#000;color:#c3c3cc;font:400 16px/1.5 var(--say);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 /* ⚠️ 16/11 — `overflow-x:hidden` vit sur `html` SEUL (Wah : « en haut à gauche le totehm ne s'affiche pas entièrement, avec de
    l'autre côté un curseur blanc pour le faire défiler »). Posé aussi sur `body`, il en faisait une boîte qui défile, haute
    comme le seul coin membre (tout le reste est en `fixed`) : la pièce qui tourne en dépassait, coupée, et `body` montrait
    SA barre de défilement à droite. `body` occupe l'écran et ne coupe plus rien. */
 html{overflow-x:hidden}body{min-height:100dvh}
 a{color:inherit;text-decoration:none}
+b{font-weight:400}
 .hide{display:none!important}
 :focus-visible{outline:1px solid #fff;outline-offset:3px}
-:is(button,a,summary,[role="button"]):focus-visible{outline:none;filter:brightness(1.6);text-decoration:underline;text-underline-offset:3px}
 
-#member{position:fixed;top:14px;left:12px;z-index:40;display:flex;align-items:center;background:none;border:none;cursor:pointer;
-  font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);padding:8px 6px}
-#member.is-in{font-family:var(--q);font-weight:400;font-size:13px;letter-spacing:0;text-transform:none;color:var(--coral)}
-  transform:translateY(-104%);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s}
-  font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-
-main{width:100%;max-width:600px;margin:0 auto;padding:max(76px,10dvh) 16px 110px;display:flex;flex-direction:column;gap:14px}
-.head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:6px}
-.kick{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--lo)}
-.tname{display:inline-block;max-width:100%;font-family:var(--q);font-weight:400;color:var(--coral);background:var(--navy);border:none;border-radius:0;
-  padding:5px 11px;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
-.me{font-size:clamp(24px,7vw,34px);padding:6px 14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);background:var(--g3);border-radius:10px;padding:5px 9px}
+/* LA LUMIÈRE tombe du haut, bleue au cœur, navy au bord. */
+main{position:relative;width:100%;max-width:640px;margin:0 auto;padding:max(104px,12dvh) 16px 110px;display:flex;flex-direction:column;gap:18px}
+main::before{content:'';position:absolute;z-index:-1;left:50%;top:-120px;width:min(760px,180vw);height:520px;translate:-50% 0;pointer-events:none;
+  background:radial-gradient(closest-side,#8f9ad633,#36498c3d 44%,#33336621 70%,transparent)}
+body{isolation:isolate}
+#app{gap:18px!important}
+.head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:8px}
+.kick{font-size:16px;line-height:1.4;color:#a3a3ad}
+.tname{display:inline-block;max-width:100%;font-family:var(--q);font-weight:400;color:#fff;background:none;border:none;padding:0;line-height:1.3;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.me{font-size:clamp(28px,8vw,40px)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 18px}
+.chip{font-size:15px;line-height:1.4;color:#a3a3ad}
+.chip::first-letter,.lbl::first-letter,.st::first-letter,.ok::first-letter{text-transform:uppercase}
 .chip.is-on{color:#fff}
 
-/* Un panneau par question : sombre, carré, sans bordure. */
-section.pan{background:var(--navy-d);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
-h2{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fff}
-h2 .st{font-size:9px;font-weight:700;letter-spacing:.16em;color:var(--lo);background:var(--g4);border-radius:10px;padding:3px 8px}
-h2 .st.is-on{color:#fff;background:var(--g5)}
-.lead{font-size:10.5px;line-height:1.7;color:var(--lo)}
-.note{font-size:9.5px;letter-spacing:.08em;min-height:15px;color:var(--lo)}
-.note.no{color:var(--no)}.note.ok{color:var(--on)}
+/* Un écrin par question ; ses étapes sont séparées d'un filet. */
+section.pan{padding:22px 18px 18px;display:flex;flex-direction:column;gap:14px;border:1.5px solid transparent;border-radius:24px;background:var(--ecrin);box-shadow:0 30px 70px -34px var(--navy),0 20px 44px #000}
+h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:400 22px/1.3 var(--say);color:#fff}
+h2 .st{flex:none;font-size:14.5px;line-height:1.4;color:#a3a3ad}
+h2 .st.is-on{color:#fff}
+.lead{font-size:15px;line-height:1.5;color:#a3a3ad;text-wrap:pretty}
+.note{font-size:14px;line-height:1.45;min-height:20px;color:#a3a3ad}
+.note::first-letter{text-transform:uppercase}
+.note.no{color:#e9c3e2}.note.ok{color:#dcdce4}
 
 /* Les étapes de l'abonnement */
-.step{background:#000;padding:12px 12px 13px;display:flex;flex-direction:column;gap:9px}
-.step-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
-.step-h .ok{font-size:9px;letter-spacing:.14em;color:var(--dim)}
-.step.is-done .step-h .ok{color:var(--on)}
-.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.in{font-family:var(--q);font-size:15px;color:#fff;background:var(--g3);outline:none;border:none;border-radius:10px;padding:9px 12px;caret-color:#fff;
-  -webkit-appearance:none;appearance:none;min-width:0}
-.in:focus{background:var(--g4)}
-.in::placeholder{color:rgba(255,255,255,.32)}
-.unit{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo)}
-.btn{display:inline-flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;font-family:var(--mono);font-weight:700;font-size:10.5px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--mid);background:var(--g4);border:none;border-radius:10px;cursor:pointer;padding:9px 13px;
-  transition:background .15s,color .15s,transform .15s}
-.btn.is-main{color:#fff;background:var(--g5);padding:12px 18px;font-size:11.5px}
-.btn.is-on{color:#fff;background:var(--g5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.4;pointer-events:none}
-.lnk{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;cursor:pointer;padding:4px 0;width:fit-content}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.seg .btn{width:100%;flex-direction:column;align-items:flex-start;text-align:left;padding:11px 12px;gap:3px}
-.seg .btn small{font-weight:400;font-size:9.5px;letter-spacing:.02em;text-transform:none;color:var(--lo)}
-.seg .btn.is-on small{color:var(--mid)}
-.url{font-family:var(--q);font-size:14px;color:var(--coral);overflow-wrap:anywhere}
+.step{border-top:1px solid #ffffff14;padding:16px 0 4px;display:flex;flex-direction:column;gap:12px}
+.step-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:17px;line-height:1.35;color:#ececf2}
+.step-h .ok{flex:none;font-size:14.5px;color:#8f8f99!important}
+.step.is-done .step-h .ok,#st-page .step-h .ok{color:#fff!important}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.in{font:400 17px/1.35 var(--say);color:#fff;background:var(--trou);box-shadow:var(--trou-bord);outline:none;border:none;border-radius:var(--r);min-height:46px;padding:9px 14px;caret-color:#fff;
+  -webkit-appearance:none;appearance:none;min-width:0;transition:background .25s,box-shadow .25s}
+.in:focus{background:#0e0e11;box-shadow:var(--trou-on)}
+.in::placeholder{color:#85858e}
+.unit{font-size:16px;color:#a3a3ad}
+.btn{--key-color:var(--navy);display:inline-flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:var(--r);background:var(--face);
+  color:#ececf2;font:400 15px/1.35 var(--say);box-shadow:var(--lueur);cursor:pointer;touch-action:manipulation;transition:filter .25s,transform .12s,box-shadow .25s}
+:is(#price-save,#pay-save,#open-stripe,#page-see){--key-color:var(--blue)}
+#open-off{--key-color:var(--rep)}
+.btn.is-main{--key-color:var(--blue);min-height:54px;padding:11px 24px;font-size:17px;color:#fff;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+@media(hover:hover){.btn:hover{filter:brightness(1.22)}.lnk:hover{color:#fff}}
+.lnk{font:400 14.5px/1.45 var(--say);color:#a3a3ad;background:none;border:none;cursor:pointer;min-height:40px;padding:4px 0;width:fit-content;text-align:right}
+/* Un choix est une case : éteinte, ou allumée. */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+:is(.seg .btn,#pay-iban,#pay-paypal){border:0;background:var(--case);box-shadow:var(--case-bord);color:#c3c3cc}
+.seg .btn{width:100%;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:12px 14px;gap:2px;font-size:16px}
+.seg .btn small{font-size:13.5px;line-height:1.35;color:#8f8f99}
+:is(.seg .btn,#pay-iban,#pay-paypal).is-on{color:#fff;background:var(--case-on);box-shadow:var(--case-on-bord)}
+.seg .btn.is-on small{color:#c3c3cc}
+.url{font-size:16px;color:#fff;overflow-wrap:anywhere}
 
-.list{display:flex;flex-direction:column;gap:2px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#000;padding:9px 10px}
-.row .tname{font-size:14px}
-.row .sub{font-size:9px;line-height:1.7;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);text-align:right}
-.empty{font-size:10px;letter-spacing:.06em;color:var(--dim)}
-.row > span:first-child{font-size:11px;letter-spacing:.04em;color:#fff}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #ffffff14;padding:13px 0}
+.list>.row:first-child{border-top:0}
+.row .tname{font-size:17px}
+.row .sub{font-size:14px;line-height:1.45;color:#a3a3ad;text-align:right}
+.row .sub::first-letter{text-transform:uppercase}
+.empty{font-size:15px;line-height:1.5;color:#a3a3ad;text-wrap:pretty}
+.row > span:first-child{font-size:16px;color:#fff}
 .pan .note:empty,.step .note:empty{display:none}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.trio > div{background:#000;padding:10px}
-.lbl{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo)}
-.big{font-weight:700;font-size:18px;color:#fff;line-height:1.3}
-#signin{background:#000;padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-#signin .in{width:100%;max-width:340px;text-align:center}
-@media(max-width:420px){.seg{grid-template-columns:1fr}.big{font-size:15px}}
-@media(hover:hover){
-  .btn:hover{background:var(--g5);color:#fff}.btn.is-main:hover{background:#44444b}
-}
+.trio{display:grid;grid-template-columns:repeat(3,1fr)}
+.trio > div{padding:4px 12px;border-left:1px solid #ffffff14}
+.trio > div:first-child{padding-left:0;border-left:0}
+.lbl{font-size:14px;line-height:1.4;color:#a3a3ad}
+.big{font-size:24px;line-height:1.3;color:#fff}
+#signin{padding:26px 0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#signin .in{width:100%;max-width:340px;min-height:50px;text-align:center}
+@media(max-width:480px){.seg{grid-template-columns:1fr}.big{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 <style data-com-member-menu="2026-10-06">
+/* L'accès membre, en haut à gauche, au-dessus de tout ce que la page montre. Son habillage : le bloc LE COIN MEMBRE. */
+#member{position:fixed;top:14px;left:12px;z-index:40;display:flex;align-items:center;background:none;border:0;cursor:pointer}
 /* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
    L'élément porte la classe `mc` ; la page pose `is-in` quand le membre est connecté (rien d'autre à faire),
    et met le nom dans son `#member-txt` (ou son dernier enfant texte) : le bloc fait le reste.
-   Déconnecté : CONNECT WITH MY TOTEHM = un bouton normal (gris, 10 px de rayon, ajusté au label), jamais coral.
+   Déconnecté : « Connect with my TOTEHM » est la touche du TOTEHM : noire, son ombre navy, en Futura, ajustée au label.
    Connecté : LE TOTEHM, une seule pièce qui TOURNE (Wah) — recto le logo plein, verso le NOM du membre en
-   Quantico coral posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
+   Quantico blanc posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
    vu des deux côtés : les perforations sont symétriques, donc les deux faces ont la même silhouette.
    « Simple terms of use » (`mc-terms`) : tout en bas, discret ; la page l'efface sur une vue qui défile. */
-.mc:not(.is-in){font:700 10px/1.45 'Space Mono',monospace!important;letter-spacing:.06em!important;text-transform:uppercase!important;
-  color:#b0b0b0!important;background:#252529!important;border:0!important;border-radius:10px!important;padding:.65em .95em!important;
+.mc:not(.is-in){font:400 14px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif)!important;letter-spacing:0!important;text-transform:none!important;
+  color:#fff!important;border:1px solid transparent!important;border-radius:13px!important;padding:10px 16px!important;
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,color-mix(in oklab,var(--navy,#333366) 58%,#dfe3ff)) border-box!important;
   width:auto!important;height:auto!important;min-width:0!important;max-width:min(62vw,250px)!important;text-align:left!important;
-  white-space:normal!important;overflow-wrap:normal!important;box-shadow:none!important;gap:0!important;cursor:pointer}
+  white-space:normal!important;overflow-wrap:normal!important;box-shadow:0 6px 16px -4px #40407e!important;gap:0!important;cursor:pointer;transition:filter .25s,transform .12s}
+.mc:not(.is-in):active{transform:translateY(1px)}
 .mc:not(.is-in) *{font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit!important;
   max-width:none!important;white-space:normal!important;overflow:visible!important}
 /* ⚠️ LE PAPIER N'EST PLUS SUR LE BOUTON : il est sur ses DEUX FACES, sinon la pièce n'a pas d'envers.
@@ -155,15 +223,15 @@ h2 .st.is-on{color:#fff;background:var(--g5)}
    ensemble, en `transform` seul. Les points sont les cases vides de la trame. */
 .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
   font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
-  color:#fbd5ca!important;background:none!important}
+  color:#fff!important;background:none!important}
 .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
   transform:translate(-50%,-50%);opacity:.5}
 @keyframes mc-pose{from{opacity:0;transform:scale(.86)}}
 @media(max-width:600px){.mc.is-in{--mc-s:58px}}
-.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 8px/1.3 'Space Mono',monospace;
-  letter-spacing:.08em;text-transform:uppercase;color:#707077;text-decoration:none;padding:4px;opacity:1;visibility:visible;
+.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 12.5px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  letter-spacing:0;text-transform:none;color:#85858e;text-decoration:none;padding:4px;opacity:1;visibility:visible;
   transition:opacity .25s,visibility 0s}
-@media(hover:hover){.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
+@media(hover:hover){.mc:not(.is-in):hover{filter:brightness(1.22)}.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
 @media(prefers-reduced-motion:reduce){.mc.is-in{animation:none}.mcp{will-change:auto}.mcp-l{display:none}.mc-terms{transition:none}}
 
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
@@ -195,7 +263,7 @@ h2 .st.is-on{color:#fff;background:var(--g5)}
    Les règles du coin membre portent `!important` : celles-ci sont plus spécifiques, donc elles gagnent. */
 .tw .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
   font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
-  color:#fbd5ca!important;background:none!important;opacity:1!important}
+  color:#fff!important;background:none!important;opacity:1!important}
 /* la lettre vient du CSS : elle se voit, elle ne compte dans aucun `textContent` (voir totehm_word.js) */
 .tw .tn-l::after{content:attr(data-c)}
 .tw .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
@@ -211,10 +279,10 @@ h2 .st.is-on{color:#fff;background:var(--g5)}
 :is(
 :is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
 div:not(:has(> :not(br,wbr))):hover,
-#member:hover,
-#member.is-in:hover,
+.hint:hover,
+.legal:hover,
+:is(.quiet,.cta,.action,:where(.snap-acts) button):hover,
 .kick:hover,
-.tname:hover,
 .chip:hover,
 h2 .st:hover,
 .lead:hover,
@@ -223,20 +291,16 @@ h2 .st:hover,
 .note.ok:hover,
 .step-h:hover,
 .step-h .ok:hover,
-.step.is-done .step-h .ok:hover,
 .unit:hover,
 .btn:hover,
 .lnk:hover,
+:is(.seg .btn,#pay-iban,#pay-paypal):hover,
 .seg .btn small:hover,
 .seg .btn.is-on small:hover,
-.url:hover,
 .row .sub:hover,
 .empty:hover,
 .lbl:hover,
-.mc:not(.is-in):hover,
-.tn-l:hover,
-.mc-terms:hover,
-.tw .tn-l:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+.mc-terms:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
 .in:hover:where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *))::placeholder{color:#fff!important}
 }
 /* ══ FIN DU BLOC GÉNÉRÉ ══ */
@@ -249,7 +313,7 @@ h2 .st:hover,
   <section id="signin" class="hide">
     <div class="kick">My console</div>
     <p class="lead">My subscription, my subscribers, what I earn.</p>
-    <div class="kick" style="color:#fff">CONNECT WITH MY TOTEHM</div>
+    <div class="kick" style="color:#fff">Connect with my TOTEHM</div>
     <input class="in" id="si-email" type="email" placeholder="your@email" autocomplete="email" enterkeyhint="send" aria-label="Your email">
     <input class="in hide" id="si-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" aria-label="The code from your email">
     <div class="note" id="si-note" aria-live="polite"></div>
@@ -288,7 +352,7 @@ h2 .st:hover,
         <div class="note" id="open-note"></div>
       </div>
       <div class="step hide" id="st-page">
-        <div class="step-h"><span>My page</span><span class="ok" style="color:var(--on)">live</span></div>
+        <div class="step-h"><span>My page</span><span class="ok">live</span></div>
         <a class="url" id="page-url" href="/"></a>
         <div class="line"><a class="btn" id="page-see" href="/">See my page</a><button class="btn" id="link" type="button">Copy my link</button>
           <button class="btn" id="post" type="button">Copy a post</button></div>
@@ -300,9 +364,9 @@ h2 .st:hover,
     <section class="pan" id="s-vis">
       <h2>Who reads my TOTEHM</h2>
       <div class="seg" id="vis">
-        <button class="btn" type="button" data-vis="private">PRIVATE<small>only me</small></button>
-        <button class="btn" type="button" data-vis="figher">FIGHER CLUB<small>anyone with a TOTEHM</small></button>
-        <button class="btn" type="button" data-vis="subscribers">MY SUBSCRIBERS<small>read only</small></button>
+        <button class="btn" type="button" data-vis="private">Private<small>Only me</small></button>
+        <button class="btn" type="button" data-vis="figher">Figher club<small>Anyone with a TOTEHM</small></button>
+        <button class="btn" type="button" data-vis="subscribers">My subscribers<small>Read only</small></button>
       </div>
       <div class="note" id="vis-note"></div>
     </section>
@@ -425,7 +489,7 @@ const $ = id => document.getElementById(id);
 /* END COM MEMBER MENU */
 
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
-const BUILD='2026-11-11-creator-economy';
+const BUILD='2026-12-27-matiere-space';
 const money = (c, cur) => { try{ return new Intl.NumberFormat('en', { style:'currency', currency:(cur||'eur').toUpperCase(), maximumFractionDigits: (c||0) % 100 ? 2 : 0 }).format((c||0)/100); }catch(_){ return ((c||0)/100) + ' ' + (cur||'eur'); } };
 const day = iso => iso ? new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : '—';
 async function fn(name, body){

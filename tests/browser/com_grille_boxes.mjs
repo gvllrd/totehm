@@ -42,8 +42,8 @@ try{
   await pg.locator('#lv-sh .tl[data-pol]').first().click();
   const fermerMedia=pg.locator('#tlv [data-tlv="x"]');
   ok(await fermerMedia.isVisible()&&await fermerMedia.evaluate(e=>e.classList.contains('k2')
-    &&getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#0b0b0b'&&!!e.querySelector('svg')),
-    nom+' · la visionneuse des médias reprend la touche croix noire');
+    &&getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#743169'&&!!e.querySelector('svg')),
+    nom+' · la visionneuse des médias reprend la touche croix rouge-violet');
   await fermerMedia.click();
   await pg.locator('#tlv').waitFor({state:'hidden'});
   await pg.getByRole('button',{name:/^Refine(?: · \d+)?$/}).click();await pg.waitForTimeout(900);

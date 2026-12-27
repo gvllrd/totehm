@@ -262,7 +262,7 @@ try{
   ok(e.ro&&e.d.mode==='members'&&e.d.membre.chez&&/[?&]ro=kai3/.test(pg.url()),
     'on habite SON écosystème, sur place ('+pg.url().replace(origin,'')+')');
   ok(Math.abs(e.pw-p0)<8&&!e.dos,'le papier est chez lui, sur son recto ('+e.pw.toFixed(0)+' vs '+p0.toFixed(0)+')');
-  ok(e.qui==='kai3'&&e.quiVu&&e.couleur==='rgb(251, 213, 202)','[Members] porte SON nom, en Coral');
+  ok(e.qui==='kai3'&&e.quiVu&&e.couleur==='rgb(255, 255, 255)','[Members] porte SON nom, en blanc');
   ok(e.d.ramifications.habits!==habits0&&e.pales===5,'le processeur est le SIEN : ses deux intentions habitées, cinq en creux');
   ok(e.actions.join('|')==='Tree|Discover your greatness','les deux touches restent disponibles chez un membre');
   // 18/11 (Wah) : chez un membre, le joystick = gauche · centre · droite — le haut et le bas sont à [Mine]

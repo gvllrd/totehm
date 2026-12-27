@@ -93,8 +93,8 @@ try{
    await pg.waitForFunction(()=>!document.getElementById('srch').classList.contains('is-open'),null,{timeout:6000});
    await pg.waitForTimeout(1800);
    await retourner(pg);await pg.waitForSelector('#member-window.show');await onglet(pg,'higher');
-   const fmt=await pg.locator('#srch .vs-act,#srch .vs-val,#srch .vs-tog').evaluateAll(items=>items.every(e=>{const s=getComputedStyle(e);return s.backgroundColor==='rgb(31, 31, 36)'&&s.whiteSpace==='nowrap'&&s.borderTopLeftRadius==='10px';}));
-   ok(fmt,'controls: grey, 10 px radius, one line'+(fmt?'':' → '+JSON.stringify(await pg.locator('#srch .vs-act,#srch .vs-val,#srch .vs-tog').evaluateAll(l=>l.map(e=>{const s=getComputedStyle(e);return e.id+'/'+e.className+':'+s.backgroundColor+','+s.whiteSpace+','+s.borderTopLeftRadius;})))));
+   const fmt=await pg.locator('#srch .vs-act,#srch .vs-val,#srch .vs-tog').evaluateAll(items=>items.every(e=>{const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage.includes('radial-gradient')&&s.whiteSpace==='nowrap'&&s.borderTopLeftRadius==='13px';}));
+   ok(fmt,'controls: black keys, 13 px radius, one line'+(fmt?'':' → '+JSON.stringify(await pg.locator('#srch .vs-act,#srch .vs-val,#srch .vs-tog').evaluateAll(l=>l.map(e=>{const s=getComputedStyle(e);return e.id+'/'+e.className+':'+s.backgroundColor+','+s.whiteSpace+','+s.borderTopLeftRadius;})))));
    ok(await pg.$eval('#mw-in-state',e=>[...e.querySelectorAll('a,button')].pop().textContent.trim().toLowerCase())==='simple terms of use','terms remain the final member entry');
    ok(!log.functions.some(f=>f.name==='higher-sub'),'Opening the dashboard never triggers billing');
    await pg.click('#mw-telegram');await pg.waitForFunction(()=>window.__opened.length===1&&window.__opened[0].url.startsWith('https://t.me/TotehmBot?start='));

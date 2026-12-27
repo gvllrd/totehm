@@ -116,13 +116,14 @@ try{
   const capture=await pg.locator('#cap-row').evaluate(rang=>{
     const touches=[...rang.querySelectorAll('.paper-key')];
     const premier=touches[0].getBoundingClientRect(), dernier=touches.at(-1).getBoundingClientRect();
-    const ombre=getComputedStyle(document.getElementById('cap-x'),'::before').boxShadow;
+    const ombre=e=>getComputedStyle(e,'::before').boxShadow;
     return {centre:Math.abs((premier.left+dernier.right)/2-innerWidth/2),
       hauteur:((premier.top+premier.bottom)/2)/innerHeight,
-      socles:touches.filter(t=>getComputedStyle(t,'::before').boxShadow===ombre&&ombre!=='none').length};
+      socles:touches.filter(t=>ombre(t).includes('54, 73, 140')).length,
+      croix:ombre(document.getElementById('cap-x')).includes('116, 49, 105')};
   });
-  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.62&&capture.socles===4,
-    'prise rapide · les quatre touches centrées reprennent le capuchon navy '+JSON.stringify(capture));
+  ok(capture.centre<=1&&capture.hauteur>.17&&capture.hauteur<.62&&capture.socles===4&&capture.croix,
+    'prise rapide · les quatre touches centrées ont l’ombre bleue d’ajouter, la croix l’ombre rouge-violet '+JSON.stringify(capture));
   /* 06/12 (Wah) : les touches en LOSANGE, comme une manette PlayStation, plus grandes ; la quatrième est un petit Discover. */
   const losange=await pg.evaluate(()=>{const c=k=>{const b=document.querySelector('#cap-row '+k+' .paper-key').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,d:b.width};};
     return {h:c('[data-capaide]'),g:c('[data-capk="photo"]'),d:c('[data-capk="video"]'),b:c('[data-capk="file"]'),
@@ -135,7 +136,7 @@ try{
   const glyphe=await info.locator('text').evaluate(i=>{
     const s=getComputedStyle(i); return {texte:i.textContent,trait:s.stroke,style:s.fontStyle,graisse:s.fontWeight};
   });
-  ok(glyphe.texte==='i'&&glyphe.trait==='none'&&glyphe.style==='italic'&&glyphe.graisse==='700',
+  ok(glyphe.texte==='i'&&glyphe.trait==='none'&&glyphe.style==='italic'&&glyphe.graisse==='900',
     'prise rapide · le i reprend le glyphe du Discover '+JSON.stringify(glyphe));
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(200);
   const aide=await pg.evaluate(()=>window.__totehm_cap_aide());
@@ -145,7 +146,7 @@ try{
   });
   ok(aide.ouvert&&aide.ou==='prise'&&/element of your TOTEHM with a photo, video or file/.test(aide.texte)
     &&/Create a Totehm Spot. Set a time and place to practise a Habit with other members or your SUBSCRIBERS/.test(aide.texte)
-    &&styleAide.alignement==='left'&&styleAide.police.includes('Space Mono')&&styleAide.taille>=12,
+    &&styleAide.alignement==='left'&&styleAide.police.startsWith('Futura')&&styleAide.taille>=12,
     'prise rapide · [i] explique les deux usages et comment pratiquer avec ses abonnés, dans la fiche commune');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(()=>window.__totehm_cap_aide().ouvert)),'prise rapide · un second appui le referme');

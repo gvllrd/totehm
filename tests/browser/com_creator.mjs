@@ -9,7 +9,7 @@ const ROWS = [{ pseudo:'kai', offer:true, price_cents:2400, currency:'eur', subs
 const propre = async pg => {
   const white = await pg.evaluate(() => [...document.querySelectorAll('body *')].filter(e => /^rgba?\(255, 255, 255(, 1)?\)$/.test(getComputedStyle(e).backgroundColor) && e.offsetWidth > 20).length);
   const fonts = await pg.evaluate(() => [...new Set([...document.querySelectorAll('body *')].filter(e => e.offsetWidth).map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim()))]);
-  return { white, fonts: fonts.filter(f => !/^(Space Mono|Quantico|monospace|sans-serif)$/.test(f)) };
+  return { white, fonts: fonts.filter(f => !/^(Futura|Space Mono|Quantico|monospace|sans-serif)$/.test(f)) };
 };
 const erreurs = log => log.errors.filter(e => !/404|Failed to load resource/i.test(e));
 
@@ -51,7 +51,7 @@ for(const [qui, opts] of [['visitor', { session:false }], ['member', { tables:{ 
      && /creator can revoke access/.test(t), '18/11 · meet them in reality — the SILENCE rule said plainly');
   ok(/Pure access\. Zero fluff\./.test(t) && /One annual payment via Stripe/.test(t) && /it runs until the year ends/.test(t),
      '18/11 · pure access, zero fluff: one annual payment, stop anytime');
-  ok(await pg.$eval('#paper .tn-l', e => getComputedStyle(e).fontFamily.includes('Quantico') && getComputedStyle(e).color === 'rgb(251, 213, 202)'), 'the name: Quantico Coral on its paper');
+  ok(await pg.$eval('#paper .tn-l', e => getComputedStyle(e).fontFamily.includes('Quantico') && getComputedStyle(e).color === 'rgb(255, 255, 255)'), 'the name: white Quantico on its paper');
   ok(await pg.$$eval('#offer .dc-ints i', l => l.length) === 3, 'three intentions shown');
   /* ── DISCOVER : un écran à la fois, au geste, noir ── */
   const d0 = await pg.evaluate(() => ({ ...window.__totehm_creator().discover, on:document.querySelectorAll('#offer .dc-s.is-on').length,
@@ -88,7 +88,7 @@ for(const [qui, opts] of [['visitor', { session:false }], ['member', { tables:{ 
   ok(cta.every(x => x && x.t === 'Subscribe · €24 / year' && x.vu && x.neutre), 'Subscribe · €24 / year sous les 4 écrans, bouton sans aucune couleur → ' + JSON.stringify(cta[0]));
   await pg.evaluate(() => window.__totehm_discover().derniere());
   const p = await propre(pg);
-  ok(p.white === 0 && !p.fonts.length, 'page: no white background, Space Mono + Quantico only ' + p.fonts.join(','));
+  ok(p.white === 0 && !p.fonts.length, 'page: no white background, Futura, with Quantico and Space Mono for the TOTEHM and its boxes ' + p.fonts.join(','));
   await pg.screenshot({ path: OUT + '/creator_visitor.png', fullPage:true });
   await pg.click('[data-do=subscribe]');
   ok(await pg.waitForSelector('#si-email', { state:'visible', timeout:4000 }).then(() => true).catch(() => false), 'Subscribe without an account: email asked here');

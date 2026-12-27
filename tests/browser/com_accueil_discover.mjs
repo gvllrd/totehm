@@ -199,7 +199,7 @@ try{
       const s=getComputedStyle(n);
       return {taille:parseFloat(s.fontSize),police:s.fontFamily,couleur:s.color,graisse:s.fontWeight};
     });
-    assert(nomKai.taille<=18&&nomKai.police.includes('Quantico')&&nomKai.couleur==='rgb(251, 213, 202)'&&nomKai.graisse==='400');
+    assert(nomKai.taille<=18&&nomKai.police.includes('Quantico')&&nomKai.couleur==='rgb(255, 255, 255)'&&nomKai.graisse==='400');
     const offre=pg.locator('#lvd .lvh-pap .lvh-offer');
     assert(await offre.isVisible());
     assert.match(await offre.innerText(),/555€ \/ year/);

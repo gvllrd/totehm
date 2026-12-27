@@ -80,7 +80,7 @@ try{
    const filtre=await mesure(refine), position=await mesure(loc);
    const formesRefine=new Map();
    let grindActif, whenActif;
-   assert.deepEqual(select.slice(2),[30,18]);
+   assert.deepEqual(select.slice(2),[34,18]);
    assert.equal(filtre[0]+filtre[2]/2,Math.round(width/2));
    assert.equal(select[1],height-214);
    if(complet){
@@ -251,7 +251,7 @@ try{
      assert.deepEqual(await verifierLosange(pg,width,height),losange);
      assert.match(await aide.textContent(),/Totehm Spot.*time and place.*SUBSCRIBERS/s);
      assert(await i.locator('text').evaluate(e=>{
-       const s=getComputedStyle(e); return e.textContent==='i'&&s.fontFamily.includes('Montserrat')&&s.fontStyle==='italic'&&s.fontWeight==='700';
+       const s=getComputedStyle(e); return e.textContent==='i'&&s.fontFamily.includes('Montserrat')&&s.fontStyle==='italic'&&s.fontWeight==='900';
      }));
      await visite('i');
      await agir(i); await aide.waitFor({state:'hidden'});

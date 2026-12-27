@@ -106,8 +106,8 @@ try{
   const repere=await pg.locator('#rdr-sh .lsh').evaluateAll(es=>es.map(e=>e.dataset.lshK));
   ok(repere.includes('sp:k2')&&repere.length===6,nom+' · un spot séparé ouvre sa fiche');
   const fermerSpot=pg.locator('#rdr-x');
-  ok(await fermerSpot.evaluate(e=>getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#333366'&&!!e.querySelector('svg')),
-    nom+' · le spot s’ouvre avec une touche croix navy');
+  ok(await fermerSpot.evaluate(e=>getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#743169'&&!!e.querySelector('svg')),
+    nom+' · le spot s’ouvre avec une touche croix rouge-violet');
   /* 02/12 — le doigt qui ouvre le spot n'appuie pas sur la touche apparue sous lui (le losange : PASSES y était) */
   ok(await pg.evaluate(()=>{ const s=document.getElementById('spass'); return (!s||s.hidden)&&!document.activeElement?.closest?.('#spass'); }),
     nom+' · le tap qui ouvre un spot n’appuie sur aucune de ses touches');
@@ -161,7 +161,7 @@ try{
   const refine=pg.getByRole('button',{name:'Refine',exact:true});
   const capuchon=select.locator('.k2k'), cap=await capuchon.boundingBox();
   ok(await select.isVisible()&&await select.getAttribute('aria-pressed')==='false'&&await select.locator('svg').count()===0
-    &&cap.width===30&&cap.height===18&&Math.abs((await refine.locator('.k2k').boundingBox()).width-cap.width)<1
+    &&cap.width===34&&cap.height===18&&Math.abs((await refine.locator('.k2k').boundingBox()).width-cap.width)<1
     &&await pg.locator('#rdr-flt button:visible').count()===1,
     nom+' · Map est éclairé et la touche Refine reprend le rectangle SELECT');
   await select.click();
@@ -193,8 +193,8 @@ try{
   if(tel) await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); else await pg.mouse.up();
   await pg.waitForSelector('#rdr-sf:not([hidden])');
   ok(await pg.locator('#rdr-sf [data-sf="close"]').evaluate(e=>e.classList.contains('side-close')
-    &&e.getAttribute('aria-label')==='Close'&&getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#333366'),
-    nom+' · Refine se referme avec la même touche croix navy');
+    &&e.getAttribute('aria-label')==='Close'&&getComputedStyle(e).getPropertyValue('--joy-vue').trim()==='#743169'),
+    nom+' · Refine se referme avec la même touche croix rouge-violet');
   const etape=k=>pg.click('#rdr-sf [data-sf="etape"][data-v="'+k+'"]');
   ok(await pg.locator('#rdr-sf .sfb .habit').count()>0&&await pg.locator('#rdr-sf [data-sf="per"]').count()===0,
     nom+' · Refine ouvre les Habit Boxes natives, une étape à la fois');

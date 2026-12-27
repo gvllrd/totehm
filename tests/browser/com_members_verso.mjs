@@ -46,8 +46,8 @@ try{
       memePolice:cs.fontFamily===sn.fontFamily&&cs.letterSpacing===sn.letterSpacing,dos:document.getElementById('ast-name').textContent,
       reglages:['vs-tabs','vs-dash','lv-card','member-window','self-mail'].every(cache),res:document.getElementById('mb-res').innerHTML};});
   ok(focusTot==='mb-q'&&v.focus,quoi+' · la saisie est mise au point DANS le geste (le clavier du téléphone s\'ouvre) → '+focusTot);
-  ok(v.onglets===0&&/Quantico/.test(v.police)&&v.couleur==='rgb(251, 213, 202)'&&v.memePolice,
-     quoi+' · aucun onglet ; la saisie a le format du nom du TOTEHM (Quantico corail, '+v.taille+')');
+  ok(v.onglets===0&&/Quantico/.test(v.police)&&v.couleur==='rgb(255, 255, 255)'&&v.memePolice,
+     quoi+' · aucun onglet ; la saisie a le format du nom du TOTEHM (Quantico blanc, '+v.taille+')');
   ok(v.reglages&&v.dos===''&&v.res==='',quoi+' · ce n\'est pas MON verso : ni mes réglages, ni mon nom au dos du papier, aucun résultat avant Entrée');
   await pg.screenshot({path:OUT+'/members_verso_'+(tel?'tel':'ordi')+'.png'});
 

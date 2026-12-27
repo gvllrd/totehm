@@ -15,7 +15,7 @@ const LAND={signed_in:true,pseudo:NOM,visibility:'private',offer:{enabled:false,
   sm:{ready:true,habit:true,objective:true,higher:false,free_total:7,free_left:6,left:6}};
 const rpc={my_landing:LAND,creator_dashboard:{ok:true,subscribers:0,month_cents:0,pending_cents:0,currency:'eur',
   next_payout:'2026-12-01',threshold_cents:2500,part:80,price_cents:2400,min_cents:300,max_cents:100000}};
-const CORAL='rgb(251, 213, 202)';
+const BLANC='rgb(255, 255, 255)';
 
 /* l'état du verso : les lettres, leur taille, ce qui dépasse, et si elles sont sur UNE ligne */
 const verso=pg=>pg.evaluate(()=>{
@@ -46,7 +46,7 @@ try{
  const a=await verso(pg);
  ok(a&&a.n===NOM.length&&a.mot===NOM, 'le verso porte les '+NOM.length+' lettres du nom, dans l\'ordre ('+(a&&a.mot)+')');
  ok(a&&!a.dehors&&a.lignes>1, 'elles prennent le carré du papier sur '+(a&&a.lignes)+' lignes, aucune dehors');
- ok(a&&a.couleur===CORAL&&/Quantico/.test(a.police), 'Quantico coral, comme tout nom de TOTEHM ('+(a&&a.couleur)+')');
+ ok(a&&a.couleur===BLANC&&/Quantico/.test(a.police), 'Quantico blanc, comme tout nom de TOTEHM ('+(a&&a.couleur)+')');
  /* 14/11 (Wah : « les lettres sont beaucoup trop grosses, c'est très moche ») : un bloc CARRÉ, des lettres ≤ 20 % du côté */
  ok(a&&a.px>=8&&a.px<=a.carre*.2+.5, 'une lettre fait '+(a&&a.px)+' px sur un papier de '+(a&&a.carre)+' : lisible (≥ 8) et jamais plus de 20 % du côté');
  ok(a&&a.refVisible==='hidden'&&a.refLargeur>0, 'la ligne de référence reste MESURABLE sans se voir ('+(a&&a.refLargeur)+' px)');

@@ -101,8 +101,8 @@ try{
   });
   ok(await pg.locator('#rdr-new [data-ns="media-next"]').evaluate(b=>{
     const face=getComputedStyle(b,'::before');
-    return getComputedStyle(b).borderBottomWidth==='0px'&&face.backgroundColor==='rgb(36, 36, 41)';
-  }),nom+' · le bouton de la nouvelle étape reprend la face perforée du Discover');
+    return getComputedStyle(b).borderBottomWidth==='0px'&&face.backgroundImage.includes('radial-gradient')&&getComputedStyle(b).filter.includes('drop-shadow');
+  }),nom+' · le bouton de la nouvelle étape reprend la face perforée du Discover, noire, sa couleur dans l’ombre');
   await pg.click('#rdr-new [data-ns="media-next"]');
 
   const habits=await pg.locator('#rdr-new .sfb .tb .v-name').allTextContents();
@@ -189,7 +189,7 @@ try{
   await date.focus();
   ok(await date.evaluate(e=>{
     const s=getComputedStyle(e);
-    return !e.classList.contains('paper-ticket')&&s.borderRadius==='10px'&&s.boxShadow.includes('255, 255, 255, 0.45');
+    return !e.classList.contains('paper-ticket')&&s.borderRadius==='13px'&&s.boxShadow.includes('242, 242, 244');
   }),nom+' · le champ date actif a un filet blanc arrondi');
   const demain=await date.inputValue();
   ok(/^\d{4}-\d{2}-\d{2}$/.test(demain)
