@@ -7,79 +7,124 @@
 <title>Atelier · HIGHER.BOUTIQUE</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <meta name="description" content="Explore TOTEHM Paper distribution and artist commissions with TOTEHM.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/materialize/jost.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{
-  --s1:#0b0b0d;--s2:#15151a;--s3:#212127;--s4:#2e2e36;--r:10px;
-  --mid:#b4b4b9;--lo:#9a9aa0;--dim:#707077;
-  --coral:#fbd5ca;--ok:#639922;--rep:#743169;
-  --q:'Quantico',sans-serif;--mono:'Space Mono',monospace;
-  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);
-  --ease:cubic-bezier(.2,.9,.25,1);
-}
+@font-face{font-family:Jost;src:url(/assets/materialize/jost.woff2);font-weight:400 700;font-display:swap}
+/* ══ LA CHARTE — copié de tools/charte.css dans chaque page (jamais importé) ══
+   La référence de marque des quatre plateformes, tenue par totehm.space. Trois proportions : 60 % de noir ; 30 % de matière,
+   de blanc et de gris ; 10 % de couleur, dans l'ombre d'une touche, dans une tranche de lumière ou dans un fil, jamais derrière
+   un mot. La page donne `--skin` (My Vision #36498c, My Story #743169, le TOTEHM #333366) et `--light`, sa lueur. */
+@property --turn{syntax:'<angle>';inherits:false;initial-value:-40deg}
+:root{--navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--gris:#8f8f99;--ligne:#26262c;--say:Futura,'Futura PT',Jost,sans-serif;
+  --r:13px;--touche:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013);--creux:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14}
+/* L'ÉCRIN : la matière de la TOTEHM Card, sa tranche de lumière et sa lueur, dans la couleur du mode. */
+.ecrin{position:relative;padding:24px 18px 22px;border-radius:24px;background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);
+  box-shadow:0 0 0 1px #000,0 2px 0 1px #1b1b20,0 5px 0 1px #09090b,0 30px 80px -26px var(--skin),0 22px 44px #000}
+.ecrin::before{content:'';position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--turn),#ffffff8c,#3a3a42 9%,#1c1c21 32%,var(--light) 47%,#1c1c21 62%,#34343b 88%,#ffffff8c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(min-width:700px){.ecrin{padding:30px 28px 28px}}
+.hint{margin:-6px 0 0;max-width:42ch;font-size:14.5px;color:#a3a3ad;text-align:center;text-wrap:balance;justify-self:center}
+.legal{margin:0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#8f8f99;text-align:center;text-wrap:pretty}
+/* LES TOUCHES : chacune est une petite Card. Noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans
+   l'ombre qu'elle jette. */
+:is(.quiet,.cta,.action,:where(.snap-acts) button){--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:inline-block;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:var(--r);
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#ececf2;font:400 14.5px/1.45 var(--say);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);transition:filter .25s,transform .12s,box-shadow .25s}
+.cta{--key-color:var(--blue);min-height:54px;width:min(100%,320px);padding:11px 22px;color:#fff;font-size:17px;line-height:1.3;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
+:is(.quiet,.cta,.action,:where(.snap-acts) button):active:not(:disabled){transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
+a:is(.cta,.quiet){display:inline-grid;place-content:center}
+:is(.cta,.action):disabled{opacity:.45;cursor:default}
+/* LA TOUCHE RONDE, seule ou dans un coin. Bleu : avancer, voir, ajouter. Rouge-violet : fermer, retirer. Navy : le TOTEHM, le retour. */
+.rond{--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box;box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .25s,transform .12s}
+.rond svg{width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rond:active{transform:translateY(1px);filter:brightness(1.3)}
+/* L'ENCADRÉ TOTEHM, immobile : noir, lettres blanches, un cadre à peine levé. */
+.encadre{position:relative;display:grid;place-items:center;width:min(74vw,310px,100vw - 132px);aspect-ratio:527/100;border-radius:2px;background:linear-gradient(172deg,#2b2b31,#151518 34%,#0c0c0e 70%,#18181b);
+  box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #000,0 0 0 1px #050506,0 2px 1px #0009,0 12px 22px -6px #000}
+.encadre::before{content:'';position:absolute;inset:clamp(4px,1.6%,5px);border-radius:1px;background:linear-gradient(178deg,#000,#050506 60%,#09090b);box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
+.encadre svg{position:relative;width:90%;height:90%;fill:none;stroke:#fff;stroke-width:6.2}
+/* L'ILLUSTRATION : un trait, un gris. Elle passe au blanc avec son choix. */
+.ill{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ill .f{stroke-width:.8;opacity:.75}.ill .t{fill:currentColor;fill-opacity:.09;stroke:none}.ill .g{stroke-width:.8;opacity:.5}
+.ill .d{stroke-width:1;stroke-dasharray:3 3}.ill .s{fill:currentColor;fill-opacity:.55;stroke:none}.ill .p{fill:currentColor;fill-opacity:.5;stroke:none}
+.ill .m{stroke-width:9}.ill .q{opacity:.34}
+/* LES SEPT INTENTIONS, aux couleurs de l'arbre : des fils, jamais une surface. Retenus au repos, vifs quand l'œuvre est choisie. */
+.ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
+.i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
+/* ══ fin charte ══ */
+/* ══ LA MATIÈRE — copié de tools/matiere.css dans chaque page (jamais importé) ══
+   Ce qu'un élément déjà nommé prend de la charte sans changer de nom, de place ni de geste.
+   Une FICHE est un écrin : `background:var(--ecrin);border:1.5px solid transparent`, sa lueur dans son ombre.
+   Une TOUCHE : `background:var(--face);border:1px solid transparent;box-shadow:var(--lueur)` ; elle ne donne que sa couleur,
+   `--key-color` : bleu pour avancer, voir, ajouter ; rouge-violet pour fermer, retirer, baisser ; navy pour le TOTEHM et le retour.
+   Un CHOIX est une case, éteinte (`--case`) ou allumée (`--case-on`). Une SAISIE est un creux noir (`--trou`). */
+:root{--ecrin:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,#8f9ad6 72%,#34343b) border-box #000;
+  --case:linear-gradient(172deg,#18181c,#0c0c0e 70%);--case-bord:inset 0 0 0 1px #26262c,inset 0 1px 0 #ffffff14;
+  --case-on:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);--case-on-bord:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px #8f9ad6;
+  --trou:#050506;--trou-bord:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff29;--trou-on:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+:where(button),:where(a),:where(summary),:where(label),:where([role=button]){--key-color:#333366;--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  --face:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;
+  --lueur:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
+/* ══ fin matiere ══ */
+:root{color-scheme:dark;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#000;color:var(--mid);font-family:var(--mono);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
+html{background:#000;font-family:var(--say);overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;color:#c9c9cf;font:400 17px/1.55 var(--say);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(min(760px,170vw) 430px at 50% 215px,#36498c70,#33336638 48%,transparent) no-repeat #000}
+button,input,textarea,select{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
+:is(a,button,summary):focus-visible{outline:1px solid #fff;outline-offset:3px}
 .hide{display:none!important}
 #top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;
-  padding:calc(10px + var(--top)) 12px 10px;background:linear-gradient(#000 60%,rgba(0,0,0,0))}
-.btn-back{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;padding:2px;cursor:pointer}
-main{max-width:620px;margin:0 auto;padding:72px 16px calc(60px + var(--bot));display:flex;flex-direction:column;gap:16px}
-.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--lo);text-align:center}
-h1{font-family:var(--q);font-weight:700;font-size:30px;letter-spacing:.04em;text-transform:uppercase;color:#fff;line-height:1.15;text-align:center}
-h2{font-family:var(--q);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:8px}
-.say{font-size:15px;line-height:1.75;color:var(--lo)}
-.say.mid{text-align:center;max-width:46ch;margin:0 auto}
-/* 07/12 (Wah) : « la police est trop petite » — le texte grandit (15 px) ; ce qui décide un oui reste en blanc. */
-.pin{color:#fff}
-.sep{height:1px;background:rgba(255,255,255,.12);margin:10px 0}
-/* LES CHIFFRES — ce qui décide un oui, en gros et sans phrase autour. */
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
-.num{background:var(--s2);border-radius:var(--r);padding:12px 10px;text-align:center}
-.num b{display:block;font-family:var(--q);font-weight:700;font-size:24px;color:#fff;letter-spacing:.02em;line-height:1.15}
-.num span{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo);margin-top:5px}
-ul{list-style:none;display:flex;flex-direction:column;gap:7px}
-li{font-size:14.5px;line-height:1.75;color:var(--lo);padding-left:14px;position:relative}
-li::before{content:'·';position:absolute;left:3px;color:#fff}
-ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
-ol li{padding-left:28px;counter-increment:s}
-ol li::before{content:counter(s);position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;
-  background:var(--s3);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
-/* LE FORMULAIRE — le gris de figher.club, rien d'autre. */
-.doors{display:flex;gap:8px}
-.door{flex:1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);background:var(--s2);
-  border:0;border-radius:var(--r);padding:11px 8px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
-.door.is-on{color:#fff;background:var(--s3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.field{font-family:var(--q);font-size:16px;color:#fff;background:var(--s2);border:none;border-radius:var(--r);
-  padding:11px 12px;width:100%;outline:none}
-.field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.field::placeholder{color:var(--dim)}
-/* 07/12 (Wah) : sous la ville, une phrase discrète et VISIBLE dit pourquoi on la demande (galerie ou artiste). */
-.why{font-size:12px;line-height:1.55;color:var(--lo);margin-top:-3px;padding:0 2px}
-textarea.field{resize:vertical;min-height:90px;font-family:var(--mono);font-size:16px;line-height:1.6}
-.btn{font-family:var(--q);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#fff;
-  background:rgba(255,255,255,.1);border:none;border-radius:var(--r);padding:12px 18px;cursor:pointer;
-  transition:background .15s,color .15s}
-.btn:disabled{color:var(--dim);background:var(--s2);cursor:default}
-.note{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);min-height:15px}
-.note.ok{color:var(--ok)}.note.no{color:#fff}
-.legal{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:center;line-height:1.9}
-.pot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-/* 07/12 (Wah) : « des box tiroirs ». Galerie, artiste, déroulé, accord : quatre tiroirs, UN SEUL ouvert (`name`),
-   comme la FAQ Hand Painting. Restent ouverts : le titre, les six chiffres, et la porte. */
-details{background:var(--s2);border-radius:var(--r);padding:0 16px;transition:background .15s}
-details[open]{background:var(--s3);padding-bottom:16px}
-summary{font-family:var(--q);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;cursor:pointer;list-style:none;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
-details ul,details ol{margin-top:6px}
+  padding:calc(10px + var(--top)) 12px 18px;background:linear-gradient(#000 40%,transparent)}
+.btn-back,.pin{display:inline-flex;min-height:44px;padding:8px 16px;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:var(--r);background:var(--face);box-shadow:var(--lueur);font:400 16px/1.3 var(--say);color:#ececf2;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:filter .25s,transform .12s}
+.btn-back{font-size:15px}
+:is(.btn-back,.pin):active{transform:translateY(1px)}
+main{max-width:620px;margin:0 auto;padding:78px 16px calc(64px + var(--bot));display:flex;flex-direction:column;gap:16px}
+/* L'ŒUVRE : quelqu'un devant une grande toile, où pousse l'arbre des sept intentions. */
+.oeuvre{width:min(78vw,330px);margin:0 auto -6px;color:#d8d8e0}
+.oeuvre .i{opacity:.95}
+.kicker{margin-bottom:-8px;font-size:16px;line-height:1.3;color:#a3a3ad;text-align:center}
+h1{font:400 clamp(31px,8.6vw,44px)/1.12 var(--say);color:#fff;text-align:center;text-wrap:balance}
+h2{font:400 clamp(23px,6.2vw,28px)/1.2 var(--say);color:#fff;text-align:center;text-wrap:balance}
+.say{color:#c9c9cf;text-wrap:pretty}
+.say.mid{max-width:40ch;margin:0 auto 14px;font-size:18px;line-height:1.5;text-align:center;text-wrap:balance}
+/* LES TIROIRS : une question chacun, un seul ouvert (`name`). Fermé, une case ; ouvert, il s'allume. */
+details{border-radius:18px;padding:0 18px;background:var(--case);box-shadow:var(--case-bord);transition:box-shadow .25s}
+details[open]{padding-bottom:20px;background:var(--case-on);box-shadow:inset 0 0 0 1px #ffffff4d,0 18px 34px -20px #8f9ad6}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;font:400 19px/1.25 var(--say);color:#fff;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:'+';color:var(--lo);font-size:18px;font-weight:400}
+summary::after{content:'+';font-size:24px;line-height:1;color:#a3a3ad}
 details[open] summary::after{content:'−'}
-details .say{margin-top:10px}
-details .say + .say{margin-top:7px}
+details .say{margin-top:6px}
+details .say + .say{margin-top:12px}
+details .say:has(>.pin:only-child){margin-top:16px}
+.offres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.offres .pin{--key-color:var(--blue);width:100%;min-height:58px;padding:8px 10px;font-size:15.5px;text-align:center;white-space:normal;text-wrap:balance}
+/* LE FORMULAIRE, dans son écrin : deux portes, puis des creux noirs. */
+#come-in{display:flex;flex-direction:column;gap:12px;margin-top:22px;--skin:var(--blue);--light:#8f9ad6}
+#come-in>.say{margin-bottom:6px;text-align:center}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.door{min-height:52px;padding:8px 10px;border:0;border-radius:var(--r);font:400 16px/1.25 var(--say);color:#c3c3cc;background:var(--case);box-shadow:var(--case-bord);cursor:pointer;touch-action:manipulation;transition:color .2s,box-shadow .2s}
+.door.is-on{color:#fff;background:var(--case-on);box-shadow:var(--case-on-bord)}
+.field{display:block;width:100%;min-height:50px;padding:10px 15px;border:0;border-radius:var(--r);outline:none;background:var(--trou);box-shadow:var(--trou-bord);font:400 17px/1.35 var(--say);color:#fff;caret-color:#fff}
+.field:focus{background:#0e0e11;box-shadow:var(--trou-on)}
+.field::placeholder{color:#85858e;opacity:1}
+/* 07/12 (Wah) : sous la ville, une phrase discrète et VISIBLE dit pourquoi on la demande (galerie ou artiste). */
+.why{margin-top:-4px;padding:0 15px;font-size:14px;line-height:1.45;color:#a3a3ad}
+textarea.field{resize:vertical;min-height:112px}
+.btn{--key-color:var(--blue);display:inline-flex;align-self:center;width:min(100%,280px);min-height:54px;margin-top:8px;padding:11px 22px;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:var(--r);background:var(--face);box-shadow:var(--lueur);font:400 16px/1.3 var(--say);color:#ececf2;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:filter .25s,transform .12s;font-size:18px;color:#fff}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+.note{min-height:22px;font-size:15px;line-height:1.45;color:#a3a3ad;text-align:center}
+.note::first-letter{text-transform:uppercase}
+.note.ok{color:#fff}.note.no{color:#e9c3e2}
+.fin{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:14px}
+.fin a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:#a3a3ad}
+.pot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media(min-width:700px){main{padding-top:92px;gap:18px}.oeuvre{width:380px}.offres{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -88,14 +133,15 @@ details .say + .say{margin-top:7px}
   <a class="btn-back" href="/paper">Discover the Paper</a>
 </header>
 <main>
-  <div class="kicker">TOTEHM · Atelier</div>
+  <svg class="ill oeuvre" viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="g" d="M12 82H108"/><path class="t" d="M12 12h62v56h-62Z"/><path d="M12 12h62v56h-62Z"/><path class="i i-fight" d="M38.91 62.4V53.1"/><path class="i i-flow" d="M40.27 62.4V52.1"/><path class="i i-enrich" d="M41.64 62.4V51.09"/><path class="i i-love" d="M43 62.4V50.08"/><path class="i i-express" d="M44.36 62.4V51.09"/><path class="i i-focus" d="M45.73 62.4V52.1"/><path class="i i-celebrate" d="M47.09 62.4V53.1"/><path class="i i-fight" d="M38.91 53.1C38.91 43.59 17.58 47.27 17.58 37.76"/><path class="i i-flow" d="M40.27 52.1C40.27 36.61 25.64 42.61 25.64 27.12"/><path class="i i-enrich" d="M41.64 51.09C41.64 32.41 34.94 39.64 34.94 20.96"/><path class="i i-love" d="M43 50.08C43 29.94 43.62 37.74 43.62 17.6"/><path class="i i-express" d="M44.36 51.09C44.36 32.06 51.68 39.43 51.68 20.4"/><path class="i i-focus" d="M45.73 52.1C45.73 35.92 60.36 42.18 60.36 26"/><path class="i i-celebrate" d="M47.09 53.1C47.09 42.2 68.42 46.42 68.42 35.52"/><path class="i i-fight n" d="M38.91 53.1C38.91 45.67 24.4 48.55 24.4 41.12M38.91 53.1C38.91 49.15 16.34 50.68 16.34 46.72"/><path class="i i-flow n" d="M40.27 52.1C40.27 39.04 32.46 44.09 32.46 31.04M40.27 52.1C40.27 40.43 20.68 44.95 20.68 33.28"/><path class="i i-enrich n" d="M41.64 51.09C41.64 35.19 39.9 41.34 39.9 25.44M41.64 51.09C41.64 34.49 29.98 40.92 29.98 24.32"/><path class="i i-love n" d="M43 50.08C43 33.41 47.34 39.87 47.34 23.2M43 50.08C43 38.28 41.14 42.84 41.14 31.04"/><path class="i i-express n" d="M44.36 51.09C44.36 37.27 55.4 42.62 55.4 28.8M44.36 51.09C44.36 37.96 47.34 43.04 47.34 29.92"/><path class="i i-focus n" d="M45.73 52.1C45.73 40.78 63.46 45.16 63.46 33.84M45.73 52.1C45.73 41.82 56.64 45.8 56.64 35.52"/><path class="i i-celebrate n" d="M47.09 53.1C47.09 46.02 61.6 48.76 61.6 41.68M47.09 53.1C47.09 48.45 69.66 50.25 69.66 45.6"/><path class="i i-fight b" d="M17.58 37.76h.01M24.4 41.12h.01M16.34 46.72h.01"/><path class="i i-flow b" d="M25.64 27.12h.01M32.46 31.04h.01M20.68 33.28h.01"/><path class="i i-enrich b" d="M34.94 20.96h.01M39.9 25.44h.01M29.98 24.32h.01"/><path class="i i-love b" d="M43.62 17.6h.01M47.34 23.2h.01M41.14 31.04h.01"/><path class="i i-express b" d="M51.68 20.4h.01M55.4 28.8h.01M47.34 29.92h.01"/><path class="i i-focus b" d="M60.36 26h.01M63.46 33.84h.01M56.64 35.52h.01"/><path class="i i-celebrate b" d="M68.42 35.52h.01M61.6 41.68h.01M69.66 45.6h.01"/><g class="p" transform="translate(92 82) scale(1)"><circle cx="0" cy="-47" r="4"/><path d="M-6 -39Q0 -42.5 6 -39L7 -20H4.4L3.4 0H.6L0 -18L-.6 0H-3.4L-4.4 -20H-7Z"/></g></svg>
+  <div class="kicker">TOTEHM Atelier</div>
   <h1>For galleries and artists</h1>
   <p class="say mid">A TOTEHM turns a person’s habits, objectives and stories into a strategy they can see, practise and share. An artist can interpret one element of that strategy.</p>
   <details name="atelier">
     <summary>For galleries</summary>
     <p class="say">The numbered TOTEHM Paper opens artistic experiences and the Stoner practice. It gives the holder the right to request a Streetwear, Luxury or Artwork commission.</p>
     <p class="say">Tell us if you would like to discuss offering the Paper to your audience. Distribution terms are agreed directly with each gallery.</p>
-    <p class="say"><a class="pin" href="/paper">Discover the TOTEHM Paper →</a></p>
+    <p class="say"><a class="pin" href="/paper">Discover the TOTEHM Paper</a></p>
   </details>
   <details name="atelier">
     <summary>For artists</summary>
@@ -104,10 +150,12 @@ details .say + .say{margin-top:7px}
   </details>
   <details name="atelier">
     <summary>Request a commission</summary>
-    <p class="say">Request <a class="pin" href="https://www.totehm.space/artwork">Artwork from €900</a>, <a class="pin" href="/streetwear">Streetwear from €300</a> or <a class="pin" href="https://www.totehm.space/luxury">Luxury hand-painting from €700</a>. A €300 TOTEHM Paper lets you submit a request. The artistic budget is separate. Payment follows the artist’s agreement and your approval of the final quote.</p>
+    <div class="offres"><a class="pin" href="https://www.totehm.space/artwork">Artwork from €900</a>
+      <a class="pin" href="/streetwear">Streetwear from €300</a>
+      <a class="pin" href="https://www.totehm.space/luxury">Luxury hand-painting from €700</a></div>
+    <p class="say">A €300 TOTEHM Paper lets you submit a request. The artistic budget is separate. Payment follows the artist’s agreement and your approval of the final quote.</p>
   </details>
-  <div class="sep"></div>
-
+  <section class="ecrin" id="come-in">
   <h2 id="apply">Come in</h2>
   <p class="say">Tell us about your gallery or your work.</p>
   <div class="doors" role="radiogroup" aria-label="I am">
@@ -122,10 +170,10 @@ details .say + .say{margin-top:7px}
   <textarea class="field" id="f-word" maxlength="600" placeholder="A word about your artists — or about your work"></textarea>
   <input class="pot" id="f-site" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="Leave this empty">
   <button class="btn" id="go" type="button">Send</button>
-  <div class="note" id="note"></div>
+  <div class="note" id="note" role="status"></div>
+  </section>
 
-  <div class="sep"></div>
-  <div class="legal"><a href="/terms_of_sale">Terms for existing orders</a> · <a href="/?mode=totehmize">Streetwear</a></div>
+  <div class="fin"><a href="/terms_of_sale">Terms for existing orders</a><a href="/?mode=totehmize">Streetwear</a></div>
 </main>
 
 <script type="module">
@@ -134,7 +182,7 @@ details .say + .say{margin-top:7px}
    le droit d'appeler cette fonction. Tout est revalidé par le serveur. */
 const FN = 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/atelier';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-const BUILD = '2026-12-07-atelier-tiroirs';
+const BUILD = '2026-12-26-atelier-charte';
 const $ = id => document.getElementById(id);
 let KIND = 'gallery', BUSY = false, SENT = false;
 

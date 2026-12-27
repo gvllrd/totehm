@@ -27,7 +27,7 @@ const vu = pg => pg.evaluate(() => ({ lead: document.querySelector('#hb-hero .hb
 {
   const { pg, log } = await ouvrir({ session:false, board:{ signed_in:false }, totehm:VIDE });
   const v = await vu(pg);
-  ok(/Wear what drives you/.test(v.lead) && v.cta.join() === 'CONNECT WITH MY TOTEHM' && v.onglets.join() === 'news,contact' && v.tab === 'news',
+  ok(/Wear what drives you/.test(v.lead) && v.cta.join() === 'Connect with my TOTEHM' && v.onglets.join() === 'news,contact' && v.tab === 'news',
     'sans compte : la promesse, CONNECT WITH MY TOTEHM, et seuls Dope news et Contact ' + JSON.stringify(v));
   if(OUT) await pg.screenshot({ path: OUT + '/membre_sans_compte.png' });
   log.errors = log.errors.filter(x => !/404|Failed to load|net::/.test(x));

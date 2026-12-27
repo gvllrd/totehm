@@ -91,7 +91,7 @@ for(const [name, re, lvl] of [['0.hill', /Run the hill/, 'public'], ['0.lock', /
   await pg.waitForFunction(() => document.querySelector('#lookup')?.open && document.querySelector('#lookup .settled27, #lookup [data-media=Certificate]') && !document.querySelector('#lookup.animating26'));
   const carte = () => pg.textContent('#lookup'), page = async t => { await pg.locator('#lookup .dots20 button', { hasText:t }).click(); await pg.waitForTimeout(420); return pg.textContent('#page21'); };
   ok(re.test(await carte()) && (await pg.evaluate(() => window.__totehm_boutique().decode.level)) === lvl, 'decode ' + lvl + ' : la TOTEHM Card noire');
-  ok(await pg.textContent('#cardName') === CLOTHS[name].name && await pg.evaluate(() => getComputedStyle(document.querySelector('#lookup')).borderRadius) === '24px', 'la carte porte le nom décodé et son style');
+  ok(await pg.textContent('#cardName') === CLOTHS[name].name && await pg.evaluate(() => getComputedStyle(document.querySelector('#lookup')).borderRadius) === '3px', 'la carte porte le nom décodé, au format du rectangle gravé');
   const abo = await pg.evaluate(() => { const a = document.querySelector('#lookup .by27'); return a ? { href: a.getAttribute('href'), mot: a.textContent } : null; });
   if(lvl === 'public') ok(abo && abo.href === 'https://www.totehm.com/@nia' && abo.mot === 'nia', '28/11 · Decode gratuit : la box imprimée se lit sans compte, puis [nia] ' + JSON.stringify(abo));
   else ok(!abo, '28/11 · pas d\'abonnement proposé sans totehmisateur montré · ' + name);

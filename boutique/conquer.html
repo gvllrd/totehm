@@ -27,121 +27,187 @@
 <title>Conquer · HIGHER.BOUTIQUE</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/materialize/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{
-  --s1:#0b0b0d;--s2:#15151a;--s3:#212127;--s4:#2e2e36;--r:10px;
-  --mid:#b4b4b9;--lo:#9a9aa0;--dim:#707077;
-  --coral:#fbd5ca;--ok:#639922;--rep:#743169;--gold:#e8c86a;
-  --q:'Quantico',sans-serif;--mono:'Space Mono',monospace;
-  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);
-  --ease:cubic-bezier(.2,.9,.25,1);
-}
+@font-face{font-family:Jost;src:url(/assets/materialize/jost.woff2);font-weight:400 700;font-display:swap}
+/* ══ LA CHARTE — copié de tools/charte.css dans chaque page (jamais importé) ══
+   La référence de marque des quatre plateformes, tenue par totehm.space. Trois proportions : 60 % de noir ; 30 % de matière,
+   de blanc et de gris ; 10 % de couleur, dans l'ombre d'une touche, dans une tranche de lumière ou dans un fil, jamais derrière
+   un mot. La page donne `--skin` (My Vision #36498c, My Story #743169, le TOTEHM #333366) et `--light`, sa lueur. */
+@property --turn{syntax:'<angle>';inherits:false;initial-value:-40deg}
+:root{--navy:#333366;--coral:#fbd5ca;--blue:#36498c;--rep:#743169;--gris:#8f8f99;--ligne:#26262c;--say:Futura,'Futura PT',Jost,sans-serif;
+  --r:13px;--touche:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013);--creux:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14}
+/* L'ÉCRIN : la matière de la TOTEHM Card, sa tranche de lumière et sa lueur, dans la couleur du mode. */
+.ecrin{position:relative;padding:24px 18px 22px;border-radius:24px;background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607);
+  box-shadow:0 0 0 1px #000,0 2px 0 1px #1b1b20,0 5px 0 1px #09090b,0 30px 80px -26px var(--skin),0 22px 44px #000}
+.ecrin::before{content:'';position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--turn),#ffffff8c,#3a3a42 9%,#1c1c21 32%,var(--light) 47%,#1c1c21 62%,#34343b 88%,#ffffff8c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(min-width:700px){.ecrin{padding:30px 28px 28px}}
+.hint{margin:-6px 0 0;max-width:42ch;font-size:14.5px;color:#a3a3ad;text-align:center;text-wrap:balance;justify-self:center}
+.legal{margin:0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#8f8f99;text-align:center;text-wrap:pretty}
+/* LES TOUCHES : chacune est une petite Card. Noire, une arête de lumière fine comme un cheveu, et sa couleur seulement dans
+   l'ombre qu'elle jette. */
+:is(.quiet,.cta,.action,:where(.snap-acts) button){--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:inline-block;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:var(--r);
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;color:#ececf2;font:400 14.5px/1.45 var(--say);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light);transition:filter .25s,transform .12s,box-shadow .25s}
+.cta{--key-color:var(--blue);min-height:54px;width:min(100%,320px);padding:11px 22px;color:#fff;font-size:17px;line-height:1.3;box-shadow:0 8px 24px -6px var(--key-color),0 20px 38px -18px var(--key-light)}
+:is(.quiet,.cta,.action,:where(.snap-acts) button):active:not(:disabled){transform:translateY(1px);box-shadow:0 2px 6px -2px var(--key-color)}
+a:is(.cta,.quiet){display:inline-grid;place-content:center}
+:is(.cta,.action):disabled{opacity:.45;cursor:default}
+/* LA TOUCHE RONDE, seule ou dans un coin. Bleu : avancer, voir, ajouter. Rouge-violet : fermer, retirer. Navy : le TOTEHM, le retour. */
+.rond{--key-color:var(--navy);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;
+  background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,var(--key-light)) border-box;box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .25s,transform .12s}
+.rond svg{width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rond:active{transform:translateY(1px);filter:brightness(1.3)}
+/* L'ENCADRÉ TOTEHM, immobile : noir, lettres blanches, un cadre à peine levé. */
+.encadre{position:relative;display:grid;place-items:center;width:min(74vw,310px,100vw - 132px);aspect-ratio:527/100;border-radius:2px;background:linear-gradient(172deg,#2b2b31,#151518 34%,#0c0c0e 70%,#18181b);
+  box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #000,0 0 0 1px #050506,0 2px 1px #0009,0 12px 22px -6px #000}
+.encadre::before{content:'';position:absolute;inset:clamp(4px,1.6%,5px);border-radius:1px;background:linear-gradient(178deg,#000,#050506 60%,#09090b);box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
+.encadre svg{position:relative;width:90%;height:90%;fill:none;stroke:#fff;stroke-width:6.2}
+/* L'ILLUSTRATION : un trait, un gris. Elle passe au blanc avec son choix. */
+.ill{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ill .f{stroke-width:.8;opacity:.75}.ill .t{fill:currentColor;fill-opacity:.09;stroke:none}.ill .g{stroke-width:.8;opacity:.5}
+.ill .d{stroke-width:1;stroke-dasharray:3 3}.ill .s{fill:currentColor;fill-opacity:.55;stroke:none}.ill .p{fill:currentColor;fill-opacity:.5;stroke:none}
+.ill .m{stroke-width:9}.ill .q{opacity:.34}
+/* LES SEPT INTENTIONS, aux couleurs de l'arbre : des fils, jamais une surface. Retenus au repos, vifs quand l'œuvre est choisie. */
+.ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
+.i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
+/* ══ fin charte ══ */
+/* ══ LA MATIÈRE — copié de tools/matiere.css dans chaque page (jamais importé) ══
+   Ce qu'un élément déjà nommé prend de la charte sans changer de nom, de place ni de geste.
+   Une FICHE est un écrin : `background:var(--ecrin);border:1.5px solid transparent`, sa lueur dans son ombre.
+   Une TOUCHE : `background:var(--face);border:1px solid transparent;box-shadow:var(--lueur)` ; elle ne donne que sa couleur,
+   `--key-color` : bleu pour avancer, voir, ajouter ; rouge-violet pour fermer, retirer, baisser ; navy pour le TOTEHM et le retour.
+   Un CHOIX est une case, éteinte (`--case`) ou allumée (`--case-on`). Une SAISIE est un creux noir (`--trou`). */
+:root{--ecrin:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,#8f9ad6 72%,#34343b) border-box #000;
+  --case:linear-gradient(172deg,#18181c,#0c0c0e 70%);--case-bord:inset 0 0 0 1px #26262c,inset 0 1px 0 #ffffff14;
+  --case-on:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);--case-on-bord:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px #8f9ad6;
+  --trou:#050506;--trou-bord:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff29;--trou-on:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+:where(button),:where(a),:where(summary),:where(label),:where([role=button]){--key-color:#333366;--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);
+  --face:radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;
+  --lueur:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
+/* ══ fin matiere ══ */
+:root{color-scheme:dark;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#000;color:var(--mid);font-family:var(--mono);font-size:12px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
-a{color:inherit;text-decoration:none}
+html{background:#000;font-family:var(--say);overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;color:#c9c9cf;font:400 16px/1.5 var(--say);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(min(720px,150vw) 460px at 50% -110px,color-mix(in srgb,var(--blue) 52%,transparent),color-mix(in srgb,var(--navy) 30%,transparent) 48%,transparent) no-repeat #000}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:#fff;text-decoration:none}
+b{font-weight:400;color:#fff}
+:is(a,button,summary):focus-visible{outline:1px solid #fff;outline-offset:3px}
 .hide{display:none!important}
 #top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;
-  padding:calc(10px + var(--top)) 12px 10px;background:linear-gradient(#000 70%,rgba(0,0,0,0))}
-.btn-back{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:none;border:none;padding:2px;cursor:pointer}
-#who{font-family:var(--q);font-size:12px;color:var(--coral)}
-main{max-width:720px;margin:0 auto;padding:68px 14px calc(50px + var(--bot));display:flex;flex-direction:column;gap:14px}
-.kicker{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--lo);text-align:center}
-h1{font-family:var(--q);font-weight:700;font-size:27px;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1.1;text-align:center}
-h2{font-family:var(--q);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo);margin-top:6px}
-.say{font-size:11.5px;line-height:1.7;color:var(--lo)}
-/* LE RANG — la seule gamification qui compte : des VILLES, pas des emails. */
-#rank{text-align:center;font-family:var(--q);font-weight:700;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
-#hero{background:var(--s2);border-radius:var(--r);padding:18px 12px;text-align:center}
-#hero b{display:block;font-family:var(--q);font-weight:700;font-size:48px;line-height:1;color:#fff}
-#hero span{display:block;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--lo);margin-top:8px}
-.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
-.sc{background:var(--s2);border-radius:var(--r);padding:10px 6px;text-align:center}
-.sc b{display:block;font-family:var(--q);font-weight:700;font-size:19px;color:#fff;line-height:1.1}
-.sc span{display:block;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--lo);margin-top:4px}
-.sc.on b{color:var(--ok)}
-/* LES VILLES — une carte par ville, son état d'abord. */
-.city{background:var(--s2);border-radius:var(--r);padding:12px 13px;display:flex;flex-direction:column;gap:8px}
-.city.is-won{box-shadow:inset 0 0 0 1px var(--gold)}
+  padding:calc(10px + var(--top)) 14px 18px 12px;background:linear-gradient(#000 40%,transparent)}
+.btn-back{display:inline-flex;min-height:44px;padding:8px 16px;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:var(--r);background:var(--face);box-shadow:var(--lueur);font:400 16px/1.3 var(--say);color:#ececf2;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:filter .25s,transform .12s;font-size:15px}
+#who{font:400 16px/1.3 Quantico,sans-serif;color:#fff}
+main{max-width:720px;margin:0 auto;padding:78px 14px calc(56px + var(--bot));display:flex;flex-direction:column;gap:14px}
+.kicker{margin-bottom:-6px;font-size:16px;line-height:1.3;color:#a3a3ad;text-align:center}
+h1{font:400 clamp(33px,9vw,44px)/1.1 var(--say);color:#fff;text-align:center}
+h2{margin-top:26px;font:400 22px/1.25 var(--say);color:#fff}
+.say{color:#b4b4bc;text-wrap:pretty}
+/* LE RANG : il monte avec les VILLES conquises, jamais avec les emails. */
+#rank{font-size:19px;line-height:1.3;color:#c9c9cf;text-align:center;text-transform:lowercase}
+#rank::first-letter{text-transform:uppercase}
+#hero{margin-top:22px;padding:24px 16px 20px;border:1.5px solid transparent;border-radius:24px;background:var(--ecrin);box-shadow:0 30px 80px -26px var(--navy),0 22px 44px #000;text-align:center}
+#hero b{display:block;font-size:76px;line-height:1}
+#hero span{display:block;margin-top:8px;font-size:16px;color:#c3c3cc}
+#hero span::first-letter,.sc span::first-letter{text-transform:uppercase}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.sc{padding:12px 6px;border-radius:var(--r);background:var(--case);box-shadow:var(--case-bord);text-align:center}
+.sc b{display:block;font-size:25px;line-height:1.1;color:#c3c3cc}
+.sc span{display:block;margin-top:4px;font-size:14px;color:#a3a3ad}
+.sc.on{background:var(--case-on)}.sc.on b{color:#fff}
+/* LES VILLES : une fiche par ville, son état d'abord ; conquise, elle s'allume. */
+.city{display:flex;flex-direction:column;gap:10px;padding:15px 16px;border-radius:18px;background:var(--case);box-shadow:var(--case-bord)}
+.city.is-won{background:var(--case-on);box-shadow:var(--case-on-bord)}
 .city .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.city .n{font-family:var(--q);font-weight:700;font-size:15px;color:#fff;letter-spacing:.02em}
-.city .st{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lo)}
-.city.is-won .st{color:var(--gold)}
-.bar{height:4px;border-radius:3px;background:var(--s4);overflow:hidden}
-.bar i{display:block;height:100%;background:#fff;transition:width .5s var(--ease)}
-.city.is-won .bar i{background:var(--gold)}
-.city .f{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tag{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);background:var(--s3);border-radius:7px;padding:3px 7px}
-.btn{font-family:var(--q);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;
-  background:rgba(255,255,255,.1);border:none;border-radius:var(--r);padding:11px 15px;cursor:pointer;
-  transition:background .15s,color .15s}
-.btn.sm{font-size:10px;padding:7px 11px}
-.btn.go{background:var(--s4)}
-.btn:disabled{color:var(--dim);background:var(--s2);cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:8px}
+.city .n{font-size:20px;line-height:1.25;color:#fff}
+.city .st{display:inline-block;font-size:15px;color:#a3a3ad}
+.city .st::first-letter{text-transform:uppercase}
+.city.is-won .st{color:#fff}
+.bar{height:5px;border-radius:3px;background:var(--trou);box-shadow:inset 0 0 0 1px #ffffff1a;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5a6fc4,#a9b4ec);transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.city.is-won .bar i{background:#fff}
+.city .f{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
+.tag{font-size:14.5px;color:#a3a3ad}
+.btn{--key-color:var(--navy);display:inline-flex;min-height:46px;padding:8px 17px;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:var(--r);background:var(--face);box-shadow:var(--lueur);font:400 16px/1.3 var(--say);color:#ececf2;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:filter .25s,transform .12s}
+.btn.sm{min-height:42px;padding:7px 14px;font-size:15px}
+.btn.go,[data-k="verify"],[data-keep]{--key-color:var(--blue)}
+.btn.del,[data-k="unverify"],[data-refuse]{--key-color:var(--rep)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+/* Armée, la touche s'allume : le second geste supprime. */
+.btn.del.is-armed{color:#fff;box-shadow:0 0 0 1px #d9a3d0,0 6px 20px -2px var(--rep),0 16px 30px -10px #c58bbd}
+.row{display:flex;flex-wrap:wrap;gap:10px}
 .row .btn{flex:1 1 auto}
-.field{font-family:var(--mono);font-size:12px;color:#fff;background:var(--s2);border:none;border-radius:var(--r);
-  padding:10px 11px;width:100%;outline:none}
-.field:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
-.field::placeholder{color:var(--dim)}
-textarea.field{resize:vertical;min-height:84px;line-height:1.55}
-.note{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);min-height:15px}
-.note.ok{color:var(--ok)}.note.no{color:#fff}
-.app{background:var(--s2);border-radius:var(--r);padding:11px 12px;display:flex;flex-direction:column;gap:6px}
-.app .n{font-family:var(--q);font-size:13px;color:#fff}
-.app .w{font-size:11px;color:var(--lo);white-space:pre-wrap;word-break:break-word}
-.log{display:flex;flex-direction:column;gap:3px}
-.log div{font-size:10px;color:var(--lo);display:flex;gap:7px}
-.log b{color:#fff;font-weight:400}
-.log .ko{color:var(--rep)}
-details{background:var(--s2);border-radius:var(--r);padding:11px 13px}
-summary{font-family:var(--q);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;cursor:pointer;list-style:none}
+.field{display:block;width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:var(--r);outline:none;background:var(--trou);box-shadow:var(--trou-bord);font:400 16px/1.4 var(--say);color:#fff;caret-color:#fff}
+.field:focus{background:#0e0e11;box-shadow:var(--trou-on)}
+.field::placeholder{color:#85858e;opacity:1}
+textarea.field{resize:vertical;min-height:96px;line-height:1.5}
+.note{min-height:22px;font-size:15px;line-height:1.45;color:#a3a3ad}
+.note::first-letter{text-transform:uppercase}
+.note.ok{color:#fff}.note.no{color:#e9c3e2}
+.app{display:flex;flex-direction:column;gap:8px;padding:15px 16px;border-radius:18px;background:var(--case);box-shadow:var(--case-bord)}
+.app .n{font-size:18px;line-height:1.3;color:#fff}
+.app .w{font-size:15.5px;color:#c9c9cf;white-space:pre-wrap;word-break:break-word}
+.app .say{font-size:15px;overflow-wrap:anywhere}
+.log{display:flex;flex-direction:column}
+.log div{display:flex;flex-wrap:wrap;gap:2px 12px;padding:9px 0;border-top:1px solid var(--ligne);font-size:15px;color:#a3a3ad}
+.log div:first-child{border-top:0}
+.log .ko{color:#e9c3e2}
+details{padding:0 16px;border-radius:18px;background:var(--case);box-shadow:var(--case-bord)}
+details[open]{padding-bottom:18px}
+#d-add{margin-top:26px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:19px;line-height:1.25;color:#fff;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:' +';color:var(--lo)}
-details[open] summary::after{content:' −'}
-details > *{margin-top:9px}
+summary::after{content:'+';font-size:24px;line-height:1;color:#a3a3ad}
+details[open] summary::after{content:'−'}
+details > *:not(summary){margin-top:10px}
 /* LE RAYON — une pièce Printful arrive hors vente ; ici on pose unités, prix, ordre, et on la met en vente. */
-.pc{background:var(--s2);border-radius:var(--r);padding:11px 12px;display:grid;grid-template-columns:64px 1fr;gap:6px 12px}
-.pc.is-on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.pc img,.pc .noimg{grid-row:1/3;width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--s3)}
-.pc .n{font-family:var(--q);font-size:13px;color:#fff;line-height:1.3}
-.pc .m{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.pc.is-on .tag.st{color:#fff;background:var(--s4)}
-.pc .f{grid-column:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 14px;padding:15px 16px;border-radius:18px;background:var(--case);box-shadow:var(--case-bord)}
+.pc.is-on{background:var(--case-on);box-shadow:inset 0 0 0 1px #ffffff4d,0 18px 34px -20px #8f9ad6}
+.pc img,.pc .noimg{grid-row:1/3;width:72px;height:72px;border-radius:var(--r);object-fit:cover;background:var(--trou);box-shadow:var(--trou-bord)}
+.pc .n{font-size:18px;line-height:1.3;color:#fff}
+.pc .m{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:15px}
+.tag::first-letter{text-transform:uppercase}
+.pc.is-on .tag.st{color:#fff}
+.pc .f{grid-column:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-top:8px}
 .pc .f .w{grid-column:1/-1}
-.pc .f textarea.field{min-height:64px}
-.pc .ph{grid-column:1/3;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.pc .ph figure{position:relative;flex:none;width:72px}
-.pc .ph figure img{display:block;width:72px;height:72px;border-radius:8px;object-fit:cover;background:var(--s3)}
-.pc .ph figure.is-first img{box-shadow:0 0 0 1px #fff}
-.pc .ph figcaption{display:flex;justify-content:space-between;margin-top:3px}
-.pc .ph figcaption button{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lo);background:none;border:none;padding:2px;cursor:pointer}
-.pc .ph figcaption button.is-armed{color:#fff;background:var(--rep);border-radius:4px}
-.pc .ph label.add{flex:none;width:72px;height:72px;border-radius:8px;border:1px dashed var(--s4);display:flex;align-items:center;justify-content:center;
-  text-align:center;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lo);cursor:pointer}
+.pc .f textarea.field{min-height:78px}
+.pc .ph{grid-column:1/3;display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px}
+.pc .ph figure{position:relative;flex:none;width:84px}
+.pc .ph figure img{display:block;width:84px;height:84px}
+.pc .ph figure.is-first img{box-shadow:0 0 0 1.5px #f2f2f4}
+.pc .ph figcaption{display:flex;justify-content:space-between;margin-top:2px}
+.pc .ph figcaption button{min-height:36px;padding:2px;border:0;background:none;font-size:14px;color:#a3a3ad;cursor:pointer}
+.pc .ph figcaption button:disabled{color:#fff;cursor:default}
+.pc .ph figcaption button.is-armed{color:#e9c3e2}
+.pc .ph label.add{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:var(--r);background:var(--trou);box-shadow:var(--trou-bord);
+  text-align:center;font-size:14px;color:#c9c9cf;cursor:pointer}
 .pc .ph label.add input{display:none}
-.btn.del{background:none;color:var(--lo);padding-left:6px;padding-right:6px}
-.btn.del.is-armed{color:#fff;background:var(--rep)}
-.pc .f label{display:flex;flex-direction:column;gap:3px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo)}
-.pc .f .field{padding:8px 9px}
-.pc .a{grid-column:1/3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pc .f label:not(.add),#shelf [data-k="collection"] label{display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.4;color:#a3a3ad}
+.pc .a{grid-column:1/3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .pc .a .note{flex:1 1 100%}
-.sw{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lo);cursor:pointer;margin-right:auto}
-.sw input{width:16px;height:16px;accent-color:#fff}
-#gate{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:40px;text-align:center}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-size:16px;color:#fff;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:#fff}
+#gate{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:40px;text-align:center}
 
-#request-editor{margin:auto;max-height:88dvh;overflow:auto;width:min(92vw,460px);padding:16px;background:#15151a;color:#fff;border:1px solid #494950}
-#request-editor::backdrop{background:#000b}
-#request-editor form,#request-inputs{display:grid;gap:10px}
-#request-inputs label{display:grid;gap:6px}
-#request-queue .request-consent,#request-queue .request-material{margin:8px 0}
-.request-material{display:grid;gap:7px;max-width:320px;padding:14px;background:var(--skin);font-family:Quantico,sans-serif;overflow-wrap:anywhere}
-.request-material span{font-size:11px}
+#request-editor{margin:auto;width:min(92vw,480px);max-height:88dvh;overflow:auto;padding:22px 20px;border:1.5px solid transparent;border-radius:24px;background:var(--ecrin);box-shadow:0 30px 80px -26px var(--navy),0 22px 44px #000;color:#fff}
+#request-editor::backdrop{background:#000d}
+#request-editor h2{margin:0}
+#request-editor form,#request-inputs{display:grid;gap:14px}
+#request-inputs label{display:grid;gap:6px;font-size:15px;color:#c3c3cc}
+#request-queue .pc>*{grid-column:1/3}
+#request-queue :is(.request-consent,.request-material){margin:4px 0}
+/* Une box : ses couleurs et sa police sont celles du TOTEHM. */
+.request-material{display:grid;gap:7px;max-width:320px;padding:14px;background:var(--skin);font-family:Quantico,sans-serif;color:#fff;overflow-wrap:anywhere}
+.request-material span{font-size:12px}
 .request-material b{font-size:17px}
-#shelf [data-k="collection"]{display:grid;gap:6px;margin-bottom:8px}
+#shelf [data-k="collection"]{grid-column:1/3;display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#shelf [data-k="collection"] label{flex:1 1 100%}
 #cities [data-city]{display:none}
 </style>
 </head>
@@ -388,7 +454,7 @@ ssoVerifierSortie(sb);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVerifierSortie(sb); });
 
 /* ══ LE COCKPIT ═══════════════════════════════════════════════════════ */
-const BUILD = '2026-12-06-conquer-shelf';
+const BUILD = '2026-12-26-conquer-charte';
 let ME = null, B = null, BUSY = false, SHELF = null;
 
 window.__totehm_conquer = () => ({ build: BUILD, signed_in: !!ME, admin: !!B && !B.error,

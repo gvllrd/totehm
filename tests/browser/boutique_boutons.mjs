@@ -28,10 +28,10 @@ try{
     const play=document.querySelector('#bq-start'), select=document.querySelector('#bq-select');
     const face=b=>getComputedStyle(b.querySelector('.k2k'));
     return {start:play.classList.contains('is-start'),select:select.classList.contains('is-select'),
-      triangle:face(play).clipPath, playWidth:face(play).width, selectWidth:face(select).width};
+      triangle:getComputedStyle(play.querySelector('.k2k'),'::before').backgroundImage, playWidth:face(play).width, selectWidth:face(select).width};
   });
-  ok(commande.start&&commande.select&&commande.triangle.startsWith('polygon(')
-    &&commande.playWidth==='24px'&&commande.selectWidth==='30px','les touches Play et Select reprennent les dimensions natives de COM');
+  ok(commande.start&&commande.select&&commande.triangle.includes('svg')
+    &&commande.playWidth==='25px'&&commande.selectWidth==='34px','les touches Play et Select reprennent les dimensions natives de COM');
   ok(await pg.locator('#hi .hi-front svg').evaluate(svg=>svg.children.length===2 &&
     svg.firstElementChild.getAttribute('href')==='#higher-slogan' && svg.lastElementChild.classList.contains('hi-light')),
     'le recto de Higher est le papier natif et sa lumière de retournement');
@@ -94,13 +94,13 @@ try{
   await pg.waitForSelector('#tz-chantier .bp-pic');
   const titre = await pg.locator('#tz-chantier').evaluate(panel=>getComputedStyle(panel.querySelector('h2')).clipPath);
   const avance=await pg.locator('#tz-chantier [data-bp="continue"]').evaluate(b=>({
-    triangle:b.querySelector('path').getAttribute('d')==='M3 5h10l-5 8Z'&&getComputedStyle(b).getPropertyValue('--key-color').trim()==='#333366',
+    triangle:b.querySelector('path').getAttribute('d')==='M3 5h10l-5 8Z'&&getComputedStyle(b).getPropertyValue('--key-color').trim()==='#36498c',
     nom:b.getAttribute('aria-label'),texte:b.textContent.trim(),hauteur:b.offsetHeight
   }));
   await capture(pg, '1_box');
   ok(titre==='inset(50%)','le titre du chantier reste réservé aux lecteurs d’écran');
   ok(avance.triangle && avance.nom==='Continue with this Totehm element' && !avance.texte && avance.hauteur===40,
-    'le chantier utilise la touche navy avec triangle et garde son libellé accessible '+JSON.stringify(avance));
+    'le chantier avance par une touche à l’ombre bleue, avec triangle, et garde son libellé accessible '+JSON.stringify(avance));
   ok(await pg.locator('#tz-chantier .bp-actions > button').count()===1,
     'le chantier propose une seule action pour continuer');
   await pg.getByRole('button',{name:'Change Element'}).click();

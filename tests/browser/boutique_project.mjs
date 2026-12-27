@@ -119,7 +119,7 @@ try{
     /Size M/.test(await recap.locator('#tz-review-cloth').textContent()) &&
     /Ink Realism/.test(await recap.locator('#tz-review-style').textContent()) &&
     /^\d+\.softlight$/.test(await recap.locator('#tz-review-name').textContent()) &&
-    await recap.locator('#tz-review-name').evaluate(e=>getComputedStyle(e).color==='rgb(251, 213, 202)'),
+    await recap.locator('#tz-review-name').evaluate(e=>getComputedStyle(e).color==='rgb(255, 255, 255)'),
     'Streetwear affiche le mode, la taille, le style et le nom complet');
   await recap.getByRole('button',{name:'Edit name'}).click();
   await pg.waitForFunction(()=>document.activeElement?.id==='nm-q');
@@ -236,7 +236,7 @@ try{
   if(out) await spg.screenshot({path:out+'/higher_city_why.png',animations:'disabled'});
   await ville.fill('Lisbon');
   ok(await description.isVisible() && await versStyle.isEnabled() &&
-    await versStyle.evaluate(e=>e.querySelector('path').getAttribute('transform')==='rotate(-90 8 8)' && getComputedStyle(e).getPropertyValue('--key-color').trim()==='#333366'),
+    await versStyle.evaluate(e=>e.querySelector('path').getAttribute('transform')==='rotate(-90 8 8)' && getComputedStyle(e).getPropertyValue('--key-color').trim()==='#36498c'),
     'la ville renseignée révèle la description facultative et le triangle vers le Totehm');
   await description.fill('Leather accessory');
   await spg.getByRole('button',{name:'Choose a Totehm element'}).click();
