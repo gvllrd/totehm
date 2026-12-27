@@ -18,7 +18,7 @@ ligne une minute plus tard (Vercel).
 ```
 
 Un tap sur **●** déploie le TOTEHM : HABITS · OBJECTIVES · REPULSIONS · VISIONS · MY STORY. Chaque box est une PHRASE
-(why · trigger · instead of · how · vision…) et porte son « + totehmize » vers higher.boutique. Le verso, c'est le
+(why · trigger · instead of · how · vision…) ; on la touche, elle se décolle et vient au premier plan pour s'écrire. Le verso, c'est le
 compte : **Go Higher** (ma pratique sur 7 ou 28 jours, TotehmBot) et **Monetize my TOTEHM** (mon prix, ce que je gagne).
 Sur ordinateur, recto et verso ont le même format et se retournent l'un sur l'autre.
 Higher GPT et TotehmBot lisent les mêmes Habits, MY STORY et liens why que l'app : la date distingue l'objectif de la
