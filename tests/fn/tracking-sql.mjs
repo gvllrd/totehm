@@ -245,5 +245,40 @@ try{
  check(eligible.habit==='Due daily'&&eligible.selection.rank===2,'A first-ranked Habit that is not due never blocks a due lower-ranked Habit');
  check((await rpc('tracking_next',[W,'2026-12-04T21:00:00Z'])).habit===eligible.habit,'Read-only previews do not advance a priority or rotation turn');
  for(const actor of ['anon','authenticated'])check(await scalar('select not has_function_privilege($1,$2,\'execute\')',[actor,'public.tracking_next(uuid,timestamptz)']),'Rank-based scheduling stays service-only');
+ // « Remind me on Telegram »: the grind as it stands in production, then the real migration.
+ const sql=f=>fs.readFileSync(new URL('../../backend/supabase/migrations/'+f,import.meta.url),'utf8');
+ const def=fn=>scalar('select pg_get_functiondef($1::regprocedure)',[fn]);
+ const why=sql('20261119121000_une_seule_box_le_why_2_les_fonctions.sql'),remind=sql('20261227120000_remind_me_on_telegram.sql');
+ await db.exec("create table objectives(id uuid primary key default gen_random_uuid(),user_id uuid,text text,status text default 'active',target_at timestamptz);alter table objective_habits add column objective_id uuid;alter table totehms add column habits jsonb");
+ await db.exec(why.slice(why.indexOf('create or replace function public._in_grind'),why.indexOf('do $mig$')));
+ for(const fn of ['public._in_grind(uuid,text)','public.tracking_habits(uuid)'])await db.exec((await def(fn)).replace(/\.steps\b/g,'.habits'));
+ let next=await def('public.tracking_next(uuid,timestamptz)');
+ for(const [,o,n] of why.matchAll(/\('public\.tracking_next[^']*',\s*\$o\$([\s\S]*?)\$o\$,\s*\$n\$([\s\S]*?)\$n\$\)/g)){check(next.split(o).length===2,'The grind patch applies once');next=next.replace(o,()=>n);}
+ await db.exec(next);
+ const R='88888888-8888-4888-8888-888888888888',when='2026-12-27T21:00:00Z';   // 'daily' is asked in the evening
+ await db.query('insert into profiles values($1,808)',[R]);
+ const mine=habits=>db.query("insert into totehms(user_id,habits,bot,tz,quiet_from,quiet_to,max_daily) values($1,$2,true,'UTC',0,0,6)",[R,JSON.stringify(habits)]);
+ const keep=habits=>db.query('update totehms set habits=$2 where user_id=$1',[R,JSON.stringify(habits)]);
+ const run={t:'Run',f:'hourly',is:['fight']},read={t:'Read',f:'daily',is:['focus']},loose={t:'Loose',f:'daily',is:['flow']};
+ await mine([run,read,loose]);
+ const goal=await scalar("insert into objectives(user_id,text,target_at) values($1,'Marathon','2027-04-04') returning id",[R]);
+ for(const h of ['Run','Read'])await db.query('insert into objective_habits(user_id,habit_text,objective_id) values($1,$2,$3)',[R,h,goal]);
+ check((await rpc('tracking_next',[R,when])).habit==='Run','The bot follows the grind before the migration');
+ await db.exec(remind);
+ check((await rpc('tracking_next',[R,when])).habit==='Run','Without the field, nothing changes for existing Habits');
+ await keep([{...run,tg:false},read,loose]);
+ check((await rpc('tracking_next',[R,when])).habit==='Read','A Habit switched off is never asked, and the next one is');
+ const spaced=await rpc('record_push',[R,'Read','isolated reminder fixture',null]);
+ await db.query('update pushes set sent_at=$1 where id=$2',['2026-12-27T19:00:00Z',spaced]);
+ await db.query("update habit_outcomes set asked_at='2026-12-27T19:00:00Z',answered_at='2026-12-27T19:01:00Z',outcome='done' where id=(select outcome_id from pushes where id=$1)",[spaced]);
+ check((await rpc('tracking_next',[R,when])).why==='min_gap','A silent Habit no longer shortens the gap between two questions');
+ await keep([run,read,loose]);
+ check((await rpc('tracking_next',[R,when])).habit==='Run','Switched back on, it is asked again');
+ await keep([{...run,tg:false},{...read,tg:false},loose]);
+ check((await rpc('tracking_next',[R,'2026-12-28T21:00:00Z'])).why==='nothing_due','Every reminder off means no question at all');
+ await keep([{...run,tg:true},read,loose]);
+ check((await rpc('tracking_next',[R,'2026-12-28T21:00:00Z'])).send,'Only an explicit false silences a Habit');
+ for(const actor of ['anon','authenticated'])check(await scalar('select not has_function_privilege($1,$2,\'execute\')',[actor,'public._in_grind(uuid,text)']),'The grind stays service-only');
+ await assert.rejects(()=>db.exec(remind),/relire avant/);checks++;
  console.log(JSON.stringify({suite:'Intelligent tracking SQL',checks,passed:checks}));
 }catch(e){console.error(JSON.stringify({message:e.message,code:e.code,position:e.position,snippet:e.query?.slice(Math.max(0,Number(e.position)-90),Number(e.position)+90),where:e.where,stack:e.stack?.split('\n').filter(l=>l.includes('tracking-sql')).join('\n')}));process.exitCode=1;}finally{await db.close();}
