@@ -1,23 +1,27 @@
 /* ══ L'INVITATION AU SPOT — tools/spot_pass.css ══ */
-/* ══ LE PASS D'UN SPOT · 23/11 ══ une feuille noire posée au centre : le pass de l'abonné, ou les passes du créateur.
+/* ══ LE PASS D'UN SPOT · 23/11 ══ un écrin posé au centre : le pass de l'abonné, ou les passes du créateur.
    z-index 420 : au-dessus de la visionneuse d'un spot ouvert par lien sur totehm.com (`#vx`, 410). */
-#spass{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82)}
+#spass{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:16px;background:#000d}
 #spass[hidden]{display:none}
-#spass .sp-c{width:min(92vw,380px);max-height:86dvh;overflow-y:auto;background:#0b0b0e;border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-#spass .sp-k{font:700 9px/1.3 'Space Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#8a8a92;margin:0}
-#spass .sp-n{font:400 26px/1.1 'Quantico',sans-serif;color:#fbd5ca;margin:0;word-break:break-word}
-#spass .sp-h{font:400 14px/1.4 'Quantico',sans-serif;color:#fff;margin:0}
-#spass .sp-code{font:700 34px/1 'Space Mono',monospace;letter-spacing:.3em;color:#fff;margin:4px 0 0 .3em}
-#spass .sp-p{font:400 10.5px/1.5 'Space Mono',monospace;color:#b8b8c2;margin:0}
-#spass .sp-l{width:100%;display:flex;flex-direction:column;gap:6px}
-#spass .sp-r{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#16161b;border-radius:12px;padding:8px 8px 8px 12px}
-#spass .sp-r b{font:400 15px/1.2 'Quantico',sans-serif;color:#fff;font-weight:400}
-#spass .sp-r i{font:400 10px/1 'Space Mono',monospace;font-style:normal;letter-spacing:.2em;color:#8a8a92}
-#spass .sp-f{display:flex;gap:6px;width:100%}
-#spass .sp-f input{flex:1;min-width:0;border:0;border-radius:10px;background:#1f1f24;color:#fff;padding:9px 12px;font:700 14px/1.2 'Space Mono',monospace;letter-spacing:.2em;text-transform:uppercase}
-#spass button:not(.side-close){border:0;border-radius:10px;background:#1f1f24;color:#fff;cursor:pointer;padding:8px 12px;font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+#spass .sp-c{width:min(92vw,390px);max-height:86dvh;overflow-y:auto;scrollbar-width:none;border:1px solid transparent;border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;
+  background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,#8f9ad6 72%,#34343b) border-box;
+  box-shadow:0 0 0 1px #000,0 30px 80px -26px var(--navy,#333366),0 22px 44px #000;font-family:var(--say,Futura,'Futura PT',Jost,sans-serif)}
+#spass .sp-k{font:400 15px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#a3a3ad;margin:0}
+#spass .sp-k::first-letter,#spass button:not(.side-close)::first-letter{text-transform:uppercase}
+#spass .sp-n{font:400 28px/1.1 'Quantico',sans-serif;color:#fff;margin:0;word-break:break-word}
+#spass .sp-h{font:400 17px/1.4 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#fff;margin:0;text-wrap:balance}
+#spass .sp-code{font:400 40px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.24em;color:#fff;margin:6px 0 2px .24em}
+#spass .sp-p{font:400 14px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);color:#b8b8c2;margin:0;text-wrap:balance}
+#spass .sp-l{width:100%;display:flex;flex-direction:column;gap:8px}
+#spass .sp-r{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne,#26262c),inset 0 1px 0 #ffffff14;border-radius:var(--r,13px);padding:8px 8px 8px 14px}
+#spass .sp-r b{font:400 16px/1.2 'Quantico',sans-serif;color:#fff;font-weight:400}
+#spass .sp-r i{font:400 14px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.14em;color:#a3a3ad}
+#spass .sp-f{display:flex;gap:8px;width:100%}
+#spass .sp-f input{flex:1;min-width:0;min-height:46px;border:0;border-radius:var(--r,13px);background:#050506;box-shadow:var(--creux,inset 0 1px 4px #000,inset 0 0 0 1px #ffffff14);color:#fff;padding:9px 14px;font:400 18px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);letter-spacing:.14em;text-transform:uppercase}
+#spass .sp-f input:focus{outline:none;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+#spass button:not(.side-close){--key-color:var(--blue,#36498c);--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);min-height:40px;border:1px solid transparent;border-radius:var(--r,13px);color:#ececf2;cursor:pointer;padding:8px 15px;font:400 14.5px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box;box-shadow:0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light)}
 #spass .side-close{position:sticky;top:0;z-index:1;flex:none;align-self:flex-end;margin:-10px -6px -8px 0}
-#spass button.is-sur{background:var(--rep);color:#fff}
-#spass button:focus-visible{outline:none;filter:brightness(1.6);color:#fff}
+#spass button.is-sur{--key-color:var(--rep,#743169);color:#fff}
+#spass button:not(.side-close):focus-visible{outline:1px solid #fff;outline-offset:3px;color:#fff}
 /* ══ fin L'INVITATION AU SPOT ══ */

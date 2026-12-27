@@ -1,27 +1,32 @@
 /* ══ LES TOUCHES EN RELIEF — copié de tools/paper_keys.css dans chaque page (jamais importé) ══
-   La touche de fermeture du TOTEHM déployé sert de référence aux fenêtres. */
-.side-close,.paper-key{--k2-d:40px;--joy-vue:#0b0b0b}
+   La touche ronde de 40 px, celle de la charte : noire, une arête de lumière, et sa couleur seulement dans l'ombre qu'elle
+   jette. `--joy-vue` donne cette couleur : rouge-violet pour ce qui ferme (`.side-close`), la couleur de la vue dans le TOTEHM
+   déployé (`.face-controls`), celle de la box pour un spot. La face est portée par `::before` : le glyphe et la zone de
+   toucher ne bougent pas. Sur le navy du TOTEHM, l'ombre est noire, sinon elle ne se verrait pas. */
+.paper-key{--k2-d:40px;--joy-vue:var(--navy,#333366)}
+.side-close{--k2-d:40px;--joy-vue:var(--rep,#743169)}
+.face-controls>.k2{--key-shadow:0 5px 12px -3px #000b,0 10px 24px -8px var(--key-light)}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key){isolation:isolate;touch-action:manipulation;
-  background:none;box-shadow:none;transform:none;filter:none}
+  --key-color:var(--joy-vue);background:none;border:0;box-shadow:none;transform:none;filter:none}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)[hidden]{display:none}
-:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
-  background-color:color-mix(in srgb,var(--joy-vue) 32%,#08080c);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.09),transparent 58%);
-  box-shadow:0 4px 0 var(--joy-vue),0 6px 5px rgba(0,0,0,.42);
-  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{content:"";position:absolute;inset:1px;z-index:-1;
+  box-sizing:border-box;border:1px solid transparent;border-radius:inherit;background:var(--key-face);
+  box-shadow:var(--key-shadow,0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light));
+  transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)>svg{width:20px;height:20px;transition:transform .12s ease}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)::before,
-.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(4px);
-  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c);
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--joy-vue);transition-duration:.035s}
+.k2r:is(:active,.is-press,.is-tap)>.paper-key::before{transform:translateY(2px);filter:brightness(1.3);
+  box-shadow:0 2px 7px -1px var(--key-color);transition-duration:.035s}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):is(:active,.is-press,.is-tap)>svg,
-.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(4px);transition-duration:.035s}
+.k2r:is(:active,.is-press,.is-tap)>.paper-key>svg{transform:translateY(2px);transition-duration:.035s}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-expanded="true"]::before,:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close)[aria-pressed="true"]::before,
-.k2r[aria-selected="true"]>.paper-key::before{
-  background-color:color-mix(in srgb,var(--joy-vue) 48%,#08080c)}
+.k2r[aria-selected="true"]>.paper-key::before{filter:brightness(1.45)}
 @media(hover:hover){
-  :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.2)}
+  :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):hover::before,button.k2r:hover>.paper-key::before{filter:brightness(1.22)}
 }
+:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):focus-visible{outline:none}
 :is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close):focus-visible::before,
-.k2r:focus-visible>.paper-key::before{filter:brightness(1.7)}
+.k2r:focus-visible>.paper-key::before{outline:1px solid #fff;outline-offset:3px}
+.k2r:focus-visible>.k2k.paper-key{outline:none}
+@media(prefers-reduced-motion:reduce){:is(.face-controls>.k2,#rdr-locate,#rdr-here,.side-close,.paper-key)::before{transition:none}}
 /* ══ fin paper_keys ══ */

@@ -5,17 +5,18 @@
   box-shadow:inset 0 0 0 1px #fff}
 .refine-int-colors{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
   width:min(100%,48px);height:7px;margin:3px auto 0}
-:is(#lv-sh-sf,#rdr-sf) .sfc[aria-pressed]{min-height:42px;padding:8px 11px;
-  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
-:is(#lv-sh-sf,#rdr-sf) .refine-paper{border:0;border-radius:0;background:none;color:#b0b0b0}
+/* UN CHOIX est une case noire de l'écrin : un cheveu de gris au repos, un trait blanc quand il est pris. */
+:is(#lv-sh-sf,#rdr-sf) .sfc[aria-pressed]{min-height:46px;padding:9px 15px;
+  font:400 15px/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);touch-action:manipulation}
+:is(#lv-sh-sf,#rdr-sf) .refine-paper{border:0;border-radius:0;background:none;color:#c3c3cc}
 :is(#lv-sh-sf,#rdr-sf) .refine-paper[aria-pressed="true"]{color:#fff}
-#rdr-new :where(button.sfc[aria-pressed]){min-height:42px;padding:8px 11px;
-  border:0;border-radius:10px;background:#1f1f24;color:#b0b0b0;
-  font:400 11.5px/1.3 'Space Mono',monospace;touch-action:manipulation}
-#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:10px}
-#rdr-new :is(.sfc,.ns-hit).is-on{background:#3a3a42;color:#fff;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-#rdr-new .ns-in:focus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#rdr-new :where(button.sfc[aria-pressed]){min-height:46px;padding:9px 15px;
+  border:0;border-radius:var(--r,13px);background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne,#26262c),inset 0 1px 0 #ffffff14;color:#b9b9c3;
+  font:400 15px/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);touch-action:manipulation}
+#rdr-new :is(.sfc:not([data-ns="find"]),.ns-hit){border-radius:var(--r,13px)}
+#rdr-new :is(.sfc,.ns-hit).is-on{background:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);color:#fff;
+  box-shadow:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px color-mix(in oklab,var(--navy,#333366) 62%,#dfe3ff)}
+#rdr-new .ns-in:focus{box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
 /* Les tuiles d'intention du TOTEHM portent leur couleur et leur pilier. */
 .int{background:linear-gradient(180deg,color-mix(in srgb,var(--ic) 26%,transparent),transparent);
   border:none;color:#fff;cursor:pointer;padding:7px 6px;text-align:center;transition:background .18s ease}
@@ -28,9 +29,11 @@
 .ints.sf-int-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:min(75vw,230px);
   max-height:min(42dvh,268px);padding:3px;overflow-y:auto;overscroll-behavior:contain}
 .sf-int-list .int{min-height:44px;background:none;border-radius:0;touch-action:manipulation}
-.sf-int-list .int.paper-ticket{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 28%,#242429),#242429)}
-.sf-int-list .int.paper-ticket:hover{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 45%,#242429),#242429)}
+.sf-int-list .int.paper-ticket{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 34%,#19191d),#131316)}
+.sf-int-list .int.paper-ticket:hover{--ticket-gris:linear-gradient(180deg,color-mix(in srgb,var(--ic) 52%,#19191d),#131316)}
 .sf-int-list .int.paper-ticket.on{--ticket-gris:var(--ic);color:#000}
+/* La couleur d'une intention ne s'éclaircit jamais : seule l'arête du papier change. */
+:is(#lv-sh-sf,#rdr-sf) .sf-int-list .int.paper-ticket::before{filter:none}
 .sf-int-list .int.on .int-p{color:#000}
 .sf-int-list .int:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* Les boxes gardent leur apparence native. La liste se replie autour du choix.

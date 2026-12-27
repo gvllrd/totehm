@@ -85,6 +85,10 @@ function creerCarteSpots({spots,lieuDe,couleur,voir,geometrie,positionAuto,posit
       el.style.setProperty('--loc-x',x+'px');
       el.style.setProperty('--loc-y',y+'px');
     }
+    /* L'atmosphère de la Terre est un dégradé de la page : elle se pose à sa place et à son rayon. */
+    const vue=cv().parentElement.style;
+    vue.setProperty('--terre',Math.round(g.cx)+'px '+Math.round(g.cy)+'px');
+    vue.setProperty('--terre-r',Math.round(g.R0)+'px');
   }
   function coord(lng,lat){
     const l=lng*D, p=lat*D, c=Math.cos(p);

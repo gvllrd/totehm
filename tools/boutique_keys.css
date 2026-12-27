@@ -1,20 +1,24 @@
 /* ══ LES CAPUCHONS DU TOTEHM · copié de tools/boutique_keys.css ══ */
+/* La touche ronde de 40 px, celle de la charte : noire, une arête de lumière, et sa couleur seulement dans l'ombre qu'elle jette.
+   Bleu pour avancer et voir, rouge-violet pour fermer, navy pour le TOTEHM et le retour. La face est portée par `::before` :
+   le glyphe et la zone de toucher ne bougent pas. */
 .k2.bq-paper-key{--k2-d:40px;--key-color:var(--navy,#333366);position:relative;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--k2-d);height:var(--k2-d);
-  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#b0b0ba;cursor:pointer;
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#ececf2;cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:none;filter:none;transition:none}
+.k2.bq-paper-key:is(.tz-advance,.k2-q,.k2-z){--key-color:var(--blue,#36498c)}
+.k2.bq-paper-key.k2-x{--key-color:var(--rep,#743169)}
 .k2.bq-close-key{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4}
-.k2.bq-paper-key:focus-visible{outline:none;filter:brightness(1.65)}
-.k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
-  background-color:color-mix(in srgb,var(--key-color) 32%,#08080c);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--key-color) 72%,#fff),0 4px 0 var(--key-color),0 6px 5px rgba(0,0,0,.42);
-  transition:transform .12s ease,box-shadow .12s ease,background-color .24s ease}
-.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:#b0b0ba;stroke-width:2;
+.k2.bq-paper-key:focus-visible{outline:none}
+.k2.bq-paper-key:focus-visible::before{outline:1px solid #fff;outline-offset:3px}
+.k2.bq-paper-key::before{content:"";position:absolute;inset:1px;z-index:-1;box-sizing:border-box;border:1px solid transparent;border-radius:inherit;
+  background:var(--key-face);box-shadow:0 6px 16px -3px var(--key-color),0 14px 24px -10px var(--key-light);
+  transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.k2.bq-paper-key>svg{display:block;width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.5;
   stroke-linecap:round;stroke-linejoin:round;transition:transform .12s ease}
-.k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(4px);
-  background-color:color-mix(in srgb,var(--key-color) 48%,#08080c);
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 var(--key-color);transition-duration:.035s}
-.k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(4px);transition-duration:.035s}
-@media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.2)}}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)::before{transform:translateY(1px);filter:brightness(1.3);
+  box-shadow:0 2px 7px -1px var(--key-color);transition-duration:.035s}
+.k2.bq-paper-key:is(:active,.is-press,.is-tap)>svg{transform:translateY(1px);transition-duration:.035s}
+@media(hover:hover){.k2.bq-paper-key:hover::before{filter:brightness(1.22)}}
 @media(prefers-reduced-motion:reduce){.k2.bq-paper-key::before,.k2.bq-paper-key>svg{transition:none}}
 /* ══ fin boutique_keys ══ */

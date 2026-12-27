@@ -1,8 +1,9 @@
 // 12/11/2026 — LE COIN MEMBRE, LE MÊME PARTOUT (Wah : « [CONNECT WITH MY TOTEHM] en format bouton normal sur TOUTES
-// les plateformes (PAS EN CORAL) ; connecté, le nom de l'utilisateur en coral accompagné de son Totehm bleu navy verso »,
+// les plateformes (PAS EN CORAL) ; connecté, le nom de l'utilisateur […] accompagné de son Totehm bleu navy verso »,
 // puis « ce totehm recto-verso EN UNE PIÈCE QUI TOURNE, le verso portant les lettres du pseudo sur tout le carré »)
 // et « Simple terms of use » tout en bas, effacé par une vue qui défile. Le bloc vient de tools/member_corner.{css,js},
-// copié tel quel : ce test refuse une copie qui a dérivé.
+// copié tel quel : ce test refuse une copie qui a dérivé. Matière et couleurs : MARQUE.md (25–26/12), une touche noire en
+// Futura, et le nom d'un TOTEHM en Quantico blanc.
 // LANCER : node coin_membre.mjs
 import {launch,page,ok} from './harness.mjs';
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ const C={com:'https://www.totehm.com',club:'https://www.figher.club',space:'http
 const PAGES=[['com','/console','console.html'],['com','/@studio','creator.html'],['com','/monetize','monetize.html'],
   ['club','/','index.html'],['club','/create','create.html'],['space','/','index.html'],['space','/market','market.html'],['space','/social?v=home','social.html'],
   ['boutique','/','index.html']];
-const CORAL='rgb(251, 213, 202)';
+const BLANC='rgb(255, 255, 255)';
 const rpc=n=>({my_landing:{signed_in:true,pseudo:n,visibility:'private',offer:{enabled:false},higher:{active:false},thp:false,subscriptions:0,subscribers:0},
   my_console:{ok:true,pseudo:n}, sso_epoch:0, club_spots:{ok:true,items:[],total:0},
   creator_page:{ok:true,pseudo:'studio',palette:['focus'],sale:{open:true,price_cents:2400,currency:'eur',period:'year'},viewer:{signed_in:true,me:false,subscribed:false,can_read:false}}});
@@ -27,7 +28,7 @@ const mesure=pg=>pg.evaluate(()=>{ const e=document.querySelector('.mc'); if(!e)
   const txt=(e.querySelector('#member-txt')||{}).textContent
     ?? [...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('');
   return {w:r.width,h:r.height,vis:r.width>0&&s.visibility!=='hidden'&&s.display!=='none',bg:s.backgroundColor,
-    rad:s.borderTopLeftRadius,color:s.color,font:s.fontFamily,fs:parseFloat(s.fontSize),txt:(txt||'').trim(),
+    img:s.backgroundImage,rad:s.borderTopLeftRadius,color:s.color,font:s.fontFamily,fs:parseFloat(s.fontSize),txt:(txt||'').trim(),
     piece:!!card, tr:card?card.style.transform:'', faces:e.querySelectorAll('.mcp-f').length,
     recto:rec?getComputedStyle(rec).backgroundImage:'', verso:ver?getComputedStyle(ver).backgroundImage:'',
     lettres:lts.length, lcolor:lts[0]?getComputedStyle(lts[0]).color:'', lfont:lts[0]?getComputedStyle(lts[0]).fontFamily:'',
@@ -42,8 +43,8 @@ try{
     { const {pg,ctx,log}=await page(browser,{dir:d,origin:C[d],session:false,rpc:rpc('wahigher')});
       await pg.goto(C[d]+p,{waitUntil:'domcontentloaded'}); await pg.waitForTimeout(1800);
       const m=await mesure(pg);
-      ok(m&&m.bg==='rgb(37, 37, 41)'&&m.rad==='10px'&&m.color!==CORAL&&/Space Mono/.test(m.font)&&/^CONNECT$/.test(m.txt.trim()),
-        ici+' · déconnecté : CONNECT (Wah, 07/12) en bouton normal, gris, jamais coral ('+(m&&m.bg)+', '+(m&&m.color)+')');
+      ok(m&&m.bg==='rgba(0, 0, 0, 0)'&&/radial-gradient/.test(m.img)&&m.rad==='13px'&&m.color===BLANC&&/^Futura/.test(m.font)&&/^CONNECT$/.test(m.txt.trim()),
+        ici+' · déconnecté : CONNECT (Wah, 07/12) en touche noire de la charte, jamais coral ('+(m&&m.rad)+', '+(m&&m.color)+', '+(m&&m.font)+')');
       ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,ici+' · aucune erreur (déconnecté)');
       await ctx.close(); }
     { const {pg,ctx,log}=await page(browser,{dir:d,origin:C[d],rpc:rpc('wahigher'),tables:{profiles:[{pseudo:'wahigher'}]}});
@@ -51,8 +52,8 @@ try{
       const m=await mesure(pg);
       ok(m&&m.piece&&m.faces===2&&/svg/.test(m.recto)&&/svg/.test(m.verso)&&Math.abs(m.w-m.h)<1&&m.w>=56,
         ici+' · connecté : LE TOTEHM, une seule pièce à deux faces, carrée ('+(m&&Math.round(m.w))+'×'+(m&&Math.round(m.h))+')');
-      ok(m&&m.lettres===[...(m.txt||'')].length&&m.lcolor===CORAL&&/Quantico/.test(m.lfont)&&!m.dehors,
-        ici+' · « '+(m&&m.txt)+' » prend le carré du verso en Quantico coral, aucune lettre dehors ('+(m&&m.px)+' px)');
+      ok(m&&m.lettres===[...(m.txt||'')].length&&m.lcolor===BLANC&&/Quantico/.test(m.lfont)&&!m.dehors,
+        ici+' · « '+(m&&m.txt)+' » prend le carré du verso en Quantico blanc, aucune lettre dehors ('+(m&&m.px)+' px)');
       { const a=await pg.evaluate(()=>(document.querySelector('.mcp')||{style:{}}).style.transform);
         await pg.waitForTimeout(260);
         const b=await pg.evaluate(()=>(document.querySelector('.mcp')||{style:{}}).style.transform);

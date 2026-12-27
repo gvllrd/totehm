@@ -1,10 +1,14 @@
 /* ══ LA FICHE i DU DISCOVER — tools/discover_info.css ══ */
+/* Le « i » est celui de Higher, en Montserrat Black Italic blanc, sur une touche ronde. Il ouvre un petit écrin : noir profond,
+   une tranche de lumière, la lueur de la page. */
 .higher-info-key{touch-action:manipulation}
-.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--navy);color:#fff}
-.higher-info-key>.paper-key>.higher-info-icon{width:48%;height:48%;fill:currentColor;stroke:none;font:italic 700 18px/1 'Montserrat',sans-serif}
+.higher-info-key>.paper-key{border-radius:50%;display:grid;place-items:center;--joy-vue:var(--blue,#36498c);color:#fff}
+.higher-info-key>.paper-key>.higher-info-icon{width:52%;height:52%;fill:currentColor;stroke:none;font:italic 900 19px/1 'Montserrat',sans-serif}
 .higher-info{position:absolute;z-index:3;width:min(370px,calc(100% - 24px));
-  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
-  padding:14px;background:#000;box-shadow:0 6px 24px #000;text-align:left}
+  max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;
+  padding:20px 22px;border:1px solid transparent;border-radius:20px;text-align:left;color:#c9c9cf;font:400 15.5px/1.5 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  background:radial-gradient(560px 440px at 28% -40px,#24242a 0,#0f0f12 52%,#060607) padding-box,linear-gradient(150deg,#ffffff8c,#3a3a42 18%,#1c1c21 46%,color-mix(in oklab,var(--dc-skin,var(--navy,#333366)) 62%,#dfe3ff) 72%,#34343b) border-box;
+  box-shadow:0 0 0 1px #000,0 24px 60px -18px var(--dc-skin,var(--navy,#333366)),0 18px 40px #000}
 .higher-info[hidden]{display:none}
-.higher-info p+p{margin-top:8px}
+.higher-info p+p{margin-top:10px}
 /* ══ fin LA FICHE i DU DISCOVER ══ */

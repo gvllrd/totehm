@@ -1,15 +1,17 @@
 /* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
    L'élément porte la classe `mc` ; la page pose `is-in` quand le membre est connecté (rien d'autre à faire),
    et met le nom dans son `#member-txt` (ou son dernier enfant texte) : le bloc fait le reste.
-   Déconnecté : CONNECT WITH MY TOTEHM = un bouton normal (gris, 10 px de rayon, ajusté au label), jamais coral.
+   Déconnecté : « Connect with my TOTEHM » est la touche du TOTEHM : noire, son ombre navy, en Futura, ajustée au label.
    Connecté : LE TOTEHM, une seule pièce qui TOURNE (Wah) — recto le logo plein, verso le NOM du membre en
-   Quantico coral posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
+   Quantico blanc posé sur tout le carré (nomenclature : `tools/totehm_name.js`). Un seul morceau de papier,
    vu des deux côtés : les perforations sont symétriques, donc les deux faces ont la même silhouette.
    « Simple terms of use » (`mc-terms`) : tout en bas, discret ; la page l'efface sur une vue qui défile. */
-.mc:not(.is-in){font:700 10px/1.45 'Space Mono',monospace!important;letter-spacing:.06em!important;text-transform:uppercase!important;
-  color:#b0b0b0!important;background:#252529!important;border:0!important;border-radius:10px!important;padding:.65em .95em!important;
+.mc:not(.is-in){font:400 14px/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif)!important;letter-spacing:0!important;text-transform:none!important;
+  color:#fff!important;border:1px solid transparent!important;border-radius:13px!important;padding:10px 16px!important;
+  background:var(--touche,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013)) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,color-mix(in oklab,var(--navy,#333366) 58%,#dfe3ff)) border-box!important;
   width:auto!important;height:auto!important;min-width:0!important;max-width:min(62vw,250px)!important;text-align:left!important;
-  white-space:normal!important;overflow-wrap:normal!important;box-shadow:none!important;gap:0!important;cursor:pointer}
+  white-space:normal!important;overflow-wrap:normal!important;box-shadow:0 6px 16px -4px #40407e!important;gap:0!important;cursor:pointer;transition:filter .25s,transform .12s}
+.mc:not(.is-in):active{transform:translateY(1px)}
 .mc:not(.is-in) *{font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit!important;
   max-width:none!important;white-space:normal!important;overflow:visible!important}
 /* ⚠️ LE PAPIER N'EST PLUS SUR LE BOUTON : il est sur ses DEUX FACES, sinon la pièce n'a pas d'envers.
@@ -36,13 +38,13 @@
    ensemble, en `transform` seul. Les points sont les cases vides de la trame. */
 .tn-l{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;white-space:pre;
   font:400 24px/1 'Quantico',sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;
-  color:#fbd5ca!important;background:none!important}
+  color:#fff!important;background:none!important}
 .tn-v{position:absolute;z-index:1;width:2.5px;height:2.5px;border-radius:50%;background:#626286;
   transform:translate(-50%,-50%);opacity:.5}
 @keyframes mc-pose{from{opacity:0;transform:scale(.86)}}
 @media(max-width:600px){.mc.is-in{--mc-s:58px}}
-.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 8px/1.3 'Space Mono',monospace;
-  letter-spacing:.08em;text-transform:uppercase;color:#707077;text-decoration:none;padding:4px;opacity:1;visibility:visible;
+.mc-terms{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;font:400 12.5px/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  letter-spacing:0;text-transform:none;color:#85858e;text-decoration:none;padding:4px;opacity:1;visibility:visible;
   transition:opacity .25s,visibility 0s}
-@media(hover:hover){.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
+@media(hover:hover){.mc:not(.is-in):hover{filter:brightness(1.22)}.mc:not(.is-in):hover,.mc:not(.is-in):hover *,.mc-terms:hover{color:#fff!important}}
 @media(prefers-reduced-motion:reduce){.mc.is-in{animation:none}.mcp{will-change:auto}.mcp-l{display:none}.mc-terms{transition:none}}

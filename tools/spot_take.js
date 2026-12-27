@@ -245,13 +245,13 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     let h=grp(now?'my position':'choose a place',c);
     if(N.ou==='ailleurs') h+=adresseHTML();
     if(N.pt&&!now) h+='<div class="sfg"><input class="sfc ns-in ns-place" type="text" maxlength="120" autocomplete="off"'
-      +' placeholder="the place · optional" aria-label="The place" data-nsi="place" value="'+esc(N.place)+'"></div>';
+      +' placeholder="The place · optional" aria-label="The place" data-nsi="place" value="'+esc(N.place)+'"></div>';
     return h;
   }
   function adresseHTML(){
     let h='<div class="sfg"><div class="sfl">the address</div><div class="ns-adr">'
       +'<input class="sfc ns-in ns-adrin" type="text" maxlength="160" autocomplete="off" enterkeyhint="search"'
-      +' placeholder="street, number, city" aria-label="The address" data-nsi="adr" value="'+esc(N.adr)+'">'
+      +' placeholder="Street, number, city" aria-label="The address" data-nsi="adr" value="'+esc(N.adr)+'">'
       +'<button type="button" class="sfc" data-ns="find"'+(N.adrBusy?' disabled':'')+'>'+(N.adrBusy?'reading…':'read it')+'</button>'
       +'</div>';
     if(N.adrErr) h+='<p class="lv-note" data-ns-address-error role="status">'+esc(N.adrErr)+'</p>';

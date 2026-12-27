@@ -34,7 +34,7 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     const courant=suivre(); diag.mien++; ouvrir('<p class="sp-k">pass</p><p class="sp-p">…</p>');
     const {data,error}=await sb.rpc('spot_pass_mine',{p_spot:String(z.id)});
     if(!courant()) return;
-    if(error){ console.error('[spot_pass_mine]',error.message); ouvrir('<p class="sp-k">pass</p><p class="sp-p">try again</p>'); return; }
+    if(error){ console.error('[spot_pass_mine]',error.message); ouvrir('<p class="sp-k">pass</p><p class="sp-p">Try again</p>'); return; }
     if(!data||!data.ok){ const w=data&&data.why, nom=z.creator, abo=w==='not_subscriber'&&!!nom&&typeof versCreateur==='function';
       ouvrir('<p class="sp-k">pass</p><p class="sp-p">'+esc(({not_subscriber:'Subscribe to '+(nom||'this member')+' to get your pass to this spot.',banned:'This ecosystem is closed to you.',self:'This is your own spot.'})[w]||'This pass is not available.')+'</p>'
         +(abo?'<button type="button" data-sp="abo">subscribe</button>':''));
@@ -52,7 +52,7 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     const courant=suivre(); arme=null; clearTimeout(armeT); diag.listes++; ouvrir('<p class="sp-k">passes</p><p class="sp-p">…</p>');
     const {data,error}=await sb.rpc('spot_passes_for',{p_spot:String(z.id)});
     if(!courant()) return;
-    if(error||!data||!data.ok){ if(error) console.error('[spot_passes_for]',error.message); ouvrir('<p class="sp-k">passes</p><p class="sp-p">try again</p>'); return; }
+    if(error||!data||!data.ok){ if(error) console.error('[spot_passes_for]',error.message); ouvrir('<p class="sp-k">passes</p><p class="sp-p">Try again</p>'); return; }
     peindre(z,data.items||[]);
   }
   function peindre(z,l){
@@ -70,8 +70,8 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     const courant=suivre(); diag.verifs++; dit('…');
     const {data,error}=await sb.rpc('spot_pass_check',{p_spot:String(z.id),p_code:v});
     if(!courant()) return;
-    if(error){ console.error('[spot_pass_check]',error.message); dit('try again'); return; }
-    dit(data&&data.ok?'✓ '+data.pseudo+' · valid pass':({unknown:'unknown code',cut_off:'cut off · no longer subscribed'})[data&&data.why]||'not valid');
+    if(error){ console.error('[spot_pass_check]',error.message); dit('Try again'); return; }
+    dit(data&&data.ok?'✓ '+data.pseudo+' · valid pass':({unknown:'Unknown code',cut_off:'Cut off · no longer subscribed'})[data&&data.why]||'Not valid');
   }
   async function couper(z,b,l){
     const n=b.dataset.cut;
@@ -80,7 +80,7 @@ function creerPassSpot({sb,couperAcces,session,versCreateur}){
     clearTimeout(armeT); arme=null; b.disabled=true; dit('…');
     const courant=suivre(), ok=await couperAcces(n);
     if(!courant()) return;
-    if(!ok){ dit('try again'); b.disabled=false; return; }
+    if(!ok){ dit('Try again'); b.disabled=false; return; }
     diag.coupes++; await liste(z); if(ouvert()) dit(n+' is cut off.');
   }
   return {mien,liste,fermer,ouvert,etat:()=>({...diag,ouvert:ouvert()})};
