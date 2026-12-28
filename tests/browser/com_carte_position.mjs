@@ -45,7 +45,7 @@ try{
       return tentative===1?r.fulfill({status:503,body:''}):r.fulfill({status:200,contentType:'image/png',body:carre});
     });
   }
-  await pg.click('#lvn-rt');
+  await pg.click('#lvn-up');
   /* ── l'arrivée dans la vue (le joystick) ne touche PAS à la carte (Wah, 02/12) : aucune position, aucun zoom ── */
   await pg.waitForTimeout(RELEVE+1500);
   const ouverture=await pg.evaluate(()=>({appels:window.__geo.calls.length,zoom:window.__totehm_rdr().carte.zoom}));

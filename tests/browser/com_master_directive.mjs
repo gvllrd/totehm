@@ -40,26 +40,17 @@ try{
       const higher=await pg.locator('#lv-slogan').elementHandle();
       const badge=await higher.boundingBox();
       await pg.locator('#lvn-dn').click();
-      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='b'&&!window.__totehm_lv().bouge);
+      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
       const getHigher=pg.getByRole('link',{name:'Get Higher with my TOTEHM'});
-      assert.equal(await getHigher.getAttribute('href'),SPACE+'/stoner');
-      assert.equal(await getHigher.locator('#lv-with-my').textContent(),'with my');
-      assert(await paper.evaluate(el=>el===document.getElementById('gate-asteroid')));
+      assert.equal(await getHigher.getAttribute('href'),HIGHER+'/stoner');
       assert(await higher.evaluate(el=>el===document.getElementById('lv-slogan')));
-      const aligned=await pg.evaluate(()=>{
+      assert(await pg.evaluate(()=>{
         const rect=id=>document.getElementById(id).getBoundingClientRect();
-        const matches=(a,b)=>['x','y','width','height'].every(key=>Math.abs(a[key]-b[key])<1.5);
-        return matches(rect('gate-asteroid'),rect('lv-paper-slot'))&&matches(rect('lv-slogan'),rect('lv-higher-slot'))
-          &&rect('lv-with-my').bottom<rect('gate-asteroid').top&&rect('gate-asteroid').bottom<rect('lvjoy').top;
-      });
-      assert(aligned);
+        const a=rect('lv-slogan'),b=rect('lv-higher-slot');
+        return ['x','y','width','height'].every(key=>Math.abs(a[key]-b[key])<1.5)&&a.top>=0;
+      }));
       assert((await higher.boundingBox()).width>badge.width);
       assert.equal(log.rpc.some(x=>x.name==='paper_status'),false);
-      await take(pg,'com-get-higher-'+device);
-      await pg.keyboard.press('Escape');
-      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!window.__totehm_lv().bouge);
-      await pg.locator('#lvn-up').click();
-      await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
       assert.equal(await pg.locator('#lv-totehmize .tz-card a:visible').count(),3);
       assert.equal(await pg.locator('#lv-h :is(form,input)').count(),0);
       assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €900/);
@@ -86,12 +77,12 @@ try{
       await pg.waitForFunction(()=>document.getElementById('lv-tz-info-key').getAttribute('aria-expanded')==='false');
       assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'h');
       await take(pg,'com-totehmize-'+device);
-      await pg.locator('#lvn-dn').click();
+      await pg.locator('#lvn-up').click();
       await pg.waitForTimeout(80);
-      await pg.keyboard.press('ArrowDown');
+      await pg.keyboard.press('ArrowUp');
       await pg.waitForFunction(()=>!window.__totehm_lv()?.bouge);
       assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'c');
-      await pg.locator('#lvn-up').click();
+      await pg.locator('#lvn-dn').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
       const navigation=pg.waitForURL(url=>url.origin===dest);
       await pg.locator(mode==='luxury'?'#lv-tz-hand':'#lv-tz-'+mode).click();

@@ -225,7 +225,7 @@ try{
       club_spots_of:b=>b.p_pseudo==='studio'&&b.p_period==='future'?{ok:true,items:[spot],total:1}:{ok:true,items:[],total:0}})});
   await pg.goto(origin+'/totehm?ro=studio');await pg.waitForSelector('body.member');
   await pg.waitForFunction(()=>document.body.classList.contains('lv-membre'),null,{timeout:9000}).catch(()=>{});await pg.waitForTimeout(1200);
-  await pg.click('#lvn-rt');await pg.waitForFunction(()=>window.__totehm_lv&&window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge,null,{timeout:8000}).catch(()=>{});
+  await pg.click('#lvn-up');await pg.waitForFunction(()=>window.__totehm_lv&&window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge,null,{timeout:8000}).catch(()=>{});
   await pg.waitForTimeout(1200);
   await pg.click('#rdr-m-sel');await pg.waitForTimeout(1200);
   await pg.locator('#rdr-g .tl[data-cle="sp:sx1"]').click();await pg.waitForTimeout(900);

@@ -84,10 +84,10 @@ try{
      &&b.tronc.apres>=55&&b.tronc.apres<=57&&b.tronc.avantManette>=55&&b.tronc.avantManette<=57,
      nom+' · le tronc FERMÉ : sept rails parallèles (48 px) sous le papier, qui ne font que s’élargir jusqu’à la manette (56 px), puis les racines se séparent → '+JSON.stringify(b.tronc));
   /* 25/11 (Wah) : « le joystick très simple, rond uniforme … plus gros et imposant … minimalisme » : UN capuchon, nu
-     (les trois points de la marque vivent dans le TOTEHM déployé, où ils disent la vue), et pas de boîte carrée. */
+     et pas de boîte carrée ; ses trois points, couchés, montrent les deux côtés (rouge à gauche, bleu à droite). */
   /* 26/11 (Wah) : le DÔME de la manette, le blanc réduit, et RIEN autour — ni cerclage (`::before`), ni ombre
      PORTÉE (le relief ne se lit que par des ombres INTÉRIEURES). */
-  ok(b.manche.n===1&&b.manche.pointsAbs===0&&b.manche.boite==='rgba(0, 0, 0, 0)'&&/radial-gradient/.test(b.manche.manche)
+  ok(b.manche.n===1&&b.manche.pointsAbs===1&&b.manche.boite==='rgba(0, 0, 0, 0)'&&/radial-gradient/.test(b.manche.manche)
      &&b.manche.puits==='none'&&b.manche.ombre!=='none'&&!b.manche.ombre.split(/\),/).some(s=>!/inset/.test(s))&&b.manche.d>=60,
      nom+' · le manche : le dôme de la manette ('+Math.round(b.manche.d)+' px), sans cerclage ni ombre portée → '+JSON.stringify(b.manche));
   ok(b.coeur==='coeur',nom+' · 26/10 · au repos, le cœur (le TOTEHM) bat → '+b.coeur);

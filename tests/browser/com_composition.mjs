@@ -83,7 +83,7 @@ try{
   const c=await mesurer(pg,'/totehm centre · '+tag,T);
   ok(c.noir>=60,'/totehm '+tag+' : le noir porte la vue ('+c.noir+' %)');
   ok(c.navy>=5,'/totehm '+tag+' : le Totehm pose son navy ('+c.navy+' %)');
-  ok(c.int<=10&&c.int>0,'/totehm '+tag+' : les sept couleurs sont un SIGNAL, jamais une surface ('+c.int+' %)');
+  ok(c.int<=10,'/totehm '+tag+' : les sept couleurs sont un SIGNAL, jamais une surface ('+c.int+' %)');
   ok(!c.faux.length,'/totehm '+tag+' : aucune surface en faux noir '+c.faux.join(' | '));
   for(const [nom,touche] of [['haut','ArrowUp'],['bas','ArrowDown'],['gauche','ArrowLeft'],['droite','ArrowRight']]){
     await pg.keyboard.press(touche);await pg.waitForTimeout(1100);

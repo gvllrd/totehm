@@ -30,13 +30,13 @@ try{
   const {pg,log}=await page(browser,{dir:'com',origin:'https://www.totehm.com',viewport:vp,hasTouch:tel,rpc:RPC,
     tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]}});
   await pg.goto('https://www.totehm.com/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(900);
-  await pg.click('#lvn-lf');await pg.waitForTimeout(800);
+  await pg.click('#lvn-rt');await pg.waitForTimeout(800);
   const avant=await boxes(pg);
-  ok(avant.length===5&&avant.every(c=>/\btb\b/.test(c))&&avant.filter(c=>/tb-attente/.test(c)).length===4&&avant.some(c=>/blk-h/.test(c)&&!/tb-attente/.test(c))&&/blk-v/.test(avant[0]),
-     nom+' · avant l\'arbre : une box sur CHAQUE vignette (la Habit de son nom, quatre en attente à leur couleur) → '+avant.join(' | '));
+  ok(avant.length===1&&avant.every(c=>/\btb\b/.test(c))&&/tb-attente/.test(avant[0])&&/blk-v/.test(avant[0]),
+     nom+' · avant l\'arbre : une vision seule à droite, sa box en attente à sa couleur → '+avant.join(' | '));
   await pg.waitForTimeout(3200);
   const apres=await boxes(pg);
-  ok(apres.length===5&&apres.every(c=>/\btb\b/.test(c)&&!/tb-attente/.test(c))&&!(await pg.$('#lv-sh-f .tl-b')),
+  ok(apres.length===1&&apres.every(c=>/\btb\b/.test(c)&&!/tb-attente/.test(c))&&!(await pg.$('#lv-sh-f .tl-b')),
      nom+' · après l\'arbre : la vraie box, au format du TOTEHM, jamais l\'ancien rendu → '+apres.join(' | '));
   await pg.screenshot({path:OUT+'/grille_boxes_'+(tel?'tel':'ordi')+'.png'});
   await pg.locator('#lv-sh .tl[data-pol]').first().click();
@@ -47,9 +47,7 @@ try{
   await fermerMedia.click();
   await pg.locator('#tlv').waitFor({state:'hidden'});
   await pg.getByRole('button',{name:/^Refine(?: · \d+)?$/}).click();await pg.waitForTimeout(900);
-  await pg.click('#lv-sh-sf [data-sf="vue"][data-v="visions"]');await pg.waitForTimeout(500);
-  const f=await pg.evaluate(()=>{const v=document.querySelector('#lv-sh-sf .sfv.is-on');return v?getComputedStyle(v).boxShadow:'absent';});
-  ok(f==='none',nom+' · le filtre : la vue choisie sans trait blanc (box-shadow '+f+')');
+  ok(await pg.locator('#lv-sh-sf .sfcmd').count()===0,nom+' · What I want ne propose que des visions : aucune des cinq vues à choisir');
   /* 24/11 (Wah) : une box choisie FERME les autres ; un tap sur elle rouvre la liste (le choix reste) */
   const nb=()=>pg.evaluate(()=>[...document.querySelectorAll('#lv-sh-sf [data-sf="box"]')].map(e=>e.dataset.v+(e.classList.contains('is-on')?'*':'')).join(','));
   const l0=await nb();
@@ -60,35 +58,20 @@ try{
   const l2=await nb();
   ok(l0==='v|v1,v|v2'&&l1==='v|v1*'&&l2==='v|v1*,v|v2',nom+' · la box choisie reste SEULE ; un tap rouvre la liste, le choix gardé → '+[l0,l1,l2].join(' / '));
   await pg.click('#lv-sh-sf [data-sf="box"][data-v="v|v1"]');await pg.waitForTimeout(400);
-  /* 23/11 (Wah) : GRIND se choisit TEL QUEL (objectifs + habits + répulsions), ses trois boutons affinent ; tout en pleine couleur */
-  await pg.click('#lv-sh-sf [data-sf="grind"]');await pg.waitForTimeout(600);
-  const g0=await pg.evaluate(()=>({f:window.__totehm_sh().filtre,n:window.__totehm_sh().items,on:document.querySelector('#lv-sh-sf .sfv-g').classList.contains('is-on'),
-    titre:getComputedStyle(document.querySelector('#lv-sh-sf [data-sf=grind]')).visibility,
-    q:document.querySelector('#lv-sh-sf .sfv-g').getBoundingClientRect().width,pile:[...document.querySelectorAll('#lv-sh-sf .sfpile button')].map(i=>Math.round(i.getBoundingClientRect().height))}));
-  ok(g0.f==='grind'&&g0.n===3&&g0.on&&g0.titre==='hidden'&&g0.pile.length===3,nom+' · GRIND seul : ses objectifs, habits et répulsions, sans choisir un sous-bouton (les trois boutons gardent leurs proportions) → '+JSON.stringify(g0));
-  await pg.locator('#lv-sh-sf .sfpile button[data-v="habits"]').press('Space');await pg.waitForTimeout(500);
-  await pg.mouse.move(2,2);await pg.waitForTimeout(300);
-  const g=await pg.evaluate(()=>({pile:[...document.querySelectorAll('#lv-sh-sf .sfpile button')].map(i=>({on:i.classList.contains('is-on'),
-    trait:getComputedStyle(i.firstElementChild).textDecorationLine,f:getComputedStyle(i).filter})),vues:[...document.querySelectorAll('#lv-sh-sf .sfv')].map(v=>getComputedStyle(v).filter),filtre:window.__totehm_sh().filtre}));
-  ok(g.filtre==='habits'&&g.pile.length===3&&g.pile.every(x=>x.trait==='none'&&(x.f==='none'||x.on&&x.f==='brightness(1.3)'))&&g.pile.filter(x=>x.on).length===1&&g.vues.every(f=>f==='none'),
-     nom+' · MY HABITS affine ; tout reste en PLEINE couleur, aucun trait blanc → '+JSON.stringify(g));
-  await pg.click('#lv-sh-sf .sfpile button[data-v="habits"]');await pg.waitForTimeout(400);
-  ok(await pg.evaluate(()=>window.__totehm_sh().filtre)==='grind',nom+' · re-taper MY HABITS revient à GRIND entier');
   await pg.click('#lv-sh-sf [data-sf="close"]');await pg.waitForTimeout(500);
   /* 23/11 (Wah) : « + » commence par la PRISE (photo / vidéo / fichier), PUIS la box */
   const up0=log.upload.length;
   await pg.getByRole('button',{name:'Add a media',exact:true}).click();await pg.waitForTimeout(900);
-  const c0=await pg.evaluate(()=>({cap:!!document.querySelector('#lv-sh-sf .sf-cap #cap-in'),cmd:!!document.querySelector('#lv-sh-sf .sfcmd'),
+  const c0=await pg.evaluate(()=>({cap:!!document.querySelector('#lv-sh-sf .sf-cap #cap-in'),cmd:!!document.querySelector('#lv-sh-sf .sf-neuve'),
     b:[...document.querySelectorAll('#lv-sh-sf .sf-cap .cap-b')].map(e=>e.textContent.trim().toLowerCase())}));
   ok(c0.cap&&!c0.cmd,nom+' · « + » : la capture D\'ABORD, aucune box à choisir avant → '+JSON.stringify(c0));
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
   await pg.setInputFiles('#cap-f-file',{name:'shot.png',mimeType:'image/png',buffer:PNG});
-  await pg.waitForFunction(()=>!!document.querySelector('#lv-sh-sf .sfcmd'),null,{timeout:6000}).catch(()=>{});
+  await pg.waitForFunction(()=>!!document.querySelector('#lv-sh-sf .sf-neuve'),null,{timeout:6000}).catch(()=>{});
   const rail=k=>pg.locator('#lv-sh-sf [data-sf="aj-stage"][data-v="'+k+'"]');
   const save=pg.locator('#lv-sh-sf [data-sf="aj-save"]');
   ok(await rail('box').getAttribute('aria-current')==='step'&&await rail('review').isDisabled()&&log.upload.length===up0,
     nom+' · le média reste local pendant le choix de la box');
-  await pg.click('#lv-sh-sf [data-sf="vue"][data-v="visions"]');
   await pg.click('#lv-sh-sf [data-sf="box"][data-v="v|v1"]');
   const recap=pg.locator('#lv-sh-sf .take-stage');
   ok(await recap.locator('.take-preview img').count()===1&&await recap.locator('.sfbx .tb.blk-v').count()===1

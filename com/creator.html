@@ -882,7 +882,7 @@ async function loadPage(){
   const v = C.viewer || {};
   if(WANT === 'subscribe' && me){
     WANT = null;
-    if(C.sale?.open && !v.me && !v.subscribed && !v.can_read) subscribe(null);
+    if(C.sale?.open && !C.sale.sold_out && !v.me && !v.subscribed && !v.can_read) subscribe(null);
   }
   return true;
 }
@@ -921,6 +921,7 @@ function ecransExplication(){
 function ecranPrix(s, visiteur){
   /* le prix et le bouton vivent sous CHAQUE écran (`#cta`) : ici, seulement les conditions */
   return '<div class="dc-s">' + (visiteur ? '<h2 class="dc-h">Pure access. Zero fluff.</h2>' : '<p class="dc-big">' + esc(money(s.price_cents, s.currency)) + '<small>/ year</small></p><p class="dc-fine">This is what visitors see.</p>') +
+    (s.seats_left > 0 ? '<p class="dc-p">' + (+s.seats_left) + ' of ' + (+s.seats) + ' places left</p>' : '') +
     '<p class="dc-p">One annual payment via Stripe.\nStop anytime on the back of your TOTEHM — it runs until the year ends.</p>' +
     '<a class="dc-lnk" href="/totehm?members=">Search another TOTEHM</a></div>';
 }
@@ -944,6 +945,9 @@ function paintOffer(){
       '<a class="dc-lnk" href="/totehm#in">Manage it in my TOTEHM</a></div>' ];
   } else if(v.can_read){
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">You are inside this ecosystem.</h2>' + ouvrirB + '</div>' ];
+  } else if(s.sold_out){
+    e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">Sold out.</h2><p class="dc-p">' + N + ' offers ' + (+s.seats || 0) + ' places.\nEvery one is taken. Come back when one is free.</p>' +
+      '<a class="dc-lnk" href="/totehm?members=">Search another TOTEHM</a></div>' ];
   } else if(s.open){
     /* 23/11 (Wah) : « enlève la page du début et rentre direct dans le vif du sujet » — on ouvre sur Inside the Grind, the Vision and the Story (19/12). */
     const [premier, ...suite] = ecransExplication();   /* son nom (le papier) reste en tête du premier écran utile */
@@ -952,7 +956,7 @@ function paintOffer(){
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">Enter ' + N + '’s ecosystem.</h2><p class="dc-p">Not open yet.\n' + N + ' has not opened subscriptions.\nTheir TOTEHM keeps growing — come back.</p>' +
       '<a class="dc-lnk" href="/totehm?members=">Search another TOTEHM</a></div>' ];
   }
-  appel(s, !v.me && !v.subscribed && !v.can_read && !!s.open);
+  appel(s, !v.me && !v.subscribed && !v.can_read && !!s.open && !s.sold_out);
   poser(e, false);
 }
 /* ══ L'UNIVERS — ce que JE peux lire, net ; ce qui est réservé (FIGHER CLUB, ses abonnés), flouté :
@@ -1054,7 +1058,7 @@ async function subscribe(b){
     if(j.url){ nav(j.url); return; }
     if(j.already){ say('you are already subscribed', 'ok'); await loadPage(); return; }
     if(!r.ok) console.error('[creator-subscribe]', r.status, j.error || '');
-    say(({ closed:'not open to subscriptions', self:'this is your own TOTEHM', signin:'connect first', nobody:'no TOTEHM by that name', banned:'this ecosystem is closed to you' })[j.error] || 'checkout is unavailable, try again', 'no');
+    say(({ closed:'not open to subscriptions', self:'this is your own TOTEHM', signin:'connect first', nobody:'no TOTEHM by that name', banned:'this ecosystem is closed to you', full:'every place is taken' })[j.error] || 'checkout is unavailable, try again', 'no');
   }catch(e){ console.error('[creator-subscribe]', e && e.message || e); say('checkout is unavailable, try again', 'no'); }
   if(b) b.disabled = false;
 }
@@ -1122,7 +1126,7 @@ $('si-code').addEventListener('input', async () => {
    à son TOTEHM (connecté), ou ouvre la connexion. Sortir et les conditions vivent au verso du TOTEHM. */
 $('member').onclick = () => {
   if(me){ nav('/totehm'); return; }
-  if(NAME && C?.ok && C.sale?.open && !C.viewer?.subscribed && !C.viewer?.can_read){ WANT = null; showSignin(); }
+  if(NAME && C?.ok && C.sale?.open && !C.sale.sold_out && !C.viewer?.subscribed && !C.viewer?.can_read){ WANT = null; showSignin(); }
   else nav('/totehm#in');
 };
 /* ══ SORTIR DE TOTEHM.COM, C'EST SORTIR DE PARTOUT · 08/11/2026 ═══════

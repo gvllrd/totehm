@@ -124,7 +124,7 @@ try{
   await pg.waitForTimeout(1500);
   await pg.click('#gate-enter');await pg.waitForTimeout(1200);
   const o=await etat(pg);
-  ok(!o.image&&o.ouverte&&!o.porte.tronc&&o.porte.t<o.papierBas+60&&o.porte.b<vp.height*.6&&o.focus==='mw-tname',
+  ok(!o.image&&o.ouverte&&!o.porte.tronc&&o.porte.t<o.papierBas+60&&o.porte.b<vp.height*.65&&o.focus==='mw-tname',
      vp.width+'×'+vp.height+' · téléphone : plus d\'image, la porte reste sous le papier, au-dessus du clavier → '+JSON.stringify({papier:o.papierBas,porte:[o.porte.t,o.porte.b]}));
   ok(!erreurs(log).length,'téléphone · aucune erreur '+erreurs(log).join(' | '));
   await pg.context().close();

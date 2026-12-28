@@ -12,9 +12,9 @@ ligne une minute plus tard (Vercel).
 | — | `backend/` | le serveur : la base Supabase des sites (+ `supabase/os/` pour Totehm OS), les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
 
 ```
-                 ↑ CAPTURE (photo, vidéo, import)
-  ← MES MÉDIAS   ● MON TOTEHM   → MES SPOTS      (← ● → = l'écosystème d'un membre, ouvert par l'abonnement)
-                 ↓ ECOSYSTEMS
+                 ↑ MY SPOTS (la carte)
+  ← MY STORY     ● MON TOTEHM   → WHAT I WANT    (← ● → ↑ = l'écosystème d'un membre, ouvert par l'abonnement)
+                 ↓ GET HIGHER et Totehmize
 ```
 
 Un tap sur **●** déploie le TOTEHM : HABITS · OBJECTIVES · REPULSIONS · VISIONS · MY STORY. Chaque box est une PHRASE

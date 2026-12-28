@@ -14,7 +14,7 @@ try{
    tables:{profiles:[{pseudo:'fixture'}],totehms:[{user_id:USER.id,habits:[]}]},
    rpc:{
     my_landing:{signed_in:true,pseudo:'fixture'},
-    element_media_list:{ok:true,items:[{id:'m1',kind:'h',ref:'Walk',mime:'image/jpeg',path:USER.id+'/walk.jpg'}]},
+    element_media_list:{ok:true,items:[{id:'m1',kind:'w',ref:'w1',mime:'image/jpeg',path:USER.id+'/walk.jpg'}]},
     club_spots_of:p=>({ok:true,items:p.p_period==='now'?[{id:'s1',habit:'Walk',exact:{lat:38.72,lng:-9.14}}]:[],total:p.p_period==='now'?1:0})
    },
    network:async(url,req)=>{
@@ -93,7 +93,7 @@ try{
   await pg.waitForSelector('#lv-sh .tl[data-i="0"]');
   await pg.click('#lvn-rt');
   await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
-  await pg.click('#lvn-rt');
+  await pg.click('#lvn-up');
   await pg.waitForFunction(()=>window.__totehm_rdr().club.items===1);
   assert.equal(sends,mobile?3:2);
   assert.equal(verifies,2);

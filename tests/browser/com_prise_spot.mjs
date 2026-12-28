@@ -54,7 +54,7 @@ try{
   ok((await lv(pg)).vue==='g',nom+' · la touche Illustration ouvre la capture dans la vue de gauche');
   await pg.click('#lv-sh-sf [data-sf="close"]');
   await pg.click('#lvn-rt');await vers(pg,'c');
-  await pg.click('#lvn-rt');await vers(pg,'d');
+  await pg.click('#lvn-up');await vers(pg,'d');
   await pg.getByRole('button',{name:'Add Spots to Grind',exact:true}).click();
   await pg.waitForSelector('#rdr-new .ns-cap [data-capk]');
   ok((await lv(pg)).vue==='d',nom+' · la touche Spot ouvre la prise dans la vue de droite');
@@ -168,10 +168,10 @@ try{
     const s1=await pg.evaluate(()=>({t:window.__totehm_rdr().carte.tours||0, vue:window.__totehm_lv().vue}));
     ok(s1.t>t0&&s1.vue==='d',nom+' · un glissé SUR la Terre la fait tourner (+'+(s1.t-t0)+' pas), la vue ne bouge pas');
     const h0=(await pg.evaluate(()=>window.__totehm_rdr().carte.horsDisque))||0;
-    await glisse(386,640,240,640);await vers(pg,'c');
+    await glisse(386,560,386,706);await vers(pg,'c');
     const s2=await pg.evaluate(()=>({t:window.__totehm_rdr().carte.tours||0, h:window.__totehm_rdr().carte.horsDisque||0, vue:window.__totehm_lv().vue}));
-    ok(s2.t===s1.t&&s2.h>h0&&s2.vue==='c',nom+' · le même glissé HORS de la Terre : elle ne tourne pas, le geste navigue (→ '+s2.vue+')');
-    await pg.click('#lvn-rt');await vers(pg,'d');await pg.waitForTimeout(1200);
+    ok(s2.t===s1.t&&s2.h>h0&&s2.vue==='c',nom+' · un glissé vers le bas HORS de la Terre : elle ne tourne pas, le geste navigue (→ '+s2.vue+')');
+    await pg.click('#lvn-up');await vers(pg,'d');await pg.waitForTimeout(1200);
   }
 
   // ══ 2 · LATER, depuis la tuile « + » de la GRID, le point POSÉ sur la Terre ══
@@ -271,7 +271,7 @@ try{
   ok(!erreurs(log).length,nom+' · aucune erreur '+erreurs(log).join(' | '));
 
   // ══ 3 · [Add a spot] dans une box du Totehm → la prise, CETTE Habit choisie ; 5 · le titre en haut ══
-  await pg.click('#lvn-lf');await vers(pg,'c');await pg.waitForTimeout(400);
+  await pg.click('#lvn-dn');await vers(pg,'c');await pg.waitForTimeout(400);
   await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:9000}).catch(()=>{});await pg.waitForTimeout(1200);
   /* en haut, centré : au-dessus de la première box (sur ordinateur, juste sous le T qui tient le centre du haut) */
   const ti=await pg.evaluate(()=>{const v=document.getElementById('vnow'), b=v.querySelector('b'), r=b.getBoundingClientRect(),

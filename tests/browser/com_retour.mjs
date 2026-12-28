@@ -33,14 +33,14 @@ try{
   ok(e1.vue==='g'&&e1.r.garde,nom+' · vue de gauche : une garde est posée');
   const e2=await retour(pg);
   ok(e2.url==='/totehm'&&e2.vue==='c'&&!e2.r.garde,nom+' · « précédent » : retour au CENTRE, on reste sur le site → '+JSON.stringify({url:e2.url,vue:e2.vue}));
-  /* ── la vue de droite, un spot ouvert ── */
-  await pg.click('#lvn-rt');await pause(pg,1800);
+  /* ── la vue du haut, un spot ouvert ── */
+  await pg.click('#lvn-up');await pause(pg,1800);
   await pg.click('#rdr-m-sel');await pause(pg,700);
   await pg.$eval('#rdr-g .tl:not(.tl-add)',e=>e.click()).catch(()=>{});await pause(pg,900);
   const e3=await etat(pg);
-  ok(e3.vue==='d'&&e3.voir&&e3.r.garde,nom+' · vue de droite, un spot ouvert');
+  ok(e3.vue==='d'&&e3.voir&&e3.r.garde,nom+' · vue du haut, un spot ouvert');
   const e4=await retour(pg);
-  ok(e4.vue==='d'&&!e4.voir&&e4.r.garde,nom+' · « précédent » referme le spot, on reste dans la vue de droite (la garde revient)');
+  ok(e4.vue==='d'&&!e4.voir&&e4.r.garde,nom+' · « précédent » referme le spot, on reste dans la vue du haut (la garde revient)');
   const e5=await retour(pg);
   ok(e5.vue==='c'&&e5.url==='/totehm',nom+' · « précédent » encore : retour au centre');
   /* ── le TOTEHM déployé, une visionneuse au-dessus ── */

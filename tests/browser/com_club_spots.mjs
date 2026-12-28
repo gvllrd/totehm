@@ -13,7 +13,7 @@ const cadres=[['ordinateur',1280,800,false],['mobile',390,844,true],['paysage',6
 const site={com:'https://www.totehm.com',club:'https://www.figher.club'};
 const cap='#cap-row > button';
 const fixe=p=>p.waitForFunction(()=>window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge
-  &&Math.abs(document.getElementById('lv-d').getBoundingClientRect().left)<.05);
+  &&['left','top'].every(k=>Math.abs(document.getElementById('lv-d').getBoundingClientRect()[k])<.05));
 const proche=(a,b)=>Math.abs(a-b)<1;
 const styleDate=b=>b.evaluate(e=>{
   const s=getComputedStyle(e);
@@ -62,7 +62,7 @@ try{
    const agir=b=>tactile?b.tap():b.click();
    await pg.goto(site[dir]+(com?'/totehm':'/'));
    if(com){
-     await pg.waitForSelector('body.member'); await agir(pg.locator('#lvn-rt')); await fixe(pg);
+     await pg.waitForSelector('body.member'); await agir(pg.locator('#lvn-up')); await fixe(pg);
      await pg.waitForFunction(()=>window.__totehm_rdr().club.items===3);
    }else{
      await pg.waitForFunction(()=>window.__totehm_club?.().signed_in&&window.__totehm_club().radar.points===3);

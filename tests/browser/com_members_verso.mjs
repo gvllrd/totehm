@@ -133,15 +133,15 @@ try{
     ok(await pg.evaluate(()=>document.body.classList.contains('ro')&&!document.body.classList.contains('gate')),'ordinateur · Échap retourne le verso sur SON recto');
   }
 
-  /* ── 5 · on ferme SON TOTEHM : SON atterrissage, ← ses médias · ● · → ses spots, ni haut ni bas ── */
+  /* ── 5 · on ferme SON TOTEHM : SON atterrissage, ← ses stories · → ses visions · ↑ ses spots ; le bas est à [Mine] ── */
   await pg.keyboard.press('Escape');
   await pg.waitForFunction(()=>document.body.classList.contains('gate')&&!window.__totehm_lv().bouge,null,{timeout:9000}).catch(()=>{});
   await pg.waitForTimeout(900);
   const m=await pg.evaluate(()=>({membre:document.body.classList.contains('lv-membre'),qui:document.getElementById('lv-m-who').textContent,
-    morts:['lvn-up','lvn-dn'].map(id=>document.getElementById(id).classList.contains('is-mort')),vivants:['lvn-lf','lvn-rt'].map(id=>!document.getElementById(id).classList.contains('is-mort'))}));
-  ok(m.membre&&m.qui==='gva'&&m.morts.every(Boolean)&&m.vivants.every(Boolean),quoi+' · fermé : SON atterrissage ; le joystick = gauche · centre · droite → '+JSON.stringify(m));
-  await pg.keyboard.press('ArrowUp');await pg.waitForTimeout(1100);
-  ok((await L(pg)).vue==='c',quoi+' · chez un membre, ↑ ne mène nulle part (le haut et le bas sont à [Mine])');
+    morts:['lvn-dn'].map(id=>document.getElementById(id).classList.contains('is-mort')),vivants:['lvn-lf','lvn-rt','lvn-up'].map(id=>!document.getElementById(id).classList.contains('is-mort'))}));
+  ok(m.membre&&m.qui==='gva'&&m.morts.every(Boolean)&&m.vivants.every(Boolean),quoi+' · fermé : SON atterrissage ; le joystick = gauche · droite · haut → '+JSON.stringify(m));
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1100);
+  ok((await L(pg)).vue==='c',quoi+' · chez un membre, ↓ ne mène nulle part (Get Higher est à [Mine])');
   await pg.click('#lvn-lf');await pg.waitForFunction(()=>{const d=window.__totehm_lv();return d.vue==='g'&&!d.bouge;},null,{timeout:6000}).catch(()=>{});
   ok((await L(pg)).vue==='g'&&log.rpc.some(x=>x.name==='member_media'&&x.body.p_pseudo==='gva'),quoi+' · ← : SES médias');
   await pg.click('#lvn-rt');await pg.waitForFunction(()=>{const d=window.__totehm_lv();return d.vue==='c'&&!d.bouge;},null,{timeout:6000}).catch(()=>{});

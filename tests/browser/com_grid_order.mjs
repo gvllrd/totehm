@@ -5,7 +5,7 @@ const origin='https://www.totehm.com';
 const now=Date.now();
 const instant=i=>new Date(now+i*60000).toISOString();
 const habit=t=>({t,t0:t,is:['focus']});
-const media=(id,t,mime,name)=>({id,kind:'h',ref:t,path:USER.id+'/'+name,mime,name,created_at:instant(0)});
+const media=(id,t,mime,name)=>({id,kind:'w',ref:t==='Read'?'w1':'w2',path:USER.id+'/'+name,mime,name,created_at:instant(0)});
 const spot=(id,habit,state)=>({id,habit,state,creator:'studio',mine:true,audience:'private',location:'on',
   exact:{lat:38.723,lng:-9.14,place:'The hill'},city:'Lisbon',starts_at:instant(state==='will'?15:-15),
   ends_at:instant(state==='was'?-5:30),comment:'first line\nsecond line',mode:'silent',
@@ -19,7 +19,7 @@ try{
     tables:{profiles:[{pseudo:'studio'}],totehms:[{user_id:USER.id,habits:[habit('Read'),habit('Walk')],vis:'private'}]},
     rpc:{
       my_landing:{signed_in:true,pseudo:'studio'},
-      my_totehm:{signed_in:true,objectives:[],repulsions:[],stories:[],visions:[]},
+      my_totehm:{signed_in:true,objectives:[],repulsions:[],stories:[{id:'w1',text:'Read'},{id:'w2',text:'Walk'}],visions:[]},
       element_media_list:{ok:true,items:[media('1','Read','image/jpeg','photo.jpg'),media('2','Walk','application/pdf','route.pdf'),media('3','Read','audio/mpeg','audio.mp3')]},
       my_grid_orders:async()=>{
         await attenteOrdre;
@@ -96,7 +96,7 @@ try{
   ok(persisted.media.refs.join()==='em:3,em:2,em:1'&&!persisted.spot,nom+' · le glissé n’écrit que l’ordre des médias');
 
   await pg.click('#lvn-rt'); await waitForVue('c');
-  await pg.click('#lvn-rt'); await waitForVue('d');
+  await pg.click('#lvn-up'); await waitForVue('d');
   const locate=await pg.locator('#rdr-locate').boundingBox();
   ok(locate&&locate.x<viewport.width-20&&locate.y<viewport.height*.78,nom+' · la touche de position se cale près de la carte');
   await pg.click('#rdr-m-sel');

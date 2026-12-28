@@ -116,7 +116,7 @@ try{
   ok(parseFloat(c.creuxOp)>=.45,'la couleur d\'une intention vide se LIT ('+c.creuxOp+')');
   ok(!c.flou,'aucun flou (socle, ramifications)');
   ok(!c.partis.length,'plus de manette, plus de galaxie, plus de radar (balisage retiré) '+c.partis.join(','));
-  ok(c.cotes===2&&c.up==='Quick capture'&&c.dn==='My dashboard'&&c.lf==='Media'&&c.rt==='Spots'&&!c.mine,
+  ok(c.cotes===2&&c.up==='My Spots'&&c.dn==='Get Higher'&&c.lf==='My Story'&&c.rt==='What I want'&&!c.mine,
      'les quatre chevrons de navigation, sans retour à Mine sur son propre atterrissage');
   ok(c.sigAbs&&c.connAbs&&c.actions===(tel?2:3)&&!c.bouche,
     'le nom reste au verso et Tree et Greatness sont disponibles au centre');
@@ -138,8 +138,8 @@ try{
     const croise=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
     return{papier:P.top>=20&&!croise(P,J),sansImage:!document.getElementById('lv-parental'),
       separes:!croise(C,J),dans:C.left>=0&&C.right<=innerWidth&&C.top>=0&&C.bottom<=innerHeight,
-      higher:H.left>P.right-12&&H.top>P.bottom-20&&H.bottom<P.bottom+20};});
-  ok(a.papier&&a.sansImage&&a.separes&&a.dans&&a.higher,`visiteur ${vp.width}×${vp.height} : papier et pitch restent séparés de la manette, sans image ; Higher suit le coin inférieur du papier → `+JSON.stringify(a));
+      higher:innerWidth<700?Math.abs((H.left+H.right-P.left-P.right)/2)<3&&H.top>=P.bottom-2&&H.bottom<P.bottom+36:H.left>P.right-12&&H.top>P.bottom-20&&H.bottom<P.bottom+20};});
+  ok(a.papier&&a.sansImage&&a.separes&&a.dans&&a.higher,`visiteur ${vp.width}×${vp.height} : papier et pitch restent séparés de la manette, sans image ; Higher suit le bas du papier → `+JSON.stringify(a));
   ok(!erreurs(log).length,'atterrissage visiteur : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();
  }
 
@@ -151,8 +151,8 @@ try{
   await pg.keyboard.press('ArrowLeft');await vers(pg,'g');
   const g0=(await lv(pg)).vue;
   await pg.keyboard.press('ArrowRight');await vers(pg,'c');
-  await pg.keyboard.press('ArrowRight');await vers(pg,'d');
-  ok(g0==='g'&&(await lv(pg)).vue==='d','← mes shorts, → mes spots (l\'horizontale est revenue le 16/10 bis)');
+  await pg.keyboard.press('ArrowRight');await vers(pg,'v');
+  ok(g0==='g'&&(await lv(pg)).vue==='v','← mes stories, → mes visions');
   await pg.keyboard.press('Escape');await vers(pg,'c');
   const a0=(await lv(pg)).allers;
   /* 21/10 — le second geste n'est plus PERDU (Wah : « quelquefois les mouvements ne fonctionnent pas ») : il attend la fin du
@@ -169,15 +169,15 @@ try{
   const geste=async dy=>{await pg.waitForTimeout(300);for(let i=0;i<4;i++){await pg.mouse.wheel(0,dy/4);await pg.waitForTimeout(16);}await calme(pg);await pg.waitForTimeout(400);return (await lv(pg)).vue;};
   await pg.mouse.move(640,600);
   const t=[await geste(220),await geste(-220),await geste(-220),await geste(220)];
-  ok(t.join(',')==='b,c,h,c','22/10 · le trackpad est un manche, vertical : deux doigts vers le haut (deltaY > 0, le scroll naturel) → Higher my ChatGPT (16/11) : '+t.join(','));
+  ok(t.join(',')==='d,c,h,c','22/10 · le trackpad est un manche, vertical : deux doigts vers le haut (deltaY > 0, le scroll naturel) → mes spots : '+t.join(','));
   {await pg.waitForTimeout(300);await pg.mouse.wheel(0,60);await pg.waitForTimeout(900);ok((await lv(pg)).vue==='c','un petit défilement (60 px) ne change pas de vue');}
   /* 22/10 — l'horizontale est un manche : deux doigts vers la gauche (`deltaX > 0`) vont à GAUCHE. */
   const gesteX=async dx=>{await pg.waitForTimeout(300);for(let i=0;i<4;i++){await pg.mouse.wheel(dx/4,0);await pg.waitForTimeout(16);}await calme(pg);await pg.waitForTimeout(400);return (await lv(pg)).vue;};
   const tx=[await gesteX(220),await gesteX(-220),await gesteX(-220),await gesteX(220)];
-  ok(tx.join(',')==='g,c,d,c','le trackpad, horizontal : deltaX > 0 → mes shorts, < 0 → mes spots : '+tx.join(','));
-  await pg.click('#lvn-up');await vers(pg,'b');const dn=await pg.$eval('#lvn-up',e=>getComputedStyle(e).opacity);
+  ok(tx.join(',')==='g,c,v,c','le trackpad, horizontal : deltaX > 0 → mes stories, < 0 → mes visions : '+tx.join(','));
+  await pg.click('#lvn-up');await vers(pg,'d');const dn=await pg.$eval('#lvn-up',e=>getComputedStyle(e).opacity);
   await pg.click('#lvn-dn');await vers(pg,'c');
-  ok((await lv(pg)).vue==='c'&&dn==='0','les chevrons (16/11, inversés) : ↑ Higher my ChatGPT (en haut, plus de chevron ↑), ↓ le centre');
+  ok((await lv(pg)).vue==='c'&&dn==='0','les chevrons : ↑ mes spots (en haut, plus de chevron ↑), ↓ le centre');
   ok(!erreurs(log).length,'gestes : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
  {const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   /* 26/11 : l'arbre part ÉTEINT (Wah) — ce test MESURE son dessin, il l'allume donc. */
@@ -188,26 +188,23 @@ try{
     for(let i=1;i<=6;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/6,y:y0+(y1-y0)*i/6}]});await pg.waitForTimeout(16);}
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await calme(pg);await pg.waitForTimeout(500);return (await lv(pg)).vue;};
   const s=[await glisse(40,780,40,640),await glisse(40,640,40,780),await glisse(40,640,40,780),await glisse(40,780,40,640),
-    await glisse(330,560,200,560),await glisse(200,560,330,560),await glisse(200,560,330,560),await glisse(260,400,130,400)];
-  /* 20/10 sexies — sur la CARTE, le doigt POSÉ SUR la Terre la fait tourner (27/10 : seulement sur elle ; ailleurs il
-     navigue, `com_prise_spot`) ; le chevron, la manette et le trackpad ramènent au centre. */
-  ok(s.join(',')==='b,c,h,c,g,c,d,d','22/10 · le doigt est un manche (16/11 : ↑ et ↓ inversés) : haut → Higher my ChatGPT, bas → Get Higher, gauche → mes shorts, droite → les spots ; sur la Terre, il la tourne : '+s.join(','));
-  await pg.click('#lvn-lf');await vers(pg,'c');ok((await lv(pg)).vue==='c','le chevron ← ramène au centre');
+    await glisse(330,560,200,560),await glisse(200,560,330,560),await glisse(200,560,330,560),await glisse(330,560,200,560)];
+  ok(s.join(',')==='d,c,h,c,g,c,v,c','22/10 · le doigt est un manche : haut → mes spots, bas → Get Higher, gauche → mes stories, droite → mes visions : '+s.join(','));
   ok(!erreurs(log).length,'doigt : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 3 · EN HAUT : le Paper rejoint les quatre touches de Totehmize.
+ // ── 3 · EN BAS : Get Higher, puis Totehmize autour du Paper.
  for(const reduit of [false,true]){
   const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   if(reduit) await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
-  await pg.locator('#lvn-up').click();await vers(pg,'h');
+  await pg.locator('#lvn-dn').click();await vers(pg,'h');
   const links=pg.locator('#lv-h a');
-  ok(await links.count()===3&&await links.nth(0).getAttribute('href')==='https://www.totehm.space/artwork'
-    &&await links.nth(1).getAttribute('href')==='https://www.higher.boutique/?mode=streetwear'
-    &&await links.nth(2).getAttribute('href')==='https://www.higher.boutique/?mode=luxury',
-    '↑ Totehmize : Artwork, Streetwear et Hand-painting');
-  ok((await lv(pg)).ramifications.pistes===0,'le Tree se retire de la vue du haut');
-  await pg.locator('#lvn-dn').click();await vers(pg,'c');
+  ok(await links.count()===4&&await links.nth(0).getAttribute('id')==='lv-get-higher'&&await links.nth(1).getAttribute('href')==='https://www.totehm.space/artwork'
+    &&await links.nth(2).getAttribute('href')==='https://www.higher.boutique/streetwear'
+    &&await links.nth(3).getAttribute('href')==='https://www.totehm.space/luxury',
+    '↓ Get Higher et Totehmize : Artwork, Streetwear et Hand-painting');
+  ok((await lv(pg)).ramifications.pistes===0,'le Tree se retire de la vue du bas');
+  await pg.locator('#lvn-up').click();await vers(pg,'c');
   ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');
   await pg.context().close();}
 
@@ -264,12 +261,12 @@ try{
   ok(Math.abs(e.pw-p0)<8&&!e.dos,'le papier est chez lui, sur son recto ('+e.pw.toFixed(0)+' vs '+p0.toFixed(0)+')');
   ok(e.qui==='kai3'&&e.quiVu&&e.couleur==='rgb(255, 255, 255)','[Members] porte SON nom, en blanc');
   ok(e.d.ramifications.habits!==habits0&&e.pales===5,'le processeur est le SIEN : ses deux intentions habitées, cinq en creux');
-  ok(e.actions.join('|')==='Tree|Discover your greatness','les deux touches restent disponibles chez un membre');
-  // 18/11 (Wah) : chez un membre, le joystick = gauche · centre · droite — le haut et le bas sont à [Mine]
-  await tire(pg,0,-30);await pg.waitForTimeout(1100);
-  const b=await pg.evaluate(()=>({vue:window.__totehm_lv().vue,morts:['lvn-up','lvn-dn'].every(id=>document.getElementById(id).classList.contains('is-mort')),
-    vivants:['lvn-lf','lvn-rt'].every(id=>!document.getElementById(id).classList.contains('is-mort'))}));
-  ok(b.vue==='c'&&b.morts&&b.vivants,'18/11 · chez un membre : ↑ ne mène nulle part, ↑ ↓ effacés, ← → vivants → '+JSON.stringify(b));
+  ok(e.actions.join('|')==='Discover your greatness','Greatness reste disponible chez un membre');
+  // Chez un membre, le joystick = gauche · centre · droite · haut ; Get Higher (le bas) est à [Mine]
+  await tire(pg,0,30);await pg.waitForTimeout(1100);
+  const b=await pg.evaluate(()=>({vue:window.__totehm_lv().vue,morts:['lvn-dn'].every(id=>document.getElementById(id).classList.contains('is-mort')),
+    vivants:['lvn-lf','lvn-rt','lvn-up'].every(id=>!document.getElementById(id).classList.contains('is-mort'))}));
+  ok(b.vue==='c'&&b.morts&&b.vivants,'18/11 · chez un membre : ↓ ne mène nulle part, ← → ↑ vivants → '+JSON.stringify(b));
   // son Totehm, en lecture, puis on replie : on reste chez lui
   await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:9000}).catch(()=>{});
   await pg.waitForTimeout(600);
@@ -283,7 +280,7 @@ try{
   const m=await pg.evaluate(()=>({d:window.__totehm_lv(),ro:document.body.classList.contains('ro'),cl:document.body.classList.contains('lv-membre')}));
   ok(m.d.mode==='mine'&&!m.ro&&!m.cl&&!/[?&]ro=/.test(pg.url()),'[Mine] : je redeviens moi, et l\'URL aussi '+JSON.stringify({mode:m.d.mode,ro:m.ro,cl:m.cl,u:pg.url().replace(origin,''),v:m.d.vue,b:m.d.bouge}));
   // le milieu est un ARRÊT : une poussée de plus pendant le retour au centre ne traverse pas (14/11)
-  for(const [dx,dy,v] of [[0,-30,'h'],[0,30,'b']]){
+  for(const [dx,dy,v] of [[0,-30,'d'],[0,30,'h']]){
     await tire(pg,dx,dy);await vers(pg,v);await pg.waitForTimeout(400);
     await tire(pg,-dx,-dy);await pg.waitForTimeout(80);await tire(pg,-dx,-dy);
     await calme(pg);await pg.waitForTimeout(700);
@@ -318,13 +315,13 @@ try{
   const g2=await pg.evaluate(()=>({op:getComputedStyle(document.getElementById('lv-ram')).opacity,traces:window.__totehm_lv().ramifications.traces}));
   ok(g2.op==='0'&&g2.traces===1,'puis, le cadre tracé, le réseau cède la place à la grille → '+JSON.stringify(g2));
   await pg.click('#lvn-rt');await vers(pg,'c');await pg.waitForTimeout(400);
-  await pg.click('#lvn-rt');await pg.waitForTimeout(300);
+  await pg.click('#lvn-up');await pg.waitForTimeout(300);
   const dm=await pg.evaluate(()=>({r:window.__totehm_lv().ramifications,op:getComputedStyle(document.getElementById('lv-ram')).opacity}));
-  ok(dm.r.enCours&&+dm.op>.5,'→ en route : les traits se plient autour du monde');
+  ok(dm.r.enCours&&+dm.op>.5,'↑ en route : les traits se plient autour du monde');
   await vers(pg,'d');await pg.waitForTimeout(1300);
   const dd=await pg.evaluate(()=>{const ps=[...document.querySelectorAll('#lv-ram path:not(.puls)')].map(p=>p.getAttribute('d').split(/[ML]/).filter(Boolean).map(t=>t.trim().split(' ').map(Number)));
     const g=window.__totehm_rdr().carte; return {vue:window.__totehm_lv().ramifications.vue, ys:ps.map(l=>[l[0][1],l[l.length-1][1]])};});
-  ok(dd.vue==='d'&&dd.ys.every(([a,b])=>b>a),'arrivé à droite : sept méridiens, du pôle nord au pôle sud');
+  ok(dd.vue==='d'&&dd.ys.every(([a,b])=>b>a),'arrivé en haut : sept méridiens, du pôle nord au pôle sud');
   /* 20/10 septies — puis ils DISPARAISSENT du globe (comme à gauche) : le réseau s'efface, et la Terre n'en dessine
      aucun — plus aucune longue ligne verticale aux couleurs d'intention sur le canvas. */
   const gl=await pg.evaluate(()=>{const c=document.getElementById('rdr-map'),x=c.getContext('2d'),w=c.width,h=c.height,im=x.getImageData(0,0,w,h).data;
@@ -338,14 +335,14 @@ try{
  // ── 5 · EN BAS : le Paper et Higher de l’accueil rejoignent la composition.
  {const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
-  await pg.locator('#lvn-dn').click();await vers(pg,'b');
+  await pg.locator('#lvn-dn').click();await vers(pg,'h');
   const b=await pg.evaluate(()=>{
     const rect=id=>document.getElementById(id).getBoundingClientRect();
     const meme=(i,j)=>{const a=rect(i),b=rect(j);return ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<2);};
-    return meme('lv-slogan','lv-higher-slot')&&meme('gate-asteroid','lv-paper-slot');
+    return meme('lv-slogan','lv-higher-slot');
   });
   ok(b&&await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).getAttribute('href')==='https://www.higher.boutique/stoner',
-    '↓ Get Higher : la composition ouvre Stoner et les deux objets sont posés');
+    '↓ Get Higher : la composition ouvre Stoner et Higher y est posé');
   await pg.screenshot({path:OUT+'/proc_get_higher.png'});
   await pg.locator('#lvn-up').click();await vers(pg,'c');
   ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');
@@ -360,11 +357,11 @@ try{
   /* 26/11 : l'arbre part ÉTEINT (Wah) — ce test MESURE son dessin, il l'allume donc. */
   await pg.addInitScript(()=>{ try{ localStorage.setItem('totehm_tree','1'); }catch(_){} });
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(900);
-  const tr=await pg.evaluate(()=>['lv-socket','lv-b'].map(i=>getComputedStyle(document.getElementById(i)).transitionDuration));
-  await pg.keyboard.press('ArrowDown');await vers(pg,'b');
+  const tr=await pg.evaluate(()=>['lv-socket','lv-h'].map(i=>getComputedStyle(document.getElementById(i)).transitionDuration));
+  await pg.keyboard.press('ArrowDown');await vers(pg,'h');
   const b=await pg.evaluate(()=>document.getElementById('gl-bg').getAnimations().length);
   await pg.keyboard.press('ArrowUp');await vers(pg,'c');
-  await pg.click('#lvn-dn');await calme(pg);await pg.waitForTimeout(600);
+  await pg.click('#lv-search-k');await calme(pg);await pg.waitForTimeout(600);
   const g=await lv(pg);
   ok(tr.every(t=>/^0s/.test(t))&&b===0,'mouvement réduit : aucune transition, #gl-bg ne tourne pas ('+tr.join(' ')+')');
   ok(await pg.evaluate(()=>window.__totehm_cherche().ouvert&&document.activeElement.id==='mb-q')&&!g.ramifications.enCours,'MEMBERS : le verso en recherche, la saisie est là, sans animation');

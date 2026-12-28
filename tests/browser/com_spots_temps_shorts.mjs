@@ -44,7 +44,7 @@ try{
     functions:{'creator-cut-off':b=>{ PASSES=PASSES.filter(x=>x.pseudo!==b.pseudo); return {ok:true,pseudo:b.pseudo}; }},
     tables:{profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]}});
   await pg.goto('https://www.totehm.com/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(900);
-  await pg.click('#lvn-rt');
+  await pg.click('#lvn-up');
   /* l'arrivée par le joystick ne touche pas à la carte ; c'est la touche LOCALISATION qui localise et zoome (02/12) */
   await pg.waitForFunction(()=>window.__totehm_rdr().club.items===6);
   await pg.waitForTimeout(600);

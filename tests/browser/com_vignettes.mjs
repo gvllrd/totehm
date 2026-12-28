@@ -15,7 +15,7 @@ const STEPS=[{t:'Run the hill',t0:'Run the hill',is:['fight'],f:'every_morning'}
 const tables={profiles:[{pseudo:'wahigher'}],totehms:[{user_id:UID,habits:STEPS,vis:'private'}]};
 const LAND={signed_in:true,pseudo:'wahigher',visibility:'private',offer:{enabled:false},higher:{active:false,price_cents:700,currency:'eur'},thp:false,subscriptions:0,subscribers:0,
   sm:{ready:true,habit:true,objective:true,higher:false,free_total:7,free_left:6,left:6}};
-const items=[{id:'m1',kind:'h',ref:'Run the hill',path:PHOTO,mime:'image/jpeg',bytes:1200,name:'hill.jpg',created_at:'2026-10-15T10:00:00Z'}];
+const items=[{id:'m1',kind:'w',ref:'w1',path:PHOTO,mime:'image/jpeg',bytes:1200,name:'hill.jpg',created_at:'2026-10-15T10:00:00Z'}];
 const erreurs=log=>log.errors.filter(e=>e.startsWith('pageerror'));
 const vers=(pg,v)=>pg.waitForFunction(v=>{const d=window.__totehm_lv();return d.vue===v&&!d.bouge;},v,{timeout:8000}).catch(()=>{});
 const browser=await launch();

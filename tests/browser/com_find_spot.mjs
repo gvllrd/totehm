@@ -23,7 +23,7 @@ async function essai({ connecte = true, position = true } = {}){
     if(!pos) navigator.geolocation.getCurrentPosition = (ok, ko) => setTimeout(() => ko({ code:1 }), 10);
   }, [position]);
   await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(700);
-  await pg.locator('#lvn-rt').click();
+  await pg.locator('#lvn-up').click();
   await pg.waitForFunction(()=>window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge);
   await pg.locator('#rdr-flt [data-f="sf"]').click();
   await pg.locator('#rdr-sf [data-sf="box"]').first().click();
