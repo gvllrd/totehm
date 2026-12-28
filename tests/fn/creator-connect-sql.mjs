@@ -86,5 +86,47 @@ try {
   await db.exec('set role service_role');
   eq((await rpc('creator_connect_checkout','Creator',fan,'page')).why,'banned');
   await db.exec('reset role');
+  /* LES PLACES : `creator_seats` sur les fonctions exactes des migrations précédentes. */
+  await db.exec(`set check_function_bodies = off;
+    alter table totehms add habits jsonb, add audience text default 'subscribers';
+    create table creator_payouts(id int); create table member_avatars(user_id uuid, data text);
+    create table member_ledger(user_id uuid, kind text, amount_cents int, currency text, created_at timestamptz);
+    create function _habit_intentions(jsonb) returns text[] language sql as $$select '{}'::text[]$$;
+    create function _shared_with_me(uuid) returns boolean language sql as $$select false$$;
+    create function payout_rules() returns jsonb language sql as $$select '{"day":5,"threshold_cents":100,"member_part":80}'::jsonb$$;
+    create function _sm_rules() returns jsonb language sql as $$select '{"free":1,"free_days":1}'::jsonb$$;
+    create function _sm_state(uuid) returns jsonb language sql as $$select '{}'::jsonb$$;
+    create function totehmbot_access() returns jsonb language sql as $$select '{}'::jsonb$$;
+    create function _art_owns_thp(uuid) returns boolean language sql as $$select false$$;`);
+  const corps = async (file, name) => { const s = await readFile(path(file), 'utf8'), i = s.lastIndexOf('create or replace function public.' + name + '(');
+    const q = /as\s+(\$\w*\$)/.exec(s.slice(i)), j = s.indexOf(q[1], i + q.index + q[0].length); return s.slice(i, j) + q[1]; };
+  /* `steps` s'appelle `habits` en base depuis le renommage. */
+  await db.exec((await corps('20261013090000_audience_four_levels.sql', 'creator_page')).replace('v_t.steps', 'v_t.habits').replace('_step_intentions', '_habit_intentions'));
+  await db.exec(await corps('20261013090000_audience_four_levels.sql', 'my_landing'));
+  await db.exec(await corps('20261123120000_creator_prix_libre_0_a_999999.sql', 'creator_dashboard'));
+  await db.exec(await readFile(path('20261228120000_creator_seats.sql'), 'utf8'));
+  const fanB = '44444444-4444-4444-8444-444444444444', fanC = '55555555-5555-4555-8555-555555555555';
+  await db.query("insert into profiles values ($1,'FanB'),($2,'FanC')", [fanB, fanC]);
+  await mode('connect'); await db.exec("update creator_connect_accounts set ready=true");
+  eq((await rpc('monetization_set', true, 2400, null)).open, true);
+  const page = async () => (await rpc('creator_page', 'Creator')).sale;
+  eq((await page()).seats, null); eq((await page()).sold_out, null);
+  eq((await rpc('creator_seats_set', 0)).why, 'seats');
+  eq((await rpc('creator_seats_set', 2)).seats_left, 1);                      /* un ancien abonné vit encore */
+  eq((await rpc('my_landing')).offer.seats_left, 1); eq((await rpc('my_landing')).offer.price_cents, 2400);
+  eq((await rpc('creator_dashboard')).seats, 2);
+  const place = (await rpc('creator_connect_checkout', 'Creator', fanB, 'page')).reservation;
+  eq((await page()).sold_out, true); eq((await page()).open, true);
+  eq((await rpc('creator_connect_checkout', 'Creator', fanC, 'page')).why, 'full');
+  eq((await rpc('creator_connect_checkout', 'Creator', fanB, 'page')).reservation.id, place.id);  /* la sienne reste à lui */
+  await db.query("update creator_connect_checkouts set state='expired' where id=$1", [place.id]);
+  eq((await rpc('creator_connect_checkout', 'Creator', fanC, 'page')).ok, true);
+  eq((await rpc('creator_seats_set', 1)).seats_left, 0);                       /* baisser n'exclut personne */
+  eq(await rpc('_subscriber_of', creator, oldFan), true);
+  eq((await rpc('creator_seats_set', null)).seats, null); eq((await page()).seats_left, null);
+  eq((await rpc('creator_connect_checkout', 'Creator', fanB, 'page')).ok, true);
+  eq(await one("select has_function_privilege('anon','creator_seats_set(integer)','execute')"), false);
+  eq(await one("select has_function_privilege('authenticated','_seats_left(uuid,uuid)','execute')"), false);
+  eq(await one("select has_function_privilege('authenticated','creator_offer(text,uuid)','execute')"), false);
   console.log(`Stripe Connect SQL: ${checks} checks passed`);
 } catch (error) { console.error(error.message, error.code, error.where); process.exitCode = 1; } finally { await db.close(); }
