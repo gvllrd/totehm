@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#000000">
 <title>Figher Club</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Spots around you, made visible by members for members: an Action of a TOTEHM, in one exact place, at one exact moment.">
+<meta name="description" content="Intentional Action, Time, Place, People. Don't stay in your place: another one every day, with the best people.">
 <script>
 /* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
 function creerLocalisation(){
@@ -527,6 +527,13 @@ a.sd-tag{color:#fff}
 .spot-data.is-zoom .sd-tag{font-size:11px;letter-spacing:.08em}
 .spot-data.is-zoom .sd-say{font-size:16px}
 @media(hover:hover){.spot-loupe:hover{color:#fff}}
+/* LE SON D'UN SPOT : quatre barres qui battent, et le nom de ce qui y passe. */
+.son{display:inline-flex;align-items:center;gap:8px}
+.son svg{width:14px;height:12px;flex:none;fill:currentColor;overflow:visible}
+.son rect{transform-box:fill-box;transform-origin:50% 100%;animation:son-bat .9s ease-in-out infinite alternate}
+.son rect:nth-child(2){animation-duration:.62s}.son rect:nth-child(3){animation-duration:1.1s}.son rect:nth-child(4){animation-duration:.74s}
+@keyframes son-bat{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.son rect{animation:none}}
 /* ══ fin LES TOUCHES D'UN SPOT ══ */
 /* Une tuile ouvre le flux vertical, à la hauteur de son spot. */
 #detail{position:fixed;inset:0;z-index:110;background:#000;visibility:hidden;transform:translateY(104%);
@@ -556,6 +563,7 @@ a.sd-tag{color:#fff}
 .dt-nom{margin:0;font:400 clamp(30px,8.6vw,42px)/1.06 var(--say);letter-spacing:-.012em;color:#fff;text-wrap:balance;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.06em}
 .dt-ou{margin:-4px 0 4px;font:400 15px/1.4 var(--say);color:#d0d0d8}
+.dt-son{margin:-6px 0 4px;color:#fff;font:400 16px/1.3 var(--say)}
 .dt-lieu .habit{width:100%;margin:0}
 .dt-lieu .btn{margin-top:4px;min-width:148px}
 body:not(.media-nu) .dt-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
@@ -875,21 +883,21 @@ body.rdr-grid #terms{opacity:0;visibility:hidden;pointer-events:none;transition:
 #cd .cd-mark img{width:18px;height:18px;flex:none}
 /* L'OBJET : la Terre du Club (`TERRE`), sur toute la page, derrière les mots. */
 #cd .cd-ciel{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#cd .cd-coord{margin:0;padding-top:calc(var(--dc-ill-h) * .34);font:400 13px/1.2 'Space Mono',monospace;letter-spacing:.06em;white-space:pre;text-align:center;color:#dfe3ff;opacity:0;transition:opacity .4s ease;
+#cd .cd-coord{margin:0;padding-top:max(var(--dc-ill-h) * .34,84px);font:400 13px/1.2 'Space Mono',monospace;letter-spacing:.06em;white-space:pre;text-align:center;color:#dfe3ff;opacity:0;transition:opacity .4s ease;
   text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000,0 0 14px #000,0 0 20px #000}
 #cd .cd-coord.is-on{opacity:1}
+#cd .cd-coord .son{display:flex;justify-content:center;margin-top:10px;font:400 17px/1.2 var(--say);letter-spacing:0;color:#fff}
+/* LES QUATRE MOTS : le Club entier, toujours sous les yeux. Tous allumés à l'arrivée ; ensuite, celui qu'on regarde. */
+#cd .cd-quatre{position:absolute;top:calc(58px + var(--top));left:50%;transform:translateX(-50%);z-index:3;display:flex;white-space:nowrap}
+#cd .cd-quatre button{min-height:44px;padding:0 clamp(7px,2.4vw,16px);background:none;border:0;cursor:pointer;color:#fff;font:400 clamp(14px,4vw,17px)/1.2 var(--say);opacity:.42;transition:opacity .3s ease}
+#cd .cd-quatre button:is(.is-on,:hover,:focus-visible),#cd[data-i="0"] .cd-quatre button{opacity:1}
 #cd .cd-box{width:max(100%,236px);max-width:300px;margin:auto;position:relative;left:50%;translate:-50% 0}
 #cd .cd-box .habit{margin:0;box-shadow:0 26px 60px -18px #8f9ad699}
-#cd .cd-ronde .spot-grid{display:block;width:min(200px,calc(var(--dc-ill-h) * .72));padding:0;margin:auto}
-#cd .cd-ronde .tl-add{width:100%;aspect-ratio:1;scale:.6;rotate:-540deg;opacity:0;box-shadow:0 0 80px -6px #8f9ad68c;transition:scale .9s cubic-bezier(.2,.8,.2,1),rotate 1s cubic-bezier(.2,.8,.2,1),opacity .45s ease}
-#cd[data-i="4"] .cd-ronde .tl-add{scale:1;rotate:0deg;opacity:1;transition-delay:.3s}
-#cd .cd-ciel{transition:opacity .5s ease}
-@media(max-height:520px){#cd .cd-ronde .tl-add-title{display:none}#cd .cd-ronde .tl-add-plus{translate:0 13.7%}}
-#cd[data-i="4"] .cd-ciel{opacity:0;transition:opacity .4s ease .5s}
 @media(max-width:600px){#cd .cd-copy{max-width:325px}}
 @media(max-height:700px){#cd{--dc-ill-h:clamp(118px,27dvh,186px)}}
-@media(max-height:570px){#cd{--dc-ill-h:clamp(96px,23dvh,132px)}#cd .cd-mark{top:14px}}
-@media(prefers-reduced-motion:reduce){#cd :is(.cd-ciel,.cd-coord,.tl-add){transition:none!important}}
+@media(max-height:570px){#cd{--dc-ill-h:clamp(96px,23dvh,132px)}#cd .cd-mark{display:none}#cd .cd-quatre{top:calc(46px + var(--top))}}
+@media(max-height:570px) and (min-width:500px){#cd .cd-quatre{top:calc(4px + var(--top))}}
+@media(prefers-reduced-motion:reduce){#cd :is(.cd-coord,.cd-quatre button){transition:none!important}}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
    La manette est l'objet de référence de toute l'interface : on navigue au MANCHE, on ferme et on commande à la TOUCHE.
    Une seule nomenclature, ici ; on la change ICI puis `python3 tools/recopier.py`.
@@ -1373,17 +1381,18 @@ div:not(:has(> :not(br,wbr))):hover,
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="cd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover FIGHER CLUB" hidden>
   <canvas class="cd-ciel" id="cd-ciel" aria-hidden="true"></canvas>
   <div class="dc-hero" aria-hidden="true">
-    <div class="dc-o" data-o="1"><p class="cd-coord" id="cd-coord"></p></div>
-    <div class="dc-o" data-o="3"><div class="cd-box" id="cd-box"></div></div>
-    <div class="dc-o" data-o="4"><div class="cd-ronde" id="cd-ronde" inert></div></div>
+    <div class="dc-o" data-o="1"><div class="cd-box" id="cd-box"></div></div>
+    <div class="dc-o" data-o="2"><p class="cd-coord"></p></div>
+    <div class="dc-o" data-o="3"><p class="cd-coord"></p></div>
   </div>
   <p class="cd-mark" aria-hidden="true"><img src="/favicon.svg" alt="">Figher Club</p>
+  <nav class="cd-quatre" aria-label="Figher Club"><button type="button">Intentional Action</button><button type="button">Time</button><button type="button">Place</button><button type="button">People</button></nav>
   <div class="dc-stage">
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The social network<br>by action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Designed for excellence.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right spot.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Every scroll opens a new place.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right people.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">They live the same Action as you.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">An Action, done outside.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Your turn.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Free. All you need is a <span data-tw>TOTEHM</span>.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Don’t stay<br>in your place.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Another one every day, with the best people.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Intentional Action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">What you do, and the intention behind it.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Time.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Now, or when you will be there.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Place.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Every place has its mood. You see what plays there.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">People.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">They live the same Action as you.<br>Free. All you need is a <span data-tw>TOTEHM</span>.</p></div>
   </div>
   <div class="dc-cta"><button class="dc-btn" id="cd-cta" type="button">Connect with my TOTEHM</button></div>
   <button data-hover-art class="dc-x k2 k2-x side-close" id="cd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
@@ -2046,7 +2055,7 @@ function spotHTML(z){
     +'<div class="sdata spot-data" aria-label="Where and when">'+loupeSpot()+'<div class="sd-row">'
     +etiquetteTempsSpot(state)+sdTag(state==='am'?'until '+hhmm(end):esc(dayOf(st))+' '+hhmm(st))+placeHTML(z)+'</div>'
     +'<div class="sd-row">'+how+(z.duration_min?sdTag(fmtDur(z.duration_min)):'')
-    +(kinMot(z)?sdTag(kinMot(z)):'')+'</div>'
+    +(kinMot(z)?sdTag(kinMot(z)):'')+(z.sound?'<span class="sd-tag">'+sonSpot(z.sound)+'</span>':'')+'</div>'
     +(z.comment?'<p class="sd-say" tabindex="0">'+esc(z.comment)+'</p>':'')+'</div>'
     +boxSpot(z);
 }
@@ -3478,6 +3487,8 @@ function zoomSpot(b){
   b.setAttribute('aria-label',on?'Smaller':'Bigger');
   b.querySelector('path').setAttribute('d','M15 15l6 6M7.5 10h5'+(on?'':'M10 7.5v5'));
 }
+/* LE SON D'UN SPOT : un mot choisi par son auteur, jamais un lecteur. */
+const sonSpot=son=>'<span class="son"><svg viewBox="0 0 14 12" aria-hidden="true"><rect width="2" height="12"/><rect x="4" width="2" height="12"/><rect x="8" width="2" height="12"/><rect x="12" width="2" height="12"/></svg><span>'+esc(son)+'</span></span>';
 /* ══ fin LES COMMANDES D'UN SPOT ══ */
 
 /* ══ LA TERRE DU CLUB ══ une sphère noire, perforée comme un TOTEHM : ses continents sont des trous de lumière. Le Discover la
@@ -3511,21 +3522,27 @@ const TERRE=(()=>{
     .then(t=>{ trous=perforer(t); }).catch(e=>{ lecture=null; console.error('[terre]',e?.message||e); });
   const vecteur=(lat,lng)=>[Math.cos(lat*D)*Math.cos(lng*D),Math.cos(lat*D)*Math.sin(lng*D),Math.sin(lat*D)];
   const LUMIERE=[-.5,.58,.64], TONS=['#8f9ad62e','#97a2dc5c','#a5b0e691','#bcc6f4c4','#e6eaffee'];
-  function dessiner(c,w,h,v,points,liens,t){
+  /* LE VRAI SOLEIL, maintenant : le point de la Terre où il est midi, vu depuis la vue. */
+  function soleil(v){
+    const n=new Date(), jour=(n-Date.UTC(n.getUTCFullYear(),0,0))/864e5, [x,y,z]=vecteur(23.44*Math.sin(2*Math.PI*(284+jour)/365),(12-n.getUTCHours()-n.getUTCMinutes()/60)*15);
+    const X=x*Math.cos(v.lon*D)+y*Math.sin(v.lon*D), sa=Math.sin(v.lat*D), ca=Math.cos(v.lat*D);
+    return [y*Math.cos(v.lon*D)-x*Math.sin(v.lon*D),z*ca-X*sa,X*ca+z*sa];
+  }
+  function dessiner(c,w,h,v,points,liens,t,L){
     c.clearRect(0,0,w,h);
     const {x:cx,y:cy,R}=v, sa=Math.sin(v.lat*D), ca=Math.cos(v.lat*D), so=Math.sin(v.lon*D), co=Math.cos(v.lon*D);
     const projeter=(x,y,z)=>{ const X=x*co+y*so; return [cx+(y*co-x*so)*R,cy-(z*ca-X*sa)*R,X*ca+z*sa]; };
     const rond=(x,y,r,f)=>{ c.beginPath(); c.arc(x,y,r,0,2*Math.PI); c.fillStyle=f; c.fill(); };
     let g=c.createRadialGradient(cx,cy,R*.94,cx,cy,R*1.3);
     g.addColorStop(0,'#7f96e65c'); g.addColorStop(.28,'#4a5fb02e'); g.addColorStop(1,'#33336600'); rond(cx,cy,R*1.3,g);
-    g=c.createRadialGradient(cx-R*.45,cy-R*.52,R*.04,cx,cy,R*1.02);
+    g=c.createRadialGradient(cx+R*L[0]*.9,cy-R*L[1]*.9,R*.04,cx,cy,R*1.02);
     g.addColorStop(0,'#242a4a'); g.addColorStop(.42,'#0e1020'); g.addColorStop(1,'#030306'); rond(cx,cy,R,g);
     if(trous){
       const lots=TONS.map(()=>[]), r0=R*D*PAS*.36;
       for(let i=0;i<trous.length;i+=3){
         const [px,py,p]=projeter(trous[i],trous[i+1],trous[i+2]);
         if(p<.03||px<-9||py<-9||px>w+9||py>h+9) continue;
-        const clarte=(px-cx)/R*LUMIERE[0]-(py-cy)/R*LUMIERE[1]+p*LUMIERE[2];
+        const clarte=(px-cx)/R*L[0]-(py-cy)/R*L[1]+p*L[2];
         lots[Math.max(0,Math.min(4,Math.floor(clarte*4.4+.35)))].push(px,py,r0*(.45+.55*p));
       }
       lots.forEach((l,k)=>{ c.beginPath(); for(let i=0;i<l.length;i+=3){ c.moveTo(l[i]+l[i+2],l[i+1]); c.arc(l[i],l[i+1],l[i+2],0,2*Math.PI); } c.fillStyle=TONS[k]; c.fill(); });
@@ -3554,11 +3571,12 @@ const TERRE=(()=>{
   }
   const doux=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2;
   function monter(cv,cadre){
-    const c=cv.getContext('2d'); let w=0,h=0,vue=null,vol=null,raf=0,vivant=false,depart=0,derive=0,dernier=0,points=[],liens=[];
+    const c=cv.getContext('2d'); let w=0,h=0,vue=null,vol=null,raf=0,vivant=false,depart=0,derive=0,dernier=0,points=[],liens=[],jour=false,L=LUMIERE;
     function taille(){ const k=Math.min(2,devicePixelRatio||1); w=cv.clientWidth; h=cv.clientHeight;
       if(cv.width!==Math.round(w*k)||cv.height!==Math.round(h*k)){ cv.width=Math.round(w*k); cv.height=Math.round(h*k); }
       c.setTransform(k,0,0,k,0,0); return w&&h; }
-    const image=t=>{ if(taille()&&vue) dessiner(c,w,h,vue,points,liens,t-depart); };
+    const image=t=>{ if(!taille()||!vue) return; const vers=jour?soleil(vue):LUMIERE;   /* la lumière glisse, sauf si le mouvement est réduit */
+      L=CALME.matches?vers:L.map((v,i)=>v+(vers[i]-v)*.09); dessiner(c,w,h,vue,points,liens,t-depart,L); };
     function pas(t){
       raf=0; if(!vivant||document.hidden) return;
       const dt=Math.min(50,t-dernier); dernier=t;
@@ -3568,7 +3586,7 @@ const TERRE=(()=>{
     }
     const lancer=()=>{ if(!raf&&vivant&&!CALME.matches){ dernier=performance.now(); raf=requestAnimationFrame(pas); } };
     const api={
-      points(l){ points=l; }, liens(l){ liens=l; }, derive(v){ derive=v; },
+      points(l){ points=l; }, liens(l){ liens=l; }, derive(v){ derive=v; }, jour(v){ jour=v; },
       /* une image fixe, sur la vue visée */
       poser(){ if(!taille()) return; vue={...cadre(w,h)}; charger().then(()=>{ if(!vivant&&cv.isConnected) image(performance.now()); }); image(performance.now()); },
       /* la vue glisse vers sa cible, par le chemin le plus court */
@@ -3614,7 +3632,7 @@ function lieuHTML(z){
     etat==='am'?'until '+hhmm(fin):dayOf(deb)+' '+hhmm(deb)].filter(Boolean).join(' · ');
   return '<div class="dt-lieu"><div class="dt-qui">'+etiquetteTempsSpot(etat)
     +(!z.mine&&z.creator?'<span class="by">by <button class="tname" type="button" data-com="/@'+encodeURIComponent(z.creator)+'">'+esc(z.creator)+'</button></span>':'')+'</div>'
-    +'<h2 class="dt-nom">'+esc(nom)+'</h2><p class="dt-ou">'+esc(ligne)+'</p>'+boxSpot(z,true)
+    +'<h2 class="dt-nom">'+esc(nom)+'</h2><p class="dt-ou">'+esc(ligne)+'</p>'+(z.sound?'<p class="dt-son">'+sonSpot(z.sound)+'</p>':'')+boxSpot(z,true)
     +(exact?'<button type="button" class="btn" data-go="'+esc(String(z.id))+'">Go there</button>':'')
     +'<p class="note acts-note" role="status" hidden></p></div>';
 }
@@ -4262,6 +4280,7 @@ const CAP=creerCapture(()=>!!me);
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
   audienceFixe='',connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
+  const SONS=['Silence','Nature','Jazz','Soul','Hip-hop','House','Techno','Afro','Latin','Rock','Classical'];
   const CLUB='an action, its why, its repulsions — the closest thing to public.';
   const PARTAGE_BOX='Opening this Action to my subscribers also opens its media and sub-boxes in my TOTEHM.';
   const AUD=[['private','private','me only'],['subscribers','my subscribers','only them'],['figher','figher club','every member']];
@@ -4286,7 +4305,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     N={etape:'media', mediaOk:false, mediaSeq:0, h:null, quand:'', media:null, path:'', aud:audienceFixe, boxBusy:false, confirmerBox:'', mode:'', ou:'',
       pt:null, ptSrc:'', ptVille:'', ptNom:'', posErr:false, posBusy:false,
       adr:'', hits:[], hit:-1, adrBusy:false, adrErr:'', adrSeq:0, adrReq:null,
-      dur:0, mot:'', date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+      dur:0, mot:'', son:'', date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
       time:pad(d.getHours())+':'+pad(d.getMinutes()), place:'', occupe:false, note:''};
   }
   neuf();
@@ -4544,13 +4563,17 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     +esc(N.dur&&!DURS.includes(N.dur)?String(N.dur):'')+'">');
   const motHTML=()=>'<div class="sfg"><div class="sfl">a word · optional</div><textarea class="sfc ns-in ns-mot" maxlength="400" rows="3"'
     +' placeholder="A word" aria-label="A word" enterkeyhint="enter" data-nsi="mot">\n'+esc(N.mot)+'</textarea></div>';
+  /* WHAT PLAYS THERE : le son du lieu, en un mot. Facultatif ; un second tap l'efface. */
+  const sonHTML=()=>grp('what plays there · optional',SONS.map(s=>chip('data-ns="son" data-v="'+s+'"',s,N.son===s)).join('')
+    +'<input class="sfc ns-in" type="text" maxlength="40" autocomplete="off" placeholder="Another sound" aria-label="Another sound" data-nsi="son" value="'
+    +esc(SONS.includes(N.son)?'':N.son)+'">');
   function publierHTML(){
     const plan=N.quand==='later';
     const date=plan?new Date(N.date+'T'+N.time).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Now';
     const infos=[date,N.place.trim()||N.ptVille||N.ptNom.split(',')[0].trim()||'Exact location',
       (AUD.find(([v])=>v===N.aud)||[])[1],N.mode,dureeTxt(N.dur)];
     return titre('Review spot')+'<div class="take-summary">'+(N.media?apercuPrise(N.media.url,N.media.type):'')
-      +'<div class="sfbx">'+habits.box(N.h)+'</div><div class="sfr">'+infos.map(tag).join('')+'</div></div>'+motHTML()
+      +'<div class="sfbx">'+habits.box(N.h)+'</div><div class="sfr">'+infos.map(tag).join('')+'</div></div>'+sonHTML()+motHTML()
       +actions(actionPrise('data-ns="go"',N.boutique?'Publish & return to Higher':plan?'I will be here':'I am here',false,N.occupe||!accessible('publish')));
   }
   function peindre(){
@@ -4653,6 +4676,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       if(error) console.error('[spot_box_set]',error.message);
     }catch(e){ console.error('[spot_box_set]',e?.message||e); }
     if(!courant()) return;
+    const son=draft.son.replace(/\s+/g,' ').trim();
+    if(son.length>1){
+      const {data,error}=await sb.rpc('spot_sound_set',{p_spot:id,p_sound:son});
+      if(error||!data?.ok) console.error('[spot_sound_set]',error?.message||data?.why);
+      if(!courant()) return;
+    }
     diag.publies++;
     fermer();
     apresPublier(plan?'future':'now',pasMedia,{id,boutique:draft.boutique});
@@ -4770,6 +4799,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       else if(c==='aud'){ N.aud=v; N.note=''; }
       else if(c==='mode'){ N.mode=v; return aller('duration'); }
       else if(c==='dur'){ N.dur=+v; return aller('publish'); }
+      else if(c==='son') N.son=N.son===v?'':v;
       else return;
       peindre();
     });
@@ -4779,6 +4809,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       const f=e.target.closest('[data-nsi]'); if(!f||N.occupe) return;
       const k=f.dataset.nsi;
       if(k==='mot') N.mot=f.value;
+      else if(k==='son'){ N.son=f.value; p.querySelectorAll('[data-ns="son"]').forEach(b=>{ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); }); }
       else if(k==='place') N.place=f.value;
       else if(k==='adr') modifierAdresse(p,f.value);
       else if(k==='date'||k==='time'||k==='dur'){
@@ -4860,53 +4891,57 @@ function paintMember(){
   $('terms').classList.toggle('hide', !!me);
 }
 $('member').onclick = () => me ? ssoVersDomaine(sb, 'com', COM + '/totehm#in') : ssoLogin(false);
-/* ══ FIGHER CLUB DISCOVER ══ le réseau social par l'action, en cinq écrans et UN objet : la Terre. Elle s'approche d'un lieu,
-   relie ceux qui vivent la même Habit, devient l'horizon d'une box, puis la ronde qui ajoute un spot (tools/discover.*). */
+/* ══ FIGHER CLUB DISCOVER ══ le front du Club, en cinq écrans et UN objet : la Terre. « Don't stay in your place », puis ses quatre
+   mots : l'Action en box, l'heure qu'il est vraiment là-bas, le lieu et ce qui y passe, ceux qui vivent la même Action. */
 const CD = (() => {
   const el = $('cd'), cta = $('cd-cta'), D=['fight','flow','enrich','love','express','focus','celebrate'].map(icol);
+  const mots=[...el.querySelectorAll('.cd-quatre button')], noms=[...el.querySelectorAll('.cd-coord')];
   let dc = null, ouvert = false, t = 0, origine = null, ecran = 0, etape = 0, saut = 0;
   const peindre = () => { cta.textContent = me ? 'Find my Spot' : 'Connect with my TOTEHM'; };
   /* Des points de la carte, sans nom ni promesse : l'illustration ne dit pas qu'un spot s'y tient. */
   const MONDE=[[38.72,-9.14],[48.86,2.35],[51.5,-.12],[33.57,-7.59],[14.7,-17.45],[6.52,3.38],[-1.29,36.8],[-33.92,18.42],[41.01,28.97],[30.04,31.24],[25.2,55.27],[19.07,72.88],
     [13.75,100.5],[1.35,103.82],[35.68,139.69],[37.57,126.98],[-33.87,151.21],[-22.9,-43.2],[-34.6,-58.4],[4.71,-74.07],[19.43,-99.13],[40.71,-74],[34.05,-118.24],[49.28,-123.12],[64.15,-21.94]]
     .map(([lat,lng],i)=>({lat,lng,couleur:D[i%7],force:.62,de:260+((i*7)%25)*130}));
-  const LIEUX=[[38.72,-9.14,0],[-22.98,-43.19,1],[35.67,139.69,3],[-33.96,18.4,4],[40.78,-73.96,5]].map(([lat,lng,k])=>({lat,lng,couleur:D[k]}));
+  const LIEUX=[[38.72,-9.14,0,'Lisbon','Europe/Lisbon','Afro house'],[-22.98,-43.19,1,'Rio','America/Sao_Paulo','Bossa nova'],[35.67,139.69,3,'Tokyo','Asia/Tokyo','Jazz'],
+    [-33.96,18.4,4,'Cape Town','Africa/Johannesburg','Amapiano'],[40.78,-73.96,5,'New York','America/New_York','Hip-hop']].map(([lat,lng,k,ville,tz,son])=>({lat,lng,couleur:D[k],ville,tz,son}));
   const ICI={lat:42,lng:8,couleur:D[5],force:1.15}, PROCHES=[[53,-6],[57,14],[49,27],[36,31],[33,1],[41,-11],[50,8]].map(([lat,lng],i)=>({lat,lng,couleur:D[5],force:.8,de:300+i*170}));
   const deg=(n,p,m)=>Math.abs(n).toFixed(2)+'° '+(n<0?m:p), lieu=()=>LIEUX[etape%LIEUX.length];
+  const heure=l=>l.ville+'   '+new Intl.DateTimeFormat('en-GB',{timeZone:l.tz,hour:'2-digit',minute:'2-digit'}).format(new Date());
   function cadre(w,h){
     const s=el.querySelector('.dc-s.is-on'), f=s?.querySelector('.dc-ill'), H=f?.offsetHeight||240, cy=f?s.offsetTop+f.offsetTop+H/2:h*.4, x=w/2,
       mots=s?.querySelector('.dc-p'), sol=mots?s.offsetTop+mots.offsetTop+mots.offsetHeight+18:cy+H*.7;   /* l'horizon se lève sous les mots */
     return [{x,y:cy,R:H*.5,lat:16,lon:ciel.vue()?.lon??-20,voile:H*4},
-      {x,y:cy,R:H*1.5,lat:lieu().lat,lon:lieu().lng,voile:H*.57,foyer:cy},
-      {x,y:cy,R:H*1.35,lat:ICI.lat,lon:ICI.lng,voile:H*.58,foyer:cy},
       {x,y:sol+H*1.9,R:H*1.9,lat:8,lon:20,voile:H*1.2,foyer:sol-H*.42},
-      {x,y:cy,R:H*.3,lat:10,lon:120,voile:H*4}][ecran]||{};
+      {x,y:cy,R:H*.5,lat:lieu().lat*.6,lon:lieu().lng,voile:H*4},
+      {x,y:cy,R:H*1.5,lat:lieu().lat,lon:lieu().lng,voile:H*.57,foyer:cy},
+      {x,y:cy,R:H*1.35,lat:ICI.lat,lon:ICI.lng,voile:H*.58,foyer:cy}][ecran]||{};
   }
-  const ciel=TERRE.monter($('cd-ciel'),cadre), nom=$('cd-coord');
+  const ciel=TERRE.monter($('cd-ciel'),cadre);
+  /* Time et Place : d'une ville à l'autre. L'une donne son heure, sous le vrai soleil ; l'autre son point et son son. */
   function sauter(){
-    const l=lieu(); ciel.points([{...l,de:ciel.depuis()+(etape?950:700)}]); ciel.viser(1150);
-    nom.classList.remove('is-on'); clearTimeout(sauter.t);
-    sauter.t=setTimeout(()=>{ nom.textContent=deg(l.lat,'N','S')+'   '+deg(l.lng,'E','W'); nom.classList.add('is-on'); },etape?900:700);
+    const l=lieu(), nom=noms[ecran-2], place=ecran===3; ciel.points([{...l,de:ciel.depuis()+(etape?950:700)}]); ciel.viser(1150);
+    noms.forEach(n=>n.classList.remove('is-on')); clearTimeout(sauter.t);
+    sauter.t=setTimeout(()=>{ if(place) nom.innerHTML=deg(l.lat,'N','S')+'   '+deg(l.lng,'E','W')+sonSpot(l.son); else nom.textContent=heure(l); nom.classList.add('is-on'); },etape?900:700);
   }
   function scene(i){
-    ecran=i; etape=0; clearInterval(saut); clearTimeout(sauter.t); nom.classList.remove('is-on');
-    const t0=ciel.depuis(); ciel.liens([]); ciel.derive(i===0?7:i===3?2.4:i===4?60:0);
-    if(i===1){ sauter(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches) saut=setInterval(()=>{ etape++; sauter(); },3100); return; }
-    ciel.points(i===2?[ICI,...PROCHES.map(p=>({...p,de:t0+p.de+700}))]:i===0?MONDE.map(p=>({...p,de:t0+p.de})):[]);
-    if(i===2) ciel.liens(PROCHES.map(p=>({a:p,b:ICI,couleur:ICI.couleur,de:t0+p.de+900})));
-    ciel.viser(i===4?760:1250);
+    ecran=i; etape=0; clearInterval(saut); clearTimeout(sauter.t); noms.forEach(n=>n.classList.remove('is-on'));
+    mots.forEach((b,k)=>{ b.classList.toggle('is-on',k===i-1); if(k===i-1) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+    const t0=ciel.depuis(); ciel.liens([]); ciel.derive(i===0?7:i===1?2.4:0); ciel.jour(i===2);
+    if(i===2||i===3){ sauter(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches) saut=setInterval(()=>{ etape++; sauter(); },3100); return; }
+    ciel.points(i===4?[ICI,...PROCHES.map(p=>({...p,de:t0+p.de+700}))]:i===0?MONDE.map(p=>({...p,de:t0+p.de})):[]);
+    if(i===4) ciel.liens(PROCHES.map(p=>({a:p,b:ICI,couleur:ICI.couleur,de:t0+p.de+900})));
+    ciel.viser(1250);
   }
   function ouvrir(){
     if(ouvert || !window.TOTEHM_DISCOVER) return;
     ouvert = true; origine = document.activeElement; clearTimeout(t); el.hidden = false;
     if(!dc){
       $('cd-box').innerHTML=boxSpot({habit_box:{name:'Run at sunrise',ints:['fight','focus'],freq:'every_morning'}});
-      $('cd-ronde').innerHTML='<div class="spot-grid">'+toucheAjoutSpot()+'</div>';
       dc = window.TOTEHM_DISCOVER.monter(el,{texteDabord:true,surChangement:i=>scene(i)});
     }
     ciel.vivre(); dc.activer(true); dc.aller(0,true); peindre();
     void el.offsetWidth; el.classList.add('is-open'); document.body.classList.add('is-dc');
-    el.focus({preventScroll:true}); store.set('figher_discover','1');
+    el.focus({preventScroll:true}); try{ sessionStorage.setItem('figher_discover','1'); }catch(_){}
   }
   function fermer(){
     if(!ouvert) return; ouvert = false; if(dc) dc.activer(false);
@@ -4917,6 +4952,7 @@ const CD = (() => {
     origine = null;
   }
   addEventListener('resize',()=>{ if(ouvert) requestAnimationFrame(()=>ciel.viser(0)); });
+  mots.forEach((b,k)=>b.onclick=()=>dc.aller(k+1));
   $('club-disc').onclick = ouvrir; $('cd-x').onclick = fermer;
   cta.onclick = () => { fermer(); me ? SHORTS.demander() : NSPOT.ouvrir(); };
   window.addEventListener('keydown', e => {
@@ -5064,9 +5100,9 @@ async function boot(){
   /* Un lien partagé ouvre ce spot, même s'il est absent de la grille. */
   const id=historiqueSpot()||new URLSearchParams(location.search).get('spot');
   if(id) await lireSpotHistorique(id);
-  /* Le membre arrive dans les Shorts ; le visiteur, une fois, dans le Discover. */
+  /* Le membre arrive dans les Shorts ; le visiteur, à chaque visite, sur le front. */
   else if(me) return SHORTS.arriver();
-  if(!me&&!DETAIL&&!store.get('figher_discover')) CD.ouvrir();
+  if(!me&&!DETAIL&&!(()=>{ try{ return sessionStorage.getItem('figher_discover'); }catch(_){ return null; } })()) CD.ouvrir();
 }
 sb.auth.onAuthStateChange((ev, s) => {
   if(!DEMARRE) return;

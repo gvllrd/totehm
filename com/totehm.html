@@ -3887,6 +3887,13 @@ a.sd-tag{color:#fff}
 .spot-data.is-zoom .sd-tag{font-size:11px;letter-spacing:.08em}
 .spot-data.is-zoom .sd-say{font-size:16px}
 @media(hover:hover){.spot-loupe:hover{color:#fff}}
+/* LE SON D'UN SPOT : quatre barres qui battent, et le nom de ce qui y passe. */
+.son{display:inline-flex;align-items:center;gap:8px}
+.son svg{width:14px;height:12px;flex:none;fill:currentColor;overflow:visible}
+.son rect{transform-box:fill-box;transform-origin:50% 100%;animation:son-bat .9s ease-in-out infinite alternate}
+.son rect:nth-child(2){animation-duration:.62s}.son rect:nth-child(3){animation-duration:1.1s}.son rect:nth-child(4){animation-duration:.74s}
+@keyframes son-bat{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.son rect{animation:none}}
 /* ══ fin LES TOUCHES D'UN SPOT ══ */
 /* ══ 21/10 — LA VUE AGRANDIE D'UN SPOT : plus de polaroid ═════════════════════════════════════════════════
    Wah : « plus d'effet polaroid … l'image telle qu'elle, avec le background noir, comme dans la vue de gauche » ;
@@ -8869,6 +8876,8 @@ function zoomSpot(b){
   b.setAttribute('aria-label',on?'Smaller':'Bigger');
   b.querySelector('path').setAttribute('d','M15 15l6 6M7.5 10h5'+(on?'':'M10 7.5v5'));
 }
+/* LE SON D'UN SPOT : un mot choisi par son auteur, jamais un lecteur. */
+const sonSpot=son=>'<span class="son"><svg viewBox="0 0 14 12" aria-hidden="true"><rect width="2" height="12"/><rect x="4" width="2" height="12"/><rect x="8" width="2" height="12"/><rect x="12" width="2" height="12"/></svg><span>'+esc(son)+'</span></span>';
 /* ══ fin LES COMMANDES D'UN SPOT ══ */
 function toucheFermer(attribut){
   return '<button type="button" class="k2 k2-x side-close" data-hover-art '+attribut+' aria-label="Close">'
@@ -9103,6 +9112,7 @@ function creerFeed(conf){
       +'<div class="sd-row">'+tag(duree(dur))+audT
       +(aud==='private'?'':tag('location '+(z.location==='on'?'on':'off')))
       +(z.location==='on'&&z.mode?tag(z.mode==='silent'?'silent · nobody disturb me':'social · we can talk'):'')+'</div>'
+      +(z.sound?'<div class="sd-row"><span class="sd-tag">'+sonSpot(z.sound)+'</span></div>':'')
       +(z.comment?'<p class="sd-say" tabindex="0">'+esc(String(z.comment))+'</p>':'')+'</div>';
     const acts=(ex?toucheSpot('go',z.id,'go'):'')
       /* 01/12 — TAKE THIS PLACE : le lieu d'un spot d'un autre devient MA prise, la Habit copiée si son auteur me l'ouvre. */
@@ -10365,6 +10375,7 @@ const VID=bunnyEnvoi(sb);
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
   audienceFixe='',connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
+  const SONS=['Silence','Nature','Jazz','Soul','Hip-hop','House','Techno','Afro','Latin','Rock','Classical'];
   const CLUB='an action, its why, its repulsions — the closest thing to public.';
   const PARTAGE_BOX='Opening this Action to my subscribers also opens its media and sub-boxes in my TOTEHM.';
   const AUD=[['private','private','me only'],['subscribers','my subscribers','only them'],['figher','figher club','every member']];
@@ -10389,7 +10400,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     N={etape:'media', mediaOk:false, mediaSeq:0, h:null, quand:'', media:null, path:'', aud:audienceFixe, boxBusy:false, confirmerBox:'', mode:'', ou:'',
       pt:null, ptSrc:'', ptVille:'', ptNom:'', posErr:false, posBusy:false,
       adr:'', hits:[], hit:-1, adrBusy:false, adrErr:'', adrSeq:0, adrReq:null,
-      dur:0, mot:'', date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+      dur:0, mot:'', son:'', date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
       time:pad(d.getHours())+':'+pad(d.getMinutes()), place:'', occupe:false, note:''};
   }
   neuf();
@@ -10647,13 +10658,17 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     +esc(N.dur&&!DURS.includes(N.dur)?String(N.dur):'')+'">');
   const motHTML=()=>'<div class="sfg"><div class="sfl">a word · optional</div><textarea class="sfc ns-in ns-mot" maxlength="400" rows="3"'
     +' placeholder="A word" aria-label="A word" enterkeyhint="enter" data-nsi="mot">\n'+esc(N.mot)+'</textarea></div>';
+  /* WHAT PLAYS THERE : le son du lieu, en un mot. Facultatif ; un second tap l'efface. */
+  const sonHTML=()=>grp('what plays there · optional',SONS.map(s=>chip('data-ns="son" data-v="'+s+'"',s,N.son===s)).join('')
+    +'<input class="sfc ns-in" type="text" maxlength="40" autocomplete="off" placeholder="Another sound" aria-label="Another sound" data-nsi="son" value="'
+    +esc(SONS.includes(N.son)?'':N.son)+'">');
   function publierHTML(){
     const plan=N.quand==='later';
     const date=plan?new Date(N.date+'T'+N.time).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Now';
     const infos=[date,N.place.trim()||N.ptVille||N.ptNom.split(',')[0].trim()||'Exact location',
       (AUD.find(([v])=>v===N.aud)||[])[1],N.mode,dureeTxt(N.dur)];
     return titre('Review spot')+'<div class="take-summary">'+(N.media?apercuPrise(N.media.url,N.media.type):'')
-      +'<div class="sfbx">'+habits.box(N.h)+'</div><div class="sfr">'+infos.map(tag).join('')+'</div></div>'+motHTML()
+      +'<div class="sfbx">'+habits.box(N.h)+'</div><div class="sfr">'+infos.map(tag).join('')+'</div></div>'+sonHTML()+motHTML()
       +actions(actionPrise('data-ns="go"',N.boutique?'Publish & return to Higher':plan?'I will be here':'I am here',false,N.occupe||!accessible('publish')));
   }
   function peindre(){
@@ -10756,6 +10771,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       if(error) console.error('[spot_box_set]',error.message);
     }catch(e){ console.error('[spot_box_set]',e?.message||e); }
     if(!courant()) return;
+    const son=draft.son.replace(/\s+/g,' ').trim();
+    if(son.length>1){
+      const {data,error}=await sb.rpc('spot_sound_set',{p_spot:id,p_sound:son});
+      if(error||!data?.ok) console.error('[spot_sound_set]',error?.message||data?.why);
+      if(!courant()) return;
+    }
     diag.publies++;
     fermer();
     apresPublier(plan?'future':'now',pasMedia,{id,boutique:draft.boutique});
@@ -10873,6 +10894,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       else if(c==='aud'){ N.aud=v; N.note=''; }
       else if(c==='mode'){ N.mode=v; return aller('duration'); }
       else if(c==='dur'){ N.dur=+v; return aller('publish'); }
+      else if(c==='son') N.son=N.son===v?'':v;
       else return;
       peindre();
     });
@@ -10882,6 +10904,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       const f=e.target.closest('[data-nsi]'); if(!f||N.occupe) return;
       const k=f.dataset.nsi;
       if(k==='mot') N.mot=f.value;
+      else if(k==='son'){ N.son=f.value; p.querySelectorAll('[data-ns="son"]').forEach(b=>{ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); }); }
       else if(k==='place') N.place=f.value;
       else if(k==='adr') modifierAdresse(p,f.value);
       else if(k==='date'||k==='time'||k==='dur'){

@@ -43,7 +43,7 @@ try{
            return {ok:true,period:b.p_period,items:l,total:l.length,has_more:false,next_offset:l.length,as_of:new Date(now).toISOString()}; },
          spot_get:b=>({ok:true,spot:sp(b.p_id)}),
          spot_passes_for:{ok:true,items:[{pseudo:'nia',code:'AB23CD'}]},
-         spot_remove:{ok:true},
+         spot_remove:{ok:true}, spot_sound_set:{ok:true},
          spot_create_audience:b=>MOMENT.test('moments/'+b.p_video)?{ok:true,id:'sp9',audience:b.p_audience}:{ok:false,why:'video'},
          spot_schedule_audience:{ok:true,id:'sp10',audience:'private'},
          spot_box_set:{ok:true}}});
@@ -241,6 +241,11 @@ try{
   await ns.locator('[data-ns="dur"][data-v="90"]').click();
   ok(await etape(pg)==='publish'&&await ns.locator('[data-ns="go"]').textContent()==='I will be here',
     nom+' · le récapitulatif précède la publication');
+  await ns.locator('[data-nsi="mot"]').fill('bring water');
+  await ns.locator('[data-ns="son"][data-v="Jazz"]').click();
+  ok(await ns.locator('[data-ns="son"][aria-pressed="true"]').textContent()==='Jazz'&&await ns.locator('[data-nsi="mot"]').inputValue()==='bring water',nom+' · ce qui passe là-bas, en un tap, sans perdre le mot');
+  await ns.locator('[data-nsi="son"]').fill('  Bossa   nova ');
+  ok(!await ns.locator('[data-ns="son"][aria-pressed="true"]').count(),nom+' · ou en un mot à soi');
   await pg.screenshot({path:OUT+'/club_prise_'+(tel?'tel':'ordi')+'.png'});
   await ns.locator('[data-ns="go"]').click();
   await ns.waitFor({state:'hidden'});
@@ -249,6 +254,7 @@ try{
     &&sc.body.p_duration_min===90&&sc.body.p_place==='the old court'&&sc.body.p_city==='Porto',
     nom+' · la publication utilise la Habit, la durée, le point et l’audience Club');
   ok(log.rpc.some(r=>r.name==='spot_box_set'),nom+' · le spot publie sa box complète');
+  ok(JSON.stringify(log.rpc.filter(r=>r.name==='spot_sound_set').map(r=>r.body))===JSON.stringify([{p_spot:'sp10',p_sound:'Bossa nova'}]),nom+' · et son son');
 
   // Le Club garde les trois temps après la publication.
   await pg.waitForTimeout(700);

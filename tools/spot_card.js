@@ -33,4 +33,6 @@ function zoomSpot(b){
   b.setAttribute('aria-label',on?'Smaller':'Bigger');
   b.querySelector('path').setAttribute('d','M15 15l6 6M7.5 10h5'+(on?'':'M10 7.5v5'));
 }
+/* LE SON D'UN SPOT : un mot choisi par son auteur, jamais un lecteur. */
+const sonSpot=son=>'<span class="son"><svg viewBox="0 0 14 12" aria-hidden="true"><rect width="2" height="12"/><rect x="4" width="2" height="12"/><rect x="8" width="2" height="12"/><rect x="12" width="2" height="12"/></svg><span>'+esc(son)+'</span></span>';
 /* ══ fin LES COMMANDES D'UN SPOT ══ */

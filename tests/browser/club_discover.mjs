@@ -1,5 +1,5 @@
-// CLUB — le Discover de figher.club : le réseau social par l'action, en cinq écrans et une seule Terre (moteur `tools/discover.*`
-// copié). Il accueille la première visite, puis START l'ouvre. Base simulée. LANCER : node club_discover.mjs
+// CLUB — le front de figher.club : « Don't stay in your place », puis Intentional Action, Time, Place, People, une seule Terre (moteur `tools/discover.*`
+// copié). Il accueille chaque visite sans compte, puis START l'ouvre. Base simulée. LANCER : node club_discover.mjs
 import {launch,page,ok} from './harness.mjs';
 const browser=await launch();const origin='https://www.figher.club';
 const RPC={club_spots:{ok:true,items:[],spots:[],total:0,period:'now'},space_habits:{ok:true,habits:[]},sso_epoch:0,spot_rules:{ok:true},
@@ -24,12 +24,14 @@ try{
     await pg.keyboard.press('Escape');await pg.locator('#cd').waitFor({state:'hidden'});
   } else ok(!(await E(pg)).ouvert&&!log.rpc.some(x=>x.name==='club_vitrine'),nom+' · un membre n’a ni Discover imposé ni vitrine');
   await pg.click('#club-disc');await pg.waitForTimeout(700);
-  await pg.waitForFunction(()=>document.querySelector('#cd .dc-h').textContent.endsWith('by action.'));   /* le titre s'écrit lettre à lettre */
+  await pg.waitForFunction(()=>document.querySelector('#cd .dc-h').textContent.endsWith('in your place.'));   /* le titre s'écrit lettre à lettre */
   let d=await E(pg);
   const v=await pg.evaluate(()=>{const h=document.getElementById('cd'),r=h.getBoundingClientRect();return {plein:r.width===innerWidth&&r.height===innerHeight,fond:getComputedStyle(h).backgroundColor,
-    titres:[...h.querySelectorAll('.dc-s')].map(s=>[s.querySelector('.dc-h').textContent.replace('networkby','network by').trim(),s.querySelector('.dc-p').textContent.trim()].join(' '))};});
+    titres:[...h.querySelectorAll('.dc-s')].map(s=>[s.querySelector('.dc-h').textContent.replace('stayin','stay in').trim(),s.querySelector('.dc-p').textContent.trim()].join(' '))};});
   ok(d.ouvert&&d.n===5&&v.plein&&v.fond==='rgb(0, 0, 0)',nom+' · cinq écrans noirs, plein écran');
-  ok(v.titres.map(t=>t.slice(0,20)).join('|')==='The social network b|The right spot. Ever|The right people. Th|The right action. A |Your turn. Free. All',nom+' · le bon spot, les bonnes personnes, la bonne action → '+v.titres.join(' / '));
+  ok(v.titres.map(t=>t.slice(0,18)).join('|')==='Don’t stay in your|Intentional Action|Time. Now, or when|Place. Every place|People. They live ',nom+' · ne pas rester en place, puis les quatre mots → '+v.titres.join(' / '));
+  const quatre=()=>pg.locator('.cd-quatre button').evaluateAll(l=>l.map(b=>[b.textContent,b.className,+getComputedStyle(b).opacity,b.getBoundingClientRect().left>=0&&b.getBoundingClientRect().right<=innerWidth]));
+  ok(JSON.stringify(await quatre())===JSON.stringify(['Intentional Action','Time','Place','People'].map(m=>[m,'',1,true])),nom+' · les quatre mots sont là dès l’arrivée, tous allumés');
   ok(d.porte===(session?'Find my Spot':'Connect with my TOTEHM'),nom+' · la porte sous chaque écran : « '+d.porte+' »');
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('cd-cta'),'::before').clipPath.startsWith('path(evenodd,'));
   ok(await pg.locator('#cd-cta').evaluate(b=>{
@@ -39,15 +41,17 @@ try{
   /* LA TERRE : une seule, du premier écran à la ronde. Elle est peinte, et elle bouge d'un écran à l'autre. */
   const peau=()=>pg.evaluate(()=>{const c=document.getElementById('cd-ciel'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,s=0;for(let i=0;i<d.length;i+=4*37)if(d[i+2]>120){n++;s=(s*31+i)|0;}return {n,s};});
   const p0=await peau();
-  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(2300);
-  const p1=await peau();
-  ok((await E(pg)).i===1&&p0.n>40&&p1.n>40&&p0.s!==p1.s&&/^\d+\.\d+° [NS] +\d+\.\d+° [EW]$/.test(await pg.locator('#cd-coord').textContent()),nom+' · ↓ : la Terre s’approche d’un lieu et donne ses coordonnées');
-  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(800);
   await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1500);
-  ok(await pg.locator('#cd-box .habit .v-name').isVisible()&&await pg.locator('#cd-box .v-name').textContent()==='Run at sunrise',nom+' · l’action est une box native');
+  ok(await pg.locator('#cd-box .habit .v-name').isVisible()&&await pg.locator('#cd-box .v-name').textContent()==='Run at sunrise'
+    &&(await quatre()).filter(m=>m[1]==='is-on').map(m=>m[0]).join()==='Intentional Action',nom+' · ↓ : l’Action est une box native, son mot reste allumé');
+  await pg.locator('.cd-quatre button',{hasText:'Time'}).click();await pg.waitForTimeout(2300);
+  const p1=await peau(), ici=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit'}), h=await pg.locator('.dc-o[data-o="2"] .cd-coord').textContent();
+  ok((await E(pg)).i===2&&p0.n>40&&p1.n>20&&p0.s!==p1.s&&[0,6e4].some(d=>h==='Lisbon   '+ici.format(new Date(Date.now()-d))),nom+' · Time : le mot mène à la Terre d’en ce moment et à l’heure de la ville → '+h);
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(2300);
+  ok(/^\d+\.\d+° [NS] +\d+\.\d+° [EW]Afro house$/.test(await pg.locator('.dc-o[data-o="3"] .cd-coord').textContent()),nom+' · Place : un point, et ce qui y passe');
   await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1800);
-  const fin=await pg.evaluate(()=>{const r=document.querySelector('#cd-ronde .tl-add').getBoundingClientRect(),c=document.getElementById('cd-cta').getBoundingClientRect();return {rond:Math.abs(r.width-r.height)<1&&r.width>90,libre:r.bottom<c.top,tw:document.querySelectorAll('#cd .dc-s.is-on .tw').length};});
-  ok((await E(pg)).i===4&&fin.rond&&fin.libre&&fin.tw===1,nom+' · la Terre devient la ronde qui ajoute un spot ; le mot TOTEHM est la pièce '+JSON.stringify(fin));
+  const fin=await pg.evaluate(()=>{const s=document.querySelector('#cd .dc-s.is-on'),p=s.querySelector('.dc-p').getBoundingClientRect(),c=document.getElementById('cd-cta').getBoundingClientRect();return {libre:p.bottom<c.top,tw:s.querySelectorAll('.tw').length};});
+  ok((await E(pg)).i===4&&fin.libre&&fin.tw===1,nom+' · People : gratuit, avec un TOTEHM ; le mot est la pièce '+JSON.stringify(fin));
   await pg.keyboard.press('Escape');await pg.waitForTimeout(600);
   ok(await pg.evaluate(()=>!window.__totehm_club_discover().ouvert&&document.getElementById('cd').hidden),nom+' · Échap referme');
   ok(!log.errors.some(e=>e.startsWith('pageerror')),nom+' · aucune erreur');

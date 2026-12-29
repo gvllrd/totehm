@@ -6,7 +6,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 const sp=(id,de,a,extra={})=>({id,habit:'Run the hill',intentions:['fight'],freq:'every_morning',visibility:'shared',mode:'social',creator:'nia',mine:false,city:'Lisbon',audience:'figher',
   starts_at:new Date(now+de*H).toISOString(),ends_at:new Date(now+a*H).toISOString(),duration_min:60,exact:{lat:38.73,lng:-9.15,place:'Jardim da Estrela, Lisbon'},
   habit_box:{name:'Run the hill',ints:['fight'],freq:'every_morning',objectives:[{text:'Move with friends'}],repulsions:[]},...extra});
-const PAR={past:[sp('hier',-26,-25,{exact:null,city:'Porto'})],now:[sp('nu',-1,1,{exact:{lat:38.722,lng:-9.139,place:'Miradouro da Graça'}}),sp('photo',-1,1,{photo:'u/p.jpg'})],future:[sp('demain',24,25)]};
+const PAR={past:[sp('hier',-26,-25,{exact:null,city:'Porto'})],now:[sp('nu',-1,1,{exact:{lat:38.722,lng:-9.139,place:'Miradouro da Graça'}}),sp('photo',-1,1,{photo:'u/p.jpg',sound:'Afro <house>'})],future:[sp('demain',24,25)]};
 const club=vide=>({sso_epoch:1,space_habits:{ok:true,habits:[]},spot_rules:{ok:true},figher_access:{signed_in:true,member:!vide,needs:vide?['totehm']:[]},
   club_spots:b=>{const l=vide?[]:PAR[b.p_period]||[];return {ok:true,period:b.p_period,items:l,total:l.length,has_more:false,next_offset:l.length,as_of:new Date(now).toISOString()};}});
 const villes=pg=>pg.route('**/cities.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({cities:[['Lisbon',38.7223,-9.1393,1,'PT'],['Porto',41.15,-8.61,1,'PT']]})}));
@@ -25,6 +25,7 @@ try{
   const l=await a.evaluate(e=>({nom:e.querySelector('.dt-nom').textContent,ou:e.querySelector('.dt-ou').textContent,box:!!e.querySelector('.dt-lieu .habit .v-name'),go:e.querySelector('.dt-lieu [data-go]').textContent,
     dedans:[...e.querySelectorAll('.dt-lieu>*:not([hidden])')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>90&&r.bottom<=innerHeight;}),info:getComputedStyle(e.querySelector('.dt-info')).visibility}));
   ok(l.nom==='Jardim da Estrela'&&/^Lisbon · .+ · until \d\d:\d\d$/.test(l.ou)&&l.box&&l.go==='Go there'&&l.dedans&&l.info==='hidden',nom+' · le lieu d’abord : où, quand, la box native, y aller → '+JSON.stringify(l));
+  ok(await a.locator('.dt-lieu .dt-son').innerText()==='Afro <house>',nom+' · le son qui passe dans ce lieu, tel qu’il est écrit');
   const chevauche=await pg.evaluate(()=>{const b=document.querySelector('.dt-s:not([inert]) .dt-lieu .btn').getBoundingClientRect(),s=document.querySelector('.dt-suite').getBoundingClientRect();return b.right>s.left;});
   ok(!chevauche&&await pg.evaluate(()=>history.length)===avant,nom+' · le chevron reste à côté ; l’arrivée ne laisse aucune étape dans l’historique');
   await pg.screenshot({path:OUT+'/club_shorts_'+viewport.width+'.png'});
