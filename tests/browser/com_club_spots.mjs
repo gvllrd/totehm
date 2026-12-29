@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir,unlink} from 'node:fs/promises';
 import {join} from 'node:path';
-import {launch,page} from './harness.mjs';
+import {launch,page,auRadar} from './harness.mjs';
 import {fixtureSpots,PHOTO,POSITION} from './fixtures/com_club_spots.mjs';
 
 const sortie=process.argv[2];
@@ -65,14 +65,15 @@ try{
      await pg.waitForSelector('body.member'); await agir(pg.locator('#lvn-up')); await fixe(pg);
      await pg.waitForFunction(()=>window.__totehm_rdr().club.items===3);
    }else{
-     await pg.waitForFunction(()=>window.__totehm_club?.().signed_in&&window.__totehm_club().radar.points===3);
+     await auRadar(pg);
+     await pg.waitForFunction(()=>window.__totehm_club().signed_in&&window.__totehm_club().radar.points===3);
      assert.equal(await pg.locator('#club-search').count(),0);
      assert(await pg.locator('#member .mc-piece').count()||await pg.locator('#member.mc.is-in').isVisible());
    }
    const mode=pg.locator(com?'#rdr-m-sel':'#rdr-select');
    const refine=pg.locator('#rdr-flt [data-f="sf"]');
    const loc=pg.locator(com?'#rdr-locate':'#rdr-here');
-   const plus=pg.getByRole('button',{name:'Add Spots to Grind',exact:true});
+   const plus=pg.getByRole('button',{name:'Add a spot to grind',exact:true});
    const mesure=async n=>{
      const b=await n.boundingBox(); assert(b); return [b.x,b.y,b.width,b.height].map(Math.round);
    };
@@ -195,6 +196,7 @@ try{
        const tuile=pg.locator('#rdr-g-f .tl[data-cle="'+(com?'sp:':'')+id+'"]');
        const design=await styleDate(tuile.locator('.tl-time'));
        await agir(tuile);
+       if(!com&&id==='past') await agir(pg.locator('#detail [data-media-sel]'));   /* [Info] reste déplié ensuite */
        const carte=pg.locator(com?'#rdr-sh .lsh[data-lsh-k="sp:'+id+'"]':'#detail .dt-s[data-cle="'+id+'"]');
        const bloc=carte.locator('.spot-data'), badge=bloc.locator('.is-st[data-time="'+temps+'"]');
        await badge.waitFor();
@@ -335,8 +337,10 @@ try{
   }
   const {com,club}=mesures;
   for(const cle of ['carte','select','filtre','grille','losange']){
-    const valeurs=com[cle].flat();
-    assert(club[cle].flat().every((v,i)=>Math.abs(v-valeurs[i])<=1),nom+' · '+cle);
+    /* Mêmes commandes : le Club les descend de 66 px, sous son coin membre. Sa ronde du Radar est plus petite : elle laisse le cadran respirer. */
+    const valeurs=com[cle].flat(), court=height<=640&&height>width, y=cle==='filtre'&&court?44:['carte','filtre','grille'].includes(cle)?66:0;   /* petit téléphone : REFINE quitte le cadran */
+    if(cle==='carte'){ assert(club.carte[2]===club.carte[3]&&club.carte[2]<com.carte[2]&&club.carte[2]>=(court?84:90),nom+' · la ronde du Radar'); }
+    assert(club[cle].flat().slice(0,cle==='carte'?2:undefined).every((v,i)=>Math.abs(v-valeurs[i]-(i===1?y:0))<=1),nom+' · '+cle+' '+JSON.stringify([com[cle],club[cle]]));
   }
   if(complet) assert.deepEqual(club.position,com.position,nom+' · localisation');
   console.log('PASS '+nom+' '+width+' × '+height+' · '+JSON.stringify(mesures));

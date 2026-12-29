@@ -1,6 +1,6 @@
 // Présentation du Club sur téléphone et ordinateur, lecture vidéo dans une fiche et envoi Bunny ou moments.
 // Tout est simulé (comptes, RPC, Bunny, stockage) : aucune écriture en production. LANCER : node club_v2.mjs /tmp
-import fs from 'node:fs'; import {launch,page,ok} from './harness.mjs';
+import fs from 'node:fs'; import {launch,page,ok,auRadar} from './harness.mjs';
 const OUT=process.argv[2]||'/tmp'; fs.mkdirSync(OUT,{recursive:true});
 const VIDEO=new URL('./fixtures/spot_2s.webm',import.meta.url).pathname;
 const origin='https://www.figher.club', now=Date.now();
@@ -29,6 +29,7 @@ try{
     await pg.goto(origin+'/'); await pg.waitForFunction(()=>window.__totehm_club?.().club.lu,null,{timeout:12000}); await pg.waitForTimeout(800);
     const m=await boite(pg,'#member'), s=await boite(pg,'#rdr-mode');
     const qui=session?'connecté':'déconnecté';
+    if(session) await auRadar(pg); else { await pg.keyboard.press('Escape'); await pg.locator('#cd').waitFor({state:'hidden'}); }
     if(!session) ok(!lus.length&&await pg.evaluate(()=>window.__totehm_club().located),
       'téléphone déconnecté · localisation automatique avec la vitrine du Radar');
     /* 12/11 — le TOTEHM central du haut est parti (Wah) : il reste le coin membre et la bascule. */
@@ -37,8 +38,6 @@ try{
       &&!(await pg.evaluate(()=>!!document.getElementById('club-logo'))),
        'téléphone '+qui+' · le coin membre reste en haut et SELECT se centre en bas');
     if(!session){
-      if(await pg.locator('#cd').isVisible()) await pg.keyboard.press('Escape');
-      await pg.locator('#cd').waitFor({state:'hidden'});
       await pg.click('#rdr-select');
       await pg.locator('#terms').waitFor({state:'hidden'});
       ok(await pg.locator('#rdr-mode').isVisible(),'Grid masque les conditions et garde SELECT');
@@ -62,12 +61,12 @@ try{
           return {status:204,headers:{...cors,'upload-offset':String(n)}}; }
         return {status:204,headers:cors}; }});
     await pg.route('**/cities.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({cities:[['Lisbon',38.7223,-9.1393,1,'PT']]})}));
-    await pg.goto(origin+'/'); await pg.waitForFunction(()=>window.__totehm_club?.().club.lu,null,{timeout:12000}); await pg.waitForTimeout(1200);
+    await pg.goto(origin+'/'); await auRadar(pg); await pg.waitForTimeout(600);
     const d0=await pg.evaluate(()=>window.__totehm_club());
     ok(d0.located&&d0.ou==='world'&&d0.radar.points===3&&new Set(appels.map(a=>a.p_period)).size===3,
-       nom+' · le Radar se centre à l’arrivée avec les spots des trois temps');
-    ok(!await pg.locator('#rdr-list').isVisible() && await pg.locator('#rdr-mode').isVisible(),
-       nom+' · SELECT reste disponible sous le Radar');
+       nom+' · le Radar se centre, derrière les Shorts, avec les spots des trois temps');
+    ok(await pg.locator('#rdr-mode').isVisible() && await pg.locator('#club-shorts').isVisible(),
+       nom+' · SELECT et Shorts restent disponibles sous le Radar');
 
     await pg.click('#rdr-select');
     const premier=pg.locator('#rdr-g-f .tl[data-cle="loin"]');
@@ -85,7 +84,7 @@ try{
       await glisse('touchEnd');
     }else await pg.keyboard.press('ArrowUp');
     await fiche.locator('.dt-s[data-cle="photo"]:not([inert])').waitFor();
-    ok(await fiche.locator('.dt-s:not([inert]) .v-name').textContent()==='Read in the park'
+    ok(await fiche.locator('.dt-s:not([inert]) .dt-lieu .v-name').textContent()==='Read in the park'
       &&await fiche.locator('video[data-bunny]').count()===0,
       nom+' · le flux vertical passe au spot voisin et libère la vidéo précédente');
     await fiche.getByRole('button',{name:'Close',exact:true}).click();
@@ -113,9 +112,11 @@ try{
     await pg.route('**/cities.json',r=>r.fulfill({status:200,contentType:'application/json',
       body:JSON.stringify({cities:[['Lisbon',38.7223,-9.1393,1,'PT']]})}));
     await pg.goto(origin+'/');
-    const premier=id=>pg.waitForFunction(x=>document.querySelector('#rdr-list .rl')?.dataset.cle===x,id,{timeout:6000});
+    const premier=id=>pg.waitForFunction(x=>window.__totehm_club?.().premier===x,id,{timeout:6000});
+    await auRadar(pg);
     await premier('pres');
-    ok(await pg.evaluate(()=>window.suivis===1),'le Radar n’a qu’un suivi GPS actif');
+    await pg.waitForFunction(()=>window.suivis===1);
+    ok(true,'le Radar n’a qu’un suivi GPS actif');
     await ctx.setGeolocation({latitude:38.8,longitude:-9.2});
     await premier('loin');
     ok(appels.length===3&&appels.every(a=>a.p_lat===null&&a.p_lng===null),
@@ -144,7 +145,7 @@ try{
 
     for(const viewport of [{width:320,height:568},{width:667,height:375}]){
       await pg.setViewportSize(viewport);
-      const controles=['#rdr-select','#club-disc','#rdr-flt button','#rdr-here','#rdr-plus .tl-add'];
+      const controles=['#rdr-select','#club-disc','#rdr-flt button','#rdr-here','#rdr-plus .tl-add','#club-shorts'];
       await pg.waitForFunction(selecteurs=>selecteurs.every(selecteur=>{
         const bouton=document.querySelector(selecteur), r=bouton.getBoundingClientRect();
         return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
@@ -152,7 +153,7 @@ try{
       }),controles);
       const zones=await Promise.all(controles.map(selecteur=>boite(pg,selecteur)));
       ok(zones.every((zone,i)=>zones.slice(i+1).every(autre=>!croise(zone,autre))),
-        viewport.width+' × '+viewport.height+' · les cinq commandes du Club sont accessibles et distinctes');
+        viewport.width+' × '+viewport.height+' · les six commandes du Club sont accessibles et distinctes');
     }
     ok(!erreurs(log).length,'suivi et formats compacts · aucune erreur');
     await ctx.close();
@@ -161,7 +162,7 @@ try{
   { const appels=[];
     const {pg,log}=await page(browser,{dir:'club',origin,tables:{profiles:[{pseudo:'wahigher'}]},rpc:rpcs(appels,true),
       functions:{'create-bunny-upload':{available:false},'bunny-video':{clips:[]}}});
-    await pg.goto(origin+'/'); await pg.waitForFunction(()=>window.__totehm_club?.().club.lu,null,{timeout:12000}); await pg.waitForTimeout(1200);
+    await pg.goto(origin+'/'); await auRadar(pg);
     await pg.click('#rdr-flt [data-f="sf"]');
     await pg.click('#rdr-sf [data-sf="etape"][data-v="where"]');
     const demande=pg.waitForResponse(r=>r.url().endsWith('/club_spots')&&r.request().postDataJSON().p_filters.scope==='near');

@@ -122,3 +122,9 @@ export async function page(browser, { dir, origin, rpc = {}, tables = {}, functi
 }
 export const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if(!c) process.exitCode = 1; };
 
+/* figher.club s'ouvre sur les Shorts : un test qui part du Radar les referme d'abord, comme le membre. */
+export async function auRadar(pg){
+  await pg.waitForFunction(()=>window.__totehm_club?.().accueil,null,{timeout:12000});
+  await pg.locator('#detail [data-close]').click();
+  await pg.locator('#detail').waitFor({state:'hidden'});
+}

@@ -1,7 +1,7 @@
-// Radar et Grid ouvrent un Short. Le Club partage la prise de spot de Totehm.
+// Les Shorts refermés, Radar et Grid ouvrent un Short. Le Club partage la prise de spot de Totehm.
 // Le rail Refine garde les Habits personnelles, puis les autres critères. La prise reste disponible depuis la grille.
 // Tout est simulé (comptes, RPC, stockage, géocodeur) : aucune écriture en production. LANCER : node club_spots.mjs /tmp
-import fs from 'node:fs'; import {launch,page,ok} from './harness.mjs';
+import fs from 'node:fs'; import {launch,page,ok,auRadar} from './harness.mjs';
 const OUT=process.argv[2]||'/tmp'; fs.mkdirSync(OUT,{recursive:true});
 const browser=await launch(); const origin='https://www.figher.club'; const now=Date.now();
 const UID='11111111-1111-4111-8111-111111111111';
@@ -51,15 +51,14 @@ try{
   await pg.route('**/cities.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(VILLES)}));
   await pg.route('**nominatim.openstreetmap.org/**',r=>{geocodes++;r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(ADRESSES)});});
   await pg.goto(origin+'/');
-  await pg.waitForFunction(()=>window.__totehm_club?.().signed_in,null,{timeout:12000});
-  await pg.waitForTimeout(1200);
+  await auRadar(pg);
 
   // ══ 1 · LA PAGE ══
   const s0=await etat(pg);
   const radar=await pg.locator('#canvas').boundingBox();
   ok(s0.mode==='radar'&&s0.club.items===2&&s0.radar.points===2&&s0.located&&s0.club.pers.length===3
      &&radar.y===0&&radar.height===vp.height&&!await pg.locator('#v-shorts').count(),
-     nom+' · Radar plein écran par défaut : position automatique et spots des trois temps');
+     nom+' · derrière les Shorts, le Radar plein écran : position automatique et spots des trois temps');
   const nu=await pg.evaluate(()=>({joy:!!document.getElementById('joy'), about:!!document.getElementById('space-about'),
     quoi:/what is a spot/i.test(document.body.innerText), titre:!!document.getElementById('club-title'),
     /* 12/11 (Wah) : « tu peux enlever le totehm central en haut, il ne sert à rien » — le coin membre
@@ -257,7 +256,9 @@ try{
   await pg.$eval('#rdr-g-f .tl[data-cle="a"]',e=>e.click());
   await pg.waitForFunction(()=>window.__totehm_club().detail,null,{timeout:6000}).catch(()=>{});
   await pg.waitForTimeout(400);
-  const actif=pg.locator('#detail .dt-s:not([inert])');
+  const actif=pg.locator('#detail .dt-s:not([inert])'), sel=pg.locator('#detail [data-media-sel]');
+  ok(await actif.locator('.dt-lieu').isVisible()&&!await actif.locator('.dt-info').isVisible(),nom+' · un Short montre le lieu d’abord, ses détails attendent [Info]');
+  await sel.click(); await pg.waitForTimeout(350);
   const d=await actif.evaluate(e=>({id:e.dataset.cle,h:e.clientHeight,keys:[...e.querySelectorAll('.spot-key')].map(x=>x.textContent),
     comment:e.querySelector('.sd-say').textContent}));
   ok(d.id==='a'&&d.h===vp.height&&d.keys.join('|')==='go|share|passes|delete'&&d.comment==='first line\nsecond line',
@@ -280,13 +281,12 @@ try{
     return {croix:getComputedStyle(x,'::before').boxShadow, perfo:k.classList.contains('paper-ticket'), rond:getComputedStyle(k).borderRadius};});
   ok(/116, 49, 105/.test(forme.croix)&&!forme.perfo&&forme.rond==='50%',nom+' · croix à l’ombre rouge-violet, touches du spot rondes → '+JSON.stringify(forme));
   const info=()=>actif.evaluate(e=>getComputedStyle(e.querySelector('.dt-info')).visibility);
-  const sel=pg.locator('#detail [data-media-sel]');
   const pos=await sel.evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<2&&r.top<110;});
   await sel.click(); await pg.waitForTimeout(350);
   const cache=await info();
   await sel.click(); await pg.waitForTimeout(350);
   ok(pos&&cache==='hidden'&&await info()==='visible'&&await sel.getAttribute('aria-pressed')==='true',
-     nom+' · [Info] en haut au centre : le média seul, puis toutes les infos à nouveau');
+     nom+' · [Info] en haut au centre : le lieu seul, puis toutes les infos à nouveau');
   /* 12/11 (Wah) — ON ABAISSE LA FEUILLE : le trait en haut tient le geste à lui seul ; descendue d'un
      tiers de sa hauteur, elle s'en va, et elle ne laisse aucun `--dy` posé. */
   const g0=await pg.evaluate(()=>{const g=document.querySelector('#detail .dt-grab'),c=getComputedStyle(g),r=g.getBoundingClientRect();
@@ -328,6 +328,7 @@ try{
       club_spots:{ok:true,items:[lien],total:1,has_more:false,next_offset:1,as_of:new Date(now).toISOString()},
       spot_pass_mine:{ok:false,why:'not_subscriber'}}});
   await pg.goto(origin+'/?spot='+lien.id);
+  await pg.locator('#detail [data-media-sel]').click();
   await pg.locator('[data-pass]:visible').first().click();
   await pg.waitForSelector('#spass:not([hidden]) [data-sp="abo"]');
   ok(/Subscribe to kai/.test(await pg.locator('#spass').innerText()),nom+' · sans abonnement, la feuille du pass porte [Subscribe]');

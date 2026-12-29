@@ -159,7 +159,8 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(:active,.is-press,.is-tap) .k2k{
   transform:translateY(3px);filter:brightness(1.35);box-shadow:0 1px 5px -1px var(--key-color);transition-duration:.04s}
 :where(body:not(.club-front),#rdr-mode,#rdr-flt) .k2r.is-select:is(.is-press,.is-tap) .k2l{color:#fff}
-#rdr-flt{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:var(--spot-flt-z,4);
+/* `--spot-haut` : ce qu'une page garde au-dessus des commandes (le coin membre du Club) ; rien sur totehm.com. */
+#rdr-flt{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + var(--spot-haut,0px));z-index:var(--spot-flt-z,4);
   display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
 #rdr-flt .k2r{pointer-events:auto}
 #rdr-flt:has([aria-expanded="true"]){z-index:var(--spot-flt-open-z,9)}
@@ -177,23 +178,27 @@ button,input,textarea,select{font:inherit;color:inherit;color-scheme:dark}
 #rdr-plus .tl-add{pointer-events:auto}
 body.rdr-grid #rdr-plus{display:none}
 .spot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
-  padding:calc(max(10px,env(safe-area-inset-top)) + 111px) 6px calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 40px)}
+  padding:calc(max(12px,env(safe-area-inset-top)) + var(--spot-haut,0px) + 58px) 6px calc(var(--lvj-h,144px + max(12px,env(safe-area-inset-bottom))) + 40px)}
 #rdr-g-f .spot-grid{gap:14px;padding-inline:12px}
 @media(min-width:700px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
 @media(min-width:1200px){.spot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .spot-grid .tl{border-radius:50%}
-.spot-grid .tl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(90% 80% at 50% 6%,#c8c8e02b,#c8c8e00f 60%,#c8c8e008);
-  box-shadow:inset 0 1px 0 #ffffff24,0 18px 40px -18px var(--navy,#333366);outline:1px dashed rgba(255,255,255,.34);outline-offset:-9px;color:#fff;transition:filter .2s,outline-color .2s}
-.spot-grid .tl-add-plus{display:block;font:400 34px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);transform:translateY(-2px)}
-.spot-grid .tl-add-title{display:block;max-width:88%;font:italic 900 clamp(10px,1.35vw,15px)/1.12 'Montserrat',sans-serif;
-  text-align:center;letter-spacing:-.035em;text-wrap:balance;color:#f1f1f4}
-#rdr-g-f .spot-grid .tl-add-title{font-size:clamp(9px,2.4vw,13px);max-width:82%;line-height:1.08}
-.spot-grid .tl-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;filter:brightness(1.5)}
-@media(max-height:520px) and (orientation:landscape){
-  #rdr-plus .tl-add{width:min(100%,max(88px,100dvh - 151px));justify-self:start}
-}
+/* LA TOUCHE QUI AJOUTE : le TOTEHM a tourné si vite qu'il est devenu rond. Navy plein, le « + » à la place du T, ses mots dessous. */
+.spot-grid .tl-add{position:relative;display:block;border:0;padding:0;background:var(--navy,#333366);box-shadow:none;outline:0;color:#fff;transition:scale .22s ease,filter .2s}
+.spot-grid .tl-add-plus{position:absolute;inset:0;font-size:0}
+.spot-grid .tl-add-plus::before{content:"";position:absolute;left:35.52%;top:34.17%;width:29.67%;height:4.3%;background:#fff}
+.spot-grid .tl-add-plus::after{content:"";position:absolute;left:48.21%;top:21.43%;width:4.29%;height:29.77%;background:#fff}
+.spot-grid .tl-add-title{position:absolute;left:18%;right:17.3%;top:57%;font:400 clamp(12px,3.3vw,16px)/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);
+  letter-spacing:0;text-align:center;text-wrap:balance;color:#fff}
+.spot-grid .tl-add:is(:active,.is-press){scale:.97;filter:brightness(1.25)}
+.spot-grid .tl-add:focus-visible{outline:1px solid #fff;outline-offset:3px}
+/* Sur la carte et le Radar, elle reste petite, en haut à gauche : le lieu d'abord. */
+#rdr-plus.spot-grid{padding-top:calc(max(12px,env(safe-area-inset-top)) + var(--spot-haut,0px));padding-left:12px}
+#rdr-plus .tl-add{width:min(100%,132px)}
+#rdr-plus .tl-add-title{font-size:13px;line-height:1.2}
+@media(max-height:520px) and (orientation:landscape){#rdr-plus .tl-add{width:104px}}
 @media(hover:hover){
-  .spot-grid .tl-add:hover{outline-color:#fff;filter:brightness(1.3)}
+  .spot-grid .tl-add:hover{filter:brightness(1.18)}
   .spot-grid .tl:not(.tl-add){transition:transform .22s ease,box-shadow .22s ease}
   .spot-grid .tl:not(.tl-add):hover{transform:scale(1.06);z-index:2}
 }
@@ -205,14 +210,24 @@ body.rdr-grid #rdr-plus{display:none}
 @media(prefers-reduced-motion:reduce){.spot-location>img,.spot-location::before{transition:none}}
 /* ══ fin LES COMMANDES DE LA VUE SPOTS ══ */
 
-.club-front{--spot-flt-z:95;--spot-mode-z:95;--spot-add-z:93}
-#club-disc{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:max(12px,env(safe-area-inset-right));z-index:95;
+.club-front{--spot-haut:66px;--spot-flt-z:95;--spot-mode-z:95;--spot-add-z:93}
+#club-disc{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 66px);right:max(12px,env(safe-area-inset-right));z-index:95;
   min-width:48px;min-height:44px;padding:4px;justify-content:center;touch-action:manipulation}
 #rdr-say{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 102px);left:14px;right:14px;z-index:94;text-align:center;margin:0;
   font:400 14px/1.35 var(--say);color:#c3c3cc;text-shadow:0 0 8px #000,0 0 2px #000;text-wrap:balance;pointer-events:none}
-body:is(.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw) :is(#rdr-mode,#rdr-flt,#rdr-plus,#club-disc,#who,#rdr-say){
+body:is(.is-detail,.is-nspot,.is-sf,.is-dc) :is(#rdr-mode,#rdr-flt,#rdr-plus,#club-disc,#club-shorts,#who,#rdr-say){
   opacity:0;visibility:hidden;pointer-events:none}
-#cmp,#rdr-down,#rdr-list{display:none!important}
+#cmp{display:none!important}
+.club-front #rdr-plus .tl-add{width:96px}
+.club-front #rdr-plus .tl-add-title{font-size:11.5px;line-height:1.15}
+@media(max-height:640px) and (orientation:portrait){.club-front #rdr-plus .tl-add{width:86px}.club-front #rdr-flt{top:calc(max(12px,env(safe-area-inset-top)) + 44px)!important}}
+/* LE RETOUR AUX SHORTS : un mot, un chevron qui respire, là où le pouce attend. */
+#club-shorts{position:absolute;z-index:95;left:50%;translate:-50% 0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 34px);min-width:96px;min-height:56px;padding:6px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;box-shadow:none;cursor:pointer;color:#fff;font:400 15px/1.2 var(--say);touch-action:manipulation}
+#club-shorts svg{width:22px;height:22px;fill:none;stroke:#a3a3ad;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:dc-bob 1.6s ease-in-out infinite}
+#club-shorts:focus-visible{outline:1px solid #fff;outline-offset:3px;border-radius:12px}
+@media(max-height:520px) and (orientation:landscape){#club-shorts{bottom:12px}}   /* couché : dans l'axe de REFINE et SELECT, à côté du cadran */
+@media(prefers-reduced-motion:reduce){#club-shorts svg{animation:none}}
 
 /* ══ LES VUES — chacun DÉFILE librement sous l'en-tête ══ */
 .view{position:fixed;inset:0;z-index:10;visibility:hidden;opacity:0;transition:opacity .28s ease,visibility 0s .28s;
@@ -222,7 +237,7 @@ body:is(.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw) :is(#rdr-mode,#rdr-flt,#rdr-p
 /* ce qui défile passe SOUS l'en-tête : un fondu noir le garde lisible (la grille et la liste sous le radar) */
 body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(112px + var(--top));z-index:90;pointer-events:none;
   background:linear-gradient(#000 52%,rgba(0,0,0,0));opacity:0;transition:opacity .25s ease}
-body.rdr-grid::before,body.is-scrolled::before{opacity:1}
+body.rdr-grid::before{opacity:1}
 /* et sous la touche Radar · Grid, le même fondu : les tuiles descendent dans le noir */
 body::after{content:'';position:fixed;inset:auto 0 0;height:calc(234px + var(--bot));z-index:90;pointer-events:none;
   background:linear-gradient(#0000,#000d 46%,#000 78%);opacity:0;transition:opacity .25s ease}
@@ -262,20 +277,13 @@ body.rdr-grid::after{opacity:1}
 #rdr-map-note:empty{display:none}
 #radar-tools{display:contents}
 #radar-tools:not(.is-placed)>*{visibility:hidden}
-#cmp,#rdr-here,#rdr-down{position:absolute;z-index:5}
-#cmp,#rdr-down{translate:-50% 0}
+#cmp,#rdr-here{position:absolute;z-index:5}
+#cmp{translate:-50% 0}
 #cmp{text-align:center;white-space:nowrap;min-height:42px}
-#rdr-down{min-height:37px;white-space:nowrap;text-align:center}
 .empty{position:absolute;left:0;right:0;top:46%;padding:0 28px;text-align:center;font:400 16px/1.5 var(--say);color:#c3c3cc;text-wrap:balance}
 .empty::first-letter{text-transform:uppercase}
 @media(max-width:360px){.empty{padding:0 10px;font-size:14px;line-height:1.4}}
 /* SOUS LE RADAR : les spots autour de moi, du plus proche au plus loin */
-#rdr-list{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px calc(90px + var(--bot))}
-#rdr-list:empty{display:none}
-#rdr-list .sfl{width:min(92vw,520px)}
-.rl{width:min(92vw,520px);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rl .sdata{margin-top:4px}
-.rl:focus-visible{outline:1px solid #fff;outline-offset:3px}
 /* La grille suit le format circulaire des spots de Totehm. */
 .tl{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--s2);border-radius:50%;overflow:hidden;cursor:pointer;
   display:block;width:100%;text-align:left;-webkit-tap-highlight-color:transparent}
@@ -296,80 +304,6 @@ body.rdr-grid::after{opacity:1}
   align-items:center;text-align:center;gap:3px;max-width:75%}
 .tl:not(.tl-add) .tl-v{top:21%;right:16%}
 .tl:focus-visible{outline:1px solid #fff;outline-offset:3px}
-/* ══ LE JOYSTICK ET LA VUE DE DROITE — « What we want » : la grille → de totehm.com, avec les Visions de tout le monde.
-   Le manche, ses chevrons et leurs mots sont ceux de l'accueil de totehm.com (`#lvjoy`), à la même place. ══ */
-#cljoy{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:95;transform:translateX(-50%);
-  display:grid;grid-template-columns:26px 64px 26px;grid-template-rows:144px;gap:14px;align-items:center;justify-items:center;pointer-events:none}
-.cln{position:relative;width:26px;height:48px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;pointer-events:auto;
-  transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
-.cln svg{width:16px;height:16px;fill:none;stroke:#8f8fb0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.cln span{position:absolute;top:50%;translate:0 -50%;font:400 14px/1.2 var(--say);color:#a3a3ad;white-space:nowrap}
-#cln-lf span{right:calc(100% + 5px)}#cln-rt span{left:calc(100% + 5px)}
-.cln:disabled{opacity:0;pointer-events:none}
-.cln:focus-visible{outline:1px solid #fff;outline-offset:3px;border-radius:10px}
-#cljoy.vers-g #cln-lf,#cljoy.vers-d #cln-rt{filter:brightness(1.45)}
-@media(hover:hover){.cln:hover svg{filter:brightness(1.4)}.cln:hover span{color:#fff}}
-#clj-box{--k2j-d:64px;pointer-events:auto;-webkit-user-select:none;user-select:none}
-#clj-box .k2j-p .h{--c:var(--navy)}#clj-box .k2j-p .o{--c:var(--blue)}
-#clj-box .k2j-p i{top:50%}#clj-box .k2j-p .h{left:36%}#clj-box .k2j-p .o{left:64%}
-body:is(.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw) #cljoy{opacity:0;visibility:hidden;pointer-events:none}
-/* Les deux vues glissent l'une à la place de l'autre, comme sur totehm.com. */
-.view,#v-wants{transform:translateX(0)}
-.view{transition:opacity .28s ease,transform .42s var(--ease),visibility 0s .42s}
-.view.is-on{transition:opacity .28s ease,transform .42s var(--ease),visibility 0s}
-body.vue-wants :is(#v-radar,#v-grid){transform:translateX(-30%);opacity:0;visibility:hidden}
-body:not(.vue-wants) #v-wants{transform:translateX(30%)}
-body.vue-wants :is(#rdr-mode,#rdr-flt,#rdr-plus,#rdr-say,#terms){opacity:0;visibility:hidden;pointer-events:none}
-body.vue-wants::before,body.vue-wants::after{opacity:1}
-#v-wants{--perfo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E");z-index:12}
-#vw-t{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 64px);z-index:91;margin:0;text-align:center;font:400 21px/1.2 var(--say);color:#fff;pointer-events:none;transition:opacity .28s ease}
-body:not(.vue-wants) #vw-t,body:is(.is-dc,.is-vw) #vw-t{opacity:0;visibility:hidden}
-.vwg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
-  padding:calc(max(10px,env(safe-area-inset-top)) + 111px) 6px calc(196px + env(safe-area-inset-bottom))}
-@media(min-width:700px){.vwg{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
-@media(min-width:1200px){.vwg{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.vwt{position:relative;aspect-ratio:1;min-width:0;padding:0;border:0;background:none;color:#fff;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent}
-.vwt-ph,.vwt.is-add{-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
-.vwt-ph{position:absolute;inset:0;background:#0b0b0d}
-.vwt-ph::after{content:'';position:absolute;inset:0 0 62%;background:linear-gradient(#000a,#0000)}
-.vwt-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
-.vwt-ph img[src]{opacity:1}
-.vwt-v{position:absolute;z-index:1;top:14%;right:12%;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:#fff;filter:drop-shadow(0 1px 2px #000)}
-.vwt-n{position:absolute;z-index:1;top:11%;left:12%;max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 14px/1.3 var(--say);color:#fff;text-shadow:0 0 3px #000,0 0 9px #000}
-.vwt .habit{position:absolute;z-index:1;left:8px;right:22%;bottom:8px;min-height:0;box-shadow:0 5px 14px #0009}
-.vwt .v-name{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.habit.vw-box .h-body{background:var(--blue)}
-.vwt.is-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#ffffff0a;outline:1px dashed #ffffff4d;outline-offset:-9px}
-.vwt.is-add b{font:400 34px/1 var(--say);transform:translateY(-2px)}
-.vwt.is-add span{font:italic 900 clamp(11px,1.5vw,16px)/1.12 'Montserrat',sans-serif;letter-spacing:-.035em}
-.vwt:focus-visible{outline:1px solid #fff;outline-offset:2px}
-.vwt.is-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;background:#ffffff24}
-@media(hover:hover){.vwt.is-add:hover{background:#ffffff1a}.vwt:not(.is-add){transition:transform .22s ease,filter .22s ease}.vwt:not(.is-add):hover{transform:scale(1.06);z-index:2;filter:drop-shadow(0 12px 18px #000c)}}
-@media(max-height:500px) and (orientation:landscape){.cln span{display:none}body.vue-wants::after{content:none}
-  #vw-t{top:calc(max(10px,env(safe-area-inset-top)) + 14px)}.vwg{width:min(100% - 184px,1080px);padding-top:calc(max(10px,env(safe-area-inset-top)) + 56px)}}
-#vw-say{grid-column:1/-1;margin:22px auto 0;max-width:300px;text-align:center;text-wrap:balance;font:400 16px/1.45 var(--say);color:#c3c3cc}
-#vw-say:empty{display:none}
-/* Une Vision ouverte : l'image entière, sa box, son auteur ; la suivante est dessous. */
-#vw{position:fixed;inset:0;z-index:112;background:#000;visibility:hidden;transform:translateY(104%);transition:transform .32s var(--ease),visibility 0s .32s}
-#vw.is-open{visibility:visible;transform:none;transition:transform .32s var(--ease)}
-#vw .side-close{position:absolute;z-index:3;top:calc(12px + var(--top));right:12px}
-.vw-feed{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
-.vw-feed::-webkit-scrollbar{display:none}
-.vw-s{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;
-  padding:calc(68px + var(--top)) 14px calc(22px + var(--bot))}
-.vw-m{width:100%;height:100%;min-height:0;display:grid;place-items:center}
-.vw-m :is(img,video){max-width:100%;max-height:100%;min-height:0;object-fit:contain;display:block}
-.vw-i{width:min(100%,560px);display:grid;gap:12px}
-.vw-i .v-name{font-size:17px}
-.vw-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.vw-a .tname{min-height:44px}
-.vw-r{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.vw-r p{flex-basis:100%;margin:0;font:400 15px/1.4 var(--say);color:#ececf2}
-.vwt.is-rep{outline:1px solid var(--rep);outline-offset:-1px;background:color-mix(in srgb,var(--rep) 30%,#000)}
-@media(max-height:500px) and (orientation:landscape){.vw-s{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,300px);align-items:center;padding:14px 68px 14px 14px}.vw-i{max-height:100%;overflow-y:auto;scrollbar-width:none}}
-@media(prefers-reduced-motion:reduce){.view,.view.is-on,#v-wants,#vw,#vw.is-open,.vwt,.vwt-ph img,.cln{transition:none!important}}
-/* ══ fin WHAT WE WANT ══ */
-
 /* ══ LES PANNEAUX (Refine, prise) — ceux de la vue de droite de totehm.com : ancrés en HAUT, noirs, la lumière du TOTEHM
    qui descend du haut, une question par groupe, une case par réponse et son sens en petit dessous ══ */
 .sf{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;gap:9px;
@@ -605,12 +539,46 @@ a.sd-tag{color:#fff}
 /* Sous le média, la lumière de la Habit : navy, elle monte de sa box et s'éteint dans le noir. */
 .dt-s{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;
   background:radial-gradient(min(700px,140vw) 420px at 50% calc(100% - 130px - var(--bot)),color-mix(in srgb,var(--blue) 30%,transparent),color-mix(in srgb,var(--navy) 24%,transparent) 44%,transparent) no-repeat}
-#detail .portrait-media{position:absolute;inset:calc(60px + var(--top)) 0 calc(22px + var(--bot));aspect-ratio:auto;background:none}
-#detail .portrait-media :is(img,video){object-fit:contain;object-position:50% 0;background:none}
+/* Le média tient tout l'écran ; sur un écran large, il garde le format d'un téléphone, au centre. */
+#detail .portrait-media{position:absolute;inset:0;margin-inline:auto;width:min(100%,calc(100dvh * 9 / 16));aspect-ratio:auto;background:none}
+@media(max-aspect-ratio:4/5){#detail .portrait-media{width:100%}}
+#detail .portrait-media :is(img,video){object-fit:cover;object-position:50% 50%;background:none}
+#detail .portrait-media::after,.dt-terre+.dt-lieu::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#000a,#0000 17%),linear-gradient(#0000 42%,#0009 66%,#000e 86%,#000)}
+/* Sans média, le lieu se montre sur la Terre : une sphère perforée comme un TOTEHM, le point à la couleur du spot. */
+.dt-terre{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dt-terre+.dt-lieu::before{display:none}
+/* LE LIEU : ce qu'un Short dit d'abord. Où, quand, quelle Habit, et la touche pour y aller. */
+.dt-lieu{position:absolute;z-index:2;left:50%;bottom:calc(26px + var(--bot));transform:translateX(-50%);width:min(calc(100% - 40px),440px,max(300px,calc(100dvh * 9 / 16 - 40px)));
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;transition:opacity .22s ease,visibility 0s linear 0s}
+.dt-qui{display:flex;align-items:center;gap:12px;min-height:26px}
+#detail .dt-qui .by{color:#c3c3cc;font:400 14px/1.2 var(--say)}
+.dt-nom{margin:0;font:400 clamp(30px,8.6vw,42px)/1.06 var(--say);letter-spacing:-.012em;color:#fff;text-wrap:balance;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.06em}
+.dt-ou{margin:-4px 0 4px;font:400 15px/1.4 var(--say);color:#d0d0d8}
+.dt-lieu .habit{width:100%;margin:0}
+.dt-lieu .btn{margin-top:4px;min-width:148px}
+body:not(.media-nu) .dt-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+/* Téléphone couché : le lieu à gauche, son image à droite. */
+@media(max-height:520px) and (orientation:landscape){.dt-lieu{left:max(28px,env(safe-area-inset-left));transform:none;bottom:calc(20px + var(--bot));gap:9px;width:min(46%,400px)}.dt-nom{font-size:28px;-webkit-line-clamp:2}
+  #detail .portrait-media{margin-inline:auto 16%}}
+/* Le lieu suivant : un chevron, en face de la touche. Il se tait sur la dernière page et quand [Info] est déplié. */
+.dt-suite{position:absolute;z-index:4;left:50%;bottom:calc(27px + var(--bot));translate:calc(min(50vw - 20px,220px,max(150px,calc(50dvh * 9 / 16 - 20px))) - 44px) 0;
+  display:grid;place-items:center;width:44px;height:44px;border:0;background:none;box-shadow:none;cursor:pointer;color:#fff;touch-action:manipulation}
+.dt-suite svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:dc-bob 1.6s ease-in-out infinite}
+.dt-suite:focus-visible{outline:1px solid #fff;outline-offset:1px;border-radius:12px}
+#detail:has(.dt-fin:not([inert])) .dt-suite,body:not(.media-nu) .dt-suite,#detail:has(.dt-fin:not([inert])) .media-sel{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-height:520px) and (orientation:landscape){.dt-suite{left:auto;right:max(14px,env(safe-area-inset-right));translate:none;bottom:calc(20px + var(--bot))}}
+@media(prefers-reduced-motion:reduce){.dt-suite svg{animation:none}}
+#detail:focus{outline:0}
+/* LA DERNIÈRE PAGE : à toi. La ronde qui ajoute, seule. */
+.dt-fin{display:grid;place-items:center;background:none}
+.dt-fin .spot-grid{display:block;width:min(62vw,260px);padding:0;margin:0}
+#detail .dt-fin .tl-add{width:100%;aspect-ratio:1}
+#detail .dt-fin .tl-add-title{font-size:18px}
 .dt-info{position:absolute;left:50%;bottom:calc(20px + var(--bot));transform:translateX(-50%);
   width:min(calc(100% - 26px),520px);max-height:calc(100% - 90px - var(--top) - var(--bot));overflow:auto;
   scrollbar-width:thin;display:flex;flex-direction:column;gap:7px}
-.dt-s.is-nu .dt-info{bottom:50%;transform:translate(-50%,50%)}
 #detail .spot-data{margin:0}
 /* 02/12 (Wah) : les touches forment le LOSANGE d'une PlayStation, posé sur sa box ronde translucide, au-dessus du
    bloc noir et calé à droite (tools/spot_card.css) ; le bloc noir se DÉCOLLE un peu de la box Habit : 4 px au lieu des
@@ -636,7 +604,7 @@ body.media-nu #detail .dt-info{opacity:0;visibility:hidden;pointer-events:none;t
 @media(prefers-reduced-motion:reduce){.view,#detail{transition:none!important}}
 body.is-detail .view{filter:brightness(.36);pointer-events:none}
 /* « Simple terms of use » tout en bas ; une vue qui DÉFILE (la grille ou la liste sous la carte) l'efface. */
-body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+body.rdr-grid #terms{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 @media(hover:hover){#member:hover,#terms:hover,.sd-tag:hover,.note:hover,.v-sub:hover,.mg-l:hover,.by:hover,
   .empty:hover,#rdr-say:hover,#rdr-flt button:hover,#rdr-mode button:hover,.chip:hover,.ns-tag:hover,.ns-def:hover,.sfl:hover{color:#fff}}
 /* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
@@ -905,75 +873,23 @@ body.rdr-grid #terms,body.is-scrolled #terms{opacity:0;visibility:hidden;pointer
 #cd .cd-copy .tw{vertical-align:middle}
 #cd .cd-mark{position:absolute;top:calc(20px + var(--top));left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:9px;white-space:nowrap;margin:0;color:#c3c3cc;font:400 15px/1.2 var(--say);pointer-events:none}
 #cd .cd-mark img{width:18px;height:18px;flex:none}
-/* Dessiné sur 200, montré à 300 : le moteur le réduit au cadre de l'écran. */
-#cd .cd-cadran{width:300px;height:300px;margin:auto}
-#cd .cd-art{position:relative;width:200px;height:200px;isolation:isolate;transform:scale(1.5);transform-origin:0 0}
-#cd .cd-orbit{position:absolute;border:.7px solid #dfe3ff2e;border-radius:50%;transition:transform 1.05s cubic-bezier(.18,.86,.22,1),border-radius 1.05s ease,opacity .6s ease}
-#cd .cd-orbit-a{inset:13px;border:0;background:radial-gradient(closest-side,#17171f,#0a0a0e 62%,#11111b 90%,#232340)}
-#cd .cd-orbit-a::after{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;background:linear-gradient(150deg,#ffffff99,#4a4a55 18%,#24242c 46%,#8f9ad6 72%,#3a3a48);
-  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#cd .cd-orbit-b{inset:41px}
-#cd .cd-orbit-c{inset:69px}
-#cd .cd-axis{position:absolute;top:100px;left:12px;width:176px;border-top:.7px solid #dfe3ff14;transition:transform .9s ease,opacity .5s ease}
-#cd .cd-axis-y{transform:rotate(90deg)}
-#cd .cd-sweep{position:absolute;inset:13px;border-radius:50%;background:conic-gradient(from 0deg,transparent 288deg,#8f9ad612 322deg,#a0aae65c 359.4deg,transparent 360deg);animation:cd-scan 12s linear infinite;transition:opacity .6s ease,scale 1.05s cubic-bezier(.18,.86,.22,1)}
-#cd .cd-connections{position:absolute;inset:0;width:200px;height:200px;overflow:visible}
-#cd .cd-connections path{fill:none;stroke:#dfe3ff;stroke-width:.7;stroke-dasharray:120;stroke-dashoffset:120;opacity:0;transition:stroke-dashoffset 1.1s ease .14s,opacity .45s ease}
-#cd .cd-you{position:absolute;left:100px;top:100px;width:28px;height:28px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 6px #33336640,0 0 24px 3px #8f9ad666;transition:transform .9s cubic-bezier(.18,.86,.22,1),box-shadow .8s ease}
-#cd .cd-you img{display:block;width:28px;height:28px}
-#cd .cd-node{--spot:#378add;position:absolute;top:100px;left:100px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:0;border-radius:50%;background:var(--spot);box-shadow:0 0 14px 1px var(--spot);transform:translate(0,0);transition:transform 1.05s cubic-bezier(.18,.86,.22,1),opacity .6s ease,box-shadow .6s ease;z-index:2}
-#cd .cd-node-a{--spot:#e24b4a;transform:translate(-70px,-28px)}
-#cd .cd-node-b{--spot:#378add;transform:translate(64px,-40px)}
-#cd .cd-node-c{--spot:#1d9e75;transform:translate(34px,65px)}
-#cd .cd-node::before{content:'';position:absolute;inset:-6px;border:.8px solid var(--spot);border-radius:50%;opacity:.3;animation:cd-breathe 2.8s ease-in-out infinite}
-#cd .cd-node-b::before{animation-delay:-1s}
-#cd .cd-node-c::before{animation-delay:-2s}
-#cd .cd-tick{position:absolute;left:99.2px;top:95px;width:1.6px;height:11px;background:#fff;border-radius:1px;transform-origin:center 5px;opacity:0;transition:opacity .5s ease,transform .9s ease}
-#cd .cd-tick-a{transform:translate(-43px,-40px) rotate(-35deg)}
-#cd .cd-tick-b{transform:translate(45px,-32px) rotate(35deg)}
-#cd .cd-tick-c{transform:translate(0,64px) rotate(180deg)}
-#cd .cd-caption{position:absolute;bottom:-8px;left:0;right:0;font:400 10.5px/1.3 var(--say);text-align:center;color:#c3c3cc;transition:opacity .35s ease,transform .55s ease;opacity:0;transform:translateY(8px);pointer-events:none}
-#cd[data-i="0"] .cd-caption[data-for="0"],#cd[data-i="1"] .cd-caption[data-for="1"],#cd[data-i="2"] .cd-caption[data-for="2"],#cd[data-i="3"] .cd-caption[data-for="3"],#cd[data-i="4"] .cd-caption[data-for="4"],#cd[data-i="5"] .cd-caption[data-for="5"],#cd[data-i="6"] .cd-caption[data-for="6"]{opacity:1;transform:none;transition-delay:.48s}
-#cd[data-i="1"] .cd-node-a,#cd[data-i="2"] .cd-node-a{transform:translate(-52px,-42px)}
-#cd[data-i="1"] .cd-node-b,#cd[data-i="2"] .cd-node-b{transform:translate(60px,-30px)}
-#cd[data-i="1"] .cd-node-c,#cd[data-i="2"] .cd-node-c{transform:translate(4px,64px)}
-#cd[data-i="1"] .cd-connections path,#cd[data-i="2"] .cd-connections path{stroke-dashoffset:0;opacity:.55}
-#cd[data-i="2"] .cd-orbit-a{transform:scale(.83)}
-#cd[data-i="2"] .cd-sweep{scale:.83}   /* le faisceau tient dans son cadran */
-#cd[data-i="2"] .cd-orbit-b{transform:scale(1.18)}
-#cd[data-i="3"] .cd-orbit-a{transform:scale(.77) rotate(45deg);border-radius:23%}
-#cd[data-i="3"] .cd-orbit-b{transform:scale(.84) rotate(45deg);border-radius:30%}
-#cd[data-i="3"] .cd-orbit-c{opacity:.1}
-#cd[data-i="3"] .cd-sweep{opacity:0}
-#cd[data-i="3"] .cd-node-a{transform:translate(-45px,0)}
-#cd[data-i="3"] .cd-node-b{transform:translate(0,-49px)}
-#cd[data-i="3"] .cd-node-c{transform:translate(48px,28px)}
-#cd[data-i="3"] .cd-tick{opacity:.7}
-#cd[data-i="4"] .cd-node-a{transform:translate(-65px,-55px)}
-#cd[data-i="4"] .cd-node-b{transform:translate(64px,-19px)}
-#cd[data-i="4"] .cd-node-c{transform:translate(-28px,60px)}
-#cd[data-i="4"] .cd-orbit-a{transform:scale(1.05)}
-#cd[data-i="4"] .cd-sweep{scale:1.05}
-#cd[data-i="4"] .cd-orbit-b{transform:scale(1.1)}
-#cd[data-i="5"] .cd-node-a{transform:translate(-62px,-48px);opacity:.28}
-#cd[data-i="5"] .cd-node-b{transform:translate(50px,4px);background:#378add;box-shadow:0 0 20px #378add,0 0 36px rgba(55,138,221,.5)}
-#cd[data-i="5"] .cd-node-b::before{animation:cd-live 1.6s ease-out infinite;opacity:1}
-#cd[data-i="5"] .cd-node-c{transform:translate(-42px,60px);opacity:.26}
-#cd[data-i="5"] .cd-sweep{opacity:.32}
-#cd[data-i="6"] .cd-node-a{transform:translate(-22px,-23px)}
-#cd[data-i="6"] .cd-node-b{transform:translate(26px,-12px)}
-#cd[data-i="6"] .cd-node-c{transform:translate(0,32px)}
-#cd[data-i="6"] .cd-you{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 11px #33336640,0 0 40px 6px #8f9ad680}
-#cd[data-i="6"] .cd-orbit-a{transform:scale(.8);opacity:.45}
-#cd[data-i="6"] .cd-orbit-b{transform:scale(.7);opacity:.55}
-#cd[data-i="6"] .cd-sweep{opacity:0}
-@keyframes cd-scan{to{transform:rotate(360deg)}}
-@keyframes cd-breathe{0%,100%{transform:scale(.8);opacity:.16}50%{transform:scale(1.12);opacity:.48}}
-@keyframes cd-live{0%{transform:scale(.55);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+/* L'OBJET : la Terre du Club (`TERRE`), sur toute la page, derrière les mots. */
+#cd .cd-ciel{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#cd .cd-coord{margin:0;padding-top:calc(var(--dc-ill-h) * .34);font:400 13px/1.2 'Space Mono',monospace;letter-spacing:.06em;white-space:pre;text-align:center;color:#dfe3ff;opacity:0;transition:opacity .4s ease;
+  text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000,0 0 14px #000,0 0 20px #000}
+#cd .cd-coord.is-on{opacity:1}
+#cd .cd-box{width:max(100%,236px);max-width:300px;margin:auto;position:relative;left:50%;translate:-50% 0}
+#cd .cd-box .habit{margin:0;box-shadow:0 26px 60px -18px #8f9ad699}
+#cd .cd-ronde .spot-grid{display:block;width:min(200px,calc(var(--dc-ill-h) * .72));padding:0;margin:auto}
+#cd .cd-ronde .tl-add{width:100%;aspect-ratio:1;scale:.6;rotate:-540deg;opacity:0;box-shadow:0 0 80px -6px #8f9ad68c;transition:scale .9s cubic-bezier(.2,.8,.2,1),rotate 1s cubic-bezier(.2,.8,.2,1),opacity .45s ease}
+#cd[data-i="4"] .cd-ronde .tl-add{scale:1;rotate:0deg;opacity:1;transition-delay:.3s}
+#cd .cd-ciel{transition:opacity .5s ease}
+@media(max-height:520px){#cd .cd-ronde .tl-add-title{display:none}#cd .cd-ronde .tl-add-plus{translate:0 13.7%}}
+#cd[data-i="4"] .cd-ciel{opacity:0;transition:opacity .4s ease .5s}
 @media(max-width:600px){#cd .cd-copy{max-width:325px}}
 @media(max-height:700px){#cd{--dc-ill-h:clamp(118px,27dvh,186px)}}
 @media(max-height:570px){#cd{--dc-ill-h:clamp(96px,23dvh,132px)}#cd .cd-mark{top:14px}}
-@media(prefers-reduced-motion:reduce){#cd .cd-sweep,#cd .cd-node::before{animation:none}#cd :is(.cd-node,.cd-orbit,.cd-you,.cd-caption,.cd-connections path){transition:none}}
+@media(prefers-reduced-motion:reduce){#cd :is(.cd-ciel,.cd-coord,.tl-add){transition:none!important}}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
    La manette est l'objet de référence de toute l'interface : on navigue au MANCHE, on ferme et on commande à la TOUCHE.
    Une seule nomenclature, ici ; on la change ICI puis `python3 tools/recopier.py`.
@@ -1350,7 +1266,6 @@ div:not(:has(> :not(br,wbr))):hover,
 :where(.habit,.sdata):hover,
 #rdr-flt .k2l:hover,
 #rdr-mode .k2l span:hover,
-.spot-grid .tl-add-title:hover,
 #rdr-say:hover,
 #rdr-loc-note:hover,
 #rdr-map-credit:hover,
@@ -1389,6 +1304,8 @@ div:not(:has(> :not(br,wbr))):hover,
 .spot-key.is-sur>.paper-key:hover,
 .spot-key.k2r.is-sur .k2l:hover,
 .spot-loupe:hover,
+#detail .dt-qui .by:hover,
+.dt-ou:hover,
 #detail .media-sel .k2l:hover,
 .mc-terms:hover,
 .dc:hover,
@@ -1403,7 +1320,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .dc-next:hover,
 .dc-lead:hover,
 #cd .cd-mark:hover,
-#cd .cd-caption:hover,
+#cd .cd-coord:hover,
 .k2:hover,
 .k2r .k2l:hover,
 .k2r[aria-pressed="false"] .k2l:hover,
@@ -1450,32 +1367,23 @@ div:not(:has(> :not(br,wbr))):hover,
     <i class="k2k" aria-hidden="true"></i><span class="k2l">Refine</span>
   </button>
 </div>
+<button id="club-shorts" type="button" aria-label="Open the Shorts">Shorts<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <p id="rdr-say" role="status" aria-live="polite"></p>
 <div id="rdr-plus" class="spot-grid"></div>
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-short-nav has-cta has-x" id="cd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover FIGHER CLUB" hidden>
+  <canvas class="cd-ciel" id="cd-ciel" aria-hidden="true"></canvas>
   <div class="dc-hero" aria-hidden="true">
-    <div class="dc-o" data-o="0 1 2 3 4 5 6" id="cd-o"><div class="cd-cadran"><div class="cd-art">
-      <span class="cd-orbit cd-orbit-a"></span><span class="cd-orbit cd-orbit-b"></span><span class="cd-orbit cd-orbit-c"></span>
-      <span class="cd-axis"></span><span class="cd-axis cd-axis-y"></span><span class="cd-sweep"></span>
-      <svg class="cd-connections" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 100 L48 58"/><path d="M100 100 L160 70"/><path d="M100 100 L104 164"/></svg>
-      <span class="cd-node cd-node-a"></span><span class="cd-node cd-node-b"></span><span class="cd-node cd-node-c"></span>
-      <span class="cd-you"><img src="/favicon.svg" alt="" width="28" height="28"></span>
-      <span class="cd-tick cd-tick-a"></span><span class="cd-tick cd-tick-b"></span><span class="cd-tick cd-tick-c"></span>
-      <span class="cd-caption" data-for="0">Real people</span><span class="cd-caption" data-for="1">Your people</span>
-      <span class="cd-caption" data-for="2">Shared Grind</span><span class="cd-caption" data-for="3">Place and time</span>
-      <span class="cd-caption" data-for="4">Your Spot</span><span class="cd-caption" data-for="5">Live energy</span>
-      <span class="cd-caption" data-for="6">Your next move</span>
-    </div></div></div>
+    <div class="dc-o" data-o="1"><p class="cd-coord" id="cd-coord"></p></div>
+    <div class="dc-o" data-o="3"><div class="cd-box" id="cd-box"></div></div>
+    <div class="dc-o" data-o="4"><div class="cd-ronde" id="cd-ronde" inert></div></div>
   </div>
   <p class="cd-mark" aria-hidden="true"><img src="/favicon.svg" alt="">Figher Club</p>
   <div class="dc-stage">
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Meet in reality.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">With the right people.<br>At the right time.<br>In the right place.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Find your people.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">A shared Grind, not a random profile. It starts with your <span data-tw>TOTEHM</span>.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Share the same Grind.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">The Habits you live. The objectives you chase. The repulsions you overcome.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Take your Habit outside.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">A Spot is a real action, anchored to a place and a moment.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Find your Spot.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Use the Radar or Grid. Refine by intention, time and place to find a Spot for your Grind.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Feel the live energy.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Meet people or practise quietly. Each Spot has its own visibility and social or silent setting.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Make the next move.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Join a Spot — or create your own. Your Grind belongs in the real world.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The social network<br>by action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Designed for excellence.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right spot.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Every scroll opens a new place.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right people.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">They live the same Habit as you.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">A Habit, done outside.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Your turn.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Free. All you need is a <span data-tw>TOTEHM</span>.</p></div>
   </div>
   <div class="dc-cta"><button class="dc-btn" id="cd-cta" type="button">Connect with my TOTEHM</button></div>
   <button data-hover-art class="dc-x k2 k2-x side-close" id="cd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
@@ -1489,14 +1397,12 @@ div:not(:has(> :not(br,wbr))):hover,
     <div class="empty hide" id="radar-empty" role="status"></div>
     <div id="radar-tools" role="group" aria-label="Radar controls">
       <button id="cmp" class="chip" type="button" aria-label="Compass">000° N<br>turn the ring</button>
-      <button id="rdr-down" class="chip" type="button" hidden>spots ↓</button>
       <button id="rdr-here" class="k2 spot-location" type="button" data-hover-art aria-label="My position">
         <img src="/favicon.svg" width="20" height="20" alt="">
       </button>
     </div>
 
   </div>
-  <div id="rdr-list" aria-label="Spots around me" hidden></div>
 </section>
 <aside id="rdr-choix-carte" role="dialog" aria-modal="true" aria-label="Choose a place" hidden>
   <div class="rd-map">
@@ -1513,18 +1419,10 @@ div:not(:has(> :not(br,wbr))):hover,
 </aside>
 
 <section class="view" id="v-grid" aria-label="Spots grid"><div id="rdr-g-f"></div></section>
-<section class="view" id="v-wants" aria-labelledby="vw-t"><div id="vw-g" class="vwg"></div></section>
-<h1 id="vw-t">What we want</h1>
-<div id="cljoy" role="group" aria-label="Where I am">
-  <button id="cln-lf" class="cln" type="button" aria-label="Spots" disabled><span aria-hidden="true">Spots</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg></button>
-  <div id="clj-box" class="k2j" aria-hidden="true"><span class="k2j-c"></span><span class="k2j-p"><i class="h"></i><i class="o"></i></span></div>
-  <button id="cln-rt" class="cln" type="button" aria-label="What we want"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg><span aria-hidden="true">What we want</span></button>
-</div>
-<aside id="vw" role="dialog" aria-modal="true" aria-label="Vision"></aside>
 
 <aside id="rdr-sf" class="sf" role="dialog" aria-modal="true" aria-label="Spots: filters" hidden></aside>
 <aside id="rdr-new" class="sf" role="dialog" aria-label="Add a spot" hidden></aside>
-<aside id="detail" role="dialog" aria-modal="true" aria-label="Spot"></aside>
+<aside id="detail" role="dialog" aria-modal="true" aria-label="Spot" tabindex="-1"></aside>
 <div id="cap" role="dialog" aria-modal="true" aria-label="Photo, video or file" aria-hidden="true">
   <div id="cap-in">
     <div id="cap-cam" class="hide"><video id="cap-v" playsinline muted></video><span id="cap-t"></span>
@@ -1712,7 +1610,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-29-signaler';
+const BUILD = '2026-12-27-mots-lisibles';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
@@ -2153,16 +2051,6 @@ function spotHTML(z){
     +boxSpot(z);
 }
 
-/* Une ligne : l'état, le moment, la distance (ou la ville), together, la parenté — la liste sous la carte. */
-function ligneSpot(z){
-  const state = spotState(z), st = new Date(z.starts_at), end = new Date(z.ends_at || st.getTime() + (z.duration_min || 0) * 60e3);
-  const d = POS && z.exact && z.exact.lat != null ? fmtDist(hav(POS, z.exact)) : '';
-  return '<div class="sdata"><div class="sd-row">' + etiquetteTempsSpot(state)
-    + sdTag(state === 'am' ? 'until ' + hhmm(end) : esc(dayOf(st)) + ' ' + hhmm(st))
-    + sdTag(d || esc(z.city || 'somewhere')) + (z.mode ? sdTag(z.mode === 'social' ? 'social · we can talk' : 'silent') : '')
-    + (kinMot(z) ? sdTag(kinMot(z)) : '') + '</div></div>';
-}
-
 /* ══ LA VIDÉO D'UN SPOT : BUNNY (HLS), SIGNÉE AU MOMENT DE JOUER ══ `bunny-video` rend une URL signée et
    son échéance (les droits ACTUELS du lecteur) ; Safari lit le HLS nativement, ailleurs `hls.js` (`/vendor`,
    même origine). UN clip visible à la fois ; tout ce qui sort de l'écran est LÂCHÉ (egress). */
@@ -2301,7 +2189,7 @@ let geoRadar='';
 const CMP = { on:false, src:null, target:0, last:0, timer:0,
               available:typeof DeviceOrientationEvent !== 'undefined' && matchMedia('(pointer:coarse)').matches };
 const centre = () => POS || RAD.centre;
-const radarVisible=()=>!document.hidden&&!document.body.classList.contains('vue-wants')&&MODE.get()==='radar'&&$('v-radar').scrollTop<RAD.H
+const radarVisible=()=>!document.hidden&&MODE.get()==='radar'&&$('v-radar').scrollTop<RAD.H
   &&!document.body.matches('.is-nspot,.is-sf,.is-detail,.is-dc');
 const radarReduit=matchMedia('(prefers-reduced-motion: reduce)');
 const POLICE_RADAR='Futura, "Futura PT", Jost, sans-serif';
@@ -2385,9 +2273,9 @@ async function situer(){
   const em = $('radar-empty');
 
   em.textContent = CLUBSP.charge ? 'reading the club…' : CLUBSP.err === 'signin' ? (RAD.lieux.length ? '' : VIDE_CONNECT) : CLUBSP.err === 'location' ? 'allow my location'
-    : CLUBSP.err ? 'the club is unreachable' : RAD.lieux.length ? '' : 'no spots with these filters';
+    : CLUBSP.err ? 'the club is unreachable' : RAD.lieux.length ? '' : SANS_TOTEHM ? 'write one box in your TOTEHM to join the Club' : sfCount() ? 'no spots with these filters' : 'no spots yet';
   em.classList.toggle('hide', !em.textContent || MODE.get() !== 'radar');
-  radarOn(); LISTE.peindre();
+  radarOn();
 }
 function paintCmp(){
   const h = Math.round(norm360(RAD.head)) % 360;
@@ -2423,7 +2311,6 @@ function draw(t){
     placer('cmp',cxOutils-ecartOutils,yOutils);
     const position=positionToucheSpot({cx:RAD.cx,cy:RAD.cy,R0:RAD.rpx+RAD.marge},RAD.W,RAD.H);
     placer('rdr-here',position.x,position.y);
-    placer('rdr-down',cxOutils,yListe);
     placer('rdr-position',RAD.cx,RAD.cy);
     Object.assign(zone.style,{left:(RAD.cx-rHit)+'px',top:(RAD.cy-rHit)+'px',width:2*rHit+'px',height:2*rHit+'px'});
     const scene=zone.parentElement.style;   /* la lumière autour du cadran (`.rd-top`) */
@@ -2526,7 +2413,7 @@ function syncPositionRadar(){
     positionRadarAt=Date.now();
     if(hav(POS,point)<seuil&&accuracy>=POS.accuracy/2){ CLUBSP.recaler(); return; }
     POS=point; RAD.range=radarRange();
-    LISTE.peindre(); CLUBSP.recaler();
+    CLUBSP.recaler();
   },e=>{
     if(s!==seqVigie||e.code!==1) return;
     POS=null; geoRadar='failed'; syncPositionRadar();
@@ -2592,24 +2479,21 @@ $('rdr-here').onclick=()=>releverPosition(true);
   for(const n of ['pointerup', 'pointercancel'])
     cv.addEventListener(n, e => { pz.delete(e.pointerId); if(pz.size < 2) RAD.pinch = null; });
   cv.addEventListener('wheel', e => {
-    if(!dedans(ici(e))) return;                            /* hors du disque : la vue défile vers la liste */
+    if(!dedans(ici(e))) return;                            /* hors du disque : la molette descend dans les Shorts */
     e.preventDefault(); e.stopPropagation();
     portee(Math.exp(e.deltaY * .0015));
   }, { passive:false });
 }
 addEventListener('resize', () => radarOn());
 $('v-radar').addEventListener('scroll', () => {
-  const y = $('v-radar').scrollTop;
-  document.body.classList.toggle('is-scrolled', y > 40);
-  if(y<RAD.H) radarOn();
+  if($('v-radar').scrollTop<RAD.H) radarOn();
   else syncPositionRadar();
 }, { passive:true });
-$('rdr-down').onclick = () => $('rdr-list').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start' });
 
 /* ══ LA TUILE D’AJOUT ET LA POSITION — tools/spot_front.js ══ */
 function toucheAjoutSpot(){
-  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add Spots to Grind">'
-    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add Spots<br>to Grind</span></button>';
+  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot to grind">'
+    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a spot<br>to grind</span></button>';
 }
 function geometrieSpot(w,h,bas){
   const haut=118, place=(h-haut-bas)/2;
@@ -3310,37 +3194,6 @@ const GRID = (() => {
     etat:()=>Object.assign({}, etat) };
 })();
 
-/* ══ SOUS LA CARTE — les spots autour de moi, du plus proche au plus loin ══ Wah : « sur la vue grid et radar on doit
-   pouvoir défiler aisément le contenu ». La carte reste en haut ; dessous, les MÊMES spots en lignes (box + où, quand,
-   together) ; un tap ouvre le spot. Pagination : la dernière ligne à l'écran demande la suite. */
-const LISTE = (() => {
-  const etat = { lignes:0 };
-  let L = [], io = null;
-  function peindre(){
-    const b = $('rdr-list'); if(!b) return;
-    const actif=b.contains(document.activeElement)?document.activeElement.dataset.cle:null;
-    L = CLUBSP.items();
-    etat.lignes = L.length;
-    if(io){ io.disconnect(); io = null; }
-    const d = $('rdr-down');
-    if(d){ d.hidden = !L.length; d.textContent = L.length + (CLUBSP.more ? '+' : '') + (L.length > 1 ? ' spots' : ' spot') + ' ↓'; }
-    if(!L.length){ b.innerHTML = ''; return; }
-    b.innerHTML = '<p class="sfl">' + (POS && CLUBSP.scope === 'near' ? 'around me' : 'the club') + ' · ' + CLUBSP.nom + '</p>'
-      + L.map((z, i) => '<article class="rl" data-cle="' + esc(String(z.id)) + '" data-i="' + i + '" tabindex="0" role="button" aria-label="'
-        + esc(z.habit || 'spot') + '">' + boxSpot(z, true) + ligneSpot(z) + '</article>').join('');
-    if(actif) b.querySelector('[data-cle="'+CSS.escape(actif)+'"]')?.focus({preventScroll:true});
-    const der = b.querySelector('.rl:last-child');
-    if(der && CLUBSP.more){ io = new IntersectionObserver(es => { if(es.some(x => x.isIntersecting)) CLUBSP.suite(); },
-      { root:$('v-radar'), rootMargin:'400px 0px' }); io.observe(der); }
-  }
-  { const b = $('rdr-list');
-    b.addEventListener('click', e => { const t = e.target.closest('.rl[data-cle]'); if(!t) return;
-      const z = L.find(x => String(x.id) === t.dataset.cle); if(z) ouvrirDetail(z); });
-    b.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('.rl[data-cle]');
-      if(t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); t.click(); } }); }
-  return { peindre, etat:()=>Object.assign({}, etat) };
-})();
-
 let HABITS = null, habitsEnCours = null;
 function mesHabits(){
   if(HABITS) return Promise.resolve(HABITS);
@@ -3626,6 +3479,114 @@ function zoomSpot(b){
   b.querySelector('path').setAttribute('d','M15 15l6 6M7.5 10h5'+(on?'':'M10 7.5v5'));
 }
 /* ══ fin LES COMMANDES D'UN SPOT ══ */
+
+/* ══ LA TERRE DU CLUB ══ une sphère noire, perforée comme un TOTEHM : ses continents sont des trous de lumière. Le Discover la
+   traverse ; un Short sans média y montre son lieu. `monter(canvas, cadre)` : `cadre(w,h)` donne la vue visée (x, y, R en px,
+   lat, lon, voile : le rayon où l'image s'éteint). Elle ne dessine que vue, et une seule image si le mouvement est réduit. */
+const TERRE=(()=>{
+  const D=Math.PI/180, PAS=1.7, CALME=matchMedia('(prefers-reduced-motion:reduce)');
+  let trous=null, lecture=null;
+  function perforer(terre){
+    const formes=terre.map(p=>{ let x0=999,x1=-999,y0=99,y1=-99;
+      for(let i=0;i<p.length;i+=2){ x0=Math.min(x0,p[i]); x1=Math.max(x1,p[i]); y0=Math.min(y0,p[i+1]); y1=Math.max(y1,p[i+1]); }
+      return {p,x0,x1,y0,y1}; });
+    const dedans=(x,y)=>{ let oui=false;
+      for(const {p,x0,x1,y0,y1} of formes){
+        if(x<x0||x>x1||y<y0||y>y1) continue;
+        for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+          const yi=p[i+1], yj=p[j+1];
+          if((yi>y)!==(yj>y)&&x<(p[j]-p[i])*(y-yi)/(yj-yi)+p[i]) oui=!oui;
+        }
+      }
+      return oui; };
+    const l=[];
+    for(let rang=0,y=-58;y<=82;y+=PAS,rang++){
+      const n=Math.max(1,Math.round(360/PAS*Math.cos(y*D)));
+      for(let i=0;i<n;i++){ const x=-180+(i+(rang%2)/2)*360/n;
+        if(dedans(x,y)) l.push(Math.cos(y*D)*Math.cos(x*D),Math.cos(y*D)*Math.sin(x*D),Math.sin(y*D)); }
+    }
+    return Float32Array.from(l);
+  }
+  const charger=()=>lecture||=fetch('/assets/earth.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(t=>{ trous=perforer(t); }).catch(e=>{ lecture=null; console.error('[terre]',e?.message||e); });
+  const vecteur=(lat,lng)=>[Math.cos(lat*D)*Math.cos(lng*D),Math.cos(lat*D)*Math.sin(lng*D),Math.sin(lat*D)];
+  const LUMIERE=[-.5,.58,.64], TONS=['#8f9ad62e','#97a2dc5c','#a5b0e691','#bcc6f4c4','#e6eaffee'];
+  function dessiner(c,w,h,v,points,liens,t){
+    c.clearRect(0,0,w,h);
+    const {x:cx,y:cy,R}=v, sa=Math.sin(v.lat*D), ca=Math.cos(v.lat*D), so=Math.sin(v.lon*D), co=Math.cos(v.lon*D);
+    const projeter=(x,y,z)=>{ const X=x*co+y*so; return [cx+(y*co-x*so)*R,cy-(z*ca-X*sa)*R,X*ca+z*sa]; };
+    const rond=(x,y,r,f)=>{ c.beginPath(); c.arc(x,y,r,0,2*Math.PI); c.fillStyle=f; c.fill(); };
+    let g=c.createRadialGradient(cx,cy,R*.94,cx,cy,R*1.3);
+    g.addColorStop(0,'#7f96e65c'); g.addColorStop(.28,'#4a5fb02e'); g.addColorStop(1,'#33336600'); rond(cx,cy,R*1.3,g);
+    g=c.createRadialGradient(cx-R*.45,cy-R*.52,R*.04,cx,cy,R*1.02);
+    g.addColorStop(0,'#242a4a'); g.addColorStop(.42,'#0e1020'); g.addColorStop(1,'#030306'); rond(cx,cy,R,g);
+    if(trous){
+      const lots=TONS.map(()=>[]), r0=R*D*PAS*.36;
+      for(let i=0;i<trous.length;i+=3){
+        const [px,py,p]=projeter(trous[i],trous[i+1],trous[i+2]);
+        if(p<.03||px<-9||py<-9||px>w+9||py>h+9) continue;
+        const clarte=(px-cx)/R*LUMIERE[0]-(py-cy)/R*LUMIERE[1]+p*LUMIERE[2];
+        lots[Math.max(0,Math.min(4,Math.floor(clarte*4.4+.35)))].push(px,py,r0*(.45+.55*p));
+      }
+      lots.forEach((l,k)=>{ c.beginPath(); for(let i=0;i<l.length;i+=3){ c.moveTo(l[i]+l[i+2],l[i+1]); c.arc(l[i],l[i+1],l[i+2],0,2*Math.PI); } c.fillStyle=TONS[k]; c.fill(); });
+    }
+    g=c.createLinearGradient(cx-R*.75,cy-R*.75,cx+R*.75,cy+R*.75);
+    g.addColorStop(0,'#ffffffb8'); g.addColorStop(.2,'#8f9ad666'); g.addColorStop(.5,'#ffffff14'); g.addColorStop(.86,'#8f9ad68c'); g.addColorStop(1,'#8f9ad633');
+    c.beginPath(); c.arc(cx,cy,R-.5,0,2*Math.PI); c.strokeStyle=g; c.lineWidth=1.1; c.stroke();
+    for(const {a,b,couleur,de=0} of liens){
+      const part=CALME.matches?1:Math.max(0,Math.min(1,(t-de)/900)); if(!part) continue;
+      const u=vecteur(a.lat,a.lng), o=vecteur(b.lat,b.lng), w0=Math.acos(Math.max(-1,Math.min(1,u[0]*o[0]+u[1]*o[1]+u[2]*o[2])))||1e-6;
+      c.beginPath();
+      for(let k=0;k<=36*part;k++){ const f=k/36, m=Math.sin((1-f)*w0)/Math.sin(w0), n=Math.sin(f*w0)/Math.sin(w0), e=1+.35*w0*Math.sin(f*Math.PI);
+        const q=projeter((u[0]*m+o[0]*n)*e,(u[1]*m+o[1]*n)*e,(u[2]*m+o[2]*n)*e); if(k) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }
+      c.strokeStyle=couleur; c.lineWidth=1.2; c.globalAlpha=.8; c.stroke(); c.globalAlpha=1;
+    }
+    for(const s of points){
+      const [px,py,p]=projeter(...vecteur(s.lat,s.lng)); if(p<.06) continue;
+      const vie=CALME.matches?1:Math.max(0,Math.min(1,(t-(s.de||0))/500)), k=(s.force||1)*vie; if(!k) continue;
+      const phase=CALME.matches?.35:((t+(s.de||0)*3)%2400)/2400;
+      c.globalAlpha=(1-phase)*.7*vie; c.beginPath(); c.arc(px,py,(5+17*phase)*k,0,2*Math.PI); c.strokeStyle=s.couleur; c.lineWidth=1.2; c.stroke(); c.globalAlpha=vie;
+      g=c.createRadialGradient(px,py,0,px,py,20*k); g.addColorStop(0,s.couleur); g.addColorStop(1,s.couleur+'00'); c.globalAlpha=.5*vie; rond(px,py,20*k,g);
+      c.globalAlpha=vie; rond(px,py,4.6*k,s.couleur); rond(px,py,1.7*k,'#fff'); c.globalAlpha=1;
+    }
+    if(v.voile){ g=c.createRadialGradient(cx,v.foyer??cy,v.voile*.5,cx,v.foyer??cy,v.voile); g.addColorStop(0,'#000'); g.addColorStop(1,'#0000');
+      c.globalCompositeOperation='destination-in'; c.fillStyle=g; c.fillRect(0,0,w,h); c.globalCompositeOperation='source-over'; }
+  }
+  const doux=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2;
+  function monter(cv,cadre){
+    const c=cv.getContext('2d'); let w=0,h=0,vue=null,vol=null,raf=0,vivant=false,depart=0,derive=0,dernier=0,points=[],liens=[];
+    function taille(){ const k=Math.min(2,devicePixelRatio||1); w=cv.clientWidth; h=cv.clientHeight;
+      if(cv.width!==Math.round(w*k)||cv.height!==Math.round(h*k)){ cv.width=Math.round(w*k); cv.height=Math.round(h*k); }
+      c.setTransform(k,0,0,k,0,0); return w&&h; }
+    const image=t=>{ if(taille()&&vue) dessiner(c,w,h,vue,points,liens,t-depart); };
+    function pas(t){
+      raf=0; if(!vivant||document.hidden) return;
+      const dt=Math.min(50,t-dernier); dernier=t;
+      if(vol){ const p=Math.min(1,(t-vol.t)/vol.ms), f=doux(p); for(const k in vol.a) vue[k]=vol.de[k]+(vol.a[k]-vol.de[k])*f; if(p===1) vol=null; }
+      vue.lon+=derive*dt/1000;
+      image(t); raf=requestAnimationFrame(pas);
+    }
+    const lancer=()=>{ if(!raf&&vivant&&!CALME.matches){ dernier=performance.now(); raf=requestAnimationFrame(pas); } };
+    const api={
+      points(l){ points=l; }, liens(l){ liens=l; }, derive(v){ derive=v; },
+      /* une image fixe, sur la vue visée */
+      poser(){ if(!taille()) return; vue={...cadre(w,h)}; charger().then(()=>{ if(!vivant&&cv.isConnected) image(performance.now()); }); image(performance.now()); },
+      /* la vue glisse vers sa cible, par le chemin le plus court */
+      viser(ms=1200){ if(!taille()) return; const a={voile:0,foyer:h/2,...cadre(w,h)}; charger();
+        if(!vue||!ms||CALME.matches){ vue=a; vol=null; if(CALME.matches) charger().then(()=>image(performance.now())); return; }
+        a.lon=vue.lon+((a.lon-vue.lon+540)%360+360)%360-180;
+        vol={t:performance.now(),ms,de:{...a,...vue},a}; },
+      vivre(){ if(vivant) return; vivant=true; depart=performance.now(); charger(); document.addEventListener('visibilitychange',lancer); lancer(); },
+      /* la Terre tourne jusqu'au lieu */
+      arriver(){ if(vivant||!taille()) return; const a=cadre(w,h); vue={...a,lon:a.lon-46,lat:a.lat-10,R:a.R*.86}; points.forEach(s=>s.de=CALME.matches?0:760); api.viser(1500); api.vivre(); if(CALME.matches) image(performance.now()); },
+      arreter(){ if(!vivant) return; vivant=false; if(raf) cancelAnimationFrame(raf); raf=0; vol=null; document.removeEventListener('visibilitychange',lancer); },
+      depuis:()=>performance.now()-depart, vue:()=>vue&&{...vue}
+    };
+    return api;
+  }
+  return {monter,charger};
+})();
+
 /* ══ UN SPOT OUVERT — sa box, ses infos, ses gestes. GO résout les droits ACTUELS au geste. ══ */
 function actsHTML(z){
   const b=[];
@@ -3643,15 +3604,29 @@ function mediaHTML(z){
   if(z.video) return '<div class="portrait-media"><video data-moment-v="' + esc(String(z.video)) + '" playsinline muted loop preload="none"></video></div>';
   return '';
 }
+/* LE LIEU D'ABORD : chaque Short ouvre un endroit. [Info] déplie tout le reste (`spotHTML`). */
+const aMedia=z=>!!(z.clip?.id||z.photo||z.video);
+function lieuHTML(z){
+  const etat=spotState(z), deb=new Date(z.starts_at), fin=new Date(z.ends_at||deb.getTime()+(z.duration_min||0)*60e3);
+  const exact=Number.isFinite(z.exact?.lat)&&Number.isFinite(z.exact?.lng);
+  const nom=String(z.exact?.place||z.city||'Somewhere').split(',')[0].trim()||'Somewhere';
+  const ligne=[z.city&&fold(z.city)!==fold(nom)?z.city:'', POS&&exact?fmtDist(hav(POS,z.exact)):'',
+    etat==='am'?'until '+hhmm(fin):dayOf(deb)+' '+hhmm(deb)].filter(Boolean).join(' · ');
+  return '<div class="dt-lieu"><div class="dt-qui">'+etiquetteTempsSpot(etat)
+    +(!z.mine&&z.creator?'<span class="by">by <button class="tname" type="button" data-com="/@'+encodeURIComponent(z.creator)+'">'+esc(z.creator)+'</button></span>':'')+'</div>'
+    +'<h2 class="dt-nom">'+esc(nom)+'</h2><p class="dt-ou">'+esc(ligne)+'</p>'+boxSpot(z,true)
+    +(exact?'<button type="button" class="btn" data-go="'+esc(String(z.id))+'">Go there</button>':'')
+    +'<p class="note acts-note" role="status" hidden></p></div>';
+}
 const DETAIL_BOX=$('detail');
 const GRAB='<button type="button" class="dt-grab" aria-label="Lower the spot"><i aria-hidden="true"></i></button>';
 /* 06/12 (Wah) : comme sur totehm.com, une touche SELECT [Info] en haut au centre de chaque spot ouvert : le média
    SEUL, ou toutes les infos (les cartouches, la box spatio-temporelle, la box Habit). Le choix se garde. */
-const SELECT_INFO='<button type="button" class="k2r is-select media-sel" data-hover-art data-media-sel aria-pressed="true" aria-label="Details shown · show the media alone"><i class="k2k" aria-hidden="true"></i><span class="k2l">Info</span></button>';
-let mediaNu=false; try{ mediaNu=localStorage.getItem('totehm_media_nu')==='1'; }catch(_){}
+const SELECT_INFO='<button type="button" class="k2r is-select media-sel" data-hover-art data-media-sel aria-pressed="false" aria-label="The place · show the details"><i class="k2k" aria-hidden="true"></i><span class="k2l">Info</span></button>';
+let mediaNu=true; try{ mediaNu=localStorage.getItem('totehm_media_nu')!=='0'; }catch(_){}
 function peindreMediaNu(){ document.body.classList.toggle('media-nu',mediaNu);
   document.querySelectorAll('[data-media-sel]').forEach(b=>{ b.setAttribute('aria-pressed',String(!mediaNu));
-    b.setAttribute('aria-label',mediaNu?'Media alone · show the details':'Details shown · show the media alone'); }); }
+    b.setAttribute('aria-label',mediaNu?'The place · show the details':'Details shown · show the place alone'); }); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-media-sel]'); if(!b) return;
   e.stopPropagation(); mediaNu=!mediaNu; try{ localStorage.setItem('totehm_media_nu',mediaNu?'1':'0'); }catch(_){} peindreMediaNu(); },true);
 peindreMediaNu();
@@ -3677,7 +3652,37 @@ function ajouterShorts(spots){
     dtVue?.observe(sec);
   }
 }
+/* La page d'un Short : le lieu, sa box, ses détails. La voisine est prête avant d'arriver ; le média, lui, attend son tour. */
+function peindreShort(sec){
+  const z=dtSpots.get(sec?.dataset.cle)?.spot;
+  if(!z||sec.firstElementChild) return;
+  const nu=!aMedia(z);
+  sec.classList.toggle('is-nu',nu);
+  sec.innerHTML=(nu?'<canvas class="dt-terre" aria-hidden="true"></canvas>':'')+lieuHTML(z)+'<div class="dt-info">'+spotHTML(z)+'</div>';
+  if(nu) terreShort(sec,z);
+}
+async function terreShort(sec,z){
+  const cv=sec.querySelector('.dt-terre'), p=await lieuDe(z);
+  if(!cv.isConnected) return;
+  const s=TERRE.monter(cv,(w,h)=>({...(h<520&&w>h?{x:w*.72,y:h*.5,R:h*.36}:{x:w/2,y:h*.37,R:Math.min(w*.4,h*.235,230)}),lat:p?.lat??20,lon:p?.lng??0}));
+  if(p) s.points([{lat:p.lat,lng:p.lng,couleur:melange(z.intentions||z.habit_box?.ints||[])}]);
+  sec._terre=s; s.poser();
+  if(sec===dtSection) s.arriver();
+}
+/* Après le dernier lieu : le mien. */
+function finirShorts(){
+  if(!dtFlux) return;
+  let fin=dtFlux.querySelector('.dt-fin');
+  if(CLUBSP.more){ if(fin&&fin!==dtSection){ dtVue?.unobserve(fin); fin.remove(); } return; }
+  if(!fin){
+    fin=document.createElement('section'); fin.className='dt-s dt-fin'; fin.inert=true;
+    fin.innerHTML='<div class="spot-grid">'+toucheAjoutSpot()+'</div>';
+    dtVue?.observe(fin);
+  }
+  if(dtFlux.lastElementChild!==fin) dtFlux.appendChild(fin);
+}
 function lacherShort(sec){
+  sec?._terre?.arreter();
   const v=sec?.querySelector('video'); if(!v) return;
   BUNNY.lacher(v);
   v.pause(); v.removeAttribute('src'); v.load(); v.parentElement.remove();
@@ -3688,14 +3693,14 @@ async function lireShort(sec){
     if(dtSection.contains(document.activeElement)) DETAIL_BOX.querySelector('[data-close]').focus({preventScroll:true});
     dtSection.inert=true; lacherShort(dtSection);
   }
-  dtSection=sec;
-  const z=dtSpots.get(sec.dataset.cle).spot;
-  DETAIL=z; sec.inert=false;
+  dtSection=sec; sec.inert=false;
+  const z=dtSpots.get(sec.dataset.cle)?.spot;
+  if(!z) return;                       /* la dernière page : la touche qui ajoute */
+  DETAIL=z;
   if(historiqueSpot()&&historiqueSpot()!==String(z.id)) noterSpotHistorique(z.id,true);
-  if(!sec.firstElementChild) sec.innerHTML='<div class="dt-info">'+spotHTML(z)+'</div>';
-  if(z.clip?.id||z.photo||z.video){
-    if(!sec.querySelector('.portrait-media')) sec.insertAdjacentHTML('afterbegin',mediaHTML(z));
-  }else sec.classList.add('is-nu');
+  peindreShort(sec); peindreShort(sec.nextElementSibling); peindreShort(sec.previousElementSibling);
+  if(aMedia(z)&&!sec.querySelector('.portrait-media')) sec.insertAdjacentHTML('afterbegin',mediaHTML(z));
+  sec._terre?.arriver();
   if(CLUBSP.more&&dtFlux.scrollHeight-sec.offsetTop<=4*dtFlux.clientHeight) CLUBSP.suite();
   const m=sec.querySelector('img[data-moment]');
   if(m&&!m.getAttribute('src')){
@@ -3712,34 +3717,36 @@ async function lireShort(sec){
     if(v.isConnected&&dtSection===sec&&(v.getAttribute('src')||v._hls)) v.play().catch(()=>{});
   }
 }
-function ouvrirDetail(z){
+/* `accueil` : les Shorts sont la page d'arrivée du membre. Ils ne laissent aucune étape dans l'historique. */
+function ouvrirDetail(z,{accueil=false,file=null}={}){
   if(dtRetourEnCours) return;
   if(!DETAIL){
-    DETAIL_RETOUR=document.activeElement;
-    if(!historiqueSpot()) noterSpotHistorique(z.id);
+    DETAIL_RETOUR=accueil?$('club-shorts'):document.activeElement;
+    if(!accueil&&!historiqueSpot()) noterSpotHistorique(z.id);
   }
   dtVue?.disconnect(); lacherShort(dtSection); dtSection=null;
   dtSpots.clear();
   DETAIL_BOX.style.removeProperty('--dy'); DETAIL_BOX.classList.remove('is-drag');
-  DETAIL_BOX.innerHTML=GRAB+croixClub('data-close=""')+SELECT_INFO+'<div class="dt-feed" aria-label="Spots Shorts"></div>';
+  DETAIL_BOX.innerHTML=GRAB+croixClub('data-close=""')+SELECT_INFO+'<div class="dt-feed" aria-label="Spots Shorts"></div>'
+    +'<button type="button" class="dt-suite" data-suite aria-label="Next place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
   dtFlux=DETAIL_BOX.querySelector('.dt-feed');
   peindreMediaNu();
   dtVue=new IntersectionObserver(es=>{
     const entree=es.find(e=>e.intersectionRatio>=.6);
     if(dtFlux&&entree?.target.parentElement===dtFlux) lireShort(entree.target);
   },{root:dtFlux,threshold:[.6]});
-  const liste=CLUBSP.items().slice(), i=liste.findIndex(x=>String(x.id)===String(z.id));
+  const liste=(file||CLUBSP.items()).slice(), i=liste.findIndex(x=>String(x.id)===String(z.id));
   if(i<0) liste.unshift(z);
   else liste[i]=z;
-  ajouterShorts(liste);
+  ajouterShorts(liste); finirShorts();
   DETAIL_BOX.classList.add('is-open'); document.body.classList.add('is-detail');
   const sec=dtFlux.children[Math.max(0,i)];
   dtFlux.scrollTop=sec.offsetTop;
   lireShort(sec);
-  DETAIL_BOX.querySelector('[data-close]').focus({preventScroll:true});
+  (accueil?DETAIL_BOX:DETAIL_BOX.querySelector('[data-close]')).focus({preventScroll:true});
 }
 function voisinsShorts(){
-  if(dtFlux) ajouterShorts(CLUBSP.items());
+  if(dtFlux){ ajouterShorts(CLUBSP.items()); finirShorts(); }
 }
 function retirerShort(id){
   const sec=dtSpots.get(id)?.section;
@@ -3753,7 +3760,7 @@ function fermerDetail(reculer=true){
   PASS.fermer(); dtVue?.disconnect(); dtVue=null;
   lacherShort(dtSection); dtSection=null;
   DETAIL_BOX.classList.remove('is-open'); document.body.classList.remove('is-detail');
-  DETAIL=null; dtFlux=null; dtSpots.clear(); radarOn();
+  DETAIL=null; dtFlux=null; dtSpots.clear(); SHORTS.fermer(); radarOn();
   if(DETAIL_RETOUR?.isConnected) DETAIL_RETOUR.focus({preventScroll:true});
   DETAIL_RETOUR=null;
   setTimeout(()=>{ if(!DETAIL) DETAIL_BOX.innerHTML=''; },340);
@@ -3790,7 +3797,7 @@ async function lireSpotHistorique(id,rejoue=false){
   ouvrirDetail(data.spot);
 }
 function actsSay(button, text, creator){
-  const n=button.closest('.dt-info')?.querySelector('.acts-note'); if(!n) return;
+  const n=button.closest('.dt-info,.dt-lieu')?.querySelector('.acts-note'); if(!n) return;
   n.hidden = false;
   n.innerHTML = esc(text) + (creator ? ' <button class="btn" type="button" data-com="/@' + encodeURIComponent(creator) + '">Subscribe</button>' : '');
 }
@@ -3841,6 +3848,8 @@ function icsFor(z){
 $('detail').addEventListener('click', async e => {
   const t = e.target instanceof Element ? e.target : null; if(!t) return;
   if(t.closest('[data-close]')) return fermerDetail();
+  if(t.closest('[data-nspot]')) return NSPOT.ouvrir();
+  if(t.closest('[data-suite]')) return pasShort(1);
   const zoom=t.closest('[data-spot-zoom]');
   if(zoom) return zoomSpot(zoom);
   const pa=t.closest('[data-pass],[data-passes]');
@@ -4851,27 +4860,65 @@ function paintMember(){
   $('terms').classList.toggle('hide', !!me);
 }
 $('member').onclick = () => me ? ssoVersDomaine(sb, 'com', COM + '/totehm#in') : ssoLogin(false);
-/* ══ FIGHER CLUB DISCOVER · an animated narrative like totehm.com, on the shared Discover engine ══ */
+/* ══ FIGHER CLUB DISCOVER ══ le réseau social par l'action, en cinq écrans et UN objet : la Terre. Elle s'approche d'un lieu,
+   relie ceux qui vivent la même Habit, devient l'horizon d'une box, puis la ronde qui ajoute un spot (tools/discover.*). */
 const CD = (() => {
-  const el = $('cd'), cta = $('cd-cta'); let dc = null, ouvert = false, t = 0, origine = null;
-  const peindre = () => { cta.textContent = me ? 'Post a spot' : 'Connect with my TOTEHM'; };
+  const el = $('cd'), cta = $('cd-cta'), D=['fight','flow','enrich','love','express','focus','celebrate'].map(icol);
+  let dc = null, ouvert = false, t = 0, origine = null, ecran = 0, etape = 0, saut = 0;
+  const peindre = () => { cta.textContent = me ? 'Find my Spot' : 'Connect with my TOTEHM'; };
+  /* Des points de la carte, sans nom ni promesse : l'illustration ne dit pas qu'un spot s'y tient. */
+  const MONDE=[[38.72,-9.14],[48.86,2.35],[51.5,-.12],[33.57,-7.59],[14.7,-17.45],[6.52,3.38],[-1.29,36.8],[-33.92,18.42],[41.01,28.97],[30.04,31.24],[25.2,55.27],[19.07,72.88],
+    [13.75,100.5],[1.35,103.82],[35.68,139.69],[37.57,126.98],[-33.87,151.21],[-22.9,-43.2],[-34.6,-58.4],[4.71,-74.07],[19.43,-99.13],[40.71,-74],[34.05,-118.24],[49.28,-123.12],[64.15,-21.94]]
+    .map(([lat,lng],i)=>({lat,lng,couleur:D[i%7],force:.62,de:260+((i*7)%25)*130}));
+  const LIEUX=[[38.72,-9.14,0],[-22.98,-43.19,1],[35.67,139.69,3],[-33.96,18.4,4],[40.78,-73.96,5]].map(([lat,lng,k])=>({lat,lng,couleur:D[k]}));
+  const ICI={lat:42,lng:8,couleur:D[5],force:1.15}, PROCHES=[[53,-6],[57,14],[49,27],[36,31],[33,1],[41,-11],[50,8]].map(([lat,lng],i)=>({lat,lng,couleur:D[5],force:.8,de:300+i*170}));
+  const deg=(n,p,m)=>Math.abs(n).toFixed(2)+'° '+(n<0?m:p), lieu=()=>LIEUX[etape%LIEUX.length];
+  function cadre(w,h){
+    const s=el.querySelector('.dc-s.is-on'), f=s?.querySelector('.dc-ill'), H=f?.offsetHeight||240, cy=f?s.offsetTop+f.offsetTop+H/2:h*.4, x=w/2,
+      mots=s?.querySelector('.dc-p'), sol=mots?s.offsetTop+mots.offsetTop+mots.offsetHeight+18:cy+H*.7;   /* l'horizon se lève sous les mots */
+    return [{x,y:cy,R:H*.5,lat:16,lon:ciel.vue()?.lon??-20,voile:H*4},
+      {x,y:cy,R:H*1.5,lat:lieu().lat,lon:lieu().lng,voile:H*.57,foyer:cy},
+      {x,y:cy,R:H*1.35,lat:ICI.lat,lon:ICI.lng,voile:H*.58,foyer:cy},
+      {x,y:sol+H*1.9,R:H*1.9,lat:8,lon:20,voile:H*1.2,foyer:sol-H*.42},
+      {x,y:cy,R:H*.3,lat:10,lon:120,voile:H*4}][ecran]||{};
+  }
+  const ciel=TERRE.monter($('cd-ciel'),cadre), nom=$('cd-coord');
+  function sauter(){
+    const l=lieu(); ciel.points([{...l,de:ciel.depuis()+(etape?950:700)}]); ciel.viser(1150);
+    nom.classList.remove('is-on'); clearTimeout(sauter.t);
+    sauter.t=setTimeout(()=>{ nom.textContent=deg(l.lat,'N','S')+'   '+deg(l.lng,'E','W'); nom.classList.add('is-on'); },etape?900:700);
+  }
+  function scene(i){
+    ecran=i; etape=0; clearInterval(saut); clearTimeout(sauter.t); nom.classList.remove('is-on');
+    const t0=ciel.depuis(); ciel.liens([]); ciel.derive(i===0?7:i===3?2.4:i===4?60:0);
+    if(i===1){ sauter(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches) saut=setInterval(()=>{ etape++; sauter(); },3100); return; }
+    ciel.points(i===2?[ICI,...PROCHES.map(p=>({...p,de:t0+p.de+700}))]:i===0?MONDE.map(p=>({...p,de:t0+p.de})):[]);
+    if(i===2) ciel.liens(PROCHES.map(p=>({a:p,b:ICI,couleur:ICI.couleur,de:t0+p.de+900})));
+    ciel.viser(i===4?760:1250);
+  }
   function ouvrir(){
     if(ouvert || !window.TOTEHM_DISCOVER) return;
     ouvert = true; origine = document.activeElement; clearTimeout(t); el.hidden = false;
-    if(!dc) dc = window.TOTEHM_DISCOVER.monter(el,{texteDabord:true});
-    dc.activer(true); dc.aller(0,true); peindre();
+    if(!dc){
+      $('cd-box').innerHTML=boxSpot({habit_box:{name:'Run at sunrise',ints:['fight','focus'],freq:'every_morning'}});
+      $('cd-ronde').innerHTML='<div class="spot-grid">'+toucheAjoutSpot()+'</div>';
+      dc = window.TOTEHM_DISCOVER.monter(el,{texteDabord:true,surChangement:i=>scene(i)});
+    }
+    ciel.vivre(); dc.activer(true); dc.aller(0,true); peindre();
     void el.offsetWidth; el.classList.add('is-open'); document.body.classList.add('is-dc');
-    el.focus({preventScroll:true});
+    el.focus({preventScroll:true}); store.set('figher_discover','1');
   }
   function fermer(){
     if(!ouvert) return; ouvert = false; if(dc) dc.activer(false);
+    clearInterval(saut); clearTimeout(sauter.t);
     el.classList.remove('is-open'); document.body.classList.remove('is-dc');
-    t = setTimeout(() => { if(!ouvert) el.hidden = true; }, 380); radarOn();
+    t = setTimeout(() => { if(!ouvert){ el.hidden = true; ciel.arreter(); } }, 380); radarOn();
     try{ (origine?.isConnected && origine !== document.body ? origine : $('club-disc')).focus({preventScroll:true}); }catch(_){}
     origine = null;
   }
+  addEventListener('resize',()=>{ if(ouvert) requestAnimationFrame(()=>ciel.viser(0)); });
   $('club-disc').onclick = ouvrir; $('cd-x').onclick = fermer;
-  cta.onclick = () => { fermer(); NSPOT.ouvrir(); };
+  cta.onclick = () => { fermer(); me ? SHORTS.demander() : NSPOT.ouvrir(); };
   window.addEventListener('keydown', e => {
     if(!ouvert) return;
     if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
@@ -4888,6 +4935,36 @@ const CD = (() => {
 })();
 window.__totehm_club_discover = () => CD.etat();
 
+/* ══ LES SHORTS ══ la page d'arrivée du membre : chaque geste ouvre un autre lieu. Maintenant d'abord, puis bientôt, puis hier ;
+   à moment égal, un lieu qui a son image passe devant. Le Radar et la Grid sont derrière la croix. */
+let SANS_TOTEHM=false;
+const SHORTS=(()=>{
+  let accueil=false;
+  const rang={am:0,will:1,was:2}, cle=z=>(rang[spotState(z)]??3)*2+(aMedia(z)?0:1);
+  const file=()=>CLUBSP.items().map((z,i)=>({z,i})).sort((a,b)=>cle(a.z)-cle(b.z)||a.i-b.i).map(x=>x.z);
+  const libre=()=>!DETAIL&&!NSPOT.ouvert()&&!sfOuvert()&&!CD.etat().ouvert;
+  function ouvrir(){
+    const l=file(); if(!l.length||!libre()) return false;
+    ouvrirDetail(l[0],{accueil:true,file:l}); accueil=true; return true;
+  }
+  /* À l'arrivée. Rien à montrer sans filtre : le serveur dit si c'est le TOTEHM qui manque (une lecture, une fois). */
+  async function arriver(){
+    if(!me||MODE.get()!=='radar') return;
+    if(ouvrir()||CLUBSP.err||CLUBSP.items().length||sfCount()) return;
+    const uid=me.id, {data}=await sb.rpc('figher_access');
+    if(uid===me?.id){ SANS_TOTEHM=!!data?.signed_in&&!data.member; if(SANS_TOTEHM) situer(); }
+  }
+  const demander=()=>me?ouvrir()||(CLUBSP.lu&&!CLUBSP.items().length&&!sfCount()&&NSPOT.ouvrir()):CD.ouvrir();
+  $('club-shorts').onclick=demander;
+  /* Autour du cadran, le geste des Shorts marche déjà : la molette, le doigt qui monte, la flèche du bas. */
+  const v=$('v-radar'), hors=e=>!e.target.closest('button')&&Math.hypot(e.clientX-RAD.cx,e.clientY-RAD.cy)>RAD.rpx+40; let y0=null;
+  v.addEventListener('wheel',e=>{ if(!e.defaultPrevented&&e.deltaY>24&&hors(e)&&me) ouvrir(); },{passive:true});
+  v.addEventListener('pointerdown',e=>{ y0=e.isPrimary&&hors(e)?e.clientY:null; });
+  addEventListener('pointerup',e=>{ if(y0!==null&&y0-e.clientY>56&&me) ouvrir(); y0=null; });
+  addEventListener('keydown',e=>{ if(e.key==='ArrowDown'&&me&&MODE.get()==='radar'&&libre()&&!e.target.closest?.('input,textarea')){ if(ouvrir()) e.preventDefault(); } });
+  return {arriver,ouvrir,demander,fermer(){ accueil=false; },accueilOuvert:()=>accueil&&!!DETAIL};
+})();
+
 /* ══ LES VUES ══ */
 function peindreMode(){
   const m=MODE.get(), grille=m==='grid', sel=$('rdr-select');
@@ -4898,9 +4975,8 @@ function peindreMode(){
   sel.setAttribute('aria-pressed',String(grille));
   sel.setAttribute('aria-label',grille?'Radar view':'Grid view');
   if(grille) GRID.peindre();
-  else{ GRID.arreterTemps(); radarOn(); LISTE.peindre(); }
+  else{ GRID.arreterTemps(); radarOn(); }
   if(grille) syncPositionRadar();
-  document.body.classList.toggle('is-scrolled',!grille&&$('v-radar').scrollTop>40);
 }
 $('rdr-select').addEventListener('click',()=>MODE.set(MODE.get()==='grid'?'radar':'grid'));
 MODE.sur(peindreMode);
@@ -4908,214 +4984,6 @@ CLUBSP.sur(()=>{
   situer(); GRID.maj(); voisinsShorts(); peindreBarre();
   if(sfOuvert()) sfPaint();
 });
-
-/* ══ WHAT WE WANT — la vue de droite de totehm.com, avec les Visions de tout le monde ══ Wah : « sur figher.club, on doit
-   trouver la même vue de droite mais cette fois avec tout le monde ». Le serveur (`club_visions`) ne rend que les Visions
-   que leur auteur a ouvertes au Club (`vision_club_set`, dans la box, sur totehm.com). Une lecture à l'arrivée dans la vue. */
-const WANTS=(()=>{
-  const st={items:[],reports:[],signaler:false,more:false,charge:false,lu:false,err:'',at:0,seq:0}, g=$('vw-g'), root=$('v-wants'), vw=$('vw');
-  let io=null, vue=null, feed=null, retour=null, actif=null, revue=false;   /* `revue` : la visionneuse ouverte sur les photos signalées */
-  const signes=new Map(), dure=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const video=x=>String(x.mime||'').startsWith('video/'), trouve=id=>(revue?st.reports:st.items).find(x=>String(x.id)===id);
-  function url(p){
-    const k=(me?.id||'')+':'+p, c=signes.get(k);
-    if(c&&c.at>Date.now()-50*60e3) return c.u;
-    const u=sb.storage.from('element-media').createSignedUrl(p,3600).then(({data,error})=>error?null:data?.signedUrl||null);
-    signes.set(k,{u,at:Date.now()}); u.then(v=>{ if(!v) signes.delete(k); });
-    if(signes.size>200) signes.delete(signes.keys().next().value);
-    return u;
-  }
-  const boxVision=(x,court)=>'<div class="habit vw-box">'+tickHTML(x.is||[])+'<span class="h-body"><span class="v-col"><span class="v-name">'+esc(x.text)+'</span>'
-    +(court||!(x.is||[]).length?'':'<span class="v-sub">'+intHTML(x.is)+'</span>')+'</span></span></div>';
-  const MOTS={signin:'Connect with my TOTEHM to see what we want',figher:'A Habit and an Objective with its date open the Club',
-    unreachable:'Unavailable. Tap here to try again'};
-  const mot=()=>st.err?MOTS[st.err]||MOTS.unreachable:st.lu&&!st.items.length?'The first Vision can be yours':'';
-  const tuile=x=>'<button type="button" class="vwt" data-want="'+esc(x.id)+'" aria-label="'+esc(x.text+' · '+x.pseudo)+'"><span class="vwt-ph"><img alt=""></span>'
-    +(video(x)?'<i class="vwt-v" aria-hidden="true"></i>':'')+'<span class="vwt-n">'+esc(x.pseudo)+'</span>'+boxVision(x,true)+'</button>';
-  async function charger(el){
-    const x=trouve(el.dataset.want), i=el.querySelector('img'); if(!x||!i) return;
-    const u=await url(x.path+'.jpg')||(video(x)?null:await url(x.path));
-    if(u&&i.isConnected){ i.onerror=()=>i.removeAttribute('src'); i.src=u; }
-  }
-  function peindre(){
-    io?.disconnect();
-    g.innerHTML='<button type="button" class="vwt is-add" data-want-add><b aria-hidden="true">+</b><span>Share a Vision</span></button>'
-      +(st.reports.length?'<button type="button" class="vwt is-add is-rep" data-want-rep><b aria-hidden="true">'+st.reports.length+'</b><span>Reported · decide</span></button>':'')
-      +st.items.map(tuile).join('')+'<p id="vw-say" role="status">'+esc(mot())+'</p>';
-    io=new IntersectionObserver(es=>es.forEach(e=>{
-      if(!e.isIntersecting) return;
-      io.unobserve(e.target); charger(e.target);
-      if(st.more&&!st.charge&&st.items.slice(-6).some(x=>String(x.id)===e.target.dataset.want)) lire(true);
-    }),{root,rootMargin:'300px 0px'});
-    g.querySelectorAll('[data-want]').forEach(el=>io.observe(el));
-  }
-  async function lire(suite){
-    if(suite&&(st.charge||!st.more)) return;
-    if(!me){ ++st.seq; Object.assign(st,{items:[],reports:[],more:false,charge:false,err:'signin',lu:true}); peindre(); return; }
-    const s=++st.seq, der=suite?st.items.at(-1):null; st.charge=true;
-    const {data,error}=await sb.rpc('club_visions',{p_before:der?.at||null,p_before_id:der?.id||null,p_limit:24});
-    if(s!==st.seq) return;
-    st.charge=false; st.lu=true; st.at=Date.now();
-    if(error||!data?.ok){
-      if(error) console.error('[club_visions]',error.message);
-      st.err=data?.why||'unreachable'; if(!suite){ st.items=[]; st.reports=[]; st.more=false; }
-      if(!suite) peindre(); return;
-    }
-    const vus=new Set(suite?st.items.map(x=>x.id):[]), neufs=(data.items||[]).filter(x=>!vus.has(x.id));
-    st.err=''; st.items=suite?st.items.concat(neufs):neufs; st.more=!!data.more&&!!neufs.length;
-    if(!suite){ st.signaler=!!data.report; st.reports=Array.isArray(data.reports)?data.reports:[]; return peindre(); }
-    $('vw-say').insertAdjacentHTML('beforebegin',neufs.map(tuile).join(''));
-    neufs.forEach(x=>io.observe(g.querySelector('[data-want="'+CSS.escape(x.id)+'"]')));
-    if(feed&&!revue) ajouter(neufs);
-  }
-  /* ── une Vision ouverte ── */
-  const RAISONS={nudity:'Nudity',violence:'Violence or hate',consent:'Someone who did not agree',other:'Something else'};
-  const gestes=x=>revue?'<div class="vw-r"><p>'+x.n+(x.n>1?' members':' member')+' · '+esc((x.reasons||[]).map(r=>RAISONS[r]||r).join(' · '))+'</p>'
-      +'<button type="button" class="chip" data-vw-dec="keep">Keep</button><button type="button" class="chip" data-vw-dec="remove">Remove from the Club</button></div>'
-    :x.mine?'<button type="button" class="btn" data-vw-off="'+esc(x.vision)+'">Remove from the Club</button>'
-    :st.signaler?'<button type="button" class="btn" data-vw-rep>Report</button>':'';
-  const ecran=x=>'<section class="vw-s" data-vw="'+esc(x.id)+'"><div class="vw-m"></div><div class="vw-i">'+boxVision(x)
-    +'<div class="vw-a"><button type="button" class="tname" data-vw-by="'+esc(x.pseudo)+'">'+esc(x.pseudo)+'</button>'
-    +gestes(x)+'</div></div></section>';
-  const lacher=sec=>{ const v=sec?.querySelector('video'); if(v){ v.pause(); v.removeAttribute('src'); v.load(); sec.querySelector('.vw-m').innerHTML=''; } };
-  async function montrer(sec){
-    if(actif===sec) return;
-    lacher(actif); actif=sec;
-    const x=trouve(sec.dataset.vw), m=sec.querySelector('.vw-m'); if(!x) return;
-    if(!revue&&st.more&&st.items.indexOf(x)>=st.items.length-4) lire(true);
-    if(m.firstChild) return;
-    const u=await url(x.path); if(!u||!feed||m.firstChild) return;
-    if(video(x)){
-      if(actif!==sec) return;
-      const v=document.createElement('video'); Object.assign(v,{controls:true,loop:true,muted:true,playsInline:true,src:u}); m.append(v); v.play().catch(()=>{});
-    }else{ const i=new Image(); i.alt=x.text; i.src=u; m.append(i); }
-  }
-  function ajouter(l){ for(const x of l){ feed.insertAdjacentHTML('beforeend',ecran(x)); vue.observe(feed.lastElementChild); } }
-  function ouvrir(id,signalees=false){
-    if(feed) return;
-    revue=signalees; if(!trouve(id)){ revue=false; return; }
-    retour=document.activeElement;
-    vw.innerHTML=croixClub('data-vw-x=""')+'<div class="vw-feed" tabindex="0" aria-label="Visions"></div>';
-    feed=vw.querySelector('.vw-feed');
-    vue=new IntersectionObserver(es=>{ const e=es.find(z=>z.isIntersecting&&z.intersectionRatio>=.6); if(e&&feed) montrer(e.target); },{root:feed,threshold:[.6]});
-    ajouter(revue?st.reports:st.items);
-    vw.classList.add('is-open'); document.body.classList.add('is-vw');
-    const sec=feed.querySelector('[data-vw="'+CSS.escape(id)+'"]'); feed.scrollTop=sec.offsetTop; montrer(sec);
-    try{ history.pushState({...history.state,clubWant:1},''); }catch(_){}
-    vw.querySelector('[data-vw-x]').focus({preventScroll:true});
-  }
-  function fermer(reculer=true){
-    if(!feed) return;
-    lacher(actif); actif=null; vue.disconnect(); vue=null; feed=null; revue=false;
-    vw.classList.remove('is-open'); document.body.classList.remove('is-vw');
-    if(retour?.isConnected) retour.focus({preventScroll:true}); retour=null;
-    setTimeout(()=>{ if(!feed) vw.innerHTML=''; },340);
-    if(reculer&&history.state?.clubWant) history.back();
-  }
-  /* Deux gestes, comme partout où un niveau change : le premier demande, le second écrit. */
-  async function retirer(b){
-    if(b.dataset.sur!=='1'){ b.dataset.sur='1'; b.textContent='Remove it for every member?';
-      setTimeout(()=>{ if(b.isConnected&&!b.disabled){ b.dataset.sur=''; b.textContent='Remove from the Club'; } },3500); return; }
-    b.disabled=true; b.textContent='Removing…';
-    const {data,error}=await sb.rpc('vision_club_set',{p_id:b.dataset.vwOff,p_on:false});
-    if(error||!data?.ok){ if(error) console.error('[vision_club_set]',error.message); b.disabled=false; b.dataset.sur=''; b.textContent='Not removed. Try again'; return; }
-    st.items=st.items.filter(x=>x.vision!==b.dataset.vwOff); fermer(); peindre();
-  }
-  /* SIGNALER : la raison est le second geste. La photo disparaît tout de suite pour moi ; l'administrateur tranche pour tous. */
-  function demander(b){
-    const a=b.closest('.vw-a'); b.remove();
-    a.insertAdjacentHTML('beforeend','<div class="vw-r" role="group" aria-label="Report"><p>What is wrong with it?</p>'
-      +Object.entries(RAISONS).map(([k,m])=>'<button type="button" class="chip" data-vw-why="'+k+'">'+m+'</button>').join('')
-      +'<button type="button" class="btn" data-vw-why="">Cancel</button></div>');
-    a.querySelector('[data-vw-why]').focus({preventScroll:true});
-  }
-  async function signaler(b){
-    const zone=b.closest('.vw-r'), a=zone.parentNode, id=b.closest('.vw-s').dataset.vw, p=zone.querySelector('p');
-    if(!b.dataset.vwWhy){ zone.remove(); a.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-vw-rep>Report</button>'); a.lastElementChild.focus({preventScroll:true}); return; }
-    zone.querySelectorAll('button').forEach(x=>{ x.disabled=true; }); p.textContent='Sending…';
-    const {data,error}=await sb.rpc('club_vision_report',{p_media:id,p_reason:b.dataset.vwWhy});
-    if(error||!data?.ok){
-      if(error) console.error('[club_vision_report]',error.message);
-      p.textContent=data?.why==='limit'?'Twenty reports a day at most':'Not sent. Try again'; zone.querySelectorAll('button').forEach(x=>{ x.disabled=false; }); return; }
-    zone.innerHTML='<p role="status">Thank you. It is hidden for you and will be reviewed.</p>';
-    const el=g.querySelector('[data-want="'+CSS.escape(id)+'"]'); el?.remove();
-    st.items=st.items.filter(x=>String(x.id)!==id); $('vw-say').textContent=mot();
-    if(feed) vw.querySelector('[data-vw-x]').focus({preventScroll:true});
-  }
-  async function trancher(b){
-    const on=b.dataset.vwDec==='remove', p=b.parentNode.querySelector('p'), x=trouve(b.closest('.vw-s').dataset.vw); if(!x) return;
-    if(b.dataset.sur!=='1'){ b.dataset.sur='1'; const mots=b.textContent; b.textContent=on?'Remove it for every member?':'Keep it for every member?';
-      setTimeout(()=>{ if(b.isConnected&&!b.disabled){ b.dataset.sur=''; b.textContent=mots; } },3500); return; }
-    b.parentNode.querySelectorAll('button').forEach(z=>{ z.disabled=true; });
-    const {data,error}=await sb.rpc('club_report_decide',{p_vision:x.vision,p_remove:on});
-    if(error||!data?.ok){ if(error) console.error('[club_report_decide]',error.message);
-      p.textContent='Not saved. Try again'; b.parentNode.querySelectorAll('button').forEach(z=>{ z.disabled=false; }); return; }
-    st.reports=st.reports.filter(z=>z.vision!==x.vision); if(on) st.items=st.items.filter(z=>z.vision!==x.vision);
-    fermer(); peindre();
-  }
-  function partager(){ me?ssoVersDomaine(sb,'com',COM+'/totehm?add=vision'):ssoLogin(false,'/?view=wants'); }
-  root.addEventListener('click',e=>{
-    if(e.target.closest('[data-want-add]')) return partager();
-    if(e.target.closest('#vw-say')&&st.err) return st.err==='unreachable'?void lire():partager();
-    if(e.target.closest('[data-want-rep]')) return ouvrir(String(st.reports[0].id),true);
-    const t=e.target.closest('[data-want]'); if(t) ouvrir(t.dataset.want);
-  });
-  vw.addEventListener('click',e=>{
-    if(e.target.closest('[data-vw-x]')) return fermer();
-    const by=e.target.closest('[data-vw-by]'); if(by) return void ssoVersDomaine(sb,'com',COM+'/@'+encodeURIComponent(by.dataset.vwBy));
-    const off=e.target.closest('[data-vw-off]'); if(off) return retirer(off);
-    const rep=e.target.closest('[data-vw-rep]'); if(rep) return demander(rep);
-    const why=e.target.closest('[data-vw-why]'); if(why) return signaler(why);
-    const dec=e.target.closest('[data-vw-dec]'); if(dec) trancher(dec);
-  });
-  addEventListener('popstate',()=>{ if(feed&&!history.state?.clubWant) fermer(false); });
-  addEventListener('keydown',e=>{
-    if(!feed||e.metaKey||e.ctrlKey||e.altKey) return;
-    if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-      e.preventDefault(); const s=e.key==='ArrowDown'?actif?.nextElementSibling:actif?.previousElementSibling;
-      if(s) feed.scrollTo({top:s.offsetTop,behavior:dure()?'auto':'smooth'}); return; }
-    if(e.key==='Tab'){
-      const t=[vw.querySelector('[data-vw-x]'),...(actif?.querySelectorAll('button:not([disabled]),video')||[])], i=t.indexOf(document.activeElement);
-      e.preventDefault(); t[(i+(e.shiftKey?-1:1)+t.length)%t.length].focus({preventScroll:true}); }
-  },true);
-  addEventListener('resize',()=>{ if(feed&&actif) feed.scrollTop=actif.offsetTop; });
-  return { ouvert:()=>!!feed, fermer, peindre,
-    entrer(){ if(!st.lu||st.err||Date.now()-st.at>60000) lire(); else peindre(); },
-    vider(){ fermer(); ++st.seq; Object.assign(st,{items:[],reports:[],more:false,charge:false,lu:false,err:''}); signes.clear(); io?.disconnect(); g.innerHTML=''; },
-    etat:()=>({n:st.items.length,signalees:st.reports.length,more:st.more,lu:st.lu,err:st.err,ouvert:!!feed,actif:actif?.dataset.vw||''}) };
-})();
-
-/* ══ LE JOYSTICK — ● les spots, → What we want ══ Le geste va où il pousse, au manche, au clavier et sur les chevrons. */
-const VUE=(()=>{
-  let v='spots'; const box=$('clj-box'), joy=$('cljoy');
-  const occupe=()=>!!DETAIL||WANTS.ouvert()||NSPOT.ouvert()||sfOuvert()||CD.etat().ouvert||document.body.matches('.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw');
-  function aller(x){
-    if(x===v) return; v=x; const w=v==='wants';
-    document.body.classList.toggle('vue-wants',w); $('v-wants').classList.toggle('is-on',w);
-    $('cln-lf').disabled=!w; $('cln-rt').disabled=w;
-    if(w){ GRID.arreterTemps(); syncPositionRadar(); WANTS.entrer(); } else peindreMode();
-  }
-  const sens=d=>d==='d'&&v==='spots'?'wants':d==='g'&&v==='wants'?'spots':'';
-  const pousser=d=>{ const x=sens(d); if(x&&!occupe()) aller(x); };
-  $('cln-lf').onclick=()=>{ pousser('g'); $('cln-rt').focus({preventScroll:true}); };
-  $('cln-rt').onclick=()=>{ pousser('d'); $('cln-lf').focus({preventScroll:true}); };
-  let id=null, x0=0, y0=0, vise='';
-  const poser=(a,b)=>{ box.style.setProperty('--mx',a.toFixed(1)+'px'); box.style.setProperty('--my',b.toFixed(1)+'px'); };
-  const viser=d=>{ vise=d; joy.classList.toggle('vers-g',d==='g'); joy.classList.toggle('vers-d',d==='d'); };
-  const lacher=()=>{ id=null; box.classList.remove('tenu'); poser(0,0); viser(''); };
-  box.addEventListener('pointerdown',e=>{ if(id!==null||e.button) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; box.classList.add('tenu'); try{ box.setPointerCapture(id); }catch(_){} });
-  box.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return;
-    const a=e.clientX-x0, b=e.clientY-y0, k=Math.min(1,15/(Math.hypot(a,b)||1)), d=Math.abs(a)>=6&&Math.abs(a)>Math.abs(b)?(a<0?'g':'d'):'';
-    poser(a*k,b*k); viser(sens(d)?d:''); });
-  box.addEventListener('pointerup',e=>{ if(e.pointerId!==id) return; const d=vise; lacher(); if(d) pousser(d); });
-  box.addEventListener('pointercancel',lacher);
-  addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||occupe()) return;
-    const d=e.key==='ArrowRight'?'d':e.key==='ArrowLeft'?'g':''; if(d&&sens(d)){ e.preventDefault(); pousser(d); }
-  });
-  return { aller, get:()=>v };
-})();
 
 /* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
 function cheminBouton(w,h){
@@ -5171,11 +5039,11 @@ installerBoutonsPerfo('#cd-cta, .sf-nav button:not(.take-grind,.take-space-time)
 /* ══ LE DÉMARRAGE ══ */
 window.__totehm_club = () => ({ build:BUILD, mode:MODE.get(), signed_in:!!me, located:!!POS, detail:!!DETAIL,
   filtre:sfOuvert(), filtres:sfCount(), habits:(HABITS || []).length, akin:!!SF.akin, replie:SF.replie, exact:SF.exact, ou:SF.ou || 'world',
-  liste:LISTE.etat(), scrolled:document.body.classList.contains('is-scrolled'),
+  premier:CLUBSP.items()[0]?.id??null, accueil:SHORTS.accueilOuvert(), sansTotehm:SANS_TOTEHM,
   carte:CARTE.etat(),
   radar:{range:RAD.range,zoom:RAD.z,points:RAD.pts.length,geo:geoRadar,
     p0:RAD.pts.length?{x:RAD.pts[0].px,y:RAD.pts[0].py}:null},
-  grille:GRID.etat(), club:CLUBSP.etat(), prise:NSPOT.etat(), vue:VUE.get(), wants:WANTS.etat() });
+  grille:GRID.etat(), club:CLUBSP.etat(), prise:NSPOT.etat() });
 
 /* `boot` lit la session et le Club UNE fois ; le premier événement de session (INITIAL_SESSION) n'en relance pas
    une seconde lecture (mesuré : une lecture du Club entier partait pour rien avant celle « près de moi »). */
@@ -5192,11 +5060,13 @@ async function boot(){
   }
   paintMember(); peindreMode(); peindreBarre();
   DEMARRE = true;
-  if(new URLSearchParams(location.search).get('view')==='wants') VUE.aller('wants');
   await CLUBSP.lire();
   /* Un lien partagé ouvre ce spot, même s'il est absent de la grille. */
   const id=historiqueSpot()||new URLSearchParams(location.search).get('spot');
   if(id) await lireSpotHistorique(id);
+  /* Le membre arrive dans les Shorts ; le visiteur, une fois, dans le Discover. */
+  else if(me) return SHORTS.arriver();
+  if(!me&&!DETAIL&&!store.get('figher_discover')) CD.ouvrir();
 }
 sb.auth.onAuthStateChange((ev, s) => {
   if(!DEMARRE) return;
@@ -5204,8 +5074,8 @@ sb.auth.onAuthStateChange((ev, s) => {
   if(id === (me ? me.id : null)) return;
   me = s?.user || null; PSEUDO = null; HABITS = null; habitsEnCours=null; VITRINE = []; VID.oublier();
   SF.ints.clear(); Object.assign(SF,{type:'',ou:'',mode:'',akin:'',exact:false,replie:false,rayon:50,etape:'habit'});
-  NSPOT.fermer(); fermerDetail(); CLUBSP.reinitialiser(); WANTS.vider(); if(VUE.get()==='wants') WANTS.entrer();
-  paintMember(); peindreMode(); CLUBSP.lire();
+  NSPOT.fermer(); fermerDetail(); CLUBSP.reinitialiser();
+  SANS_TOTEHM=false; paintMember(); peindreMode(); CLUBSP.lire().then(()=>{ if(me?.id===id) SHORTS.arriver(); });
   if(me) sb.from('profiles').select('pseudo').eq('id', me.id).maybeSingle().then(({data}) => { PSEUDO = data?.pseudo || null; paintMember(); });
 });
 document.addEventListener('visibilitychange',()=>{

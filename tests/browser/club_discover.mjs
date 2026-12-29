@@ -1,5 +1,5 @@
-// CLUB · 16/11/2026 — figher.club est minimal et il vend QUAND ON LE DEMANDE : [Discover the Club] ouvre la même couche que
-// totehm.com (moteur `tools/discover.*` copié), une idée par écran, la porte sous chacun. Base simulée. LANCER : node club_discover.mjs
+// CLUB — le Discover de figher.club : le réseau social par l'action, en cinq écrans et une seule Terre (moteur `tools/discover.*`
+// copié). Il accueille la première visite, puis START l'ouvre. Base simulée. LANCER : node club_discover.mjs
 import {launch,page,ok} from './harness.mjs';
 const browser=await launch();const origin='https://www.figher.club';
 const RPC={club_spots:{ok:true,items:[],spots:[],total:0,period:'now'},space_habits:{ok:true,habits:[]},sso_epoch:0,spot_rules:{ok:true},
@@ -8,33 +8,46 @@ const E=pg=>pg.evaluate(()=>window.__totehm_club_discover());
 try{
  for(const [nom,vp,touch,session] of [['téléphone · visiteur',{width:390,height:844},true,false],['ordinateur · membre',{width:1280,height:800},false,true]]){
   const{pg,ctx,log}=await page(browser,{dir:'club',origin,session,tables:{profiles:[{pseudo:'wahigher'}]},rpc:RPC,viewport:vp,hasTouch:touch});
-  await pg.goto(origin+'/');await pg.waitForTimeout(2500);
-  ok(await pg.evaluate(()=>{const b=document.getElementById('club-disc'),r=b.getBoundingClientRect();return r.width>40&&r.bottom<=innerHeight&&getComputedStyle(b).visibility!=='hidden';}),nom+' · le bouton Discover the Club est là');
-  /* 24/11 (Wah) : « affiche les spots sur la carte même pour les visiteurs pour donner envie » — la VITRINE : des anneaux
-     à la ville, une ligne qui invite, et le tap sur un point ouvre le Discover ; le membre lit le Club, pas la vitrine. */
+  await pg.goto(origin+'/');await pg.waitForFunction(()=>window.__totehm_club?.().club.lu||window.__totehm_club_discover?.().ouvert);await pg.waitForTimeout(900);
   if(!session){
-    ok(!await pg.locator('#cd').isVisible(),nom+' · le Radar est visible dès l’arrivée');
-    await pg.waitForFunction(()=>window.__totehm_club()?.radar.p0);
+    ok((await E(pg)).ouvert&&(await E(pg)).i===0,nom+' · le Discover accueille la première visite');
+    ok((await E(pg)).porte==='Connect with my TOTEHM',nom+' · sa porte est le TOTEHM');
+    await pg.keyboard.press('Escape');await pg.locator('#cd').waitFor({state:'hidden'});
+    await pg.reload();await pg.waitForFunction(()=>window.__totehm_club?.().radar.p0);await pg.waitForTimeout(500);
+    ok(!(await E(pg)).ouvert&&await pg.locator('#club-disc').isVisible(),nom+' · la visite suivante arrive sur le Radar, START le rouvre');
     const r0=await pg.evaluate(()=>window.__totehm_club());
     ok(r0.radar.points===2&&r0.located&&!log.rpc.some(x=>x.name==='club_spots'),
        nom+' · le Radar demande la position aussi aux visiteurs, le serveur ne rend que la vitrine');
     const radar=await pg.locator('#canvas').boundingBox();
     await pg.mouse.click(radar.x+r0.radar.p0.x,radar.y+r0.radar.p0.y);await pg.waitForTimeout(700);
-    ok((await E(pg)).ouvert,nom+' · le tap sur un point ouvre le Discover (la porte : Connect with my TOTEHM)');
-    await pg.keyboard.press('Escape');await pg.waitForTimeout(600);
-  } else ok(!log.rpc.some(x=>x.name==='club_vitrine'),nom+' · un membre ne lit jamais la vitrine');
+    ok((await E(pg)).ouvert,nom+' · le tap sur un point ouvre le Discover');
+    await pg.keyboard.press('Escape');await pg.locator('#cd').waitFor({state:'hidden'});
+  } else ok(!(await E(pg)).ouvert&&!log.rpc.some(x=>x.name==='club_vitrine'),nom+' · un membre n’a ni Discover imposé ni vitrine');
   await pg.click('#club-disc');await pg.waitForTimeout(700);
+  await pg.waitForFunction(()=>document.querySelector('#cd .dc-h').textContent.endsWith('by action.'));   /* le titre s'écrit lettre à lettre */
   let d=await E(pg);
-  const v=await pg.evaluate(()=>{const h=document.getElementById('cd'),r=h.getBoundingClientRect();return {plein:r.width===innerWidth&&r.height===innerHeight,fond:getComputedStyle(h).backgroundColor,titre:h.querySelector('.dc-s.is-on .dc-h').textContent.trim()};});
-  ok(d.ouvert&&d.n===7&&v.plein&&v.fond==='rgb(0, 0, 0)'&&v.titre==='Meet in reality.',nom+' · 7 écrans noirs plein écran, le premier : « Meet in reality. »');
-  ok(d.porte===(session?'Post a spot':'Connect with my TOTEHM'),nom+' · la porte sous chaque écran : « '+d.porte+' »');
+  const v=await pg.evaluate(()=>{const h=document.getElementById('cd'),r=h.getBoundingClientRect();return {plein:r.width===innerWidth&&r.height===innerHeight,fond:getComputedStyle(h).backgroundColor,
+    titres:[...h.querySelectorAll('.dc-s')].map(s=>[s.querySelector('.dc-h').textContent.replace('networkby','network by').trim(),s.querySelector('.dc-p').textContent.trim()].join(' '))};});
+  ok(d.ouvert&&d.n===5&&v.plein&&v.fond==='rgb(0, 0, 0)',nom+' · cinq écrans noirs, plein écran');
+  ok(v.titres.map(t=>t.slice(0,20)).join('|')==='The social network b|The right spot. Ever|The right people. Th|The right action. A |Your turn. Free. All',nom+' · le bon spot, les bonnes personnes, la bonne action → '+v.titres.join(' / '));
+  ok(d.porte===(session?'Find my Spot':'Connect with my TOTEHM'),nom+' · la porte sous chaque écran : « '+d.porte+' »');
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('cd-cta'),'::before').clipPath.startsWith('path(evenodd,'));
   ok(await pg.locator('#cd-cta').evaluate(b=>{
     const face=getComputedStyle(b,'::before');
     return face.backgroundImage.includes('radial-gradient')&&face.boxShadow==='none'&&getComputedStyle(b).filter.includes('drop-shadow');
   }),nom+' · le bouton Discover est un papier noir perforé, sa couleur dans l’ombre');
+  /* LA TERRE : une seule, du premier écran à la ronde. Elle est peinte, et elle bouge d'un écran à l'autre. */
+  const peau=()=>pg.evaluate(()=>{const c=document.getElementById('cd-ciel'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,s=0;for(let i=0;i<d.length;i+=4*37)if(d[i+2]>120){n++;s=(s*31+i)|0;}return {n,s};});
+  const p0=await peau();
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(2300);
+  const p1=await peau();
+  ok((await E(pg)).i===1&&p0.n>40&&p1.n>40&&p0.s!==p1.s&&/^\d+\.\d+° [NS] +\d+\.\d+° [EW]$/.test(await pg.locator('#cd-coord').textContent()),nom+' · ↓ : la Terre s’approche d’un lieu et donne ses coordonnées');
   await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(800);
-  ok((await E(pg)).i===1&&await pg.evaluate(()=>document.querySelectorAll('#cd .dc-s.is-on .tw').length===1),nom+' · ↓ : « A spot is your TOTEHM Habit in action. », le mot TOTEHM est la pièce');
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1500);
+  ok(await pg.locator('#cd-box .habit .v-name').isVisible()&&await pg.locator('#cd-box .v-name').textContent()==='Run at sunrise',nom+' · l’action est une box native');
+  await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1800);
+  const fin=await pg.evaluate(()=>{const r=document.querySelector('#cd-ronde .tl-add').getBoundingClientRect(),c=document.getElementById('cd-cta').getBoundingClientRect();return {rond:Math.abs(r.width-r.height)<1&&r.width>90,libre:r.bottom<c.top,tw:document.querySelectorAll('#cd .dc-s.is-on .tw').length};});
+  ok((await E(pg)).i===4&&fin.rond&&fin.libre&&fin.tw===1,nom+' · la Terre devient la ronde qui ajoute un spot ; le mot TOTEHM est la pièce '+JSON.stringify(fin));
   await pg.keyboard.press('Escape');await pg.waitForTimeout(600);
   ok(await pg.evaluate(()=>!window.__totehm_club_discover().ouvert&&document.getElementById('cd').hidden),nom+' · Échap referme');
   ok(!log.errors.some(e=>e.startsWith('pageerror')),nom+' · aucune erreur');
@@ -62,7 +75,8 @@ try{
      ok(await pg.evaluate(()=>!window.__totehm_club),
        'la position est demandée avant le chargement du module du Club');
    } finally { reprendre(); }
-   await pg.waitForFunction(()=>window.__totehm_club_discover?.()?.ouvert===false);
+   await pg.waitForFunction(()=>window.__totehm_club_discover?.()?.ouvert);
+   await pg.keyboard.press('Escape');await pg.locator('#cd').waitFor({state:'hidden'});
    await pg.waitForFunction(()=>window.__totehm_club?.().radar.geo==='failed'&&window.__totehm_club().radar.points===2);
    const repere=pg.getByRole('img',{name:'My location'});
    ok(await pg.evaluate(()=>window.gps===1&&!window.__totehm_club().located)&&!await repere.isVisible(),
