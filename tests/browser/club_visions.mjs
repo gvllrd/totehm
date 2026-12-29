@@ -10,7 +10,7 @@ const V=Array.from({length:30},(_,i)=>({id:'m'+i,vision:'vis'+i,text:TEXTES[i%6]
   pseudo:['nia','kai','sol','wahigher'][i%4],path:'u'+i+'/m-'+i+'.jpg',mime:i===1?'video/mp4':'image/jpeg',at:new Date(T0-i*36e5).toISOString(),mine:i%4===3}));
 const clubRPC=(lus,rep)=>({spot_rules:{clip_seconds:33,clip_max_bytes:48000000,duration_min:5,duration_max:720,horizon_days:90},space_habits:{ok:true,habits:[]},sso_epoch:1,
   club_spots:b=>({ok:true,period:b.p_period,items:[],total:0,has_more:false,next_offset:0,as_of:new Date().toISOString()}),
-  vision_club_set:b=>({ok:true,club:b.p_on}),
+  vision_club_set:b=>({ok:true,club:b.p_on}),club_vision_report:{ok:true},club_report_decide:{ok:true},
   club_visions:b=>{ lus.push(b); if(rep) return rep; const d=b.p_before_id?V.findIndex(x=>x.id===b.p_before_id)+1:0; return {ok:true,items:V.slice(d,d+b.p_limit),more:d+b.p_limit<V.length}; }});
 const images=pg=>pg.route(u=>/\/storage\/v1\/object\/sign\/.*token=/.test(u.href),r=>{ const n=/m-(\d+)/.exec(r.request().url()); return r.fulfill({contentType:'image/jpeg',body:photos[(n?+n[1]:0)%photos.length]}); });
 const err=log=>log.errors.filter(e=>e.startsWith('pageerror'));
@@ -66,6 +66,35 @@ try{
       await pg.locator('#cln-lf').click(); await pg.waitForTimeout(500); ok(await pg.locator('#rdr-mode').isVisible()&&(await wants(pg)).vue==='spots',nom+' · le chevron ramène aux spots');
     }
     ok(!err(log).length,nom+' · aucune erreur → '+err(log).join('|')); await pg.context().close();
+  }
+  // ══ SIGNALER, PUIS TRANCHER ══
+  {
+    const lus=[], {pg,log}=await club(browser,{viewport:{width:390,height:844},hasTouch:true,q:'?view=wants'},lus,{ok:true,report:true,more:false,items:V.slice(0,4)});
+    await pg.waitForFunction(()=>window.__totehm_club().wants.n===4);
+    ok(!(await pg.$('[data-want-rep]')),'un membre ne voit aucune photo signalée');
+    await pg.locator('[data-want="m3"]').click(); ok(await pg.locator('[data-vw="m3"] [data-vw-rep]').count()===0,'ma propre Vision ne se signale pas'); await pg.locator('[data-vw-x]').click(); await pg.waitForTimeout(500);
+    await pg.locator('[data-want="m0"]').click(); await pg.locator('[data-vw="m0"] [data-vw-rep]').click(); await pg.waitForTimeout(500);
+    const z=await pg.$eval('[data-vw="m0"] .vw-i',e=>({b:e.getBoundingClientRect().bottom,n:e.querySelectorAll('[data-vw-why]').length}));
+    ok(z.n===5&&z.b<=845&&!log.rpc.some(r=>r.name==='club_vision_report'),'Report demande la raison, tout tient à l’écran'); await pg.screenshot({path:OUT+'/cv_signaler.png'});
+    await pg.setViewportSize({width:844,height:390}); await pg.waitForTimeout(400);
+    const c=await pg.$eval('[data-vw="m0"] .vw-i',e=>{ e.scrollTop=e.scrollHeight; const r=e.getBoundingClientRect(), k=e.querySelector('[data-vw-why=""]').getBoundingClientRect(); return r.top>=0&&r.bottom<=390&&k.bottom<=391; });
+    ok(c,'téléphone couché · toutes les raisons s’atteignent'); await pg.screenshot({path:OUT+'/cv_signaler_couche.png'}); await pg.setViewportSize({width:390,height:844}); await pg.waitForTimeout(400);
+    await pg.locator('[data-vw="m0"] [data-vw-why=""]').click(); ok(await pg.locator('[data-vw="m0"] [data-vw-rep]').isVisible(),'Cancel n’envoie rien');
+    await pg.locator('[data-vw="m0"] [data-vw-rep]').click(); await pg.locator('[data-vw="m0"] [data-vw-why="consent"]').click();
+    await pg.getByText('It is hidden for you').waitFor(); const e=log.rpc.filter(r=>r.name==='club_vision_report');
+    ok(e.length===1&&e[0].body.p_media==='m0'&&e[0].body.p_reason==='consent'&&!(await pg.$('.vwt[data-want="m0"]'))&&(await wants(pg)).n===3,'le signalement part et la photo quitte ma grille');
+    ok(!err(log).length,'signaler · aucune erreur'); await pg.context().close();
+  }
+  for(const geste of ['keep','remove']){
+    const lus=[], R=[{...V[1],mine:false,n:2,reasons:['nudity','other']},{...V[2],mine:false,n:1,reasons:['violence']}];
+    const {pg,log}=await club(browser,{viewport:{width:1366,height:768},q:'?view=wants'},lus,{ok:true,report:true,more:false,items:V.slice(0,4),reports:R});
+    await pg.waitForFunction(()=>window.__totehm_club().wants.signalees===2); if(geste==='keep') await pg.screenshot({path:OUT+'/cv_admin_grille.png'});
+    await pg.locator('[data-want-rep]').click(); await pg.waitForTimeout(700);
+    ok(/2 members · Nudity · Something else/.test(await pg.locator('[data-vw="m1"] .vw-r').textContent())&&await pg.locator('.vw-s').count()===2,geste+' · l’administrateur ouvre les photos signalées, avec les raisons');
+    if(geste==='keep') await pg.screenshot({path:OUT+'/cv_admin.png'});
+    const b=pg.locator('[data-vw="m1"] [data-vw-dec="'+geste+'"]'); await b.click(); ok(!log.rpc.some(r=>r.name==='club_report_decide'),geste+' · le premier tap demande'); await b.click();
+    await pg.waitForFunction(()=>window.__totehm_club().wants.signalees===1); const d=log.rpc.find(r=>r.name==='club_report_decide');
+    ok(d.body.p_vision==='vis1'&&d.body.p_remove===(geste==='remove')&&(await wants(pg)).n===(geste==='remove'?3:4)&&!err(log).length,geste+' · la décision est écrite et la grille suit'); await pg.context().close();
   }
   for(const [nom,o,rep,mot] of [['déconnecté',{session:false},null,/Connect with my TOTEHM/],['hors du Club',{},{ok:false,why:'figher'},/Habit and an Objective/],['vide',{},{ok:true,items:[],more:false},/first Vision/],['serveur absent',{},null,/Unavailable/]]){
     const lus=[], {pg,log}=await club(browser,{...o,q:'?view=wants'},lus,nom==='serveur absent'?{}:rep);

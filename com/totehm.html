@@ -10065,7 +10065,7 @@ function creerFeed(conf){
       const refus=k==='v'&&m.club&&!AUDB.auClub('v',ref)?await AUDB.auClubSet(ref,true):'';
       if(m!==priseMedia) return;
       etat.depots=(etat.depots||0)+1; sfOpen(false);
-      if(refus) $(conf.say).textContent=refus==='figher'?'saved · a habit and an objective with its date open figher.club':'saved · not shown on figher.club, try again in its box';
+      if(refus) $(conf.say).textContent=refus==='figher'?'saved · a habit and an objective with its date open figher.club':refus==='removed'?'saved · this Vision was removed from figher.club after a report':'saved · not shown on figher.club, try again in its box';
       if(m.boutique) retournerPriseBoutique('media',m.boutique,r.id);
       else if(genre&&VUE[k]!==genre) $(conf.say).textContent='saved in its box · open my TOTEHM to see it';
       return;
@@ -12713,7 +12713,7 @@ const AUDB=(()=>{
   const DEMANDE={subscribers:'subscribers will see it, with its media and sub-boxes · tap again',
                  private:'back to you only, with its media and sub-boxes · tap again',
                  club:'every member will see it on figher.club, with its media · tap again'};
-  const REFUS={figher:'a habit and an objective with its date first'};
+  const REFUS={figher:'a habit and an objective with its date first', removed:'removed from figher.club after a report'};
   const cle=(k,id)=>{ if(k==='h'){ const h=habOf(id); return h?String(h.t||'').trim():''; } return String(id||''); };
   const reel=id=>!!id&&!/^tmp/.test(String(id));
   const niveau=(k,id)=>{ const a=M&&M[k]?M[k][cle(k,id)]:null; return a&&a!=='private'?'subscribers':'private'; };
