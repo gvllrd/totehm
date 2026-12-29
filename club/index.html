@@ -210,7 +210,7 @@ body.rdr-grid #rdr-plus{display:none}
   min-width:48px;min-height:44px;padding:4px;justify-content:center;touch-action:manipulation}
 #rdr-say{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 102px);left:14px;right:14px;z-index:94;text-align:center;margin:0;
   font:400 14px/1.35 var(--say);color:#c3c3cc;text-shadow:0 0 8px #000,0 0 2px #000;text-wrap:balance;pointer-events:none}
-body:is(.is-detail,.is-nspot,.is-sf,.is-dc) :is(#rdr-mode,#rdr-flt,#rdr-plus,#club-disc,#who,#rdr-say){
+body:is(.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw) :is(#rdr-mode,#rdr-flt,#rdr-plus,#club-disc,#who,#rdr-say){
   opacity:0;visibility:hidden;pointer-events:none}
 #cmp,#rdr-down,#rdr-list{display:none!important}
 
@@ -296,6 +296,77 @@ body.rdr-grid::after{opacity:1}
   align-items:center;text-align:center;gap:3px;max-width:75%}
 .tl:not(.tl-add) .tl-v{top:21%;right:16%}
 .tl:focus-visible{outline:1px solid #fff;outline-offset:3px}
+/* ══ LE JOYSTICK ET LA VUE DE DROITE — « What we want » : la grille → de totehm.com, avec les Visions de tout le monde.
+   Le manche, ses chevrons et leurs mots sont ceux de l'accueil de totehm.com (`#lvjoy`), à la même place. ══ */
+#cljoy{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:95;transform:translateX(-50%);
+  display:grid;grid-template-columns:26px 64px 26px;grid-template-rows:144px;gap:14px;align-items:center;justify-items:center;pointer-events:none}
+.cln{position:relative;width:26px;height:48px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;pointer-events:auto;
+  transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
+.cln svg{width:16px;height:16px;fill:none;stroke:#8f8fb0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cln span{position:absolute;top:50%;translate:0 -50%;font:400 14px/1.2 var(--say);color:#a3a3ad;white-space:nowrap}
+#cln-lf span{right:calc(100% + 5px)}#cln-rt span{left:calc(100% + 5px)}
+.cln:disabled{opacity:0;pointer-events:none}
+.cln:focus-visible{outline:1px solid #fff;outline-offset:3px;border-radius:10px}
+#cljoy.vers-g #cln-lf,#cljoy.vers-d #cln-rt{filter:brightness(1.45)}
+@media(hover:hover){.cln:hover svg{filter:brightness(1.4)}.cln:hover span{color:#fff}}
+#clj-box{--k2j-d:64px;pointer-events:auto;-webkit-user-select:none;user-select:none}
+#clj-box .k2j-p .h{--c:var(--navy)}#clj-box .k2j-p .o{--c:var(--blue)}
+#clj-box .k2j-p i{top:50%}#clj-box .k2j-p .h{left:36%}#clj-box .k2j-p .o{left:64%}
+body:is(.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw) #cljoy{opacity:0;visibility:hidden;pointer-events:none}
+/* Les deux vues glissent l'une à la place de l'autre, comme sur totehm.com. */
+.view,#v-wants{transform:translateX(0)}
+.view{transition:opacity .28s ease,transform .42s var(--ease),visibility 0s .42s}
+.view.is-on{transition:opacity .28s ease,transform .42s var(--ease),visibility 0s}
+body.vue-wants :is(#v-radar,#v-grid){transform:translateX(-30%);opacity:0;visibility:hidden}
+body:not(.vue-wants) #v-wants{transform:translateX(30%)}
+body.vue-wants :is(#rdr-mode,#rdr-flt,#rdr-plus,#rdr-say,#terms){opacity:0;visibility:hidden;pointer-events:none}
+body.vue-wants::before,body.vue-wants::after{opacity:1}
+#v-wants{--perfo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-40' y='-40' width='310' height='310' fill='%23fff'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23333366' mask='url(%23m)'/%3E%3C/svg%3E");z-index:12}
+#vw-t{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 64px);z-index:91;margin:0;text-align:center;font:400 21px/1.2 var(--say);color:#fff;pointer-events:none;transition:opacity .28s ease}
+body:not(.vue-wants) #vw-t,body:is(.is-dc,.is-vw) #vw-t{opacity:0;visibility:hidden}
+.vwg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  padding:calc(max(10px,env(safe-area-inset-top)) + 111px) 6px calc(196px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.vwg{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 32px,1080px);margin-inline:auto}}
+@media(min-width:1200px){.vwg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.vwt{position:relative;aspect-ratio:1;min-width:0;padding:0;border:0;background:none;color:#fff;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.vwt-ph,.vwt.is-add{-webkit-mask:var(--perfo) 0 0/100% 100% no-repeat;mask:var(--perfo) 0 0/100% 100% no-repeat}
+.vwt-ph{position:absolute;inset:0;background:#0b0b0d}
+.vwt-ph::after{content:'';position:absolute;inset:0 0 62%;background:linear-gradient(#000a,#0000)}
+.vwt-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.vwt-ph img[src]{opacity:1}
+.vwt-v{position:absolute;z-index:1;top:14%;right:12%;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:#fff;filter:drop-shadow(0 1px 2px #000)}
+.vwt-n{position:absolute;z-index:1;top:11%;left:12%;max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 14px/1.3 var(--say);color:#fff;text-shadow:0 0 3px #000,0 0 9px #000}
+.vwt .habit{position:absolute;z-index:1;left:8px;right:22%;bottom:8px;min-height:0;box-shadow:0 5px 14px #0009}
+.vwt .v-name{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.habit.vw-box .h-body{background:var(--blue)}
+.vwt.is-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#ffffff0a;outline:1px dashed #ffffff4d;outline-offset:-9px}
+.vwt.is-add b{font:400 34px/1 var(--say);transform:translateY(-2px)}
+.vwt.is-add span{font:italic 900 clamp(11px,1.5vw,16px)/1.12 'Montserrat',sans-serif;letter-spacing:-.035em}
+.vwt:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.vwt.is-add:focus-visible{outline:1px dashed #fff;outline-offset:-9px;background:#ffffff24}
+@media(hover:hover){.vwt.is-add:hover{background:#ffffff1a}.vwt:not(.is-add){transition:transform .22s ease,filter .22s ease}.vwt:not(.is-add):hover{transform:scale(1.06);z-index:2;filter:drop-shadow(0 12px 18px #000c)}}
+@media(max-height:500px) and (orientation:landscape){.cln span{display:none}body.vue-wants::after{content:none}
+  #vw-t{top:calc(max(10px,env(safe-area-inset-top)) + 14px)}.vwg{width:min(100% - 184px,1080px);padding-top:calc(max(10px,env(safe-area-inset-top)) + 56px)}}
+#vw-say{grid-column:1/-1;margin:22px auto 0;max-width:300px;text-align:center;text-wrap:balance;font:400 16px/1.45 var(--say);color:#c3c3cc}
+#vw-say:empty{display:none}
+/* Une Vision ouverte : l'image entière, sa box, son auteur ; la suivante est dessous. */
+#vw{position:fixed;inset:0;z-index:112;background:#000;visibility:hidden;transform:translateY(104%);transition:transform .32s var(--ease),visibility 0s .32s}
+#vw.is-open{visibility:visible;transform:none;transition:transform .32s var(--ease)}
+#vw .side-close{position:absolute;z-index:3;top:calc(12px + var(--top));right:12px}
+.vw-feed{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.vw-feed::-webkit-scrollbar{display:none}
+.vw-s{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;
+  padding:calc(68px + var(--top)) 14px calc(22px + var(--bot))}
+.vw-m{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.vw-m :is(img,video){max-width:100%;max-height:100%;min-height:0;object-fit:contain;display:block}
+.vw-i{width:min(100%,560px);display:grid;gap:12px}
+.vw-i .v-name{font-size:17px}
+.vw-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.vw-a .tname{min-height:44px}
+@media(max-height:500px) and (orientation:landscape){.vw-s{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,300px);align-items:center;padding:14px 68px 14px 14px}}
+@media(prefers-reduced-motion:reduce){.view,.view.is-on,#v-wants,#vw,#vw.is-open,.vwt,.vwt-ph img,.cln{transition:none!important}}
+/* ══ fin WHAT WE WANT ══ */
+
 /* ══ LES PANNEAUX (Refine, prise) — ceux de la vue de droite de totehm.com : ancrés en HAUT, noirs, la lumière du TOTEHM
    qui descend du haut, une question par groupe, une case par réponse et son sens en petit dessous ══ */
 .sf{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;gap:9px;
@@ -1439,6 +1510,14 @@ div:not(:has(> :not(br,wbr))):hover,
 </aside>
 
 <section class="view" id="v-grid" aria-label="Spots grid"><div id="rdr-g-f"></div></section>
+<section class="view" id="v-wants" aria-labelledby="vw-t"><div id="vw-g" class="vwg"></div></section>
+<h1 id="vw-t">What we want</h1>
+<div id="cljoy" role="group" aria-label="Where I am">
+  <button id="cln-lf" class="cln" type="button" aria-label="Spots" disabled><span aria-hidden="true">Spots</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13"/></svg></button>
+  <div id="clj-box" class="k2j" aria-hidden="true"><span class="k2j-c"></span><span class="k2j-p"><i class="h"></i><i class="o"></i></span></div>
+  <button id="cln-rt" class="cln" type="button" aria-label="What we want"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg><span aria-hidden="true">What we want</span></button>
+</div>
+<aside id="vw" role="dialog" aria-modal="true" aria-label="Vision"></aside>
 
 <aside id="rdr-sf" class="sf" role="dialog" aria-modal="true" aria-label="Spots: filters" hidden></aside>
 <aside id="rdr-new" class="sf" role="dialog" aria-label="Add a spot" hidden></aside>
@@ -1630,7 +1709,7 @@ const sb = createClient(SB_URL, SB_ANON);
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 const COM = 'https://www.totehm.com';
-const BUILD = '2026-12-27-mots-lisibles';
+const BUILD = '2026-12-29-what-we-want';
 
 /* ══ AUDIENCE — 13/10 : trois niveaux, une pastille. COPIÉ tel quel depuis tools/audience_ui.js
    (jamais importé). PRIVATE = moi · FIGHER CLUB = les membres · MY SUBSCRIBERS = mes abonnés ;
@@ -2219,7 +2298,7 @@ let geoRadar='';
 const CMP = { on:false, src:null, target:0, last:0, timer:0,
               available:typeof DeviceOrientationEvent !== 'undefined' && matchMedia('(pointer:coarse)').matches };
 const centre = () => POS || RAD.centre;
-const radarVisible=()=>!document.hidden&&MODE.get()==='radar'&&$('v-radar').scrollTop<RAD.H
+const radarVisible=()=>!document.hidden&&!document.body.classList.contains('vue-wants')&&MODE.get()==='radar'&&$('v-radar').scrollTop<RAD.H
   &&!document.body.matches('.is-nspot,.is-sf,.is-detail,.is-dc');
 const radarReduit=matchMedia('(prefers-reduced-motion: reduce)');
 const POLICE_RADAR='Futura, "Futura PT", Jost, sans-serif';
@@ -4827,6 +4906,171 @@ CLUBSP.sur(()=>{
   if(sfOuvert()) sfPaint();
 });
 
+/* ══ WHAT WE WANT — la vue de droite de totehm.com, avec les Visions de tout le monde ══ Wah : « sur figher.club, on doit
+   trouver la même vue de droite mais cette fois avec tout le monde ». Le serveur (`club_visions`) ne rend que les Visions
+   que leur auteur a ouvertes au Club (`vision_club_set`, dans la box, sur totehm.com). Une lecture à l'arrivée dans la vue. */
+const WANTS=(()=>{
+  const st={items:[],more:false,charge:false,lu:false,err:'',at:0,seq:0}, g=$('vw-g'), root=$('v-wants'), vw=$('vw');
+  let io=null, vue=null, feed=null, retour=null, actif=null;
+  const signes=new Map(), dure=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const video=x=>String(x.mime||'').startsWith('video/'), trouve=id=>st.items.find(x=>String(x.id)===id);
+  function url(p){
+    const k=(me?.id||'')+':'+p, c=signes.get(k);
+    if(c&&c.at>Date.now()-50*60e3) return c.u;
+    const u=sb.storage.from('element-media').createSignedUrl(p,3600).then(({data,error})=>error?null:data?.signedUrl||null);
+    signes.set(k,{u,at:Date.now()}); u.then(v=>{ if(!v) signes.delete(k); });
+    if(signes.size>200) signes.delete(signes.keys().next().value);
+    return u;
+  }
+  const boxVision=(x,court)=>'<div class="habit vw-box">'+tickHTML(x.is||[])+'<span class="h-body"><span class="v-col"><span class="v-name">'+esc(x.text)+'</span>'
+    +(court||!(x.is||[]).length?'':'<span class="v-sub">'+intHTML(x.is)+'</span>')+'</span></span></div>';
+  const MOTS={signin:'Connect with my TOTEHM to see what we want',figher:'A Habit and an Objective with its date open the Club',
+    unreachable:'Unavailable. Tap here to try again'};
+  const mot=()=>st.err?MOTS[st.err]||MOTS.unreachable:st.lu&&!st.items.length?'The first Vision can be yours':'';
+  const tuile=x=>'<button type="button" class="vwt" data-want="'+esc(x.id)+'" aria-label="'+esc(x.text+' · '+x.pseudo)+'"><span class="vwt-ph"><img alt=""></span>'
+    +(video(x)?'<i class="vwt-v" aria-hidden="true"></i>':'')+'<span class="vwt-n">'+esc(x.pseudo)+'</span>'+boxVision(x,true)+'</button>';
+  async function charger(el){
+    const x=trouve(el.dataset.want), i=el.querySelector('img'); if(!x||!i) return;
+    const u=await url(x.path+'.jpg')||(video(x)?null:await url(x.path));
+    if(u&&i.isConnected){ i.onerror=()=>i.removeAttribute('src'); i.src=u; }
+  }
+  function peindre(){
+    io?.disconnect();
+    g.innerHTML='<button type="button" class="vwt is-add" data-want-add><b aria-hidden="true">+</b><span>Share a Vision</span></button>'
+      +st.items.map(tuile).join('')+'<p id="vw-say" role="status">'+esc(mot())+'</p>';
+    io=new IntersectionObserver(es=>es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      io.unobserve(e.target); charger(e.target);
+      if(st.more&&!st.charge&&st.items.slice(-6).some(x=>String(x.id)===e.target.dataset.want)) lire(true);
+    }),{root,rootMargin:'300px 0px'});
+    g.querySelectorAll('[data-want]').forEach(el=>io.observe(el));
+  }
+  async function lire(suite){
+    if(suite&&(st.charge||!st.more)) return;
+    if(!me){ ++st.seq; Object.assign(st,{items:[],more:false,charge:false,err:'signin',lu:true}); peindre(); return; }
+    const s=++st.seq, der=suite?st.items.at(-1):null; st.charge=true;
+    const {data,error}=await sb.rpc('club_visions',{p_before:der?.at||null,p_before_id:der?.id||null,p_limit:24});
+    if(s!==st.seq) return;
+    st.charge=false; st.lu=true; st.at=Date.now();
+    if(error||!data?.ok){
+      if(error) console.error('[club_visions]',error.message);
+      st.err=data?.why||'unreachable'; if(!suite){ st.items=[]; st.more=false; }
+      if(!suite) peindre(); return;
+    }
+    const vus=new Set(suite?st.items.map(x=>x.id):[]), neufs=(data.items||[]).filter(x=>!vus.has(x.id));
+    st.err=''; st.items=suite?st.items.concat(neufs):neufs; st.more=!!data.more&&!!neufs.length;
+    if(!suite) return peindre();
+    $('vw-say').insertAdjacentHTML('beforebegin',neufs.map(tuile).join(''));
+    neufs.forEach(x=>io.observe(g.querySelector('[data-want="'+CSS.escape(x.id)+'"]')));
+    if(feed) ajouter(neufs);
+  }
+  /* ── une Vision ouverte ── */
+  const ecran=x=>'<section class="vw-s" data-vw="'+esc(x.id)+'"><div class="vw-m"></div><div class="vw-i">'+boxVision(x)
+    +'<div class="vw-a"><button type="button" class="tname" data-vw-by="'+esc(x.pseudo)+'">'+esc(x.pseudo)+'</button>'
+    +(x.mine?'<button type="button" class="btn" data-vw-off="'+esc(x.vision)+'">Remove from the Club</button>':'')+'</div></div></section>';
+  const lacher=sec=>{ const v=sec?.querySelector('video'); if(v){ v.pause(); v.removeAttribute('src'); v.load(); sec.querySelector('.vw-m').innerHTML=''; } };
+  async function montrer(sec){
+    if(actif===sec) return;
+    lacher(actif); actif=sec;
+    const x=trouve(sec.dataset.vw), m=sec.querySelector('.vw-m'); if(!x) return;
+    if(st.more&&st.items.indexOf(x)>=st.items.length-4) lire(true);
+    if(m.firstChild) return;
+    const u=await url(x.path); if(!u||!feed||m.firstChild) return;
+    if(video(x)){
+      if(actif!==sec) return;
+      const v=document.createElement('video'); Object.assign(v,{controls:true,loop:true,muted:true,playsInline:true,src:u}); m.append(v); v.play().catch(()=>{});
+    }else{ const i=new Image(); i.alt=x.text; i.src=u; m.append(i); }
+  }
+  function ajouter(l){ for(const x of l){ feed.insertAdjacentHTML('beforeend',ecran(x)); vue.observe(feed.lastElementChild); } }
+  function ouvrir(id){
+    if(feed||!trouve(id)) return;
+    retour=document.activeElement;
+    vw.innerHTML=croixClub('data-vw-x=""')+'<div class="vw-feed" tabindex="0" aria-label="Visions"></div>';
+    feed=vw.querySelector('.vw-feed');
+    vue=new IntersectionObserver(es=>{ const e=es.find(z=>z.isIntersecting&&z.intersectionRatio>=.6); if(e&&feed) montrer(e.target); },{root:feed,threshold:[.6]});
+    ajouter(st.items);
+    vw.classList.add('is-open'); document.body.classList.add('is-vw');
+    const sec=feed.querySelector('[data-vw="'+CSS.escape(id)+'"]'); feed.scrollTop=sec.offsetTop; montrer(sec);
+    try{ history.pushState({...history.state,clubWant:1},''); }catch(_){}
+    vw.querySelector('[data-vw-x]').focus({preventScroll:true});
+  }
+  function fermer(reculer=true){
+    if(!feed) return;
+    lacher(actif); actif=null; vue.disconnect(); vue=null; feed=null;
+    vw.classList.remove('is-open'); document.body.classList.remove('is-vw');
+    if(retour?.isConnected) retour.focus({preventScroll:true}); retour=null;
+    setTimeout(()=>{ if(!feed) vw.innerHTML=''; },340);
+    if(reculer&&history.state?.clubWant) history.back();
+  }
+  /* Deux gestes, comme partout où un niveau change : le premier demande, le second écrit. */
+  async function retirer(b){
+    if(b.dataset.sur!=='1'){ b.dataset.sur='1'; b.textContent='Remove it for every member?';
+      setTimeout(()=>{ if(b.isConnected&&!b.disabled){ b.dataset.sur=''; b.textContent='Remove from the Club'; } },3500); return; }
+    b.disabled=true; b.textContent='Removing…';
+    const {data,error}=await sb.rpc('vision_club_set',{p_id:b.dataset.vwOff,p_on:false});
+    if(error||!data?.ok){ if(error) console.error('[vision_club_set]',error.message); b.disabled=false; b.dataset.sur=''; b.textContent='Not removed. Try again'; return; }
+    st.items=st.items.filter(x=>x.vision!==b.dataset.vwOff); fermer(); peindre();
+  }
+  function partager(){ me?ssoVersDomaine(sb,'com',COM+'/totehm?add=vision'):ssoLogin(false,'/?view=wants'); }
+  root.addEventListener('click',e=>{
+    if(e.target.closest('[data-want-add]')) return partager();
+    if(e.target.closest('#vw-say')&&st.err) return st.err==='unreachable'?void lire():partager();
+    const t=e.target.closest('[data-want]'); if(t) ouvrir(t.dataset.want);
+  });
+  vw.addEventListener('click',e=>{
+    if(e.target.closest('[data-vw-x]')) return fermer();
+    const by=e.target.closest('[data-vw-by]'); if(by) return void ssoVersDomaine(sb,'com',COM+'/@'+encodeURIComponent(by.dataset.vwBy));
+    const off=e.target.closest('[data-vw-off]'); if(off) retirer(off);
+  });
+  addEventListener('popstate',()=>{ if(feed&&!history.state?.clubWant) fermer(false); });
+  addEventListener('keydown',e=>{
+    if(!feed||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault(); const s=e.key==='ArrowDown'?actif?.nextElementSibling:actif?.previousElementSibling;
+      if(s) feed.scrollTo({top:s.offsetTop,behavior:dure()?'auto':'smooth'}); return; }
+    if(e.key==='Tab'){
+      const t=[vw.querySelector('[data-vw-x]'),...(actif?.querySelectorAll('button:not([disabled]),video')||[])], i=t.indexOf(document.activeElement);
+      e.preventDefault(); t[(i+(e.shiftKey?-1:1)+t.length)%t.length].focus({preventScroll:true}); }
+  },true);
+  addEventListener('resize',()=>{ if(feed&&actif) feed.scrollTop=actif.offsetTop; });
+  return { ouvert:()=>!!feed, fermer, peindre,
+    entrer(){ if(!st.lu||st.err||Date.now()-st.at>60000) lire(); else peindre(); },
+    vider(){ fermer(); ++st.seq; Object.assign(st,{items:[],more:false,charge:false,lu:false,err:''}); signes.clear(); io?.disconnect(); g.innerHTML=''; },
+    etat:()=>({n:st.items.length,more:st.more,lu:st.lu,err:st.err,ouvert:!!feed,actif:actif?.dataset.vw||''}) };
+})();
+
+/* ══ LE JOYSTICK — ● les spots, → What we want ══ Le geste va où il pousse, au manche, au clavier et sur les chevrons. */
+const VUE=(()=>{
+  let v='spots'; const box=$('clj-box'), joy=$('cljoy');
+  const occupe=()=>!!DETAIL||WANTS.ouvert()||NSPOT.ouvert()||sfOuvert()||CD.etat().ouvert||document.body.matches('.is-detail,.is-nspot,.is-sf,.is-dc,.is-vw');
+  function aller(x){
+    if(x===v) return; v=x; const w=v==='wants';
+    document.body.classList.toggle('vue-wants',w); $('v-wants').classList.toggle('is-on',w);
+    $('cln-lf').disabled=!w; $('cln-rt').disabled=w;
+    if(w){ GRID.arreterTemps(); syncPositionRadar(); WANTS.entrer(); } else peindreMode();
+  }
+  const sens=d=>d==='d'&&v==='spots'?'wants':d==='g'&&v==='wants'?'spots':'';
+  const pousser=d=>{ const x=sens(d); if(x&&!occupe()) aller(x); };
+  $('cln-lf').onclick=()=>{ pousser('g'); $('cln-rt').focus({preventScroll:true}); };
+  $('cln-rt').onclick=()=>{ pousser('d'); $('cln-lf').focus({preventScroll:true}); };
+  let id=null, x0=0, y0=0, vise='';
+  const poser=(a,b)=>{ box.style.setProperty('--mx',a.toFixed(1)+'px'); box.style.setProperty('--my',b.toFixed(1)+'px'); };
+  const viser=d=>{ vise=d; joy.classList.toggle('vers-g',d==='g'); joy.classList.toggle('vers-d',d==='d'); };
+  const lacher=()=>{ id=null; box.classList.remove('tenu'); poser(0,0); viser(''); };
+  box.addEventListener('pointerdown',e=>{ if(id!==null||e.button) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; box.classList.add('tenu'); try{ box.setPointerCapture(id); }catch(_){} });
+  box.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return;
+    const a=e.clientX-x0, b=e.clientY-y0, k=Math.min(1,15/(Math.hypot(a,b)||1)), d=Math.abs(a)>=6&&Math.abs(a)>Math.abs(b)?(a<0?'g':'d'):'';
+    poser(a*k,b*k); viser(sens(d)?d:''); });
+  box.addEventListener('pointerup',e=>{ if(e.pointerId!==id) return; const d=vise; lacher(); if(d) pousser(d); });
+  box.addEventListener('pointercancel',lacher);
+  addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||occupe()) return;
+    const d=e.key==='ArrowRight'?'d':e.key==='ArrowLeft'?'g':''; if(d&&sens(d)){ e.preventDefault(); pousser(d); }
+  });
+  return { aller, get:()=>v };
+})();
+
 /* ══ LE TRACÉ DES BOUTONS PERFORÉS — tools/paper_ticket.js ══ */
 function cheminBouton(w,h){
   // Proportions du Higher de 600 × 200. Seul le nombre de trous horizontaux varie.
@@ -4885,7 +5129,7 @@ window.__totehm_club = () => ({ build:BUILD, mode:MODE.get(), signed_in:!!me, lo
   carte:CARTE.etat(),
   radar:{range:RAD.range,zoom:RAD.z,points:RAD.pts.length,geo:geoRadar,
     p0:RAD.pts.length?{x:RAD.pts[0].px,y:RAD.pts[0].py}:null},
-  grille:GRID.etat(), club:CLUBSP.etat(), prise:NSPOT.etat() });
+  grille:GRID.etat(), club:CLUBSP.etat(), prise:NSPOT.etat(), vue:VUE.get(), wants:WANTS.etat() });
 
 /* `boot` lit la session et le Club UNE fois ; le premier événement de session (INITIAL_SESSION) n'en relance pas
    une seconde lecture (mesuré : une lecture du Club entier partait pour rien avant celle « près de moi »). */
@@ -4902,6 +5146,7 @@ async function boot(){
   }
   paintMember(); peindreMode(); peindreBarre();
   DEMARRE = true;
+  if(new URLSearchParams(location.search).get('view')==='wants') VUE.aller('wants');
   await CLUBSP.lire();
   /* Un lien partagé ouvre ce spot, même s'il est absent de la grille. */
   const id=historiqueSpot()||new URLSearchParams(location.search).get('spot');
@@ -4913,7 +5158,7 @@ sb.auth.onAuthStateChange((ev, s) => {
   if(id === (me ? me.id : null)) return;
   me = s?.user || null; PSEUDO = null; HABITS = null; habitsEnCours=null; VITRINE = []; VID.oublier();
   SF.ints.clear(); Object.assign(SF,{type:'',ou:'',mode:'',akin:'',exact:false,replie:false,rayon:50,etape:'habit'});
-  NSPOT.fermer(); fermerDetail(); CLUBSP.reinitialiser();
+  NSPOT.fermer(); fermerDetail(); CLUBSP.reinitialiser(); WANTS.vider(); if(VUE.get()==='wants') WANTS.entrer();
   paintMember(); peindreMode(); CLUBSP.lire();
   if(me) sb.from('profiles').select('pseudo').eq('id', me.id).maybeSingle().then(({data}) => { PSEUDO = data?.pseudo || null; paintMember(); });
 });

@@ -6,7 +6,7 @@ ligne une minute plus tard (Vercel).
 | site | dossier | ce que c'est |
 |---|---|---|
 | **totehm.com** | `com/` | la creator economy : ton TOTEHM et ses cinq vues, Higher my ChatGPT, chercher l'écosystème d'un membre et s'y abonner, être payé pour le sien |
-| **figher.club** | `club/` | le prolongement de la vue Spots de totehm.com avec Radar, Grid, recherche par Habits semblables et publication |
+| **figher.club** | `club/` | le prolongement de la vue Spots de totehm.com avec Radar, Grid, recherche par Habits semblables et publication, et What we want, les Visions partagées par les membres |
 | **higher.boutique** | `boutique/` | Higher : la Totehmisation semi-IA (ta box + l'œuvre réelle d'un artiste en collaboration, 50/50 avec lui) et les expériences de la marque — TOTEHM Paper (Stoner), Play the Lisbon Street, New York, Origins |
 | **totehm.space** | `space/` | la Totehmisation haut de gamme : Luxury et Artworks, peints à la main. « Your Greatness in art. », une seule page pour choisir, configurer, envoyer et suivre sa demande ; les expériences ouvrent la boutique. **C'est la référence de marque des quatre sites** ([La marque](MARQUE.md#totehmspace-la-référence)) |
 | — | `backend/` | le serveur : la base Supabase des sites (+ `supabase/os/` pour Totehm OS), les fonctions, l'argent (Stripe), le bot, les automatisations n8n |

@@ -18,7 +18,7 @@ Chaque produit se comprend et se désire seul ; les liens approfondissent, ils n
 | domaine | le désir | à reprendre de totehm.space | ce qui reste à lui |
 |---|---|---|---|
 | totehm.com | *I want to build myself here.* | l'écrin pour les panneaux et les fiches, les touches noires à ombre colorée, Futura hors des boxes | les cinq vues, le manche, le TOTEHM déployé où le navy domine, le verso, Tree et ses sept couleurs |
-| figher.club | *I want to meet the people who live my habits.* | l'écrin pour les fiches, les touches noires à ombre colorée, Futura hors des boxes | Radar, Grid, Refine, la box spatio-temporelle et la tuile ADD SPOTS TO GRIND |
+| figher.club | *I want to meet the people who live my habits.* | l'écrin pour les fiches, les touches noires à ombre colorée, Futura hors des boxes | Radar, Grid, Refine, le manche, What we want, la box spatio-temporelle et la tuile ADD SPOTS TO GRIND |
 | higher.boutique | *I want to wear something that actually means something.* | l'écrin pour chaque question, les illustrations au trait, la TOTEHM Card au format du rectangle gravé | l'arrivée et les gestes, que Space reprend, la pochette, le [Higher] perforé, l'art de Wah |
 | totehm.space | *I want to experience this.* | la référence | « Your Greatness in art. », une seule touche pour Artworks et Luxury |
 
