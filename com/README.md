@@ -44,7 +44,7 @@ Dans la vue Spots, le rail de Refine et celui d’Add Spots to Grind partagent l
 
 ## Les pièges
 
-- **Confidentialité** : la BOX se règle DANS la box (`AUDB.html` : un cadenas, PRIVATE · SUBSCRIBERS, la note n'apparaît
+- **Confidentialité** : la BOX se règle DANS la box (`AUDB.html` : un cadenas, PRIVATE · SUBSCRIBERS, et EVERY MEMBER sur une Vision, qui l’ouvre dans What we want de figher.club (`vision_club_set`) ; la relecture d’un média de Vision propose le même choix, jamais coché ; la note n'apparaît
   qu'à la confirmation, deux gestes) ; ailleurs, seulement là où le niveau BLOQUE un geste (`ouvrirLaBox` dans la prise
   d'un spot). Un MÉDIA prend le niveau de SA box (serveur). Un SPOT a ses trois niveaux (`[data-spaud]`) sous le plafond
   de sa box (`_spot_plafond_ok`, refus `box_private`).

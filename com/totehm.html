@@ -3500,6 +3500,8 @@ body.lv-mb #lv-c-acts{top:calc(var(--lv-y) + var(--bk) / 2 + 92px)}
 .sf-neuve .v-col{flex:1;width:100%;min-width:0}
 .sf-neuve input.v-name{display:block;width:100%;min-height:32px;padding:0;border:0;border-radius:0;outline:0;background:none;box-shadow:none;color:#fff;caret-color:#fff;font-size:16px}
 .sf-neuve input.v-name::placeholder{color:#ffffffb8;opacity:1}
+.sf-club{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin:12px auto 0;max-width:360px;font:400 15px/1.35 var(--say);color:#ececf2;cursor:pointer}
+.sf-club input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--blue)}
 .sf-neuve .tb:focus-within{outline:1px solid #ffffff73;outline-offset:3px}
 /* Porte mobile : seul le formulaire défile. Le clavier ne recalcule ni le format
    du Paper ni sa position de repos. Aucun changement de géométrie des cinq vues. */
@@ -10003,6 +10005,8 @@ function creerFeed(conf){
       h='<h2>'+(m.genre?'Write or choose a box':'Choose a box')+'</h2>'+choix;
     }else{
       h='<h2>Review media</h2>'+apercu()+'<div class="sfbx" aria-label="Destination box">'+boxAChoisir(m.box)+'</div>'
+        +(m.box.k==='v'&&!m.boutique&&AUDB.clubPret()&&!AUDB.auClub('v',m.box.ref)?'<label class="sf-club"><input type="checkbox" data-aj-club'+(m.club?' checked':'')+(m.envoi?' disabled':'')
+          +'><span>Show this Vision to every member on figher.club</span></label>':'')
         +boutons(actionPrise('data-sf="aj-save"',m.boutique?'Save & return to Higher':'Save media',false,m.envoi));
     }
     if(m.etape==='review'||m.note) h+='<p class="lv-note" role="status">'+esc(m.note)+'</p>';
@@ -10021,7 +10025,7 @@ function creerFeed(conf){
     const m=priseMedia, p=pan();
     if(!m||!p||m.envoi||!accesMedia(m,k)) return;
     const naissance=k==='box'&&!m.genre&&p.dataset.etapePrise!==k;
-    m.etape=k; m.note='';
+    m.etape=k; m.note=''; if(k==='box') m.club=false;   /* l'accord vaut pour la box relue, jamais pour la suivante */
     if(naissance) SF.plie=true;
     document.body.classList.toggle('sf-nait',k==='box'&&!m.genre);
     sfPaint();
@@ -10058,7 +10062,10 @@ function creerFeed(conf){
     if(m!==priseMedia) return;
     m.envoi=false;
     if(r?.ok){
+      const refus=k==='v'&&m.club&&!AUDB.auClub('v',ref)?await AUDB.auClubSet(ref,true):'';
+      if(m!==priseMedia) return;
       etat.depots=(etat.depots||0)+1; sfOpen(false);
+      if(refus) $(conf.say).textContent=refus==='figher'?'saved · a habit and an objective with its date open figher.club':'saved · not shown on figher.club, try again in its box';
       if(m.boutique) retournerPriseBoutique('media',m.boutique,r.id);
       else if(genre&&VUE[k]!==genre) $(conf.say).textContent='saved in its box · open my TOTEHM to see it';
       return;
@@ -10724,7 +10731,9 @@ function creerFeed(conf){
       sfApply();
     }); }
   if(conf.grille){
-    pan().addEventListener('input',e=>{ if(priseMedia&&e.target.matches('[data-neuve]')) priseMedia.texte=e.target.value; });
+    pan().addEventListener('input',e=>{ if(!priseMedia) return;
+      if(e.target.matches('[data-neuve]')) priseMedia.texte=e.target.value;
+      if(e.target.matches('[data-aj-club]')) priseMedia.club=e.target.checked; });
     pan().addEventListener('submit',e=>{ e.preventDefault(); if(priseMedia) ecrireBox(); });
   }
   /* Échap ferme ce qui est ouvert — le panneau d'abord, puis le sélecteur — et RIEN d'autre : le
@@ -12695,29 +12704,35 @@ const AUDB=(()=>{
      SUBSCRIBERS · THIS BOX, ITS MEDIA AND ITS SUB-BOXES… : on le trouve partout et c'est trop ; on le réduit à la box
      elle-même »). Deux mots, aucun intitulé, aucune note au repos. La règle ne change pas : un média prend le niveau de
      SA box (serveur, `_element_media_readable`) — elle se DIT au moment où elle compte, dans la question de confirmation.
+     Une VISION a un troisième choix, `every member` : sa phrase, ses intentions et ses médias entrent dans « What we want »
+     de figher.club (`vision_club_set`). Son accord est à part (`club`), son niveau reste « subscribers ».
      Ailleurs, la box ne porte plus de réglage ; seuls les endroits où le niveau BLOQUE un geste le changent (la prise
      d'un spot sur une box privée, `ouvrirLaBox` ; figher.club, « make visible to subscribers »). */
-  const MOTS={private:'private', subscribers:'subscribers'};
+  const MOTS={private:'private', subscribers:'subscribers', club:'every member'};
   const NOTE='';
   const DEMANDE={subscribers:'subscribers will see it, with its media and sub-boxes · tap again',
-                 private:'back to you only, with its media and sub-boxes · tap again'};
+                 private:'back to you only, with its media and sub-boxes · tap again',
+                 club:'every member will see it on figher.club, with its media · tap again'};
+  const REFUS={figher:'a habit and an objective with its date first'};
   const cle=(k,id)=>{ if(k==='h'){ const h=habOf(id); return h?String(h.t||'').trim():''; } return String(id||''); };
   const reel=id=>!!id&&!/^tmp/.test(String(id));
   const niveau=(k,id)=>{ const a=M&&M[k]?M[k][cle(k,id)]:null; return a&&a!=='private'?'subscribers':'private'; };
   /* chaque option porte `data-baud` (la box) et `data-v` (son niveau) : elle s'allume si c'est le niveau de la box */
-  function peindreB(b){ const d=b.dataset.baud, i=d.indexOf(':'), on=niveau(d.slice(0,i),d.slice(i+1))===b.dataset.v;
+  const auClub=(k,id)=>k==='v'&&!!M?.club?.has(cle(k,id)), choix=(k,id)=>auClub(k,id)?'club':niveau(k,id);
+  function peindreB(b){ const d=b.dataset.baud, i=d.indexOf(':'), on=choix(d.slice(0,i),d.slice(i+1))===b.dataset.v;
     b.classList.toggle('is-on',on); b.setAttribute('aria-checked',String(on)); }
   async function charger(){
     if(!me||RO) return; const s0=++seq, uid=me.id;
     const {data,error}=await sb.rpc('my_box_audiences');
     if(s0!==seq||(me?me.id:null)!==uid) return;
     if(error||!data||!data.ok){ if(error) console.error('[my_box_audiences]',error.message); diagA.erreurs++; return; }
-    M={h:data.h||{}, t:data.t||{}, r:data.r||{}, w:data.w||{}, v:data.v||{}}; diagA.lectures++;
+    M={h:data.h||{}, t:data.t||{}, r:data.r||{}, w:data.w||{}, v:data.v||{},
+       club:Array.isArray(data.club)?new Set(data.club.map(String)):null}; diagA.lectures++;
     document.querySelectorAll('[data-baud]').forEach(peindreB);
   }
   function html(o){
     if(RO||!me||!o.ouverte||!reel(o.id)||!cle(o.kind,o.id)) return '';
-    const a=niveau(o.kind,o.id), d=o.kind+':'+esc(String(o.id));
+    const a=choix(o.kind,o.id), d=o.kind+':'+esc(String(o.id));
     /* 12/11 (Wah) — « cette option, c'est vraiment à propos de la box elle-même et non pas des spots et des
        médias ; il faut trancher avec des niveaux de confidentialité ». C'EST TRANCHÉ, et c'est ÉCRIT :
          la BOX    deux niveaux — private · visible to my subscribers (jamais tous les membres : une box
@@ -12729,7 +12744,7 @@ const AUDB=(()=>{
     return '<span class="mg mg-aud">'
       +'<span class="baud" role="radiogroup" aria-label="Who sees this box">'
       +'<svg class="baud-k" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>'
-      +['private','subscribers'].map(v=>'<button type="button" role="radio" class="baud-o'+(a===v?' is-on':'')+'" data-baud="'+d+'" data-v="'+v+'"'
+      +['private','subscribers',...(o.kind==='v'&&M?.club?['club']:[])].map(v=>'<button type="button" role="radio" class="baud-o'+(a===v?' is-on':'')+'" data-baud="'+d+'" data-v="'+v+'"'
         +' aria-checked="'+(a===v)+'">'+MOTS[v]+'</button>').join('<span class="baud-s" aria-hidden="true">·</span>')+'</span>'
       +'<span class="baud-n" data-baud-n="'+d+'" aria-live="polite">'+esc(NOTE)+'</span></span>';
   }
@@ -12753,16 +12768,26 @@ const AUDB=(()=>{
   async function basculer(b){
     if(b.disabled||RO||!me) return;
     const d=b.dataset.baud, i=d.indexOf(':'), k=d.slice(0,i), id=d.slice(i+1), c=cle(k,id); if(!c) return;
-    const apres=b.dataset.v==='subscribers'?'subscribers':'private';
-    if(niveau(k,id)===apres) return;                          /* l'option déjà vraie : rien à écrire */
+    const apres=b.dataset.v, avant=choix(k,id);
+    if(avant===apres) return;                          /* l'option déjà vraie : rien à écrire */
     if(!armer(b,apres)) return;                               /* le premier tap DEMANDE */
     desarmer(b);
     const opts=[...(b.closest('.baud')||b.parentNode).querySelectorAll('[data-baud]')];
     opts.forEach(x=>{ x.disabled=true; });
-    const ok=await poser(k,id,apres);
+    const why=apres==='club'||(avant==='club'&&apres==='subscribers')?await auClubSet(id,apres==='club'):await poser(k,id,apres)?'':'non';
     opts.forEach(x=>{ x.disabled=false; peindreB(x); });
-    if(!ok){ const n=b.closest('.mg')&&b.closest('.mg').querySelector('[data-baud-n]');
-      if(n) n.textContent='not saved · try again'; }
+    if(why){ const n=b.closest('.mg')&&b.closest('.mg').querySelector('[data-baud-n]');
+      if(n) n.textContent=REFUS[why]||'not saved · try again'; }
+  }
+  /* Une Vision au Club, ou retirée du Club : rend '' si c'est écrit, la raison sinon. */
+  async function auClubSet(id,on){
+    if(RO||!me||!M?.club) return 'non';
+    const s0=seq, uid=me.id, c=String(id);
+    const {data,error}=await sb.rpc('vision_club_set',{p_id:c,p_on:on});
+    if(s0!==seq||(me?me.id:null)!==uid) return 'non';
+    if(error||!data?.ok){ if(error) console.error('[vision_club_set]',error.message); diagA.erreurs++; return data?.why||'non'; }
+    M.club[on?'add':'delete'](c); if(on) M.v[c]='subscribers'; diagA.bascules++;
+    document.querySelectorAll('[data-baud]').forEach(peindreB); return '';
   }
   /* L'ÉCRITURE SEULE, sans bouton : ce que les endroits où le niveau BLOQUE un geste appellent (la prise d'un spot
      sur une box privée). Optimiste, annulée sur refus, réponse tardive jetée. */
@@ -12776,10 +12801,10 @@ const AUDB=(()=>{
     if(s0!==seq||(me?me.id:null)!==uid) return false;         /* réponse tardive d'une autre session : jetée */
     if(error||!data||!data.ok){ if(error) console.error('[box_audience_set]',error.message); diagA.erreurs++;
       M[k][c]=avant; document.querySelectorAll('[data-baud]').forEach(peindreB); return false; }
-    M[k][c]=data.audience; document.querySelectorAll('[data-baud]').forEach(peindreB);
+    M[k][c]=data.audience; if(k==='v'&&niv==='private') M.club?.delete(c); document.querySelectorAll('[data-baud]').forEach(peindreB);
     return true;
   }
-  return {charger, html, basculer, poser, niveau, mots:v=>MOTS[v]||v,
+  return {charger, html, basculer, poser, niveau, auClub, auClubSet, clubPret:()=>!!M?.club, mots:v=>MOTS[v]||v,
           vider(){ seq++; M=null; }, etat:()=>Object.assign({lu:!!M},diagA)};
 })();
 window.__totehm_audb=()=>AUDB.etat();
@@ -19411,6 +19436,18 @@ function installerBoutonsPerfo(selecteur){
         url.searchParams.delete('view'); history.replaceState(history.state,'',url.pathname+url.search+url.hash);
         aller('h');
       });
+    }
+
+    /* « Share a Vision » sur figher.club : la vue de droite, sa prise déjà ouverte. */
+    if(new URLSearchParams(location.search).get('add')==='vision'){
+      const ajouterVision=async()=>{
+        await sesWait();
+        if(!inscrit()){ if(ouvrirPorte(null)) LA_PORTE.reste=ajouterVision; return; }
+        const url=new URL(location.href);
+        url.searchParams.delete('add'); history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+        aller('v',()=>SH.ajouter(null));
+      };
+      setTimeout(ajouterVision,0);
     }
 
     /* La boutique passe par les formulaires habituels et conserve le mode choisi au retour. */
