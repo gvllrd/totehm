@@ -72,10 +72,8 @@ try{
  const sale=await fixture({artwork});
  try{
   await openSign(sale.pg,'stop');
-  await sale.pg.waitForFunction(()=>document.getElementById('xp-buy').dataset.artworkId);
-  check((await sale.pg.locator('#xp-buy').innerText()).trim()==='Acquire →'&&(await sale.pg.locator('#xp-artw-price').innerText()).trim()==='€120','Artwork acquisition and server pricing remain separate from the Totehmpaper invitation');
-  await sale.pg.click('#xp-buy');await sale.pg.waitForURL(origin+'/market?art=stop-original');
-  check(new URL(sale.pg.url()).searchParams.get('art')==='stop-original','The artwork acquisition destination is preserved');
+  await sale.pg.waitForFunction(()=>document.getElementById('xp-artw-title').textContent==='Stop Original');
+  check(await sale.pg.locator('#xp-buy').isHidden()&&!(await sale.pg.locator('#xp-label').innerText()).includes('€'),'A Lisbon work is played, never sold');
  }finally{await sale.ctx.close();}
  const blocked=await fixture();
  try{

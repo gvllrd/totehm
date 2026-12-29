@@ -136,7 +136,7 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;-webkit-fo
 }
 #xp[data-sequence] #xp-close{z-index:2}
 #xp[data-sequence] :is(#xp-label,#xp-buy),
-#xp[data-sequence="phrase"] #vidWrap,#xp-phrase[hidden]{display:none}
+#xp[data-sequence="phrase"] #vidWrap,#xp-phrase[hidden]{display:none}#xp-buy[hidden]{display:none!important}
 #xp-phrase{
   width:min(100%,1100px);margin:0;text-align:center;color:var(--coral);
   font:400 clamp(28px,5.2vmin,72px)/1.25 'Quantico',sans-serif
@@ -395,7 +395,7 @@ body.is-street-board #sdisc-bg>.street-rock:focus-visible{outline:2px solid #a6b
     <a id="controller-meaning" href="/get_higher?paper=1" aria-label="Get Higher to understand"><span class="get-word">Get</span><span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span><span class="meaning-caption">to understand</span></a>
     <a id="controller-totehm" href="https://www.totehm.com/" target="_top" aria-label="With your Totehm"><span>…with your</span><span data-tw>TOTEHM</span></a>
   </div>
-  <p id="controller-credit">Neurological &amp; Digital Street Art by Wah <span class="wah-signature" aria-hidden="true"></span></p>
+  <p id="controller-credit">Neurological &amp; Digital Street Art by wahigher <span class="wah-signature" aria-hidden="true"></span></p>
   <div id="sdisc-stage" role="region" aria-label="Discover the Lisbon Street"></div>
   <div id="sdisc-rail" aria-hidden="true"></div>
   <button id="sdisc-trig" type="button" aria-label="Next">
@@ -416,14 +416,10 @@ body.is-street-board #sdisc-bg>.street-rock:focus-visible{outline:2px solid #a6b
     </div>
   </div>
   <div id="xp-label">
-    <div class="xp-la">Wavywah</div>
+    <div class="xp-la">wahigher</div>
     <div class="xp-lt" id="xp-artw-title">—</div>
-    <div class="xp-lm">Wavywah · Lisbonne · 2026</div>
+    <div class="xp-lm">Lisbon, 2026</div>
     <div class="xp-lph" id="xp-artw-phrase"></div>
-    <div class="xp-ld"></div>
-    <div class="xp-lr">
-      <span class="xp-le" id="xp-artw-edition">—</span>
-    </div>
     <div class="xp-teaser">
       <p>Get a Totehmpaper, then go through the Stoner experience to get it.</p>
       <a id="xp-get-higher" class="btn-sig" href="/get_higher?paper=1" aria-label="Get Higher to get it"><span class="get-word">Get</span> <span class="higher-inline" role="img" aria-label="Higher"><svg viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-slogan"></use></svg></span> <span>to get it</span></a>
@@ -829,27 +825,10 @@ function renderXpArtwork(id){
   const aw = artworkMap.get(id);
   if(aw){
     setBrandedText(document.getElementById('xp-artw-title'), aw.title);
-    document.getElementById('xp-artw-edition').textContent = aw.edition_total + (aw.edition_total===1?' edition':' editions');
-    xpBuy.dataset.slug = aw.slug || '';
-    xpBuy.dataset.mode = '';
-    xpBuy.removeAttribute('aria-label');
-    xpBuy.textContent = 'View in Market';
-    xpBuy.disabled = !aw.slug;
+    xpBuy.hidden = true;                 // une œuvre se joue, elle ne se vend pas
   } else {
     document.getElementById('xp-artw-title').textContent = '';
-    document.getElementById('xp-artw-edition').textContent = '';
-    xpBuy.dataset.slug = '';
-    xpBuy.disabled = false;
-    xpBuy.style.color = '';
-    if(OWNED){
-      xpBuy.dataset.mode = 'owned';
-      xpBuy.setAttribute('aria-label','Get Higher');
-      xpBuy.innerHTML = GET_HIGHER_MARKUP;
-    } else {
-      xpBuy.dataset.mode = '';
-      xpBuy.setAttribute('aria-label','Get Higher');
-      xpBuy.innerHTML = GET_HIGHER_MARKUP;
-    }
+    xpBuy.hidden = false;
   }
 }
 
@@ -1023,8 +1002,7 @@ vid.addEventListener('ended', ()=>{
 xpClose.addEventListener('click', comeBack);
 
 xpBuy.addEventListener('click',()=>{
-  if(!xpBuy.dataset.slug){navigateStreetExperience(OWNED?PAPER_CASE:'/paper');return;}
-  navigateStreetExperience('/market?art=' + encodeURIComponent(xpBuy.dataset.slug));
+  navigateStreetExperience(OWNED?PAPER_CASE:'/paper');
 });
 
 /* ─── STREET DISCOVER ─── */

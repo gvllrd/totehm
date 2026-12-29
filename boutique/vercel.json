@@ -90,13 +90,13 @@
       "permanent": false
     },
     {
-      "source": "/:page((?:gallery|lisbon-space|new-york|lisbon|discover_lisbon|origin|origins|play_lisbon_street|same_but_opposite|stoner-preview|think_same_but_opposite)(?:\\.html)?)",
+      "source": "/:page((?:gallery|lisbon-space|new-york|lisbon|discover_lisbon|origin|play_lisbon_street|same_but_opposite|stoner-preview|think_same_but_opposite)(?:\\.html)?)",
       "has": [{ "type": "header", "key": "sec-ch-ua-mobile", "value": "\\?1" }],
       "destination": "/desktop",
       "permanent": false
     },
     {
-      "source": "/:page((?:gallery|lisbon-space|new-york|lisbon|discover_lisbon|origin|origins|play_lisbon_street|same_but_opposite|stoner-preview|think_same_but_opposite)(?:\\.html)?)",
+      "source": "/:page((?:gallery|lisbon-space|new-york|lisbon|discover_lisbon|origin|play_lisbon_street|same_but_opposite|stoner-preview|think_same_but_opposite)(?:\\.html)?)",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:Android|iPhone|iPad|iPod|Mobile|Windows Phone).*" }],
       "destination": "/desktop",
       "permanent": false

@@ -3,7 +3,7 @@
 (() => {
   if (!/^(?:www\.)?(?:totehm\.space|higher\.boutique)$/i.test(location.hostname)) return;
   const onSpace = /totehm\.space$/i.test(location.hostname);
-  if (/^\/(?:desktop|paper|discover|market|stoner|stoner_terms)(?:\.html)?\/?$/.test(location.pathname)) return;
+  if (/^\/(?:desktop|paper|discover|market|origins|stoner|stoner_terms)(?:\.html)?\/?$/.test(location.pathname)) return;
 
   const userAgent = navigator.userAgent;
   const iPadDesktop = /Macintosh/.test(userAgent) && navigator.maxTouchPoints > 1;

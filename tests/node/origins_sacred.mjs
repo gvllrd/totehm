@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import * as T from '../../space/vendor/three-0.180.0.mjs';import {createOriginsVessel} from '../../space/gallery-origins-vessel.mjs';import {ORIGINS_COVER} from '../../space/origins-cover.mjs';
+import assert from 'node:assert/strict';import * as T from '../../boutique/vendor/three-0.180.0.mjs';import {createOriginsVessel} from '../../boutique/gallery-origins-vessel.mjs';import {ORIGINS_COVER} from '../../boutique/origins-cover.mjs';
 let checks=0;const check=(v,m)=>{assert(v,m);checks++;};
 for(const mobile of [false,true]){
  const scene=new T.Scene(),room=createOriginsVessel(scene,{mobile,bookOnly:true}),d=room.diagnostics();let intentions=0,books=0;
@@ -12,4 +12,4 @@ for(const mobile of [false,true]){
  check(d.book.coverIntentions===0&&!d.book.neonTraces,'The volume bears no luminous intention lines');
  check(room.root.getObjectByName('Origins ceremonial reading slab').material.color.getHex()===0,'The volume remains on its isolated black ceremonial support');room.dispose();
 }
-check(ORIGINS_COVER.intentions===0&&!ORIGINS_COVER.neon&&ORIGINS_COVER.ratio===5/7&&ORIGINS_COVER.font==='Quantico'&&ORIGINS_COVER.weight===700&&ORIGINS_COVER.ink==='#fbd5ca','The physical and reader cover share a black design with bold coral Quantico');console.log('PASS '+checks+' sacred Origins book checks');
+check(ORIGINS_COVER.intentions===0&&!ORIGINS_COVER.neon&&ORIGINS_COVER.ratio===5/7&&/^Futura/.test(ORIGINS_COVER.font)&&ORIGINS_COVER.ink==='#f2f2f5','The physical and reader cover share a black design in white Futura');console.log('PASS '+checks+' sacred Origins book checks');

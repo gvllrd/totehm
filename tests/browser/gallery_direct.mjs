@@ -28,7 +28,7 @@ try{
    check(await pg.locator('#member-menu,.panorama-nav,.welcome,.guide,.controls,#jump,#look-sky,#look-sea,#look-horizon,#visit-fireplace,#toggle-sound').count()===0,'removed HUD, member menu and welcome title are absent at '+viewport.width);
    check(await pg.locator('header').innerText().then(t=>!t.toLowerCase().includes('totehm.space')),'top-right site title is removed at '+viewport.width);
    check(await pg.locator('#member').isVisible()&&await pg.locator('#member').textContent()==='CONNECT','TOTEHM remains the sole connection entry at '+viewport.width);
-   check(await pg.locator('.market-nav a[href="/market"]').isVisible()&&await pg.locator('.market-nav a[href="/market?tab=mine"]').isVisible(),'market and personal collection routes remain visible at '+viewport.width);
+   check(await pg.locator('.market-nav a[href="/market"]').count()===0&&await pg.locator('.market-nav a[href="/market?tab=mine"]').isVisible(),'works are not for sale and the personal collection stays reachable at '+viewport.width);
    check(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'entrance has no horizontal overflow at '+viewport.width);
    await pg.screenshot({path:OUT+'/entry-'+viewport.width+'.png'});
    const brandPoint=await project(pg,[0,4.59272,-.95]);

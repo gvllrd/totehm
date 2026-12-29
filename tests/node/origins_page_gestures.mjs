@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createPageGestures} from '../../space/origins-book.mjs';
+import {createPageGestures} from '../../boutique/origins-book.mjs';
 let checks=0;const check=(v,msg)=>{assert(v,msg);checks++;};
 function fixture(){const moves=[];let blocked=false;const g=createPageGestures({move:(direction,source)=>(moves.push({direction,source}),true),busy:()=>blocked});return{moves,g,block:v=>{blocked=v;}};}
 {

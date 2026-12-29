@@ -55,17 +55,17 @@ const files=new Set(await readdir(dir));
 for(const page of ['get_higher','stoner','stoner_terms','stoner-preview','play_lisbon_street','discover','origin','origins','paper','market','same_but_opposite','think_same_but_opposite','desktop']){
  check(files.has(page+'.html')&&!redirect('/'+page,DESKTOP)&&!rewrite('/'+page),'/'+page+' est servi par boutique/'+page+'.html');
 }
-for(const page of ['paper','market','discover','stoner','stoner_terms','desktop'])check(!redirect('/'+page,PHONE),'/'+page+' reste ouvert sur téléphone');
+for(const page of ['paper','market','discover','origins','stoner','stoner_terms','desktop'])check(!redirect('/'+page,PHONE),'/'+page+' reste ouvert sur téléphone');
 check(![...config.redirects,...config.rewrites].some(rule=>/totehm\.space|art-bridge/.test(rule.destination)),'Aucune règle ne renvoie vers Space ni vers /art-bridge');
 
 // 4 · Les retours des expériences copiées ne ramènent jamais à « / » (sur Space, « / » était la galerie).
-const copies=['gallery.html','get_higher.html','stoner.html','stoner_terms.html','stoner-preview.html','play_lisbon_street.html','discover.html','discover_lisbon.html','origin.html','origins.html','paper.html','market.html','same_but_opposite.html','think_same_but_opposite.html','desktop.html','desktop-access.js','paper.mjs','origin-entry.mjs','origins-book.mjs','api/_origin-world.mjs',...[...files].filter(name=>/^gallery-.*\.mjs$/.test(name))];
+const copies=['gallery.html','get_higher.html','stoner.html','stoner_terms.html','stoner-preview.html','play_lisbon_street.html','discover.html','discover_lisbon.html','origin.html','paper.html','market.html','same_but_opposite.html','think_same_but_opposite.html','desktop.html','desktop-access.js','paper.mjs','origin-entry.mjs','api/_origin-world.mjs',...[...files].filter(name=>/^gallery-.*\.mjs$/.test(name))];
 const root=/(?:href|action)\s*=\s*["']\/(?:["'](?!\s*\+)|[?#])|(?:\.href|location)\s*=\s*(?:["'`]\/["'`](?!\s*\+)|["'`]\/[?#])|location\.(?:assign|replace)\(\s*(?:["'`]\/["'`](?!\s*\+)|["'`]\/[?#])|(?:push|replace)State\([^)]*,\s*["'`]\/["'`]\s*\)/;
 for(const name of copies){
- const source=await text(name);
+ const source=(await text(name)).replace('<a href="/">Higher</a>','');   // la porte de sortie voulue, vers l'accueil
  check(!root.test(source),name+' ne renvoie jamais vers « / »');
 }
 // Le seul retour construit par concaténation : « Return to Earth » d'Origin, '/'+from.
 check(/const from=new URLSearchParams\(location\.search\)\.get\('from'\)==='new-york'\?'new-york':'lisbon-space';/.test(await text('origin-entry.mjs')),'Le retour d’Origin vise toujours /new-york ou /lisbon-space');
-for(const name of ['paper.html','market.html','origins.html','same_but_opposite.html'])check((await text(name)).includes('href="/gallery"'),name+' revient à la galerie par /gallery');
+for(const name of ['paper.html','market.html','same_but_opposite.html'])check((await text(name)).includes('href="/gallery"'),name+' revient à la galerie par /gallery');
 console.log('PASS '+checks+' boutique routing checks');

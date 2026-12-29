@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="/desktop-access.js"></script>
-<title>TOTEHM — Origins</title>
+<title>Origins by wahigher</title>
 <link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<meta name="description" content="Origins by Wah. A black book, twenty original works. Turn the pages.">
-<link rel="stylesheet" href="/origins-book.css?v=black-coral">
+<meta name="description" content="How the TOTEHM logo was created, by wahigher. Turn the page: every work plays itself.">
+<link rel="stylesheet" href="/origins-book.css?v=futura">
 <style>
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.css dans chaque page (jamais importé) ══
    ⚠️ 14/11 (Wah) — ANNULATION DU REMPLACEMENT GÉNÉRAL : « annule la décision de remplacer TOUS les textes
@@ -53,21 +53,29 @@
 </head>
 <body>
 
-<header class="reader-header"><a href="/gallery" aria-label="Return to the gallery">← Gallery</a><span class="reader-title">Origins / Quantum</span><nav class="reader-market" aria-label="Art market"><a href="/market">Market</a><a href="/market?tab=mine">My collection</a></nav></header>
-<main id="deck" aria-label="Origins photo book">
+<header class="reader-header"><a href="/">Higher</a></header>
+<main id="deck" aria-label="Origins, the book">
 <div id="book-stage"><div id="book">
 <div class="book-spread">
-<section id="left-page" class="book-page left-page" aria-label="Artwork details"><div id="intro-left" class="intro-page"><span class="intro-small">Wah · Quantum</span><h1>Origins</h1><p>Passionate about science—particularly the fundamental laws of physics—the artist Wah has sought to understand reality through his "Origins" digital art collection.</p><span class="chapter-number">Introduction</span></div></section>
-<section id="right-page" class="book-page right-page" aria-label="Original artwork"><div id="intro-right" class="intro-page intro-right"><div class="series-mark" aria-hidden="true">O</div><p class="intro-mobile">Passionate about science—particularly the fundamental laws of physics—the artist Wah has sought to understand reality through his "Origins" digital art collection.</p><p>Like a continuous story, each of these 22 digital artworks builds upon the concepts presented in the previous ones, a creative evolution that ultimately led to the creation of the TOTEHM logo.</p><button id="book-begin" type="button">Begin the story →</button></div></section>
+<section id="left-page" class="book-page left-page" aria-label="About the work">
+ <div id="intro-left" class="intro-page"><h1>How the logo was created</h1><p>Each work builds on the one before, until the TOTEHM logo.</p></div>
+ <div id="end-left" class="intro-page" hidden><h2>The TOTEHM logo</h2><p>wahigher</p></div>
+</section>
+<section id="right-page" class="book-page right-page" aria-label="The work">
+ <div id="intro-right" class="intro-page artist">
+  <img class="artist-sign" src="/assets/img/wavywah_signature.png" width="1262" height="1636" alt="The signature of wahigher">
+  <h2>wahigher</h2><p>Unknown artist</p><p>22 works in a lifetime.<br>20 are in this book.</p>
+  <p class="intro-mobile">How the logo was created: each work builds on the one before.</p>
+  <button id="book-begin" type="button">Begin</button></div>
+ <div id="end-right" class="intro-page artist" hidden><img class="end-logo" src="/assets/img/totehm_logo.png" width="300" height="300" alt="TOTEHM"><a class="book-key" href="/get_higher">Get Higher</a><p>Experience the branding.</p></div>
+</section>
 </div>
 <div id="turn-sheet" hidden aria-hidden="true"><div id="turn-face" class="turn-face"></div></div>
-<div id="book-cover"><button id="open-book" type="button" aria-label="Open the Origins book" disabled><span class="cover-title">ORIGINS</span><span class="cover-series">Quantum · Wah</span><span class="cover-open">Open the book ↗</span></button></div>
+<div id="book-cover"><button id="open-book" type="button" aria-label="Open the Origins book" disabled><span class="cover-title">ORIGINS</span><span class="cover-series">wahigher</span></button></div>
 </div></div></main>
-<button id="book-play" type="button" aria-pressed="false" hidden>PLAY</button>
-<p class="reader-hint">Scroll or swipe · one page at a time</p>
-<nav class="reader-controls" aria-label="Book pages"><button id="nav-up" type="button" aria-label="Previous page" disabled>←</button><output id="counter" aria-live="polite">Cover</output><button id="nav-down" type="button" aria-label="Next page"><span id="nav-down-label">Open</span> →</button><button id="book-close" type="button" hidden>Close</button></nav>
+<nav class="reader-controls" aria-label="Book pages"><button id="nav-up" type="button" aria-label="Previous page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><output id="counter"></output><button id="nav-down" type="button" aria-label="Next page"><span id="nav-down-label">Open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="book-close" type="button" aria-label="Close the book" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></nav>
 <p id="book-state" class="sr-only" aria-live="polite"></p>
-<noscript><p style="position:fixed;top:40%;left:10%;right:10%;text-align:center">Explore the <a href="/market?collection=quantum">Origins collection</a> or return to the <a href="/gallery">gallery</a>.</p></noscript>
+<noscript><p style="position:fixed;top:40%;left:10%;right:10%;text-align:center">The book needs JavaScript. <a href="/">Back to Higher</a></p></noscript>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -261,9 +269,9 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) ssoVe
 
 
 
-import {createOriginsReader} from '/origins-book.mjs?v=continuous-leaf';
+import {createOriginsReader} from '/origins-book.mjs?v=plays-itself';
 if(new URLSearchParams(location.search).get('from')==='origin'){const back=document.querySelector('.reader-header>a');back.href='/origin?return=1'+(new URLSearchParams(location.search).get('city')==='new-york'?'&from=new-york':'');back.textContent='← Sanctuary';back.setAttribute('aria-label','Return to the Origins sanctuary');}
-createOriginsReader({client:sb,base:SB_URL+'/storage/v1/object/public/wah/'});
+createOriginsReader({base:SB_URL+'/storage/v1/object/public/wah/'});
 </script>
 <script>
 /* ══ LE MOT TOTEHM EST LE TOTEHM — copié de tools/totehm_word.js dans chaque page (jamais importé) ══
