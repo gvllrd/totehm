@@ -23,7 +23,7 @@ const archive19=$('lookup'),query19=$('search19').querySelector('input');
 const finishes19={art:'brass',bag:'terracotta',street:'navy'};
 let current19='art';
 const TOTEHM_VIEWS=(()=>{
-  const names={stories:'My Story',objectives:'Objectives',habits:'Habits',repulsions:'Repulsions',visions:'My Vision'};
+  const names={stories:'My Story',objectives:'Objectives',habits:'Actions',repulsions:'Repulsions',visions:'My Vision'};
   const grindViews=['objectives','habits','repulsions'];
   const ids={stories:' id="bv-story"',visions:' id="bv-vision"'};
   const touch=view=>'<span class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></span>';
@@ -38,8 +38,8 @@ const TOTEHM_VIEWS=(()=>{
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <span class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></span>
-          <span class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Grind</span></span>
-          <div class="sfpile" id="bv-grind-views" aria-label="Grind views" role="group">${grindViews.map(touch).join('')}</div>
+          <span class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategy</span></span>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategy views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;
@@ -148,7 +148,7 @@ function example27(k){
 }
 const VIEWS27={
  visions:['Vision','#36498c','v'],stories:['My Story','#743169','w'],
- habits:['Habit','#333366','h'],repulsions:['Repulsion','#743169','r'],objectives:['Objective','#36498c','o']
+ habits:['Action','#333366','h'],repulsions:['Repulsion','#743169','r'],objectives:['Objective','#36498c','o']
 };
 /* Ce qu'un Totehm Cloth peut aussi porter : un message d'avant les box, une photo, un spot. */
 const PLAIN27={message:['Message','#333366'],media:['Photo','#333366'],spot:['Spot','#333366']};

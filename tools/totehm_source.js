@@ -5,7 +5,7 @@
    avec sa première photo. Les mots liés, les Spots et les médias du TOTEHM se lient à la box. */
 const TOTEHM_SOURCE=(()=>{
   const views={
-    habits:['habit','#333366','Habits'],objectives:['objective','#36498c','Objectives'],repulsions:['repulsion','#743169','Repulsions'],
+    habits:['habit','#333366','Actions'],objectives:['objective','#36498c','Objectives'],repulsions:['repulsion','#743169','Repulsions'],
     stories:['story','#743169','My Story'],visions:['vision','#36498c','My Vision']
   };
   const HOME={artwork:'visions',luxury:'stories'},LETTER={vision:'v',story:'w'};

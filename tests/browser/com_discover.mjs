@@ -31,7 +31,7 @@ const couleurs = pg => pg.evaluate(() => { const s = new Set();
   await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(800);
   a = await d(); ok(a.i === 1 && /^Higher GPT runs on it\./.test(a.titre), '↓ : « Higher GPT runs on it. » → ' + JSON.stringify(a));
   const t = await pg.textContent('#offer');
-  ok(/Vision, Objectives, Habits, Repulsions, Story/.test(t) && /The book writes itself\./.test(t) && /powered by your processor/.test(t)
+  ok(/Vision, Objectives, Actions, Repulsions, Story/.test(t) && /The book writes itself\./.test(t) && /powered by your processor/.test(t)
      && /Past, live or to come, they stay\./.test(t) && /Silent or social/.test(t) && /Keep 80%\./.test(t)
      && /Stripe handles the annual payment/.test(t) && /Private content stays private/.test(t), 'les quatre écrans donnent le package, les Spots qui restent et les conditions');
   await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(800);

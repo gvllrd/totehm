@@ -1641,8 +1641,8 @@ function openGateModal(id){
   const g=$('gm-T'); if(g){g.innerHTML=tGlyph(26);g.style.color=col;}
   $('gm-title').textContent=x?('Your world, filtered by '+x.name):'The radar reads your Totehm';
   $('gm-body').textContent=x
-    ? 'The radar shows the places that carry '+x.name+' around you \u2014 and only the ones your own habits point to. Open your Totehm first: it is what the map reads.'
-    : 'The radar reads the intentions you put on your own habits. Open your Totehm first.';
+    ? 'The radar shows the places that carry '+x.name+' around you \u2014 and only the ones your own actions point to. Open your Totehm first: it is what the map reads.'
+    : 'The radar reads the intentions you put on your own actions. Open your Totehm first.';
   $('gate-modal').classList.add('show');
 }
 function closeGateModal(){ $('gate-modal').classList.remove('show'); }
@@ -1714,7 +1714,7 @@ let PICK_SEQ=0;
 async function pick(id){
   if(!id)return;
   if(mine.length&&mine.indexOf(id)===-1){
-    say('no habit carries this intention yet — give it one in your Totehm');
+    say('no action carries this intention yet — give it one in your Totehm');
     return;
   }
   if(HITS.has(id)){
@@ -1739,7 +1739,7 @@ async function pick(id){
     });
     markLoading(id,false);
     if(r.status===402){say('the radar is part of the membership');return;}
-    if(r.status===403){say('no habit carries this intention yet — give it one in your Totehm');return;}
+    if(r.status===403){say('no action carries this intention yet — give it one in your Totehm');return;}
     if(!r.ok){say('the radar is unreachable right now');return;}
     const j=await r.json();
     if(seq!==PICK_SEQ)return;          /* dépassée : une autre demande a pris la main */
@@ -1751,7 +1751,7 @@ async function pick(id){
        pendant qu'on deploie, et un message perime vaut mieux qu'un ecran
        muet. */
     if(j.reason==='no_habit'||j.reason==='no_intention'){
-      say('write one habit first — the radar reads your Totehm');return;
+      say('write one action first — the radar reads your Totehm');return;
     }
     if(Array.isArray(j.intentions)&&j.intentions.length){mine=j.intentions;buildSelector();}
     /* ══ LA PANNE DE LOCALISATION, LA VRAIE ══

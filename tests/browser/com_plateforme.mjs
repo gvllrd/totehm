@@ -57,7 +57,7 @@ try{
    await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(600);
    const url0 = pg.url();
    await pg.click('#lvn-up'); await pg.waitForFunction(() => window.__totehm_lv().vue === 'd' && !window.__totehm_lv().bouge, null, { timeout:12000 });
-   await pg.getByRole('button', { name:'Add a spot to grind', exact:true }).click();
+   await pg.getByRole('button', { name:'Add a spot', exact:true }).click();
    await pg.waitForFunction(() => !document.getElementById('rdr-new').hidden, null, { timeout:12000 });
    const sn = await pg.evaluate(() => ({ vue:window.__totehm_lv().vue, xo:window.__totehm_xo().actif,
      ancien:!!document.querySelector('[data-sn],[data-spotgo]'), prise:window.__totehm_nspot() }));

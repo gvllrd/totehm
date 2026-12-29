@@ -1097,7 +1097,7 @@ function spWhy(step){
   }).catch(()=>{if(box.isConnected&&currentStep===step)content.textContent='The original WHY above remains the reference.';})
     .finally(()=>SP_WHY_WAIT.delete(step));
 }
-const SP_STRATA=[['vision','VISION','#36498c'],['objective','OBJECTIVE','#36498c'],['habit','HABIT','#333366'],['repulsion','REPULSION','#743169'],['wisdom','WISDOM','#743169']];
+const SP_STRATA=[['vision','VISION','#36498c'],['objective','OBJECTIVE','#36498c'],['habit','ACTION','#333366'],['repulsion','REPULSION','#743169'],['wisdom','WISDOM','#743169']];
 async function spStrata(){
   const pane=document.getElementById('sp-strata'),list=document.getElementById('sp-strata-list');
   const note=document.getElementById('sp-strata-status');pane.hidden=false;list.replaceChildren();

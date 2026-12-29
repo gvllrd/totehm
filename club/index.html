@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#000000">
 <title>Figher Club</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Spots around you, made visible by members for members: a Habit of a TOTEHM, in one exact place, at one exact moment.">
+<meta name="description" content="Spots around you, made visible by members for members: an Action of a TOTEHM, in one exact place, at one exact moment.">
 <script>
 /* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
 function creerLocalisation(){
@@ -1381,8 +1381,8 @@ div:not(:has(> :not(br,wbr))):hover,
   <div class="dc-stage">
     <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The social network<br>by action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Designed for excellence.</p></div>
     <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right spot.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Every scroll opens a new place.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right people.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">They live the same Habit as you.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">A Habit, done outside.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right people.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">They live the same Action as you.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">The right action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">An Action, done outside.</p></div>
     <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Your turn.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Free. All you need is a <span data-tw>TOTEHM</span>.</p></div>
   </div>
   <div class="dc-cta"><button class="dc-btn" id="cd-cta" type="button">Connect with my TOTEHM</button></div>
@@ -2032,7 +2032,7 @@ function boxSpot(z, court){
     + habitInner(hb, court) + '</span></span></div>';
 }
 /* LA PARENTÉ, DITE : pourquoi ce spot répond à la Habit choisie (le serveur l'a calculée, `kin`). */
-const KIN = { same:'same habit', words:'same words', intentions:'same intentions', close:'close', pillar:'same pillar', echo:'echo' };
+const KIN = { same:'same action', words:'same words', intentions:'same intentions', close:'close', pillar:'same pillar', echo:'echo' };
 const kinMot = z => z && z.kin ? (KIN[z.kin.why] || 'akin') : '';
 function spotHTML(z){
   const state = spotState(z), st = new Date(z.starts_at), end = new Date(z.ends_at || st.getTime() + (z.duration_min || 0) * 60e3);
@@ -2492,8 +2492,8 @@ $('v-radar').addEventListener('scroll', () => {
 
 /* ══ LA TUILE D’AJOUT ET LA POSITION — tools/spot_front.js ══ */
 function toucheAjoutSpot(){
-  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot to grind">'
-    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a spot<br>to grind</span></button>';
+  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot">'
+    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a<br>spot</span></button>';
 }
 function geometrieSpot(w,h,bas){
   const haut=118, place=(h-haut-bas)/2;
@@ -3224,7 +3224,7 @@ const dire = t => { const s = $('rdr-say'); if(s) s.textContent = t || ''; };
    « Mood » est parti : les quatre piliers redisaient les sept intentions. Tout part au SERVEUR. */
 const RAYONS = [5, 20, 50, 200];
 const SF = { ints:new Set(), type:'', ou:'', rayon:50, mode:'', akin:'', exact:false, replie:false, etape:'habit', geo:'' };
-const ETAPES_SF=[['habit','My Grind'],['when','When'],['where','Where'],['together','Together'],['intentions','Intentions'],['media','Media']]
+const ETAPES_SF=[['habit','Action'],['when','When'],['where','Where'],['together','Together'],['intentions','Intentions'],['media','Media']]
   .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
 const croixClub=attr=>'<button type="button" class="k2 k2-x side-close '+(attr.includes('data-sf')?'sf-close':'dt-close')+'" data-hover-art '
   +attr+' aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>';
@@ -3257,14 +3257,14 @@ function sfPaint(){
   switch(SF.etape){
     case 'habit':{
       h='<div class="sfg"><div class="sfbx">';
-      if(!me) h+='<p class="ns-def">Connect with my TOTEHM to find habits like mine.</p>';
-      else if(!HABITS) h+='<p class="ns-def" role="status">Reading my habits…</p>';
-      else if(!HABITS.length) h+='<p class="ns-def">Add a Habit in my TOTEHM first.</p>';
+      if(!me) h+='<p class="ns-def">Connect with my TOTEHM to find actions like mine.</p>';
+      else if(!HABITS) h+='<p class="ns-def" role="status">Reading my actions…</p>';
+      else if(!HABITS.length) h+='<p class="ns-def">Add an Action in my TOTEHM first.</p>';
       else h+=HABITS.filter(x=>!SF.akin||!SF.replie||SF.akin===x.name).map(x=>
         '<div class="sfb'+(SF.akin===x.name?' is-on':'')+'" role="button" tabindex="0" data-sf="habit" data-v="'+esc(x.name)
         +'" aria-pressed="'+(SF.akin===x.name)+'">'+boxHabit(x)+'</div>').join('');
       h+='</div></div>';
-      if(SF.akin) h+=g('Find',c('data-sf="near" data-v="akin"','Similar habits',!SF.exact)+c('data-sf="near" data-v="exact"','Exact habit',SF.exact));
+      if(SF.akin) h+=g('Find',c('data-sf="near" data-v="akin"','Similar actions',!SF.exact)+c('data-sf="near" data-v="exact"','Exact action',SF.exact));
       break;
     }
     case 'when': h=g('When',CLUBSP.ORDRE.map(q=>c('data-sf="per" data-v="'+q+'"',CLUBSP.NOMS[q],CLUBSP.pers.includes(q))).join('')); break;
@@ -4123,7 +4123,7 @@ function creerCapture(autorisee){
   const vide={ouvrir(){}, fermer(){}, ouvert:()=>false, etat:()=>diagC};
   if(!root) return vide;
   const toucheInfo=inn.querySelector('[data-capaide]'), fiche=$('cap-aide');
-  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
+  const pratique='Set a time and place to practise an Action with other members or your <strong>SUBSCRIBERS</strong>.';
   const textes={
     prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
     box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
@@ -4262,16 +4262,16 @@ const CAP=creerCapture(()=>!!me);
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
   audienceFixe='',connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
-  const CLUB='a habit, its why, its repulsions — the closest thing to public.';
-  const PARTAGE_BOX='Opening this Habit to my subscribers also opens its media and sub-boxes in my TOTEHM.';
+  const CLUB='an action, its why, its repulsions — the closest thing to public.';
+  const PARTAGE_BOX='Opening this Action to my subscribers also opens its media and sub-boxes in my TOTEHM.';
   const AUD=[['private','private','me only'],['subscribers','my subscribers','only them'],['figher','figher club','every member']];
-  const POURQUOI={signin:'sign in again', habit:'save this Habit first', location:'where', mode:'silent or social',
+  const POURQUOI={signin:'sign in again', habit:'save this Action first', location:'where', mode:'silent or social',
     duration:'the duration', video:'the photo or the video', position:'allow my location', too_many:'enough spots for now',
     city:'no city near me', audience:'who sees it', when:'a future date and time', place:'where',
-    box_private:'this Habit box is private · open it to my subscribers first'};
+    box_private:'this Action box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Grinds'],['when','When'],['where','Where'],
+  const ETAPES=[['media','Media'],['habit','Action'],['when','When'],['where','Where'],
     ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']]
     .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
   let N, retour=null;
@@ -4455,10 +4455,10 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const tag=t=>'<span class="ns-tag">'+esc(t)+'</span>';
   const note=t=>'<p class="ns-def ns-note-g">'+esc(t)+'</p>';
   function habitHTML(){
-    if(N.h) return '<div class="sfg"><div class="sfl">my grind</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
-      +' aria-label="Change the Grind">'+habits.box(N.h)+'</div></div></div>';
+    if(N.h) return '<div class="sfg"><div class="sfl">my action</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
+      +' aria-label="Change the action">'+habits.box(N.h)+'</div></div></div>';
     const liste=habits.liste(), hs=(liste||[]).filter(h=>String(habits.ref(h)||'').trim());
-    return '<div class="sfg"><div class="sfl">which grind?</div><div class="sfbx">'+(hs.length
+    return '<div class="sfg"><div class="sfl">which action?</div><div class="sfbx">'+(hs.length
       ?hs.map(h=>{
         const cle=String(habits.id(h)), id=esc(cle);
         if(audienceFixe&&habits.privee(h)){
@@ -4468,12 +4468,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
             +(ouvrir?note(PARTAGE_BOX):'')+'<div class="sfr">'
             +(ouvrir?chip('data-ns="ouvrirbox" data-v="'+id+'"'+verrou,'confirm',false)
               +chip('data-ns="demanderbox"'+verrou,'cancel',false)
-              :chip('data-ns="demanderbox" data-v="'+id+'"'+verrou,'open the Habit box to my subscribers',false))
+              :chip('data-ns="demanderbox" data-v="'+id+'"'+verrou,'open the Action box to my subscribers',false))
             +'</div></div></div>';
         }
         return '<div class="sfb" role="button" tabindex="0" data-ns="h" data-v="'+id+'">'+habits.box(h)+'</div>';
       }).join('')
-      :'<p class="lv-note">'+(liste?'write a Habit in my TOTEHM first':'reading my TOTEHM…')+'</p>')+'</div></div>';
+      :'<p class="lv-note">'+(liste?'write an Action in my TOTEHM first':'reading my TOTEHM…')+'</p>')+'</div></div>';
   }
   const titre=mot=>'<h2>'+esc(mot)+'</h2>';
   const actions=html=>'<div class="take-actions">'+html+'</div>';
@@ -4530,7 +4530,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     const choix=audienceFixe?'<span class="sfc ns-c is-on">figher club<small>every member</small></span>'
       :AUD.map(([v,m,s])=>chip('data-ns="aud" data-v="'+v+'"',m,N.aud===v,s)).join('');
     let h=grp('who sees it',choix);
-    if(boxPrivee()&&haut) h+=note('This Habit box is private. '+PARTAGE_BOX)
+    if(boxPrivee()&&haut) h+=note('This Action box is private. '+PARTAGE_BOX)
       +'<div class="sfg"><div class="sfr">'+chip('data-ns="ouvrirbox"'+(N.boxBusy?' disabled':''),N.boxBusy?'opening…':'open the box to my subscribers',false)+'</div></div>';
     else if(N.aud==='figher'&&!audienceFixe) h+=note(CLUB);
     return h;

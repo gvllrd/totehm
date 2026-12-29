@@ -38,7 +38,7 @@ try{
     &&await x.pg.getByRole('link',{name:/← MY TOTEHM/i}).count()===0,'the controller cross is the return to TOTEHM');
   await x.pg.keyboard.press('ArrowDown');
   await x.pg.waitForSelector('#dc[data-i="1"][data-etape="2"]');
-  check(await x.pg.locator('.dc-s.is-on .gpt-grind span').allTextContents().then(labels=>labels.join('|'))==='Objectives|Habits|Repulsions','the Grind shows its three parts');
+  check(await x.pg.locator('.dc-s.is-on .gpt-grind span').allTextContents().then(labels=>labels.join('|'))==='Objectives|Actions|Repulsions','the Grind shows its three parts');
   await x.pg.getByRole('button',{name:'Higher my GPT'}).click();
   check((await x.pg.evaluate(()=>window.__totehm_chatgpt().discover)).i===4
     &&await x.pg.getByLabel('Email',{exact:true}).isVisible(),'Higher my GPT opens the connection directly');

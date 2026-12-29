@@ -39,7 +39,7 @@ try{
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
-  const grind=pg.getByRole('button',{name:'My Grind',exact:true});
+  const grind=pg.getByRole('button',{name:'My Strategy',exact:true});
   ok(await grind.isVisible() && await grind.getAttribute('aria-expanded')==='false' &&
     await pg.locator('#bv-grind-views').evaluate(pile=>pile.inert), 'My Grind apparaît avant ses trois choix');
   await capture(pg, 'grind_ferme');
@@ -58,7 +58,7 @@ try{
     const [objective,habit,repulsion]=buttons.map(button=>getComputedStyle(button,'::before'));
     return objective.backgroundColor==='rgb(54, 73, 140)' && habit.backgroundColor==='rgb(51, 51, 102)' &&
       repulsion.backgroundColor==='rgb(116, 49, 105)' &&
-      buttons.map(button=>button.textContent.trim()).join('|')==='Objectives|Habits|Repulsions' &&
+      buttons.map(button=>button.textContent.trim()).join('|')==='Objectives|Actions|Repulsions' &&
       Math.abs(parseFloat(objective.height)-parseFloat(habit.height))<.1 && Math.abs(parseFloat(repulsion.height)-parseFloat(habit.height))<.1 &&
       getComputedStyle(buttons[1]).zIndex==='1' && habit.boxShadow!=='none' && habit.boxShadow!==objective.boxShadow;
   }), 'les trois rectangles TOTEHM ont la même hauteur, avec Habits surélevé');

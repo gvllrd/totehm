@@ -41,7 +41,7 @@ try{
   ok(g.points>=3,nom+' · les spots du manche changent de couleur, chacun à son heure');
   if(OUT)await pg.screenshot({path:OUT+'/accueil-'+width+'.png'});
   if(width===844){ await pg.tap('#gate-enter'); await pg.locator('#lv-m-say:not(:empty)').waitFor(); ok(await pg.locator('#lv-m-say').textContent()==='Turn your phone upright'&&await pg.locator('body.gate').count()===1,nom+' · couché, le TOTEHM ne s’ouvre pas et dit pourquoi, au toucher seulement'); }
-  for(const [touche,v,retour,sel,couleur,titre] of [['#lvn-lf','g','#lvn-rt','#lv-sh-f .tl-add','rgb(116, 49, 105)','Add a media'],['#lvn-rt','v','#lvn-lf','#lv-sh-f .tl-add','rgb(54, 73, 140)','Add a media'],['#lvn-up','d','#lvn-dn','#rdr-plus .tl-add','rgb(51, 51, 102)','Add a spot to grind']]){
+  for(const [touche,v,retour,sel,couleur,titre] of [['#lvn-lf','g','#lvn-rt','#lv-sh-f .tl-add','rgb(116, 49, 105)','Add a media'],['#lvn-rt','v','#lvn-lf','#lv-sh-f .tl-add','rgb(54, 73, 140)','Add a media'],['#lvn-up','d','#lvn-dn','#rdr-plus .tl-add','rgb(51, 51, 102)','Add a spot']]){
     await pg.click(touche); await vue(pg,v); await pg.waitForTimeout(150);
     const b=await pg.locator(sel).first().evaluate(e=>{const q=e.getBoundingClientRect(),s=getComputedStyle(e);return {t:e.textContent.replace(/\s+/g,' ').trim(),r:q.width,rond:parseFloat(s.borderRadius)>=q.width/2-1||s.borderRadius==='50%',
       vu:q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight,teintes:[s.backgroundColor,s.backgroundImage,getComputedStyle(e,'::before').backgroundImage].join(' ')};});

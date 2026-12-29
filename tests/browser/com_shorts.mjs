@@ -389,7 +389,7 @@ try{
     return {op:+getComputedStyle(p).opacity, large:Math.round(p.getBoundingClientRect().width),
       papier:Math.round(c.querySelector('.sfv-g').getBoundingClientRect().width),
       noms:[...p.querySelectorAll('button')].map(e=>e.textContent)};});
-  ok(grind.op>0.9&&grind.large<=grind.papier&&grind.noms.join(',')==='my objectives,my habits,my repulsions',
+  ok(grind.op>0.9&&grind.large<=grind.papier&&grind.noms.join(',')==='my objectives,my actions,my repulsions',
     '… et MY GRIND empile ses trois boutons DANS son navy : courts ('+grind.large+' px pour un papier de '+grind.papier+' px)');
   await pg.click('#lv-sh-sf [data-sf="vue"][data-v="objectives"]');await pg.waitForTimeout(400);
   const f1b=await pg.evaluate(()=>({boxes:[...document.querySelectorAll('#lv-sh-sf .sfb .tb .v-name')].map(e=>e.textContent),
@@ -456,7 +456,7 @@ try{
   const etapeD=k=>pg.click('#rdr-sf [data-sf="etape"][data-v="'+k+'"]');
   const panD=await pg.evaluate(()=>({l:[...document.querySelectorAll('#rdr-sf .sf-nav button')].map(e=>e.textContent),
     habits:[...document.querySelectorAll('#rdr-sf .sfb')].map(e=>(e.querySelector('.tb .v-name')?'':'!')+(e.querySelector('.v-name,.lsh-t')||{}).textContent.trim())}));
-  ok(panD.l.join(' · ')==='Habit · When · Intentions · Media · Where · Access','à droite, les étapes sont proposées dans Refine');
+  ok(panD.l.join(' · ')==='Strategic Action · When · Intentions · Media · Where · Access','à droite, les étapes sont proposées dans Refine');
   /* (« Read at dawn » a été renommée puis SUPPRIMÉE plus haut : il en reste deux.) */
   ok(panD.habits.join('|')==='Run the hill|Call mum','les HABITS seules, au format Totehm (un spot ne vit qu\'une Habit) : '+panD.habits.join(' · '));
   await etapeD('intentions');

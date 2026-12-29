@@ -1578,7 +1578,7 @@ const PASSAGE=(()=>{
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="11.6" y="19.4" text-anchor="middle">i</text></svg></button>
       </div>
       <div class="tz-t" role="heading" aria-level="2">Choose your box</div>
-      <div class="tz-panel" id="tz-el-why" hidden><p>Every piece starts with you. Unfold your TOTEHM and pick the box that moves you most — a habit you live by, an objective you chase, a vision you hold. My Grind opens your objectives, habits and repulsions.</p><p>Its words, its colours and the photos linked to it become the soul of your artwork. Nothing here yet? Tap + and write your first box: one is enough.</p></div>
+      <div class="tz-panel" id="tz-el-why" hidden><p>Every piece starts with you. Unfold your TOTEHM and pick the box that moves you most — an action you live by, an objective you chase, a vision you hold. My Strategy opens your objectives, actions and repulsions.</p><p>Its words, its colours and the photos linked to it become the soul of your artwork. Nothing here yet? Tap + and write your first box: one is enough.</p></div>
       <div id="tz-papers"></div>
       <div id="tz-boxes" role="group" aria-label="My boxes"></div>
       </div>
@@ -2107,7 +2107,7 @@ function render(o){
     +(i0?'<div class="sb"><span style="color:'+marks[i0][1]+';font-weight:700">'+marks[i0][0]+'</span><span>'+marks[i0][2]+'</span></div>':'');
 }
 const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
-const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
+const DC_MW={habits:'action',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
 function groups(matter){
   return Object.entries(matter||{}).filter(([,items])=>Array.isArray(items)&&items.length).map(([key,items])=>{
     const view=key==='wisdom'?'stories':key;
@@ -2621,7 +2621,7 @@ const dessin=k=>'<svg class="ill" viewBox="0 0 120 92" aria-hidden="true" focusa
 $('tz-dn-art').innerHTML=dessin('vetement');
 const hbClothName=name=>'<div class="hb-cloth-name">'+HIGHER_SVG+'<b>'+esc(name)+'</b></div>';
 const hbConnect='<div class="hb-vide">Your cloths live with your TOTEHM.<button type="button" class="is-main" data-hb-connect="1">Connect with my TOTEHM</button></div>';
-const HB_VUES=[['stories','story','stories','#743169'],['objectives','objective','objectives','#36498c'],['habits','habit','habits','#333366'],
+const HB_VUES=[['stories','story','stories','#743169'],['objectives','objective','objectives','#36498c'],['habits','action','actions','#333366'],
   ['repulsions','repulsion','repulsions','#743169'],['visions','vision','visions','#36498c']];
 /* Combien de boxes dans chaque vue — des COMPTES, jamais un texte. Sans lecture possible : null (on ne dit rien de faux). */
 async function hbBoxes(){
@@ -3034,7 +3034,7 @@ const STREETWEAR_CATALOG=(()=>{
 /* ══ fin Catalogue Streetwear ══ */
 /* ══ Commandes du sélecteur natif ══ */
 const TOTEHM_VIEWS=(()=>{
-  const names={stories:'My Story',objectives:'Objectives',habits:'Habits',repulsions:'Repulsions',visions:'My Vision'};
+  const names={stories:'My Story',objectives:'Objectives',habits:'Actions',repulsions:'Repulsions',visions:'My Vision'};
   const grindViews=['objectives','habits','repulsions'];
   const ids={stories:' id="bv-story"',visions:' id="bv-vision"'};
   const touch=view=>'<button type="button" class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></button>';
@@ -3049,8 +3049,8 @@ const TOTEHM_VIEWS=(()=>{
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
-          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Grind</span></button>
-          <div class="sfpile" id="bv-grind-views" aria-label="Grind views" role="group">${grindViews.map(touch).join('')}</div>
+          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategy</span></button>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategy views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;
@@ -3486,10 +3486,10 @@ const TZ=(()=>{
 
   /* Les cinq vues se déploient depuis les mêmes papiers que le logo. */
   const LISTE=[['stories','story','my story','#743169'],['objectives','objective','my objectives','#36498c'],
-               ['habits','habit','my habits','#333366'],['repulsions','repulsion','my repulsions','#743169'],
+               ['habits','habit','my actions','#333366'],['repulsions','repulsion','my repulsions','#743169'],
                ['visions','vision','my vision','#36498c']];
   let boites=null, vue='', deploye=false, grindOuvert=false, lectureTotehm=null;
-  const AJOUT={habits:{mot:'Add a habit',ph:'What do you do again and again?',rpc:'habit_create'},
+  const AJOUT={habits:{mot:'Add an action',ph:'What do you do again and again?',rpc:'habit_create'},
     objectives:{mot:'Add an objective',ph:'What will you reach?',rpc:'objective_create'},
     repulsions:{mot:'Add a repulsion',ph:'What pulls you back?',rpc:'repulsion_create'},
     visions:{mot:'Add a vision',ph:'Where are you heading?',rpc:'vision_create'},
@@ -3604,7 +3604,7 @@ const TZ=(()=>{
     const {data,error}=await sb.rpc(a.rpc,args);
     enregistre=false; $('bv-write-go').disabled=false;
     if(error){ console.error('['+a.rpc+']',error.message); noteEcrire('Not saved. Try again.','no'); return; }
-    if(data?.error){ noteEcrire(data.error==='empty'?'Write your box first.':data.error==='too_many'?'Your TOTEHM is full of habits.':'Not saved. Try again.','no'); return; }
+    if(data?.error){ noteEcrire(data.error==='empty'?'Write your box first.':data.error==='too_many'?'Your TOTEHM is full of actions.':'Not saved. Try again.','no'); return; }
     const ref=String(k==='habits'?data.ref:data);
     fermerEcriture();
     await lireTotehm();

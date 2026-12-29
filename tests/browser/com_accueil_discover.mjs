@@ -159,7 +159,7 @@ try{
     assert.equal(await pg.locator('#lvd .lvh-ink-mask').evaluate(n=>n.offsetWidth),largeur);
     await pg.waitForSelector('#lvd-sf.is-logo.is-melt');
     assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'0');
-    assert.equal(await pg.locator('#lvd-sf .sf-lab').innerText(),'My Grind');
+    assert.equal(await pg.locator('#lvd-sf .sf-lab').innerText(),'My Strategy');
     await pg.waitForSelector('#lvd-sf.is-grind');
     assert.equal(await pg.locator('#lvd-sf :is(.sfv-s>.sf-key,.sfv-v>.sf-key,.sfpile .sf-key)').count(),5);
     await pg.waitForFunction(()=>getComputedStyle(document.querySelector('#lvd-sf .sfv-s')).opacity==='1');

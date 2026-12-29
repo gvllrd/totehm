@@ -131,9 +131,9 @@ const browser = await launch();
     positions:new Set(window.paperPositions).size
   }));
   ok(vues.keys.join(',')==='stories,objectives,habits,repulsions,visions'&&vues.positions>=8
-    && await pg.getByRole('button',{name:'My Grind',exact:true}).isVisible(),
+    && await pg.getByRole('button',{name:'My Strategy',exact:true}).isVisible(),
     'un appui déplie les trois papiers avec des positions intermédiaires ('+vues.positions+')');
-  await pg.getByRole('button',{name:'My Grind',exact:true}).click();
+  await pg.getByRole('button',{name:'My Strategy',exact:true}).click();
   await pg.getByRole('button',{name:'My habits',exact:true}).click();
   await pg.waitForFunction(() => document.querySelectorAll('#tz-boxes .bv-bx').length > 0);
   ok((await pg.evaluate(() => document.querySelectorAll('#tz-boxes .bv-bx').length)) === 2,

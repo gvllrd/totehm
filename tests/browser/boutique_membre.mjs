@@ -53,7 +53,7 @@ const vu = pg => pg.evaluate(() => ({ lead: document.querySelector('#hb-hero .hb
 {
   const { pg, log } = await ouvrir({ session:true, board:{ signed_in:true, pseudo:'Vallerand', cloths:[], luxury:[] }, totehm:PLEIN });
   const v = await vu(pg);
-  ok(/ready to be worn/.test(v.lead) && v.puces.join() === '1 objective,2 habits,1 vision' && v.cta.join() === 'Totehmize a box,Hand-paint a piece',
+  ok(/ready to be worn/.test(v.lead) && v.puces.join() === '1 objective,2 actions,1 vision' && v.cta.join() === 'Totehmize a box,Hand-paint a piece',
     'TOTEHM rempli : ses boxes en comptes, aux couleurs des vues, et un geste ' + JSON.stringify(v));
   await pg.click('[data-hb-tab="account"]');
   ok(!/Vallerand/.test(await pg.textContent('#hb-account')) && /wah@example\.test/.test(await pg.textContent('#hb-account'))

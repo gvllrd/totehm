@@ -99,7 +99,7 @@ function image(c){
     flexDirection:'column', justifyContent:'space-between' }, [
     h('div', mono(22, 700, MID, { letterSpacing:'.3em' }), 'TOTEHM'),
     h('div', { display:'flex', flexDirection:'column' }, [
-      h('div', mono(36, 700, '#fff', { lineHeight:1.45 }), 'Inside the Grind, the Vision and the Story.'),
+      h('div', mono(36, 700, '#fff', { lineHeight:1.45 }), 'Inside the Strategy, the Vision and the Story.'),
       h('div', mono(20, 400, CORAL, { marginTop:28, whiteSpace:'nowrap' }), c && c.prix ? 'One subscription · ' + c.prix : 'Enter the ecosystem'),
     ]),
     h('div', mono(20, 400, MID, { textTransform:'none', letterSpacing:'.04em' }), 'totehm.com' + (c ? '/@' + c.pseudo : '')),
@@ -116,7 +116,7 @@ export default async function handler(req, res){
     const url = 'https://www.totehm.com' + (c ? '/@' + encodeURIComponent(c.pseudo) : '');
     const img = 'https://www.totehm.com/api/carte' + (c ? '?n=' + encodeURIComponent(c.pseudo) : '');
     const titre = c ? 'Enter ' + c.pseudo + '\u2019s ecosystem · TOTEHM' : 'TOTEHM';
-    const desc = 'Inside the Grind, the Vision and the Story.' + (c && c.prix ? ' One subscription · ' + c.prix.toLowerCase() + '.' : '');
+    const desc = 'Inside the Strategy, the Vision and the Story.' + (c && c.prix ? ' One subscription · ' + c.prix.toLowerCase() + '.' : '');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
     res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(titre) + '</title>'

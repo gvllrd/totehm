@@ -585,7 +585,7 @@ function paint(){
       (live && !s.ending ? '<br><button class="lnk" type="button" data-cancel="' + esc(s.creator) + '">Stop at the end of the year</button>' : '')); }).join('')
     : '<div class="empty">I do not subscribe to any TOTEHM yet.</div>';
   /* ── 6 · TotehmBot ── */
-  $('bot').innerHTML = row('<span>Free habit tracking</span>', 'Private notifications · Done / Missed') +
+  $('bot').innerHTML = row('<span>Free action tracking</span>', 'Private notifications · Done / Missed') +
     '<div class="empty" style="padding-top:6px"><a class="lnk" href="/totehm#settings">Configure TotehmBot</a></div>';
   /* ── 7 · mes paiements ── */
   const m = C.membership;
@@ -633,7 +633,7 @@ async function copy(text, noteId, okText){
 $('link').onclick = () => copy('https://www.totehm.com/@' + encodeURIComponent(C.pseudo), 'page-note', 'link copied');
 /* Le post prêt à publier (02/10) : la phrase de Wah + le lien /@nom, aucun
    prix — il se lit sur la page, où il vient du serveur. */
-const POST = 'Subscribe to my TOTEHM to share Spots, grind together and stay strategically motivated.';
+const POST = 'Subscribe to my TOTEHM to share Spots, act together and stay strategically motivated.';
 $('post').onclick = () => copy(POST + '\n' + 'https://www.totehm.com/@' + encodeURIComponent(C.pseudo), 'page-note', 'post copied: paste it on my networks');
 
 /* ══ 2 · QUI LIT MON TOTEHM ══════════════════════════════════════════ */

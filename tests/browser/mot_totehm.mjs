@@ -55,7 +55,7 @@ ok(d.t1 === 'MY TOTEHM is the TOTEHM. Open my TOTEHM.' && d.n1 === 3,
    'trois fois le mot = trois pièces, et le TEXTE du document est intact : « ' + d.t1 + ' »');
 ok(d.n2 === 0 && d.t2.includes('www.totehm.com') && d.t2.includes('TOTEHMIZE'),
    'une ADRESSE (totehm.com, totehm.space), un mot qui continue (TOTEHMIZE) et totehm-link : jamais touchés');
-ok(d.n3 === 1 && d.t3 === 'A spot is your TOTEHM Habit in action: exact place, exact time, right people, your conditions.',
+ok(d.n3 === 1 && d.t3 === 'A spot is an Action of your TOTEHM, lived: exact place, exact time, right people, your conditions.',
    'la définition d\'un spot garde son texte au caractère près, avec sa pièce');
 ok(d.n4 === 0, 'ce qu\'on ÉCRIT (contenteditable) n\'est jamais transformé');
 ok(d.n5 === 0, 'ce que le membre a écrit dans une box (`.v-name`) n\'est jamais transformé');

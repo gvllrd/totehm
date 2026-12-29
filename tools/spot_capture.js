@@ -106,7 +106,7 @@ function creerCapture(autorisee){
   const vide={ouvrir(){}, fermer(){}, ouvert:()=>false, etat:()=>diagC};
   if(!root) return vide;
   const toucheInfo=inn.querySelector('[data-capaide]'), fiche=$('cap-aide');
-  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
+  const pratique='Set a time and place to practise an Action with other members or your <strong>SUBSCRIBERS</strong>.';
   const textes={
     prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
     box:['Illustrate this element of your TOTEHM with a photo, video or file.'],

@@ -1459,7 +1459,7 @@ body .mc-terms:hover,
 <ul>
 <li style="--c:#36498c"><b>My Vision becomes an artwork.</b>Abstract, dreamlike, made by an artist. <span data-minimum="artwork"></span>.</li>
 <li style="--c:#743169"><b>My Story becomes a luxury piece.</b>Painted by hand on your Hermès, Gucci or Louis Vuitton. <span data-minimum="luxury"></span>.</li>
-<li style="--c:#333366"><b>My Grind becomes streetwear.</b>For everyday life, on <a href="https://www.higher.boutique/streetwear">higher.boutique</a>.</li>
+<li style="--c:#333366"><b>My Strategy becomes streetwear.</b>For everyday life, on <a href="https://www.higher.boutique/streetwear">higher.boutique</a>.</li>
 </ul>
 <p><b>An artistic interpretation.</b>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p>
 <p><b>As open as you like.</b>The piece, its style and your budget matter most. Your answers stay here until you send them. You approve the quote before work begins.</p>
@@ -2385,7 +2385,7 @@ async function ssoVersDomaine(sb, cible, url){
 
 /* ══ Commandes du sélecteur natif ══ */
 const TOTEHM_VIEWS=(()=>{
-  const names={stories:'My Story',objectives:'Objectives',habits:'Habits',repulsions:'Repulsions',visions:'My Vision'};
+  const names={stories:'My Story',objectives:'Objectives',habits:'Actions',repulsions:'Repulsions',visions:'My Vision'};
   const grindViews=['objectives','habits','repulsions'];
   const ids={stories:' id="bv-story"',visions:' id="bv-vision"'};
   const touch=view=>'<button type="button" class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></button>';
@@ -2400,8 +2400,8 @@ const TOTEHM_VIEWS=(()=>{
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
-          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Grind</span></button>
-          <div class="sfpile" id="bv-grind-views" aria-label="Grind views" role="group">${grindViews.map(touch).join('')}</div>
+          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategy</span></button>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategy views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;
@@ -2476,7 +2476,7 @@ function render(o){
     +(i0?'<div class="sb"><span style="color:'+marks[i0][1]+';font-weight:700">'+marks[i0][0]+'</span><span>'+marks[i0][2]+'</span></div>':'');
 }
 const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
-const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
+const DC_MW={habits:'action',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
 function groups(matter){
   return Object.entries(matter||{}).filter(([,items])=>Array.isArray(items)&&items.length).map(([key,items])=>{
     const view=key==='wisdom'?'stories':key;
@@ -2501,7 +2501,7 @@ return {render,groups,selected};
    avec sa première photo. Les mots liés, les Spots et les médias du TOTEHM se lient à la box. */
 const TOTEHM_SOURCE=(()=>{
   const views={
-    habits:['habit','#333366','Habits'],objectives:['objective','#36498c','Objectives'],repulsions:['repulsion','#743169','Repulsions'],
+    habits:['habit','#333366','Actions'],objectives:['objective','#36498c','Objectives'],repulsions:['repulsion','#743169','Repulsions'],
     stories:['story','#743169','My Story'],visions:['vision','#36498c','My Vision']
   };
   const HOME={artwork:'visions',luxury:'stories'},LETTER={vision:'v',story:'w'};
@@ -3337,7 +3337,7 @@ const login=retour=>{write();return ssoLogin(false,typeof retour==='string'?reto
 const BECOMES={
   artwork:{view:'My Vision',title:'Begin with a Vision',why:'My Vision is abstract and dreamlike. It becomes an artwork.'},
   luxury:{view:'My Story',title:'Begin with a Story',why:'My Story is what made you. It becomes a luxury piece.'},
-  grind:'My Grind is everyday life. It becomes streetwear on higher.boutique.'
+  grind:'My Strategy is everyday life. It becomes streetwear on higher.boutique.'
 };
 const title=()=>{
   const b=BECOMES[kind],one=kind==='luxury'?'Story':'Vision';

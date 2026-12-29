@@ -11,7 +11,7 @@ function render(o){
     +(i0?'<div class="sb"><span style="color:'+marks[i0][1]+';font-weight:700">'+marks[i0][0]+'</span><span>'+marks[i0][2]+'</span></div>':'');
 }
 const DC_MI={habits:'',objectives:'o',repulsions:'r',stories:'w',visions:'v'};
-const DC_MW={habits:'habit',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
+const DC_MW={habits:'action',objectives:'objective',repulsions:'repulsion',stories:'learned from',visions:'vision'};
 function groups(matter){
   return Object.entries(matter||{}).filter(([,items])=>Array.isArray(items)&&items.length).map(([key,items])=>{
     const view=key==='wisdom'?'stories':key;

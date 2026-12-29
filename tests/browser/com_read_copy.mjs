@@ -95,7 +95,7 @@ try{
   await pg.waitForSelector('#habits input[data-cpdate]',{timeout:6000}).catch(()=>{});
   const dl=await pg.evaluate(()=>({n:document.querySelectorAll('#habits input[data-cpdate]').length,
     mot:document.querySelector('#habits .copie')?.textContent||'', say:document.querySelector('#habits .cp-say')?.textContent||''}));
-  ok(dl.n===1&&/with its 1 Habit and 1 repulsion/.test(dl.mot)&&dl.say==='An objective needs its deadline.',
+  ok(dl.n===1&&/with its 1 Action and 1 repulsion/.test(dl.mot)&&dl.say==='An objective needs its deadline.',
      '01/12 · copier un objectif : sa date DANS la box ouverte, le bouton dit sa branche → '+JSON.stringify(dl));
   const jour=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
   await pg.fill('#habits input[data-cpdate]',jour);

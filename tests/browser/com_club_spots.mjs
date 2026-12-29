@@ -73,7 +73,7 @@ try{
    const mode=pg.locator(com?'#rdr-m-sel':'#rdr-select');
    const refine=pg.locator('#rdr-flt [data-f="sf"]');
    const loc=pg.locator(com?'#rdr-locate':'#rdr-here');
-   const plus=pg.getByRole('button',{name:'Add a spot to grind',exact:true});
+   const plus=pg.getByRole('button',{name:'Add a spot',exact:true});
    const mesure=async n=>{
      const b=await n.boundingBox(); assert(b); return [b.x,b.y,b.width,b.height].map(Math.round);
    };
@@ -110,7 +110,7 @@ try{
      await panneau.waitFor();
      const categorie=cle=>panneau.locator(`[data-sf="etape"][data-v="${cle}"]`);
      const grind=categorie(com?'box':'habit');
-     assert.equal(await grind.textContent(),'My Grind');
+     assert.equal(await grind.textContent(),com?'Strategic Action':'Action');
      assert.equal(await grind.locator('.take-grind-context i').count(),2);
      assert.equal(await grind.getAttribute('aria-pressed'),'true');
      const box=panneau.locator('.sfb').filter({hasText:'Walk at sunrise'});
@@ -226,7 +226,7 @@ try{
    const etape=k=>ns.locator('[data-ns="stage"][data-v="'+k+'"]');
    for(const [cle,forme] of formesRefine) assert.deepEqual(await formeTouche(etape(cle)),forme,nom+' · '+dir+' · '+cle);
    const i=ns.locator('[data-capaide]'), aide=ns.locator('#cap-aide');
-   assert.equal(await etape('habit').textContent(),'Grinds');
+   assert.equal(await etape('habit').textContent(),'Action');
    const finitions=await ns.locator('.take-rail button').evaluateAll(bs=>bs.map(b=>{
      const s=getComputedStyle(b), face=getComputedStyle(b,'::before');
      return [s.backgroundColor,s.borderTopStyle,s.borderRadius,face.clipPath];

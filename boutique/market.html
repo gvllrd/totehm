@@ -743,7 +743,7 @@ async function buyResale(btn){
     if(r.ok&&j.url){ location.href = j.url; return; }
     if(j.already){ n.className = 'note ok'; n.textContent = 'already mine'; await refresh(); return; }
     n.className = 'note no';
-    n.textContent = ({ thp_required:'to collect art: TOTEHMPAPER + one Habit Box', thp_door:'the TOTEHMPAPER is bought here, once', sold_out:'every copy is owned',
+    n.textContent = ({ thp_required:'to collect art: TOTEHMPAPER + one Action Box', thp_door:'the TOTEHMPAPER is bought here, once', sold_out:'every copy is owned',
       reserved:'someone is paying for it right now — try in 30 minutes', held:'someone is paying for it right now — try in 30 minutes',
       paper_resale_closed:'Paper resale is currently closed', already_owns_paper:'you already hold a Paper', listing_terms_changed:'the listing needs to be updated under the current terms',
       own:'this one is already mine', mine:'this one is already mine', no_session:'sign in again', unavailable:'not available any more' })[j.error] || 'the payment did not open — try again';

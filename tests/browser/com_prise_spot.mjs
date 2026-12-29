@@ -55,7 +55,7 @@ try{
   await pg.click('#lv-sh-sf [data-sf="close"]');
   await pg.click('#lvn-rt');await vers(pg,'c');
   await pg.click('#lvn-up');await vers(pg,'d');
-  await pg.getByRole('button',{name:'Add a spot to grind',exact:true}).click();
+  await pg.getByRole('button',{name:'Add a spot',exact:true}).click();
   await pg.waitForSelector('#rdr-new .ns-cap [data-capk]');
   ok((await lv(pg)).vue==='d',nom+' · la touche Spot ouvre la prise dans la vue de droite');
   await pg.locator('#rdr-new [data-ns="skip"]').focus();
@@ -63,11 +63,11 @@ try{
   ok(await pg.locator('#rdr-new [data-ns="close"]').evaluate(b=>b===document.activeElement),
     nom+' · Tab reste dans la prise et revient sur la croix');
   await pg.keyboard.press('Escape');
-  ok(await pg.getByRole('button',{name:'Add a spot to grind',exact:true}).evaluate(b=>b===document.activeElement),
+  ok(await pg.getByRole('button',{name:'Add a spot',exact:true}).evaluate(b=>b===document.activeElement),
     nom+' · Échap rend le focus à la touche qui a ouvert la prise');
 
   // ══ 1 · NOW, depuis le « + » de la MAP ══
-  const plus=pg.getByRole('button',{name:'Add a spot to grind',exact:true});
+  const plus=pg.getByRole('button',{name:'Add a spot',exact:true});
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('lv-d')).transform==='none');
   const tuileMap=await plus.boundingBox();
   ok(tuileMap&&Math.abs(tuileMap.width-tuileMap.height)<1&&await plus.evaluate(e=>getComputedStyle(e).borderRadius)==='50%',
@@ -120,7 +120,7 @@ try{
   ok(await etape(pg)==='access'&&niveaux.join('|')==='private|my subscribers|figher club',
     nom+' · les trois niveaux de visibilité sont proposés');
   await pg.click('#rdr-new [data-ns="aud"][data-v="figher"]');
-  ok(await pg.locator('#rdr-new .ns-note-g').textContent().then(v=>v.includes('a habit, its why, its repulsions'))
+  ok(await pg.locator('#rdr-new .ns-note-g').textContent().then(v=>v.includes('an action, its why, its repulsions'))
     &&await pg.locator('#rdr-new [data-ns="mode"]').count()===0,
     nom+' · le choix Club est expliqué avant Together');
   await suite.click();
@@ -278,7 +278,7 @@ try{
       t=document.querySelector('#bigT svg').getBoundingClientRect(), l=document.querySelector('#habits > .habit[data-row]').getBoundingClientRect();
     return {mot:b.textContent, haut:Math.round(r.top), bas:Math.round(r.bottom), centre:Math.round(r.x+r.width/2-innerWidth/2), liste:Math.round(l.top),
       sousT:r.top>=t.bottom-1, aCoteT:r.top<t.bottom&&r.bottom>t.top, vu:getComputedStyle(v).display!=='none'&&getComputedStyle(v).visibility!=='hidden'};});
-  ok(ti.vu&&ti.mot==='my habits'&&ti.bas<ti.liste&&ti.haut<innerHeightTiers(vp)&&Math.abs(ti.centre)<=2&&ti.sousT,
+  ok(ti.vu&&ti.mot==='my actions'&&ti.bas<ti.liste&&ti.haut<innerHeightTiers(vp)&&Math.abs(ti.centre)<=2&&ti.sousT,
      nom+' · le titre de la vue : en HAUT, centré, au-dessus des boxes (sous le T) → '+JSON.stringify(ti));
   await pg.screenshot({path:OUT+'/titre_haut_'+(tel?'tel':'ordi')+'.png'});
   /* 12/12 (8d10b9f) : Media, Spots et Totehmize vivent dans leurs vues dédiées — une box ouverte ne porte plus

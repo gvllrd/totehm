@@ -1,7 +1,7 @@
 /* ══ LA TUILE D’AJOUT ET LA POSITION — tools/spot_front.js ══ */
 function toucheAjoutSpot(){
-  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot to grind">'
-    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a spot<br>to grind</span></button>';
+  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot">'
+    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a<br>spot</span></button>';
 }
 function geometrieSpot(w,h,bas){
   const haut=118, place=(h-haut-bas)/2;

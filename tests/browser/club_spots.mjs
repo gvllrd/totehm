@@ -114,7 +114,7 @@ try{
     h:[...document.querySelectorAll('#rdr-sf [data-sf="habit"] .v-name')].map(e=>e.textContent)}));
   /* le FILTRE, lui, garde toutes mes Habits : il cherche les spots des AUTRES par parenté — le niveau de MA
      box n'y change rien (seule la PRISE refuse une Habit privée). */
-  ok(f0.h.join('|')==='Run the hill|Call mum|Secret'&&f0.l.join('|')==='My Grind|When|Where|Together|Intentions|Media',
+  ok(f0.h.join('|')==='Run the hill|Call mum|Secret'&&f0.l.join('|')==='Action|When|Where|Together|Intentions|Media',
      nom+' · le filtre s\'ouvre sur MES Habits, au format du TOTEHM, puis : '+f0.l.slice(1).join(' · '));
   appels=[];
   await pg.$eval('#rdr-sf [data-sf="habit"]',e=>e.click());
@@ -124,7 +124,7 @@ try{
   const f1=await pg.evaluate(()=>({l:[...document.querySelectorAll('#rdr-sf .sfl')].map(e=>e.textContent),
     proche:[...document.querySelectorAll('#rdr-sf [data-sf="near"]')].map(e=>e.childNodes[0].textContent)}));
   ok(ak&&ak.p_filters.akin==='Run the hill'&&!ak.p_filters.habit&&f1.l.includes('Find')
-     &&f1.proche.join('|')==='Similar habits|Exact habit',
+     &&f1.proche.join('|')==='Similar actions|Exact action',
      nom+' · une Habit choisie demande au serveur ses PARENTES (`akin`), pas une égalité → '+JSON.stringify(ak&&ak.p_filters));
   /* 24/11 (Wah) : la box choisie reste SEULE ; un tap sur elle rouvre la liste, le choix reste */
   const boxes=()=>pg.evaluate(()=>[...document.querySelectorAll('#rdr-sf [data-sf="habit"] .v-name')].map(e=>e.textContent).join('|'));
@@ -153,7 +153,7 @@ try{
   await clic(pg,'#rdr-sf [data-sf="close"]'); await pg.waitForTimeout(500);
   const kin=await pg.evaluate(()=>({k:[...document.querySelectorAll('.tl-kin')].map(e=>e.textContent),
     n:document.querySelector('#rdr-flt button:last-child')?.textContent.trim()}));
-  ok(kin.k.join('|')==='same habit|same intentions'&&kin.n==='Refine · 1',
+  ok(kin.k.join('|')==='same action|same intentions'&&kin.n==='Refine · 1',
      nom+' · chaque spot DIT pourquoi il répond : '+kin.k.join(' · ')+' ; la barre compte le filtre ('+kin.n+')');
   appels=[];
   await clic(pg,'#rdr-flt button:last-child'); await pg.waitForTimeout(400);

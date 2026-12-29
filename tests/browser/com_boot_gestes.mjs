@@ -145,7 +145,7 @@ try{
     return {alignement:cs.textAlign,police:cs.fontFamily,taille:parseFloat(cs.fontSize)};
   });
   ok(aide.ouvert&&aide.ou==='prise'&&/element of your TOTEHM with a photo, video or file/.test(aide.texte)
-    &&/Create a Totehm Spot. Set a time and place to practise a Habit with other members or your SUBSCRIBERS/.test(aide.texte)
+    &&/Create a Totehm Spot. Set a time and place to practise an Action with other members or your SUBSCRIBERS/.test(aide.texte)
     &&styleAide.alignement==='left'&&styleAide.police.startsWith('Futura')&&styleAide.taille>=12,
     'prise rapide · [i] explique les deux usages et comment pratiquer avec ses abonnés, dans la fiche commune');
   await pg.click('#cap-row [data-capaide]'); await pg.waitForTimeout(150);

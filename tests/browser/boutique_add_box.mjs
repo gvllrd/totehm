@@ -31,7 +31,7 @@ await pg.waitForSelector('#tz-boxes .bv-bx');
 const bout = await pg.evaluate(() => { const k = [...document.getElementById('tz-boxes').children], b = k.at(-1).querySelector('button[data-bv-plus]');
   return { dernier: k.at(-1).className, avant: k.at(-2)?.className, capuchon: b?.classList.contains('bq-paper-key'),
     couleur: b?.style.getPropertyValue('--key-color'), plus: !!b?.querySelector('svg path'), mot: k.at(-1).textContent.trim(), label: b?.getAttribute('aria-label') }; });
-ok(/bv-add/.test(bout.dernier) && /bv-bx/.test(bout.avant) && bout.capuchon && bout.couleur === '#333366' && bout.plus && bout.mot === '' && bout.label === 'Add a habit',
+ok(/bv-add/.test(bout.dernier) && /bv-bx/.test(bout.avant) && bout.capuchon && bout.couleur === '#333366' && bout.plus && bout.mot === '' && bout.label === 'Add an action',
   'le + du TOTEHM déployé (capuchon en relief, arête navy des Habits, rien d\'écrit dessous) ferme la liste ' + JSON.stringify(bout));
 if(OUT){ await pg.locator('#tz-boxes .bv-add').scrollIntoViewIfNeeded(); await pg.screenshot({ path: OUT + '/add_box_plus.png' }); }
 // 2 · Tapé, il ouvre une COUCHE plein écran, la box neuve EN HAUT : le clavier monte dessous.
@@ -40,7 +40,7 @@ await pg.waitForFunction(() => document.getElementById('bv-write').open);
 const neuve = await pg.evaluate(() => { const b = document.getElementById('bv-write-box'), r = b.getBoundingClientRect(), cs = getComputedStyle(b);
   return { natif: b.classList.contains('dc-bx'), skin: b.style.getPropertyValue('--skin'), pointilles: cs.outlineStyle,
     focus: document.activeElement?.id, haut: Math.round(r.top), bas: Math.round(r.bottom), ecran: innerHeight, kicker: document.getElementById('bv-write-k').textContent }; });
-ok(neuve.natif && neuve.skin === '#333366' && neuve.pointilles === 'dashed' && neuve.focus === 'bv-new-t' && neuve.kicker === 'my habits'
+ok(neuve.natif && neuve.skin === '#333366' && neuve.pointilles === 'dashed' && neuve.focus === 'bv-new-t' && neuve.kicker === 'my actions'
    && neuve.bas < neuve.ecran * 0.4,
   'la box Habit vierge s\'ouvre au-dessus de tout, dans le tiers haut de l\'écran (le clavier ne la cache pas) ' + JSON.stringify(neuve));
 await pg.waitForTimeout(400);

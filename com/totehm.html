@@ -5671,7 +5671,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         <span data-rank-tools hidden><button type="button" data-rank="first">First</button><button type="button" data-rank="up" aria-label="Move earlier">↑</button><button type="button" data-rank="down" aria-label="Move later">↓</button></span>
         <button type="button" data-rank="done">Done</button>
       </div>
-      <div id="rdr-pick" class="lsh-pick lv-act" role="dialog" aria-label="Choose a Habit" hidden></div>
+      <div id="rdr-pick" class="lsh-pick lv-act" role="dialog" aria-label="Choose an Action" hidden></div>
       <div id="rdr-sf" class="lsh-sf lv-act" role="dialog" aria-label="Refine the spots" hidden></div>
       <!-- 27/10 : prendre un spot ICI (NOW · LATER, pas à pas), le « + » de la MAP, et la pose d'un point sur le globe -->
       <div id="rdr-new" class="lsh-sf lv-act" role="dialog" aria-label="Add a spot" hidden></div>
@@ -5745,8 +5745,8 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
         </button>
       </div>
       <div class="lvh-copy">
-        <p id="lvd-copy-totehm" aria-hidden="true">Build your strategy with Habits, Objectives, Repulsions, Visions and My Story.</p>
-        <p id="lvd-copy-telegram" aria-hidden="true">Bring your TOTEHM into Telegram so that when a habit is due, your Grind brings back what you chose and why, turning every check-in into steady momentum toward your Vision through implementation intentions.</p>
+        <p id="lvd-copy-totehm" aria-hidden="true">Build your strategy with Actions, Objectives, Repulsions, Visions and My Story.</p>
+        <p id="lvd-copy-telegram" aria-hidden="true">Bring your TOTEHM into Telegram so that when an action is due, your Strategic Action brings back what you chose and why, turning every check-in into steady momentum toward your Vision through implementation intentions.</p>
         <p id="lvd-copy-chatgpt" aria-hidden="true">Bring your TOTEHM into ChatGPT to see your progress in context, link what you do to what you want, and shape your next move on your own terms through metacognition and self-concordance.</p>
       </div>
     </div>
@@ -5890,7 +5890,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
             </div>
           </div>
           <div class="vs-item">
-            <span class="vs-copy"><span class="vs-k">Find a spot</span><span class="vs-h">A place to put your Habit into practice</span></span>
+            <span class="vs-copy"><span class="vs-k">Find a spot</span><span class="vs-h">A place to put your Action into practice</span></span>
             <button class="vs-act" id="mw-gpt-spot" type="button">Ask ChatGPT</button>
           </div>
           <div class="vs-item">
@@ -5910,7 +5910,7 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
           <button type="button" class="vs-act" id="mw-get-higher">Get <svg class="vs-hi" viewBox="0 0 600 200" aria-hidden="true"><use href="#higher-badge"/></svg></button>
         </div>
         <section class="vs" id="mw-menu" aria-label="TotehmBot configuration">
-          <header class="vs-head"><h3 class="vs-t">TotehmBot</h3><p class="vs-s">Habit check-ins in Telegram</p></header>
+          <header class="vs-head"><h3 class="vs-t">TotehmBot</h3><p class="vs-s">Action check-ins in Telegram</p></header>
           <div class="vs-item">
             <span class="vs-copy"><span class="vs-k">Telegram</span><span class="vs-h" id="mw-tg-hint">Checking connection…</span></span>
             <button class="vs-act vs-primary" id="mw-telegram" type="button">Connect</button>
@@ -5990,10 +5990,10 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
   <button id="fold-flip" data-hover-art class="sink-el flip-btn k2 k2-f" type="button" aria-label="Turn it over · my settings" title="Turn it over">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg>
   </button>
-  <button id="box-filter" data-hover-art class="sink-el k2" type="button" aria-label="Filter habits" aria-expanded="false" aria-controls="habits" hidden>
+  <button id="box-filter" data-hover-art class="sink-el k2" type="button" aria-label="Filter actions" aria-expanded="false" aria-controls="habits" hidden>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z"/></svg>
   </button>
-  <button id="box-add" data-hover-art class="sink-el k2" type="button" data-add="h" aria-label="Add a habit" hidden>
+  <button id="box-add" data-hover-art class="sink-el k2" type="button" data-add="h" aria-label="Add an action" hidden>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
   </button>
   <div id="joy" class="sink-el" role="group" aria-label="Where I am in my Totehm">
@@ -7159,7 +7159,7 @@ function creerCapture(autorisee){
   const vide={ouvrir(){}, fermer(){}, ouvert:()=>false, etat:()=>diagC};
   if(!root) return vide;
   const toucheInfo=inn.querySelector('[data-capaide]'), fiche=$('cap-aide');
-  const pratique='Set a time and place to practise a Habit with other members or your <strong>SUBSCRIBERS</strong>.';
+  const pratique='Set a time and place to practise an Action with other members or your <strong>SUBSCRIBERS</strong>.';
   const textes={
     prise:['Illustrate an element of your TOTEHM with a photo, video or file.','Create a <strong>Totehm Spot</strong>. '+pratique],
     box:['Illustrate this element of your TOTEHM with a photo, video or file.'],
@@ -7711,15 +7711,15 @@ async function spotAvecChatGPT(id){
     if(error) console.error('[chatgpt_spot_request]',error.message);
     if(!data?.ok){ if(fen) fen.close(); if(lvDire) lvDire('ChatGPT is not reachable right now. Try again.'); return; }
     if(!data.connected){ if(fen) fen.close(); location.assign('/chatgpt'); return; }
-    const url='https://chatgpt.com/?q='+encodeURIComponent('Use TOTEHM: Find a Spot for my Habit, request '+data.ref+'. Ask me only what is missing.');
+    const url='https://chatgpt.com/?q='+encodeURIComponent('Use TOTEHM: Find a Spot for my Action, request '+data.ref+'. Ask me only what is missing.');
     if(fen&&!fen.closed) fen.location.href=url; else location.assign(url);
   }finally{ gptSpotEnVol=false; }
 }
 
 /* ══ LA TUILE D’AJOUT ET LA POSITION — tools/spot_front.js ══ */
 function toucheAjoutSpot(){
-  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot to grind">'
-    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a spot<br>to grind</span></button>';
+  return '<button type="button" class="tl tl-add" data-nspot="" aria-label="Add a spot">'
+    +'<span class="tl-add-plus" aria-hidden="true">+</span><span class="tl-add-title">Add a<br>spot</span></button>';
 }
 function geometrieSpot(w,h,bas){
   const haut=118, place=(h-haut-bas)/2;
@@ -8919,7 +8919,7 @@ function creerFeed(conf){
   const VUE_K={habits:'h',objectives:'t',repulsions:'r',stories:'w',visions:'v'};
   /* 24/10 (Wah) : « c'est my vision, my objectives, my habits, my repulsions et my wisdom story » ; 26/10 : « MY WISDOM (et pas STORY) ». */
   /* 19/11 (Wah : « les mots que j'utilise reflètent le backend ») : la 5e box s'appelle STORY, ici comme partout. */
-  const MOT={habits:'my habits',objectives:'my objectives',repulsions:'my repulsions',stories:'my story',visions:'my vision',grind:'my grind'};
+  const MOT={habits:'my actions',objectives:'my objectives',repulsions:'my repulsions',stories:'my story',visions:'my vision',grind:'my strategy'};
   /* 23/11 : GRIND = objectifs + habits + répulsions, choisissable tel quel */
   const GRIND=['objectives','habits','repulsions'], dansVue=(v,cur)=>cur==='grind'?GRIND.includes(v):v===cur;
   const txtDe=(k,o)=>!o?'':((k==='t'||k==='r')?String(o.text||''):String(o.t||''));
@@ -9069,7 +9069,7 @@ function creerFeed(conf){
       /* 14/11 — LE PLAFOND : la box de la Habit est privée, donc le spot ne peut pas monter. On le DIT, et
          la ligne de la box est juste dessous — un tap y ouvre la box, un autre confirme. */
       if(data&&data.why==='box_private'){ const s=$(conf.say);
-        if(s) s.textContent='this Habit box is private · open it to my subscribers below'; }
+        if(s) s.textContent='this Action box is private · open it to my subscribers below'; }
       return; }
     z.audience=data.audience; b.textContent=AUD[data.audience]||'private';
   }
@@ -9195,7 +9195,7 @@ function creerFeed(conf){
   const sfOuvert=()=>{ const p=pan(); return !!p&&!p.hidden; };
   const ETAPES=conf.grille
     ? [['box','View'],['intentions','Intentions'],['type','Media']]
-    : [['box','My Grind'],['when','When'],['intentions','Intentions'],['type','Media'],['where','Where'],['access','Access']]
+    : [['box','Strategic Action'],['when','When'],['intentions','Intentions'],['type','Media'],['where','Where'],['access','Access']]
       .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle==='box'?'habit':cle)]);
   function sfInterface(contenu){
     const p=pan(), id=conf.panneau+'-step', etapes=ETAPES.filter(([k])=>k!=='access'||!RO).map(e=>genre&&e[0]==='box'?['box','Box',e[2]]:e);
@@ -9249,10 +9249,10 @@ function creerFeed(conf){
       let h=sansBloc(m)?'':'<div class="sfg"><div class="sfcmd sf-touch'+(SF.plie?' is-logo':' is-melt is-split')+(gOn?' is-grind':'')
         +'" role="group" aria-label="My TOTEHM">'+vb('stories','sfv-s')
         +'<div class="sfv sfv-sq sfv-g'+(gOn?' is-on':'')+'"><button type="button" class="k2 sf-key" data-sf="grind"'
-        +' aria-label="'+(SF.plie?'Unfold my TOTEHM':'My grind')+'" aria-expanded="'+(!SF.plie&&gOn)+'">'
+        +' aria-label="'+(SF.plie?'Unfold my TOTEHM':'My strategy')+'" aria-expanded="'+(!SF.plie&&gOn)+'">'
         +'<span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg>'
         +'<svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span>'
-        +'<span class="sf-lab" aria-hidden="true">my grind</span></button><div class="sfpile" role="group" aria-label="Grind views">'+pile+'</div></div>'
+        +'<span class="sf-lab" aria-hidden="true">my strategy</span></button><div class="sfpile" role="group" aria-label="Strategy views">'+pile+'</div></div>'
         +vb('visions','sfv-v')+'</div></div>';
       if(cur){
         /* 24/11 (Wah) : « quand on sélectionne une box, il faut que les autres se ferment ; quand tu rappuies sur la box
@@ -9277,7 +9277,7 @@ function creerFeed(conf){
           +(visibles.length?visibles.map(x=>{ const on=!!b&&b.txt===x.txt, o=objetBox('h',x.ref);
             return '<div class="sfb'+(on?' is-on':'')+'" role="button" tabindex="0" data-sf="box" data-v="'+esc(x.k+'|'+x.ref)+'" aria-pressed="'+on+'">'
               +(boxTotehm('h',o,{})||'<span class="lsh-t">'+esc(x.txt)+'</span>')+'</div>'; }).join('')
-            :'<p class="lv-note">no habit yet</p>')+'</div>'
+            :'<p class="lv-note">no action yet</p>')+'</div>'
           +(b?.id&&me&&!RO?c('data-sf="chatgpt-spot"','Find a Spot with ChatGPT',false):'')+'</div>';
         break;
       }
@@ -9460,7 +9460,7 @@ function creerFeed(conf){
     const fin=()=>{
       const touche=cmd.querySelector('[data-sf="grind"]');
       cmd.classList.remove('is-logo'); cmd.classList.add('is-melt','is-split');
-      touche.setAttribute('aria-label','My grind');
+      touche.setAttribute('aria-label','My strategy');
       if(cmd.classList.contains('is-grind')){
         touche.setAttribute('aria-expanded','true');
         if(document.activeElement===touche) cmd.querySelector('.sfpile button').focus({preventScroll:true});
@@ -10365,16 +10365,16 @@ const VID=bunnyEnvoi(sb);
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
   audienceFixe='',connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
-  const CLUB='a habit, its why, its repulsions — the closest thing to public.';
-  const PARTAGE_BOX='Opening this Habit to my subscribers also opens its media and sub-boxes in my TOTEHM.';
+  const CLUB='an action, its why, its repulsions — the closest thing to public.';
+  const PARTAGE_BOX='Opening this Action to my subscribers also opens its media and sub-boxes in my TOTEHM.';
   const AUD=[['private','private','me only'],['subscribers','my subscribers','only them'],['figher','figher club','every member']];
-  const POURQUOI={signin:'sign in again', habit:'save this Habit first', location:'where', mode:'silent or social',
+  const POURQUOI={signin:'sign in again', habit:'save this Action first', location:'where', mode:'silent or social',
     duration:'the duration', video:'the photo or the video', position:'allow my location', too_many:'enough spots for now',
     city:'no city near me', audience:'who sees it', when:'a future date and time', place:'where',
-    box_private:'this Habit box is private · open it to my subscribers first'};
+    box_private:'this Action box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Grinds'],['when','When'],['where','Where'],
+  const ETAPES=[['media','Media'],['habit','Action'],['when','When'],['where','Where'],
     ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']]
     .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
   let N, retour=null;
@@ -10558,10 +10558,10 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const tag=t=>'<span class="ns-tag">'+esc(t)+'</span>';
   const note=t=>'<p class="ns-def ns-note-g">'+esc(t)+'</p>';
   function habitHTML(){
-    if(N.h) return '<div class="sfg"><div class="sfl">my grind</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
-      +' aria-label="Change the Grind">'+habits.box(N.h)+'</div></div></div>';
+    if(N.h) return '<div class="sfg"><div class="sfl">my action</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
+      +' aria-label="Change the action">'+habits.box(N.h)+'</div></div></div>';
     const liste=habits.liste(), hs=(liste||[]).filter(h=>String(habits.ref(h)||'').trim());
-    return '<div class="sfg"><div class="sfl">which grind?</div><div class="sfbx">'+(hs.length
+    return '<div class="sfg"><div class="sfl">which action?</div><div class="sfbx">'+(hs.length
       ?hs.map(h=>{
         const cle=String(habits.id(h)), id=esc(cle);
         if(audienceFixe&&habits.privee(h)){
@@ -10571,12 +10571,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
             +(ouvrir?note(PARTAGE_BOX):'')+'<div class="sfr">'
             +(ouvrir?chip('data-ns="ouvrirbox" data-v="'+id+'"'+verrou,'confirm',false)
               +chip('data-ns="demanderbox"'+verrou,'cancel',false)
-              :chip('data-ns="demanderbox" data-v="'+id+'"'+verrou,'open the Habit box to my subscribers',false))
+              :chip('data-ns="demanderbox" data-v="'+id+'"'+verrou,'open the Action box to my subscribers',false))
             +'</div></div></div>';
         }
         return '<div class="sfb" role="button" tabindex="0" data-ns="h" data-v="'+id+'">'+habits.box(h)+'</div>';
       }).join('')
-      :'<p class="lv-note">'+(liste?'write a Habit in my TOTEHM first':'reading my TOTEHM…')+'</p>')+'</div></div>';
+      :'<p class="lv-note">'+(liste?'write an Action in my TOTEHM first':'reading my TOTEHM…')+'</p>')+'</div></div>';
   }
   const titre=mot=>'<h2>'+esc(mot)+'</h2>';
   const actions=html=>'<div class="take-actions">'+html+'</div>';
@@ -10633,7 +10633,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     const choix=audienceFixe?'<span class="sfc ns-c is-on">figher club<small>every member</small></span>'
       :AUD.map(([v,m,s])=>chip('data-ns="aud" data-v="'+v+'"',m,N.aud===v,s)).join('');
     let h=grp('who sees it',choix);
-    if(boxPrivee()&&haut) h+=note('This Habit box is private. '+PARTAGE_BOX)
+    if(boxPrivee()&&haut) h+=note('This Action box is private. '+PARTAGE_BOX)
       +'<div class="sfg"><div class="sfr">'+chip('data-ns="ouvrirbox"'+(N.boxBusy?' disabled':''),N.boxBusy?'opening…':'open the box to my subscribers',false)+'</div></div>';
     else if(N.aud==='figher'&&!audienceFixe) h+=note(CLUB);
     return h;
@@ -11260,8 +11260,8 @@ const voisin=d=>(CROIX[view]||{})[d]||null;
    mauvaise habitude »). */
 const NOM_VUE={
   stories:   ['my story',     'why I hold these repulsions',               'past experience'],
-  repulsions:['my repulsions','what triggers my habits',                   'trigger present'],
-  habits:    ['my habits',    'what I execute to achieve my objectives',   'strategic present'],
+  repulsions:['my repulsions','what triggers my actions',                   'trigger present'],
+  habits:    ['my actions',    'what I execute to achieve my objectives',   'strategic present'],
   objectives:['my objectives','what I will achieve',                       'future present'],
   visions:   ['my vision',    'why I hold these objectives',               'dreamed future'],
 };
@@ -11958,7 +11958,7 @@ const pluriel=(n,un,plus)=>n+' '+(n>1?plus:un);
 function copieAvec(kind,id){
   const b=brancheDe(kind,id), l=[];
   if(b.t.length) l.push(pluriel(b.t.length,'objective','objectives'));
-  if(b.h.length) l.push(pluriel(b.h.length,'Habit','Habits'));
+  if(b.h.length) l.push(pluriel(b.h.length,'Action','Actions'));
   if(b.r.length) l.push(pluriel(b.r.length,'repulsion','repulsions'));
   return l.length?'with its '+(l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]):'';
 }
@@ -12283,7 +12283,7 @@ function queueHabitRename(x,previous,next){
       record.ref=next;
     }catch(_){
       record.blocked=true;console.error('[habit_rename_links]','save_failed');
-      if(me?.id===uid&&seq===sesSeq&&!RO)dis('Habit links could not be saved. Reload before changing its usual place.');
+      if(me?.id===uid&&seq===sesSeq&&!RO)dis('Action links could not be saved. Reload before changing its usual place.');
     }
   });
 }
@@ -12306,7 +12306,7 @@ function saveUsualPlace(t){
     }catch(_){
       console.error('[habit_spot_set]','save_failed');
       if(me?.id===uid&&seq===sesSeq&&!RO&&state.habits.includes(x)&&version===record.version){
-        paintUsualPlace(x,record.place);dis(record.blocked?'Reload this Habit before changing its usual place.':'Usual place could not be saved. Try again.');
+        paintUsualPlace(x,record.place);dis(record.blocked?'Reload this Action before changing its usual place.':'Usual place could not be saved. Try again.');
       }
     }
   });
@@ -12460,7 +12460,7 @@ var MAIN=(()=>{
   const PEUT=typeof HTMLElement.prototype.showPopover==='function';
   const doux=window.matchMedia('(prefers-reduced-motion: reduce)');
   const voile=$('main-voile'), halo=$('main-halo'), hors=$('main-hors'), liste=$('habits');
-  const GENRE={h:'Habit',t:'Objective',r:'Repulsion',w:'My story',v:'Vision'};
+  const GENRE={h:'Action',t:'Objective',r:'Repulsion',w:'My story',v:'Vision'};
   const SORT='cubic-bezier(.2,.84,.24,1)', RENTRE='cubic-bezier(.45,.02,.2,1)';
   const diag={envols:0, retours:0, fondus:0};
   let tenue=null, depart=null, vol=null, cachee=false, clic=false, clavier=false, attente=0;
@@ -12757,7 +12757,7 @@ function renderZone(){
      l'atterrissage (`SH`, `SPOTS`) : ici il n'y a plus de mode, donc plus de bouton de bascule, et la manette
      ne s'en va jamais. Chaque vue dit SA liste et SON rendu — deux listes finiraient par diverger. */
   const PLAN={
-    habits:    {add:'h', mot:'Add a habit',      liste:()=>{ if(!state.ord)sortHabits();
+    habits:    {add:'h', mot:'Add an action',      liste:()=>{ if(!state.ord)sortHabits();
                   return (state.habits||[]).filter(x=>{
                     if(filterF && x.f!==filterF) return false;
                     if(filterI && !intIds(x).includes(filterI)) return false;
@@ -12766,7 +12766,7 @@ function renderZone(){
     repulsions:{add:'r', mot:'Add a repulsion',  liste:()=>REPULSIONS,  rend:vueRepulsion},
     stories:   {add:'w', mot:'Add my story',     liste:()=>STORIES, rend:vueStory},
     visions:   {add:'v', mot:'Add a vision',     liste:()=>VIS,   rend:vueVision}
-  }[view]||{add:'h', mot:'Add a habit', liste:()=>[], rend:vueHabitude};
+  }[view]||{add:'h', mot:'Add an action', liste:()=>[], rend:vueHabitude};
   const list=PLAN.liste();
   NB=list.length;
   let h=list.map((x,k)=>PLAN.rend(x,k)).join('');
@@ -12899,7 +12899,7 @@ function vueHabitude(x,k){
   /* Un abonné lit les MOTS du créateur ; le propriétaire les a sur son bouton, et lit dessous ce que TotehmBot en fait. */
   if(ouverte&&RO&&x.rhythm_text)haut='<span class="pk-say" dir="auto">'+esc(x.rhythm_text)+'</span>'+haut;
   if(ouverte&&!RO)haut+=rappel(x,!haut);
-  return ligne(boiteHTML({kind:'h',id:x.id,titre:x.t,unit,minis,ouverte,haut,tue:'Delete habit'}),
+  return ligne(boiteHTML({kind:'h',id:x.id,titre:x.t,unit,minis,ouverte,haut,tue:'Delete action'}),
     ouverte?'open':'', intCols(x), k+1, x.id, k===0, k===NB-1);
 }
 
@@ -12960,7 +12960,7 @@ function vueObjectif(t,k){
      d'un objectif, il n'y a pas une destination, il y a la RAISON de la destination. */
   const pkH = (ouverte&&pkOn('lien','h',t.id)) ? lienPicker('h',t.id,
       hs.map(x=>String(x.id)),
-      (state.habits||[]).map(x=>({id:x.id,txt:x.t})), 'a new habit','h') : '';
+      (state.habits||[]).map(x=>({id:x.id,txt:x.t})), 'a new action','h') : '';
   const pkV = (ouverte&&pkOn('lien','ov',t.id)) ? lienPicker('ov',t.id,
       vs.map(v=>String(v.id)),
       VIS.filter(v=>!v.target_at).map(v=>({id:v.id,txt:v.t})), 'a new vision','v') : '';
@@ -13003,7 +13003,7 @@ function vueRepulsion(r,k){
   const pkHR = (ouverte&&pkOn('lien','hr',r.id))
     ? ''
       + lienPicker('hr',r.id, hs.map(x=>String(x.id)),
-        (state.habits||[]).map(x=>({id:x.id,txt:x.t})), 'a new habit','h') : '';
+        (state.habits||[]).map(x=>({id:x.id,txt:x.t})), 'a new action','h') : '';
   const pkRW = (ouverte&&pkOn('lien','rw',r.id))
     ? lienPicker('rw',r.id, sts.map(w=>String(w.id)),
         STORIES.map(w=>({id:w.id,txt:w.t})), 'a new story','w') : '';
@@ -13210,7 +13210,7 @@ async function ouvrirPreparation(){
     const link=ref&&parseElementLink('#'+new URLSearchParams({element:'habit',ref}));
     if(r.error||!link){
       if(r.error)console.error('[practice]','source_read_failed');
-      diagPratique.state='unavailable';dis('This preparation is no longer available. Open a current Habit in your TOTEHM.');return;
+      diagPratique.state='unavailable';dis('This preparation is no longer available. Open a current Action in your TOTEHM.');return;
     }
     diagPratique.state='resolved';lienElement=link;diagLien.state='pending';
     await ouvrirLienElement(); // The original renderer, labels, files and places; no automatic edit.
@@ -15310,7 +15310,7 @@ const GPT=(()=>{
     const b=e.target.closest('[data-ch]');if(!b)return;
     if(ouvrirChatGPT(chapitre(b.dataset.ch==='28'?28:7)))chapitres++;
   });
-  $('mw-gpt-spot').onclick=()=>ouvrirChatGPT('Use TOTEHM to help me find a place for a Habit. Ask for my city or neighborhood and when I want to go if I have not said. Use the Habit, its intentions and conditions. When relevant, look for Figher Club spots I can access and distinguish meeting people from practising quietly.');
+  $('mw-gpt-spot').onclick=()=>ouvrirChatGPT('Use TOTEHM to help me find a place for an Action. Ask for my city or neighborhood and when I want to go if I have not said. Use the Action, its intentions and conditions. When relevant, look for Figher Club spots I can access and distinguish meeting people from practising quietly.');
   window.__totehm_gpt=()=>({lu:!!current(),connecte:!!current()?.connected,partage:!!current()?.share_tracking,chapitres});
   return {charger};
 })();
@@ -17861,9 +17861,9 @@ function installerBoutonsPerfo(selecteur){
             +'<span class="sfv sfv-sq sfv-s blk-w"><span class="k2 sf-key">My Story</span></span>'
             +'<span class="sfv sfv-sq sfv-g">'
               +clonerLogo('lvdl-',' lvh-center-copy')
-              +'<span class="k2 sf-key"><span class="sf-lab">My Grind</span></span><span class="sfpile">'
+              +'<span class="k2 sf-key"><span class="sf-lab">My Strategy</span></span><span class="sfpile">'
                 +'<span class="k2 sf-key" data-v="objectives">My Objectives</span>'
-                +'<span class="k2 sf-key" data-v="habits">My Habits</span>'
+                +'<span class="k2 sf-key" data-v="habits">My Actions</span>'
                 +'<span class="k2 sf-key" data-v="repulsions">My Repulsions</span>'
               +'</span>'
               +'<span class="lvh-vid" id="lvd-vid"><video playsinline muted preload="none" aria-hidden="true"></video></span>'

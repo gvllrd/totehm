@@ -28,7 +28,7 @@
 <!-- 20/12 · l'aperçu du lien : les robots d'aperçu reçoivent la carte du créateur (vercel.json → api/carte.mjs) ;
      tout autre lecteur garde au moins la carte générique. -->
 <meta property="og:site_name" content="TOTEHM"><meta property="og:title" content="TOTEHM">
-<meta property="og:description" content="Inside the Grind, the Vision and the Story.">
+<meta property="og:description" content="Inside the Strategy, the Vision and the Story.">
 <meta property="og:image" content="https://www.totehm.com/api/carte"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
@@ -892,7 +892,7 @@ async function loadPage(){
    cartes, un paragraphe de mentions et un panneau navy : trois champs de couleur pour une seule décision.
    Maintenant UNE idée par écran, noir (60 %), du texte (30 %), et le seul accent — le corail — sur le NOM (10 %) ; le prix
    et le bouton restent blanc et gris. LE TEXTE EST CELUI DE WAH (18/11 : « ce Discover est BEAUCOUP mieux que l'actuel »),
-   mot pour mot, quatre idées après son nom : 1 · Inside the Grind, the Vision and the Story (19/12, Wah ; avant : Inside the mind of top performers) (son TOTEHM vivant, ses médias, même
+   mot pour mot, quatre idées après son nom : 1 · Inside the Strategy, the Vision and the Story (19/12, Wah ; avant : Inside the mind of top performers) (son TOTEHM vivant, ses médias, même
    dans ChatGPT)   2 · Go to the spots they use (son univers : `.dc-slot`)   3 · Meet them in reality (le spot LIVE, le
    SILENCE respecté)   4 · Pure access. Zero fluff. (un paiement par an, l'arrêt au dos du TOTEHM) — puis le geste. */
 let DC = null;
@@ -913,7 +913,7 @@ function poser(ecrans, garder){
 /* Une idée par écran : le TOTEHM, les Spots, puis le cadre des rencontres. */
 function ecransExplication(){
   return [
-    ecran('Inside the Grind, the Vision and the Story.', 'In their own words, with their exclusive media. Bring what you can access into ChatGPT.', '<p class="dc-fine">Rooted in observational learning and expert modeling</p>'),
+    ecran('Inside the Strategy, the Vision and the Story.', 'In their own words, with their exclusive media. Bring what you can access into ChatGPT.', '<p class="dc-fine">Rooted in observational learning and expert modeling</p>'),
     ecran('Go to the spots they use.', 'See the exact place and time of the Spots they share.', '<div class="dc-slot"></div><p class="dc-fine">Anchored in spatial memory and contextual triggers</p>'),
     ecran('Meet them in reality.', 'Practise alongside them at a live Spot. Respect SILENCE when it’s marked; the creator can revoke access if you break their rules.', '<p class="dc-fine">Driven by social facilitation and collective momentum</p>')
   ];
@@ -949,7 +949,7 @@ function paintOffer(){
     e = [ '<div class="dc-s">' + papier() + '<h2 class="dc-h">Sold out.</h2><p class="dc-p">' + N + ' offers ' + (+s.seats || 0) + ' places.\nEvery one is taken. Come back when one is free.</p>' +
       '<a class="dc-lnk" href="/totehm?members=">Search another TOTEHM</a></div>' ];
   } else if(s.open){
-    /* 23/11 (Wah) : « enlève la page du début et rentre direct dans le vif du sujet » — on ouvre sur Inside the Grind, the Vision and the Story (19/12). */
+    /* 23/11 (Wah) : « enlève la page du début et rentre direct dans le vif du sujet » — on ouvre sur Inside the Strategy, the Vision and the Story (19/12). */
     const [premier, ...suite] = ecransExplication();   /* son nom (le papier) reste en tête du premier écran utile */
     e = [ premier.replace('<div class="dc-s">', '<div class="dc-s">' + papier()), ...suite, ecranPrix(s, true) ];
   } else {

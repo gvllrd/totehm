@@ -5,16 +5,16 @@
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
   audienceFixe='',connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
-  const CLUB='a habit, its why, its repulsions — the closest thing to public.';
-  const PARTAGE_BOX='Opening this Habit to my subscribers also opens its media and sub-boxes in my TOTEHM.';
+  const CLUB='an action, its why, its repulsions — the closest thing to public.';
+  const PARTAGE_BOX='Opening this Action to my subscribers also opens its media and sub-boxes in my TOTEHM.';
   const AUD=[['private','private','me only'],['subscribers','my subscribers','only them'],['figher','figher club','every member']];
-  const POURQUOI={signin:'sign in again', habit:'save this Habit first', location:'where', mode:'silent or social',
+  const POURQUOI={signin:'sign in again', habit:'save this Action first', location:'where', mode:'silent or social',
     duration:'the duration', video:'the photo or the video', position:'allow my location', too_many:'enough spots for now',
     city:'no city near me', audience:'who sees it', when:'a future date and time', place:'where',
-    box_private:'this Habit box is private · open it to my subscribers first'};
+    box_private:'this Action box is private · open it to my subscribers first'};
   let R={clip_seconds:33, clip_max_bytes:48e6, duration_min:5, duration_max:720, horizon_days:90}, regles=false, seqPos=0;
   const diag={ouverts:0, publies:0, refus:0, medias:0, cartes:0, adresses:0, lieux:0};
-  const ETAPES=[['media','Media'],['habit','Grinds'],['when','When'],['where','Where'],
+  const ETAPES=[['media','Media'],['habit','Action'],['when','When'],['where','Where'],
     ['access','Access'],['together','Together'],['duration','Duration'],['publish','Publish']]
     .map(([cle,mot])=>[cle,mot,styleEtapeSpot(cle)]);
   let N, retour=null;
@@ -198,10 +198,10 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   const tag=t=>'<span class="ns-tag">'+esc(t)+'</span>';
   const note=t=>'<p class="ns-def ns-note-g">'+esc(t)+'</p>';
   function habitHTML(){
-    if(N.h) return '<div class="sfg"><div class="sfl">my grind</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
-      +' aria-label="Change the Grind">'+habits.box(N.h)+'</div></div></div>';
+    if(N.h) return '<div class="sfg"><div class="sfl">my action</div><div class="sfbx"><div class="sfb is-on" role="button" tabindex="0" data-ns="reh"'
+      +' aria-label="Change the action">'+habits.box(N.h)+'</div></div></div>';
     const liste=habits.liste(), hs=(liste||[]).filter(h=>String(habits.ref(h)||'').trim());
-    return '<div class="sfg"><div class="sfl">which grind?</div><div class="sfbx">'+(hs.length
+    return '<div class="sfg"><div class="sfl">which action?</div><div class="sfbx">'+(hs.length
       ?hs.map(h=>{
         const cle=String(habits.id(h)), id=esc(cle);
         if(audienceFixe&&habits.privee(h)){
@@ -211,12 +211,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
             +(ouvrir?note(PARTAGE_BOX):'')+'<div class="sfr">'
             +(ouvrir?chip('data-ns="ouvrirbox" data-v="'+id+'"'+verrou,'confirm',false)
               +chip('data-ns="demanderbox"'+verrou,'cancel',false)
-              :chip('data-ns="demanderbox" data-v="'+id+'"'+verrou,'open the Habit box to my subscribers',false))
+              :chip('data-ns="demanderbox" data-v="'+id+'"'+verrou,'open the Action box to my subscribers',false))
             +'</div></div></div>';
         }
         return '<div class="sfb" role="button" tabindex="0" data-ns="h" data-v="'+id+'">'+habits.box(h)+'</div>';
       }).join('')
-      :'<p class="lv-note">'+(liste?'write a Habit in my TOTEHM first':'reading my TOTEHM…')+'</p>')+'</div></div>';
+      :'<p class="lv-note">'+(liste?'write an Action in my TOTEHM first':'reading my TOTEHM…')+'</p>')+'</div></div>';
   }
   const titre=mot=>'<h2>'+esc(mot)+'</h2>';
   const actions=html=>'<div class="take-actions">'+html+'</div>';
@@ -273,7 +273,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     const choix=audienceFixe?'<span class="sfc ns-c is-on">figher club<small>every member</small></span>'
       :AUD.map(([v,m,s])=>chip('data-ns="aud" data-v="'+v+'"',m,N.aud===v,s)).join('');
     let h=grp('who sees it',choix);
-    if(boxPrivee()&&haut) h+=note('This Habit box is private. '+PARTAGE_BOX)
+    if(boxPrivee()&&haut) h+=note('This Action box is private. '+PARTAGE_BOX)
       +'<div class="sfg"><div class="sfr">'+chip('data-ns="ouvrirbox"'+(N.boxBusy?' disabled':''),N.boxBusy?'opening…':'open the box to my subscribers',false)+'</div></div>';
     else if(N.aud==='figher'&&!audienceFixe) h+=note(CLUB);
     return h;
