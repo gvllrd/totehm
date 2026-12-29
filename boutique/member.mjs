@@ -144,4 +144,4 @@ async function ssoLogout(sb){
   try{ await sb.auth.signOut({ scope:'local' }); }catch(_){}
 }
 
-export const login=ssoLogin,logout=()=>ssoLogout(sb),toDomain=(site,url)=>ssoVersDomaine(sb,site,url);
+export const anon=SB_ANON,login=ssoLogin,logout=()=>ssoLogout(sb),toDomain=(site,url)=>ssoVersDomaine(sb,site,url);

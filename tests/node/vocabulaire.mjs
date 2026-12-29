@@ -49,7 +49,8 @@ const PLAFONDS = {
   'boutique/gallery-temple-landscape.mjs': { habit: 1 },
   'boutique/origin.html': { habit: 1 },
   'boutique/stoner-preview.html': { story: 1, habit: 7 },
-  'boutique/stoner.html': { story: 1, habit: 7 },
+  'boutique/stoner.html': { story: 1 },                 // pont : la fonction rend encore `wisdom`
+  'boutique/stoner-method.mjs': { habit: 1 },            // « your next steps » : le texte de l'auteur, au caractère près
   'backend/supabase/functions/_shared/chatgpt-server.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/bot-reply/index.ts': { story: 1 }, // pont d’entrée uniquement
   'backend/supabase/functions/_shared/boutique-project.ts': { story: 1 }, // pont commun des deux paiements

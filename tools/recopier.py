@@ -27,7 +27,7 @@ ANCIENS = {'club/create.html'}
 GABARITS = {'sso_snippet.js'}
 # Les expériences Higher copiées de `space/` dans `boutique/` gardent le rendu de Space, survol compris.
 COPIES_SPACE = {'boutique/' + n for n in (
-    'gallery.html', 'get_higher.html', 'stoner.html', 'stoner_terms.html', 'stoner-preview.html', 'play_lisbon_street.html',
+    'gallery.html', 'get_higher.html', 'stoner_terms.html', 'stoner-preview.html', 'play_lisbon_street.html',
     'discover.html', 'discover_lisbon.html', 'origin.html', 'origins.html', 'paper.html', 'market.html',
     'same_but_opposite.html', 'think_same_but_opposite.html', 'desktop.html')}
 BLOCS = sorted([p for p in (RACINE / 'tools').iterdir() if p.suffix in ('.js', '.css') and p.name not in GABARITS])

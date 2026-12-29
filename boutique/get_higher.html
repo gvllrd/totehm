@@ -1072,8 +1072,6 @@ function openCaseReader(href,{release=false}={}){
   if(closing)return;
   frame.focus();
   if(!isStreet){
-   const doc=frame.contentDocument,entry=doc?.getElementById('sp-entry-overlay');
-   if(entry)new MutationObserver(()=>{back.hidden=!entry.hidden;}).observe(entry,{attributes:true,attributeFilter:['hidden']});
    frame.contentWindow?.addEventListener('keydown',event=>{if(event.key==='Escape'&&!back.hidden)close();});
   }
  });
