@@ -633,9 +633,10 @@ $('b-words').onclick = async () => {
 /* ══ Budgets artistiques ══ */
 const CREATION_BUDGET=(()=>{
   // Cents. Contract checked against totehmization_minimum in the SQL tests.
-  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:90000});
-  const from=kind=>'From €'+minimum[kind]/100;
-  const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
+  const minimum=Object.freeze({streetwear:30000,luxury:50000,artwork:150000});
+  const euros=kind=>'€'+(minimum[kind]/100).toLocaleString('en');
+  const from=kind=>'From '+euros(kind);
+  const error=kind=>'Enter a budget of at least '+euros(kind)+'.';
   function parse(kind,raw){
     const m=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(raw.trim());
     if(!m) return null;
@@ -652,7 +653,8 @@ const REQUEST_ACTIONS={requested:[['qualify','Qualify'],['decline','Decline']],
   alternative:[['decline','Decline']],artist_agreed:[['quote','Validate quote'],['decline','Decline']],
   quoted:[['quote','Revise quote'],['decline','Decline']],customer_accepted:[['decline','Decline']],
   paid:[['begin_work','Begin production']],in_production:[['deliver','Record delivery']],
-  delivered:[['publish_decode','Publish Decode'],['withdraw_decode','Withdraw Decode']],suspended:[['decline','Decline']]};
+  delivered:[['publish_decode','Publish Decode'],['withdraw_decode','Withdraw Decode']],suspended:[['decline','Decline']],
+  declined:[['refund','Return the deposit']],cancelled:[['refund','Return the deposit']]};
 const CREATION_ROUTES={
   streetwear_style:'Review selected style and verified garment',
   luxury_piece:'Review the photo, material and artist brief',
@@ -682,6 +684,13 @@ function cents(value){
   return Number.isSafeInteger(n)?n:null;
 }
 let requestRows=[], queueRevision=0;
+/* L'acompte d'une demande refusée ou annulée revient au membre : un seul remboursement Stripe, même relancé. */
+const depositDue=r=>r?.deposit_paid_at&&!r.deposit_refunded_at&&!r.paid_at;
+async function returnDeposit(r){
+  const {data,error}=await sb.functions.invoke('totehmization-checkout',{body:{action:'refund',request_id:r.id}});
+  const ok=!error&&data?.refunded===true;
+  dit('request-note',ok?'Deposit returned, '+euro(r.deposit_cents)+'.':'The deposit was not returned. Tap Return the deposit.',ok?'ok':'no');
+}
 async function loadRequests(){
   const seq=++queueRevision;
   const {data,error}=await sb.rpc('totehmization_queue');
@@ -704,7 +713,7 @@ async function loadRequests(){
     return `<article class="pc" data-request-id="${esc(r.id)}">
       <div class="n">${esc(r.creation_name||kind)} · ${esc(label)}</div>
       ${CREATION_ROUTES[r.automation?.route]?`<div class="request-consent">${esc(CREATION_ROUTES[r.automation.route])}</div>`:''}
-      <div class="m"><span>${esc(kind)} · ${esc(r.artist||(brief.artist_choice==='studio'?'Studio selection':'Local artist requested'))} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
+      <div class="m"><span>${esc(kind)} · ${esc(r.artist||(brief.artist?'Artist in mind: '+brief.artist:'Artist to find'))} · ${esc(euro(r.budget_cents))}${r.support?' · '+esc(r.support)+' · '+esc(r.size):''}</span></div>
       <div class="request-material" style="--skin:${style[r.box.kind]||'#333366'}">
         <span>${esc(r.box.kind)} · ${esc((r.box.is||[]).join(' · '))}</span><b>${esc(r.box.text)}</b>
         ${(r.box.matter||[]).map(o=>`<div>${esc(o.kind)} · ${esc(o.text)}</div>`).join('')}
@@ -716,6 +725,7 @@ async function loadRequests(){
       ${r.research?`<div class="request-consent">${esc(RESEARCH[r.research.status]||'')} · ${esc(r.research.representative||'')} · ${esc(r.research.note||'')}</div>`:''}
       <div class="request-consent">${r.artist_sharing_at?'The member authorized sharing the selected material with this artist.':'Artist sharing awaits the member’s permission.'}</div>
       ${r.quote?`<div class="request-consent">Quote ${esc(euro(r.quote.total_cents))} including ${esc(euro(r.quote.vat_cents))} VAT · draft TOTEHM commission ${esc(euro(r.quote.commission_cents))}</div>`:''}
+      ${r.deposit_cents?`<div class="request-consent">Deposit ${esc(euro(r.deposit_cents))}${r.deposit_refunded_at?', returned':r.deposit_paid_at?', paid'+(r.due_cents!=null?'. '+esc(euro(r.due_cents))+' left to pay':''):', waiting'}</div>`:''}
       ${(r.status==='payment_review')?'<div class="request-consent">Reconcile the payment in Stripe before commissioning or delivery.</div>':''}
       <div class="a"><button class="btn sm" type="button" data-request-do="research">Artist research</button>${actions.map(([key,caption])=>`<button class="btn sm" type="button" data-request-do="${key}">${caption}</button>`).join('')}</div>
     </article>`;
@@ -729,6 +739,7 @@ $('request-queue').addEventListener('click',e=>{
   const r=requestRows.find(row=>row.id===button.closest('article').dataset.requestId);
   if(!r) return;
   const key=button.dataset.requestDo, layout=$('request-inputs');
+  if(key==='refund'){button.disabled=true;returnDeposit(r).finally(loadRequests);return;}
   if(button.dataset.original){
     const file=r.brief[button.dataset.original];
     button.disabled=true;
@@ -756,7 +767,7 @@ $('request-queue').addEventListener('click',e=>{
   if(key==='artist_agreement'&&!r.artist) layout.insertAdjacentHTML('beforeend',
     '<label>Confirmed artist<input class="field" name="artist" minlength="2" maxlength="200" required></label>');
   if(key!=='quote'&&key!=='research') layout.insertAdjacentHTML('beforeend',`<label>${key==='artist_agreement'?'Confirmed agreement reference':'Decision note'}<textarea class="field" name="note" maxlength="2000" ${['artist_agreement','arrange_collection','complete','return_piece'].includes(key)?'required':''}></textarea></label>`);
-  $('request-action-note').textContent='';
+  $('request-action-note').textContent=key==='decline'&&depositDue(r)?'The deposit, '+euro(r.deposit_cents)+', goes back to the member.':'';
   requestEditor.showModal();
 });
 $('request-editor-cancel').onclick=()=>requestEditor.close();
@@ -778,7 +789,10 @@ requestEditor.querySelector('form').addEventListener('submit',async e=>{
     await sb.rpc('totehmization_action',{p_id:id,p_action:action,p_details:details});
   button.disabled=false;
   if(error||data?.error){ dit('request-action-note',String(data?.error||'Unavailable').replaceAll('_',' '),'no'); return; }
-  requestEditor.close(); loadRequests();
+  requestEditor.close();
+  const row=requestRows.find(r=>r.id===id);
+  if(action==='decline'&&depositDue(row))await returnDeposit(row);
+  loadRequests();
 });
 
 /* ══ LE RAYON ═══════════════════════════════════════════════════════ */

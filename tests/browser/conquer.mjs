@@ -50,7 +50,9 @@ const network = (url, req) => {
 };
 const rpc = {
   totehmization_queue:[{ id:'art-test',kind:'artwork',status:'artist_agreed',artist:'Artist fixture',budget_cents:80000,
-    box:{kind:'habit',text:'Write a page each morning',is:['focus'],matter:[]} }],
+    box:{kind:'habit',text:'Write a page each morning',is:['focus'],matter:[]} },
+    {id:'lux-test',kind:'luxury',status:'requested',budget_cents:50000,deposit_cents:5000,deposit_paid_at:'2027-01-01',deposit_refunded_at:null,brief:{artist:'Ana Prata'},
+      box:{kind:'story',text:'The winter I waited',is:[],matter:[]} }],
   totehmization_action:body=>{QUOTE=body;return {status:'quoted'};},
   totehmization_verified_supports:[],
   cloth_shelf: () => ({ pieces: SHELF }),
@@ -65,7 +67,8 @@ const rpc = {
   outreach_template_set: b => { SAVED = b; return { ok:true }; },
 };
 const tables = { profiles: [{ pseudo:'Vallerand' }] };
-const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:true, claimed:9, sent:9, failed:[] } : { ok:true, to:'wah@example.test' }; } };
+const RENDUS = [];
+const functions = { 'totehmization-checkout': b => { RENDUS.push(b); return { refunded:true }; }, atelier: b => { SENT = b; return b.action === 'send' ? { ok:true, claimed:9, sent:9, failed:[] } : { ok:true, to:'wah@example.test' }; } };
 
 // ══ /atelier — LA PAGE QU'ON MET DANS UN EMAIL ════════════════════════
 {
@@ -76,7 +79,7 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   await pg.goto('https://www.higher.boutique/atelier');
   await pg.waitForFunction(() => window.__totehm_atelier);
   const txt = await pg.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
-  ok(/TOTEHM Paper/.test(txt)&&/Artwork from €900/.test(txt)&&/Streetwear from €300/.test(txt)&&/Luxury hand-painting from €700/.test(txt),
+  ok(/TOTEHM Paper/.test(txt)&&/Artwork from €1,500/.test(txt)&&/Streetwear from €300/.test(txt)&&/Luxury hand-painting from €500/.test(txt),
     'the partner page describes the Paper and the three request formats');
   ok(!/55 %|20 %|770 €|city exclusivity|within 48 hours/.test(txt),
     'the page omits former commercial terms and unconfirmed commitments');
@@ -133,7 +136,7 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
     'la carte dit l\'état de chaque ville ' + JSON.stringify(villes));
   ok(!await pg.locator('#b-first').isVisible() && !await pg.locator('#b-follow').isVisible()
      && !await pg.locator('.city [data-city="Lisbon"]').isVisible(), 'legacy campaign commands stay closed');
-  await pg.getByRole('button',{name:'Validate quote'}).click();
+  await pg.getByRole('button',{name:'Validate quote'}).first().click();
   await pg.locator('#request-editor [name="artistic_cents"]').fill('700');
   await pg.locator('#request-editor [name="vat_cents"]').fill('140');
   await pg.locator('#request-editor [name="terms"]').fill('Delivery terms agreed in the fixture.');
@@ -141,6 +144,14 @@ const functions = { atelier: b => { SENT = b; return b.action === 'send' ? { ok:
   await pg.waitForFunction(()=>!document.getElementById('request-editor').open);
   ok(QUOTE?.p_action==='quote' && QUOTE.p_details.artistic_cents===70000 && QUOTE.p_details.vat_cents===14000,
     'the founder validates the detailed quote in the common queue');
+  // Refuser une demande dont l'acompte est payé le rend aussitôt, une fois, et la page le dit avant puis après.
+  const luxe=pg.locator('[data-request-id="lux-test"]');
+  ok(/Artist in mind: Ana Prata/.test(await luxe.innerText())&&/Deposit €50\.00, paid/.test(await luxe.innerText()),'the queue shows the wished artist and the paid deposit');
+  await luxe.getByRole('button',{name:'Decline'}).click();
+  ok(/€50\.00, goes back to the member/.test(await pg.locator('#request-action-note').innerText()),'declining says that the deposit goes back');
+  await pg.getByRole('button',{name:'Confirm',exact:true}).click();
+  await pg.waitForFunction(()=>/Deposit returned/.test(document.getElementById('request-note').textContent));
+  ok(RENDUS.length===1&&RENDUS[0].action==='refund'&&RENDUS[0].request_id==='lux-test','the deposit is returned once');
   ok(!log.functions.some(f=>f.body.action==='send'),'no campaign or artist message was sent');
   // Ajouter des prospects : on colle, on range.
   await pg.click('#d-add summary');
