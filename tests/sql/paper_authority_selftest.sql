@@ -32,7 +32,7 @@ begin
   perform pg_temp.check_paper(not has_function_privilege('service_role','public.art_primary_reserve(text,uuid)','execute'), 'new independent artwork reservations retired');
   perform pg_temp.check_paper(not has_function_privilege('authenticated','public._paper_previous_art_list(uuid,integer)','execute'), 'old listing path closed to API');
   perform pg_temp.check_paper((public.paper_quote()->>'amount')::int = 50000 and
-    public.paper_quote()->>'currency' = 'eur' and (public.paper_quote()->>'left')::int = 776992, 'one EUR300 catalog with historical high-water mark');
+    public.paper_quote()->>'currency' = 'eur' and (public.paper_quote()->>'left')::int = 769, 'one EUR500 catalog, 777 copies, with historical high-water mark');
   perform pg_temp.check_paper(exists (select 1 from public.market_incidents where kind='paper_inventory_reconciliation'),
     'counter discrepancy preserved and recorded');
   perform pg_temp.check_paper((select count(*)=7 from public.art_editions) and
@@ -67,7 +67,7 @@ begin
     'same member retries reuse reservation');
   perform pg_temp.check_paper(public.paper_bind_checkout(r,'cs_test_primary'), 'checkout bound');
   perform pg_temp.check_paper(not public.paper_bind_checkout(r,'cs_wrong'), 'cannot rebind reservation');
-  perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad','cs_test_primary','pi_bad',r,b,'primary',29999,'eur',true)
+  perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad','cs_test_primary','pi_bad',r,b,'primary',49999,'eur',true)
     @> '{"ok":false,"why":"paper_payment_mismatch"}','wrong amount rejected');
   perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad_currency','cs_test_primary','pi_bad',r,b,'primary',50000,'usd',true)
     @> '{"ok":false}','wrong currency rejected');

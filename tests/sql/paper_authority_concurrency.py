@@ -11,6 +11,7 @@ import time
 TESTS = Path(__file__).resolve().parent
 REPO = TESTS.parents[1]
 MIGRATION = REPO / 'backend/supabase/migrations/20261212120000_paper_authority.sql'
+PRICE = MIGRATION.with_name('20261230090000_paper_500.sql')
 OPENING = REPO / 'backend/supabase/release/paper_open_primary.sql'
 ROLLBACK = REPO / 'backend/supabase/rollback/paper_close_sales.sql'
 BUYER = '20000000-0000-0000-0000-000000000001'
@@ -63,19 +64,35 @@ def main():
         try:
             sql(subprocess.check_output([sys.executable, TESTS / 'paper_authority_local.py'], text=True))
             sql(MIGRATION.read_text())
+            # The price: €500 and 777 signed copies. One offer moves, no assigned number does, and a pending checkout stops it.
+            offer = "select to_jsonb(a) from public.artworks a where slug='totehmpaper';"
+            registry = "select coalesce(jsonb_agg(to_jsonb(e) order by e.edition_no),'[]') from public.art_editions e;"
+            old, numbers = json.loads(sql(offer)), sql(registry)
+            for broken, why in (
+                ("update public.artworks set paper_primary_open=true where slug='totehmpaper'", 'close the sale first'),
+                ("update public.artworks set edition_sold=777 where slug='totehmpaper'", 'already assigned'),
+            ):
+                refused = subprocess.run(psql, text=True, capture_output=True, input='begin; ' + broken + ';\n' + PRICE.read_text())
+                assert refused.returncode and why in refused.stderr, (broken, refused.stderr)
+                assert json.loads(sql(offer)) == old, broken
+            sql(PRICE.read_text())
+            new = json.loads(sql(offer))
+            assert (new['price_cents'], new['currency'], new['edition_total']) == (50000, 'eur', 777), new
+            assert {k for k in new if new[k] != old[k]} <= {'price_cents', 'currency', 'edition_total'} and sql(registry) == numbers
+            print('PASS the price migration sets €500 and 777 copies, and moves no assigned number')
             print(sql((TESTS / 'paper_authority_selftest.sql').read_text()))
             # The opening script changes one flag, or nothing at all.
             sale = "(select id from public.artworks where slug='totehmpaper')"
             for broken, why in (
-                ("update public.artworks set price_cents=29000 where slug='totehmpaper'", 'price, currency or edition'),
+                ("update public.artworks set price_cents=30000 where slug='totehmpaper'", 'price, currency or edition'),
                 ("update public.artworks set currency='usd' where slug='totehmpaper'", 'price, currency or edition'),
-                ("update public.artworks set edition_total=776999 where slug='totehmpaper'", 'price, currency or edition'),
+                ("update public.artworks set edition_total=776 where slug='totehmpaper'", 'price, currency or edition'),
                 ("update public.artworks set edition_sold=0 where slug='totehmpaper'", 'numbers already assigned'),
-                ("update public.artworks set edition_sold=777000 where slug='totehmpaper'", 'nothing left'),
+                ("update public.artworks set edition_sold=777 where slug='totehmpaper'", 'nothing left'),
                 ("update public.artworks set paper_resale_open=true where slug='totehmpaper'", 'resale'),
                 (f"insert into auth.users(id,email,email_confirmed_at) values ('{BUYER}','parallel@example.test',now()); "
                  f"insert into public.art_reservations(kind,artwork_id,buyer_id,price_cents,currency,until) "
-                 f"values ('primary',{sale},'{BUYER}',30000,'eur',now()+interval '1 hour')", 'pending checkout'),
+                 f"values ('primary',{sale},'{BUYER}',50000,'eur',now()+interval '1 hour')", 'pending checkout'),
             ):
                 before = sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';")
                 refused = subprocess.run(psql, text=True, capture_output=True,
@@ -86,7 +103,7 @@ def main():
             assert before['paper_primary_open'] is False
             quote = json.loads(sql(OPENING.read_text()))
             assert quote['primary_open'] and not quote['resale_open'], quote
-            assert (quote['amount'], quote['currency'], quote['consent_version']) == (30000, 'eur', CONSENT), quote
+            assert (quote['amount'], quote['currency'], quote['consent_version']) == (50000, 'eur', CONSENT), quote
             after = json.loads(sql("select to_jsonb(a) from public.artworks a where slug='totehmpaper';"))
             assert {k for k in after if after[k] != before[k]} == {'paper_primary_open'}, (before, after)
             sql(ROLLBACK.read_text())
@@ -112,7 +129,7 @@ def main():
 
             sql(f"""
                 delete from public.art_reservations where buyer_id='{BUYER}';
-                update public.artworks set edition_sold=777000-1 where slug='totehmpaper';
+                update public.artworks set edition_sold=777-1 where slug='totehmpaper';
             """)
             first, second = run_pair(f"select public.paper_reserve('{BUYER}',null,true,'{CONSENT}')",
                                      f"select public.paper_reserve('{OTHER_BUYER}',null,true,'{CONSENT}');")
@@ -122,17 +139,17 @@ def main():
             print('PASS simultaneous buyers cannot reserve the final number twice')
 
             paid = (f"public.paper_payment_confirm('{{}}','cs_race','pi_race','{reservation}',"
-                    f"'{BUYER}','primary',30000,'eur',true)")
+                    f"'{BUYER}','primary',50000,'eur',true)")
             first, second = run_pair('select ' + paid.format('evt_race_one'),
                                      'select ' + paid.format('evt_race_two') + ';')
-            assert first['ok'] and first['new'] and first['edition'] == 777000, first
+            assert first['ok'] and first['new'] and first['edition'] == 777, first
             assert second['ok'] and not second['new'], second
             assert sql("select count(*) from public.art_transfers where stripe_session='cs_race';") == '1'
             print('PASS overlapping webhook deliveries produce one title and one immutable transfer')
 
             sql(ROLLBACK.read_text())
             assert sql("""
-                select not paper_primary_open and not paper_resale_open and edition_sold=777000
+                select not paper_primary_open and not paper_resale_open and edition_sold=777
                 from public.artworks where slug='totehmpaper';
             """) == 't'
             assert sql("select count(*) from public.art_transfers where stripe_session='cs_race';") == '1'
