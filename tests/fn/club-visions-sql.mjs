@@ -33,6 +33,7 @@ const AVANT_LIRE=`
 await db.exec(`
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema auth; grant usage on schema auth to anon,authenticated,service_role;
+  create table auth.users(id uuid primary key); create table boutique_admins(user_id uuid);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
   create table profiles(id uuid primary key, pseudo text);
   create table habit_audience(user_id uuid, habit_text text, audience text);
@@ -79,4 +80,25 @@ await one('select public.vision_club_set($1,true)',[V1]); eq(await one('select p
 eq(await one('select audience from objectives where id=$1',[V1]),'subscribers','refermer laisse la box aux abonnés'); eq(await vues(),[]);
 for(const [r,f,v] of [['anon','club_visions(timestamptz,uuid,integer)',false],['anon','vision_club_set(uuid,boolean)',false],['authenticated','club_visions(timestamptz,uuid,integer)',true],['authenticated','_vision_in_club(uuid,text,uuid)',false]])
   eq(await one('select has_function_privilege($1,$2,$3)',[r,'public.'+f,'execute']),v,r+' '+f);
+// ══ SIGNALER ══
+const E='5'.repeat(8)+'-5555-4555-8555-'+'5'.repeat(12);
+await db.exec(`create function _boutique_admin(p_user uuid) returns boolean language sql stable security definer set search_path to '' as $$ select exists(select 1 from public.boutique_admins where user_id=p_user) $$;
+  insert into auth.users values('${A}'),('${B}'),('${C}'),('${D}'),('${E}'); insert into boutique_admins values('${D}');`);
+await db.exec(await readFile(new URL('../../backend/supabase/migrations/20261229130000_club_reports.sql',import.meta.url),'utf8')); n++;
+const rep=(m,r)=>one('select public.club_vision_report($1,$2)',[m,r]).then(x=>x.ok||x.why), dec=(v,x)=>one('select public.club_report_decide($1,$2)',[v,x]).then(x=>x.ok||x.why), signalees=async()=>(await one('select public.club_visions()')).reports;
+await suis(B); eq(await rep(M(1),'nudity'),'not_found','une Vision fermée ne se signale pas');
+await suis(A); await one('select public.vision_club_set($1,true)',[V1]); eq(await rep(M(1),'nudity'),'not_found','ni la mienne'); await suis(''); eq(await rep(M(1),'nudity'),'signin'); await suis(C); eq(await rep(M(1),'nudity'),'not_found');
+await suis(B); eq(await rep(M(1),'spam'),'reason'); eq(await rep(M(1),'nudity'),true); eq(await rep(M(1),'other'),true,'deux fois : rien de plus'); eq(await one('select count(*)::int from club_reports'),1);
+eq(await vues(),[M(2)],'elle disparaît pour qui signale'); eq(await signalees(),undefined,'un membre ne reçoit aucun signalement'); eq(await dec(V1,true),'admin');
+await suis(E); eq((await vues()).length,2,'et reste pour les autres'); eq(await rep(M(1),'consent'),true);
+await suis(D); const q=await signalees(); eq([q.length,q[0].id,q[0].n,q[0].reasons.sort()],[1,M(1),2,['consent','nudity']],'l’administrateur les reçoit, même coupé par l’auteur'); eq(JSON.stringify(q).includes(B),false,'sans le nom de qui signale'); eq(await lit('a/1.jpg'),true);
+eq(await dec(V1,false),true); eq(await signalees(),[]); eq(await dec(V1,true),'not_found'); await suis(A); eq((await vues()).length,2,'gardée');
+await db.query("insert into auth.users values(gen_random_uuid()) "); await suis(B); eq(await rep(M(2),'violence'),true); await suis(D); eq(await dec(V1,true),true);
+await suis(E); eq(await vues(),[],'retirée pour tous'); eq(await lit('a/2.mp4'),false);
+await suis(A); eq((await one('select public.vision_club_set($1,true)',[V1])).why,'removed','elle ne revient pas'); await db.query('update objectives set club_at=now() where id=$1',[V1]); eq(await one('select club_at from objectives where id=$1',[V1]),null,'même écrite directement');
+await db.query('delete from auth.users where id=$1',[B]); eq(await one('select public._vision_removed($1)',[V1]),true,'même si le compte qui a signalé part');
+eq(await one("select has_table_privilege('authenticated','public.club_reports','select') or has_table_privilege('anon','public.club_reports','insert')"),false);
+for(const f of ['club_vision_report(uuid,text)','club_report_decide(uuid,boolean)']) eq(await one("select has_function_privilege('anon',$1,'execute')",['public.'+f]),false);
+await suis(A); await one('select public.vision_club_set($1,true)',[V2]); await suis(E); await db.exec(`insert into club_reports(vision,media,reporter,reason) select '${V2}','${M(3)}',null,'other' from generate_series(1,2); insert into club_reports(vision,media,reporter,reason) select '${V1}',x,'${E}','other' from (select id x from element_media where id not in('${M(1)}','${M(4)}')) q`);
+await db.exec(`insert into element_media(id,user_id,kind,ref,path) select gen_random_uuid(),'${A}','v','${V1}','z/'||g from generate_series(1,20) g; insert into club_reports(vision,media,reporter,reason) select '${V1}',id,'${E}','other' from element_media where path like 'z/%'`); eq(await rep(M(4),'other'),'limit','vingt par jour');
 console.log('Club visions SQL: '+n+' checks passed');
