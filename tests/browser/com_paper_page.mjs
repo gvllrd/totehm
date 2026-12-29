@@ -37,7 +37,7 @@ try {
     run('fermée', async () => {
       const app = await open([390, 844], { quote:{ ...QUOTE, primary_open:false } }, '/paper?for=artwork'), { pg } = app;
       await app.said('The Paper is not on sale right now. Your answers stay in this tab for 24 hours.'); assert.deepEqual(await app.keys(), ['Back to my request']); await pg.locator('#price', { hasText:'€500' }).waitFor();
-      assert.equal(await pg.locator('#back').getAttribute('aria-label'), 'Back to my request'); await pg.click('#return'); await pg.waitForURL('https://www.totehm.space/artwork');
+      assert.equal(await pg.locator('#back').getAttribute('aria-label'), 'Back to my request'); await pg.click('#return'); await pg.waitForURL('https://www.totehm.space/artwork-totehmisation');
       await app.done('vente fermée : la page le dit, garde le prix et ramène à la demande');
     }),
     run('adresse', async () => {
@@ -70,7 +70,7 @@ try {
       const plain = await open([390, 844], { session:true, mint:{} }); await plain.pg.locator('#price', { hasText:'€500' }).waitFor(); await plain.pg.click('#get'); await plain.pg.waitForURL(sale); await plain.done('sans code de passage, le lien suffit');
     }),
     run('demande', async () => {
-      for (const [kind, home] of [['artwork', 'https://www.totehm.space/artwork'], ['luxury', 'https://www.totehm.space/luxury'], ['streetwear', 'https://www.higher.boutique/streetwear']]) {
+      for (const [kind, home] of [['artwork', 'https://www.totehm.space/artwork-totehmisation'], ['luxury', 'https://www.totehm.space/luxury-totehmisation'], ['streetwear', 'https://www.higher.boutique/streetwear']]) {
         const guest = await open([390, 844], {}, '/paper?for=' + kind); await guest.pg.locator('#price', { hasText:'€500' }).waitFor(); assert.equal(await guest.pg.locator('#get').getAttribute('href'), sale + '?for=' + kind); assert.equal(await guest.pg.locator('#return').getAttribute('href'), home); await guest.done('la vente sait de quelle demande vient le visiteur (' + kind + ')');
       }
       const app = await open([390, 844], { session:true }, '/paper?for=luxury'); await app.pg.locator('#price', { hasText:'€500' }).waitFor(); await app.pg.click('#get'); await app.pg.waitForURL(sale + '?for=luxury#sso=' + 'a'.repeat(64)); await app.done('le membre arrive connecté, avec sa demande');

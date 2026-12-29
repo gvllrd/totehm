@@ -18,8 +18,8 @@ try {
       finish:c.querySelector('[data-finish]')?.dataset.finish })));
     assert.deepEqual(tiles.map(t => [t.k, t.service, t.href, t.finish]), [
       ['street', 'Totehmize Streetwear', 'https://www.higher.boutique/streetwear', 'navy'],
-      ['art', 'Totehmize Artwork', '/artwork?from=materialize', 'brass'],
-      ['bag', 'Totehmize Luxury', '/luxury?from=materialize', 'terracotta']]);
+      ['art', 'Totehmize Artwork', 'https://www.totehm.space/artwork-totehmisation', 'brass'],
+      ['bag', 'Totehmize Luxury', 'https://www.totehm.space/luxury-totehmisation', 'terracotta']]);
     assert.deepEqual(await pg.$$eval('.returns a', as => as.map(a => a.getAttribute('href'))),
       ['/studio', '/studio?find', 'https://www.totehm.com/paper', 'https://www.totehm.com/totehm?view=totehmize', 'https://www.higher.boutique/gallery']);
     console.log(`PASS ${w}px : trois Totehmizations, chacune sur sa plaque, et les retours vers le Studio, le Paper et totehm.com`);
@@ -43,12 +43,13 @@ try {
     assert.equal(await pg.title(), 'Streetwear · 0.hope · TOTEHM.SPACE');
     await pg.click('#leave-discovery');
     await pg.click('[data-k="art"].choice .explore');
-    assert.equal(await pg.locator('#begin').getAttribute('href'), '/artwork?from=materialize');
+    assert.equal(await pg.locator('#begin').getAttribute('href'), 'https://www.totehm.space/artwork-totehmisation');
     assert(!(await pg.locator('#collection-link').isVisible()));
     await pg.click('#leave-discovery');
     console.log(`PASS ${w}px : Streetwear mène à higher.boutique, Artwork au formulaire de totehm.space`);
 
-    await pg.goto(space + '/pieces?piece=hope');
+    // `?piece=hope` part vers higher.boutique (location_routing.mjs) : ici, la pièce s'ouvre d'un doigt.
+    await pg.click('[data-k="street"].choice .explore');
     await pg.locator('#gallery[data-k="street"]').waitFor();
     await pg.click('#leave-discovery');
     assert.equal(new URL(pg.url()).search, '');

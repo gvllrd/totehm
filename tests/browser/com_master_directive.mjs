@@ -57,7 +57,7 @@ try{
       await pg.getByRole('link',{name:{artwork:'TOTEHM Artworks',luxury:'TOTEHM Luxury',streetwear:'Higher boutique'}[mode]}).click();
       await navigation;
       const url=new URL(pg.url());
-      assert.equal(url.pathname,mode==='streetwear'?'/':'/'+mode);
+      assert.equal(url.pathname,mode==='streetwear'?'/':'/'+mode+'-totehmisation');
       assert.deepEqual([...url.searchParams],[]);
       assert.equal(new URLSearchParams(url.hash.slice(1)).get('sso'),mode==='artwork'?'a'.repeat(64):null);
       assert.equal(log.rpc.some(x=>x.name==='totehmization_handoff'||x.name==='totehmization_submit'),false);
@@ -66,69 +66,7 @@ try{
       console.log('PASS COM → '+mode+' · '+device+' · les six accès, le Paper devenu Higher et la destination');
     }
 
-    for(const direct of [false,true]){
-      const disconnected=!direct&&hasTouch;
-      let owned=direct;
-      const {pg,log,ctx}=await page(browser,{...settings,dir:'space',origin:SPACE,session:!disconnected,
-        rpc:{...shared,paper_status:()=>({totehmize:owned}),totehmization_submit_v2:()=>owned?{id:'artwork-fixture'}:{error:'paper_required'}},
-        network:url=>disconnected&&url.origin===COM&&url.pathname==='/auth'
-          ?{status:200,contentType:'text/html',body:'<!doctype html><title>Sign-in fixture</title>'}:null});
-      if(disconnected) await ctx.addInitScript(user=>{
-        if(!new URLSearchParams(location.search).has('fixture')) return;
-        localStorage.setItem('sb-abujjbkbbiumxrokozph-auth-token',JSON.stringify({access_token:'test-at',refresh_token:'test-rt',
-          token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,user}));
-      },USER);
-      await pg.goto(SPACE+'/artwork'+(direct?'':'?request='+token));
-      if(disconnected){
-        await pg.locator('#art-login').click();
-        await pg.waitForURL(url=>url.origin===COM&&url.pathname==='/auth');
-        const path=new URL(pg.url()).searchParams.get('return');
-        assert.equal(path,'/artwork?request='+token);
-        await pg.goto(SPACE+path+'&fixture=1');
-      }
-      if(!direct){
-        await pg.locator('#art-picked .bp-text').filter({hasText:habit.t}).waitFor();
-        assert.equal(new URL(pg.url()).searchParams.has('request'),false);
-        await pg.getByRole('button',{name:'Change Element'}).click();
-        await pg.locator('[data-bv-view="stories"]').click();
-      }else{
-        await pg.locator('[data-value="Small painting"]').click();
-        await pg.locator('#tz-cl-next').click();
-        await unfold(pg,'stories');
-      }
-      await take(pg,'space-selector-'+(direct?'direct':'handoff')+'-'+device);
-      await pg.locator('#art-elements').getByRole('button',{name:new RegExp(story.text)}).click();
-      await pg.locator('#art-picked [data-bp=continue]').click();
-      if(!direct){
-        await pg.locator('[data-value="Small painting"]').click();
-        await pg.locator('#tz-cl-next').click();
-      }
-      const artist=pg.locator('#art-artist [data-order=artwork]');
-      await artist.locator('[data-value=known]').click();
-      await artist.locator('[name=artist]').fill('Artist selected by the member');
-      assert(await artist.locator('[name=city]').isHidden());
-      await artist.locator('[data-set-budget]').click();
-      await artist.locator('[name=budget]').fill('350000,50');
-      await pg.locator('#art-artist [data-next=name]').click();
-      await pg.locator('[name=signature]:visible').fill('sunrise');
-      await pg.locator('#art-signatures .tz-note.ok:visible').waitFor();
-      await pg.locator('#art-name [data-next=down]').click();
-      await pg.locator('.atelier-report:visible').getByText(/€350000,50/).waitFor();
-      await take(pg,'space-review-'+device);
-      await pg.getByRole('button',{name:'Totehmize'}).click();
-      if(!owned){
-        await pg.getByText('A confirmed TOTEHM Paper is required to submit.',{exact:true}).waitFor();
-        owned=true; await pg.getByRole('button',{name:'Totehmize'}).click();
-      }
-      await pg.getByText('Your creation is in the atelier.',{exact:true}).waitFor();
-      assert.deepEqual(log.rpc.filter(x=>x.name==='totehmization_submit_v2').at(-1).body,{
-        p_kind:'artwork',p_box_kind:'story',p_box_ref:story.id,p_artist:'Artist selected by the member',p_budget_cents:35000050,
-        p_creation_name:'sunrise',p_pick:[],p_brief:{format:'Small painting',artist_choice:'known',shots:[]},p_support_id:null,p_variant_id:null});
-      assert.equal(log.functions.some(f=>f.name.includes('checkout')),false);
-      assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
-      await ctx.close();
-      console.log('PASS Artwork '+(direct?'direct':'handoff')+' · '+device+' · native selection, free budget, Paper and private request');
-    }
+    // Le parcours d'une œuvre et d'une pièce de luxe est dans space_request.mjs.
     const {pg,ctx}=await page(browser,{...settings,dir:'boutique',origin:HIGHER,rpc:shared});
     await pg.goto(HIGHER+'/?mode=streetwear&view=box');
     await pg.waitForFunction(()=>window.__totehm_boutique?.().tz.ici==='left');

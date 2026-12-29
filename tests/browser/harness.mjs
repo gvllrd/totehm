@@ -53,7 +53,8 @@ function interne(dir, f){
    ses anciennes adresses (`/?mode=…`, `/?decode=…`) à l'atelier et aux Cloths, la requête intacte. */
 function redirection(dir, url){
   let rd = []; try{ rd = JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'vercel.json'), 'utf8')).redirects || []; }catch(_){ return null; }
-  const r = rd.find(r => r.source === url.pathname && r.has?.length && r.has.every(h => h.type === 'query' && url.searchParams.has(h.key) &&
+  const vise = s => { const m = /^\/:page\((.*)\)$/.exec(s); return m ? new RegExp('^/(?:' + m[1] + ')$').test(url.pathname) : s === url.pathname; };
+  const r = rd.find(r => vise(r.source) && (r.has?.length || /artwork|luxury/.test(r.source)) && (r.has || []).every(h => h.type === 'query' && url.searchParams.has(h.key) &&
     (!h.value || new RegExp('^(?:' + h.value + ')$').test(url.searchParams.get(h.key)))));
   return r ? r.destination + url.search : null;
 }

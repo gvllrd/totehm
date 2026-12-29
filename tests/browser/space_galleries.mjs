@@ -133,7 +133,7 @@ async function story(width){
   let asked='';member.pg.on('dialog',d=>{asked=d.message();d.accept();});
   await press(member,'Choose the proposal of Lisbon One');await member.pg.locator('#art-status',{hasText:'You chose Maria Silva. We prepare the quote with Lisbon One.'}).waitFor();
   assert.equal(asked,'Choose Maria Silva, from Lisbon One? The other proposals close.');
-  await member.pg.locator('.ask',{hasText:'Accepted for review'}).getByText('Maria Silva · €1,200.00').waitFor();
+  await member.pg.locator('.ask',{hasText:'Accepted for review'}).getByText('Maria Silva, €1,200.00').waitFor();
   await mine.getByText('You chose this proposal. We prepare the quote with the gallery.').waitFor();assert.equal(await mine.getByRole('button',{name:/Choose/}).count(),0);
   await member.look('member_chosen','#art-request-list');
   await pg.reload();await pg.getByRole('heading',{level:1,name:'The member chose your proposal'}).waitFor();

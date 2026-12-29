@@ -11,9 +11,9 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="lookup" aria-label="Fi
 const motionAllowed=matchMedia('(prefers-reduced-motion:no-preference)');
 const generic26={art:'0.totehmartworkname',bag:'0.totehmluxuryname',street:'0.totehmstreetwearname'};
 const items={
-bag:{name:'0.timekiller',kind:'Luxury',brand:'TOTEHM',person:'Wahigher',artist:'Anastasia Vandycheva',title:'Hermès · Sac à dépêches 21',tech:'Acrylic painted by hand on Epsom calfskin',sig:'Laser-engraved terracotta leather',short:'No more social media.',full:'No more social media. One short video turns into an hour I’ll never get back. I can’t remember a single clip. I can still hear myself saying “just a second” to someone I love. Put the phone down. Be there.',src:'/assets/materialize/bag.webp',labels:['Piece','Signature'],url:'/luxury?from=materialize'},
+bag:{name:'0.timekiller',kind:'Luxury',brand:'TOTEHM',person:'Wahigher',artist:'Anastasia Vandycheva',title:'Hermès · Sac à dépêches 21',tech:'Acrylic painted by hand on Epsom calfskin',sig:'Laser-engraved terracotta leather',short:'No more social media.',full:'No more social media. One short video turns into an hour I’ll never get back. I can’t remember a single clip. I can still hear myself saying “just a second” to someone I love. Put the phone down. Be there.',src:'/assets/materialize/bag.webp',labels:['Piece','Signature'],url:'https://www.totehm.space/luxury-totehmisation'},
 street:{name:'0.hope',kind:'Streetwear',brand:'Higher',person:'Wahigher',artist:'Higher',title:'Champion S149',tech:'AI-assisted textile illustration',sig:'Embroidered patch',short:'I am getting married and starting a family with the great love of my life.',full:'I am getting married and starting a family with the great love of my life. We live happily, through travel and the most beautiful things that life has to offer.',src:'/assets/materialize/street.webp',labels:['Back','Front'],url:'https://www.higher.boutique/streetwear'},
-art:{name:'0.road',kind:'Artwork',brand:'TOTEHM',person:'Wahigher',artist:'Emmanuelle Levesque',title:'On the Road',tech:'Oil on canvas',sig:'Laser-engraved brass · 0.5 mm',short:'Paris, just before nightfall.',full:'I dream of walking through Paris at dusk, hand in hand with the love of my life. The rain has stopped. A courtyard door swings open and for a moment I can’t tell where the scent of jasmine ends and your perfume begins. You pull me into the doorway. I feel you smile against my lips.',src:'/assets/materialize/art.webp',labels:['Piece','Signature'],url:'/artwork?from=materialize'}
+art:{name:'0.road',kind:'Artwork',brand:'TOTEHM',person:'Wahigher',artist:'Emmanuelle Levesque',title:'On the Road',tech:'Oil on canvas',sig:'Laser-engraved brass · 0.5 mm',short:'Paris, just before nightfall.',full:'I dream of walking through Paris at dusk, hand in hand with the love of my life. The rain has stopped. A courtyard door swings open and for a moment I can’t tell where the scent of jasmine ends and your perfume begins. You pull me into the doorway. I feel you smile against my lips.',src:'/assets/materialize/art.webp',labels:['Piece','Signature'],url:'https://www.totehm.space/artwork-totehmisation'}
 };
 const plaqueFinishes = {
  art: [['brass', 'Bright brass'], ['dark-brass', 'Antique brass'], ['steel', 'Brushed steel']],
@@ -114,7 +114,7 @@ const examples27={
    ['Artist','Painting','On the Road','An artist turns it into an original work.',[['Artist','Emmanuelle Levesque'],['Technique','Oil on canvas']]],
    ['Signature','Signature','Your name in brass','Engraved on the plaque, it leads back to your words.',[['Name','0.road'],['Plaque','Laser-engraved brass']]],
    ['Gallery','Room','The first viewing','You see it for the first time at the artist’s gallery.',[['Setting','Lisbon · Illustration']]],
-   ['Yours','Artwork','One of one','You approve the quote before the artist begins.',[['Artwork','From €900'],['TOTEHM Paper','€500 · Required']]]
+   ['Yours','Artwork','One of one','You approve the quote before the artist begins.',[['Artwork','From €1,500'],['TOTEHM Paper','€500 · Required']]]
   ]
  },
  bag:{
@@ -126,7 +126,7 @@ const examples27={
    ['Artist','Paint','Painted by hand','The hours Wah lost to scrolling, across the flap.',[['Artist reference','Anastasia Vandycheva'],['Technique','Hand-painted acrylic']]],
    ['Signature','Signature','Your name in leather','Engraved on the label, it leads back to your words.',[['Name','0.timekiller'],['Label','Laser-engraved terracotta leather']]],
    ['Gallery','Room','Back at the gallery','You collect your piece where you left it.',[['Setting','Lisbon · Illustration']]],
-   ['Yours','After','One of one','You approve the quote before the artist begins.',[['Hand-painting','From €700'],['TOTEHM Paper','€500 · Required']]]
+   ['Yours','After','One of one','You approve the quote before the artist begins.',[['Hand-painting','From €500'],['TOTEHM Paper','€500 · Required']]]
   ]
  },
  street:{
@@ -291,7 +291,7 @@ function record19(input){
   buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===n));b.classList.toggle('past27',i<=n)});
   nav.scrollLeft=buttons[n].offsetLeft-nav.offsetLeft-60;
   if(it.example&&n===chapters.length-1){
-    const go=node27('a','begin27',k==='street'?'Totehmize':'Materialize');go.href=it.url;
+    const go=node27('a','begin27','Totehmize');go.href=it.url;
     const preview=window.frameElement?.id==='space-discovery'?window.frameElement.closest('dialog'):null;
     if(preview)go.onclick=e=>{e.preventDefault();preview.close()};
     page.append(go);

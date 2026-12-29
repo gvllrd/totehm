@@ -199,7 +199,7 @@ try{
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
   await pg.locator('#lvn-dn').click();await vers(pg,'h');
   const links=pg.locator('#lv-acces a');
-  ok(JSON.stringify(await links.evaluateAll(l=>l.map(a=>a.getAttribute('href'))))===JSON.stringify(['https://www.higher.boutique/stoner','https://www.higher.boutique/','https://www.totehm.space/luxury','https://www.totehm.space/artwork','https://www.higher.boutique/gallery'])
+  ok(JSON.stringify(await links.evaluateAll(l=>l.map(a=>a.getAttribute('href'))))===JSON.stringify(['https://www.higher.boutique/stoner','https://www.higher.boutique/','https://www.totehm.space/luxury-totehmisation','https://www.totehm.space/artwork-totehmisation','https://www.higher.boutique/gallery'])
     &&await pg.locator('#lv-resell').isVisible(),'↓ les six accès du Paper, dans l’ordre');
   ok((await lv(pg)).ramifications.pistes===0,'le Tree se retire de la vue du bas');
   await pg.locator('#lvn-up').click();await vers(pg,'c');

@@ -279,13 +279,62 @@
       "permanent": false
     },
     {
-      "source": "/luxury.html",
-      "destination": "/luxury",
+      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
+      "has": [
+        {
+          "type": "query",
+          "key": "requests"
+        }
+      ],
+      "destination": "/materialize",
       "permanent": false
     },
     {
-      "source": "/artwork.html",
-      "destination": "/artwork",
+      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
+      "has": [
+        {
+          "type": "query",
+          "key": "request_payment"
+        }
+      ],
+      "destination": "/materialize",
+      "permanent": false
+    },
+    {
+      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
+      "has": [
+        {
+          "type": "query",
+          "key": "paid"
+        }
+      ],
+      "destination": "/materialize",
+      "permanent": false
+    },
+    {
+      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
+      "has": [
+        {
+          "type": "query",
+          "key": "cancel"
+        }
+      ],
+      "destination": "/materialize",
+      "permanent": false
+    },
+    {
+      "source": "/:page(artwork(?:\\.html)?)",
+      "destination": "/artwork-totehmisation",
+      "permanent": false
+    },
+    {
+      "source": "/:page(luxury(?:\\.html)?)",
+      "destination": "/luxury-totehmisation",
+      "permanent": false
+    },
+    {
+      "source": "/totehmize",
+      "destination": "/artwork-totehmisation",
       "permanent": false
     }
   ],
@@ -299,12 +348,12 @@
       "destination": "/"
     },
     {
-      "source": "/artwork",
-      "destination": "/materialize"
+      "source": "/artwork-totehmisation",
+      "destination": "/totehmize"
     },
     {
-      "source": "/luxury",
-      "destination": "/materialize"
+      "source": "/luxury-totehmisation",
+      "destination": "/totehmize"
     },
     {
       "source": "/s/:id/i",

@@ -2653,7 +2653,7 @@ function hbHero(etat,n){
 /* Un geste du tableau qui ouvre l'atelier : le tableau se referme, le losange s'ouvre sur le choix de l'élément. */
 async function hbAller(quoi){
   await hbFermer();
-  if(quoi==='hand'){ssoVersDomaine(sb,'space','https://www.totehm.space/luxury');return;}
+  if(quoi==='hand'){ssoVersDomaine(sb,'space','https://www.totehm.space/luxury-totehmisation');return;}
   MODE.set('totehmize'); TZ.allerElement();
 }
 /* 28/11 — DOPE NEWS et CONTACT, chacun son ONGLET depuis le 03/12 (§ 7). Les titres sont des LIGNES grises (`span`) : le corail est le nom
@@ -3184,9 +3184,10 @@ const ATELIER_STEPS=(()=>{
 /* ══ Budgets artistiques ══ */
 const CREATION_BUDGET=(()=>{
   // Cents. Contract checked against totehmization_minimum in the SQL tests.
-  const minimum=Object.freeze({streetwear:30000,luxury:70000,artwork:90000});
-  const from=kind=>'From €'+minimum[kind]/100;
-  const error=kind=>'Enter a budget of at least €'+minimum[kind]/100+'.';
+  const minimum=Object.freeze({streetwear:30000,luxury:50000,artwork:150000});
+  const euros=kind=>'€'+(minimum[kind]/100).toLocaleString('en');
+  const from=kind=>'From '+euros(kind);
+  const error=kind=>'Enter a budget of at least '+euros(kind)+'.';
   function parse(kind,raw){
     const m=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(raw.trim());
     if(!m) return null;
@@ -4113,7 +4114,8 @@ const TZ=(()=>{
     async arriver(url){
       const params=url.searchParams;
       if(params.get('mode')==='luxury'||/^\/luxury(?:\.html)?$/.test(url.pathname)){
-        const destination=new URL('https://www.totehm.space/luxury');
+        const suivi=['requests','request_payment','paid','cancel'].some(field=>params.has(field));   // un retour de paiement va au suivi, jamais au formulaire
+        const destination=new URL('https://www.totehm.space/'+(suivi?'materialize':'luxury-totehmisation'));
         for(const field of ['request','wear','shot','view','paid','cancel','requests','request_payment']){
           if(params.has(field))destination.searchParams.set(field,params.get(field));
         }

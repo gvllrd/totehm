@@ -117,7 +117,7 @@ try{
   }
   await pg.keyboard.press('ArrowDown');
   await idle(pg,'h');
-  ok(await pg.locator('#lv-acces').getByRole('link').count()===5&&await pg.locator('#lv-acces [aria-label="TOTEHM Artworks"]').getAttribute('href')==='https://www.totehm.space/artwork',nom+' · ↓ ouvre les accès du Paper');
+  ok(await pg.locator('#lv-acces').getByRole('link').count()===5&&await pg.locator('#lv-acces [aria-label="TOTEHM Artworks"]').getAttribute('href')==='https://www.totehm.space/artwork-totehmisation',nom+' · ↓ ouvre les accès du Paper');
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'c');
   await pg.locator('#gate-enter').click();
