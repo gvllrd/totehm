@@ -2,7 +2,7 @@
 
 **Version 1 · Direction, Geeks, Financiers, Avocats, Vendeurs et Robots · validation de mise en service en attente**
 
-**WHY** — Le Paper passe à 500 €, en 777 exemplaires, avec la prochaine mise en ligne, et ses droits sont vérifiés par les quatre domaines. Six numéros existent, dont cinq issus de sessions Stripe de test sans compte propriétaire rattaché. La vente est fermée et attend sa validation.
+**WHY** — Le Paper coûte 500 €, en 777 exemplaires, et ses droits sont vérifiés par les quatre domaines. Six numéros existent, dont cinq issus de sessions Stripe de test sans compte propriétaire rattaché. La vente est fermée et attend sa validation.
 
 **HOW** — La base, les fonctions et les deux pages sont en service. Après validation, les équipes branchent les événements Stripe, envoient la confirmation à l’acheteur, répètent un achat en mode test, puis ouvrent d’un seul geste réversible. Les demandes artistiques arrivent dans une file commune.
 
@@ -10,15 +10,15 @@
 
 ## État constaté
 
-Lecture du 26 décembre 2026 pour la vente du Paper, sans aucune écriture. Le détail et le geste d’ouverture sont dans le [mode d’emploi de la vente](../backend/supabase/PAPER_RELEASE.md).
+Lecture du 29 décembre 2026 pour la vente du Paper. Le détail et le geste d’ouverture sont dans le [mode d’emploi de la vente](../backend/supabase/PAPER_RELEASE.md).
 
 | Contrôle en production | Résultat agrégé |
 |---|---|
-| `artworks` | `totehmpaper`, 30 000 centimes EUR, 777 000 au tirage, compteur de six, ventes primaire et secondaire fermées |
+| `artworks` | `totehmpaper`, 50 000 centimes EUR, 777 au tirage, compteur de six, ventes primaire et secondaire fermées |
 | `art_editions` | Six lignes en `historical_review`, numéros jusqu’à 6, un `owner_id`, aucune réservation ouverte |
 | `art_transfers` | Six reprises `backfill` à zéro, aucun achat. Le registre ne conserve aucune référence Stripe directement sur ces reprises. |
 | `stoner_access` | Cinq accès source `stripe` issus de sessions de test et un accès offert rattaché à un compte confirmé |
-| Fonctions Edge | `higher-checkout` v49, `market-checkout` v15, `stripe-webhook` v57, `stoner-gate` v43, `stoner-personalize` v6, `artwork-checkout` v27 (vente retirée, réponse 410) |
+| Fonctions Edge | `higher-checkout` v49, `market-checkout` v15, `stripe-webhook` v58, `stoner-gate` v43, `stoner-personalize` v6, `artwork-checkout` v27 (vente retirée, réponse 410) |
 | Stripe live | Une destination active, 5 événements sur les 13 attendus. Aucun email ne confirme l’achat. |
 | Acquisition | `totehm.com/paper` fait découvrir le Paper, `higher.boutique/paper` le vend, sur téléphone comme sur ordinateur. La demande commencée, Artworks, Luxury ou Streetwear, suit jusqu’au paiement et l’acheteur y revient. |
 | The Shelf | Relevé du 12 décembre : le catalogue contient deux supports Champion actifs avec photos et variantes synchronisées. La disponibilité réelle, l’autorisation des visuels et les trois supports supplémentaires restent à confirmer. |

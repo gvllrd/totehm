@@ -4,13 +4,13 @@ L’autorité commune lit les exemplaires dans `art_editions`. `paper_status()` 
 
 ## État en service
 
-La base, les fonctions et les deux pages sont en service. La vente est fermée et n’a enregistré aucun achat. Relevé du 26 décembre 2026, en lecture seule :
+La base, les fonctions et les deux pages sont en service. La vente est fermée et n’a enregistré aucun achat. Relevé du 29 décembre 2026 :
 
 | Point | Constat |
 |---|---|
 | Ventes | `paper_primary_open` et `paper_resale_open` à faux, aucune réservation, aucun incident |
-| Offre | 30 000 centimes EUR, 777 000 exemplaires, compteur et dernier numéro à 6 : le premier acheteur reçoit le numéro 7. La migration [20261230090000_paper_500.sql](migrations/20261230090000_paper_500.sql) porte l’offre à 50 000 centimes et 777 exemplaires ; les pages n’acceptent que ce prix, elle s’applique donc avec leur mise en ligne |
-| Fonctions | `higher-checkout` v49 et `market-checkout` v15 créent le paiement, `stripe-webhook` v57 règle le titre |
+| Offre | 50 000 centimes EUR, 777 exemplaires ([20261230090000_paper_500.sql](migrations/20261230090000_paper_500.sql), appliquée le 29/12 sur le oui du fondateur), compteur et dernier numéro à 6 : le premier acheteur reçoit le numéro 7. Les pages n’acceptent que ce prix |
+| Fonctions | `higher-checkout` v49 et `market-checkout` v15 créent le paiement, `stripe-webhook` v58 règle le titre |
 | Destination Stripe | une seule en live, active, avec 5 événements sur les 13 attendus |
 | Pages | la découverte sur `totehm.com/paper`, la vente sur `higher.boutique/paper`. La demande en cours, Artworks, Luxury ou Streetwear, suit le membre et l’acheteur y revient après le paiement |
 | Confirmation | aucune : la fonction règle le titre et n’écrit pas à l’acheteur |
