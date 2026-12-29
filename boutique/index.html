@@ -104,7 +104,7 @@ h1,h2{font:400 clamp(25px,7.2vw,36px)/1.2 var(--say);letter-spacing:0;text-wrap:
 .case{position:relative;width:min(92vw,520px);aspect-ratio:1;touch-action:pan-y}
 .case::before{content:'';position:absolute;inset:-6%;background:radial-gradient(closest-side,#8f9ad638,#33336638 52%,transparent)}
 .case>*{position:absolute;inset:-15%;width:130%;height:130%;object-fit:contain}
-.case canvas{cursor:grab}.case canvas:active{cursor:grabbing}
+.case canvas{display:block;width:100%;height:100%;cursor:grab}.case canvas:active{cursor:grabbing}
 .case.is-live img{visibility:hidden}
 
 /* LES MONDES, l'un à côté de l'autre. */

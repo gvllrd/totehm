@@ -15,7 +15,7 @@ const browser=await launch();
 const state=pg=>pg.evaluate(()=>window.__totehm_higher());
 const frames=pg=>pg.evaluate(()=>[...document.querySelectorAll('#player iframe')].map(f=>f.src));
 for(const [width,height] of [[390,844],[320,568],[1440,900]]){
-  const {pg,log}=await page(browser,{dir:'boutique',origin,viewport:{width,height},hasTouch:width<700,session:false});
+  const {pg,log}=await page(browser,{dir:'boutique',origin,viewport:{width,height},deviceScaleFactor:width<700?3:1,hasTouch:width<700,session:false});
   await pg.goto(origin+'/');await pg.waitForFunction(()=>window.__totehm_higher?.().strings===7);
   const size=width+' × '+height;
   const view=await pg.evaluate(()=>{const seen=e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;};
@@ -41,6 +41,9 @@ for(const [width,height] of [[390,844],[320,568],[1440,900]]){
   ok(await pg.locator('.world small').allTextContents().then(t=>t.join())==='On a computer,On a computer',size+' · les mondes en trois dimensions disent qu’il faut un ordinateur');
   await pg.locator('#case').scrollIntoViewIfNeeded();await pg.waitForFunction(()=>window.__totehm_higher().paper,null,{timeout:20000}).catch(()=>{});
   ok((await state(pg)).paper&&/wahigher, unknown artist/.test(await pg.locator('#paper').innerText())&&/777/.test(await pg.locator('#paper').innerText()),size+' · le Paper signé est dans son coffret');
+  // Sur un écran dense, la toile garde la taille du coffret : elle ne couvre ni le titre ni le bord.
+  const drawn=await pg.evaluate(()=>{const c=document.querySelector('#case canvas')?.getBoundingClientRect(),b=document.getElementById('case').getBoundingClientRect();return c?+(c.width/b.width).toFixed(2):0;});
+  ok(drawn===1.3,size+' · le coffret garde sa taille sur un écran dense '+drawn);
   log.errors=log.errors.filter(e=>!/net::|Failed to load/.test(e));ok(!log.errors.length,size+' · aucune erreur '+log.errors.slice(0,2));
   await pg.context().close();
 }
