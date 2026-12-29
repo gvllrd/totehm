@@ -130,8 +130,8 @@ export async function testV2({db,as,sql,val,member,founder,other,edition,cloth,a
   console.log('PASS Space dossiers, complete and minimal: recorded, read back unchanged, refused twice and qualified for the atelier');
   for(const kind of ['streetwear','artwork','luxury']){
     const min=Number(await val('select totehmization_minimum($1)',[kind]));
-    assert.equal(min,limits.minimum[kind]);
-    assert.equal(limits.parse(kind,String((min-1)/100)),null);
+    // Les minimums des œuvres et du luxe montent avec l'acompte : totehmize-deposit.mjs les compare à la page.
+    if(kind==='streetwear'){assert.equal(min,limits.minimum[kind]);assert.equal(limits.parse(kind,String((min-1)/100)),null);}
     assert.equal((await send(kind,min-1)).error,'budget_too_low');
     const req=await send(kind,min);
     assert.equal(req.status,'requested',JSON.stringify(req));

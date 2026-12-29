@@ -719,8 +719,10 @@ Deno.serve(async (req) => {
     if (production && !event.livemode) return new Response('test ignored');
     const requestId = requestSession.metadata.request_id;
     if (!requestId || requestSession.livemode !== event.livemode) return new Response('invalid request', { status: 400 });
+    // `stage: 'deposit'`: 10% of the budget, paid when the request is sent (20261230100000).
+    const deposit = requestSession.metadata.stage === 'deposit';
     if ((event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed')) {
-      const { error } = await admin.rpc('totehmization_checkout_expire', {
+      const { error } = await admin.rpc(deposit ? 'totehmization_deposit_expire' : 'totehmization_checkout_expire', {
         p_request: requestId, p_session: requestSession.id, p_live: event.livemode,
       });
       return new Response(error ? 'retry' : 'ok', { status: error ? 503 : 200 });
@@ -730,6 +732,12 @@ Deno.serve(async (req) => {
       const intent = typeof requestSession.payment_intent === 'string'
         ? requestSession.payment_intent : requestSession.payment_intent?.id;
       if (!intent) return new Response('missing payment intent', { status: 400 });
+      if (deposit) {
+        const { data, error } = await admin.rpc('totehmization_deposit_settle', { p_request: requestId, p_session: requestSession.id,
+          p_intent: intent, p_amount: requestSession.amount_total, p_currency: requestSession.currency, p_live: event.livemode });
+        if (error || data?.error) console.warn('[totehmization] deposit needs review', event.id, data?.error ?? error?.code);
+        return new Response(error || data?.error ? 'retry' : 'ok', { status: error || data?.error ? 503 : 200 });
+      }
       const stripeKey = event.livemode ? Deno.env.get('STRIPE_SECRET_KEY') : Deno.env.get('STRIPE_TEST_SECRET_KEY');
       if (!stripeKey) return new Response('retry', { status: 503 });
       let charge: Stripe.Charge | null = null;
@@ -763,6 +771,14 @@ Deno.serve(async (req) => {
       });
       if (error) return new Response('retry', { status: 503 });
       if (data === true) return new Response('ok');
+      // A partial refund leaves the deposit owed; only a full one closes it.
+      if (event.type !== 'charge.refunded' || (object as Stripe.Charge).refunded) {
+        const { data: known, error: failed } = await admin.rpc('totehmization_deposit_event', {
+          p_intent: intent, p_live: event.livemode, p_reason: event.type, p_event_id: event.id,
+        });
+        if (failed) return new Response('retry', { status: 503 });
+        if (known === true) return new Response('ok');
+      }
     }
   }
 

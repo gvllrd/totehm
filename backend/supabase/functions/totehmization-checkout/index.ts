@@ -28,7 +28,26 @@ Deno.serve(async (req) => {
   if (!enabled) return json({ error: 'checkout_closed' }, 503);
   const id = typeof body?.request_id === 'string' ? body.request_id : '';
   if (!UUID.test(id)) return json({ error: 'bad_request' }, 400);
-  const { data: quote, error: dbError } = await admin.rpc('totehmization_checkout_begin', {
+  // Three doors on one request: its deposit (10% of the budget), the rest of an accepted quote, and the deposit given back.
+  const deposit = body.action === 'deposit', step = deposit ? 'totehmization_deposit' : 'totehmization_checkout';
+  if (body.action === 'refund') {
+    const { data: due, error: dueError } = await admin.rpc('totehmization_refund_begin', { p_actor: user.id, p_request: id, p_live: live });
+    if (dueError) return json({ error: 'unavailable' }, 503);
+    if (due?.refunded) return json({ refunded: true });
+    if (!due?.intent) return json({ error: due?.error ?? 'unavailable' }, 409);
+    try {
+      const refund = await new Stripe(secret!).refunds.create({ payment_intent: due.intent, amount: due.amount,
+        metadata: { product: 'totehmization', stage: 'deposit', request_id: id } }, { idempotencyKey: `totehmization-refund:${id}` });
+      if (refund.status === 'failed' || refund.status === 'canceled') return json({ error: 'refund_unavailable' }, 503);
+      return json({ refunded: true });   // the webhook writes it down when Stripe confirms
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === 'charge_already_refunded') return json({ refunded: true });
+      console.error('[totehmization-refund]', (error as { type?: string })?.type ?? 'unknown');
+      return json({ error: 'refund_unavailable' }, 503);
+    }
+  }
+  const { data: quote, error: dbError } = await admin.rpc(step + '_begin', {
     p_member: user.id, p_request: id, p_live: live,
   });
   if (dbError) return json({ error: 'unavailable' }, 503);
@@ -39,7 +58,7 @@ Deno.serve(async (req) => {
     if (quote.session) {
       session = await stripe.checkout.sessions.retrieve(quote.session);
       if (session.status === 'expired') {
-        const { error } = await admin.rpc('totehmization_checkout_expire', { p_request: id, p_session: session.id, p_live: live });
+        const { error } = await admin.rpc(step + '_expire', { p_request: id, p_session: session.id, p_live: live });
         if (error) return json({ error: 'unavailable' }, 503);
         return json({ error: 'checkout_expired' }, 409);
       }
@@ -48,17 +67,18 @@ Deno.serve(async (req) => {
       if (quote.expires_at < Math.floor(Date.now() / 1000) + 30 * 60) {
         return json({ error: 'checkout_pending' }, 409);
       }
-      const returnPage = quote.kind === 'streetwear' ? SITE_BOUT + '/' : SITE_SPACE + '/' + quote.kind;
-      const metadata = { product: 'totehmization', request_id: id };
+      const returnPage = quote.kind === 'streetwear' ? SITE_BOUT + '/cloths' : SITE_SPACE + '/materialize';
+      const metadata = { product: 'totehmization', request_id: id, ...(deposit ? { stage: 'deposit' } : {}) };
+      const name = quote.kind === 'streetwear' ? 'Streetwear Totehmization' : quote.kind === 'luxury' ? 'Luxury Totehmization' : 'Artwork Totehmization';
       session = await stripe.checkout.sessions.create({
         mode: 'payment', expires_at: quote.expires_at,
         customer_email: user.email ?? undefined,
         line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: quote.amount,
-          product_data: { name: quote.kind === 'streetwear' ? 'Streetwear Totehmization' : quote.kind === 'luxury' ? 'Luxury Totehmization' : 'Artwork Totehmization' } } }],
+          product_data: { name: deposit ? name + ', deposit' : name } } }],
         metadata, payment_intent_data: { metadata },
         success_url: returnPage + '?request_payment=complete', cancel_url: returnPage + '?request_payment=cancelled',
-      }, { idempotencyKey: `totehmization:${quote.attempt}` });
-      const { data: bound, error } = await admin.rpc('totehmization_checkout_bind', {
+      }, { idempotencyKey: `totehmization${deposit ? '-deposit' : ''}:${quote.attempt}` });
+      const { data: bound, error } = await admin.rpc(step + '_bind', {
         p_member: user.id, p_request: id, p_attempt: quote.attempt, p_session: session.id,
       });
       if (error || bound !== true) return json({ error: 'unavailable' }, 503);
