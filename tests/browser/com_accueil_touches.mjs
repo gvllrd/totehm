@@ -46,7 +46,7 @@ try{
     const b=await pg.locator(sel).first().evaluate(e=>{const q=e.getBoundingClientRect(),s=getComputedStyle(e);return {t:e.textContent.replace(/\s+/g,' ').trim(),r:q.width,rond:parseFloat(s.borderRadius)>=q.width/2-1||s.borderRadius==='50%',
       vu:q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight,teintes:[s.backgroundColor,s.backgroundImage,getComputedStyle(e,'::before').backgroundImage].join(' ')};});
     const paper=await pg.locator('#gate-asteroid').evaluate(e=>e.firstElementChild.closest('#gate-asteroid').checkVisibility({opacityProperty:true,visibilityProperty:true})&&document.getElementById('gate-logo').checkVisibility({opacityProperty:true,visibilityProperty:true}));
-    ok(b.t.replace('spotto','spot to').includes(titre)&&b.vu&&!paper&&b.rond===(v==='d')&&b.teintes.includes(couleur),nom+' · '+v+' : le TOTEHM est devenu « '+titre+' », il n’y en a qu’un → '+JSON.stringify({t:b.t,r:Math.round(b.r),rond:b.rond,paper,c:b.teintes.includes(couleur)}));
+    ok(b.t.replace('aspot','a spot').includes(titre)&&b.vu&&!paper&&b.rond===(v==='d')&&b.teintes.includes(couleur),nom+' · '+v+' : le TOTEHM est devenu « '+titre+' », il n’y en a qu’un → '+JSON.stringify({t:b.t,r:Math.round(b.r),rond:b.rond,paper,c:b.teintes.includes(couleur)}));
     if(v!=='d')ok(await pg.locator('#lv-sh-f .tl[data-pol]').count()===1,nom+' · '+v+' : mon seul média');
     await pg.click(retour); await vue(pg,'c'); await pg.waitForTimeout(150);
     ok(await pg.locator('#gate-asteroid').evaluate(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})),nom+' · '+v+' : et il redevient le TOTEHM');

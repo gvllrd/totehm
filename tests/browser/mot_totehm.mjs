@@ -16,7 +16,7 @@ ${lire('tools/totehm_word.css')}
 </style></head><body>
 <p id="p1" data-tw>MY TOTEHM is the TOTEHM. Open my TOTEHM.</p>
 <p id="p2" data-tw>Go to www.totehm.com or totehm.space — and TOTEHMIZE it, with totehm-link.</p>
-<p id="p3" data-tw>A spot is your TOTEHM Habit in action: exact place, exact time, right people, your conditions.</p>
+<p id="p3" data-tw>A spot is an Action of your TOTEHM, lived: exact place, exact time, right people, your conditions.</p>
 <p id="p4" data-tw contenteditable="plaintext-only">my own TOTEHM words</p>
 <p id="p5" data-tw><span class="v-name">my TOTEHM habit</span></p>
 <p id="p6" data-tw>totehm at the end of a sentence: TOTEHM.</p>
