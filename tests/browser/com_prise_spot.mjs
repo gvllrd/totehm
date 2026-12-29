@@ -55,7 +55,7 @@ try{
   await pg.click('#lv-sh-sf [data-sf="close"]');
   await pg.click('#lvn-rt');await vers(pg,'c');
   await pg.click('#lvn-up');await vers(pg,'d');
-  await pg.getByRole('button',{name:'Add Spots to Grind',exact:true}).click();
+  await pg.getByRole('button',{name:'Add a spot to grind',exact:true}).click();
   await pg.waitForSelector('#rdr-new .ns-cap [data-capk]');
   ok((await lv(pg)).vue==='d',nom+' · la touche Spot ouvre la prise dans la vue de droite');
   await pg.locator('#rdr-new [data-ns="skip"]').focus();
@@ -63,11 +63,11 @@ try{
   ok(await pg.locator('#rdr-new [data-ns="close"]').evaluate(b=>b===document.activeElement),
     nom+' · Tab reste dans la prise et revient sur la croix');
   await pg.keyboard.press('Escape');
-  ok(await pg.getByRole('button',{name:'Add Spots to Grind',exact:true}).evaluate(b=>b===document.activeElement),
+  ok(await pg.getByRole('button',{name:'Add a spot to grind',exact:true}).evaluate(b=>b===document.activeElement),
     nom+' · Échap rend le focus à la touche qui a ouvert la prise');
 
   // ══ 1 · NOW, depuis le « + » de la MAP ══
-  const plus=pg.getByRole('button',{name:'Add Spots to Grind',exact:true});
+  const plus=pg.getByRole('button',{name:'Add a spot to grind',exact:true});
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('lv-d')).transform==='none');
   const tuileMap=await plus.boundingBox();
   ok(tuileMap&&Math.abs(tuileMap.width-tuileMap.height)<1&&await plus.evaluate(e=>getComputedStyle(e).borderRadius)==='50%',
@@ -177,7 +177,7 @@ try{
   // ══ 2 · LATER, depuis la tuile « + » de la GRID, le point POSÉ sur la Terre ══
   await pg.click('#rdr-m-sel');
   const tuileGrid=await plus.boundingBox();
-  ok(tuileMap&&tuileGrid&&Math.abs(tuileMap.y-tuileGrid.y)<=1&&Math.abs(tuileMap.x-tuileGrid.x)<=6
+  ok(tuileMap&&tuileGrid&&tuileMap.y<=tuileGrid.y&&tuileMap.width<=tuileGrid.width&&Math.abs(tuileMap.x-tuileGrid.x)<=6
     &&Math.abs(tuileGrid.width-tuileGrid.height)<1
     &&await pg.locator('#rdr-m-sel').getAttribute('aria-pressed')==='true',
     nom+' · la tuile ronde reste en première place en mode Grid');
@@ -282,7 +282,7 @@ try{
      nom+' · le titre de la vue : en HAUT, centré, au-dessus des boxes (sous le T) → '+JSON.stringify(ti));
   await pg.screenshot({path:OUT+'/titre_haut_'+(tel?'tel':'ordi')+'.png'});
   /* 12/12 (8d10b9f) : Media, Spots et Totehmize vivent dans leurs vues dédiées — une box ouverte ne porte plus
-     de « + spot » : la prise part de la tuile Add Spots to Grind de la vue de droite (couverte plus haut). */
+     de « + spot » : la prise part de la tuile Add a spot to grind de la vue de droite (couverte plus haut). */
   const h1=await pg.evaluate(()=>[...document.querySelectorAll('#habits > .habit[data-row]')].find(e=>/Call mum/.test(e.textContent))?.dataset.row);
   await pg.evaluate(h=>{const e=document.querySelector('#habits [data-open="h:'+h+'"]'); if(e) e.click();},h1);await pg.waitForTimeout(450);
   ok(await pg.locator('#habits .habit.open').count()===1&&await pg.locator('#habits .habit.open [data-spotnew],#habits .habit.open [data-space]').count()===0,

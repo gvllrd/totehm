@@ -87,27 +87,20 @@ try{
     await pg.evaluate(()=>{window.__papierV31=document.getElementById('gate-logo');});
     assert.equal(await pg.locator('#lv-keys, #lvd-cta, #lvd .dc-sig').count(),0);
     assert.equal(await pg.getByText('Build your strategy',{exact:true}).count(),0);
-    assert(await pg.getByRole('button',{name:'Search',exact:true}).isVisible());
+    assert(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).isVisible());
     assert(await pg.locator('#lv-great.is-start .k2k').isVisible());
     const {largeur,...commandes}=await pg.evaluate(()=>{
       const rect=id=>document.getElementById(id).getBoundingClientRect();
-      const paper=rect('gate-logo'), select=rect('lv-search-k'), play=rect('lv-great'), tree=rect('lv-tree-home');
+      const paper=rect('gate-logo'), select=rect('lv-search-k'), play=rect('lv-great'), tourne=rect('lv-turn');
       const centre=r=>(r.left+r.right)/2;
       return {largeur:document.getElementById('gate-logo').offsetWidth,
         sousPapier:Math.min(select.top,play.top)>paper.bottom,
         symetrie:Math.abs(centre(select)+centre(play)-2*centre(paper))<2,
         niveau:Math.abs(select.top-play.top)<1,
-        tree:tree.height===0||(tree.top>Math.max(select.bottom,play.bottom)&&Math.abs(centre(tree)-centre(paper))<1),
-        auDessusDuManche:Math.max(select.bottom,play.bottom,tree.bottom)<rect('lvjoy').top};
+        retourner:tourne.height>0&&Math.abs(centre(tourne)-centre(paper))<2,
+        auDessusDuManche:Math.max(select.bottom,play.bottom,tourne.bottom)<rect('lvjoy').top};
     });
     assert(Object.values(commandes).every(Boolean),JSON.stringify(commandes));
-    if(!mobile){
-      await pg.locator('#lv-tree-home').click();
-      assert(await pg.locator('#lv-ram').isVisible());
-      assert.equal(await pg.evaluate(()=>localStorage.getItem('totehm_tree')),'1');
-      assert.equal(await pg.locator('#lv-tree-k').getAttribute('aria-pressed'),'true');
-      await pg.locator('#lv-tree-home').click();
-    }else assert(!(await pg.locator('#lv-tree-home').isVisible()));
     await photo(pg,'atterrissage-'+nom);
     const depart=await pg.locator('#gate-logo').boundingBox();
     await pg.locator('#lv-great').click();
@@ -292,7 +285,7 @@ try{
   await retourContinu(pg);
   await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.locator('#lv-search-k').click();
-  await pg.waitForFunction(()=>document.getElementById('lv-m-say').textContent.includes('Figher Club'));
+  await pg.waitForFunction(()=>document.getElementById('lv-m-say').textContent.includes('a TOTEHM opens the search'));
   assert(!await pg.locator('#srch.is-open').count());
   await pg.locator('#gate-enter').focus(); await pg.keyboard.press('ArrowLeft');
   await pg.waitForSelector('#srch.is-open.is-pret');

@@ -97,14 +97,13 @@ try{
       inerte:b0?b0.querySelectorAll('[data-open],[data-go],[data-zoom],[role],button,.loupe').length:-1,
       dessus:!!(b0&&r0&&b0.getBoundingClientRect().bottom<=r0.bottom&&b0.getBoundingClientRect().top>=r0.top),
       papier:[Math.round(ra.x+ra.width/2), Math.round(ra.y+ra.height/2), Math.round(ra.width)], W:innerWidth,
-      dock:document.body.classList.contains('papier-haut'), items:window.__totehm_sh().items,
+      mue:document.body.classList.contains('papier-mue')&&getComputedStyle(document.getElementById('gate-card')).opacity==='0', items:window.__totehm_sh().items,
       spots:[...document.querySelectorAll('#lv-sh .tl-n')].some(e=>/Call mum/.test(e.textContent||''))};});
   ok(g.n===2&&g.add&&g.carre&&g.vieux===0&&g.cols===(tel?3:5),
      nom+' · LA GRILLE : des tuiles CARRÉES ('+g.n+' médias + la tuile « + »), '+g.cols+' colonnes, plus aucun étage');
   ok(g.nom==='Run the hill'&&g.fond==='rgb(51, 51, 102)'&&/rgba\(0, 0, 0/.test(g.ombre)&&g.trait===1&&g.tw==='2px'&&g.dessus&&g.inerte===0,
      '20/10 · la box est CELLE DU TOTEHM (son rendu, sa peau navy, son filet de 2 px), posée DESSUS, surélevée, inerte ('+g.tw+')');
-  ok(g.dock&&Math.abs(g.papier[0]-Math.round(g.W/2))<=3&&g.papier[1]<90&&g.papier[2]<70,
-     'le TOTEHM est sorti du centre : en haut, centré, petit ('+g.papier.join('/')+')');
+  ok(g.mue&&g.add,'29/12 · le TOTEHM est devenu la touche Add a media : il a quitté le centre');
   ok(!g.spots&&g.items===2,'aucun spot dans la vue de gauche : ce sont MES médias ('+g.items+')');
   /* 21/10 bis — la PHOTO porte les douze trous du logo, aux mêmes places (comparées une à une à `#gl-bg`) ; la box n'est jamais découpée. */
   const pf=await pg.evaluate(()=>{const t=document.querySelector('#lv-sh .tl[data-i="0"]'), ph=t&&t.querySelector('.tl-ph'), bx=t&&t.querySelector('.tl-bx');

@@ -116,10 +116,10 @@ try{
   ok(parseFloat(c.creuxOp)>=.45,'la couleur d\'une intention vide se LIT ('+c.creuxOp+')');
   ok(!c.flou,'aucun flou (socle, ramifications)');
   ok(!c.partis.length,'plus de manette, plus de galaxie, plus de radar (balisage retiré) '+c.partis.join(','));
-  ok(c.cotes===2&&c.up==='My Spots'&&c.dn==='Get Higher'&&c.lf==='My Story'&&c.rt==='What I want'&&!c.mine,
+  ok(c.cotes===2&&c.up==='My Spots'&&c.dn==='What the Paper opens'&&c.lf==='My Story'&&c.rt==='What I want'&&!c.mine,
      'les quatre chevrons de navigation, sans retour à Mine sur son propre atterrissage');
-  ok(c.sigAbs&&c.connAbs&&c.actions===(tel?2:3)&&!c.bouche,
-    'le nom reste au verso et Tree et Greatness sont disponibles au centre');
+  ok(c.sigAbs&&c.connAbs&&c.actions===1&&!c.bouche,
+    'le nom et Tree restent au verso, Greatness est disponible au centre');
   await pg.screenshot({path:OUT+'/proc_centre_'+(tel?'tel':'ordi')+'.png'});
   await pg.click('#gate-enter');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:8000}).catch(()=>{});
   ok(await pg.evaluate(()=>!document.body.classList.contains('gate')),'la touche plus ouvre mon TOTEHM (la déconstruction)');
@@ -134,12 +134,12 @@ try{
   await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!document.body.classList.contains('ses-attente'));
   await pg.waitForTimeout(500);
   const a=await pg.evaluate(()=>{
-    const r=s=>document.querySelector(s).getBoundingClientRect(),P=r('#gate-asteroid'),J=r('#lvjoy'),C=r('#lv-c-acts'),H=r('#lv-slogan svg');
+    const r=s=>document.querySelector(s).getBoundingClientRect(),P=r('#gate-asteroid'),J=r('#lvjoy'),C=r('#lv-c-acts'),T=r('#lv-aux-keys');
     const croise=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
     return{papier:P.top>=20&&!croise(P,J),sansImage:!document.getElementById('lv-parental'),
       separes:!croise(C,J),dans:C.left>=0&&C.right<=innerWidth&&C.top>=0&&C.bottom<=innerHeight,
-      higher:innerWidth<700?Math.abs((H.left+H.right-P.left-P.right)/2)<3&&H.top>=P.bottom-2&&H.bottom<P.bottom+36:H.left>P.right-12&&H.top>P.bottom-20&&H.bottom<P.bottom+20};});
-  ok(a.papier&&a.sansImage&&a.separes&&a.dans&&a.higher,`visiteur ${vp.width}×${vp.height} : papier et pitch restent séparés de la manette, sans image ; Higher suit le bas du papier → `+JSON.stringify(a));
+      touches:T.top>=P.bottom&&Math.abs((T.left+T.right-P.left-P.right)/2)<3};});
+  ok(a.papier&&a.sansImage&&a.separes&&a.dans&&a.touches,`visiteur ${vp.width}×${vp.height} : papier, touches et manette restent séparés, sans image ; les trois touches suivent le bas du papier → `+JSON.stringify(a));
   ok(!erreurs(log).length,'atterrissage visiteur : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();
  }
 
@@ -192,17 +192,15 @@ try{
   ok(s.join(',')==='d,c,h,c,g,c,v,c','22/10 · le doigt est un manche : haut → mes spots, bas → Get Higher, gauche → mes stories, droite → mes visions : '+s.join(','));
   ok(!erreurs(log).length,'doigt : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 3 · EN BAS : Get Higher, puis Totehmize autour du Paper.
+ // ── 3 · EN BAS : ce que le Paper ouvre.
  for(const reduit of [false,true]){
   const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   if(reduit) await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
   await pg.locator('#lvn-dn').click();await vers(pg,'h');
-  const links=pg.locator('#lv-h a');
-  ok(await links.count()===4&&await links.nth(0).getAttribute('id')==='lv-get-higher'&&await links.nth(1).getAttribute('href')==='https://www.totehm.space/artwork'
-    &&await links.nth(2).getAttribute('href')==='https://www.higher.boutique/streetwear'
-    &&await links.nth(3).getAttribute('href')==='https://www.totehm.space/luxury',
-    '↓ Get Higher et Totehmize : Artwork, Streetwear et Hand-painting');
+  const links=pg.locator('#lv-acces a');
+  ok(JSON.stringify(await links.evaluateAll(l=>l.map(a=>a.getAttribute('href'))))===JSON.stringify(['https://www.higher.boutique/stoner','https://www.higher.boutique/','https://www.totehm.space/luxury','https://www.totehm.space/artwork','https://www.higher.boutique/gallery'])
+    &&await pg.locator('#lv-resell').isVisible(),'↓ les six accès du Paper, dans l’ordre');
   ok((await lv(pg)).ramifications.pistes===0,'le Tree se retire de la vue du bas');
   await pg.locator('#lvn-up').click();await vers(pg,'c');
   ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');
@@ -332,17 +330,13 @@ try{
   ok(gl.ram==='0'&&gl.run<30,'20/10 septies · arrivé : les méridiens ont quitté le globe (réseau à 0, plus longue ligne colorée '+gl.run+' px)');
   ok(!erreurs(log).length,'transformations : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 5 · EN BAS : le Paper et Higher de l’accueil rejoignent la composition.
+ // ── 5 · EN BAS : le Paper est devenu le badge Higher, en tête des accès.
  {const{pg,log}=await page(browser,{dir:'com',origin,tables,viewport:{width:390,height:844},hasTouch:true,rpc:{my_landing:LAND()}});
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');
   await pg.locator('#lvn-dn').click();await vers(pg,'h');
-  const b=await pg.evaluate(()=>{
-    const rect=id=>document.getElementById(id).getBoundingClientRect();
-    const meme=(i,j)=>{const a=rect(i),b=rect(j);return ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<2);};
-    return meme('lv-slogan','lv-higher-slot');
-  });
-  ok(b&&await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).getAttribute('href')==='https://www.higher.boutique/stoner',
-    '↓ Get Higher : la composition ouvre Stoner et Higher y est posé');
+  const b=await pg.evaluate(()=>getComputedStyle(document.getElementById('gate-card')).opacity==='0'&&document.getElementById('lv-ac-badge').getBoundingClientRect().width>40);
+  ok(b&&await pg.getByRole('link',{name:'Get Higher',exact:true}).getAttribute('href')==='https://www.higher.boutique/stoner',
+    '↓ Get Higher : la première ligne ouvre Stoner, son badge est le Paper transformé');
   await pg.screenshot({path:OUT+'/proc_get_higher.png'});
   await pg.locator('#lvn-up').click();await vers(pg,'c');
   ok(await pg.locator('#gate-enter').isVisible()&&!erreurs(log).length,'retour au Paper sans erreur');
@@ -367,19 +361,19 @@ try{
   ok(await pg.evaluate(()=>window.__totehm_cherche().ouvert&&document.activeElement.id==='mb-q')&&!g.ramifications.enCours,'MEMBERS : le verso en recherche, la saisie est là, sans animation');
   ok(!erreurs(log).length,'mouvement réduit : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
- // ── 8 · AU CHARGEMENT : le badge [Higher] n'apparaît jamais au coin ──
+ // ── 8 · AU CHARGEMENT : aucune touche de l'accueil n'apparaît au coin ──
  for(const vp of [{width:390,height:844},{width:1280,height:800}]){
   const{pg,log}=await page(browser,{dir:'com',origin,tables,rpc:{my_landing:LAND()},viewport:vp,
     network:async url=>{ if(url.host==='esm.sh') await new Promise(r=>setTimeout(r,1500)); return null; }});
   await pg.addInitScript(()=>{window.__coin=0;const t0=performance.now();
-    const f=()=>{const e=document.getElementById('lv-slogan');
-      if(e){const r=e.querySelector('svg').getBoundingClientRect(),cs=getComputedStyle(e);
+    const f=()=>{const e=document.getElementById('lv-aux-keys');
+      if(e){const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
         if(cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0&&r.left<20&&r.top<20)window.__coin++;}
       if(performance.now()-t0<3000)requestAnimationFrame(f);};requestAnimationFrame(f);});
   /* 26/11 : l'arbre part ÉTEINT (Wah) — ce test MESURE son dessin, il l'allume donc. */
   await pg.addInitScript(()=>{ try{ localStorage.setItem('totehm_tree','1'); }catch(_){} });
   await pg.goto(origin+'/totehm');await pg.waitForTimeout(3200);
-  ok(await pg.evaluate(()=>window.__coin)===0,'module retardé de 1,5 s ('+vp.width+' px) : le badge [Higher] jamais au coin');
+  ok(await pg.evaluate(()=>window.__coin)===0,'module retardé de 1,5 s ('+vp.width+' px) : aucune touche au coin');
   ok(!erreurs(log).length,'chargement lent : aucune erreur '+erreurs(log).join(' | '));await pg.context().close();}
 
 }finally{await browser.close();}

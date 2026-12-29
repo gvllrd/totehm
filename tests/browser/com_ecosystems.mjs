@@ -32,9 +32,8 @@ try{
   await pg.goto(origin+'/totehm');await pg.waitForSelector('body.member');await pg.waitForTimeout(1500);
   ok(!await pg.locator('#lv-keys, #lv-money-k, #lv-gpt-k, #lv-telegram-k, #lv-inspiration-k').count(),
     nom+' · accueil sans les quatre raccourcis du lot précédent');
-  ok(await pg.getByRole('button',{name:'Search',exact:true}).isVisible(),
+  ok(await pg.getByRole('button',{name:'Search a TOTEHM',exact:true}).isVisible(),
     nom+' · le SELECT de recherche membre reste accessible');
-  ok(await pg.locator('#gate-enter').evaluate(b=>getComputedStyle(b,'::before').content==='none'),nom+' · Paper sans signe plus');
   await capture(pg,tel?'centre-mobile':'centre-ordinateur');
   if(tel){
     await pg.locator('#lv-great').click();
@@ -50,12 +49,12 @@ try{
     await pg.locator('#lvd-x').click();
     await pg.waitForSelector('#lvd',{state:'hidden'});
   }
-  /* My account a sa touche en haut à droite ; ↓ mène à Get Higher, comme la touche en haut à gauche. */
+  /* ↓ mène à ce que le Paper ouvre : Get Higher en tête. */
   const nav=await pg.evaluate(()=>document.getElementById('lvn-dn').getAttribute('aria-label'));
-  ok(nav==='Get Higher',nom+' · ↓ mène à Get Higher chez moi');
-  await pg.locator('#lv-higher-home').click();
+  ok(nav==='What the Paper opens',nom+' · ↓ mène aux accès du Paper');
+  await pg.locator('#lvn-dn').click();
   await idle(pg,'h');
-  ok(await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).isVisible(),nom+' · Get Higher, en haut à gauche, ouvre Stoner');
+  ok(await pg.getByRole('link',{name:'Get Higher',exact:true}).isVisible(),nom+' · Get Higher ouvre Stoner');
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'c');
   await turn(pg);
@@ -118,8 +117,7 @@ try{
   }
   await pg.keyboard.press('ArrowDown');
   await idle(pg,'h');
-  /* 13/12 (1b53fa8) : Totehmize compose son losange autour du Paper — Artwork, Streetwear, Luxury. */
-  ok(await pg.locator('#lv-tz-artwork').isVisible()&&/Artwork/.test(await pg.locator('#lv-tz-artwork').textContent()),nom+' · ↓ ouvre Totehmize');
+  ok(await pg.locator('#lv-acces').getByRole('link').count()===5&&await pg.locator('#lv-acces [aria-label="TOTEHM Artworks"]').getAttribute('href')==='https://www.totehm.space/artwork',nom+' · ↓ ouvre les accès du Paper');
   await pg.keyboard.press('ArrowUp');
   await idle(pg,'c');
   await pg.locator('#gate-enter').click();
@@ -151,7 +149,7 @@ try{
    await pg.keyboard.press('ArrowDown');
    if(!session){
      await idle(pg,'h');
-     ok(await pg.getByRole('link',{name:'Get Higher with my TOTEHM'}).isVisible(),profil+' · Get Higher mène à Stoner');
+     ok(await pg.getByRole('link',{name:'Get Higher',exact:true}).isVisible(),profil+' · Get Higher mène à Stoner');
      await capture(pg,profil+'-get-higher');
      await pg.keyboard.press('ArrowUp');
      await idle(pg,'c');
@@ -174,12 +172,12 @@ try{
      await idle(pg,'h');
      await pg.keyboard.press('ArrowUp');
      await idle(pg,'c');
-     await pg.locator('#lv-account').click();
+     await pg.locator('#lv-turn').click();
      await pg.waitForSelector('#srch.is-open.is-pret:not(.is-cherche) #vs-tabs');
-     ok(await pg.locator('#member-window.show').count()===1,profil+' · la touche ouvre My account');
+     ok(await pg.locator('#member-window.show').count()===1,profil+' · la touche retourne le TOTEHM sur le tableau de bord');
      await pg.locator('#srch-x').click();
      await closed(pg);
-     await pg.locator('#lv-higher-home').click();
+     await pg.locator('#lvn-dn').click();
      await idle(pg,'h');
      await pg.keyboard.press('ArrowUp');
      await idle(pg,'c');

@@ -25,23 +25,24 @@ try{
       network:async u=>u.origin===SB&&u.pathname.endsWith('/settings')?json({external:{anonymous_users:false,email:true}}):null});
     await pg.goto(origin+'/totehm');
     await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='c'&&!document.body.classList.contains('ses-attente'));
-    const base=await measure(pg);
+    /* Au repos, le Paper est grand ; la porte ouverte, il monte et rétrécit, et cette place-là ne bouge plus. */
+    const base=await measure(pg); let porte=null;
     for(let i=0;i<4;i++){
       await pg.click('#gate-enter');await pg.waitForFunction(()=>document.body.classList.contains('is-door')&&document.activeElement?.id==='mw-tname');
       await pg.waitForTimeout(500);
-      const full=await measure(pg);
-      ok(same(base,full)&&!full.scroll&&full.doorTop>=base.y+base.size/2&&full.doorBottom<=viewport.height&&full.left>=0&&full.right<=viewport.width,
+      const full=await measure(pg); porte??=full;
+      ok(same(porte,full)&&full.y<base.y&&full.size<=base.size&&!full.scroll&&full.doorTop>=full.y+full.size/2&&full.doorBottom<=viewport.height&&full.left>=0&&full.right<=viewport.width,
         viewport.width+'×'+viewport.height+' cycle '+i+' : ancre immobile, porte sous le Paper et à l’écran '+JSON.stringify(full));
       // Chrome/iOS peuvent réduire le viewport visible ; conserver l'ancre tant qu'une saisie reste possible.
       const shortH=viewport.height===844?430:Math.max(350,Math.round(viewport.height*.65));
       await pg.setViewportSize({width:viewport.width,height:shortH});await pg.waitForTimeout(150);
       const short=await measure(pg);
-      ok(Math.abs(short.x-base.x)<=1&&Math.abs(short.size-base.size)<=1&&!short.scroll&&short.doorBottom<=shortH&&short.focusVisible,
+      ok(Math.abs(short.x-porte.x)<=1&&Math.abs(short.size-porte.size)<=1&&!short.scroll&&short.doorBottom<=shortH&&short.focusVisible,
         'clavier : champ accessible, Paper centré et taille intacte '+JSON.stringify(short));
-      if(viewport.height===844)ok(same(base,short),'clavier 430 px : mêmes coordonnées exactes du Paper');
+      if(viewport.height===844)ok(same(porte,short),'clavier 430 px : mêmes coordonnées exactes du Paper');
       await pg.setViewportSize(viewport);await pg.waitForTimeout(150);
       const after=await measure(pg);
-      ok(same(base,after)&&after.joy==='visible'&&!after.compact&&!after.scroll,'clavier retiré : Paper et manche au repos');
+      ok(same(porte,after)&&after.joy==='visible'&&!after.compact&&!after.scroll,'clavier retiré : Paper et manche au repos');
       if(OUT&&i===0)await pg.screenshot({path:OUT+'/porte-'+viewport.width+'.png'});
       await pg.keyboard.press('Escape');await pg.waitForFunction(()=>!document.body.classList.contains('is-door'));
       await pg.waitForTimeout(500);

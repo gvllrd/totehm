@@ -6,7 +6,7 @@ Supabase a enregistré la migration du losange sous `20261216125037`. La fonctio
 
 ## Parcours
 
-La vue haute de totehm.com projette autour du Paper animé trois visuels détourés. Artwork est au-dessus, Streetwear et Luxury de part et d’autre sous le centre. La touche i TOTEHM ouvre le comparatif, explique le Paper de 300 € et donne le lien de collection. Le recto et le verso du S149 se retournent dans le même aperçu.
+La vue du bas de totehm.com liste les accès du TOTEHM Paper : Higher boutique, TOTEHM Luxury et TOTEHM Artworks y mènent chacun à leur site, où le membre choisit sa box. Le comparatif, le Paper de 300 € et la collection se lisent sur `totehm.com/paper` et sur les sites de destination.
 
 | Branche | Signature | Destination | Budget artistique dès | Point de départ |
 |---|---|---|---:|---|

@@ -96,12 +96,13 @@ try{
   const up=log.upload.find(r=>r.method==='POST'&&r.path==='element-media/'+add?.body.p_path);
   ok(!!up&&/\/m-[0-9a-f-]{36}\.jpg$/.test(up.path)&&add.body.p_ref==='v2'&&add.body.p_name==='shot.png',
     nom+' · Save media rattache le fichier à la dernière box choisie');
-  /* 23/11 (Wah) : le petit TOTEHM docké en haut OUVRE LE TOTEHM (seul [Refine] ouvre le filtre) */
   const loupes=await pg.evaluate(()=>[document.querySelectorAll('#lv-sh-f .tl-bx .loupe[data-vz]').length,document.querySelectorAll('#lv-sh-f .tl-bx').length]);
   ok(loupes[1]>0&&loupes[0]===loupes[1],nom+' · chaque box héritée de la grille porte sa loupe ('+loupes.join('/')+')');
-  await pg.click('#gate-asteroid');await pg.waitForFunction(()=>!document.body.classList.contains('gate'),null,{timeout:9000}).catch(()=>{});
-  const d=await pg.evaluate(()=>({vue:window.__totehm_lv().vue,deploye:!document.body.classList.contains('gate'),filtre:!document.getElementById('lv-sh-sf').hidden,cls:document.body.className,refus:window.__totehm_lv().dernierRefus}));
-  ok(d.vue==='c'&&d.deploye&&!d.filtre,nom+' · le petit TOTEHM en haut : retour au centre et le TOTEHM se déploie, pas de filtre → '+JSON.stringify(d));
+  /* Le TOTEHM est devenu la touche Add a media : aucun petit Paper ne reste posé en haut ; la flèche le ramène au centre. */
+  ok(await pg.locator('#gate-card').evaluate(e=>getComputedStyle(e).opacity)==='0'&&await pg.locator('#lv-sh-f .tl-add').isVisible(),
+    nom+' · dans la vue, le TOTEHM est la touche qui ajoute');
+  await pg.click('#lvn-lf');await pg.waitForFunction(()=>window.__totehm_lv().vue==='c'&&!window.__totehm_lv().bouge);
+  ok(await pg.locator('#gate-card').evaluate(e=>getComputedStyle(e).opacity)==='1',nom+' · retour au centre : le TOTEHM est là');
   ok(!log.errors.filter(e=>e.startsWith('pageerror')).length,nom+' · aucune erreur');
   await pg.context().close();
  }

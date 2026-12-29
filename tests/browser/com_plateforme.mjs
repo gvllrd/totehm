@@ -26,15 +26,15 @@ try{
  /* ── 1 · l'atterrissage : moins de mots, le nom sur le papier, la croix, le trackpad ── */
  { const { pg, log } = await page(browser, { dir:'com', origin, tables, rpc, viewport:{ width:1280, height:800 } });
    await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(900);
-   const c = await pg.evaluate(() => ({ why:!!document.getElementById('lv-why'), strat:/strategy/i.test(document.getElementById('lv-slogan').textContent),
+   const c = await pg.evaluate(() => ({ why:!!document.getElementById('lv-why'), strat:/strategy/i.test(document.getElementById('gate').textContent),
      /* 16/10 : le nom a quitté le recto du papier — il vit EN HAUT, au centre, en petit, et il n'en bouge jamais. */
      connAbs:!document.getElementById('conn-bar'),
      sigInPaper:!document.getElementById('ast-sig'), nameBtn:getComputedStyle(document.getElementById('name-btn')).display,
      thp:!!document.getElementById('lv-thp-say'), tag:!!document.getElementById('lv-b-tag'), build:window.__totehm_lv().build,
-     actions:[...document.querySelectorAll('#lv-aux-keys .k2r, #lv-tree-home')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')||b.textContent.trim()) }));
+     actions:[...document.querySelectorAll('#lv-aux-keys button')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')||b.textContent.trim()) }));
    ok(!c.why && !c.strat && !c.thp && !c.tag, 'COM : plus de « [Higher] STRATEGY », de phrase sous lui, de texte du THP ni de slogan TotehmSM');
-   /* 11/12 (8a91645) : `#lv-keys` n'existe plus ; sous le Paper, Search à gauche, Greatness à droite, Tree dessous. */
-   ok(c.actions.join('|')==='Search|Discover your greatness|Tree', 'Search, Greatness et Tree sont les touches de l’accueil du membre → '+c.actions.join('|'));
+   /* Sous le Paper : Search à gauche, Retourner au milieu, Greatness à droite. */
+   ok(c.actions.join('|')==='Search a TOTEHM|Turn it over · my dashboard|Discover your greatness', 'trois touches sur l’accueil du membre → '+c.actions.join('|'));
    ok(c.connAbs && c.sigInPaper && c.nameBtn === 'none', 'le nom du Totehm ne vit QUE sur la face verso (18/10) — ni en haut de l\'atterrissage, ni sur le recto du papier');
    ok(/^20\d\d-\d\d-\d\d-[a-z0-9-]+$/.test(c.build), 'BUILD de la page (une date, puis le lot) : ' + c.build);   // il change à chaque lot : on vérifie sa forme, pas sa valeur
    await pg.screenshot({ path:OUT + '/plateforme_centre.png' });
@@ -50,14 +50,14 @@ try{
    ok(!erreurs(log).length, 'atterrissage : aucune erreur ' + erreurs(log).join(' | '));
    await pg.context().close(); }
 
- /* ── 2 · 12/12 : un spot s'annonce depuis la vue de droite (Add Spots to Grind), sur place — la box ne porte plus ses spots ── */
+ /* ── 2 · 12/12 : un spot s'annonce depuis la vue de droite (Add a spot to grind), sur place — la box ne porte plus ses spots ── */
  { const { pg, log } = await page(browser, { dir:'com', origin, tables, rpc, viewport:{ width:390, height:844 }, hasTouch:true,
      functions:{ 'create-bunny-upload':{ available:false }, 'sso-mint':{ code:'x'.repeat(64) } } });
    await pg.emulateMedia({ reducedMotion:'reduce' });
    await pg.goto(origin + '/totehm'); await pg.waitForSelector('body.member'); await pg.waitForTimeout(600);
    const url0 = pg.url();
    await pg.click('#lvn-up'); await pg.waitForFunction(() => window.__totehm_lv().vue === 'd' && !window.__totehm_lv().bouge, null, { timeout:12000 });
-   await pg.getByRole('button', { name:'Add Spots to Grind', exact:true }).click();
+   await pg.getByRole('button', { name:'Add a spot to grind', exact:true }).click();
    await pg.waitForFunction(() => !document.getElementById('rdr-new').hidden, null, { timeout:12000 });
    const sn = await pg.evaluate(() => ({ vue:window.__totehm_lv().vue, xo:window.__totehm_xo().actif,
      ancien:!!document.querySelector('[data-sn],[data-spotgo]'), prise:window.__totehm_nspot() }));
