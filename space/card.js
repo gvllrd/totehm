@@ -114,7 +114,7 @@ const examples27={
    ['Artist','Painting','On the Road','An artist turns it into an original work.',[['Artist','Emmanuelle Levesque'],['Technique','Oil on canvas']]],
    ['Signature','Signature','Your name in brass','Engraved on the plaque, it leads back to your words.',[['Name','0.road'],['Plaque','Laser-engraved brass']]],
    ['Gallery','Room','The first viewing','You see it for the first time at the artist’s gallery.',[['Setting','Lisbon · Illustration']]],
-   ['Yours','Artwork','One of one','You approve the quote before the artist begins.',[['Artwork','From €900'],['TOTEHM Paper','€300 · Required']]]
+   ['Yours','Artwork','One of one','You approve the quote before the artist begins.',[['Artwork','From €900'],['TOTEHM Paper','€500 · Required']]]
   ]
  },
  bag:{
@@ -126,7 +126,7 @@ const examples27={
    ['Artist','Paint','Painted by hand','The hours Wah lost to scrolling, across the flap.',[['Artist reference','Anastasia Vandycheva'],['Technique','Hand-painted acrylic']]],
    ['Signature','Signature','Your name in leather','Engraved on the label, it leads back to your words.',[['Name','0.timekiller'],['Label','Laser-engraved terracotta leather']]],
    ['Gallery','Room','Back at the gallery','You collect your piece where you left it.',[['Setting','Lisbon · Illustration']]],
-   ['Yours','After','One of one','You approve the quote before the artist begins.',[['Hand-painting','From €700'],['TOTEHM Paper','€300 · Required']]]
+   ['Yours','After','One of one','You approve the quote before the artist begins.',[['Hand-painting','From €700'],['TOTEHM Paper','€500 · Required']]]
   ]
  },
  street:{
@@ -136,7 +136,7 @@ const examples27={
    ['Style','Portrait','A portrait of hope','Choose a style. Higher selects one of seven AI-assisted illustrations.',[['Style','Monochrome portrait'],['Selection','Higher']]],
    ['Print','Back','Worn on the back','The illustration is printed on your Totehm Cloth.',[['Garment','Champion S149'],['Placement','Back panel']]],
    ['Signature','Signature','Your name on the patch','Anyone who reads it can decode your words.',[['Name','0.hope'],['Patch','Perforated navy label']]],
-   ['Yours','Front','Higher over the heart','Choose your Cloth and make it yours.',[['Collection','Champion 2026'],['Planned edition','700 pieces'],['TOTEHM Paper','€300 · Required']]]
+   ['Yours','Front','Higher over the heart','Choose your Cloth and make it yours.',[['Collection','Champion 2026'],['Planned edition','700 pieces'],['TOTEHM Paper','€500 · Required']]]
   ]
  }
 };

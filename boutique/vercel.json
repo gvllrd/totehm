@@ -56,16 +56,16 @@
   ],
   "rewrites": [
     {
-      "source": "/streetwear",
-      "destination": "/"
+      "source": "/cloths",
+      "destination": "/streetwear"
     },
     {
       "source": "/luxury",
-      "destination": "/"
+      "destination": "/streetwear"
     },
     {
       "source": "/greatness",
-      "destination": "/"
+      "destination": "/streetwear"
     },
     {
       "source": "/new-york",
@@ -110,6 +110,72 @@
     {
       "source": "/gallery",
       "destination": "/new-york",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "decode" }],
+      "destination": "/cloths",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "requests" }],
+      "destination": "/cloths",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "request_payment" }],
+      "destination": "/cloths",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "mode", "value": "luxury" }],
+      "destination": "/luxury",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "mode", "value": "(?:streetwear|totehmize)" }],
+      "destination": "/streetwear",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "request" }],
+      "destination": "/streetwear",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "wear" }],
+      "destination": "/streetwear",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "project" }],
+      "destination": "/streetwear",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "paid" }],
+      "destination": "/streetwear",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "cancel" }],
+      "destination": "/streetwear",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "(?:box|media|spot|collection)" }],
+      "destination": "/streetwear",
       "permanent": false
     },
     {

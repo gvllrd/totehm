@@ -575,7 +575,7 @@ const TOTEHM_ORDER=(()=>{
     async function rights(){
       const status=P.review.querySelector('[data-right]'),due=P.review.querySelector('[data-due]'),way=P.review.querySelector('[data-paper]'),run=++rightsRun;
       const say=(state,words='',ask='')=>{due.dataset.due=state;status.textContent=words;way.hidden=state==='owned'||state==='unknown';way.className=state==='missing'?'cta':'quiet';action.hidden=state==='missing';action.textContent=ask||'Send my request';
-        due.lastElementChild.textContent=state==='owned'?'Your TOTEHM Paper opens this request.':'The TOTEHM Paper gives you the right to ask an artist to interpret your '+OWN+'. €300, paid once.';};
+        due.lastElementChild.textContent=state==='owned'?'Your TOTEHM Paper opens this request.':'The TOTEHM Paper gives you the right to ask an artist to interpret your '+OWN+'. €500, paid once.';};
       if(!uid){say('guest','Connect to send your request. Your answers stay here.','Connect with my TOTEHM');return false;}
       const {data:paper,error}=await sb.rpc('paper_status');
       if(run!==rightsRun)return null;

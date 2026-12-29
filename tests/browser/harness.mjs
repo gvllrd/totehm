@@ -49,6 +49,14 @@ function interne(dir, f){
   }
   return null;
 }
+/* Les redirections CONDITIONNELLES par la requête (`has` de type `query`), comme Vercel : l'arrivée de higher.boutique rend
+   ses anciennes adresses (`/?mode=…`, `/?decode=…`) à l'atelier et aux Cloths, la requête intacte. */
+function redirection(dir, url){
+  let rd = []; try{ rd = JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'vercel.json'), 'utf8')).redirects || []; }catch(_){ return null; }
+  const r = rd.find(r => r.source === url.pathname && r.has?.length && r.has.every(h => h.type === 'query' && url.searchParams.has(h.key) &&
+    (!h.value || new RegExp('^(?:' + h.value + ')$').test(url.searchParams.get(h.key)))));
+  return r ? r.destination + url.search : null;
+}
 export async function page(browser, { dir, origin, rpc = {}, tables = {}, functions = {}, network = null, session = true, totehmPaper = false, viewport = { width:390, height:844 }, geo = { latitude:38.7223, longitude:-9.1393 }, hasTouch = false, deviceScaleFactor = 1, ecosystem = false, sessionOrigins = null, recordVideo }){
   const ctx = await browser.newContext({ viewport, deviceScaleFactor, permissions:['geolocation','camera','microphone'], geolocation: geo, hasTouch, recordVideo });
   const log = { rpc:[], upload:[], functions:[], network:[], tiles:0, other:[], errors:[] };
@@ -103,6 +111,7 @@ export async function page(browser, { dir, origin, rpc = {}, tables = {}, functi
         if(!totehmPaper)return route.fulfill({status:403,body:''});
         return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(ROOT,'space/api/_origin-world.mjs'))});
       }
+      const vers = redirection(site, url); if(vers) return route.fulfill({ status:200, contentType:'text/html', body:'<script>location.replace('+JSON.stringify(vers)+'+location.hash)</script>' });   /* une vraie 307 sortirait du harnais */
       let f = decodeURIComponent(url.pathname), d = site;
       /* 12/10 — les réécritures EXTERNES du vercel.json du domaine (totehm.com sert SPACE et le Club
          sous /x/…) : on sert le fichier du domaine visé, comme Vercel. */

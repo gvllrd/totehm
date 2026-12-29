@@ -31,7 +31,7 @@ begin
   perform pg_temp.check_paper(not has_function_privilege('authenticated','public.paper_reserve(uuid,uuid,boolean,text)','execute'), 'transactions only service role');
   perform pg_temp.check_paper(not has_function_privilege('service_role','public.art_primary_reserve(text,uuid)','execute'), 'new independent artwork reservations retired');
   perform pg_temp.check_paper(not has_function_privilege('authenticated','public._paper_previous_art_list(uuid,integer)','execute'), 'old listing path closed to API');
-  perform pg_temp.check_paper((public.paper_quote()->>'amount')::int = 30000 and
+  perform pg_temp.check_paper((public.paper_quote()->>'amount')::int = 50000 and
     public.paper_quote()->>'currency' = 'eur' and (public.paper_quote()->>'left')::int = 776992, 'one EUR300 catalog with historical high-water mark');
   perform pg_temp.check_paper(exists (select 1 from public.market_incidents where kind='paper_inventory_reconciliation'),
     'counter discrepancy preserved and recorded');
@@ -69,17 +69,17 @@ begin
   perform pg_temp.check_paper(not public.paper_bind_checkout(r,'cs_wrong'), 'cannot rebind reservation');
   perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad','cs_test_primary','pi_bad',r,b,'primary',29999,'eur',true)
     @> '{"ok":false,"why":"paper_payment_mismatch"}','wrong amount rejected');
-  perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad_currency','cs_test_primary','pi_bad',r,b,'primary',30000,'usd',true)
+  perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad_currency','cs_test_primary','pi_bad',r,b,'primary',50000,'usd',true)
     @> '{"ok":false}','wrong currency rejected');
-  perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad_mode','cs_test_primary','pi_bad',r,b,'primary',30000,'eur',false)
+  perform pg_temp.check_paper(public.paper_payment_confirm('evt_bad_mode','cs_test_primary','pi_bad',r,b,'primary',50000,'eur',false)
     @> '{"ok":false}','wrong Stripe mode rejected');
-  f := public.paper_payment_confirm('evt_primary','cs_test_primary','pi_primary',r,b,'primary',30000,'eur',true);
+  f := public.paper_payment_confirm('evt_primary','cs_test_primary','pi_primary',r,b,'primary',50000,'eur',true);
   perform pg_temp.check_paper(f @> '{"ok":true,"edition":9,"new":true}', 'successful payment allocates next safe number');
   perform pg_temp.check_paper(exists (select 1 from public.art_transfers where stripe_session='cs_test_primary'
     and paper_consent_version=consent_version and paper_consent_at is not null), 'immutable primary transaction preserves versioned consent');
   perform pg_temp.check_paper(public._paper_status(b) @> '{"stoner":true,"art_experiences":true,"totehmize":true}',
     'primary settles all Paper entitlements');
-  x := public.paper_payment_confirm('evt_primary_dupe','cs_test_primary','pi_primary',r,b,'primary',30000,'eur',true);
+  x := public.paper_payment_confirm('evt_primary_dupe','cs_test_primary','pi_primary',r,b,'primary',50000,'eur',true);
   perform pg_temp.check_paper(x @> '{"ok":true,"new":false}', 'a different event cannot settle the same session twice');
 
   listing := (f->>'edition_id')::uuid;
@@ -127,9 +127,9 @@ begin
 
   r := (public.paper_reserve(b, null, true, consent_version)->>'reservation')::uuid;
   perform pg_temp.check_paper(public.paper_bind_checkout(r,'cs_pre_refund'), 'new reservation after transfer');
-  perform public.paper_payment_risk('evt_pre_refund',14,'pi_pre_refund',r,30000,'paper_refund',true);
+  perform public.paper_payment_risk('evt_pre_refund',14,'pi_pre_refund',r,50000,'paper_refund',true);
   perform pg_temp.check_paper(public.paper_payment_confirm('evt_late_paid','cs_pre_refund','pi_pre_refund',r,b,
-    'primary',30000,'eur',true) @> '{"ok":false}', 'refund before delayed paid event cannot mint');
+    'primary',50000,'eur',true) @> '{"ok":false}', 'refund before delayed paid event cannot mint');
 end
 $$;
 

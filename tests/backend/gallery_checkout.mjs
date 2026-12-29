@@ -36,7 +36,7 @@ async function call(name, body, options = {}) {
     },
     async rpc(name, args) {
       calls.push({name,args});
-      if(name === 'paper_quote') return {data:{amount:30000,currency:'eur',left:776992,primary_open:false}};
+      if(name === 'paper_quote') return {data:{amount:50000,currency:'eur',left:776992,primary_open:false}};
       if(name === '_paper_status') return {data:{stoner:!!options.owned,owned:false}};
       if(options.denied && name.endsWith('_reserve')) return {data:{ok:false,why:'thp_required'}};
       return {data:reservation};
@@ -45,7 +45,7 @@ async function call(name, body, options = {}) {
   };
   async function paperCheckout(_, buyer, editionId, consentVersion, returnSite) {
     calls.push({name:'paperCheckout', args:{buyer, editionId, consentVersion, returnSite}});
-    return {body:{url:'https://checkout.synthetic.invalid/paper',amount:30000,currency:'eur'},status:200};
+    return {body:{url:'https://checkout.synthetic.invalid/paper',amount:50000,currency:'eur'},status:200};
   }
   class Stripe {
     checkout = {sessions:{create:async data=>{
@@ -73,10 +73,10 @@ async function call(name, body, options = {}) {
 
 const verify = (condition, message) => { assert.ok(condition,message); passed++; };
 let r = await call('higher-checkout',{quote:true},{noAuth:true});
-verify(r.body.amount === 30000 && r.body.currency === 'eur' && r.body.left === 776992 &&
+verify(r.body.amount === 50000 && r.body.currency === 'eur' && r.body.left === 776992 &&
   r.body.primary_open === false && r.sessions.length === 0,'anonymous quote is server-priced and reports staged checkout');
 r = await call('higher-checkout',{waiver:true,consent_version:'paper-immediate-access-2026-12-12',price_cents:1});
-verify(r.status === 200 && r.body.amount === 30000 && r.calls[0].name === 'paperCheckout' &&
+verify(r.status === 200 && r.body.amount === 50000 && r.calls[0].name === 'paperCheckout' &&
   r.calls[0].args.buyer === 'synthetic-user' && r.calls[0].args.editionId === null && r.calls[0].args.consentVersion === 'paper-immediate-access-2026-12-12',
   'primary Paper uses the authenticated member and the shared checkout');
 for(const [from, back] of [[origins.SITE_BOUT, origins.SITE_BOUT], ['https://higher.boutique', origins.SITE_BOUT], [SPACE, SPACE], ['https://elsewhere.invalid', SPACE]]) {

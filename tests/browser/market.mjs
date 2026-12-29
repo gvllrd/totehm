@@ -42,7 +42,7 @@ try{
 const { pg, ctx, log } = await page(browser, { dir:'space', origin:'https://www.totehm.space', rpc });
 const fnBodies = [];
 await ctx.route('https://abujjbkbbiumxrokozph.supabase.co/functions/v1/**', r => { fnBodies.push({ fn: r.request().url().split('/v1/')[1], body: JSON.parse(r.request().postData() || '{}') });
-  const body = fnBodies.at(-1).body.quote ? {amount:30000,currency:'eur',left:776994,primary_open:true,resale_open:paperResaleOpen} : {url:'https://checkout.stripe.test/s'};
+  const body = fnBodies.at(-1).body.quote ? {amount:50000,currency:'eur',left:776994,primary_open:true,resale_open:paperResaleOpen} : {url:'https://checkout.stripe.test/s'};
   r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify(body) }); });
 await ctx.route('https://checkout.stripe.test/**', r => r.fulfill({ status:200, contentType:'text/html', body:'<h1>stripe</h1>' }));
 await pg.goto('https://www.totehm.space/market');
@@ -50,7 +50,7 @@ await pg.waitForFunction(() => window.__totehm_market && window.__totehm_market(
 let d = await pg.evaluate(() => window.__totehm_market());
 const checkoutCalls = () => fnBodies.filter(f => !f.body.quote);
 ok(!!d.build && d.collections === 3, 'market loads 3 collections');
-ok(/for resale/.test(await pg.textContent('#view')) && /€300/.test(await pg.textContent('#view')), 'resale shelf + Paper at €300 from the server');
+ok(/for resale/.test(await pg.textContent('#view')) && /€500/.test(await pg.textContent('#view')), 'resale shelf + Paper at €500 from the server');
 await pg.screenshot({ path: OUT + '/market.png', fullPage:false });
 await pg.click('[data-tab="collections"]');
 ok(/TOTEHMPAPER/.test(await pg.textContent('#view')) && /7%/.test(await pg.textContent('#view')), 'collections tab: royalty 7%');
@@ -71,7 +71,7 @@ await pg.waitForSelector('#sh h2');
 ok(/Quantum 01/.test(await pg.textContent('#sh h2')) && await pg.locator('[data-buy],#wv').count() === 0, 'Quantum artwork remains viewable without a primary checkout');
 await pg.goto('https://www.totehm.space/market?art=totehmpaper');
 await pg.waitForSelector('#sh h2');
-ok((await pg.textContent('#sh h2')).trim() === 'TOTEHM Paper' && /€300/.test(await pg.textContent('#sh')), 'Paper detail has the canonical server price');
+ok((await pg.textContent('#sh h2')).trim() === 'TOTEHM Paper' && /€500/.test(await pg.textContent('#sh')), 'Paper detail has the canonical server price');
 ok(await pg.getByRole('link',{name:'Get a TOTEHM Paper'}).getAttribute('href') === '/paper' && await pg.locator('[data-buy]').count() === 0, 'Market delegates primary Paper checkout to the canonical mobile route');
 ok(/currently closed/.test(await pg.textContent('#sh')) && checkoutCalls().length === 1 && await pg.locator('[data-resale]').count()===0, 'Paper resale remains closed while historical non-Paper resale remains available');
 thpConfirmed = false;

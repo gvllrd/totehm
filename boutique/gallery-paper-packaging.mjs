@@ -50,7 +50,7 @@ export function createPaperPackaging({paperMaterial,badgeMaterial,signatureMater
  const rear=-halfDepth-edgeWidth/2-width*.002;
  if(badgeMaterial)sheet(badgeMaterial,[0,0,rear],[width*140/180,width*140/540],'Native Higher on the premium case reverse').rotation.y=Math.PI;
  if(signatureMaterial){
-  const signature=sheet(signatureMaterial,[-width*58/180,-width*51/180,rear],[width*48/180,width*62/180],'Wah’s original signature on the reverse');
+  const signature=sheet(signatureMaterial,[-width*58/180,-width*51/180,rear],[width*48/180,width*62/180],'The original signature of wahigher on the reverse');
   signature.rotation.y=Math.PI;signature.renderOrder=5;
  }
  // These match .b-front and its diagonal ::before highlight. They avoid a

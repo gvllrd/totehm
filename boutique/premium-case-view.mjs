@@ -4,7 +4,7 @@ import {addObjectLighting,createObjectLiftMotion,modelShotRotation,premiumCaseSh
 
 export function mountPremiumCase(host,{embedded=false,turnButton,interactive=true,fitHost=false}={}){
  const canvas=document.createElement('canvas');canvas.id='premium-case-canvas';canvas.setAttribute('role','img');
- canvas.setAttribute('aria-label','The original TotehmPaper in its premium glass case, signed by Wah on the reverse');
+ canvas.setAttribute('aria-label','The original TotehmPaper in its premium glass case, signed by wahigher on the reverse');
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
  let size=[innerWidth,innerHeight],lift=null;

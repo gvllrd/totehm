@@ -358,7 +358,7 @@ Object.assign(suites, {
   /* P — le TOTEHM Paper ferme le parcours : il se découvre sur totehm.com, se vend sur higher.boutique, et la demande attend, entière, au retour */
   async P(size) {
     const pay = 'https://www.totehm.com/paper?for=', shop = 'https://www.higher.boutique/paper', stripe = 'https://checkout.stripe.com/c/pay/cs_test_fixture', rows = [];
-    const sale = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false, consent_version:'paper-immediate-access-2026-12-12', consent_text:'I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.' };
+    const sale = { amount:50000, currency:'eur', left:776990, primary_open:true, resale_open:false, consent_version:'paper-immediate-access-2026-12-12', consent_text:'I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.' };
     let mine = false;
     const right = () => ({ owned:mine, edition_id:mine ? 'ed-FIXTURE' : null, edition_no:mine ? 11 : null, stoner:mine, totehmize:mine, art_experiences:mine, primary_open:true });
     const app = await open(size, { rows, ecosystem:true, rpc:{ paper_status:right }, functions:{ 'higher-checkout':b => b.quote ? sale : { url:stripe }, 'sso-mint':{} }, network:url => url.href === stripe ? { contentType:'text/html', body:'<h1>Stripe</h1>' } : null }), { pg } = app;
@@ -368,7 +368,7 @@ Object.assign(suites, {
     assert.deepEqual(await keys(), ['Discover the TOTEHM Paper'], 'sans Paper, une seule suite : le découvrir');
     assert.deepEqual(await live(pg).locator('a[href*="/paper"]:visible').evaluateAll(all => all.map(a => a.href)), [pay + 'luxury', pay + 'luxury']);
     await live(pg).locator('.due:visible').scrollIntoViewIfNeeded(); await pg.waitForFunction(() => { const s = [...document.querySelectorAll('.tzv:not([inert]) .due .paper-sheet')].find(e => e.getClientRects().length); return getComputedStyle(s).opacity === '1' && !s.getAnimations().length; }); await steady(app, 'le Paper au bout du parcours'); await app.shot('paper_1_recapitulatif');
-    await link.click(); await pg.waitForURL(pay + 'luxury'); await pg.getByRole('heading', { name:'TOTEHM Paper' }).waitFor(); await pg.getByText('€300').waitFor(); await app.shot('paper_2_page');
+    await link.click(); await pg.waitForURL(pay + 'luxury'); await pg.getByRole('heading', { name:'TOTEHM Paper' }).waitFor(); await pg.getByText('€500').waitFor(); await app.shot('paper_2_page');
     await pg.locator('#return').click(); await at(pg, 'review'); await live(pg).locator('.tz-slot', { hasText:'0.amber' }).waitFor(); await live(pg).locator('.tz-review-image').first().waitFor();
     /* Acheté dans un autre onglet : au retour, le droit se relit sans recharger la page. */
     assert.deepEqual(await keys(), ['Discover the TOTEHM Paper']); mine = true; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

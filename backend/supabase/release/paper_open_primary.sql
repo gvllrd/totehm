@@ -7,7 +7,7 @@ declare a public.artworks%rowtype; v_last integer;
 begin
   select * into strict a from public.artworks where slug = 'totehmpaper' for update;
   select coalesce(max(edition_no), 0) into v_last from public.art_editions where artwork_id = a.id;
-  if (a.price_cents, a.currency, a.edition_total) is distinct from (30000, 'eur', 777000) then
+  if (a.price_cents, a.currency, a.edition_total) is distinct from (50000, 'eur', 777) then
     raise exception 'Paper not opened: price, currency or edition is not the approved one (% %, %)', a.price_cents, a.currency, a.edition_total;
   end if;
   if a.edition_sold < v_last then

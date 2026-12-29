@@ -41,11 +41,11 @@ try{
  ok(vercel.redirects.some(r=>r.source==='/'&&r.destination==='/social'&&r.has.some(h=>h.key==='embed')), 'legacy social addresses still use the host-level redirect');
  const {pg,ctx,log}=await page(browser,{dir:'space',origin,rpc,network:mediaNetwork});
  const fnBodies=[];
- await ctx.route('https://abujjbkbbiumxrokozph.supabase.co/functions/v1/**',r=>{const fn=r.request().url().split('/v1/')[1],body=JSON.parse(r.request().postData()||'{}');fnBodies.push({fn,body});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body.quote?{amount:30000,currency:'eur',left:776994,primary_open:true,resale_open:false}:{url:'https://checkout.stripe.test/local'})});});
+ await ctx.route('https://abujjbkbbiumxrokozph.supabase.co/functions/v1/**',r=>{const fn=r.request().url().split('/v1/')[1],body=JSON.parse(r.request().postData()||'{}');fnBodies.push({fn,body});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body.quote?{amount:50000,currency:'eur',left:776994,primary_open:true,resale_open:false}:{url:'https://checkout.stripe.test/local'})});});
  await ctx.route('https://checkout.stripe.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:'Local payment stub'}));
  const market=async query=>{await pg.goto(origin+'/market'+(query||''));await pg.waitForFunction(()=>window.__totehm_market?.().works>0);};
  await market();ok((await pg.evaluate(()=>__totehm_market())).build,'market initialises its diagnostics');
- ok(/€300/.test(await pg.textContent('#view'))&&!/€92/.test(await pg.textContent('#view')),'Paper uses the server quote and works have no primary price on the shelf');
+ ok(/€500/.test(await pg.textContent('#view'))&&!/€92/.test(await pg.textContent('#view')),'Paper uses the server quote and works have no primary price on the shelf');
  ok(await pg.locator('.collection-strip [data-col]').count()===3,'minimal collection doors use server collections');
  await pg.screenshot({path:OUT+'/market-mobile.png'});
  await pg.setViewportSize({width:1440,height:1000});await pg.screenshot({path:OUT+'/market-desktop.png'});
@@ -84,7 +84,7 @@ try{
  await market('?art=q-01');await pg.waitForSelector('#sh h2');
  ok(await pg.locator('[data-buy],#wv').count()===0,'historic artwork retains provenance without primary checkout');
  await market('?art=totehmpaper');await pg.waitForSelector('#sh h2');
- ok(/€300/.test(await pg.textContent('#sh'))&&await pg.getByRole('link',{name:'Get a TOTEHM Paper'}).getAttribute('href')==='/paper','Paper detail links to the shared primary checkout');
+ ok(/€500/.test(await pg.textContent('#sh'))&&await pg.getByRole('link',{name:'Get a TOTEHM Paper'}).getAttribute('href')==='/paper','Paper detail links to the shared primary checkout');
  ownedTHP=true;await market('?art=totehmpaper');await pg.waitForSelector('#sh h2');
  ok(/owned · № 3/.test(await pg.textContent('#sh'))&&await pg.getByRole('link',{name:'Get a TOTEHM Paper'}).count()===0,'Paper ownership keeps its edition number and prevents a duplicate primary action');
  await market('?tab=mine');await pg.waitForSelector('[data-list]');

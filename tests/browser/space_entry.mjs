@@ -42,7 +42,7 @@ async function accueil(viewport) {
     const haut = await pg.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), hi = r('#hi'), m = r('#mode'), d = r('#discover'), i = r('#info'), v = r('.tzv:not([inert]) h2');
       return { place:hi.top < 30 && m.top >= hi.bottom && m.bottom <= v.top + 1, axe:Math.abs(m.x + m.width / 2 - innerWidth / 2) < 2, cotes:d.right <= m.left && i.left >= m.right && i.right <= innerWidth }; });
     assert.deepEqual(haut, { place:true, axe:true, cotes:true }, `${w}px ${nom} ${JSON.stringify(haut)}`);
-    if (nom === 'phrase') { await pg.click('#info'); await pg.locator('#sheet', { hasText:'€300' }).waitFor(); await pg.click('#sheet [data-close]'); await pg.click('#mode'); await pg.waitForFunction(() => __totehm_materialize().mode === 'luxury'); await pg.locator('.tzv:not([inert]) [data-value=Gucci]:visible').waitFor(); await pg.click('#mode'); await pg.locator('.tzv:not([inert]) [data-value=Sculpture]:visible').waitFor(); }
+    if (nom === 'phrase') { await pg.click('#info'); await pg.locator('#sheet', { hasText:'€500' }).waitFor(); await pg.click('#sheet [data-close]'); await pg.click('#mode'); await pg.waitForFunction(() => __totehm_materialize().mode === 'luxury'); await pg.locator('.tzv:not([inert]) [data-value=Gucci]:visible').waitFor(); await pg.click('#mode'); await pg.locator('.tzv:not([inert]) [data-value=Sculpture]:visible').waitFor(); }
     await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on')); await pg.waitForTimeout(400);
   }
   await pg.goto(space + '/materialize'); await pg.waitForTimeout(400);

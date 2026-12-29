@@ -7,10 +7,10 @@ import { launch, page } from './harness.mjs';
 
 const origin = 'https://www.higher.boutique', out = process.argv[2];
 const stripe = 'https://checkout.stripe.com/c/pay/cs_test_fixture', space = 'https://www.totehm.space', discover = 'https://www.totehm.com/paper';
-const HOME = { artwork:space + '/artwork', luxury:space + '/luxury', streetwear:origin + '/streetwear' };
+const HOME = { artwork:space + '/artwork-totehmisation', luxury:space + '/luxury-totehmisation', streetwear:origin + '/streetwear' };
 const version = 'paper-immediate-access-2026-12-12';
 const consent = 'I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.';
-const OPEN = { amount:30000, currency:'eur', left:776990, primary_open:true, resale_open:false, consent_version:version, consent_text:consent };
+const OPEN = { amount:50000, currency:'eur', left:776990, primary_open:true, resale_open:false, consent_version:version, consent_text:consent };
 const NONE = { owned:false, edition_id:null, edition_no:null, stoner:false, totehmize:false, art_experiences:false, primary_open:true };
 const MINE = { ...NONE, owned:true, edition_id:'ed-FIXTURE', edition_no:11, stoner:true, totehmize:true, art_experiences:true };
 if (out) await mkdir(out, { recursive:true });
@@ -45,10 +45,10 @@ async function brand(app) {
 try {
   await Promise.all([[320, 568], [375, 667], [390, 844], [768, 1024], [1366, 768]].map(size => run('vente ' + size[0], async () => {
     const app = await open(size, {}, '/paper?for=artwork'), { pg } = app;
-    await app.said('€300'); await app.said(consent); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner']); await brand(app); await app.shot('vente_membre');
+    await app.said('€500'); await app.said(consent); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner']); await brand(app); await app.shot('vente_membre');
     const box = await app.key('Continue to checkout').boundingBox(); if (size[1] >= 768) assert(box.y + box.height <= size[1], 'l’achat tient dans le premier écran');
     await app.done('le membre lit le prix, le consentement et retrouve sa demande');
-    const guest = await open(size, { session:false }); await guest.said('€300'); assert.deepEqual(await guest.keys(), ['Connect with my TOTEHM', 'Discover Stoner']); await brand(guest); await guest.shot('vente_visiteur');
+    const guest = await open(size, { session:false }); await guest.said('€500'); assert.deepEqual(await guest.keys(), ['Connect with my TOTEHM', 'Discover Stoner']); await brand(guest); await guest.shot('vente_visiteur');
     await guest.done('le visiteur voit le prix, puis se connecte');
   })));
   await Promise.all([
@@ -73,7 +73,7 @@ try {
     })),
     run('annulé', async () => {
       const app = await open([390, 844], {}, '/paper?for=artwork'), { pg } = app; await app.pay(); await pg.goto(origin + '/paper?payment=cancelled');
-      await app.said('You returned from checkout. You can try again when ready.'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner']); assert.equal(await app.key('Back to my request').getAttribute('href'), space + '/artwork'); await app.done('paiement abandonné : rien n’est perdu');
+      await app.said('You returned from checkout. You can try again when ready.'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner']); assert.equal(await app.key('Back to my request').getAttribute('href'), space + '/artwork-totehmisation'); await app.done('paiement abandonné : rien n’est perdu');
     }),
     run('confirmation', async () => {
       const app = await open([390, 844], {}, '/paper?for=artwork'), { pg } = app; await app.pay(); await pg.goto(origin + '/paper?payment=success'); await pg.getByText('Payment confirmation is pending. Check again in a moment.', { exact:true }).waitFor({ timeout:9000 });
@@ -84,20 +84,20 @@ try {
       await app.key('Connect with my TOTEHM').click(); await pg.waitForURL(/www\.totehm\.com\/auth\?/); assert.equal(new URL(pg.url()).searchParams.get('return'), '/paper?payment=success&for=luxury'); await app.done('déconnecté au retour de Stripe : le paiement et la demande suivent la connexion');
     }),
     run('une autre visite', async () => {
-      const app = await open([390, 844], {}, '/paper?for=artwork'), { pg } = app; await app.pay(); await pg.goto(origin + '/paper'); await app.said('€300'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Discover Stoner'], 'une visite directe ne ressort pas une vieille demande');
+      const app = await open([390, 844], {}, '/paper?for=artwork'), { pg } = app; await app.pay(); await pg.goto(origin + '/paper'); await app.said('€500'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Discover Stoner'], 'une visite directe ne ressort pas une vieille demande');
       await app.pay(); await pg.goto(origin + '/paper?payment=cancelled'); await app.said('You returned from checkout. You can try again when ready.'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Discover Stoner']); await app.done('sans demande, la page n’en invente pas');
     }),
     run('adresse', async () => {
       for (const path of ['/paper?for=constructor', '/paper?for=https://evil.example', '/paper?for=', '/paper?for=__proto__']) {
-        const app = await open([390, 844], {}, path); await app.said('€300'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Discover Stoner'], path); assert.equal(await app.pg.locator('a[href*="evil"]').count(), 0); await app.done('« for » inconnu ignoré');
+        const app = await open([390, 844], {}, path); await app.said('€500'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Discover Stoner'], path); assert.equal(await app.pg.locator('a[href*="evil"]').count(), 0); await app.done('« for » inconnu ignoré');
       }
     }),
     run('en-tête', async () => {
-      const app = await open(); await app.said('€300'); assert.deepEqual(await app.pg.locator('header a').evaluateAll(all => all.map(a => [a.getAttribute('aria-label'), a.getAttribute('href')])), [['Back to the TOTEHM Paper', discover], ['TOTEHM', '/gallery'], ['My collection', '/market?tab=mine']]); await app.done('la page garde ses trois sorties');
-      const from = await open([390, 844], {}, '/paper?for=luxury'); await from.said('€300'); assert.equal(await from.key('Back to the TOTEHM Paper').getAttribute('href'), discover + '?for=luxury'); await from.done('la page découverte retrouve aussi la demande');
+      const app = await open(); await app.said('€500'); assert.deepEqual(await app.pg.locator('header a').evaluateAll(all => all.map(a => [a.getAttribute('aria-label'), a.getAttribute('href')])), [['Back to the TOTEHM Paper', discover], ['TOTEHM', '/gallery'], ['My collection', '/market?tab=mine']]); await app.done('la page garde ses trois sorties');
+      const from = await open([390, 844], {}, '/paper?for=luxury'); await from.said('€500'); assert.equal(await from.key('Back to the TOTEHM Paper').getAttribute('href'), discover + '?for=luxury'); await from.done('la page découverte retrouve aussi la demande');
     }),
     run('fermée', async () => {
-      const app = await open([390, 844], { quote:{ ...OPEN, primary_open:false }, right:{ ...NONE, primary_open:false } }, '/paper?for=artwork'); await app.said('Paper checkout is currently closed.'); await app.said('€300');
+      const app = await open([390, 844], { quote:{ ...OPEN, primary_open:false }, right:{ ...NONE, primary_open:false } }, '/paper?for=artwork'); await app.said('Paper checkout is currently closed.'); await app.said('€500');
       assert.deepEqual(await app.keys(), ['Back to my request', 'Discover Stoner']); await brand(app); await app.shot('vente_fermee'); await app.done('vente fermée : le prix reste, l’achat non, la demande attend');
     }),
     run('termes', async () => {
@@ -118,12 +118,12 @@ try {
       if (!status) { await app.said('Checking availability…'); await pg.clock.fastForward(12000); }
       await app.said('Paper availability could not be checked. Try again.'); assert.deepEqual(await app.keys(), ['Check again', 'Discover Stoner']); await brand(app);
       assert(await pg.evaluate(() => document.getElementById('paper-again').getBoundingClientRect().top - document.getElementById('paper-edition').getBoundingClientRect().bottom >= 16), 'la touche respire'); if (status === 403) await app.shot('vente_panne');
-      on = false; await app.key('Check again').click(); await app.said('€300'); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner'], 'la demande est toujours là');
+      on = false; await app.key('Check again').click(); await app.key('Continue to checkout').waitFor(); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner'], 'la demande est toujours là');
       await pg.clock.fastForward(12000); assert.deepEqual(await app.keys(), ['Continue to checkout', 'Back to my request', 'Discover Stoner'], 'une page qui répond ne se croit jamais en panne');
       app.log.errors = app.log.errors.filter(e => !/ 403| 503/.test(e)); await app.done(name + ' : la page le dit, une touche la relance');
     })),
     run('immobile', async () => {
-      const app = await open(); await app.pg.emulateMedia({ reducedMotion:'reduce' }); await app.pg.reload(); await app.said('€300'); assert.equal(await app.pg.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0); await app.done('mouvement réduit : tout est déjà posé');
+      const app = await open(); await app.pg.emulateMedia({ reducedMotion:'reduce' }); await app.pg.reload(); await app.said('€500'); assert.equal(await app.pg.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0); await app.done('mouvement réduit : tout est déjà posé');
     }),
   ]);
 } finally { await browser.close(); }

@@ -13,7 +13,7 @@ const C={com:'https://www.totehm.com',club:'https://www.figher.club',space:'http
    `com/higher.html` n'est plus une page : elle redirige vers /chatgpt, et n'a plus de coin membre. */
 const PAGES=[['com','/console','console.html'],['com','/@studio','creator.html'],['com','/monetize','monetize.html'],
   ['club','/','index.html'],['club','/create','create.html'],['space','/','index.html'],['space','/market','market.html'],['space','/social?v=home','social.html'],
-  ['boutique','/','index.html']];
+  ['boutique','/','index.html'],['boutique','/cloths','streetwear.html']];
 const BLANC='rgb(255, 255, 255)';
 const rpc=n=>({my_landing:{signed_in:true,pseudo:n,visibility:'private',offer:{enabled:false},higher:{active:false},thp:false,subscriptions:0,subscribers:0},
   my_console:{ok:true,pseudo:n}, sso_epoch:0, club_spots:{ok:true,items:[],total:0},

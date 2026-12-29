@@ -1,6 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SB_URL, SB_ANON} from './lisbon-street-access.mjs';
-import {formatPaperPrice, readPaperQuote, readPaperStatus, stripeCheckoutUrl} from './paper-offer.mjs';
+import {PAPER_PRICE, formatPaperPrice, readPaperQuote, readPaperStatus, stripeCheckoutUrl} from './paper-offer.mjs';
 
 const SSO_FN = SB_URL + '/functions/v1/';
 const PAY_FN = SSO_FN + 'higher-checkout';
@@ -123,7 +123,7 @@ let quote;
 /* La demande d'où vient le membre : Artworks et Luxury sur totehm.space, Streetwear ici. La liste est fermée : aucune adresse n'est
    lue dans l'URL. Le serveur fixe le retour de Stripe (`/paper?payment=…`) : l'onglet garde le mot le temps du paiement, puis le
    rend à l'adresse. */
-const REQUESTS = new Map([['artwork', 'https://www.totehm.space/artwork'], ['luxury', 'https://www.totehm.space/luxury'],
+const REQUESTS = new Map([['artwork', 'https://www.totehm.space/artwork-totehmisation'], ['luxury', 'https://www.totehm.space/luxury-totehmisation'],
   ['streetwear', 'https://www.higher.boutique/streetwear']]);
 const CAME = 'totehm_paper_for';   // sessionStorage : la demande en attente pendant le paiement
 const came = [returnUrl.searchParams.get('for'), payment && ssoRead(sessionStorage, CAME)].find(kind => REQUESTS.has(kind)) || null;
@@ -146,14 +146,14 @@ function hasCurrentConsent() {
 }
 
 function paint() {
-  const productPrice = quote ? formatPaperPrice(quote.amount, quote.currency) : '';
+  const productPrice = quote ? formatPaperPrice(quote.amount, quote.currency) : PAPER_PRICE;
   const owned = state === 'owned';
   $('sale').dataset.state = state;
   $('paper-price').textContent = productPrice;
-  $('paper-price').hidden = !productPrice || owned;
+  $('paper-price').hidden = owned;
   $('paper-edition').textContent = owned && Number.isSafeInteger(paper.edition_no)
     ? 'Your Paper № ' + new Intl.NumberFormat('en').format(paper.edition_no)
-    : 'Paid once. Individually numbered.';
+    : 'One of 777, numbered. Paid once.';
   $('paper-stoner').hidden = paper?.stoner !== true;
   $('paper-collection').hidden = !owned;
   /* Une seule touche principale. À soi, le Paper ouvre d'abord la demande qui l'attendait. */

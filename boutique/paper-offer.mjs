@@ -1,4 +1,6 @@
 export const PAPER = 'totehmpaper';
+/* Le prix annoncé dès l'arrivée : celui de la base, que `readPaperQuote` vérifie. */
+export const PAPER_PRICE = '€500';
 export const LEGACY_LISBON_PAPER = 'totehmpaper-lisbon';
 
 export function formatPaperPrice(cents, currency) {
@@ -16,7 +18,7 @@ export async function readPaperQuote(endpoint, publicKey) {
     });
     if (!response.ok) return null;
     const quote = await response.json();
-    if (quote.amount !== 30000 || quote.currency !== 'eur' || !Number.isSafeInteger(quote.left) ||
+    if (quote.amount !== 50000 || quote.currency !== 'eur' || !Number.isSafeInteger(quote.left) ||
         typeof quote.primary_open !== 'boolean' || typeof quote.resale_open !== 'boolean') return null;
     return quote;
   } catch { return null; }

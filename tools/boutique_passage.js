@@ -44,8 +44,8 @@ const PASSAGE=(()=>{
   addEventListener('pageswap',e=>{
     if(!e.viewTransition||lire(CLE))return;
     const vers=chemin(e.activation?.entry?.url||'')||'',ici=chemin(location.href)||'';
-    if(vers==='/'&&ATELIERS.test(ici))ecrire(CLE,{sens:'descend',t:Date.now()});
-    else if(ATELIERS.test(vers)&&ici==='/')ecrire(CLE,{sens:'monte',t:Date.now()});
+    if(vers==='/cloths'&&ATELIERS.test(ici))ecrire(CLE,{sens:'descend',t:Date.now()});
+    else if(ATELIERS.test(vers)&&ici==='/cloths')ecrire(CLE,{sens:'monte',t:Date.now()});
   });
   /* Le diagnostic : des compteurs et des noms d'animation, jamais une donnée de membre. */
   window.__totehm_passage=()=>({...diag,attend});
@@ -74,7 +74,7 @@ const PASSAGE=(()=>{
       if(!d?.from||!projet||d.project!==projet)return false;
       ecrire(CLE,{sens:'descend',t:Date.now()});
       let ref=null;try{ref=document.referrer?new URL(document.referrer):null;}catch(_){}
-      if(ref&&ref.origin===location.origin&&ref.pathname==='/'&&history.length>1)history.back();
+      if(ref&&ref.origin===location.origin&&ref.pathname==='/cloths'&&history.length>1)history.back();
       else location.replace(d.from);
       return true;
     }

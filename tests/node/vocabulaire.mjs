@@ -3,6 +3,8 @@
 //
 //     habit · objective · repulsion · vision · story      (et TOTEHM, media, spot, deadline)
 //
+// À l'écran, « habit » se lit Action et le tronc se lit Strategy (Wah, 29/12) ; le code et la base gardent habit.
+//
 // Les anciens noms partent lot par lot : `wisdom`/`teaching` (→ story), `trip` (→ objective), `steps`
 // (→ habits), `reps` (→ repulsions). Ce test est un CLIQUET : pour chaque fichier, le nombre d'anciens
 // mots ne peut que BAISSER. Un lot qui en retire abaisse son plafond ici ; un lot qui en ajoute ÉCHOUE —
@@ -28,9 +30,9 @@ const CODE = /\.(html|mjs|js|ts|css)$/;
 const PLAFONDS = {
   'com/console.html': { habit: 1 },
   'com/totehm-link.mjs': { story: 2 },                       // pont : les liens `wisdom` déjà envoyés
-  'com/totehm.html': { story: 14 },                           // objective, repulsion, habit : 0 depuis le 19/11
+  'com/totehm.html': { story: 11 },                           // objective, repulsion, habit : 0 depuis le 19/11
   // 03/12 — une seule page : les ponts de streetwear.html et luxury.html (12 au total) ont fondu en 4.
-  'boutique/index.html': { story: 4, habit: 1 },              // ponts : la base dit encore `wisdom` · « your next steps » est le texte d'un film
+  'boutique/streetwear.html': { story: 4 },              // ponts : la base dit encore `wisdom` · « your next steps » est le texte d'un film
   // 22/12 — étape A du transfert Space → boutique : copies exactes de space/ (dossier pas encore compté). Boucles physiques
   // `steps`, texte visible (« Ten steps », « four steps », « our wisdom ») et pont `wisdom` des box de Stoner. Ces plafonds
   // descendent avec le lot vocabulaire de ces pages.

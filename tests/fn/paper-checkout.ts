@@ -26,7 +26,7 @@ async function buy(env: Record<string, string>, options: {
   const stripe: Sent[] = [];
   const held = {
     ok: true, reservation, session: null, expires_at: Math.floor(Date.now() / 1000) + 34 * 60,
-    price_cents: 30000, currency: "eur", email: "member@example.test", kind: "primary",
+    price_cents: 50000, currency: "eur", email: "member@example.test", kind: "primary",
     consent_version: CONSENT, consent_at: "2026-12-26T10:00:00Z",
   };
   const answers = (options.reserved ?? [{}]).map((change) => ({ ...held, ...change }));
@@ -80,7 +80,7 @@ Deno.test("a live switch with a test key stops before any reservation", async ()
 Deno.test("an open sale asks Stripe for the price of the base and comes back to the page that sold it", async () => {
   const { status, body, rpc, stripe } = await buy(LIVE);
   assert.deepEqual([status, body], [200, {
-    url: "https://checkout.stripe.com/c/pay/cs_simulated_new", amount: 30000, currency: "eur",
+    url: "https://checkout.stripe.com/c/pay/cs_simulated_new", amount: 50000, currency: "eur",
   }]);
   assert.equal(stripe.length, 1);
   const [{ method, path, body: sent, once }] = stripe;
@@ -90,7 +90,7 @@ Deno.test("an open sale asks Stripe for the price of the base and comes back to 
     currency: sent.get("line_items[0][price_data][currency]"), quantity: sent.get("line_items[0][quantity]"),
     name: sent.get("line_items[0][price_data][product_data][name]"), email: sent.get("customer_email"),
     converted: sent.get("adaptive_pricing[enabled]"),
-  }, { mode: "payment", amount: "30000", currency: "eur", quantity: "1", name: "TOTEHM Paper", email: "member@example.test", converted: "false" });
+  }, { mode: "payment", amount: "50000", currency: "eur", quantity: "1", name: "TOTEHM Paper", email: "member@example.test", converted: "false" });
   assert.deepEqual([sent.get("success_url"), sent.get("cancel_url")],
     [BOUTIQUE + "/paper?payment=success", BOUTIQUE + "/paper?payment=cancelled"]);
   // The consent travels with the payment itself, so the proof stays with the charge.

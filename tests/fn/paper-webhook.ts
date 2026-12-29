@@ -10,7 +10,7 @@ const session = {
   status: "complete",
   payment_status: "paid",
   payment_intent: "pi_simulated_paper",
-  amount_total: 30000,
+  amount_total: 50000,
   currency: "eur",
   livemode: false,
   metadata,
@@ -19,7 +19,7 @@ const session = {
 const payment = {
   id: "pi_simulated_paper",
   latest_charge: { id: "ch_simulated_paper", paid: true, captured: true, disputed: false, refunded: false },
-  amount_received: 30000,
+  amount_received: 50000,
   currency: "eur",
   status: "succeeded",
   livemode: false,
@@ -65,7 +65,7 @@ Deno.test("verified paper callbacks re-read the payment and isolate access from 
       name: "paper_payment_confirm",
       args: {
         p_event: "evt_local", p_session: session.id, p_intent: payment.id, p_reservation: reservation,
-        p_buyer: buyer, p_kind: "primary", p_amount: 30000, p_currency: "eur", p_live: false,
+        p_buyer: buyer, p_kind: "primary", p_amount: 50000, p_currency: "eur", p_live: false,
       },
     });
 
