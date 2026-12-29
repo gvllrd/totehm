@@ -12,7 +12,7 @@ Bonjour,
 
 Je représente TOTEHM, un projet qui relie la création artistique à la manière dont chacun construit et pratique sa propre stratégie.
 
-Nous préparons le TOTEHM Paper, un exemplaire numéroté à 300 €. Il ouvre les expériences réservées dans TOTEHM Space, à Lisbonne, New York et Origins, ainsi que Stoner, une méthode de pratique mentale. L’expérience et ses usages sont au cœur de la proposition.
+Nous préparons le TOTEHM Paper, un exemplaire numéroté et signé à 500 €. Il ouvre les expériences réservées de higher.boutique, à Lisbonne, New York et Origins, ainsi que Stoner, une méthode de pratique mentale. L’expérience et ses usages sont au cœur de la proposition.
 
 Nous aimerions vous présenter le Paper et discuter de la façon dont votre galerie pourrait le faire découvrir à son public. Seriez-vous disponible pour une courte présentation ?
 
@@ -28,7 +28,7 @@ Si ce sujet n’entre pas dans votre programmation, vous pouvez nous le signaler
 ```html
 <p>Bonjour,</p>
 <p>Je représente TOTEHM, un projet qui relie la création artistique à la manière dont chacun construit et pratique sa propre stratégie.</p>
-<p>Nous préparons le TOTEHM Paper, un exemplaire numéroté à 300 €. Il ouvre les expériences réservées dans TOTEHM Space, à Lisbonne, New York et Origins, ainsi que Stoner, une méthode de pratique mentale. L’expérience et ses usages sont au cœur de la proposition.</p>
+<p>Nous préparons le TOTEHM Paper, un exemplaire numéroté et signé à 500 €. Il ouvre les expériences réservées de higher.boutique, à Lisbonne, New York et Origins, ainsi que Stoner, une méthode de pratique mentale. L’expérience et ses usages sont au cœur de la proposition.</p>
 <p>Nous aimerions vous présenter le Paper et discuter de la façon dont votre galerie pourrait le faire découvrir à son public. Seriez-vous disponible pour une courte présentation ?</p>
 <p><a href="https://www.totehm.com/paper">Découvrir le TOTEHM Paper</a></p>
 <p>L’équipe TOTEHM</p>

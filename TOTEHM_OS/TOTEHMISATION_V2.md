@@ -6,7 +6,7 @@
 
 **WHAT** Recette locale de la branche `codex/totehmisation-v2` sur `1b53fa8`. Aucune activation financière ou publication. Le nombre de demandes successives par Paper reste à trancher.
 
-**Suite du 16 décembre.** Le [lot Losange Totehmize](TOTEHMIZE-LOSANGE.md) décrit les destinations, marques, contacts et minimums actuels de la recette locale. Cette fiche conserve l’historique de la V2 publiée le 15 décembre.
+**Suite.** Les parcours, les minimums et l’acompte en vigueur sont dans [Losange Totehmize](TOTEHMIZE-LOSANGE.md) et [totehm.space](../space/README.md). Cette fiche conserve l’historique de la V2 publiée le 15 décembre : ses montants (Paper 300 €, Luxury et Artwork 700 €) et ses parcours Space ne s’appliquent plus.
 
 ## Portée
 

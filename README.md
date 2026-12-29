@@ -6,9 +6,9 @@ ligne une minute plus tard (Vercel).
 | site | dossier | ce que c'est |
 |---|---|---|
 | **totehm.com** | `com/` | la creator economy : ton TOTEHM et ses cinq vues, Higher my ChatGPT, chercher l'écosystème d'un membre et s'y abonner, être payé pour le sien |
-| **figher.club** | `club/` | le réseau social par l’action : les Shorts, où chaque geste ouvre un nouveau lieu, puis Radar, Grid, recherche par Habits semblables et publication ; gratuit, il suffit d’avoir un TOTEHM |
-| **higher.boutique** | `boutique/` | Higher : la Totehmisation semi-IA (ta box + l'œuvre réelle d'un artiste en collaboration, 50/50 avec lui) et les expériences de la marque — TOTEHM Paper (Stoner), Play the Lisbon Street, New York, Origins |
-| **totehm.space** | `space/` | la Totehmisation haut de gamme : Luxury et Artworks, peints à la main. « Your Greatness in art. », une seule page pour choisir, configurer, envoyer et suivre sa demande ; les expériences ouvrent la boutique. **C'est la référence de marque des quatre sites** ([La marque](MARQUE.md#totehmspace-la-référence)) |
+| **figher.club** | `club/` | Intentional Action, Time, Place, People. « Don’t stay in your place. » : un autre lieu chaque jour, avec sa musique ; les Shorts, Radar, Grid et la publication d’un spot ; gratuit, il suffit d’avoir un TOTEHM |
+| **higher.boutique** | `boutique/` | Higher : choisis ton intention, mets ta musique, prends le Paper signé (500 €). Il ouvre Stoner, Play the Lisbon Street, New York et Origins, où wahigher raconte la naissance du logo. Le Streetwear totehmisé vit sur `/streetwear` |
+| **totehm.space** | `space/` | la Totehmisation haut de gamme, en collaboration avec un artiste : Artwork dès 1 500 €, Luxury dès 500 €. Un losange : un budget, une histoire ou une vision, deux photos ; 10 % d’avance, rendus en cas de refus. **C'est la référence de marque des quatre sites** ([La marque](MARQUE.md#totehmspace-la-référence)) |
 | — | `backend/` | le serveur : la base Supabase des sites (+ `supabase/os/` pour Totehm OS), les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
 
 ```
@@ -24,7 +24,7 @@ Sur ordinateur, recto et verso ont le même format et se retournent l'un sur l'a
 Higher GPT et TotehmBot lisent les mêmes Habits, MY STORY et liens why que l'app : la date distingue l'objectif de la
 vision. Le connecteur et le bot utilisent les noms natifs et les anciens ponts de la base restent en place jusqu'à leur lot de retrait.
 
-Une Habit Box représente l’habitude. Une Grind Box montre l’action, son WHY (Objectives et Visions) et ses Repulsions. Un Spot situe cette stratégie dans le temps et l’espace.
+À l’écran on dit **Action** et **Strategy** ; dans le code, Habit et Grind. Une Habit Box représente une action répétée. Une Grind Box montre cette action, son WHY (Objectives et Visions) et ses Repulsions. Un Spot situe cette stratégie dans le temps et l’espace.
 
 **Ce qui se vend.** Un seul abonnement : celui d'un membre à un autre membre, à l'année, au prix choisi par le créateur,
 80 % pour lui (versés le 1er dès 25 €). Higher my ChatGPT et TotehmBot sont gratuits. Les vêtements, le Luxe et les
@@ -43,7 +43,7 @@ Un spot a ses trois niveaux (private · my subscribers · figher club) et ne mon
 | `com/chatgpt.html` · `monetize.html` · `auth.html` · `paper.html` | la connexion ChatGPT · la vente aux créateurs · la connexion des quatre sites · la découverte du TOTEHM Paper |
 | `com/console.html` · `map.html` · `spot.html` · `terms.html` | les retours de paiement · les liens de TotehmBot · les conditions |
 | `club/index.html` · `club/create.html` | le Club · l'ancien moteur, encore ouvert par TotehmBot |
-| `boutique/*.html` · `space/*.html` | la boutique · les œuvres et le marché de l'art |
+| `boutique/*.html` · `space/*.html` | Higher, le Paper, Stoner et les mondes · la Totehmisation haut de gamme |
 | `backend/supabase/migrations/` · `functions/` | les changements de la base, dans l'ordre · les fonctions serveur (dont `health`) |
 | `backend/n8n/` | les automatisations du vêtement |
 | `tools/` | les blocs communs, COPIÉS dans les pages (`python3 tools/recopier.py` recopie et vérifie ; `tools/hover.py` le survol) |

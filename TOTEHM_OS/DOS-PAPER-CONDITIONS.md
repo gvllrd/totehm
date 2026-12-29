@@ -1,11 +1,11 @@
 # Conditions du TOTEHM Paper à valider
 
-Projet de fiche commerciale pour le prix de 300 €. La vente reste fermée tant que les Financiers, les Avocats et le Président n’ont pas validé la version publiée et sa preuve au checkout. La [liste complète des points à valider](../backend/supabase/PAPER_RELEASE.md#ce-que-le-fondateur-valide) est dans le mode d’emploi de la vente.
+Projet de fiche commerciale pour le prix de 500 €. La vente reste fermée tant que les Financiers, les Avocats et le Président n’ont pas validé la version publiée et sa preuve au checkout. La [liste complète des points à valider](../backend/supabase/PAPER_RELEASE.md#ce-que-le-fondateur-valide) est dans le mode d’emploi de la vente.
 
 | Clause proposée | Point à valider avant activation |
 |---|---|
 | Le TOTEHM Paper est un exemplaire numéroté. Il donne accès aux expériences réservées, à Stoner et au droit de soumettre une demande d’interprétation artistique. Il ne garantit aucune prestation artistique. | Identité du vendeur, prestation exacte par pays, accès mobile et ordinateur, modalités de support et cas d’indisponibilité. |
-| Le prix public primaire est de 300 € sans frais récurrents liés à la possession. Le numéro est affecté après confirmation du règlement. | Prix TTC et facture, TVA et obligations de preuve selon le lieu et la nature de la prestation. Tirage maximal de 777 000 et traitement des numéros historiques réservés. |
+| Le prix public primaire est de 500 € sans frais récurrents liés à la possession. Le numéro est affecté après confirmation du règlement. | Prix TTC et facture, TVA et obligations de preuve selon le lieu et la nature de la prestation. Tirage maximal de 777 et traitement des numéros historiques réservés. |
 | Une nouvelle acquisition exige que le compte soit libre de tout Paper. La cession retire les droits liés au numéro cédé. Les droits historiques distincts et les commandes artistiques déjà acceptées et payées sont conservés. | Conditions de cession et procédure de revue, assiette de revente et TVA, moment du versement vendeur, remboursements et litiges. Le partage de 9 % et 91 % s’applique après validation de ces conditions. |
 | Une demande indique l’élément, l’artiste et le budget. Le devis accepté précise les prestations, le délai, les frais, le traitement des données et la publication éventuelle. | Contrat applicable, consentement distinct à la transmission à l’artiste, droits d’image, propriété intellectuelle, médiation et information sur la rétractation. |
 | Le membre peut demander l’accès immédiat avec un choix explicite. La preuve porte sur la version présentée et le choix enregistré. | Qualification contenu ou service numérique, texte exact et point de départ des droits, confirmation sur support durable, politique de remboursement et contact. [Directive 2011/83/UE](https://eur-lex.europa.eu/eli/dir/2011/83/oj/eng) |
@@ -32,7 +32,7 @@ Aucune confirmation ne part aujourd’hui. Voici le texte proposé, jamais envoy
 >
 > It opens Stoner, the reserved artistic experiences and the right to send a request for an artistic interpretation. It does not guarantee an artistic service.
 >
-> **Your purchase.** TOTEHM Paper No. {number}, from an edition of 777,000. €300, paid once on {date} at {time} UTC. [Tax line.] Payment reference {reference}.
+> **Your purchase.** TOTEHM Paper No. {number}, from a signed edition of 777. €500, paid once on {date} at {time} UTC. [Tax line.] Payment reference {reference}.
 >
 > **Your agreement.** On {date} at {time} UTC, before paying, you accepted this sentence: “I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.” Version paper-immediate-access-2026-12-12. [To change if the Paper is a digital service.]
 >

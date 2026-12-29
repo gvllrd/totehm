@@ -9,7 +9,7 @@ La base, les fonctions et les deux pages sont en service. La vente est fermée e
 | Point | Constat |
 |---|---|
 | Ventes | `paper_primary_open` et `paper_resale_open` à faux, aucune réservation, aucun incident |
-| Offre | 30 000 centimes EUR, 777 000 exemplaires, compteur et dernier numéro à 6 : le premier acheteur reçoit le numéro 7 |
+| Offre | 30 000 centimes EUR, 777 000 exemplaires, compteur et dernier numéro à 6 : le premier acheteur reçoit le numéro 7. La migration [20261230090000_paper_500.sql](migrations/20261230090000_paper_500.sql) porte l’offre à 50 000 centimes et 777 exemplaires ; les pages n’acceptent que ce prix, elle s’applique donc avec leur mise en ligne |
 | Fonctions | `higher-checkout` v49 et `market-checkout` v15 créent le paiement, `stripe-webhook` v57 règle le titre |
 | Destination Stripe | une seule en live, active, avec 5 événements sur les 13 attendus |
 | Pages | la découverte sur `totehm.com/paper`, la vente sur `higher.boutique/paper`. La demande en cours, Artworks, Luxury ou Streetwear, suit le membre et l’acheteur y revient après le paiement |
@@ -24,12 +24,12 @@ La vente s’ouvre quand les huit points sont réglés. Aucun n’est supposé a
 | | À valider | Ce qui manque | Avec qui |
 |---|---|---|---|
 | 1 | **Le vendeur** : nom, statut, adresse et pays | Les conditions citent TOTEHM à Lisbonne, sans nom légal, statut ni numéro. La même identité doit figurer dans Stripe, les conditions et la confirmation | Avocats |
-| 2 | **La TVA** : 300 € toutes taxes comprises, régime, ventes dans les autres pays, facture | Le paiement ne calcule aucune taxe | Financiers, expert-comptable |
+| 2 | **La TVA** : 500 € toutes taxes comprises, régime, ventes dans les autres pays, facture | Le paiement ne calcule aucune taxe | Financiers, expert-comptable |
 | 3 | **Les conditions du Paper et la rétractation** | Un texte propre au Paper : vendeur, prix, ce qu’il ouvre, remboursement, contact. Le bloc provisoire disparaît de `/stoner_terms`. La phrase d’accès immédiat peut ne plus suffire depuis [un arrêt européen de juillet 2026](../../TOTEHM_OS/DOS-PAPER-CONDITIONS.md#rétractation--la-question-à-trancher) | Avocats |
 | 4 | **La confirmation envoyée à l’acheteur** | Le [texte proposé](../../TOTEHM_OS/DOS-PAPER-CONDITIONS.md#confirmation-à-lacheteur), puis son envoi, qui reste à construire | Avocats |
 | 5 | **Les huit événements Stripe** | Sans eux, un remboursement ou un litige ne retire aucun droit et un paiement différé n’attribue aucun numéro | Geeks |
 | 6 | **Le visage Stripe** : nom public, logo, couleurs, contact, moyens de paiement, règles Radar | La page de paiement affiche « Higher » sans logo ni email de contact | Créatifs |
-| 7 | **L’offre** : 777 000 exemplaires, un Paper par compte, sort des six premiers numéros | L’accord du fondateur | Financiers |
+| 7 | **L’offre** : 500 €, 777 exemplaires signés par wahigher, coffret numérique, un Paper par compte, sort des six premiers numéros | L’accord du fondateur | Financiers |
 | 8 | **La répétition** : un achat complet avec Stripe en mode test | Une base de recette, qui n’existe pas encore : la production refuse le mode test. Le plan gratuit de Supabase s’arrête à [deux projets actifs](https://supabase.com/docs/guides/platform/billing-on-supabase), déjà pris : il faut en mettre un en pause le temps de la répétition, ou passer au plan payant | Geeks, Financiers |
 
 La revente reste fermée et suit sa propre validation.
@@ -57,7 +57,7 @@ Chaque étape attend le oui du fondateur.
 2. Ajouter à la destination Stripe live les événements `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` et `radar.early_fraud_warning.created`. Garder les cinq présents : `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`. La fonction `health` ne contrôle que ces cinq-là.
 3. Régler le secret `PAPER_STRIPE_MODE=live`. La vente reste fermée tant que la base l’est.
 4. Appliquer [l’ouverture](release/paper_open_primary.sql). Le script contrôle le prix, la devise, le tirage, le compteur, la revente et les réservations, puis change la seule case `paper_primary_open`. Au moindre écart, il s’arrête sans rien changer. Il rend l’offre lue par les pages, avec `primary_open` à vrai.
-5. Suivre le premier achat : 30 000 centimes EUR encaissés dans Stripe, le numéro 7 au registre avec la version du consentement, la confirmation reçue, aucun incident.
+5. Suivre le premier achat : 50 000 centimes EUR encaissés dans Stripe, le numéro 7 au registre avec la version du consentement, la confirmation reçue, aucun incident.
 
 ```sql
 select e.edition_no, e.paper_state, t.price_cents, t.currency, t.paper_consent_version, t.paper_consent_at

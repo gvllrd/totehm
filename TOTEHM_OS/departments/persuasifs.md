@@ -15,4 +15,4 @@
 
 ## Intermédiation artistique
 
-Présenter l’intermédiation à la demande et les budgets libres, dès 700 € pour Artwork et 300 € pour Streetwear. Le Paper est une offre distincte. Employer Element et Select, sans présumer une affiliation, une disponibilité ou une acceptation. Le devis définitif vient après la demande privée.
+Présenter l’intermédiation à la demande et les budgets libres, dès 1 500 € pour Artwork, 500 € pour Luxury et 300 € pour Streetwear, avec 10 % d’acompte pour Artwork et Luxury. Dire comment l’artiste se cherche, jamais un partenariat qui n’est pas signé. Le Paper est une offre distincte. Employer Element et Select, sans présumer une affiliation, une disponibilité ou une acceptation. Le devis définitif vient après la demande privée.
