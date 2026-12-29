@@ -4,7 +4,7 @@ DO $t$
 declare
   ua uuid := gen_random_uuid();   -- l'échelle complète
   ub uuid := gen_random_uuid();   -- un autre membre
-  uc uuid := gen_random_uuid();   -- une Habit et une vision seule : pas membre du Club
+  uc uuid := gen_random_uuid();   -- une Habit et une vision seule : membre du Club, un TOTEHM suffit
   o1 uuid; o2 uuid; o3 uuid; o4 uuid; o5 uuid; v1 uuid; v2 uuid; v3 uuid; v4 uuid; vb uuid;
   fails text[] := '{}'; ok boolean; t jsonb;
 begin
@@ -95,10 +95,10 @@ begin
   perform public.objective_close(o4, 'dropped');
   if public.objective_set_target(v4, now() + interval '5 days') is not true then fails := array_append(fails, 'objectif_ferme_ne_retient_rien'); end if;
 
-  -- 5 · le FIGHER CLUB : une Habit et un objectif daté ; une vision seule ne suffit plus
+  -- 5 · le FIGHER CLUB : un TOTEHM suffit — une box écrite, dans n'importe quelle vue
   if coalesce((public._figher(ua)->>'member')::boolean, false) is not true then fails := array_append(fails, 'a_membre'); end if;
-  if coalesce((public._figher(uc)->>'member')::boolean, true) is not false then fails := array_append(fails, 'c_vision_seule_pas_membre'); end if;
-  if public._figher(uc)->'needs' <> '["why"]'::jsonb then fails := array_append(fails, ('c_needs ' || (public._figher(uc)->'needs')::text)); end if;
+  if coalesce((public._figher(uc)->>'member')::boolean, false) is not true then fails := array_append(fails, 'c_vision_seule_membre'); end if;
+  if public._figher(uc)->'needs' <> '[]'::jsonb then fails := array_append(fails, ('c_needs ' || (public._figher(uc)->'needs')::text)); end if;
 
   -- 7 · UNE BOX PARTOUT (`l_echelle_4`, 05/12) : la box Habit du club, de space, d'un spot et d'une pièce imprimée
   --     montre ses objectifs DATÉS d'abord, puis ses VISIONS (`vision: true`), dans la même liste.
