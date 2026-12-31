@@ -22,11 +22,12 @@ const rpc=()=>{ let seats=50; const spots={now:[spot(1,'subscribers','Run','am',
   my_console:{signed_in:true,pseudo:'wahigher',offer:{enabled:true,open:true,price_cents:5500},subscriptions:[]},
   creator_seats_set:b=>{ seats=b.p_seats; return {ok:true,seats}; },
 }; };
-const network=url=>/\/storage\/v1\/object\/sign\//.test(url.pathname)&&url.searchParams.has('token')?{status:200,contentType:'image/png',body:PNG}:null;
+const network=(url,req)=>/\/storage\/v1\/object\/sign\//.test(url.pathname)&&url.searchParams.has('token')?{status:200,contentType:'image/png',body:PNG}
+  :url.origin==='https://www.totehm.space'&&req.isNavigationRequest()?{status:200,contentType:'text/html',body:'<!doctype html><title>Space</title>'}:null;
 const vue=(pg,v)=>pg.waitForFunction(x=>{const d=window.__totehm_lv();return d.vue===x&&!d.bouge;},v,{timeout:9000});
 const propre=log=>!log.errors.some(e=>e.startsWith('pageerror'));
 const entrer=async(width,height,session=true)=>{ const tel=width<700||height<500;
-  const p=await page(browser,{dir:'com',origin,session,tables:session?tables:{},rpc:session?rpc():{my_landing:{signed_in:false}},network,viewport:{width,height},hasTouch:tel});
+  const p=await page(browser,{dir:'com',origin,session,tables:session?tables:{},rpc:session?rpc():{my_landing:{signed_in:false}},functions:{'sso-mint':{code:'a'.repeat(64)}},network,viewport:{width,height},hasTouch:tel});
   await p.pg.goto(origin+'/totehm');await p.pg.waitForSelector(session?'body.member':'body.lv-c:not(.ses-attente)');await p.pg.waitForTimeout(1200);return p; };
 /* Le centre : tout se lit, rien ne se touche, rien ne sort. */
 const centre=pg=>pg.evaluate(()=>{
@@ -64,7 +65,11 @@ async function parcours([width,height]){
     ok(await bouton.getAttribute('aria-pressed')==='true'&&await pg.locator(grille+' .tl.is-prive').count()===0,nom+' · '+v+' : touchée, la vue devient celle de mes abonnés');
     await pg.locator(grille+' .tl-vus').click();await pg.waitForFunction(([g,x])=>document.querySelectorAll(g+' .tl:not(.tl-add)').length===x,[grille,n]);
     const papier=await pg.locator(grille+' .tl').evaluateAll(l=>l.map(e=>{const s=e.classList.contains('tl-add')?e:e.querySelector('.tl-ph');return getComputedStyle(s).maskImage.includes('svg')&&getComputedStyle(e).borderRadius==='0px';}));
-    ok(papier.length===n+1&&papier.every(Boolean),nom+' · '+v+' : chaque tuile et la touche qui ajoute sont en papier perforé');
+    ok(papier.length===n+(v==='g'?2:1)&&papier.every(Boolean),nom+' · '+v+' : chaque tuile et la touche qui ajoute sont en papier perforé');
+    /* « Story of my object » : à gauche seulement, au premier rang, dans la couleur de Story. */
+    const objet=await pg.evaluate(()=>{const e=document.querySelector('#lv-sh-f .tl-objet'),p=e?.previousElementSibling;if(!e)return null;const a=e.getBoundingClientRect(),b=p.getBoundingClientRect(),t=e.querySelector('.tl-add-title').getBoundingClientRect(),s=e.querySelector('svg').getBoundingClientRect();
+      return [e.innerText.trim(),e.href,Math.abs(a.top-b.top)<1&&a.left>b.left,Math.abs(a.width-a.height)<1,getComputedStyle(e).backgroundColor,s.bottom<=t.top&&t.bottom<=a.bottom-10&&t.left>=a.left+6&&t.right<=a.right-6];});
+    ok(v==='g'?JSON.stringify(objet)===JSON.stringify(['Story of my object','https://www.totehm.space/object',true,true,'rgb(116, 49, 105)',true]):!objet,nom+' · '+v+' : '+(v==='g'?'Story of my object, à côté du +':'pas de tuile d’objet')+' → '+JSON.stringify(objet));
     if(OUT)await pg.screenshot({path:OUT+'/grille-'+v+'-'+width+'.png'});
     await pg.locator(grille+' .tl:not(.tl-add)').first().click();
     const plein=pg.locator(v==='d'?'.ssp-m img':'.tlv-m img').first();await plein.waitFor({state:'attached'});await pg.waitForTimeout(300);
@@ -102,6 +107,12 @@ async function parcours([width,height]){
   await places.fill('0');await places.press('Enter');await pg.waitForTimeout(200);
   ok(log.rpc.filter(r=>r.name==='creator_seats_set').length===1,nom+' · zéro place est refusé avant tout envoi');
   ok(propre(log),nom+' · aucune erreur');
+  /* L'objet part sur totehm.space avec le même compte. */
+  const ailleurs=await entrer(width,height);
+  await ailleurs.pg.click('#lvn-lf');await vue(ailleurs.pg,'g');await ailleurs.pg.locator('#lv-sh-f .tl-objet').click();
+  await ailleurs.pg.waitForURL(u=>u.origin==='https://www.totehm.space');
+  ok(ailleurs.pg.url()==='https://www.totehm.space/object#sso='+'a'.repeat(64),nom+' · Story of my object ouvre totehm.space/object, connecté');
+  await ailleurs.ctx.close();
   await ctx.close();
 }
 try{
