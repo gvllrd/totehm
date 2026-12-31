@@ -27,13 +27,13 @@ const beat=async(go)=>{
 const {as,root,ana,founder,request,gallery,act,share,desk,door}=await openGalleries();
 await gallery('Lisbon One','Lisbon','Portugal');
 await as(founder);await act('footer',null,'TOTEHM, 1 Example Street');await act('terms',null,'The gallery sells and invoices.');
-const id=await request(ana,'artwork_minimal');
+const id=await request(ana,'artwork_minimal');   // payée avant l’ouverture : le membre l’ouvre lui-même plus tard
 
 assert.equal((await beat(door({approved:()=>false}))).mode,'locked','verrou serveur fermé : le flux tourne à vide');
 assert.equal((await beat(door())).mode,'off','éteint : le flux tourne à vide');
 await as(founder);await act('mode',null,'review');await share(ana,id);
 assert.deepEqual({...await beat(door())},{ok:true,mode:'review',planned:1,sent:0,waiting:0,failed:0},'la lettre est écrite, elle attend le fondateur');
-await act('approve',(await desk()).letters[0].id);
+await act('call',id,JSON.stringify((await desk()).calls[0].offers.map(o=>o.letter.id)));
 assert.deepEqual((await desk()).leaving.map(l=>[l.gallery,l.kind,l.error]),[['Lisbon One','invitation',null]],'approuvée, le bureau dit qu’elle attend de partir');
 const refused={mail:async()=>({result:'later',error:'403 domain not verified',halt:true})};
 await assert.rejects(beat(door(refused)),/No letter could leave\. 1 waiting/,'une panne d’email fait échouer l’exécution au lieu de se taire');
@@ -44,7 +44,7 @@ assert.deepEqual([(await desk()).leaving,(await desk()).history.length],[[],1],'
 assert.equal((await beat(door())).sent,0,'le passage suivant n’écrit rien de plus');
 /* Les dates : la relance à trois jours de la fin, puis la place qui se libère. */
 await gallery('Lisbon Two','Lisbon','Portugal',{rank:0});await root("update gallery_letters set due_at=now() where kind='reminder' and status='ready'");
-assert.deepEqual({...await beat(door())},{ok:true,mode:'review',planned:1,sent:1,waiting:0,failed:0},'la relance part, la galerie suivante est écrite et attend le fondateur');
+assert.deepEqual({...await beat(door())},{ok:true,mode:'review',planned:1,sent:1,waiting:0,failed:0},'la relance part, la maison arrivée depuis est écrite et attend le fondateur');
 await root("update gallery_offers set expires_at=now()-interval '1 second' where status='sent'");
 await beat(door());assert.deepEqual((await root("select closed_why from gallery_offers where status='closed'")).map(o=>o.closed_why),['expired']);
 for(const wrong of [{},{ok:true,mode:'review'},{ok:true,mode:'unknown',planned:0,sent:0,waiting:0,failed:0},{error:'forbidden'}])
