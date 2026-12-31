@@ -69,7 +69,7 @@
 #lookup .is-logo .sfv-v{transform:translateX(calc(-100% - 10px));opacity:0}
 #lookup .is-logo .sfv-g{transform:scale(1.14)}
 #lookup .sf-key{all:unset;display:grid;place-items:center;font:400 12px/1.2 Space,monospace!important;color:#fff;text-align:center;white-space:nowrap}
-#lookup .sfv-g>.sf-key{position:absolute;inset:0}
+#lookup .sfv-g>.sf-key{position:absolute;inset:0;white-space:normal;text-wrap:balance}
 #lookup .is-grind .sfv-g>.sf-key{visibility:hidden}
 #lookup .sf-lg{position:absolute;inset:0}
 #lookup .sf-lg.is-diffusing{filter:url(#selector-absorption)}

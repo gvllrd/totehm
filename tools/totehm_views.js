@@ -15,8 +15,8 @@ const TOTEHM_VIEWS=(()=>{
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
-          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategy</span></button>
-          <div class="sfpile" id="bv-grind-views" aria-label="Strategy views" role="group">${grindViews.map(touch).join('')}</div>
+          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategic Action</span></button>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategic Action views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;

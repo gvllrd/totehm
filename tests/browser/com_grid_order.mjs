@@ -43,7 +43,7 @@ try{
   await pg.click('#lvn-lf'); await waitForVue('g');
   await pg.locator('#lv-sh-f [data-order-id="em:3"]').waitFor();
   const cols=await pg.locator('#lv-sh-f .tlg').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
-  ok(cols===(hasTouch?2:5)&&await pg.locator('#lv-sh-f .tlg > :first-child').getAttribute('aria-label')==='Add a media',
+  ok(cols===(hasTouch?2:5)&&await pg.locator('#lv-sh-f .tlg > .tl').first().getAttribute('aria-label')==='Add a media',
     nom+' · grille de médias redimensionnée avec le plus en tête');
   const loupeGrille=pg.locator('#lv-sh-f [data-order-id="em:1"] .loupe');
   if(hasTouch) await loupeGrille.tap(); else await loupeGrille.click();
@@ -102,7 +102,7 @@ try{
   await pg.click('#rdr-m-sel');
   await pg.locator('#rdr-g-f [data-order-id="sp:3"]').waitFor();
   ok((await visibleOrders('#rdr-g-f')).length===3
-    &&await pg.locator('#rdr-g-f .tlg > :first-child').getAttribute('aria-label')==='Add a spot',
+    &&await pg.locator('#rdr-g-f .tlg > .tl').first().getAttribute('aria-label')==='Add a spot',
     nom+' · les trois temps figurent dans la grille, avec le plus en tête');
   const first=pg.locator('#rdr-g-f [data-order-id="sp:1"]');
   await first.click();

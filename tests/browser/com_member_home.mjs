@@ -9,25 +9,25 @@ try{
   const {pg,ctx,log}=await page(browser,{dir:'com',origin,tables,rpc:{...rpc,figher_access:{member:club}},viewport:{width,height},hasTouch:mobile});
   pg.setDefaultTimeout(7500);
   const press=sel=>mobile?pg.tap(sel):pg.click(sel);
-  const home=()=>pg.waitForSelector('body.lv-c.member #lv-turn:visible');
+  const home=()=>pg.waitForSelector('body.lv-c.member #lv-account:visible');
   const paper=()=>pg.locator('#gate-asteroid').boundingBox();
   await pg.goto(origin+'/totehm');
   await home();
-  const box=await pg.locator('#lv-turn').boundingBox(), before=await paper();
-  ok(Math.abs(box.x+box.width/2-width/2)<2&&box.y>before.y+before.height&&box.height>=44,width+' · la touche qui retourne le TOTEHM, sous lui');
-  ok(await pg.getAttribute('#lvn-dn','aria-label')==='What the Paper opens'&&await pg.getAttribute('#lvn-up','aria-label')==='My Spots',width+' · le bas et le haut annoncés');
+  const box=await pg.locator('#lv-account').boundingBox(), before=await paper();
+  ok(box.x>width/2&&box.x+box.width<=width&&box.y<50&&box.height>=44,width+' · My account en haut à droite');
+  ok(await pg.getAttribute('#lvn-dn','aria-label')==='Get Higher'&&await pg.getAttribute('#lvn-up','aria-label')==='My Spots',width+' · le bas et le haut annoncés');
   if(process.argv[2])await pg.screenshot({path:process.argv[2]+'/home-'+width+'.png'});
-  for(const action of ['Turn it over']){
-    await press('#lv-turn');
+  for(const action of ['My account']){
+    await press('#lv-account');
     await pg.waitForSelector('#srch.is-open.is-pret:not(.is-cherche) #vs-tabs');
-    ok(await pg.locator('#member-window.show').count()===1&&await pg.locator('#lv-turn').evaluate(b=>{const r=b.getBoundingClientRect();return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),width+' · '+action+' ouvre le tableau de bord');
-    await press('#srch-x');await pg.locator('#srch').waitFor({state:'hidden'});await home();
+    ok(await pg.locator('#member-window.show').count()===1&&await pg.isHidden('#lv-account'),width+' · '+action+' ouvre le tableau de bord');
+    await press('#srch-x');await home();
     const after=await paper();
     ok(Math.abs(after.x-before.x)<2&&Math.abs(after.y-before.y)<2&&await pg.isHidden('#srch'),width+' · retour centré après '+action);
   }
-  await press('#lvn-dn');
+  await press('#lv-higher-home');
   await pg.waitForFunction(()=>window.__totehm_lv().vue==='h'&&!window.__totehm_lv().bouge);
-  ok(await pg.isVisible('#lv-get-higher')&&await pg.isHidden('#lv-turn'),width+' · Get Higher reste accessible');
+  ok(await pg.isVisible('#lv-get-higher')&&await pg.isHidden('#lv-account'),width+' · Get Higher reste accessible');
   await press('#lvn-up');await home();
   await pg.waitForFunction(()=>!window.__totehm_lv().bouge);
   await press('#lv-search-k');
@@ -42,5 +42,5 @@ try{
  const {pg}=await page(browser,{dir:'com',origin,session:false,rpc:{my_landing:{signed_in:false}}});
  await pg.goto(origin+'/totehm');
  await pg.waitForSelector('body.lv-c:not(.ses-attente)');
- ok(await pg.getAttribute('#lvn-dn','aria-label')==='What the Paper opens','visiteur · navigation inchangée');
+ ok(await pg.isHidden('#lv-account')&&await pg.isHidden('#lv-higher-home')&&await pg.getAttribute('#lvn-dn','aria-label')==='Get Higher','visiteur · navigation inchangée');
 }finally{await browser.close();}

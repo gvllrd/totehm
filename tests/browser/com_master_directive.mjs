@@ -19,7 +19,7 @@ const take=async(pg,name)=>{
 const browser=await launch();
 async function unfold(pg,view='habits'){
   await pg.locator('#tz-totem').click({timeout:8000});
-  if(view==='habits') await pg.getByRole('button',{name:'My Strategy',exact:true}).click({timeout:8000});
+  if(view==='habits') await pg.getByRole('button',{name:'My Strategic Action',exact:true}).click({timeout:8000});
   await pg.locator('[data-bv-view="'+view+'"]').click();
   assert.equal(await pg.locator('[data-bv-view="'+view+'"] span').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
 }
@@ -37,33 +37,64 @@ try{
       await pg.goto(COM+'/totehm');
       await pg.waitForSelector('body.lv-c:not(.ses-attente)');
       const paper=await pg.locator('#gate-asteroid').elementHandle();
+      const higher=await pg.locator('#lv-slogan').elementHandle();
+      const badge=await higher.boundingBox();
       await pg.locator('#lvn-dn').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
-      assert.equal(await pg.getByRole('link',{name:'Get Higher',exact:true}).getAttribute('href'),HIGHER+'/stoner');
+      const getHigher=pg.getByRole('link',{name:'Get Higher with my TOTEHM'});
+      assert.equal(await getHigher.getAttribute('href'),HIGHER+'/stoner');
+      assert(await higher.evaluate(el=>el===document.getElementById('lv-slogan')));
+      assert(await pg.evaluate(()=>{
+        const rect=id=>document.getElementById(id).getBoundingClientRect();
+        const a=rect('lv-slogan'),b=rect('lv-higher-slot');
+        return ['x','y','width','height'].every(key=>Math.abs(a[key]-b[key])<1.5)&&a.top>=0;
+      }));
+      assert((await higher.boundingBox()).width>badge.width);
       assert.equal(log.rpc.some(x=>x.name==='paper_status'),false);
-      assert.equal(await pg.locator('#lv-acces > li:visible').count(),6);
+      assert.equal(await pg.locator('#lv-totehmize .tz-card a:visible').count(),3);
       assert.equal(await pg.locator('#lv-h :is(form,input)').count(),0);
-      assert.equal(await pg.evaluate(()=>getComputedStyle(document.getElementById('gate-card')).opacity),'0','le Paper est devenu le badge Higher');
-      await take(pg,'com-acces-'+device);
+      assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €900/);
+      assert.match(await pg.locator('#lv-tz-streetwear').innerText(),/From €300/);
+      assert.match(await pg.locator('#lv-tz-hand').innerText(),/From €700/);
+      const diamond=await pg.evaluate(()=>{
+        const centre=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];};
+        const [art,street,hand]=['artwork','streetwear','hand'].map(id=>centre(document.getElementById('lv-tz-'+id)));
+        const el=document.getElementById('gate-asteroid'), [x,y]=centre(el);
+        const near=(a,b)=>Math.abs(a-b)<1.5;
+        return {
+          sides:street[0]<x&&x<hand[0]&&near(street[1],hand[1])&&near(street[0]+hand[0],2*x),
+          vertical:art[1]<y&&y<hand[1]&&near(art[0],x),
+          visible:getComputedStyle(el).opacity==='1'
+        };
+      });
+      assert(Object.values(diamond).every(Boolean),JSON.stringify(diamond));
+      assert(await paper.evaluate(el=>el===document.getElementById('gate-asteroid')));
+      const info=pg.getByRole('button',{name:'What is Totehmization?'});
+      await info.click();
+      assert.equal(await info.getAttribute('aria-expanded'),'true');
+      assert(await pg.getByRole('dialog',{name:'What is Totehmization?'}).isVisible());
+      await pg.keyboard.press('Escape');
+      await pg.waitForFunction(()=>document.getElementById('lv-tz-info-key').getAttribute('aria-expanded')==='false');
+      assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'h');
+      await take(pg,'com-totehmize-'+device);
       await pg.locator('#lvn-up').click();
       await pg.waitForTimeout(80);
       await pg.keyboard.press('ArrowUp');
       await pg.waitForFunction(()=>!window.__totehm_lv()?.bouge);
       assert.equal(await pg.evaluate(()=>window.__totehm_lv().vue),'c');
-      assert(await paper.evaluate(el=>el===document.getElementById('gate-asteroid')&&getComputedStyle(document.getElementById('gate-card')).opacity==='1'));
       await pg.locator('#lvn-dn').click();
       await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
       const navigation=pg.waitForURL(url=>url.origin===dest);
-      await pg.getByRole('link',{name:{artwork:'TOTEHM Artworks',luxury:'TOTEHM Luxury',streetwear:'Higher boutique'}[mode]}).click();
+      await pg.locator(mode==='luxury'?'#lv-tz-hand':'#lv-tz-'+mode).click();
       await navigation;
       const url=new URL(pg.url());
-      assert.equal(url.pathname,mode==='streetwear'?'/':'/'+mode+'-totehmisation');
+      assert.equal(url.pathname,'/'+mode);
       assert.deepEqual([...url.searchParams],[]);
       assert.equal(new URLSearchParams(url.hash.slice(1)).get('sso'),mode==='artwork'?'a'.repeat(64):null);
       assert.equal(log.rpc.some(x=>x.name==='totehmization_handoff'||x.name==='totehmization_submit'),false);
       assert.deepEqual(log.errors.filter(e=>e.startsWith('pageerror:')),[]);
       await ctx.close();
-      console.log('PASS COM → '+mode+' · '+device+' · les six accès, le Paper devenu Higher et la destination');
+      console.log('PASS COM → '+mode+' · '+device+' · losange, Paper posé, fiche i et destination');
     }
 
     // Le parcours d'une œuvre et d'une pièce de luxe est dans space_request.mjs.

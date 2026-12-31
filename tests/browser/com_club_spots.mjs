@@ -337,9 +337,10 @@ try{
   }
   const {com,club}=mesures;
   for(const cle of ['carte','select','filtre','grille','losange']){
-    /* Mêmes commandes : le Club les descend de 66 px, sous son coin membre. Sa ronde du Radar est plus petite : elle laisse le cadran respirer. */
-    const valeurs=com[cle].flat(), court=height<=640&&height>width, y=cle==='filtre'&&court?44:['carte','filtre','grille'].includes(cle)?66:0;   /* petit téléphone : REFINE quitte le cadran */
-    if(cle==='carte'){ assert(club.carte[2]===club.carte[3]&&club.carte[2]<com.carte[2]&&club.carte[2]>=(court?84:90),nom+' · la ronde du Radar'); }
+    /* Mêmes commandes : le Club les descend de 66 px, sous son coin membre ; totehm.com de 51 px, sous le TOTEHM posé en haut. Au Radar, la touche
+       qui ajoute reste petite : elle laisse le cadran respirer. La grille de totehm.com commence par la ligne des abonnés (42 px). */
+    const valeurs=com[cle].flat(), court=height<=640&&height>width, y=cle==='filtre'&&court?-7:({carte:66,filtre:15,grille:-27})[cle]||0;   /* petit téléphone : REFINE quitte le cadran */
+    if(cle==='carte'){ assert(club.carte[2]===club.carte[3]&&club.carte[2]<=com.carte[2]&&club.carte[2]>=(court?84:90),nom+' · la touche du Radar'); }
     assert(club[cle].flat().slice(0,cle==='carte'?2:undefined).every((v,i)=>Math.abs(v-valeurs[i]-(i===1?y:0))<=1),nom+' · '+cle+' '+JSON.stringify([com[cle],club[cle]]));
   }
   if(complet) assert.deepEqual(club.position,com.position,nom+' · localisation');

@@ -88,8 +88,8 @@ try{
      nom+' · Grid garde les boxes des spots et la touche ADD');
   ok(await pg.locator('#rdr-g-f .tl[data-cle]').evaluateAll(tuiles=>tuiles.every(e=>{
     const css=getComputedStyle(e), name=getComputedStyle(e.querySelector('.tl-bx .v-name'));
-    return css.borderRadius==='50%'&&css.boxShadow!=='none'&&!e.querySelector('.tl-traits')&&parseFloat(name.fontSize)>=12;
-  })),nom+' · les spots du Club sont ronds, ombrés et lisibles');
+    return css.borderRadius==='0px'&&css.filter.startsWith('drop-shadow')&&getComputedStyle(e.querySelector('.tl-ph')).maskImage.includes('svg')&&parseFloat(name.fontSize)>=12;
+  })),nom+' · les spots de la grille sont en papier perforé, ombrés de leur intention, et lisibles');
   await pg.screenshot({path:OUT+'/club_grid_'+(tel?'tel':'ordi')+'.png'});
 
   // ══ 3 · LE FILTRE : une Habit choisie ouvre ses PARENTES ══

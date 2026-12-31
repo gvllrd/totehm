@@ -39,7 +39,7 @@ try{
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
-  const grind=pg.getByRole('button',{name:'My Strategy',exact:true});
+  const grind=pg.getByRole('button',{name:'My Strategic Action',exact:true});
   ok(await grind.isVisible() && await grind.getAttribute('aria-expanded')==='false' &&
     await pg.locator('#bv-grind-views').evaluate(pile=>pile.inert), 'My Grind apparaît avant ses trois choix');
   await capture(pg, 'grind_ferme');

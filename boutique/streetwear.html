@@ -261,6 +261,7 @@ body.is-great #bq-sticker,body:has(#hb.is-on) :is(#bq-sticker,#bq-top,.mc-terms)
 .totehm-views .sf-touch.is-split .sfv-sq::after,
 .totehm-views .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none;filter:none}
 .totehm-views .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
+.totehm-views .sf-touch :is(#bv-grind-toggle,.sfv-g>.sf-key>.sf-lab){white-space:normal!important;text-wrap:balance}
 .totehm-views .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(82%,105px);translate:-50% -50%;
   grid-template-rows:repeat(3,24px);gap:0}
 .totehm-views .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04}
@@ -1580,7 +1581,7 @@ const PASSAGE=(()=>{
         <button type="button" class="k2 bq-paper-key k2-q tz-explain" aria-label="Why choose an element?" aria-expanded="false" aria-controls="tz-el-why"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="11.6" y="19.4" text-anchor="middle">i</text></svg></button>
       </div>
       <div class="tz-t" role="heading" aria-level="2">Choose your box</div>
-      <div class="tz-panel" id="tz-el-why" hidden><p>Every piece starts with you. Unfold your TOTEHM and pick the box that moves you most — an action you live by, an objective you chase, a vision you hold. My Strategy opens your objectives, actions and repulsions.</p><p>Its words, its colours and the photos linked to it become the soul of your artwork. Nothing here yet? Tap + and write your first box: one is enough.</p></div>
+      <div class="tz-panel" id="tz-el-why" hidden><p>Every piece starts with you. Unfold your TOTEHM and pick the box that moves you most — an action you live by, an objective you chase, a vision you hold. My Strategic Action opens your objectives, actions and repulsions.</p><p>Its words, its colours and the photos linked to it become the soul of your artwork. Nothing here yet? Tap + and write your first box: one is enough.</p></div>
       <div id="tz-papers"></div>
       <div id="tz-boxes" role="group" aria-label="My boxes"></div>
       </div>
@@ -3051,8 +3052,8 @@ const TOTEHM_VIEWS=(()=>{
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
-          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategy</span></button>
-          <div class="sfpile" id="bv-grind-views" aria-label="Strategy views" role="group">${grindViews.map(touch).join('')}</div>
+          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategic Action</span></button>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategic Action views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;

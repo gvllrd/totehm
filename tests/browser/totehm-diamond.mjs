@@ -106,28 +106,43 @@ async function compare(){
   }
 }
 async function comLaunch(kind){
-  let redeemed=0;const from=BOX[kind];
-  let pg=await setup({origin:com,cross:true});
-  await pg.goto(com+'/totehm');
-  await pg.waitForSelector('body.lv-c:not(.ses-attente)');
-  await tap(pg.locator('#lvn-dn'));
-  await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
-  assert.equal(await pg.locator('#lv-acces > li:visible').count(),6);
-  if(kind==='streetwear')await snap('com-acces');
-  // Le Paper mène à la maison ; la box se choisit là-bas, ou arrive avec une demande déjà ouverte (?request=).
-  const destination=kind==='streetwear'?higher:space, path='/'+kind+(kind==='streetwear'?'':'-totehmisation');
-  const link=pg.getByRole('link',{name:{streetwear:'Higher boutique',luxury:'TOTEHM Luxury',artwork:'TOTEHM Artworks'}[kind]});
-  await Promise.all([pg.waitForURL(u=>u.origin===destination),tap(link)]);
-  await pg.waitForURL(u=>!u.hash.includes('sso='));
-  assert.equal(current.log.functions.filter(r=>r.name==='sso-mint').at(-1).body.target,kind==='streetwear'?'boutique':'space');
-  for(let n=0;n<75&&!current.log.functions.some(r=>r.name==='sso-redeem');n++)await pg.waitForTimeout(100);
-  assert.equal(current.log.functions.filter(r=>r.name==='sso-redeem').length,1);
-  await finish('COM → '+kind+' · le Paper ouvre la maison, session portée');
-  pg=await setup({origin:destination,rpc:{
+  let issued=0,redeemed=0;const from=BOX[kind];
+  const pg=await setup({origin:com,cross:true,rpc:{
+    totehmization_handoff:body=>{assert.deepEqual(body,{p_box_kind:from.kind,p_box_ref:from.ref});issued++;return {token};},
     totehmization_redeem:body=>{assert.deepEqual(body,{p_token:token});redeemed++;return {kind:from.kind,ref:from.ref};}
   }});
-  await pg.goto(destination+path+'?request='+token);
-  const street=kind==='streetwear', editor=street?'#tz-chantier':'.mid';
+  await pg.goto(com+'/totehm');
+  await pg.waitForSelector('body.lv-c:not(.ses-attente)');
+  await tap(pg.locator('#lvn-up'));
+  await pg.waitForFunction(()=>window.__totehm_lv?.().vue==='h'&&!window.__totehm_lv().bouge);
+  assert.equal(await pg.locator('#lv-totehmize .tz-card').count(),3);
+  assert.equal(await pg.locator('#lv-totehmize .tz-card a:visible').count(),3);
+  if(kind==='streetwear'){
+    await snap('com-totehmize');
+    await tap(pg.getByRole('button',{name:'See the S149 front and back'}));
+    const zoom=pg.locator('.te-zoom[open]');
+    await tap(zoom.getByRole('button',{name:'Turn to back'}));
+    await zoom.locator('.te-back[aria-hidden=false] img').evaluate(img=>img.decode());
+    assert.match(await zoom.locator('.te-back img').getAttribute('src'),/forever-back/);
+    await snap('com-s149-verso');
+    await tap(zoom.getByRole('button',{name:'Close preview'}));
+    await tap(pg.getByRole('button',{name:'What is Totehmization?'}));
+    const info=pg.locator('#lv-tz-info');
+    assert.match(await info.getByRole('table').innerText(),/AI-assisted illustration[\s\S]*€900/);
+    assert.equal(await info.locator('tbody tr').count(),7);
+    assert.equal(await info.getByText('Limited collection').getAttribute('href'),higher+'/streetwear?view=collection');
+    assert(await info.getByRole('table').evaluate(table=>table.scrollWidth<=table.clientWidth+1));
+    await snap('com-info');
+    await tap(info.getByRole('button',{name:'Close Totehmization info'}));
+  }
+  await tap(pg.locator('#tz-choose'));await unfold(pg,from.view);
+  if(kind==='streetwear')await snap('com-selecteur');
+  await tap(pg.locator('#tz-source-list button').filter({hasText:from.text}).first());
+  const destination=kind==='streetwear'?higher:space, path='/'+kind;
+  const link=pg.locator('#lv-tz-'+(kind==='luxury'?'hand':kind));
+  await Promise.all([pg.waitForURL(u=>u.origin===destination&&u.pathname===path),tap(link)]);
+  const street=kind==='streetwear', editor=street?'#tz-chantier':'[data-source-editor]';
+  const advance=()=>tap(pg.locator('.tzv:not([inert]) .tz-advance:visible'));
   if(street)await boutiqueReady(pg,'left');
   else{
     // totehm.space ouvre le losange de la branche, la box reçue au centre ; la suite est dans space_request.mjs.
@@ -135,7 +150,9 @@ async function comLaunch(kind){
   }
   await pg.locator(editor+(street?' .bp-text':' .dc-bx .nm')).filter({hasText:from.text}).waitFor();
   await pg.waitForURL(u=>!u.searchParams.has('request')&&!u.hash.includes('sso='));
-  assert.equal(redeemed,1);
+  assert.equal(issued,1);assert.equal(redeemed,1);
+  assert.equal(current.log.functions.filter(r=>r.name==='sso-mint').at(-1).body.target,street?'boutique':'space');
+  assert.equal(current.log.functions.filter(r=>r.name==='sso-redeem').length,1);
   await snap(kind+'-element-recu');
   if(street){
     await tap(pg.getByRole('button',{name:'Unfold my TOTEHM'}));
@@ -153,7 +170,7 @@ async function comLaunch(kind){
     await tap(pg.locator('#tz-x'));
     await pg.waitForFunction(()=>document.body.dataset.mode==='neutre');
   }
-  await finish(kind+' · demande reçue, édition et retour');
+  await finish('COM → '+kind+' · SSO, sélection reçue, édition et retour');
 }
 async function directStreetwear(){
   let paper=false, approved=false;
