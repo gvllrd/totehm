@@ -98,7 +98,7 @@ function rendrePrise(p,croix,rail,etape,contenu){
    Elle naît de l'élément touché et y retourne ; elle n'est plus une vue de l'atterrissage. Au doigt, l'appareil
    photo du téléphone (`capture`) ; sur ordinateur, la caméra (getUserMedia : une photo, ou une vidéo ≤ 60 s) ;
    IMPORT, un fichier (photo, vidéo, PDF, son, texte ; 50 Mo au plus). Rien n'est publié. */
-function creerCapture(autorisee){
+function creerCapture(autorisee,voix=null){
   const root=$('cap'), inn=$('cap-in'), note=$('cap-note'), cam=$('cap-cam'), vid=$('cap-v'), shot=$('cap-shot'), tt=$('cap-t');
   const choix=$('cap-row'), revenir=$('cap-back');
   const fP=$('cap-f-photo'), fV=$('cap-f-video'), fF=$('cap-f-file');
@@ -118,7 +118,7 @@ function creerCapture(autorisee){
   });
   window.__totehm_cap_aide=()=>({ouvert:!fiche.hidden,ou:contexte(),texte:fiche.textContent});
   let opt=null, flux=null, rec=null, morceaux=[], mode='', t0=0, tick=0, occupe=false, retour=null, hote=null;
-  let depuisCam=0;
+  let depuisCam=0, micro=null;
   const fichiers=new Map();
   const ACCEPT=fF.accept, ACCEPT_SPOT='image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime';
   const MAX=()=>opt&&opt.max||60;
@@ -129,13 +129,14 @@ function creerCapture(autorisee){
     info.fermer();
     depuisCam++;
     clearInterval(tick); tick=0; tt.textContent=''; shot.classList.remove('is-rec');
+    if(micro){ micro.jeter(); micro=null; }
     if(rec){
       rec.onstop=null; rec.ondataavailable=null;
       if(rec.state!=='inactive'){ try{ rec.stop(); }catch(_){} }
     }
     rec=null; morceaux=[];
     if(flux){ flux.getTracks().forEach(t=>t.stop()); flux=null; }
-    vid.srcObject=null; cam.classList.add('hide'); mode=''; choix.hidden=false; revenir.hidden=true;
+    vid.srcObject=null; cam.classList.add('hide'); cam.classList.remove('is-voice'); mode=''; choix.hidden=false; revenir.hidden=true;
   }
   /* En ligne, la feuille se monte dans l'étape qui demande le média. La prise rapide la montre en modale. */
   function rendre(){
@@ -145,6 +146,7 @@ function creerCapture(autorisee){
   function ouvrir(o){
     if(!autorisee()) return;
     fermer(); opt=o; dire(''); occupe=false; arreterCam();
+    const parole=choix.querySelector('[data-capk="voice"]'); if(parole) parole.hidden=!(opt.voix&&voix&&voix.peut());
     if(!opt.tout) fF.accept=ACCEPT_SPOT;
     if(opt.hote){
       hote=opt.hote; hote.appendChild(inn); inn.classList.add('is-inline'); diagC.ouvertures++; return;
@@ -172,6 +174,18 @@ function creerCapture(autorisee){
     shot.focus({preventScroll:true});
     try{ await vid.play(); }catch(_){}
   }
+  /* UN VOCAL (`opt.voix` : une story, une vision) — la prise part au toucher ; le même bouton la termine. */
+  async function parler(){
+    const s=depuisCam, l=cam.querySelector('.voix-t')||cam.insertBefore(Object.assign(document.createElement('span'),{className:'voix-t'}),shot);
+    l.innerHTML=voix.trous(0); dire('allow the microphone…');
+    let m;
+    try{ m=await voix.ecoute({niveau:n=>voix.onde(l,n),temps:t=>{ tt.textContent=voix.duree(t); },
+      fini:(f,nom)=>{ if(s!==depuisCam) return; micro=null; if(f) envoyer(f,nom); else{ arreterCam(); dire('nothing heard · try again'); } }}); }
+    catch(e){ if(s===depuisCam){ console.error('[capture] micro',e&&e.name||e); dire('no microphone · import a file'); } return; }
+    if(!opt||s!==depuisCam){ m.jeter(); return; }
+    micro=m; mode='voice'; cam.classList.remove('hide'); cam.classList.add('is-voice'); choix.hidden=true; revenir.hidden=false; dire('');
+    shot.classList.add('is-rec'); shot.setAttribute('aria-label','Stop recording'); shot.focus({preventScroll:true});
+  }
   async function envoyer(f,nom){
     if(!opt||occupe) return; occupe=true;
     const o=opt; dire('preparing…');
@@ -189,6 +203,7 @@ function creerCapture(autorisee){
     const b=e.target.closest('[data-capk]'); if(!b) return;
     const k=b.dataset.capk;
     if(occupe) return;
+    if(k==='voice'){ if(voix){ arreterCam(); await parler(); } return; }
     if(k==='file'){ arreterCam(); dire(''); fichiers.set(fF,opt); fF.value=''; fF.click(); return; }
     if(peutCam()){ arreterCam(); await camera(k); return; }
     const f=k==='photo'?fP:fV; fichiers.set(f,opt); f.value=''; f.click();
@@ -199,6 +214,7 @@ function creerCapture(autorisee){
   }));
   revenir.onclick=()=>{ if(!occupe){ arreterCam(); dire(''); choix.querySelector('[data-capk]')?.focus({preventScroll:true}); } };
   shot.addEventListener('click',()=>{
+    if(micro&&!occupe){ micro.fin(); return; }
     if(!flux||occupe) return;
     if(mode==='photo'){
       const c=document.createElement('canvas'), w=vid.videoWidth||1280, h=vid.videoHeight||960;

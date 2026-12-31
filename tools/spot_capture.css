@@ -21,6 +21,9 @@
 #cap-row>[data-capk="photo"]{grid-area:2/1}
 #cap-row>[data-capk="video"]{grid-area:2/3}
 #cap-row>[data-capk="file"]{grid-area:3/2}
+#cap-row>[data-capk="voice"]{grid-area:2/2}
+#cap-row:has(>[data-capk="voice"]:not([hidden])){--capk-pas:calc(var(--capk-d) + 34px)}   /* son intitulé tient entre deux touches */
+#cap-row>[hidden]{display:none}
 #cap-row .k2r{justify-content:flex-start;gap:7px;--k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
 #cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#ececf2;--joy-vue:var(--blue)}
 #cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;stroke-width:1.5;width:42%;height:42%}
@@ -49,6 +52,12 @@
 #cap-shot.is-rec{background:#e0453f}
 #cap-t{position:absolute;left:10px;top:10px;font:400 14px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000,0 0 12px #000}
 #cap-t:empty{display:none}
+/* UN VOCAL — ni image ni cadre : la rangée de trous du papier s'étire sur le niveau du micro, la même touche la termine. */
+#cap-cam.is-voice{aspect-ratio:auto;height:208px}
+#cap-cam:not(.is-voice)>.voix-t,#cap-cam.is-voice>#cap-v{display:none}
+#cap-cam.is-voice>.voix-t{position:absolute;left:22px;right:22px;top:44px;height:64px;max-width:none;--trou:7px}
+#cap-cam.is-voice>.voix-t i{background:#fff;box-shadow:none;transition:height .09s linear}
+#cap-cam.is-voice>#cap-t{left:0;right:0;top:16px;text-align:center}
 #cap-x,#prise-x{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 #cap-row[hidden],#cap-back[hidden],#prise .cap-b[hidden]{display:none}
 #cap-back{align-self:center}

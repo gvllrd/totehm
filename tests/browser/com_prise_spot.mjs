@@ -73,7 +73,7 @@ try{
   ok(tuileMap&&Math.abs(tuileMap.width-tuileMap.height)<1&&await plus.evaluate(e=>getComputedStyle(e).maskImage.includes('svg')),
     nom+' · la carte porte une tuile Add a spot en papier perforé');
   await plus.click();
-  const cap=pg.locator('#rdr-new .ns-cap [data-capk]');
+  const cap=pg.locator('#rdr-new .ns-cap [data-capk]:not([hidden])');
   const suite=pg.locator('#rdr-new [data-ns="continue"]');
   const rail=k=>pg.locator('#rdr-new [data-ns="stage"][data-v="'+k+'"]');
   const envois=()=>log.upload.filter(u=>u.method==='POST').length;

@@ -185,6 +185,10 @@ html{font-family:var(--say)}button,input,select,textarea{font-family:inherit}
   --logo-rep:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224.88 224.08' preserveAspectRatio='none'%3E%3Crect x='0.402' y='0' width='224.076' height='224.078' fill='%23743169'/%3E%3Ccircle cx='56.421' cy='0' r='13.86' fill='%23000000'/%3E%3Ccircle cx='56.421' cy='224.078' r='13.86' fill='%23000000'/%3E%3Ccircle cx='112.440' cy='0' r='13.86' fill='%23000000'/%3E%3Ccircle cx='112.440' cy='224.078' r='13.86' fill='%23000000'/%3E%3Ccircle cx='168.459' cy='0' r='13.86' fill='%23000000'/%3E%3Ccircle cx='168.459' cy='224.078' r='13.86' fill='%23000000'/%3E%3Ccircle cx='0.402' cy='56.020' r='13.86' fill='%23000000'/%3E%3Ccircle cx='224.478' cy='56.020' r='13.86' fill='%23000000'/%3E%3Ccircle cx='0.402' cy='112.039' r='13.86' fill='%23000000'/%3E%3Ccircle cx='224.478' cy='112.039' r='13.86' fill='%23000000'/%3E%3Ccircle cx='0.402' cy='168.059' r='13.86' fill='%23000000'/%3E%3Ccircle cx='224.478' cy='168.059' r='13.86' fill='%23000000'/%3E%3C/svg%3E");
   --tile-rep:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%23743169'/%3E%3Ccircle cx='12' cy='0' r='3' fill='%23000000'/%3E%3Ccircle cx='12' cy='24' r='3' fill='%23000000'/%3E%3Ccircle cx='0' cy='12' r='3' fill='%23000000'/%3E%3Ccircle cx='24' cy='12' r='3' fill='%23000000'/%3E%3C/svg%3E");
 }
+/* ══ LA MUSIQUE D'UNE INTENTION — tools/musique.css ══ Le lecteur de la plateforme, dans l'hôte que la page dessine (`tools/musique.js`). */
+.mus{display:block;width:100%;overflow:hidden;background:#000}
+.mus iframe{display:block;width:100%;border:0}
+/* ══ fin LA MUSIQUE D'UNE INTENTION (css) ══ */
 /* ══ LE PAPIER PERFORÉ — tools/perfo.css ══ */
 /* Les douze trous du TOTEHM : au quart, à la moitié et aux trois quarts de chaque côté, rayon 6,18 %. Un carré prend le
    masque. Pour les grilles seulement (Wah, 31/12) : un média ouvert, dans les shorts, reste entier. */
@@ -772,6 +776,31 @@ body.v-visions{--paper:#2b3a73}
   text-transform:uppercase;font-weight:700;transition:opacity .15s}
 .v-int-b:active{opacity:.6}
 .v-int{font-weight:700;letter-spacing:.2em}
+/* ══ UNE VOIX, DANS LA BOX · 31/12 ══ La rangée de trous du papier perforé tient lieu de mots : chaque trou s'étire sur le niveau
+   du micro pendant qu'on parle, puis s'allume quand la voix passe dessus. */
+.voix{display:flex;align-items:center;gap:10px;min-width:0;min-height:26px;font:400 13px/1 'Quantico',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.v-name+.voix:not(.is-rec){margin-top:5px}
+.v-name.is-voix{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.v-name.is-voix+.voix{margin-top:0;padding-right:26px}   /* la loupe garde son coin */
+.voix+.voix{margin-top:6px}
+.voix-k{flex:0 0 26px;width:26px;height:26px;padding:0;display:grid;place-items:center;position:relative;border:1px solid transparent;border-radius:50%;cursor:pointer;color:#ececf2;
+  --key-color:#36498c;--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);background:var(--face);box-shadow:var(--lueur);-webkit-tap-highlight-color:transparent;transition:filter .15s ease,transform .12s ease}
+.voix-k::after{content:"";position:absolute;inset:-9px}
+.voix-k:active{transform:translateY(1px);filter:brightness(1.3)}
+.voix-k:focus-visible,.voix-x:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.voix-k svg{width:44%;height:44%;fill:currentColor;display:block}
+.voix-k :is(.pau,.arr),.voix.is-joue .lec,.voix.is-rec .lec{display:none}
+.voix.is-joue .pau,.voix.is-rec .arr{display:block}
+.voix-t{--trou:5px;flex:1 1 auto;min-width:0;max-width:300px;height:22px;display:flex;align-items:center;justify-content:space-between}
+.voix-t i{flex:none;width:var(--trou);height:calc(var(--trou) + (100% - var(--trou)) * var(--v,0));border-radius:calc(var(--trou) / 2);background:#000;box-shadow:inset 0 1px 1px #000,0 1px 0 #ffffff2e}
+.voix-t i.on{background:#fff;box-shadow:0 0 9px -1px #fff}
+.voix-d{flex:none;min-width:2.4em;text-align:right;color:#ffffffc2}
+.voix-x{flex:none;background:none;border:0;padding:8px 6px;margin:-4px -4px -4px 0;color:#ffffff9c;font:400 13px/1 'Quantico',sans-serif;cursor:pointer}
+.voix.is-rec .voix-k{--key-color:#743169}
+.voix.is-rec .voix-t i{background:#fff;box-shadow:none;transition:height .09s linear}
+/* sa musique, écrite dans la couleur de l'intention : la note, puis son nom */
+.v-air::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px;background:currentColor;-webkit-mask:var(--note) center/contain no-repeat;mask:var(--note) center/contain no-repeat}
+:root{--note:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.6 13.6V3.8l8-1.6v9.6'/%3E%3Cellipse cx='4.6' cy='13.6' rx='2' ry='1.7'/%3E%3Cellipse cx='12.6' cy='11.8' rx='2' ry='1.7'/%3E%3C/svg%3E")}
 .v-pil{color:rgba(255,255,255,.5)}
 .v-frq{color:rgba(255,255,255,.72)}
 .v-sub.late{color:#ffb4b4}
@@ -3766,11 +3795,17 @@ body.gate:not(.entered):not(.folding) #ast-front{clip-path:circle(72% at 50% 50%
 .is-ordering .tl-time{visibility:hidden}
 .tl-file{display:flex;position:absolute;inset:0 0 23%;align-items:center;justify-content:center;flex-direction:column;gap:6px;
   padding:8px 15px;background:linear-gradient(140deg,#171725,#08080b);color:#c3c3d4}
-.tl-file svg,.tlv-file svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4}
-.tl-file span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.4 var(--say)}
+:is(.tl-file,.tlv-file)>svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4}
+.tl-file>span:not(.voix){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.4 var(--say)}
 .tlv-file{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
   padding:12px 18px;text-align:center;color:#dddde6;overflow-wrap:anywhere}
-.tlv-file audio{max-width:100%}
+.tl-file .voix{width:82%;gap:7px;min-height:0;font-size:12px}
+.tl-file .voix-t{--trou:5px}
+.tl-file .voix-t i:nth-child(even){display:none}
+:is(.tl-file,.tlv-file,.take-preview) .voix-t i:not(.on){background:#ffffff4d;box-shadow:none}
+:is(.tlv-file,.take-preview) .voix{width:min(100%,420px);gap:14px;min-height:48px;font-size:15px}
+:is(.tlv-file,.take-preview) .voix-k{flex-basis:46px;width:46px;height:46px}
+:is(.tlv-file,.take-preview) .voix-t{--trou:6px;max-width:none}
 .tlv-file a{--key-color:var(--blue);color:#ececf2;min-height:42px;padding:10px 18px;background:var(--face);border:1px solid transparent;border-radius:var(--r);box-shadow:var(--lueur);font:400 15px/1.35 var(--say);text-decoration:none}
 .tl-ph{position:absolute;inset:0}
 /* 21/10 bis — Wah : « les images de la grille de gauche au format PERFORÉ, avec le même nombre de trous, à la même place
@@ -4389,6 +4424,9 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-row>[data-capk="photo"]{grid-area:2/1}
 #cap-row>[data-capk="video"]{grid-area:2/3}
 #cap-row>[data-capk="file"]{grid-area:3/2}
+#cap-row>[data-capk="voice"]{grid-area:2/2}
+#cap-row:has(>[data-capk="voice"]:not([hidden])){--capk-pas:calc(var(--capk-d) + 34px)}   /* son intitulé tient entre deux touches */
+#cap-row>[hidden]{display:none}
 #cap-row .k2r{justify-content:flex-start;gap:7px;--k2r-w:var(--capk-d);--k2r-h:var(--capk-d);touch-action:manipulation}
 #cap-row .paper-key{display:grid;place-items:center;border-radius:50%;color:#ececf2;--joy-vue:var(--blue)}
 #cap-row .paper-key>svg:not(.higher-info-icon){stroke:currentColor;stroke-width:1.5;width:42%;height:42%}
@@ -4417,6 +4455,12 @@ body.lv-d.rdr-voir :is(#gate-asteroid,#lvjoy,#rdr-flt){opacity:0;visibility:hidd
 #cap-shot.is-rec{background:#e0453f}
 #cap-t{position:absolute;left:10px;top:10px;font:400 14px/1 var(--say,Futura,'Futura PT',Jost,sans-serif);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000,0 0 12px #000}
 #cap-t:empty{display:none}
+/* UN VOCAL — ni image ni cadre : la rangée de trous du papier s'étire sur le niveau du micro, la même touche la termine. */
+#cap-cam.is-voice{aspect-ratio:auto;height:208px}
+#cap-cam:not(.is-voice)>.voix-t,#cap-cam.is-voice>#cap-v{display:none}
+#cap-cam.is-voice>.voix-t{position:absolute;left:22px;right:22px;top:44px;height:64px;max-width:none;--trou:7px}
+#cap-cam.is-voice>.voix-t i{background:#fff;box-shadow:none;transition:height .09s linear}
+#cap-cam.is-voice>#cap-t{left:0;right:0;top:16px;text-align:center}
 #cap-x,#prise-x{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 #cap-row[hidden],#cap-back[hidden],#prise .cap-b[hidden]{display:none}
 #cap-back{align-self:center}
@@ -5048,12 +5092,22 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
 :is(.en-main,.filtre) .v-sub .v-b b{font-weight:400}
 :is(.en-main,.filtre) .v-sub .v-b:active{opacity:1;filter:brightness(1.5)}
 :is(.en-main,.filtre) .v-sub .v-b[aria-expanded=true]{box-shadow:inset 0 0 0 1.5px #f2f2f4,0 12px 22px -14px #000}
-:is(.en-main,.filtre) .v-b:is(.b-int,.b-freq,.b-spot)::before{content:"";position:absolute;left:13px;top:14px;width:18px;height:18px;background:#fff;-webkit-mask:var(--i) center/18px no-repeat;mask:var(--i) center/18px no-repeat}
+:is(.en-main,.filtre) .v-b:is(.b-int,.b-freq,.b-spot,.b-voix,.b-air)::before{content:"";position:absolute;left:13px;top:14px;width:18px;height:18px;background:#fff;-webkit-mask:var(--i) center/18px no-repeat;mask:var(--i) center/18px no-repeat}
 :is(.en-main,.filtre) .v-b.b-freq{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M9 5v4l2.8 1.8'/%3E%3C/svg%3E")}
 :is(.en-main,.filtre) .v-b.b-spot{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 16.2S3.6 11.3 3.6 7.2a5.4 5.4 0 0 1 10.8 0c0 4.1-5.4 9-5.4 9z'/%3E%3Ccircle cx='9' cy='7.2' r='1.9'/%3E%3C/svg%3E")}
 /* l'intention : les sept fils de la marque */
 :is(#habits,#main-hors) :is(.en-main,.filtre) .v-b.b-int::before{-webkit-mask:repeating-linear-gradient(90deg,#000 0 1.7px,#0000 1.7px 2.72px);mask:repeating-linear-gradient(90deg,#000 0 1.7px,#0000 1.7px 2.72px);
   background:linear-gradient(90deg,#E24B4A 0 14.3%,#e48b31 0 28.6%,#fcbe21 0 42.9%,#639922 0 57.2%,#1D9E75 0 71.5%,#378ADD 0 85.8%,#7F77DD 0)}
+.en-main .v-b.b-voix{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.4' y='1.8' width='5.2' height='8.8' rx='2.6'/%3E%3Cpath d='M3.6 8.8a5.4 5.4 0 0 0 10.8 0M9 14.2v2.2'/%3E%3C/svg%3E")}
+.en-main .v-b.b-air{--i:var(--note)}
+:is(#habits,#main-hors) .en-main .voix{gap:14px;min-height:48px;font-size:15px;margin:12px 0 0}
+.en-main .voix-k{flex-basis:46px;width:46px;height:46px}
+.en-main .voix-k::after{inset:-3px}
+.en-main .voix-t{--trou:7px;height:44px;max-width:none}
+.en-main .voix-x{min-width:36px;min-height:44px;margin:0 -8px 0 0;font-size:16px}
+.en-main .voix+.v-sub{margin-top:14px}
+.en-main .pkw-air>.mus{margin-bottom:16px}
+.en-main .pkw-air>.mus+:not(.ints){margin-top:0}
 :is(.en-main,.filtre) .v-b.b-freq .ic{display:none}
 :is(.en-main,.filtre) .v-b.b-freq.vit::after{content:" how often"}
 :is(.en-main,.filtre) .v-b.vit{animation:none}
@@ -5271,6 +5325,9 @@ div:not(:has(> :not(br,wbr))):hover,
 #fv-status:hover,
 .habit .h-x:hover,
 .v-sub:hover,
+.voix-k:hover,
+.voix-d:hover,
+.voix-x:hover,
 .v-pil:hover,
 .v-frq:hover,
 .v-sub.late:hover,
@@ -6866,7 +6923,7 @@ async function lireClub(force){
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&me) lireClub(true); });
 /* 20/10 sexies — LES MÉDIAS DU MEMBRE QUE JE LIS (`member_media` : ceux dont la box m'est partagée), pour sa vue de gauche. */
-const MBM={seq:0, nom:null, items:[]};
+const MBM={seq:0, nom:null, items:[], sons:{}};
 /* TotehmBot — declare ici et pas plus bas : la remise a zero de la
    deconnexion s'execute avant, et une TDZ y jetterait. */
 
@@ -7659,7 +7716,7 @@ function rendrePrise(p,croix,rail,etape,contenu){
    Elle naît de l'élément touché et y retourne ; elle n'est plus une vue de l'atterrissage. Au doigt, l'appareil
    photo du téléphone (`capture`) ; sur ordinateur, la caméra (getUserMedia : une photo, ou une vidéo ≤ 60 s) ;
    IMPORT, un fichier (photo, vidéo, PDF, son, texte ; 50 Mo au plus). Rien n'est publié. */
-function creerCapture(autorisee){
+function creerCapture(autorisee,voix=null){
   const root=$('cap'), inn=$('cap-in'), note=$('cap-note'), cam=$('cap-cam'), vid=$('cap-v'), shot=$('cap-shot'), tt=$('cap-t');
   const choix=$('cap-row'), revenir=$('cap-back');
   const fP=$('cap-f-photo'), fV=$('cap-f-video'), fF=$('cap-f-file');
@@ -7679,7 +7736,7 @@ function creerCapture(autorisee){
   });
   window.__totehm_cap_aide=()=>({ouvert:!fiche.hidden,ou:contexte(),texte:fiche.textContent});
   let opt=null, flux=null, rec=null, morceaux=[], mode='', t0=0, tick=0, occupe=false, retour=null, hote=null;
-  let depuisCam=0;
+  let depuisCam=0, micro=null;
   const fichiers=new Map();
   const ACCEPT=fF.accept, ACCEPT_SPOT='image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime';
   const MAX=()=>opt&&opt.max||60;
@@ -7690,13 +7747,14 @@ function creerCapture(autorisee){
     info.fermer();
     depuisCam++;
     clearInterval(tick); tick=0; tt.textContent=''; shot.classList.remove('is-rec');
+    if(micro){ micro.jeter(); micro=null; }
     if(rec){
       rec.onstop=null; rec.ondataavailable=null;
       if(rec.state!=='inactive'){ try{ rec.stop(); }catch(_){} }
     }
     rec=null; morceaux=[];
     if(flux){ flux.getTracks().forEach(t=>t.stop()); flux=null; }
-    vid.srcObject=null; cam.classList.add('hide'); mode=''; choix.hidden=false; revenir.hidden=true;
+    vid.srcObject=null; cam.classList.add('hide'); cam.classList.remove('is-voice'); mode=''; choix.hidden=false; revenir.hidden=true;
   }
   /* En ligne, la feuille se monte dans l'étape qui demande le média. La prise rapide la montre en modale. */
   function rendre(){
@@ -7706,6 +7764,7 @@ function creerCapture(autorisee){
   function ouvrir(o){
     if(!autorisee()) return;
     fermer(); opt=o; dire(''); occupe=false; arreterCam();
+    const parole=choix.querySelector('[data-capk="voice"]'); if(parole) parole.hidden=!(opt.voix&&voix&&voix.peut());
     if(!opt.tout) fF.accept=ACCEPT_SPOT;
     if(opt.hote){
       hote=opt.hote; hote.appendChild(inn); inn.classList.add('is-inline'); diagC.ouvertures++; return;
@@ -7733,6 +7792,18 @@ function creerCapture(autorisee){
     shot.focus({preventScroll:true});
     try{ await vid.play(); }catch(_){}
   }
+  /* UN VOCAL (`opt.voix` : une story, une vision) — la prise part au toucher ; le même bouton la termine. */
+  async function parler(){
+    const s=depuisCam, l=cam.querySelector('.voix-t')||cam.insertBefore(Object.assign(document.createElement('span'),{className:'voix-t'}),shot);
+    l.innerHTML=voix.trous(0); dire('allow the microphone…');
+    let m;
+    try{ m=await voix.ecoute({niveau:n=>voix.onde(l,n),temps:t=>{ tt.textContent=voix.duree(t); },
+      fini:(f,nom)=>{ if(s!==depuisCam) return; micro=null; if(f) envoyer(f,nom); else{ arreterCam(); dire('nothing heard · try again'); } }}); }
+    catch(e){ if(s===depuisCam){ console.error('[capture] micro',e&&e.name||e); dire('no microphone · import a file'); } return; }
+    if(!opt||s!==depuisCam){ m.jeter(); return; }
+    micro=m; mode='voice'; cam.classList.remove('hide'); cam.classList.add('is-voice'); choix.hidden=true; revenir.hidden=false; dire('');
+    shot.classList.add('is-rec'); shot.setAttribute('aria-label','Stop recording'); shot.focus({preventScroll:true});
+  }
   async function envoyer(f,nom){
     if(!opt||occupe) return; occupe=true;
     const o=opt; dire('preparing…');
@@ -7750,6 +7821,7 @@ function creerCapture(autorisee){
     const b=e.target.closest('[data-capk]'); if(!b) return;
     const k=b.dataset.capk;
     if(occupe) return;
+    if(k==='voice'){ if(voix){ arreterCam(); await parler(); } return; }
     if(k==='file'){ arreterCam(); dire(''); fichiers.set(fF,opt); fF.value=''; fF.click(); return; }
     if(peutCam()){ arreterCam(); await camera(k); return; }
     const f=k==='photo'?fP:fV; fichiers.set(f,opt); f.value=''; f.click();
@@ -7760,6 +7832,7 @@ function creerCapture(autorisee){
   }));
   revenir.onclick=()=>{ if(!occupe){ arreterCam(); dire(''); choix.querySelector('[data-capk]')?.focus({preventScroll:true}); } };
   shot.addEventListener('click',()=>{
+    if(micro&&!occupe){ micro.fin(); return; }
     if(!flux||occupe) return;
     if(mode==='photo'){
       const c=document.createElement('canvas'), w=vid.videoWidth||1280, h=vid.videoHeight||960;
@@ -7797,7 +7870,7 @@ function creerCapture(autorisee){
           etat:()=>Object.assign({ouvert:root.classList.contains('is-on'), inline:!!hote, camera:!!flux}, diagC)};
 }
 /* ══ fin LA CAPTURE DE MÉDIA ══ */
-const CAP=creerCapture(()=>!!me&&!RO);
+const CAP=creerCapture(()=>!!me&&!RO,{peut:()=>VOIX.peut(),ecoute:o=>VOIX.ecoute(o),onde:(l,n)=>VOIX.onde(l,n),trous:p=>VOIX.trous(p),duree:s=>VOIX.duree(s)});
 /* ══ LA VIGNETTE D'UNE VIDÉO DU TOTEHM (seau `element-media`) · 20/10/2026 ══════════════════════════════
    Wah : « la vignette de la vidéo ne s'affiche pas bien … l'affichage des médias doit être optimal ». Un
    navigateur de téléphone ne dessine PAS la première image d'une vidéo qui ne joue pas : la tuile restait
@@ -9253,7 +9326,8 @@ function boxTotehm(bk,o,opts){
    les illustrations du Discover (`DISC`) y passent une box d'exemple dessinée par les mêmes `ligne` / `boiteHTML`. */
 function inerte(h){
   const t=document.createElement('template'); t.innerHTML=h;
-  t.content.querySelectorAll('.loupe,.rk,.v-img,[data-copy]').forEach(n=>n.remove());
+  t.content.querySelectorAll('.loupe,.rk,.v-img,.voix,[data-copy]').forEach(n=>n.remove());
+  t.content.querySelectorAll('.is-voix').forEach(n=>n.classList.remove('is-voix'));   /* une box inerte dit le titre de sa voix, elle n'en montre pas la touche */
   t.content.querySelectorAll('button').forEach(b=>{ const sp=document.createElement('span'); sp.className=b.className;
     sp.innerHTML=b.innerHTML; if(b.getAttribute('style')) sp.setAttribute('style',b.getAttribute('style')); b.replaceWith(sp); });
   t.content.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{ if(/^(data-|aria-)|^role$|^tabindex$/.test(a.name)) n.removeAttribute(a.name); }));
@@ -9457,21 +9531,19 @@ function creerFeed(conf){
       if(k==='h') return intCols(o);
       if(k==='t') return colsHeritees(habsOfObjective(o));
       if(k==='r') return colsHeritees(habsOfRep(o));
-      if(k==='w') return colsHeritees(repsOfStory(o).reduce((a,r)=>a.concat(habsOfRep(r)),[]));
-      return colsHeritees(habsOfVision(o));
+      return intsBox(o,k==='w'?habsOfStory(o):habsOfVision(o)).map(intColor);
     }catch(_){ return []; }
   }
   /* Les INTENTIONS d'un élément (des identifiants, pas des couleurs) : c'est sur elles que filtre la
-     rangée de points. Une Habit porte les siennes ; les quatre autres héritent des leurs. */
+     rangée de points. Une Habit porte les siennes ; un objectif et une répulsion en héritent ; une story et une vision
+     en héritent et portent celle de leur musique (`intsBox`). */
   const desInts=h=>{ const l=Array.isArray(h.is)&&h.is.length?h.is:(h.i?[h.i]:[]); return l; };
   function intsDe(k,o){
     try{
       if(!o) return [];
       if(k==='h') return desInts(o);
-      const hs = k==='t' ? habsOfObjective(o)
-               : k==='r' ? habsOfRep(o)
-               : k==='w' ? repsOfStory(o).reduce((a,r)=>a.concat(habsOfRep(r)),[])
-               :           habsOfVision(o);
+      if(k==='w'||k==='v') return intsBox(o,k==='w'?habsOfStory(o):habsOfVision(o));
+      const hs = k==='t' ? habsOfObjective(o) : habsOfRep(o);
       return [...new Set(hs.reduce((a,h)=>a.concat(desInts(h)),[]))];
     }catch(_){ return []; }
   }
@@ -9845,7 +9917,7 @@ function creerFeed(conf){
     if(!n||!me||RO||m.etape!=='box'||m.envoi) return;
     const t=String(m.texte||'').trim(), uid=me.id;
     if(!t){ m.note='write it first'; sfPaint(); pan().querySelector('[data-neuve]')?.focus(); return; }
-    let x=mesElements().find(z=>z.k===n.k&&z.txt===t);
+    let x=VOIX.auto(t)?null:mesElements().find(z=>z.k===n.k&&z.txt===t);
     if(!x){
       m.envoi=true; m.note='saving…'; sfPaint();
       const {data,error}=await sb.rpc(n.rpc,{p_text:t});
@@ -9865,7 +9937,7 @@ function creerFeed(conf){
   }
   const accesMedia=(m,k)=>k==='media'||(!!m.fichier&&(k==='box'||(k==='review'&&!!m.box)));
   function lacherFichier(m){
-    if(m?.fichier) URL.revokeObjectURL(m.fichier.url);
+    if(m?.fichier){ VOIX.taire('essai'); URL.revokeObjectURL(m.fichier.url); }
     if(m) m.fichier=null;
   }
   function garderFichier(m,f,nom){
@@ -9874,11 +9946,12 @@ function creerFeed(conf){
     if(!r.ok) return r;
     lacherFichier(m);
     m.fichier=r;
+    if(m.genre&&!m.box&&!m.texte&&VOIX.auto(r.nom)) m.texte=r.nom;   /* une voix suffit : sa box porte déjà un titre */
     m.etape=m.box?'review':'box'; m.note='';
     return {ok:true};
   }
   function peindreMedia(p,m,choix=''){
-    const apercu=()=>apercuPrise(m.fichier.url,m.fichier.mime,m.fichier.nom);
+    const apercu=()=>/^audio\//.test(m.fichier.mime)?VOIX.apercu(m.fichier):apercuPrise(m.fichier.url,m.fichier.mime,m.fichier.nom);
     const boutons=h=>'<div class="take-actions">'+h+'</div>';
     let h;
     if(m.etape==='media'){
@@ -9897,7 +9970,7 @@ function creerFeed(conf){
     const ho=stage.querySelector('.sf-cap');
     stage.classList.toggle('is-boutique-photo',!!m.boutique);
     if(ho){
-      CAP.ouvrir({hote:ho,tout:true,
+      CAP.ouvrir({hote:ho,tout:true,voix:!m.boutique&&(!!m.genre||!!m.box&&(m.box.k==='w'||m.box.k==='v')),
         prendre:(f,nom)=>priseMedia===m?garderFichier(m,f,nom):{ok:false},fini:()=>etapeMedia(m.etape)});
       if(m.boutique) $('cap-f-file').accept='image/*';
     }
@@ -9990,7 +10063,7 @@ function creerFeed(conf){
     const fin=()=>{
       const touche=cmd.querySelector('[data-sf="grind"]');
       cmd.classList.remove('is-logo'); cmd.classList.add('is-melt','is-split');
-      touche.setAttribute('aria-label','My strategy');
+      touche.setAttribute('aria-label','My strategic actions');
       if(cmd.classList.contains('is-grind')){
         touche.setAttribute('aria-expanded','true');
         if(document.activeElement===touche) cmd.querySelector('.sfpile button').focus({preventScroll:true});
@@ -10053,13 +10126,12 @@ function creerFeed(conf){
     return boxAttente(x.bk);
   };
   const fichier=x=>x.type==='audio'||x.type==='file';
-  const iconeFichier=x=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(x.type==='audio'
-    ?'<path d="M3 12h2m2-4v8m3-11v14m4-12v10m3-7v4m2-2h2"/>'
-    :'<path d="M6 3h8l4 4v14H6zm8 0v5h4m-9 5h6m-6 3h6"/>')+'</svg>';
+  const iconeFichier=()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zm8 0v5h4m-9 5h6m-6 3h6"/></svg>';
   function tuile(x,i){
     const u='';          /* 15/11 : plus de photo entière posée d'avance — la tuile lit sa vignette (`charger`) */
     /* Une vidéo s'affiche par sa VIGNETTE (`POSTER`) : un téléphone ne dessine pas l'image d'une vidéo arrêtée. */
-    const media=fichier(x)?'<div class="tl-file">'+iconeFichier(x)+'<span>'+esc(x.nom||(x.type==='audio'?'Audio':'File'))+'</span></div>'
+    const media=x.type==='audio'?'<div class="tl-file">'+VOIX.fiche('',x.nom||x.txt,true)+(x.nom&&!VOIX.auto(x.nom)?'<span>'+esc(x.nom)+'</span>':'')+'</div>'
+      :fichier(x)?'<div class="tl-file">'+iconeFichier(x)+'<span>'+esc(x.nom||'File')+'</span></div>'
       :x.vid?'<img alt="" data-poster="'+esc(x.src)+'" data-b="'+esc(x.b)+'">'
       :'<img alt="" data-sh-src="'+esc(x.src)+'" data-b="'+esc(x.b)+'"'+(u?' src="'+esc(u)+'" data-ok="1"':'')+'>';
     const f=BADGE.de(x.cle)||{x:50,y:50};
@@ -10143,20 +10215,23 @@ function creerFeed(conf){
       +(x.author?'<p class="lv-mono">From @'+esc(x.author)+'</p>':'')+loupeVue(boxDe(x,false));
     const m=sec.querySelector('.tlv-m'); if(!m) return;
     let el=m.firstChild;
+    if(x.type==='audio'){
+      const id=x.cle.slice(x.cle.lastIndexOf(':')+1);
+      if(!el) m.innerHTML='<div class="tlv-file">'+VOIX.fiche(id,x.nom||x.txt)+(x.nom&&!VOIX.auto(x.nom)?'<span>'+esc(x.nom)+'</span>':'')+'</div>';
+      if(!joue) VOIX.taire(id);
+      return;
+    }
     if(fichier(x)){
       if(!el){
-        const audio=x.type==='audio', action=audio?'<audio controls preload="none"></audio>'
-          :'<a target="_blank" rel="noopener" hidden>Open file</a>';
-        m.innerHTML='<div class="tlv-file">'+iconeFichier(x)+'<span>'+esc(x.nom||(audio?'Audio':'File'))+'</span>'+action
+        m.innerHTML='<div class="tlv-file">'+iconeFichier(x)+'<span>'+esc(x.nom||'File')+'</span><a target="_blank" rel="noopener" hidden>Open file</a>'
           +'<p class="lv-note" role="status"></p></div>';
-        const lien=m.querySelector('audio,a');
+        const lien=m.querySelector('a');
         urlEM(x.src).then(url=>{
           if(!lien.isConnected) return;
           if(!url){ m.querySelector('[role=status]').textContent='File unavailable'; return; }
-          if(audio) lien.src=url; else{ lien.href=url; lien.hidden=false; }
+          lien.href=url; lien.hidden=false;
         });
       }
-      if(!joue) m.querySelector('audio')?.pause();
       return;
     }
     if(!el){
@@ -10195,7 +10270,7 @@ function creerFeed(conf){
         remplir(sec,true);
         if(sec.nextElementSibling) remplir(sec.nextElementSibling,false);
         if(sec.previousElementSibling) remplir(sec.previousElementSibling,false); }
-      else sec.querySelector('video,audio')?.pause();
+      else{ sec.querySelector('video')?.pause(); VOIX.taire(sec.querySelector('.voix')?.dataset.vid||'-'); }
     }),{root:f, threshold:[0,.6]});
     f.querySelectorAll('.tlv-s').forEach(sec=>vio.observe(sec));
   }
@@ -10214,7 +10289,7 @@ function creerFeed(conf){
   function fermerV(){
     const r=$('tlv'); if(!r||r.hidden) return;
     if(vio){ vio.disconnect(); vio=null; }
-    r.querySelectorAll('video,audio').forEach(v=>v.pause());
+    r.querySelectorAll('video').forEach(v=>v.pause()); VOIX.taire();
     const f=r.querySelector('.tlv-f'); if(f) f.innerHTML='';
     const cle=VU.liste[VU.i]?.cle, retour=VU.retour;
     VU.liste=[]; VU.retour=null;
@@ -10386,7 +10461,7 @@ function creerFeed(conf){
   }
   function pause(){
     const s=sc(); if(s) s.querySelectorAll('video').forEach(v=>v.pause());
-    if(conf.grille) $('tlv')?.querySelectorAll('video,audio').forEach(v=>v.pause());
+    if(conf.grille){ $('tlv')?.querySelectorAll('video').forEach(v=>v.pause()); VOIX.taire(); }
   }
   /* Mes médias ont changé (un import, un rechargement) : on refait le feed. Rien si la vue est fermée. */
   function maj(){ if(etat.on) peindre(); }
@@ -12364,9 +12439,8 @@ const intCols=x=>intIds(x).map(intColor);
    de gauche d'un objectif lié à trois habitudes de trois intentions
    différentes est donc tricolore — et il dit quelque chose de vrai :
    « cet objectif tire sur ces trois registres de ma vie ».
-   Les colonnes `i`/`is` restent en base sur les quatre tables : elles ne
-   gênent personne, et les y remettre coûterait une migration pour rien.
-   Ce qui compte, c'est que l'ÉCRAN ne les propose plus. */
+   31/12 : une story et une vision en portent aussi UNE à elles, celle de leur
+   musique (`intsBox`, `airPoser`) ; elle s'ajoute à ce dont elles héritent. */
 const colsHeritees = habs => {
   const vu = new Set();
   habs.forEach(x => intIds(x).forEach(i => vu.add(i)));
@@ -12435,6 +12509,245 @@ const groupe=(mot,contenu,sous)=>contenu
   ? '<span class="mg"><span class="mg-l'+(/^(SPACES|SPOTS)\b/.test(mot)?' mg-ecosystem':'')+'">'+mot+'</span>'
     +'<span class="minis">'+contenu+'</span>'+(sous||'')+'</span>' : '';
 
+/* ══ LA MUSIQUE D'UNE INTENTION — tools/musique.js ══ copiée dans chaque page (jamais importée). Wah (31/12) : « il faut que la musique
+   intentionnelle puisse être mise dans toutes les boxes » · « on doit pouvoir appeler et jouer la musique dans le spot ». Un lien Spotify,
+   YouTube ou SoundCloud ouvre le lecteur de sa plateforme, au toucher seulement ; aucun autre lien n'entre dans un cadre (la Boutique lit les
+   mêmes : `boutique/music.mjs`, `tests/node/musique.mjs`). La page dessine `hote(url, mot)` là où la musique joue, puis `monter(racine)`
+   y pose le lecteur ; l'hôte retiré de la page, la musique s'arrête. */
+const MUSIQUE=(()=>{
+  const diag={posees:0};
+  function lire(brut){
+    let u; try{ u=new URL(String(brut==null?'':brut).trim()); }catch(_){ return null; }
+    if(u.protocol!=='https:'||u.username||u.password) return null;
+    const h=u.hostname.replace(/^(?:www|m|music)\./,'');
+    if(h==='open.spotify.com'){
+      const m=/^\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})\/?$/.exec(u.pathname);
+      return m&&{platform:'Spotify',url:'https://open.spotify.com/'+m[1]+'/'+m[2],src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?theme=0',height:152};
+    }
+    if(h==='youtube.com'||h==='youtu.be'){
+      const id=h==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')||(/^\/(?:shorts|live|embed)\/([^/]+)/.exec(u.pathname)||[])[1];
+      if(/^[\w-]{11}$/.test(id||'')) return {platform:'YouTube',url:'https://www.youtube.com/watch?v='+id,src:'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1',height:0};
+      const l=u.searchParams.get('list')||'';
+      return /^[\w-]{12,60}$/.test(l)?{platform:'YouTube',url:'https://www.youtube.com/playlist?list='+l,src:'https://www.youtube-nocookie.com/embed/videoseries?list='+l+'&autoplay=1&playsinline=1',height:0}:null;
+    }
+    if(h==='soundcloud.com'&&/^\/[\w-]+\/[\w-]+(?:\/[\w-]+)?\/?$/.test(u.pathname)){
+      const url='https://soundcloud.com'+u.pathname;
+      return {platform:'SoundCloud',url,src:'https://w.soundcloud.com/player/?url='+encodeURIComponent(url)+'&auto_play=true&color=%23333366&visual=false',height:166};
+    }
+    return null;
+  }
+  const attr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const hote=(url,mot)=>{ const m=lire(url); return m?'<span class="mus" data-mus="'+attr(m.url)+'" data-mot="'+attr(mot||'Music')+'"></span>':''; };
+  function monter(racine){
+    (racine||document).querySelectorAll('[data-mus]').forEach(h=>{
+      if(h.firstChild) return;
+      const m=lire(h.dataset.mus); if(!m) return;
+      const c=document.createElement('iframe');
+      c.src=m.src; c.title=h.dataset.mot+' · '+m.platform; c.allow='autoplay; encrypted-media; picture-in-picture'; c.referrerPolicy='strict-origin-when-cross-origin';
+      if(m.height) c.style.height=m.height+'px'; else c.style.aspectRatio='16/9';
+      h.appendChild(c); diag.posees++;
+    });
+  }
+  return {lire,hote,monter,etat:()=>({...diag})};
+})();
+window.__totehm_musique=()=>MUSIQUE.etat();
+/* ══ fin LA MUSIQUE D'UNE INTENTION ══ */
+/* ══ UNE VOIX AU LIEU DES MOTS · 31/12 ══ Wah : « possibilité d'ajouter dans Story et vision des vocaux au lieu d'écrire ». On parle dans
+   la box : la voix est un fichier de la box (`element-media`), au niveau de la box — mes abonnés l'entendent si elle leur est ouverte.
+   Sans un mot écrit, la box s'appelle « Voice · 0:42 » (la base, la Card et la recherche ont un titre) ; les mots reprennent la main dès
+   qu'on en met. Rien ne part avant la fin de la prise ; refermer la box termine la prise et la garde. */
+const VOIX=(()=>{
+  const MAX=300, TROUS=22, AUTO=/^Voice · \d+:[0-5]\d$/;
+  const TYPES=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+  /* un souffle muet : joué DANS le geste, il laisse un iPhone jouer la voix quand son adresse signée arrive */
+  const MUET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  const ICO='<svg viewBox="0 0 12 12" aria-hidden="true"><path class="lec" d="M3 1.2v9.6L10.6 6z"/><path class="pau" d="M2.4 1.4h2.7v9.2H2.4zM6.9 1.4h2.7v9.2H6.9z"/><path class="arr" d="M2.4 2.4h7.2v7.2H2.4z"/></svg>';
+  const diag={prises:0, gardees:0, ecoutes:0, refus:0};
+  const son=new Audio(); son.preload='none';
+  let prise=null, joue='', dites=[], note=null, serie=0, essai=null;
+  const peut=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  const duree=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  const auto=t=>AUTO.test(String(t||''));
+  const secondes=t=>{ const m=auto(t)&&/(\d+):(\d\d)$/.exec(t); return m?+m[1]*60+ +m[2]:0; };
+  const trous=part=>Array.from({length:TROUS},(_,i)=>'<i'+(i<Math.round(part*TROUS)?' class="on"':'')+'></i>').join('');
+  /* la voix entre par la droite : chaque perforation s'étire sur le vrai niveau du micro */
+  const onde=(l,n)=>{ if(!l||!l.firstChild) return; const p=l.firstChild; p.style.setProperty('--v',n.toFixed(2)); l.appendChild(p); };
+
+  /* LE MICRO, partagé avec « Add a media » (`CAP`). Rend {fin, jeter, secondes} ; `fini(fichier, titre)` reçoit null si rien n'est audible. */
+  async function ecoute({niveau,temps,fini}){
+    const flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const t=TYPES.find(x=>MediaRecorder.isTypeSupported(x)), bouts=[], ondes=new Uint8Array(512), taire=()=>flux.getTracks().forEach(p=>p.stop());
+    let rec, ctx=null, an=null, s=0, clos=false;
+    try{ rec=new MediaRecorder(flux,t?{mimeType:t,audioBitsPerSecond:64000}:undefined); rec.start(1000); }catch(e){ taire(); throw e; }
+    try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); an=ctx.createAnalyser(); an.fftSize=512; ctx.createMediaStreamSource(flux).connect(an); ctx.resume(); }catch(_){ an=null; }
+    const t0=performance.now(), tic=setInterval(()=>{ s=(performance.now()-t0)/1000;
+      let p=0; if(an){ an.getByteTimeDomainData(ondes); for(const v of ondes) p=Math.max(p,Math.abs(v-128)); }
+      niveau(Math.min(1,p/64)); temps(s); if(s>=MAX) fin(); },90);
+    const ranger=()=>{ clearInterval(tic); taire(); if(ctx) ctx.close().catch(()=>{}); };
+    rec.ondataavailable=e=>{ if(e.data&&e.data.size) bouts.push(e.data); };
+    rec.onstop=()=>{ ranger(); const type=(rec.mimeType||t||'audio/webm').split(';')[0], b=new Blob(bouts,{type});
+      fini(b.size&&s>=.6?new File([b],'voice.'+(EM_MIMES[type]||'weba'),{type}):null,'Voice · '+duree(Math.max(1,s))); };
+    function fin(){ if(clos) return; clos=true; s=(performance.now()-t0)/1000; if(rec.state!=='inactive') rec.stop(); }
+    flux.getAudioTracks().forEach(p=>{ p.onended=fin; });
+    return {fin, jeter(){ clos=true; rec.onstop=null; if(rec.state!=='inactive') rec.stop(); ranger(); }, secondes:()=>clos?s:(performance.now()-t0)/1000};
+  }
+
+  /* LES VOIX D'UNE BOX : celles qui partent, les miennes (ou celles du membre que je lis), celles du créateur chez qui je l'ai copiée. */
+  function liste(k,id){
+    id=String(id);
+    const l=RO?MBM.items.filter(m=>m.kind===k&&String(m.ref)===id):mediasDe(k,id).concat((sourceDe(k,id)||{}).medias||[]);
+    return dites.filter(d=>d.k===k&&String(d.z.id)===id).concat(l.filter(m=>/^audio\//.test(m.mime||'')));
+  }
+  const tenues=o=>o.kind==='w'||o.kind==='v'?liste(o.kind,o.id):[];
+  const nom=(k,id)=>{ const m=liste(k,id)[0]; return m?(auto(m.name)?m.name:'Voice'):''; };
+  const ici=(k,id)=>!!prise&&prise.k===k&&String(prise.z.id)===String(id);
+  const avance=d=>{ const T=isFinite(son.duration)&&son.duration>0?son.duration:d; return T?Math.min(1,son.currentTime/T):0; };
+  function bande(m,o){
+    const id=String(m.id), d=secondes(m.name)||secondes(o.titre), on=joue===id&&!son.paused, mienne=!RO&&(!!m.f||EMEDIA.items.some(x=>String(x.id)===id));
+    return '<span class="voix'+(on?' is-joue':'')+'" data-vid="'+esc(id)+'" data-s="'+d+'">'
+      +'<button type="button" class="voix-k" data-voix="joue|'+esc(id)+'" aria-label="'+(on?'Pause':'Play the voice')+(d?', '+duree(d):'')+'">'+ICO+'</button>'
+      +'<span class="voix-t" aria-hidden="true">'+trous(joue===id?avance(d):0)+'</span><span class="voix-d">'+(joue===id?duree(son.currentTime):d?duree(d):'')+'</span>'
+      +(m.rate?'<button type="button" class="voix-x" data-voix="renvoi|'+esc(id)+'">Not saved. Try again</button>'
+        :o.ouverte&&mienne&&!m.f?'<button type="button" class="voix-x" data-voix="ote|'+esc(id)+'" aria-label="Remove this voice">&times;</button>':'')+'</span>';
+  }
+  function html(o){
+    if(o.kind!=='w'&&o.kind!=='v') return '';
+    const l=tenues(o).map(m=>bande(m,o)).join('');
+    if(!o.ouverte||RO) return l;
+    const n=note&&note.k===o.kind&&String(note.z.id)===String(o.id)?'<span class="pk-say" role="status">'+esc(note.mot)+'</span>':'';
+    if(!ici(o.kind,o.id)) return l+n;
+    return l+'<span class="voix is-rec"><button type="button" class="voix-k" data-voix="fin|" aria-label="Stop and keep my voice">'+ICO+'</button>'
+      +'<span class="voix-t" aria-hidden="true">'+trous(0)+'</span><span class="voix-d" role="timer">'+duree(prise.m?prise.m.secondes():0)+'</span></span>';
+  }
+  /* Hors de la box, la même rangée : la tuile d'une grille (`muet`), la visionneuse, un média qu'on relit avant de le garder. */
+  function fiche(id,titre,muet){
+    const d=secondes(titre), on=joue===id&&!son.paused;
+    return muet?'<span class="voix"><span class="voix-t" aria-hidden="true">'+trous(0)+'</span><span class="voix-d">'+(d?duree(d):'')+'</span></span>'
+      :'<span class="voix'+(on?' is-joue':'')+'" data-vid="'+esc(id)+'" data-s="'+d+'"><button type="button" class="voix-k" data-voix="joue|'+esc(id)+'" aria-label="'+(on?'Pause':'Play the voice')+(d?', '+duree(d):'')+'">'+ICO+'</button>'
+        +'<span class="voix-t" aria-hidden="true">'+trous(joue===id?avance(d):0)+'</span><span class="voix-d">'+(d?duree(d):'')+'</span></span>';
+  }
+  const apercu=f=>{ if(essai?.url!==f.url) taire('essai'); essai={id:'essai',url:f.url,path:''};
+    return '<figure class="take-preview">'+fiche('essai',f.nom)+(f.nom&&!auto(f.nom)?'<figcaption>'+esc(f.nom)+'</figcaption>':'')+'</figure>'; };
+  function taire(id){ if(!joue||id&&joue!==id) return; son.pause(); joue=''; peindre(); }
+  document.addEventListener('click',e=>{ const b=e.target.closest?.('[data-voix]'); if(!b||b.closest('#habits,#main-hors')) return; e.stopPropagation(); geste(b); },true);
+  const touche=(k,id)=>RO||!peut()||ici(k,id)?'':'<button type="button" class="v-b b-voix" data-voix="dire|'+k+'|'+esc(String(id))+'">'+(liste(k,id).length?'Say more':'Say it')+'</button>';
+
+  function peindre(){
+    document.querySelectorAll('.voix[data-vid]').forEach(b=>{ const on=b.dataset.vid===joue, d=+b.dataset.s||0;
+      b.classList.toggle('is-joue',on&&!son.paused);
+      const k=b.querySelector('.voix-k'), n=on?Math.round(avance(d)*TROUS):0;
+      k.setAttribute('aria-label',(on&&!son.paused?'Pause':'Play the voice')+(d?', '+duree(d):''));
+      b.querySelectorAll('.voix-t i').forEach((i,j)=>i.classList.toggle('on',j<n));
+      b.querySelector('.voix-d').textContent=on?duree(son.currentTime):d?duree(d):''; });
+  }
+  for(const e of ['play','pause','timeupdate']) son.addEventListener(e,()=>{ if(joue) peindre(); });
+  son.addEventListener('ended',()=>{ if(son.src!==MUET){ joue=''; peindre(); } });
+  async function ecouter(id){
+    if(joue===id){ if(son.paused) son.play().catch(()=>{}); else son.pause(); return; }
+    const m=id==='essai'?essai:dites.find(d=>d.id===id)||[...EMEDIA.items,...MBM.items,...[...SOURCES.par.values()].flatMap(s=>s.medias||[])].find(x=>String(x.id)===id);
+    if(!m) return;
+    son.pause(); joue=id;
+    let u=m.url||emCache(m.path);
+    if(!u){ son.src=MUET; son.play().catch(()=>{}); u=await urlEM(m.path); if(joue!==id) return; }
+    if(!u){ joue=''; peindre(); dis('This voice could not be played'); return; }
+    son.src=u; diag.ecoutes++; peindre();
+    son.play().catch(e=>{ if(joue!==id||e&&e.name==='AbortError') return; console.error('[voix]',e&&e.name||e); joue=''; peindre(); if(!e||e.name!=='NotAllowedError') dis('This voice could not be played'); });
+  }
+
+  /* ── parler ── */
+  const objet=(k,z)=>objetDe(k,String(z.id))||z;
+  function nommer(k,z,t){ z.t=t; wDirty=true; const c=k+':'+z.id;
+    differe(c,()=>quandNomme(z,()=>apres(sb.rpc(k==='w'?'story_rename':'vision_rename',{p_id:z.id,p_text:z.t})))); pousse(c); }
+  async function dire(k,id){
+    const z=objetDe(k,String(id)); if(!z||RO||!me||prise) return;
+    const p=prise={k,z,uid:me.id,m:null}; note=null; son.pause(); joue=''; renderZone();
+    let m; const bandeau=()=>$('habits').querySelector('.voix.is-rec');
+    try{ m=await ecoute({niveau:n=>onde(bandeau()?.querySelector('.voix-t'),n), temps:s=>{ const d=bandeau()?.querySelector('.voix-d'); if(d&&d.textContent!==duree(s)) d.textContent=duree(s); },
+      fini:(f,t)=>garder(p,f,t)}); }
+    catch(e){ diag.refus++; console.error('[voix]',e&&e.name||e); if(prise!==p) return; prise=null;
+      note={k,z,mot:e&&e.name==='NotFoundError'?'No microphone here.':'Allow the microphone, then try again.'}; renderZone(); return; }
+    if(prise!==p){ m.jeter(); return; }                      /* refermée pendant la demande */
+    p.m=m; diag.prises++;
+  }
+  /* Finir la prise. Une box neuve qu'on referme porte déjà son titre : elle n'est pas vide, elle parle. */
+  function finir(){
+    const p=prise; if(!p) return;
+    if(!p.m){ prise=null; return; }
+    const z=objet(p.k,p.z); p.muet=!String(z.t||'').trim()&&p.m.secondes()>=.6;
+    if(p.muet) nommer(p.k,z,'Voice · '+duree(Math.max(1,p.m.secondes())));   /* avant la relecture de l'arbre, qui attend les écritures parties */
+    p.m.fin();
+  }
+  function garder(p,f,t){
+    if(prise===p) prise=null;
+    if(me?.id!==p.uid) return;
+    const z=objet(p.k,p.z);
+    if(!f){ if(p.muet) nommer(p.k,z,''); note={k:p.k,z,mot:'Nothing heard. Try again.'}; renderZone(); return; }
+    if(p.muet) t=z.t; else if(!String(z.t||'').trim()) nommer(p.k,z,t);
+    const d={id:'dite-'+(++serie),k:p.k,z,uid:p.uid,f,name:t,url:URL.createObjectURL(f),mime:f.type,rate:false};
+    dites.push(d); renderZone(); envoyer(d);
+  }
+  async function envoyer(d){
+    if(d.rate){ d.rate=false; renderZone(); }
+    for(let n=0;estProvisoire(String(d.z.id))&&n<40;n++) await new Promise(r=>setTimeout(r,150));
+    const r=estProvisoire(String(d.z.id))?null:await emEnvoyer(d.k,String(d.z.id),d.f,d.name).catch(e=>{ console.error('[voix]',e?.message||e); return null; });
+    if(me?.id!==d.uid) return;
+    if(r?.ok){
+      dites=dites.filter(x=>x!==d); diag.gardees++;
+      const m=EMEDIA.items.find(x=>x.id===r.id); if(m) SIGNE_EM.set(d.uid+':'+m.path,{url:d.url,at:Date.now()});
+      if(joue===d.id) joue=String(r.id);
+    }else d.rate=true;
+    renderZone();
+  }
+  /* Ôter une voix, en deux gestes. La box qui n'avait qu'elle redemande des mots. */
+  async function oter(b,id){
+    if(b.dataset.sur!=='1'){ b.dataset.sur='1'; b.textContent='delete?'; setTimeout(()=>{ if(b.isConnected){ b.dataset.sur=''; b.textContent='×'; } },3000); return; }
+    const m=EMEDIA.items.find(x=>String(x.id)===id); if(!m||b.disabled) return;
+    b.disabled=true; if(joue===id){ son.pause(); joue=''; }
+    if(!await emRetirer(id)){ if(b.isConnected){ b.disabled=false; b.dataset.sur=''; b.textContent='×'; } dis('Couldn’t remove this voice. Try again.'); return; }
+    const z=objetDe(m.kind,String(m.ref));
+    if(z&&auto(z.t)){ const reste=nom(m.kind,z.id); nommer(m.kind,z,reste); if(!reste) z.neuve=true; }
+    renderZone();
+  }
+  function geste(el){
+    const [q,a,b]=el.dataset.voix.split('|');
+    if(q==='joue') ecouter(a);
+    else if(RO) return;
+    else if(q==='dire') dire(a,b);
+    else if(q==='fin') finir();
+    else if(q==='ote') oter(el,a);
+    else if(q==='renvoi'){ const d=dites.find(x=>x.id===a); if(d&&d.rate) envoyer(d); }
+  }
+  function vider(){ if(prise){ if(prise.m) prise.m.jeter(); prise=null; } son.pause(); joue=''; dites=[]; note=null; essai=null; }
+  return {peut,ecoute,onde,trous,duree,auto,nom,html,touche,fiche,apercu,taire,geste,finir,vider,
+          muette:o=>auto(o.titre)&&tenues(o).length>0, etat:()=>({...diag,prise:!!prise,joue:!!joue&&!son.paused,attente:dites.length})};
+})();
+window.__totehm_voix=()=>VOIX.etat();
+
+/* ══ LA MUSIQUE D'UNE BOX · 31/12 ══ Wah : « que la musique intentionnelle puisse être mise dans toutes les boxes du TOTEHM Story et Vision ».
+   Une story, une vision héritent des intentions de leurs Actions ; la touche de musique en pose une sur la box elle-même (`intentions_set`) :
+   elle lui donne sa couleur et sa musique, la même partout (`intention_sounds`). Chez un membre, celles de ses boxes ouvertes (`member_media`). */
+const sonsLus=()=>RO?MBM.sons:SONS;
+const intsBox=(o,habs)=>{ const vu=new Set(Array.isArray(o.is)?o.is:[]); habs.forEach(x=>intIds(x).forEach(i=>vu.add(i))); return INTS.filter(z=>vu.has(z.id)).map(z=>z.id); };
+const habsOfStory=w=>repsOfStory(w).reduce((a,r)=>a.concat(habsOfRep(r)),[]);
+const airDe=(o,ints)=>{ const s=sonsLus(); return [...(Array.isArray(o.is)?o.is:[]),...ints].find(i=>s[i]&&MUSIQUE.lire(s[i].url))||''; };
+const airMots=(o,ints)=>{ const i=airDe(o,ints); return i?'<span class="v-int v-air" style="color:'+intColor(i)+'">'+esc(intName(i))+'</span>':''; };
+function airTouche(k,o,ints){
+  const i=airDe(o,ints); if(!i&&RO) return '';
+  return '<button type="button" class="v-b b-air" data-air="'+k+':'+esc(String(o.id))+'" aria-expanded="'+pkOn('air',k,o.id)+'"'+(i?' aria-label="Its music, '+esc(intName(i))+'"':'')+'>'
+    +(i?'<b style="color:'+intColor(i)+'">'+esc(intName(i))+'</b>':'Its music')+'</button>';
+}
+function airChoix(k,o,ints){
+  const i=airDe(o,ints)||(o.is||[])[0]||ints[0]||'', s=i&&sonsLus()[i];
+  return '<span class="pkw pkw-air">'+(s?MUSIQUE.hote(s.url,intName(i)):'')
+    +(RO?'':'<span class="ints">'+INTS.map(z=>toucheIntentionTotehm(z,'data-bxi="'+k+'|'+esc(String(o.id))+'|'+z.id+'"',i===z.id)).join('')+'</span>'
+      +(i?'<span class="snds">'+sonLigne(INTS.find(z=>z.id===i))+'<span class="pk-say">Spotify, YouTube or SoundCloud. One music per intention, everywhere I use it.</span></span>':''))+'</span>';
+}
+function airPoser(k,id,i){
+  const o=objetDe(k,String(id)); if(!o||RO) return;
+  o.is=(o.is||[])[0]===i?[]:[i]; wDirty=true; renderZone();
+  quandNomme(o,()=>apres(sb.rpc('intentions_set',{p_kind:k,p_id:String(o.id),p_is:o.is})));
+}
+
 /* ══ LA BOÎTE ════════════════════════════════════════════════════════
    `o.kind` h|t|r · `o.titre` · `o.unit` (HTML) · `o.minis` (HTML)
    · `o.ouverte` · `o.extra` (un choix ouvert : intentions, rythme, lien) */
@@ -12462,13 +12775,14 @@ function boiteHTML(o){
      poser le curseur. La boîte existait, l'invitation non.
      Chaque genre dit donc ce qu'il attend, dans sa propre langue, et le
      champ vide garde une largeur de cible. */
+  const voix=VOIX.html(o), muette=!!voix&&VOIX.muette(o);   /* sans un mot écrit, la voix tient lieu de titre */
   const nom = (o.ouverte&&!RO)
     ? '<span class="v-name" dir="auto" contenteditable="plaintext-only" spellcheck="false"'
       +' data-say="'+esc(INVITE[o.kind]||'name it')+'"'
-      +' data-edit="'+o.kind+':'+esc(String(o.id))+'">'+esc(o.titre)+'</span>'
-    : '<span class="v-name" dir="auto">'+esc(o.titre||'untitled')+'</span>';
+      +' data-edit="'+o.kind+':'+esc(String(o.id))+'">'+esc(muette?'':o.titre)+'</span>'
+    : '<span class="v-name'+(muette?' is-voix':'')+'" dir="auto">'+esc(o.titre||'untitled')+'</span>';
   return '<span class="v-col'+(ZOOM.has(o.kind+':'+String(o.id))?' is-zoom':'')+'"'+(o.ouverte?'':' data-open="'+o.kind+':'+esc(String(o.id))+'" role="button" tabindex="0"')+'>'
-    + nom
+    + nom + voix
     + ((o.unit||RO) ?'<span class="v-sub">'+(o.unit||'')+(RO?copieHTML(o.kind+':'+String(o.id),o.ouverte):'')+'</span>':'')
     /* 01/12 — la copie demande la deadline de chaque objectif qu'elle emporte, DANS la box, sous sa ligne. */
     + (RO&&o.ouverte?copieDatesHTML(o.kind+':'+String(o.id)):'')
@@ -13341,6 +13655,7 @@ function renderZone(){
   if(change){ box.classList.remove('swap','sw-d','sw-g','sw-b','sw-h'); void box.offsetWidth; box.classList.add('swap'); if(sens) box.classList.add('sw-'+sens); }
   if(keep!=null&&sc)sc.scrollTop=keep;
   peintTraits();
+  MUSIQUE.monter(box);
   box.querySelectorAll('.v-img[data-photo]').forEach(signerPhoto);
   /* Mes médias et mes spots viennent de changer : les DEUX VUES de l'atterrissage se refont (sans rien
      relire — elles lisent la même mémoire). Un no-op quand elles sont fermées, c'est-à-dire presque toujours. */
@@ -13610,12 +13925,12 @@ function vueStory(w,k){
     ? rs.map(r=>miniDel('r',r.id,r.text,'data-unlink="wr:'+esc(String(w.id))+'|'+esc(String(r.id))+'"')).join('')
       + plus('lien','wr',w.id,'repulsion')
     : rs.map(r=>mini('r',r.id,r.text)).join(''), pkWR);
-  let haut='', bas='';
   /* Une leçon hérite par ses répulsions, qui héritent de leurs
      habitudes : deux sauts, et le trait reste vrai. */
-  return ligne(boiteHTML({kind:'w',id:w.id,titre:w.t,minis,ouverte,haut,bas,tue:'Delete story'}),
-    ouverte?'open':'',
-    colsHeritees(rs.reduce((a,r)=>a.concat(habsOfRep(r)),[])),
+  const ints=intsBox(w,habsOfStory(w));
+  const unit=ouverte?VOIX.touche('w',w.id)+airTouche('w',w,ints):airMots(w,ints), haut=ouverte&&pkOn('air','w',w.id)?airChoix('w',w,ints):'', bas='';
+  return ligne(boiteHTML({kind:'w',id:w.id,titre:w.t,unit,minis,ouverte,haut,bas,tue:'Delete story'}),
+    ouverte?'open':'', ints.map(intColor),
     k+1, w.id, k===0, k===NB-1);
 }
 
@@ -13635,7 +13950,8 @@ function vueVision(v,k){
      mène. */
   const ts=objectivesOfVision(v), hs=habsOfObjective(v);   /* 05/12 : les Habits qui la servent en direct */
   /* La date se montre au geste. */
-  const unit = (ouverte&&!RO&&!ts.length ? (VOBJ.has(String(v.id))||v.target_at
+  const ints=intsBox(v,habsOfVision(v));
+  const unit = (ouverte?VOIX.touche('v',v.id)+airTouche('v',v,ints):airMots(v,ints)) + (ouverte&&!RO&&!ts.length ? (VOBJ.has(String(v.id))||v.target_at
         ? '<input class="in date" type="date" data-date="'+esc(String(v.id))+'" value="'+esc(dateIn(v.target_at))+'" aria-label="give it a deadline">'
         : '<button type="button" class="dash k-o v-mkobj" data-vobj="'+esc(String(v.id))+'">Make it into an objective</button>') : '');
   const pkVO = (ouverte&&pkOn('lien','vo',v.id)) ? lienObjectif('vo',v.id,ts.map(t=>String(t.id))) : '';
@@ -13645,10 +13961,9 @@ function vueVision(v,k){
       + (v.target_at?'':plus('lien','vo',v.id,'objective'))
     : ts.map(t=>mini('o',t.id,t.text)).join('') + hs.map(x=>mini('h',x.id,x.t)).join(''), pkVO)
     ;
-  let haut='', bas='';
+  const haut=ouverte&&pkOn('air','v',v.id)?airChoix('v',v,ints):'', bas='';
   return ligne(boiteHTML({kind:'v',id:v.id,titre:v.t,unit,minis,ouverte,haut,bas,tue:'Delete vision'}),
-    ouverte?'open':'',
-    colsHeritees(habsOfVision(v)),
+    ouverte?'open':'', ints.map(intColor),
     k+1, v.id, k===0, k===NB-1);
 }
 
@@ -13709,7 +14024,7 @@ function vaVers(kind,id){
    On vient d'appuyer sur « ajouter » : le clavier est exactement ce
    qu'on attend. `neuve` le dit, et seule la création le passe. */
 function ouvrir(kind,id,neuve,focus=true){
-  if(open&&!(open.kind===kind&&String(open.id)===String(id))) basculeWhy();
+  if(open&&!(open.kind===kind&&String(open.id)===String(id))){ VOIX.finir(); basculeWhy(); }
   open={kind,id:String(id)}; pk=null; renderZone();
   const b=$('habits').querySelector('.habit.open');
   if(!b)return;
@@ -13834,7 +14149,7 @@ function basculeWhy(){
 }
 window.__totehm_why=()=>({objectifs:OBJECTIVES.length, visions:VIS.length, ...diagWhy});
 function fermer(){
-  basculeWhy();
+  VOIX.finir(); basculeWhy();
   /* Il n'y a plus de brouillon de répulsion : elle naît en base comme les
      quatre autres objets. Voir `creer()`. */
   /* ⚠️ POUSSER AVANT DE RECHARGER · 09/09/2026. L'arbre revient du
@@ -14120,9 +14435,12 @@ function cable(box){
        qui les traite existait et n'était jamais atteint. */
     const el=e.target.closest('[data-fint],[data-ffq],[data-fclear],[data-fx],'
       +'[data-open],[data-x],[data-pk],[data-int],[data-mv],[data-go],'
-      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-from],[data-cpdate],[data-tg],[data-neuve]');
+      +'[data-fq],[data-lien],[data-unlink],[data-nodate],[data-kill],[data-space],[data-spotnew],[data-gptspot],[data-zoom],[data-copy],[data-cap],[data-emo],[data-emx],[data-baud],[data-vobj],[data-voix],[data-air],[data-bxi],[data-from],[data-cpdate],[data-tg],[data-neuve]');
     if(!el)return;
     const d=el.dataset;
+    if(d.voix){ e.stopPropagation(); VOIX.geste(el); return; }
+    if(d.air){ e.stopPropagation(); const p=d.air.split(':'); pkSet('air',p[0],p[1]); return; }
+    if(d.bxi){ e.stopPropagation(); airPoser(...d.bxi.split('|')); return; }
     if(d.vobj){ e.stopPropagation(); if(RO) return; VOBJ.add(d.vobj); renderZone();
       const i=box.querySelector('input[data-date="'+CSS.escape(d.vobj)+'"]');
       if(i){ i.focus({preventScroll:true}); try{ i.showPicker&&i.showPicker(); }catch(_){} }
@@ -14267,10 +14585,10 @@ function cable(box){
            lettre tapée. */
         differe('r:'+r.id,()=>quandNomme(r,()=>
           apres(sb.rpc('repulsion_rename',{p_id:Number(r.id), p_text:r.text})))); }
-      else if(p[0]==='w'){ const w=storyOf(p[1]); if(!w)return; w.t=v; wDirty=true;
+      else if(p[0]==='w'){ const w=storyOf(p[1]); if(!w)return; w.t=v.trim()?v:VOIX.nom('w',w.id)||v; wDirty=true;
         differe('w:'+w.id,()=>quandNomme(w,()=>
           apres(sb.rpc('story_rename',{p_id:w.id,p_text:w.t})))); }
-      else { const z=visOf(p[1]); if(!z)return; z.t=v; wDirty=true;
+      else { const z=visOf(p[1]); if(!z)return; z.t=v.trim()?v:VOIX.nom('v',z.id)||v; wDirty=true;
         differe('v:'+z.id,()=>quandNomme(z,()=>
           apres(sb.rpc('vision_rename',{p_id:z.id,p_text:z.t})))); }
       return;
@@ -14427,7 +14745,9 @@ function ecritSon(t){
   const k=(bloc.querySelector('[data-son^="k|"]')||{}).value||'';
   const u=(bloc.querySelector('[data-son^="u|"]')||{}).value||'';
   const kind=k.trim(), url=u.trim();
+  const avant=(SONS[i]||{}).url||'';
   if(kind||url) SONS[i]={kind,url}; else delete SONS[i];
+  if(pk?.q==='air'&&url!==avant) setTimeout(renderZone,0);
   apres(sb.rpc('intention_sound_set',
         {p_intention:i, p_kind:kind, p_url:url||null})
     .then(r=>{
@@ -16126,7 +16446,7 @@ function quitter(){
   trackingControls.reset();
   roSeq++; HSPACES.seq++; HSPACES.par=new Map(); visImgSeq++; VISIMG.clear(); ZOOM.clear(); COPIES.clear(); COPIE_DL.clear();
   state={habits:[],vis:'private'}; myProfile=null; cloudMode=false; LAND=null; if(lvQuitter) lvQuitter();
-  RANG.vider(); EMEDIA.seq++; EMEDIA.items=[]; EMEDIA.par=new Map(); EMEDIA.retraits.clear(); EMEDIA.charge=false; EMEDIA.erreur=false; SIGNE_EM.clear(); SH.vider(); SHS.vider(); BADGE.vider(); CAP.fermer();
+  RANG.vider(); EMEDIA.seq++; EMEDIA.items=[]; EMEDIA.par=new Map(); EMEDIA.retraits.clear(); EMEDIA.charge=false; EMEDIA.erreur=false; SIGNE_EM.clear(); SH.vider(); SHS.vider(); BADGE.vider(); CAP.fermer(); VOIX.vider();
   SOURCES.seq++; SOURCES.par=new Map();
   OBJECTIVES=[]; REPULSIONS=[]; STORIES=[]; VIS=[]; OBJ={}; totehmLoaded=false; AUDB.vider();
   cacheOublier();
@@ -17660,7 +17980,7 @@ window.addEventListener('pageshow',e=>{
       MB.nom=nom; mode='members';
       body.classList.add('lv-mb','lv-membre');
       SH.vider(); SPOTS.vider(); CLUBSP.vider(); OFFRE.vider();
-      MBM.seq++; MBM.items=[]; chargerMedias(nom);
+      MBM.seq++; MBM.items=[]; MBM.sons={}; chargerMedias(nom);
       peindreMode(); peindreNav(); peindreCarte();
     }
     async function chargerMedias(nom){
@@ -17668,8 +17988,8 @@ window.addEventListener('pageshow',e=>{
       const {data,error}=await sb.rpc('member_media',{p_pseudo:nom});
       if(s0!==MBM.seq||(me?me.id:null)!==uid||RO!==nom) return;
       if(error){ console.error('[member_media]',error.message); return; }
-      MBM.nom=nom; MBM.items=(data&&data.ok&&Array.isArray(data.items))?data.items:[];
-      SH.maj();
+      MBM.nom=nom; MBM.items=(data&&data.ok&&Array.isArray(data.items))?data.items:[]; MBM.sons=data&&data.ok&&data.sounds||{};
+      renderZone();   /* ses voix et ses musiques, dans ses boxes ; `SH.maj()` suit */
     }
     /* MINE : on quitte l'écosystème du membre — sa lecture est jetée, le mien se recharge (`sortirLecture`). */
     function quitterMembre(then){
@@ -17678,7 +17998,7 @@ window.addEventListener('pageshow',e=>{
       deverrouiller();
       MB.nom=null; mode='mine';
       body.classList.remove('lv-mb','lv-membre');
-      SH.vider(); SPOTS.vider(); CLUBSP.vider(); OFFRE.vider(); MBM.seq++; MBM.items=[];
+      SH.vider(); SPOTS.vider(); CLUBSP.vider(); OFFRE.vider(); MBM.seq++; MBM.items=[]; MBM.sons={};
       peindreMode(); peindreNav();
       if(avait) sortirLecture();
       /* le papier est déjà chez lui (plus de recherche agrandie) : on rend MES traits, sur place */
@@ -19530,6 +19850,10 @@ function installerBoutonsPerfo(selecteur){
       <button type="button" class="k2r" data-capk="video">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#e0453f" stroke="none"/></svg></span>
         <span class="k2l">VIDEO</span>
+      </button>
+      <button type="button" class="k2r" data-capk="voice" hidden>
+        <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span>
+        <span class="k2l">VOICE</span>
       </button>
       <button type="button" class="k2r" data-capk="file">
         <span class="k2k paper-key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>

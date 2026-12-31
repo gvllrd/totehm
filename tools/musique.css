@@ -1,0 +1,4 @@
+/* ══ LA MUSIQUE D'UNE INTENTION — tools/musique.css ══ Le lecteur de la plateforme, dans l'hôte que la page dessine (`tools/musique.js`). */
+.mus{display:block;width:100%;overflow:hidden;background:#000}
+.mus iframe{display:block;width:100%;border:0}
+/* ══ fin LA MUSIQUE D'UNE INTENTION (css) ══ */
