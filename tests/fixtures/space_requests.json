@@ -3,87 +3,83 @@
     "p_kind": "luxury",
     "p_box_kind": "story",
     "p_box_ref": "11111222-3333-4444-8555-666667777777",
-    "p_artist": null,
-    "p_budget_cents": 75000,
-    "p_creation_name": "dusk",
-    "p_pick": [],
+    "p_budget_cents": 55000,
     "p_brief": {
       "artist_choice": "studio",
       "brand": "Hermès",
       "item": "Handbag · Kelly 28, 2019",
-      "preferences": "Style: Symbolic\nZone: Flap\nColours: Vivid\nLocation: Lisbon, Portugal\nPlaque: 40 × 20 mm",
+      "city": "Lisbon",
+      "country": "Portugal",
+      "preferences": "Style: Symbolic\nZone: Flap\nColours: Vivid\nPlaque: 40 × 20 mm",
+      "name": "dusk",
+      "pick": [],
       "support": {
         "path": "{support}",
         "width": 300,
         "height": 400
       },
       "shots": []
-    },
-    "p_support_id": null,
-    "p_variant_id": null
+    }
   },
   "artwork": {
     "p_kind": "artwork",
     "p_box_kind": "vision",
     "p_box_ref": "77777777-7777-4777-8777-777777777777",
-    "p_artist": "Emmanuelle Levesque",
-    "p_budget_cents": 90000,
-    "p_creation_name": "paris",
-    "p_pick": [],
+    "p_budget_cents": 150000,
     "p_brief": {
       "artist_choice": "known",
       "format": "Large painting",
       "dimensions": "H 200 × W 160.5 cm",
-      "brief": "Style: Abstract\nSetting: Indoors\nColours: Dark\nLocation: Paris, France\nPlaque: 80 × 40 mm",
+      "way": "Found for me",
+      "city": "Paris",
+      "country": "France",
+      "artist": "Emmanuelle Levesque",
+      "brief": "Style: Abstract\nHow: Found for me\nColours: Dark\nPlaque: 80 × 40 mm",
+      "name": "paris",
+      "pick": [],
       "reference": {
         "path": "{reference}",
         "width": 960,
         "height": 726
       },
       "shots": []
-    },
-    "p_support_id": null,
-    "p_variant_id": null
+    }
   },
   "luxury_minimal": {
     "p_kind": "luxury",
     "p_box_kind": "story",
     "p_box_ref": "11111222-3333-4444-8555-666667777777",
-    "p_artist": null,
-    "p_budget_cents": 70000,
-    "p_creation_name": "short",
-    "p_pick": [],
+    "p_budget_cents": 50000,
     "p_brief": {
       "artist_choice": "studio",
       "brand": "Louis Vuitton",
+      "city": "Lisbon",
+      "country": "Portugal",
       "preferences": "Style: Minimal\nPlaque: 40 × 20 mm",
+      "name": "learning-to",
+      "pick": [],
       "support": {
         "path": "{support}",
         "width": 300,
         "height": 400
       },
       "shots": []
-    },
-    "p_support_id": null,
-    "p_variant_id": null
+    }
   },
   "artwork_minimal": {
     "p_kind": "artwork",
     "p_box_kind": "vision",
     "p_box_ref": "77777777-7777-4777-8777-777777777777",
-    "p_artist": null,
-    "p_budget_cents": 90000,
-    "p_creation_name": "short",
-    "p_pick": [],
+    "p_budget_cents": 150000,
     "p_brief": {
-      "artist_choice": "local",
+      "artist_choice": "studio",
       "format": "Fine-art photography",
       "city": "Lisbon",
       "country": "Portugal",
-      "brief": "Style: Minimal\nPlaque: 80 × 40 mm",
+      "brief": "Style: Minimal\nHow: Created or found\nPlaque: 80 × 40 mm",
+      "name": "walk-through",
+      "pick": [],
       "shots": []
-    },
-    "p_support_id": null,
-    "p_variant_id": null
+    }
   }
 }

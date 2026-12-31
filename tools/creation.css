@@ -1,0 +1,287 @@
+/* ══ Présentation de la demande artistique ══ */
+/* LE QUESTIONNAIRE de totehm.space : chaque question est une carte noire, dans la matière de la TOTEHM Card ; des dessins gris, un
+   seul blanc par question. Quantico et Space Mono pour le TOTEHM et ses boxes, Futura pour tout le reste. Jamais de surlignement :
+   ni trait sous un mot, ni fond derrière lui. Une touche prend une des trois couleurs, selon ce qu'elle fait : bleu clair pour
+   avancer et voir, rouge-violet pour fermer et retirer, navy pour le TOTEHM et le retour. */
+.tzv{font-family:var(--say);font-size:15px;line-height:1.5}
+.tzv>*{max-width:560px}
+.creation,.creation form{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;min-width:0;overflow-wrap:anywhere}
+.creation>*,.creation form>*{flex:none}
+.tzv h2{margin:0;font:400 clamp(19px,5.2vw,24px)/1.25 var(--say);color:#fff;text-align:center;text-wrap:balance}
+/* SIMPLE OU DETAILED : la touche SELECT entre ses deux mots, sous le titre. Le mot blanc est celui qui vaut ; ce qui se replie garde ses réponses. */
+.soin{display:flex;align-items:center;gap:11px;min-height:44px;margin:-9px 0 -5px;padding:0 10px;border:0;background:none;color:#8a8a92;font:400 14px/1 var(--say);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.soin[hidden]{display:none}
+.tzv .soin{width:max-content;justify-content:center;justify-self:center}
+.soin span{width:4.4em;text-align:left;transition:color .2s}.soin span:first-child{text-align:right}
+.soin i{position:relative;width:30px;height:16px;border:1px solid transparent;border-radius:4px;background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff1a 45%,color-mix(in oklab,var(--light) 58%,#dfe3ff)) border-box;
+  box-shadow:0 4px 11px -2px var(--light);transition:transform .12s ease,filter .2s}
+.soin:active i{transform:translateY(2px);filter:brightness(1.35)}
+.soin[aria-checked=false] span:first-child,.soin[aria-checked=true] span:last-child{color:#fff;font-weight:600}
+.soin:focus-visible{outline:none}.soin:focus-visible i{outline:1px solid #ffffffb0;outline-offset:5px}
+@media(hover:hover){.soin:hover i{filter:brightness(1.25)}}
+#tz:not(.is-detailed) [data-more],#tz.is-detailed [data-less]{display:none!important}
+.creation>[data-more],.creation>[data-less]{width:100%}
+.creation>div[data-more]:not(.spec,.plate-size){display:flex;flex-direction:column;align-items:center;gap:14px}
+#tz.is-detailed [data-more]{animation:spec-in .28s cubic-bezier(.22,.7,.2,1)}
+.tz-note{font:400 14.5px/1.5 var(--say)}
+.tz-note.ok{color:#dcdce4}
+[data-right]{text-wrap:balance}
+[data-tiles=zone] .ill .i{opacity:.36}
+:is(.is-on,.slot-art,.sent-art,.ask-art,.sizer:is(.is-said,.is-pulled)) .ill .i{opacity:.95}
+/* La box choisie a ses intentions : leurs fils restent vifs, les autres reculent. */
+:is(.slot-art,.sent-art,.ask-art)[data-is]:not([data-is='']) .ill .i{opacity:.24}
+[data-is~=fight] .ill .i-fight,[data-is~=flow] .ill .i-flow,[data-is~=enrich] .ill .i-enrich,[data-is~=love] .ill .i-love,[data-is~=express] .ill .i-express,[data-is~=focus] .ill .i-focus,[data-is~=celebrate] .ill .i-celebrate{opacity:1!important}
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;width:100%}
+.tile{grid-column:span 4;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0;min-height:52px;padding:9px 7px 10px;
+  border:0;border-radius:var(--r);background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne),inset 0 1px 0 #ffffff14;color:var(--gris);font:400 13.5px/1.2 var(--say);text-align:center;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .22s,background-color .22s,box-shadow .22s,opacity .22s}
+.tile span{display:grid;align-items:center;min-height:1.2em;color:#b9b9c3;transition:color .22s;hyphens:none;overflow-wrap:normal}
+.tile.is-on{color:#fff;background:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);box-shadow:inset 0 0 0 1.5px #f2f2f4,0 12px 26px -14px var(--light)}
+.tile.is-on span{color:#fff}
+.tiles.is-answered:not([data-many]) .tile:not(.is-on){opacity:.8}
+.tile:active{background:#1e1e23}
+.tile:focus-visible{outline:1px solid #fff;outline-offset:3px}
+@media(hover:hover){.tile:hover{color:#d9d9e2;opacity:1!important}.tile.is-on:hover{color:#fff}}
+.is-house .tile{justify-content:center;min-height:58px;padding:8px 4px}
+.is-house .tile span{font-size:clamp(15px,4.2vw,18px);line-height:1.2;color:#d4d4dc;letter-spacing:.02em}
+.is-house .tile.is-on span{color:#fff}
+.is-piece .is-minor{grid-column:span 6;flex-direction:row;justify-content:center;gap:12px;padding:6px 10px}
+.is-piece .is-minor .ill{width:52px}
+.is-work .tile{grid-column:span 6}
+.is-work .tile.is-minor{grid-column:span 4}
+.is-work .tile:not(.is-minor) .ill{max-width:190px}
+.is-pair .tile{grid-column:span 6}
+.is-pair .ill{max-width:170px}
+.is-swatch{display:flex;flex-wrap:wrap;justify-content:center}
+.is-swatch .tile{flex:0 0 calc((100% - 24px) / 4);padding:7px 5px 8px;font-size:12.5px;gap:5px}
+.is-swatch:is(:has(>:last-child:nth-child(3)),:has(>:last-child:nth-child(5)),:has(>:last-child:nth-child(6))) .tile{flex-basis:calc((100% - 16px) / 3)}
+.is-swatch .ill{max-width:92px}
+@media(max-width:350px){.tile{font-size:12.5px;padding-inline:5px}.is-swatch .tile{flex-basis:calc((100% - 16px) / 3)}}
+/* LA PHOTO : un viseur. Un doigt ouvre l'appareil ; la galerie est juste dessous. */
+.snap{display:grid;justify-items:center;gap:4px;width:100%}
+.snap-view{position:relative;display:grid;place-items:center;align-content:center;gap:2px;width:min(100%,340px);min-height:190px;padding:14px;border:0;border-radius:var(--r);
+  background:radial-gradient(90% 90% at 50% 40%,#121215,#060607);box-shadow:var(--creux);color:#c9c9d2;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:box-shadow .2s,color .2s}
+.snap-view .ill{width:150px}
+.snap-view b{font:400 18px/1.4 var(--say);color:#fff}
+.snap-view img{max-width:100%;max-height:min(40svh,340px);width:auto;height:auto;object-fit:contain}
+.snap.has-photo .snap-view{min-height:0;padding:0;background:none;box-shadow:0 0 0 1.5px #f2f2f4;width:auto;max-width:min(100%,340px);overflow:hidden}
+.snap.has-photo .snap-view .ill{display:none}
+.snap.is-reading .snap-view{opacity:.55}
+.snap-view:focus-visible{outline:1px solid #fff;outline-offset:3px}
+@media(hover:hover){.snap-view:hover{color:#fff}}
+.snap-acts{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.snap-acts [data-gallery]{--key-color:var(--blue)}.snap-acts [data-remove]{--key-color:var(--rep)}
+.snap-pair{display:flex;gap:10px;width:100%;align-items:flex-start}
+.snap-pair .snap{flex:1;min-width:0}
+.snap-pair .snap-view{min-height:140px;padding:8px}
+.snap-pair .snap-view .ill{width:96px}
+.snap-pair .snap-view b{font-size:14.5px;line-height:1.25}
+.snap-pair .snap-acts{flex-wrap:wrap}
+/* LES PRÉCISIONS — un rail de rubriques ; chacune garde la réponse du membre sous son nom. */
+.spec{width:100%;display:grid;gap:12px}
+.spec-rail{display:flex;flex-wrap:wrap;gap:6px}
+.spec-rail button{flex:1 1 21%;min-height:52px;min-width:0;padding:7px 5px;display:grid;align-content:center;gap:2px;border:0;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--ligne),inset 0 1px 0 #ffffff14;
+  background:linear-gradient(172deg,#18181c,#0c0c0e 70%);color:#b8b8c4;font:400 14px/1.25 var(--say);cursor:pointer;transition:box-shadow .2s,color .2s,background .2s}
+.spec-rail button.is-said{color:#fff}
+.spec-rail button[aria-expanded=true]{color:#fff;background:radial-gradient(120% 90% at 28% -8%,#35353e,#17171b 66%);box-shadow:inset 0 0 0 1.5px #f2f2f4}
+.spec-rail span{font-size:14px;line-height:1.25}
+.spec-rail b{font:400 12px/1.25 var(--say);color:#c9c9d2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spec-rail b:empty{display:none}
+@media(max-width:350px){.spec-rail button{padding-inline:3px}.spec-rail span{font-size:12.5px}.spec-rail b{font-size:11.5px}}
+.spec-face{display:grid;justify-items:center;gap:12px;animation:spec-in .28s cubic-bezier(.22,.7,.2,1)}
+.spec-face[hidden]{display:none}
+@keyframes spec-in{from{opacity:0;transform:translateY(-6px)}}
+[data-size-box]{display:grid;gap:10px;width:100%}
+/* LA TAILLE : l'objet choisi grandit sous le doigt. Gris tant qu'elle reste ouverte, blanc dès qu'elle est dite. */
+.sizer{display:grid;justify-items:center;gap:12px;width:100%}
+.size-stage{position:relative;width:min(100%,360px);margin:8px auto 0}
+.size-view{overflow:visible;color:#fff}
+.size-view :is(path,rect){vector-effect:non-scaling-stroke}
+.size-view .o{color:#9a9aa5;transition:color .3s}
+.sizer:is(.is-said,.is-pulled) .size-view .o{color:#fff}
+.size-view .p{color:#8f8f99;fill-opacity:.34}.size-view .q{color:#8f8f99;opacity:.7}
+.size-grip{position:absolute;width:48px;height:48px;margin:-39px 0 0 -9px;padding:0;border:0;background:none;display:grid;place-items:center;isolation:isolate;touch-action:none;cursor:nesw-resize;-webkit-tap-highlight-color:transparent}
+.size-grip::before{content:'';position:absolute;inset:8px;z-index:-1;border:1px solid transparent;border-radius:50%;background:var(--touche) padding-box,linear-gradient(180deg,#ffffff59,#ffffff17 45%,#8f9ad6) border-box;
+  box-shadow:0 5px 14px -3px var(--blue),0 12px 22px -10px #8f9ad6;transition:inset .18s,box-shadow .18s}
+.size-grip svg{width:20px;height:20px;fill:none;stroke:#ececf2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.is-pulled .size-grip::before{inset:4px;box-shadow:0 7px 22px -2px var(--blue),0 14px 28px -8px #8f9ad6}
+.size-grip:focus-visible{outline:none}.size-grip:focus-visible::before{outline:1px solid #fff;outline-offset:3px}
+.size-says{display:grid;place-items:center;min-height:44px;width:100%}.size-says>*{grid-area:1/1;margin:0}.size-says .is-out{visibility:hidden}
+.sizer .quiet{--key-color:var(--rep)}
+/* LA VILLE et sa touche cœur, puis la phrase qui répond. */
+.say-heart{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:min(100%,380px)}
+/* Leur place est gardée : rien ne bouge sous le doigt quand la phrase arrive. */
+.echo{margin:-2px 0 0;min-height:3em;font-size:16px;color:#e4e4ed;text-align:center;text-wrap:balance}.echo span{display:inline-block;white-space:pre-wrap}
+.echo+.hint{margin-top:-10px;min-height:1.5em}.echo+.hint[hidden]{display:block;visibility:hidden}
+.spec-size{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+/* UNE SAISIE est un creux de la carte, noir : aucun bleu navy pour saisir une réponse sur totehm.space. La question remplit le creux,
+   puis coiffe la réponse. Le filet à gauche et le Quantico restent à la box du TOTEHM. */
+.say{position:relative;display:block;width:min(100%,380px);margin:0 auto;padding:10px 16px 12px 17px;border-radius:var(--r);background:#050506;box-shadow:var(--creux);
+  text-align:left;color:#fff;cursor:text;transition:background-color .2s,box-shadow .2s}
+.say:has(.say-in:not(:placeholder-shown)),.say-money{box-shadow:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff3d}
+.say:focus-within{background:#0e0e11;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+/* Le navigateur ne colore jamais une réponse qu'il a complétée. */
+.say-in:is(:-webkit-autofill,:autofill),.say-money input:is(:-webkit-autofill,:autofill){-webkit-text-fill-color:#fff;transition:background-color 99999s 99999s,color 99999s 99999s}
+.say>span{display:block;width:76.9%;pointer-events:none;font:400 13px/1.4 var(--say);color:#b8b8c2;transform-origin:0 0;transition:transform .2s cubic-bezier(.22,.7,.2,1),color .2s}
+.say:has(.say-in:placeholder-shown):not(:focus-within)>span{transform:translateY(13px) scale(1.3);color:#fff;white-space:nowrap}
+.say-in{display:block;width:100%;min-height:28px;margin:0;padding:2px 0 0;border:0;border-radius:0;background:none;outline:none;resize:none;overflow:hidden;field-sizing:content;
+  color:#fff;caret-color:#fff;font:400 18px/1.42 var(--say);color-scheme:dark;overflow-wrap:anywhere}
+input.say-in{field-sizing:fixed}
+.say:has([data-key=idea])>span{width:83%}
+.say:has([data-key=idea]:placeholder-shown):not(:focus-within)>span{white-space:normal;transform:translateY(6px) scale(1.2)}
+.spec-size .say{width:100%;padding-right:32px}
+.spec-size .say>span{width:max-content;white-space:nowrap}
+@media(max-width:350px){.spec-size{gap:6px}.spec-size .say{padding-left:10px;padding-right:21px}.spec-size .say i{right:7px;font-size:11px}}
+.spec-size .say:has(.say-in:placeholder-shown):not(:focus-within)>span{transform:translateY(13px) scale(1.15)}
+.say i{position:absolute;right:10px;bottom:14px;font:400 13px/1.4 var(--say);color:#b8b8c2}
+.say-money{padding:12px 14px 16px;cursor:default}
+.say-money>span{width:auto;text-align:center}
+.say-money>div{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.say-money .k2{--k2-d:44px;color:#fff}
+.say-money .k2:disabled{opacity:.32}
+.say-money label{display:flex;align-items:baseline;justify-content:center;flex:1;min-width:0;gap:4px;cursor:text;font:400 30px/1.3 var(--say);color:#fff}
+.say-money label i{position:static;font:inherit;color:#b8b8c2}
+.say-money input{max-width:100%;padding:0;border:0;border-radius:0;background:none;outline:none;color:inherit;caret-color:#fff;font:inherit}
+.spec button:focus-visible,.spec-rail button:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.creation>[data-known]:not([hidden]){width:100%}
+/* LE RÉCAPITULATIF : chaque case ramène à sa question. */
+.atelier-report{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:8px}
+.tz-slot{border-radius:var(--r);background:linear-gradient(172deg,#18181c,#0c0c0e 70%);box-shadow:inset 0 0 0 1px var(--ligne),inset 0 1px 0 #ffffff14}
+.tz-slot:is([data-slot=element],[data-slot=name],[data-slot=taste],[data-slot=photo],.is-wide){grid-column:1/-1}
+.say-in:focus-visible{outline:none}
+.tz-review-label{font:400 13.5px/1.4 var(--say);color:#a3a3ad}
+.tz-review-value{font:400 16.5px/1.3 var(--say)}
+.tz-review-value.is-empty{font:400 15px/1.4 var(--say);color:#77777f}
+.tz-slot .tz-review-name,.tz-review-value.tz-review-name{color:#fff;font-size:clamp(20px,5.4vw,26px)}
+.slot-art{position:absolute;right:26px;top:8px;width:50px;color:#c9c9d2;pointer-events:none}
+.tz-slot:has(.slot-art) .tz-review-value{margin-top:26px}
+.tz-review-image{height:auto;max-height:190px;width:auto;max-width:100%;background:none}
+.spec-row{margin:0;font:400 15px/1.35 var(--say);color:#e4e4ed;white-space:pre-line}
+.spec-row span{display:block;font:400 12.5px/1.4 var(--say);color:#8f8f99}
+/* CE QUI RÉSISTE : une phrase, et la touche qui règle. */
+.reach{display:grid;justify-items:center;gap:10px;width:100%;text-align:center}.reach:empty{display:none}
+.reach p{margin:0 0 2px;max-width:40ch;font-size:15px;line-height:1.5;color:#dcdce4;text-wrap:balance}
+/* CE QUE L'ARTISTE EN FAIT */
+/* LE TOTEHM PAPER, au bout du parcours : il se pose dans sa lumière et mène à totehm.com/paper, où on le découvre. */
+.due{position:relative;isolation:isolate;display:grid;justify-items:center;gap:22px;width:100%;padding:26px 4px 0;text-align:center}
+.due::before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:250px;pointer-events:none;
+  background:conic-gradient(from 150deg at 50% -56px,#0000,#c9cdf00f 12deg,#e4e6ff24 25deg,#eef0ff2b 30deg,#e4e6ff24 35deg,#c9cdf00f 48deg,#0000 60deg);
+  -webkit-mask:linear-gradient(#0000,#000 16%,#0000);mask:linear-gradient(#0000,#000 16%,#0000)}
+.due a{display:block;width:clamp(124px,37vw,156px);border-radius:4px;transition:width .5s cubic-bezier(.2,.7,.2,1),filter .25s;-webkit-tap-highlight-color:transparent}
+.due a:focus-visible{outline:1.5px solid #fff;outline-offset:6px}
+.due[data-due=owned] a{width:76px}.due[data-due=owned]::before{height:150px}
+.due p{position:relative;z-index:1;margin:0;max-width:34ch;font-size:15px;line-height:1.5;color:#c9c9d2;text-wrap:balance}
+.paper-sheet{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1px 0 #0009) drop-shadow(0 7px 9px #000c) drop-shadow(0 2px 20px #3d3d80)}
+@media(hover:hover){.due a:hover{filter:brightness(1.12)}}
+@media(prefers-reduced-motion:no-preference){.due:not(.is-seen) .paper-sheet{opacity:0}.due.is-seen .paper-sheet{animation:due-pose .9s cubic-bezier(.2,.7,.2,1) backwards}}
+@keyframes due-pose{0%{opacity:0;transform:translateY(-26px) scale(1.16)}60%{opacity:1;transform:translateY(2px) scale(.985)}}
+.freedom{width:100%;padding:4px 4px 0;text-align:center}
+.freedom h3{margin:0 0 6px;padding-top:8px;font:400 18px/1.3 var(--say);color:#fff}
+.freedom p{margin:0 auto 6px;max-width:46ch;font-size:14.5px;line-height:1.5;color:#b8b8c2;text-wrap:balance}
+/* LA BOX : celle de totehm.com, inchangée. L'étui la tient comme une feuille : elle y glisse, son bas pris dans la fente. */
+.etui{position:relative;overflow:hidden;width:100%;padding:16px 14px 0;border-radius:18px;background:linear-gradient(180deg,#000,#08080a);box-shadow:inset 0 2px 10px #000,inset 0 0 0 1px #ffffff17}
+.etui>.dc-bx{box-shadow:0 18px 0 var(--skin),0 -1px 0 #ffffff2e,0 -10px 22px -8px #000}
+.etui>.dc-bx>.tick{bottom:-18px}
+.etui::after{content:'';position:relative;z-index:1;display:block;height:34px;margin:8px -14px 0;border-radius:0 0 18px 18px;
+  background:linear-gradient(180deg,#34343c,#1a1a1f 7%,#101013 60%,#0b0b0d);-webkit-mask:radial-gradient(circle 15px at 50% 0,#0000 96%,#000);mask:radial-gradient(circle 15px at 50% 0,#0000 96%,#000)}
+@media(prefers-reduced-motion:no-preference){.etui.is-in>.dc-bx{animation:se-glisse .7s cubic-bezier(.2,.75,.2,1) backwards}}
+@keyframes se-glisse{from{transform:translateY(-64%);opacity:0}55%{opacity:1}}
+/* LES SPOTS ET LES MÉDIAS : une rangée chacun, à parcourir du doigt. Le Spot est rond, le média est perforé. */
+.lien-part{display:grid;gap:8px;width:100%;min-width:0}
+.lien-part h3{margin:0;font:400 16px/1.3 var(--say);color:#fff}
+.lien-part .hint{margin:0;text-align:left;justify-self:start}
+.lien-rang{display:flex;gap:10px;width:100%;padding:3px 3px 6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.lien-rang:empty{display:none}
+.lien-rang .bp-image{position:relative;display:block;flex:none;width:76px;height:76px;overflow:hidden;background:#17171b}
+.lien{position:relative;flex:none;display:grid;gap:5px;width:76px;padding:0;border:0;background:none;color:#a3a3ad;cursor:pointer;touch-action:manipulation}
+.lien img{opacity:.66;transition:opacity .2s}
+.lien[aria-pressed=true] img,.tz-slot .lien-rang img{opacity:1}
+.lien[aria-pressed=true]{color:#fff}
+.lien::after{content:'';position:absolute;right:0;top:54px;width:22px;height:22px;border-radius:50%;opacity:0;scale:.6;transition:opacity .18s,scale .18s;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 11.3l3 3 6-6.4'/%3E%3C/svg%3E") var(--blue);box-shadow:0 0 0 2px #0c0c0e}
+.lien[aria-pressed=true]::after{opacity:1;scale:1}
+.lien small,.lien-add small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/1.2 var(--say);text-align:center}
+.lien small:empty{display:none}
+.lien:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.lien-add{position:relative;flex:none;display:grid;grid-template-rows:76px auto;gap:5px;width:76px;color:#c9c9d2;cursor:pointer}
+.lien-add .k2{--key-color:var(--blue);place-self:center;pointer-events:none}
+.lien-add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.lien-add:focus-within .k2{filter:brightness(1.5)}
+.lien-add.is-reading{opacity:.5;pointer-events:none}
+/* L'ELEMENT : les box du TOTEHM, telles que totehm.com les montre. */
+.tzv .dc-vw,.etui .dc-vw{font:400 9px/1.3 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:#e0dfe8;margin-bottom:4px}
+.tzv .td-element{display:block;width:100%;padding:0;background:none;color:white;text-align:left;border:0;cursor:pointer;transition:transform .18s}
+.tzv .td-element:active{transform:translateY(3px)}
+@media(hover:hover){.tzv .td-element:hover{transform:translateY(-3px)}}
+.tzv [data-source-list]{display:grid;gap:8px}
+.tzv [data-source-list]:empty{display:none}
+.tzv [data-source-note]{margin:0;color:#c5c5d0;text-align:center}
+.tzv [data-source-note]:empty{display:none}
+.dc-bx{position:relative;width:100%;background:var(--skin,#333366);color:#fff;padding:10px 14px 12px 16px;text-align:left}
+.dc-bx .tick{position:absolute;left:0;top:0;bottom:0;width:3px;display:flex;flex-direction:column}
+.dc-bx .tick i{flex:1 1 0;display:block}
+.dc-bx .nm{font:400 15px/1.5 'Quantico',sans-serif;letter-spacing:normal;text-transform:none;word-break:break-word}
+/* LA FEUILLE VIERGE : le contour d'une box, sa question, un curseur. Écrite, elle est la box. */
+.is-blank .dc-bx{background:color-mix(in srgb,var(--skin) 24%,#060608);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--skin) 78%,#fff)}
+.is-blank:not(.is-said) .nm{color:#ffffffa6}
+.is-blank .nm::after{content:'';display:inline-block;width:1px;height:1.1em;margin-left:3px;vertical-align:-.18em;background:#fff}
+@media(prefers-reduced-motion:no-preference){.is-blank .nm::after{animation:se-curseur 1.15s step-end infinite}}
+@keyframes se-curseur{50%{opacity:0}}
+.dc-bx textarea.nm{display:block;width:100%;min-height:48px;margin:0;padding:0;border:0;border-radius:0;outline:none;background:none;color:#fff;caret-color:#fff;font-size:16px;resize:none;overflow:hidden;field-sizing:content}
+.dc-bx textarea.nm::placeholder{color:#ffffffa6;opacity:1}
+[data-liens]{display:contents}
+.dc-bx .sb{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.74);margin-top:5px;display:flex;flex-wrap:wrap;gap:0 10px}
+.dc-grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:9px}
+.dc-grp .grp-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-right:3px}
+.dc-mi{font-family:'Quantico',sans-serif;font-size:11px;color:#fff;padding:2px 7px;background:var(--navy,#333366);max-width:100%;overflow-wrap:anywhere}
+.dc-mi.o{background:var(--blue,#36498c)}.dc-mi.r{background:var(--rep,#743169)}.dc-mi.w{background:var(--rep,#743169)}.dc-mi.v{background:var(--blue,#36498c)}
+.dc-mi.s{background:rgba(0,0,0,.35);font-size:10px}
+/* Ici un mot lié est une petite box entière, jamais un mot sur un fond : la touche l'emporte ou le laisse. */
+.etui .dc-grp{display:grid;gap:4px}
+.etui .dc-mi{display:block;width:100%;padding:7px 34px 7px 10px;border:0;box-shadow:inset 2px 0 0 #ffffff73;font-size:12.5px;line-height:1.4;text-align:left}
+.etui button.dc-mi{position:relative;cursor:pointer;touch-action:manipulation;opacity:.62;transition:opacity .18s}
+.etui button.dc-mi::after{content:'';position:absolute;right:10px;top:50%;width:14px;height:14px;translate:0 -50%;border:1px solid #ffffff8c;border-radius:50%;transition:background .18s,box-shadow .18s}
+.etui button.dc-mi[aria-pressed=true]{opacity:1}
+.etui button.dc-mi[aria-pressed=true]::after{background:#fff;box-shadow:inset 0 0 0 3px #22222b}
+.etui button.dc-mi:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.tz-slot .etui .dc-mi{padding-right:10px}
+/* LA PLAQUETTE (Wah, 23/12) : au centre, un peu au-dessus du milieu, à ses vraies proportions. */
+[data-pos=name]{--stage:clamp(180px,27svh,262px)}
+.plate-stage{position:relative;width:100%;height:var(--stage)}
+.plate{--bed:#71664a;--ink:#efcf78;position:absolute;left:50%;top:50%;width:var(--w,200px);height:var(--h,100px);translate:-50% -50%;cursor:text;
+  border-radius:5px;box-shadow:inset 0 1px 0 #fff7,inset 0 -1px 1px #5a4318,0 2px 0 #745128,0 14px 26px #000;
+  background:repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 3px),linear-gradient(112deg,#a98235,#e2c169 40%,#c9a24d 72%,#e6c878)}
+.plate[data-finish=terracotta]{--bed:#582507;--ink:#e39a68;border-radius:12px;box-shadow:inset 0 1px 1px #ffffff38,inset 0 -2px 3px #5c2009,0 3px 0 #4a1a08,0 14px 26px #000;
+  background:repeating-radial-gradient(ellipse at 2px 3px,#ffffff0d 0 1px,transparent 1px 4px) 0 0/7px 5px,linear-gradient(120deg,#9c421c,#b9562c 45%,#a4461f)}
+.plate-name,.plate-mark{position:absolute;left:50%;translate:-50% -50%;background:var(--bed);color:var(--ink);box-shadow:inset 0 2px 3px #0008,0 1px 0 #ffffff26}
+.plate-name{top:32.5%;display:flex;align-items:center;padding:4px 13px;white-space:nowrap;font:400 20px/30px Quantico,sans-serif}
+.plate-name b,.plate-name input{display:block;flex:none;padding:0;margin:0;border:0;border-radius:0;outline:none;background:none;color:inherit;font:inherit;height:30px;caret-color:currentColor}
+.plate-mark{top:78%;width:min(66%,calc(var(--h,100px) * 1.26));aspect-ratio:527/100;pointer-events:none}
+.plate-mark svg{display:block;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:6.2}
+.plate-grip{position:absolute;left:50%;top:50%;width:44px;height:44px;translate:-50% -50%;display:grid;place-items:center;touch-action:none;cursor:ew-resize}
+.plate-grip::after{content:'';width:3px;height:22px;background:#8f8f99;transition:background-color .2s}
+.plate-grip:is([data-grip=top],[data-grip=bottom]){cursor:ns-resize}
+.plate-grip:is([data-grip=top],[data-grip=bottom])::after{width:22px;height:3px}
+.plate-grip:is(:hover,:active)::after{background:#fff}
+.plate-grip[data-grip=right]{margin-left:calc(var(--w) / 2 + 9px)}.plate-grip[data-grip=left]{margin-left:calc(var(--w) / -2 - 9px)}
+.plate-grip[data-grip=bottom]{margin-top:calc(var(--h) / 2 + 9px)}.plate-grip[data-grip=top]{margin-top:calc(var(--h) / -2 - 9px)}
+.plate-stage output{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;font:400 14px/1 var(--say);color:#d9d9e2;white-space:nowrap}
+.plate-stage [data-long]{margin-top:calc(var(--h) / 2 + 24px)}
+.plate-stage [data-high]{margin-left:calc(var(--w) / 2 + 24px);writing-mode:vertical-rl}
+.plate-size{display:grid;grid-template-columns:1fr 1fr;gap:26px;width:min(100%,340px)}
+.plate-size label{display:grid;gap:2px;font-size:14px;color:#b8b8c4;text-align:center}
+.plate-size input{appearance:none;width:100%;height:40px;margin:0;background:linear-gradient(#4a4a55,#4a4a55) 0 50%/100% 2px no-repeat;cursor:pointer}
+.plate-size input::-webkit-slider-thumb{appearance:none;width:30px;height:18px;border:1px solid transparent;border-radius:9px;background:var(--touche) padding-box,linear-gradient(180deg,#ffffff66,#ffffff1f 45%,#8f9ad6) border-box;box-shadow:0 4px 12px -2px var(--blue)}
+.plate-size input::-moz-range-thumb{width:30px;height:18px;border:1px solid transparent;border-radius:9px;background:var(--touche) padding-box,linear-gradient(180deg,#ffffff66,#ffffff1f 45%,#8f9ad6) border-box;box-shadow:0 4px 12px -2px var(--blue)}
+.plate-size input:focus-visible{outline:1px solid #8f8f99;outline-offset:2px}
+/* LA VUE ARRIVE EN VIE : ses choix se posent l'un après l'autre. */
+@media(prefers-reduced-motion:no-preference){
+  .tzv.is-arriving .ecrin::before{animation:se-tour 1.5s cubic-bezier(.3,.6,.2,1) backwards}
+  .tzv.is-arriving :is(.tile,.snap-view,.spec-rail button,.tz-slot){animation:se-pose .46s cubic-bezier(.22,.7,.2,1) backwards;animation-delay:calc(140ms + var(--i,0)*34ms)}
+}
+@keyframes se-tour{from{--turn:-400deg}}
+@keyframes se-pose{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.spec-face{animation:none}.tile,.tile span{transition:none}}
+/* ══ fin Présentation de la demande artistique ══ */

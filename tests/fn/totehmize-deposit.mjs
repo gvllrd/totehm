@@ -99,4 +99,42 @@ export async function testDeposit({db,as,sql,val,member,founder,other,edition,ac
   await as(member);assert.equal((await action(fourth.id,'resume')).status,'requested');
   assert.equal(await event('pi_6','charge.dispute.created'),true);await as(member);assert.equal((await mine()).find(r=>r.id===fourth.id).status,'payment_review');
   console.log('PASS Deposit: 10%, exact, replayable, off the final price, given back once');
+
+  // Simple ou Detailed (20261231120000) : la même porte garde tout ce qui est dit, et ne demande que le nécessaire.
+  await as(null,'postgres');await sql("update totehmization_requests set status='cancelled' where id=$1",[fourth.id]);
+  await db.exec(await read('backend/supabase/migrations/20261231120000_totehmize_every_answer.sql'));
+  await as(member);
+  const {support}=both,last_=async()=>(await mine())[0];
+  assert.equal((await send('artwork',150000,{})).status,'deposit','sans image, l’artiste reste libre');
+  assert.deepEqual([(await last_()).brief,(await last_()).artist],[{artist_choice:'studio'},null]);
+  assert.equal((await send('luxury',50000,{})).error,'invalid_media','une pièce de luxe se montre toujours');
+  assert.equal((await send('luxury',50000,both)).status,'deposit','la page en ligne garde sa porte');
+  for(const [brief,error] of [[{brand:'Other',support},'invalid_brief'],[{item:'x',support},'invalid_brief'],[{artist_choice:'other',support},'invalid_brief'],[{artist_choice:'known',support},'artist_required'],
+    [{artist_choice:'local',support},'locality_required'],[{name:'no spaces',support},'bad_name'],[{name:'x',support},'bad_name'],[{preferences:'x'.repeat(1801),support},'invalid_brief'],[{support,reference:{path:'x'}},'invalid_media']])
+    assert.equal((await send('luxury',50000,brief)).error,error,JSON.stringify(brief).slice(0,80));
+  assert.equal((await send('artwork',150000,{format:'Fresco'})).error,'invalid_brief');assert.equal((await send('artwork',150000,{way:'Stolen for me'})).error,'invalid_brief');
+  // Les dossiers que totehm.space envoie vraiment (tests/browser/space_request.mjs les compare aux siens) : gardés mot pour mot, refusés sans dégât.
+  const dossiers=JSON.parse(await read('tests/fixtures/space_requests.json'));
+  await as(null,'postgres');
+  for(const d of Object.values(dossiers))await sql(`insert into fixture_boxes values ($1,$2,$3,'{"text":"Walk through Paris at dusk","is":["love"],"matter":{"habits":[{"text":"Run before sunrise","is":["flow"]},{"text":"private"}]}}') on conflict do nothing`,[member,d.p_box_kind,d.p_box_ref]);
+  for(const [label,d] of Object.entries(dossiers)){
+    const sent=JSON.parse(JSON.stringify(d.p_brief).replace(/\{(support|reference)\}/g,(_,role)=>file(role).path));
+    await as(member);const post=()=>send(d.p_kind,d.p_budget_cents,sent,[d.p_box_kind,d.p_box_ref]);
+    const kept=await post();assert.equal(kept.status,'deposit',label+' '+JSON.stringify(kept));
+    assert.equal(kept.deposit_cents,Math.ceil(d.p_budget_cents/10));assert.match(kept.name,new RegExp('^\\d+\\.'+sent.name+'$'),label);
+    const own=(await mine()).find(r=>r.id===kept.id);assert.equal(own.artist,sent.artist??null,label);
+    for(const [key,value] of Object.entries(sent)){
+      if(['shots','pick','name','artist'].includes(key))continue;
+      const back=own.brief[key];assert.deepEqual(value.path?{path:back.path,width:Number(back.width),height:Number(back.height)}:back,value,label+' '+key);
+    }
+    assert.deepEqual(own.box.matter.map(m=>m.text),sent.pick.map(p=>p.text),label+' : seuls les mots touchés partent');
+    // Le même nom, tant que rien n'est payé, se réécrit ; payé, il est pris et la demande est unique.
+    const again=await post();assert.equal(again.status,'deposit',label);assert.equal(again.name,kept.name);
+    const open=await begin(again.id);await bind(again.id,open.attempt,'cs_'+label);assert.equal((await settle(again.id,'cs_'+label,'pi_'+label,again.deposit_cents)).status,'requested');
+    await as(member);assert.equal((await post()).error,'active_request',label);
+    const receipt=await service('select creation_dispatch($1,100)',['space-'+label.replace(/_/g,'-')]);assert(receipt.processed>=1,label);
+    await as(founder);assert.equal((await val('select totehmization_queue()')).find(x=>x.id===again.id).status,'qualified',label);
+    await as(member);await action(again.id,'cancel');
+  }
+  console.log('PASS Space dossiers, simple and detailed: kept word for word, written again before payment, unique after it');
 }

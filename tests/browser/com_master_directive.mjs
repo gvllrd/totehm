@@ -53,9 +53,9 @@ try{
       assert.equal(log.rpc.some(x=>x.name==='paper_status'),false);
       assert.equal(await pg.locator('#lv-totehmize .tz-card a:visible').count(),3);
       assert.equal(await pg.locator('#lv-h :is(form,input)').count(),0);
-      assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €900/);
+      assert.match(await pg.locator('#lv-tz-artwork').innerText(),/From €1,500/);
       assert.match(await pg.locator('#lv-tz-streetwear').innerText(),/From €300/);
-      assert.match(await pg.locator('#lv-tz-hand').innerText(),/From €700/);
+      assert.match(await pg.locator('#lv-tz-hand').innerText(),/From €500/);
       const diamond=await pg.evaluate(()=>{
         const centre=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];};
         const [art,street,hand]=['artwork','streetwear','hand'].map(id=>centre(document.getElementById('lv-tz-'+id)));

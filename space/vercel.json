@@ -279,62 +279,23 @@
       "permanent": false
     },
     {
-      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
-      "has": [
-        {
-          "type": "query",
-          "key": "requests"
-        }
-      ],
-      "destination": "/materialize",
+      "source": "/luxury.html",
+      "destination": "/luxury",
       "permanent": false
     },
     {
-      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
-      "has": [
-        {
-          "type": "query",
-          "key": "request_payment"
-        }
-      ],
-      "destination": "/materialize",
+      "source": "/artwork.html",
+      "destination": "/artwork",
       "permanent": false
     },
     {
-      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
-      "has": [
-        {
-          "type": "query",
-          "key": "paid"
-        }
-      ],
-      "destination": "/materialize",
+      "source": "/:page(artwork-totehmisation|totehmize)",
+      "destination": "/artwork",
       "permanent": false
     },
     {
-      "source": "/:page((?:artwork|luxury)(?:\\.html)?)",
-      "has": [
-        {
-          "type": "query",
-          "key": "cancel"
-        }
-      ],
-      "destination": "/materialize",
-      "permanent": false
-    },
-    {
-      "source": "/:page(artwork(?:\\.html)?)",
-      "destination": "/artwork-totehmisation",
-      "permanent": false
-    },
-    {
-      "source": "/:page(luxury(?:\\.html)?)",
-      "destination": "/luxury-totehmisation",
-      "permanent": false
-    },
-    {
-      "source": "/totehmize",
-      "destination": "/artwork-totehmisation",
+      "source": "/luxury-totehmisation",
+      "destination": "/luxury",
       "permanent": false
     }
   ],
@@ -348,12 +309,24 @@
       "destination": "/"
     },
     {
-      "source": "/artwork-totehmisation",
-      "destination": "/totehmize"
+      "source": "/artwork",
+      "destination": "/materialize"
     },
     {
-      "source": "/luxury-totehmisation",
-      "destination": "/totehmize"
+      "source": "/luxury",
+      "destination": "/materialize"
+    },
+    {
+      "source": "/object",
+      "destination": "/materialize"
+    },
+    {
+      "source": "/cards",
+      "destination": "/materialize"
+    },
+    {
+      "source": "/:name(\\d+\\.[a-zA-Z0-9_-]{2,14})",
+      "destination": "/materialize"
     },
     {
       "source": "/s/:id/i",
