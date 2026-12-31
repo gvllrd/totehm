@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex,nofollow">
-<title>Galleries · TOTEHM</title>
+<title>Calls for offers · TOTEHM</title>
 <link rel="icon" href="/assets/img/T.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/materialize/jost.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -56,8 +56,9 @@ a:is(.cta,.quiet){display:inline-grid;place-content:center}
 .ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
 .i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
 /* ══ fin charte ══ */
-/* ══ LE BUREAU DES GALERIES — réservé au fondateur, vérifié par le serveur. Il lit chaque lettre entière avant son départ, montre
-   ou écarte chaque réponse, et choisit ce qui part seul. La page n'envoie rien : elle donne un accord que la machine suit. ══ */
+/* ══ LE BUREAU DES APPELS D'OFFRES — réservé au fondateur, vérifié par le serveur. Un appel, un accord : il lit la lettre entière et
+   chaque adresse avant le départ, puis chaque réponse avant le membre. Il complète les adresses que la carte n'a pas, et choisit ce
+   qui part seul. La page n'envoie rien : elle donne un accord que la machine suit. ══ */
 :root{color-scheme:dark;--skin:var(--navy);--light:#8f9ad6}
 *{box-sizing:border-box}
 html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -68,7 +69,7 @@ ul{list-style:none}
 a{color:inherit}
 :is(a,button,summary):focus-visible{outline:1.5px solid #fff;outline-offset:3px}
 .head{display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 0}
-main{display:grid;gap:clamp(44px,7vh,64px);max-width:720px;margin:0 auto;padding:clamp(26px,5vh,48px) 16px calc(env(safe-area-inset-bottom) + 64px)}
+main{display:grid;gap:clamp(44px,7vh,64px);max-width:720px;margin:0 auto;padding:clamp(26px,5vh,48px) 16px calc(env(safe-area-inset-bottom) + 120px)}
 h1{color:#fff;font-size:clamp(27px,7vw,36px);line-height:1.15;text-align:center}
 h2{color:#fff;font-size:22px;line-height:1.25}
 h3{color:#fff;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
@@ -82,13 +83,22 @@ h3{color:#fff;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
 /* LE MODE : une touche allumée, deux qui attendent. */
 [aria-pressed]{min-height:44px;color:#a3a3ad}
 [aria-pressed=true]{--key-color:var(--blue);color:#fff;background:var(--touche) padding-box,linear-gradient(180deg,#ffffffb3,#ffffff40 45%,var(--key-light)) border-box}
-.said{min-height:1.5em;color:#fff;text-align:center;text-wrap:balance}
+.said{color:#fff;text-align:center;text-wrap:balance}
+/* CE QUE LE SERVEUR VIENT DE RETENIR, dit là où l'on est : la page garde sa place, la phrase vient à elle. */
+.toast{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);width:max-content;max-width:min(520px,100vw - 32px);padding:12px 20px;border-radius:var(--r);transform:translateX(-50%);
+  background:var(--touche);box-shadow:0 0 0 1px #ffffff26,0 10px 30px -6px var(--navy),0 20px 40px #000}
+.toast:has(p:empty){visibility:hidden}
 .list{display:grid;gap:26px;margin-top:22px}
 .mail{margin-top:14px;padding:15px 16px;border-radius:var(--r);background:#050506;box-shadow:var(--creux);color:#d8d8e0;font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
 .mail b{display:block;margin-bottom:8px;color:#fff;font-weight:400;font-size:16px}
 .to{margin-top:3px;color:#c9c9d2;font-size:15px;overflow-wrap:anywhere}
 details{margin-top:12px}
-summary{min-height:40px;padding:8px 0;color:#c9c9d2;cursor:pointer}
+summary{min-height:44px;padding:10px 0;color:#c9c9d2;cursor:pointer}
+summary b{color:#fff;font-weight:400}
+summary small{color:#a3a3ad;font-size:14.5px}
+/* LES MOTS DU MEMBRE, un seul fil blanc à leur gauche, comme dans sa box. */
+.theirs{margin:14px 0 0;padding:2px 0 2px 15px;border-left:2px solid #fff;color:#fff;font-size:17px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.work{display:block;width:100%;max-height:420px;margin-top:16px;object-fit:contain;object-position:0 0;border-radius:3px}
 .facts{display:grid;gap:8px;margin-top:14px}
 .facts div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:baseline}
 .facts dt{color:#a3a3ad;font-size:14.5px}
@@ -99,15 +109,50 @@ summary{min-height:40px;padding:8px 0;color:#c9c9d2;cursor:pointer}
 .lines b{display:block;color:#fff;font-weight:400;overflow-wrap:anywhere}
 .lines span{color:#a3a3ad;font-size:14.5px;overflow-wrap:anywhere}
 .lines small{color:#a3a3ad;font-size:14.5px;white-space:nowrap}
+.lines details{margin:0;min-width:0}
+.lines summary{padding:4px 0}
+.lines summary b{display:inline}
+.lines summary span{display:block}
+.lines li:has(details[open]){grid-template-columns:minmax(0,1fr);justify-items:start}
+.lines li:has(details[open]) .quiet{margin-top:10px}
+.lines .wide{grid-column:1/-1}
+/* UNE ADRESSE À DONNER : un creux et sa touche. */
+.give{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 14px}
 label{display:grid;gap:6px;margin-top:18px;color:#d5d5dd;font-size:15px}
-textarea{display:block;width:100%;min-height:118px;margin:0;padding:12px 15px;border:0;border-radius:var(--r);outline:none;resize:vertical;background:#050506;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff3d;
+textarea{min-height:118px;resize:vertical}
+:is(textarea,input){display:block;width:100%;min-width:0;margin:0;padding:12px 15px;border:0;border-radius:var(--r);outline:none;background:#050506;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1px #ffffff3d;
   color:#fff;caret-color:#fff;font:400 17px/1.45 var(--say)}
-textarea:focus{background:#0e0e11;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+:is(textarea,input):focus{background:#0e0e11;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #f2f2f4}
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Tout texte devient blanc sous la souris. Les dessins, surfaces
+   et contrôles désactivés gardent leur apparence. */
+@media(hover:hover) and (pointer:fine){
+:is(
+:is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
+div:not(:has(> :not(br,wbr))):hover,
+.hint:hover,
+.legal:hover,
+:is(.quiet,.cta,.action,:where(.snap-acts) button):hover,
+.lead:hover,
+.note:hover,
+[aria-pressed]:hover,
+.mail:hover,
+.to:hover,
+summary:hover,
+summary small:hover,
+.facts dt:hover,
+.lines span:hover,
+.lines small:hover,
+label:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
 </head>
 <body>
 <header class="head"><a class="encadre" href="/" aria-label="TOTEHM"><svg viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg></a></header>
-<main id="page"><section class="center"><h1>Galleries</h1><p class="lead">Opening your desk…</p></section></main>
+<main id="page"><section class="center"><h1>Calls for offers</h1><p class="lead">Opening your desk…</p></section></main>
+<div class="toast"><p class="said" id="said" role="status"></p></div>
 <noscript><p class="lead">Turn on JavaScript to open your desk.</p></noscript>
 
 <script type="module">
@@ -188,6 +233,7 @@ async function ssoVerifierSortie(sb){
     return true;
   }catch(_){ return false; }
 }
+const groupsOf=(list,by)=>[...list.reduce((all,x)=>all.set(by(x),[...(all.get(by(x))||[]),x]),new Map()).values()];
 const real=kids=>kids.flat().filter(k=>k!==null&&k!==undefined&&k!==false&&k!=='');   // une rubrique vide ne s'écrit pas
 const h=(tag,props={},...kids)=>{
   const {attrs,...rest}=props,e=Object.assign(document.createElement(tag),rest);
@@ -201,18 +247,30 @@ const place=(...parts)=>parts.filter(Boolean).join(', ');
 const count=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
 const facts=rows=>h('dl',{className:'facts'},rows.filter(r=>r[1]).map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{dir:'auto'},value))));
 let sb,run=0;
-const drafts={};   // un texte commencé survit à chaque relecture du bureau
+const drafts={},folds={};   // un texte commencé et une liste ouverte survivent à chaque relecture du bureau
 
 /* ── UNE TOUCHE donne un accord, puis le bureau se relit : il montre ce que le serveur a retenu, jamais ce qu'on espère. ── */
-const refusals={forbidden:'This account does not open this desk.',not_open:'This has changed since you opened the page.',not_found:'This has changed since you opened the page.',invalid:'Write between 1 and 2,000 characters.',blocked:'The words below are missing.'};
-async function act(control,action,id,value,done){
+const refusals={forbidden:'This account does not open this desk.',not_open:'This has changed since you opened the page.',not_found:'This has changed since you opened the page.',
+  invalid:'Something is missing. Fill each field, then try again.',email:'This is not an email address.',known:'This address is already on your list.',blocked:'The words below are missing.'};
+async function act(action,id,value,done,spent=[]){
   for(const b of page.querySelectorAll('button'))b.disabled=true;
   $('said').textContent='';
   const {data,error}=await sb.rpc('gallery_act',{p_action:action,p_id:id,p_value:value});
-  if(!error&&!data?.error)delete drafts[action];
+  if(!error&&!data?.error)for(const name of spent)delete drafts[name];
   await load(error?'The server did not answer. Nothing has changed.':data?.error?refusals[data.error]||'Nothing has changed.':done);
 }
-const key=(label,action,id,value,done,{name='action',sure}={})=>h('button',{type:'button',className:name,onclick:e=>{if(!sure||confirm(sure))act(e.currentTarget,action,id,value,done);}},label);
+const key=(label,action,id,value,done,{name='action',sure}={})=>h('button',{type:'button',className:name,onclick:()=>{if(!sure||confirm(sure))act(action,id,value,done);}},label);
+/* Une liste longue ne s'écrit qu'une fois ouverte. */
+const fold=(name,summary,body,open=false)=>{
+  const box=h('details',{open:folds[name]??open},h('summary',{},summary));let full=false;
+  const fill=()=>{if(box.open&&!full){full=true;box.append(...real([body()]));}};
+  fill();box.ontoggle=()=>{folds[name]=box.open;fill();};
+  return box;
+};
+const field=(name,label,{area,...props}={})=>{
+  const box=h(area?'textarea':'input',{value:drafts[name]??'',autocomplete:'off',...props,oninput:()=>drafts[name]=box.value});
+  return h('label',{},label,box);
+};
 
 /* ── CE QUI BLOQUE, dit avec les mots de celui qui peut l'ouvrir ── */
 const blocks={sender_footer:'Write the legal footer below: the law asks each letter to say who sends it.',gallery_terms:'Write your terms below: no gallery answers without knowing them.'};
@@ -222,58 +280,107 @@ function machine(d){
   if(!d.ran_at)return 'The machine has never run. '+wakes;
   return 'The machine last ran on '+when(d.ran_at)+'. '+(Date.now()-new Date(d.ran_at)>936e5?'Its daily n8n flow looks stopped.':wakes);
 }
-const modes=[['off','Off','Nothing is written and nothing leaves.'],['review','With my approval','You read every letter before it leaves, and every answer before the member.'],['auto','Automatic','Letters leave by themselves and members read each answer at once.']];
-const kinds={invitation:'Invitation',reminder:'Reminder',answer:'To the member, about an answer',chosen:'To the chosen gallery',closed:'To a gallery whose proposal ends'};
+const modes=[['off','Off','Nothing leaves and no city is read.'],['review','With my approval','You read each call before it leaves, and each answer before the member.'],['auto','Automatic','Calls leave by themselves and members read each answer at once.']];
+const kinds={invitation:'Invitation',reminder:'Reminder',answer:'To the member, about an answer',chosen:'To the chosen house',closed:'To a house whose proposal ends'};
+const houses={gallery:['gallery','galleries'],tattoo:['tattoo studio','tattoo studios']},kindOf=call=>houses[call.kind==='luxury'?'tattoo':'gallery'];
+const ends={expired:'No answer in time',undelivered:'Address refused',skipped:'Left out',set_aside:'Set aside',stopped:'Wants no more letters',another:'Another was chosen',request_closed:'Closed'};
+const stands=o=>o.status==='closed'?ends[o.why]||'Closed':{planned:'On its way',sent:'Has the letter',opened:'Has read it',accepted:'Answered',countered:'Answered',chosen:'Chosen by the member',declined:'Not for them'}[o.status]||o.status;
+const mail=(subject,body)=>h('div',{className:'mail'},h('b',{},subject),body);
 
 function paint(d){
   const failed=d.letters.filter(l=>l.status==='failed'),held=d.letters.filter(l=>l.status==='held'),waiting=d.answers.filter(a=>!a.shown_at),shown=d.answers.filter(a=>a.shown_at);
-  const alone=d.requests.filter(r=>!Number(r.invited)),on=d.galleries.filter(g=>g.on).length;
-  const letter=l=>h('article',{className:'ecrin'},h('h3',{},kinds[l.kind]||l.kind),h('p',{className:'to'},place(l.gallery,l.city)+' · '+(l.to||'no address')),
+  const section=(title,note,...body)=>h('section',{},h('h2',{},title),note&&h('p',{className:'note'},note),...body);
+
+  /* UN APPEL : les mots, la lettre entière, chaque adresse, une seule touche. Ce qui est parti se suit dans la même carte. */
+  const call=c=>{
+    const [one,many]=kindOf(c),ready=c.offers.filter(o=>o.letter),out=c.offers.filter(o=>!o.letter),first=ready[0]?.letter,answered=out.filter(o=>['accepted','countered','chosen'].includes(o.status)).length;
+    const map=c.city?.read_at?count(c.city.known,one,many)+' on the map.':c.city?.error?'The map did not answer: '+c.city.error+'. The next run asks again.':d.mode==='off'?'Its city is read once the mode is on.':'Its city has not been read yet.';
+    return h('article',{className:'ecrin'},h('h3',{},c.title),h('p',{className:'to'},'Opened on '+when(c.opened_at)+'. '+map),
+      c.text&&h('blockquote',{className:'theirs',dir:'auto'},c.text),
+      !first&&facts(c.facts.split('\n').map(line=>/^([A-Z][a-z ]+): (.+)$/.exec(line)?.slice(1)||[c.kind==='luxury'?'Piece':'Artwork',line])),
+      first&&[mail(first.subject,first.body),
+        first.reminder&&h('details',{},h('summary',{},'Its only reminder, two or three days before the end'),mail(first.reminder.subject,first.reminder.body)),
+        fold('to'+c.id,h('b',{},count(ready.length,'address','addresses')+(ready.length>1?', each with its own name and link':'')),()=>h('ul',{className:'lines'},ready.map(o=>h('li',{},
+          h('details',{},h('summary',{},h('b',{},o.gallery),h('span',{},place(o.place,o.letter.to))),mail(o.letter.subject,o.letter.body)),key('Leave out','skip',o.letter.id,null,o.gallery+' is left out.',{name:'quiet no'})))),true),
+        h('div',{className:'keys'},key('Send to '+count(ready.length,one,many),'call',c.id,JSON.stringify(ready.map(o=>o.letter.id)),'Approved. '+(ready.length>1?'The letters are':'The letter is')+' on '+(ready.length>1?'their':'its')+' way.',{name:'action go'}),
+          key('Close this call','close',c.id,null,'Closed. The request stays with the atelier.',{name:'action no',sure:'Close this call? '+(out.length?'Every house that has it is told, and the member':'Nothing leaves, and the member')+' keeps the request with the atelier.'}))],
+      !c.offers.length&&h('p',{className:'note'},'No address yet. Add one below, or wait for the map.'),
+      out.length>0&&fold('out'+c.id,h('b',{},count(out.length,one,many)+' asked, '+count(answered,'answer')),()=>h('ul',{className:'lines'},out.map(o=>h('li',{},
+        h('div',{},h('b',{},o.gallery),h('span',{},stands(o)+', reference '+o.ref)),o.link&&h('a',{className:'quiet',href:o.link,target:'_blank',rel:'noopener'},'Write their answer'))))),
+      !first&&h('div',{className:'keys'},key('Close this call','close',c.id,null,'Closed. The request stays with the atelier.',{name:'action no',sure:'Close this call? Every house that has it is told, and the member keeps the request with the atelier.'})));
+  };
+  const letter=l=>h('article',{className:'ecrin'},h('h3',{},kinds[l.kind]||l.kind),h('p',{className:'to'},place(l.gallery,l.city)+', '+(l.to||'no address')),
     l.status==='failed'&&h('p',{className:'note'},l.error==='unconfirmed'?'No receipt came back. It may have left: check Resend before you try again.':'It did not leave: '+(l.error||'unknown reason')),
-    l.body&&h('div',{className:'mail'},h('b',{},l.subject),l.body),
-    l.reminder&&h('details',{},h('summary',{},'Its only reminder, two or three days before the end'),h('div',{className:'mail',style:'margin-top:4px'},h('b',{},l.reminder.subject),l.reminder.body)),
+    l.body&&mail(l.subject,l.body),
     h('div',{className:'keys'},l.status==='failed'?key('Try again','retry',l.id,null,'Written again. '+(d.mode==='auto'?'It is on its way.':'Read it, then approve it.'),{name:'action go'})
       :key('Send this letter','approve',l.id,null,'Approved. It is on its way.',{name:'action go'}),key('Leave it out','skip',l.id,null,'Left out.',{name:'action no'})));
-  const answer=a=>h('article',{className:'ecrin'},h('h3',{},place(a.gallery,a.city)),h('p',{className:'to'},a.title+', '+(a.status==='accepted'?'accepted as asked':a.status==='chosen'?'chosen by the member':'counter-proposal')),
-    facts([['Artist',a.artist],['Price',euros(a.budget_cents)],['Size',a.dimensions],['Time',count(a.weeks,'week')],['Their word',a.note],['Asked',a.facts]]),
-    a.shown_at?h('p',{className:'note'},'Shown to the member on '+when(a.shown_at)+'.')
-      :h('div',{className:'keys'},key('Show it to the member','show',a.id,null,'The member can read it and choose it.',{name:'action go'}),key('Set it aside','aside',a.id,null,'Set aside. The gallery is told.',{name:'action no',sure:'Set aside the proposal of '+a.gallery+'? The gallery is told and the member never reads it.'})));
-  const words=(name,label,hint,value)=>{
-    const box=h('textarea',{value:drafts[name]??value??'',maxLength:2000,oninput:()=>drafts[name]=box.value});
-    return h('div',{},h('label',{},label,box),h('p',{className:'note'},hint),h('div',{className:'keys'},h('button',{type:'button',className:'action go',onclick:e=>act(e.currentTarget,name,null,box.value,'Kept. New letters carry these words.')},'Keep these words')));
+  const picture=a=>{
+    if(!a.photo)return null;
+    const img=h('img',{className:'work',hidden:true,alt:a.work||'The picture sent by '+a.gallery});
+    sb.storage.from('creation-originals').createSignedUrl(a.photo,3600).then(({data})=>{if(data?.signedUrl){img.onerror=()=>img.remove();img.src=data.signedUrl;img.hidden=false;}});
+    return img;
   };
-  const written=d.terms&&d.footer&&!Object.keys(drafts).length;
-  const refused=d.leaving.some(l=>l.error),late=refused||d.leaving.some(l=>Date.now()-new Date(l.due_at)>6e4);
-  const section=(title,note,...body)=>h('section',{},h('h2',{},title),note&&h('p',{className:'note'},note),...body);
+  const answer=a=>h('article',{className:'ecrin'},h('h3',{},place(a.gallery,a.city)),h('p',{className:'to'},a.title+', '+(a.status==='chosen'?'chosen by the member':a.way==='found'?'a piece it already has':a.status==='accepted'?'accepted as asked':'counter-proposal')),picture(a),
+    facts([['Piece',a.way==='found'?a.work:''],['Artist',a.artist],['Price',euros(a.budget_cents)],['Size',a.dimensions],['Time',count(a.weeks,'week')],['Their word',a.note],['Asked',a.facts]]),
+    a.shown_at?h('p',{className:'note'},'Shown to the member on '+when(a.shown_at)+'.')
+      :h('div',{className:'keys'},key('Show it to the member','show',a.id,null,'The member can read it and choose it.',{name:'action go'}),key('Set it aside','aside',a.id,null,'Set aside. The house is told.',{name:'action no',sure:'Set aside the proposal of '+a.gallery+'? The house is told and the member never reads it.'})));
+  const words=(name,label,hint,value)=>h('div',{},field(name,label,{area:true,value:drafts[name]??value??'',maxLength:2000}),h('p',{className:'note'},hint),
+    h('div',{className:'keys'},h('button',{type:'button',className:'action go',onclick:()=>act(name,null,drafts[name]??value??'','Kept. New letters carry these words.',[name])},'Keep these words')));
+
+  /* LES ADRESSES : ce que la carte donne, ce que le fondateur complète. */
+  const give=(name,label,make,said)=>{
+    const box=h('input',{type:'email',value:drafts[name]??'',autocomplete:'off',placeholder:'name@house.com',attrs:{'aria-label':label},oninput:()=>drafts[name]=box.value});
+    return h('form',{className:'give',noValidate:true,onsubmit:e=>{e.preventDefault();const {id,...house}=make;act('add',id,JSON.stringify({...house,email:box.value}),said,[name]);}},box,h('button',{className:'quiet go'},'Add'));
+  };
+  const city=c=>{
+    const [one,many]=houses[c.segment];
+    return fold('city'+c.id,[h('b',{},c.city+', '+many),' ',h('small',{},c.read_at?c.known+' on the map, '+(c.known-c.silent.length)+' with an address':c.error?'the map did not answer':'not read yet')],()=>!c.silent.length?h('p',{className:'note'},c.read_at?'Every one has its address.':c.error||'The next run reads it.')
+      :h('ul',{className:'lines'},c.silent.map(x=>h('li',{},h('div',{className:'wide'},h('b',{},x.name),x.site&&h('a',{href:x.site,target:'_blank',rel:'noopener noreferrer',className:'to'},x.site.replace(/^https?:\/\/(www\.)?|\/$/g,'')),
+        give('mail'+x.ref,'Email of '+x.name,{id:c.id,segment:c.segment,name:x.name,city:c.city,country:c.country,site:x.site,ref:x.ref},x.name+' joins the calls of '+c.city+'.'))))));
+  };
+  const groups=groupsOf(d.galleries,g=>g.segment+'\n'+place(g.city,g.country)),on=d.galleries.filter(g=>g.on&&g.email&&!['refused','bounced','stopped'].includes(g.status)).length;
+  const group=list=>{
+    const [one,many]=houses[list[0].segment],where=place(list[0].city,list[0].country)||'No city';
+    return fold('list'+list[0].segment+where,[h('b',{},where),' ',h('small',{},count(list.length,one,many))],()=>h('ul',{className:'lines'},list.map(g=>{const out=['refused','bounced','stopped'].includes(g.status);
+      return h('li',{},h('div',{},h('b',{},g.name),h('span',{},g.email)),out?h('small',{},g.status==='stopped'?'Wants no more letters':g.status==='bounced'?'Address refused':'Said no'):!g.email?h('small',{},'No address')
+        :h('button',{type:'button',className:'quiet',attrs:{'aria-pressed':g.on},onclick:()=>act('gallery',g.id,g.on?'off':'on',g.name+' is '+(g.on?'off.':'on.'))},g.on?'On':'Off'));})));
+  };
+  const kind=drafts.kind||'gallery',mine=['name','city','country','email'];
+  const add=h('form',{noValidate:true,onsubmit:e=>{e.preventDefault();act('add',null,JSON.stringify({segment:drafts.kind||'gallery',...Object.fromEntries(mine.map(k=>[k,drafts['new_'+k]||'']))}),(drafts.new_name||'').trim()+' joins the calls of its city.',mine.map(k=>'new_'+k));}},
+    h('div',{className:'keys',attrs:{role:'group','aria-label':'Kind'}},Object.entries(houses).map(([value,[one]])=>h('button',{type:'button',className:'quiet',attrs:{'aria-pressed':kind===value},onclick:e=>{drafts.kind=value;for(const b of e.currentTarget.parentNode.children)b.setAttribute('aria-pressed',b===e.currentTarget);}},one[0].toUpperCase()+one.slice(1)))),
+    h('div',{className:'pair'},field('new_name','Name',{maxLength:120}),field('new_email','Email',{type:'email',maxLength:200}),field('new_city','City',{maxLength:80}),field('new_country','Country',{maxLength:80})),
+    h('div',{className:'keys'},h('button',{className:'action go'},'Add this address')));
+
+  const written=d.terms&&d.footer&&!('terms' in drafts||'footer' in drafts);
+  const refused=d.leaving.some(l=>l.error),late=refused||d.leaving.some(l=>Date.now()-new Date(l.due_at)>18e4);
+  const way=groupsOf(d.leaving,l=>l.kind+'\n'+(l.error||''));
+  const names=list=>list.slice(0,6).map(l=>l.gallery).join(', ')+(list.length>6?' and '+(list.length-6)+' more':'');
   show(
-    h('section',{className:'center'},h('h1',{tabIndex:-1},'Galleries'),h('p',{className:'lead'},modes.find(m=>m[0]===d.mode)[2]),
-      h('div',{className:'keys',attrs:{role:'group','aria-label':'Mode'}},modes.map(([value,label])=>h('button',{type:'button',className:'quiet',attrs:{'aria-pressed':d.mode===value},onclick:e=>{
-        if(d.mode===value||value==='auto'&&!confirm('Every gallery that is on receives requests without your reading, and members read each answer at once. Continue?'))return;
-        act(e.currentTarget,'mode',null,value,modes.find(m=>m[0]===value)[2]);}},label))),
-      d.blocked&&h('p',{className:'said'},blocked(d.blocked)),h('p',{className:'note'},machine(d)),h('p',{className:'said',id:'said',attrs:{role:'status'}})),
+    h('section',{className:'center'},h('h1',{tabIndex:-1},'Calls for offers'),h('p',{className:'lead'},modes.find(m=>m[0]===d.mode)[2]),
+      h('div',{className:'keys',attrs:{role:'group','aria-label':'Mode'}},modes.map(([value,label])=>h('button',{type:'button',className:'quiet',attrs:{'aria-pressed':d.mode===value},onclick:()=>{
+        if(d.mode===value||value==='auto'&&!confirm('Each call leaves to every address of its city without your reading, and members read each answer at once. Continue?'))return;
+        act('mode',null,value,modes.find(m=>m[0]===value)[2]);}},label))),
+      d.blocked&&h('p',{className:'said'},blocked(d.blocked)),h('p',{className:'note'},machine(d))),
     failed.length>0&&section('Letters that did not leave','',h('div',{className:'list'},failed.map(letter))),
-    held.length>0&&section('Letters to approve','What you read is exactly what leaves, in plain text, from atelier@higher.boutique to the address shown.',h('div',{className:'list'},held.map(letter))),
-    d.leaving.length>0&&section('Letters on their way',d.mode==='off'?'They wait: the mode is off.':refused?'':late?'They should have left. Check that TOTEHM_OUTREACH_APPROVED is enabled and the gallery function in place.':'They leave within a minute.',
-      h('ul',{className:'lines'},d.leaving.map(l=>h('li',{},h('div',{},h('b',{},l.gallery),h('span',{},kinds[l.kind]||l.kind),l.error&&h('p',{className:'note'},'Still here: '+l.error+'.'))))),
-      late&&d.mode!=='off'&&h('div',{className:'keys'},key('Send them now','send',null,null,'Asked again. Open this page in a minute to see what left.',{name:'action go'}))),
+    section('Calls',d.calls.length?d.calls.some(c=>c.offers.some(o=>o.letter))&&'What you read is exactly what leaves, in plain text, from atelier@higher.boutique. The answers come back there, or on the page of each house.':'None for now. A request opens one when its deposit is paid and its member agrees.',
+      d.calls.length>0&&h('div',{className:'list'},d.calls.map(call))),
     waiting.length>0&&section('Answers to show','The member reads them once you show them.',h('div',{className:'list'},waiting.map(answer))),
-    section('Requests open to galleries',d.requests.length?'':'None for now. A member opens a request from My TOTEHM Cards.',d.requests.length>0&&h('ul',{className:'lines'},d.requests.map(r=>h('li',{},
-      h('div',{},h('b',{},place((r.box==='objective'?'An ':'A ')+r.box[0].toUpperCase()+r.box.slice(1),r.city)),h('span',{},(r.kind==='luxury'?'Luxury':'Artwork')+', '+euros(r.budget_cents))),
-      h('small',{},!Number(r.invited)?'No gallery yet':count(r.invited,'gallery','galleries')+', '+count(r.answered,'answer'))))),
-      alone.length>0&&h('p',{className:'note'},'A request without a gallery waits for one in the same city or country, or for a gallery you turn on.')),
-    h('section',{},h('h2',{},'Your words'),h('p',{className:'note'},'An invitation already written keeps the words it was written with.'),
-      h('details',{open:!written},h('summary',{},d.terms&&d.footer?'Read or change them':'Write them to begin'),
-        words('terms','Your terms for galleries','Your commission, who sells the work, who invoices, when each one is paid.',d.terms),
-        words('footer','Legal footer','Company name and postal address. The letters to creators carry it too.',d.footer))),
-    section('Galleries',d.galleries.length?count(on,'gallery','galleries')+' on. A gallery that is on can receive requests from its city, its country, then elsewhere.':'None yet.',
-      d.galleries.length>0&&h('ul',{className:'lines'},d.galleries.map(g=>{const out=['refused','bounced','stopped'].includes(g.status);return h('li',{},h('div',{},h('b',{},g.name),h('span',{},[place(g.city,g.country),g.email].filter(Boolean).join(' · '))),
-        out?h('small',{},g.status==='stopped'?'Wants no more letters':g.status==='bounced'?'Address refused':'Said no'):!g.email?h('small',{},'No address'):key(g.on?'On':'Off','gallery',g.id,g.on?'off':'on',g.name+' is '+(g.on?'off.':'on.'),{name:'quiet'}));})),
-      h('div',{className:'keys'},h('a',{className:'quiet',href:'https://www.higher.boutique/conquer',style:'min-height:44px'},'Add galleries in Conquer'))),
+    held.length>0&&section('Letters to approve','',h('div',{className:'list'},held.map(letter))),
+    d.leaving.length>0&&section('Letters on their way',d.mode==='off'?'They wait: the mode is off.':refused?'':late?'They should have left. Check that TOTEHM_OUTREACH_APPROVED is enabled and the gallery function in place.':'They leave within minutes.',
+      h('ul',{className:'lines'},way.map(list=>h('li',{},h('div',{},h('b',{},list.length>1?list.length+' letters':list[0].gallery),h('span',{},(kinds[list[0].kind]||list[0].kind)+(list.length>1?': '+names(list):'')),list[0].error&&h('p',{className:'note'},'Still here: '+list[0].error+'.'))))),
+      late&&d.mode!=='off'&&h('div',{className:'keys'},key('Send them now','send',null,null,'Asked again. Open this page in a minute to see what left.',{name:'action go'}))),
+    h('section',{},h('h2',{},'Your words'),h('p',{className:'note'},'A letter already written keeps the words it was written with.'),
+      fold('words',d.terms&&d.footer?'Read or change them':'Write them to begin',()=>h('div',{},
+        words('terms','Your terms','Your commission, who sells the work, who invoices, when each one is paid.',d.terms),
+        words('footer','Legal footer','Company name and postal address. The letters to creators carry it too.',d.footer)),!written)),
+    section('Addresses',on?count(on,'address','addresses')+' can receive a call. Galleries receive the artworks, tattoo studios the pieces to customise.':'None yet. The first call of a city reads them on the map.',
+      d.cities.length>0&&h('div',{},d.cities.map(city),h('p',{className:'note'},'The map is ',h('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener'},'© OpenStreetMap contributors'),'. A city is read again after ninety days.')),
+      fold('add','Add an address',()=>add),
+      groups.length>0&&fold('all','See every address',()=>h('div',{},groups.map(group)))),
     shown.length>0&&section('Answers shown','',h('div',{className:'list'},shown.map(answer))),
     d.history.length>0&&section('Letters that left','',h('ul',{className:'lines'},d.history.map(l=>h('li',{},h('div',{},h('b',{},l.gallery),h('span',{},kinds[l.kind]||l.kind)),h('small',{},when(l.sent_at)))))));
-  for(const g of page.querySelectorAll('.lines .quiet'))g.setAttribute('aria-pressed',g.textContent==='On');
 }
-const door=(words,...more)=>show(h('section',{className:'center'},h('h1',{},'Galleries'),h('p',{className:'lead'},words),...more));
+const door=(words,...more)=>show(h('section',{className:'center'},h('h1',{},'Calls for offers'),h('p',{className:'lead'},words),...more));
 async function load(words=''){
   const n=++run,{data:{session}}=await sb.auth.getSession();
   if(n!==run)return;
@@ -283,7 +390,7 @@ async function load(words=''){
   if(error?.code==='PGRST202')return door('This desk opens once its database is in place. Nothing leaves before that.');
   if(error||!data)return door('Your desk did not open. Nothing has changed.',h('button',{type:'button',className:'cta',onclick:()=>load()},'Try again'));
   if(data.error)return door('This account does not open this desk.');
-  const y=scrollY;paint(data);$('said').textContent=words;scrollTo({top:words?0:y});
+  const y=scrollY;paint(data);$('said').textContent=words;scrollTo({top:y});
 }
 try{
   sb=(await import('https://esm.sh/@supabase/supabase-js@2')).createClient(SB_URL,SB_ANON);

@@ -60,9 +60,9 @@ a:is(.cta,.quiet){display:inline-grid;place-content:center}
 .ill .i{stroke-width:.8;opacity:.5;transition:opacity .3s}.ill .i.n{stroke-width:.55}.ill .i.b{stroke-width:1.5}
 .i-fight{stroke:#e24b4a}.i-flow{stroke:#e48b31}.i-enrich{stroke:#fcbe21}.i-love{stroke:#639922}.i-express{stroke:#1d9e75}.i-focus{stroke:#378add}.i-celebrate{stroke:#7f77dd}
 /* ══ fin charte ══ */
-/* ══ L'INVITATION — la page qu'une galerie ouvre depuis sa lettre. Elle lit les mots, projetés dans leur rectangle, puis elle
-   accepte la demande, en change l'artiste, le prix, la taille ou le délai, ou la décline. Le lien privé est la seule clé : il reste
-   dans l'ancre et n'est jamais envoyé à un autre site. ══ */
+/* ══ L'INVITATION — la page qu'une galerie ou un salon de tatouage ouvre depuis sa lettre. Elle lit les mots, projetés dans leur
+   rectangle, puis elle crée l'œuvre ou propose une pièce qu'elle a déjà, avec son image, son artiste, son prix, sa taille et son
+   délai. Ou elle décline. Le lien privé est la seule clé : il reste dans l'ancre et n'est jamais envoyé à un autre site. ══ */
 :root{color-scheme:dark;--skin:var(--navy);--light:#8f9ad6;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-kind=artwork]{--skin:var(--blue);--light:#a9b8ff}
 :root[data-kind=luxury]{--skin:var(--rep);--light:#e3a7dc}
@@ -117,6 +117,21 @@ form{display:grid;gap:16px;margin-top:20px}
 .field :is(input,textarea):-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 99999s 99999s}
 .field small{color:#a3a3ad;font-size:14px;line-height:1.4}
 .field small.wrong{color:#fff}
+/* DEUX FAÇONS DE RÉPONDRE : une touche allumée, une qui attend. */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ways .quiet{min-height:48px;color:#a3a3ad}
+.ways [aria-pressed=true]{--key-color:var(--blue);color:#fff;background:var(--touche) padding-box,linear-gradient(180deg,#ffffffb3,#ffffff40 45%,var(--key-light)) border-box}
+/* L'IMAGE : elle s'ouvre entière, sa touche dessous. */
+.shot{display:grid;gap:10px;justify-items:start}
+.shot>span:first-child{color:#d5d5dd;font-size:15px}
+.shot img{display:block;max-width:100%;max-height:340px;border-radius:3px}
+.shot .keys{display:flex;flex-wrap:wrap;gap:12px 10px}
+.shot .pick{position:relative}
+.shot .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.shot .pick:has(:focus-visible){outline:1.5px solid #fff;outline-offset:3px}
+.shot small{color:#a3a3ad;font-size:14px;line-height:1.4}
+.shot small.wrong{color:#fff}
+.mine{display:block;max-width:100%;max-height:380px;margin-top:20px;border-radius:3px}
 .pair{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
 .terms{color:#c9c9d2;font-size:15px;line-height:1.5;white-space:pre-line}
 .terms b{display:block;color:#fff;font-weight:400;font-size:15px}
@@ -147,6 +162,28 @@ details[open]{padding-top:2px}
 }
 @keyframes lit{from{opacity:0}}
 @keyframes beam{from{opacity:0}}
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Tout texte devient blanc sous la souris. Les dessins, surfaces
+   et contrôles désactivés gardent leur apparence. */
+@media(hover:hover) and (pointer:fine){
+:is(
+:is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
+div:not(:has(> :not(br,wbr))):hover,
+.hint:hover,
+.legal:hover,
+:is(.quiet,.cta,.action,:where(.snap-acts) button):hover,
+.sub:hover,
+.facts dt:hover,
+.shots figcaption:hover,
+.field>span:first-child:hover,
+.field small:hover,
+.ways .quiet:hover,
+.shot>span:first-child:hover,
+.shot small:hover,
+.terms:hover,
+.tick:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
 </head>
 <body>
@@ -155,7 +192,7 @@ details[open]{padding-top:2px}
 </header>
 <main id="page" aria-busy="true"><section class="word"><h1>Opening your invitation…</h1></section></main>
 <noscript><section class="word"><p class="sub">Turn on JavaScript to read this invitation.</p></section></noscript>
-<footer class="foot"><p class="legal">TOTEHM engraves Visions and Stories in the web. The gallery and its artist make the work.</p></footer>
+<footer class="foot"><p class="legal">TOTEHM engraves Visions and Stories in the web. The <span id="house">gallery</span> and its artist make the work.</p></footer>
 
 <script type="module">
 /* La page ne décide rien : le serveur dit où en est l'invitation, et chaque état a sa page. */
@@ -178,12 +215,31 @@ const cents=text=>{
 const key=()=>location.hash.slice(1);
 let run=0;
 
-async function door(body){
-  const r=await fetch(DOOR,{method:'POST',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({token:key(),...body}),signal:AbortSignal.timeout(20000)});
+/* Une réponse part en mots. Avec une image, elle part en formulaire. */
+async function door(body,picture){
+  let said=JSON.stringify({token:key(),...body}),headers={'content-type':'application/json'};
+  if(picture){const form=new FormData();form.set('said',said);form.set('picture',picture,'picture.jpg');said=form;headers={};}
+  const r=await fetch(DOOR,{method:'POST',cache:'no-store',headers,body:said,signal:AbortSignal.timeout(picture?90000:20000)});
   if(!r.ok)throw new Error(String(r.status));
   return r;
 }
-const ask=async body=>(await door(body)).json();
+const ask=async(body,picture)=>(await door(body,picture)).json();
+const see=slot=>door({action:'photo',slot}).then(r=>r.blob()).then(blob=>URL.createObjectURL(blob));
+/* L'image est refaite en JPEG, assez grande pour juger d'une œuvre, assez légère pour partir d'un téléphone. */
+async function lighten(file){
+  const src=URL.createObjectURL(file),img=new Image();img.src=src;
+  try{
+    await img.decode();
+    for(const side of [2048,1400,900]){
+      const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*k));canvas.height=Math.max(1,Math.round(img.naturalHeight*k));
+      const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',.86));
+      if(blob&&blob.size<3.8e6)return blob;
+    }
+    throw new Error('size');
+  }finally{URL.revokeObjectURL(src);}
+}
 
 /* ── LES MOTS SEULS : ce qui s'ouvre, ce qui est fini, ce qui manque ── */
 function word(title,sub,...more){
@@ -226,8 +282,8 @@ const cone=new ResizeObserver(()=>{
 function facts(view){
   const shots=h('div',{className:'shots',hidden:true});
   const names=view.kind==='luxury'?{support:'Their piece',reference:'A reference'}:{support:'A photo that matters to them',reference:'A reference'};
-  for(const slot of view.photos)door({action:'photo',slot}).then(r=>r.blob()).then(blob=>{
-    const img=h('img',{alt:names[slot]||'',src:URL.createObjectURL(blob)});
+  for(const slot of view.photos)see(slot).then(src=>{
+    const img=h('img',{alt:names[slot]||'',src});
     img.decode().then(()=>{shots.append(h('figure',{},img,h('figcaption',{},names[slot]||'')));shots.hidden=false;},()=>{});
   }).catch(()=>{});
   return h('section',{attrs:{'aria-label':'The request'}},h('h2',{},'What they imagine'),
@@ -235,67 +291,104 @@ function facts(view){
 }
 
 /* ── LA RÉPONSE ── */
-const wrong={artist:'Name the artist who will make this work.',price:'Write a price in euros.',weeks:'Write a time between 1 and 104 weeks.',size:'Use 120 characters at most.',note:'Use 1,000 characters at most.'};
+const wrong={work:'Write the title of this piece.',photo:'Add a picture of this piece.',artist:'Name the artist who will make this work.',price:'Write a price in euros.',weeks:'Write a time between 1 and 104 weeks.',size:'Write its size.',note:'Use 1,000 characters at most.'};
 function answer(view,mine){
   const asked=view.brief,due=/^Needed by: (\d{4}-\d{2}-\d{2})$/m.exec(asked.lines||'')?.[1];
   const field=(name,label,value,hint,input={})=>{
-    const box=h(name==='note'?'textarea':'input',{name,value:value??'',...input}),small=h('small',{id:name+'-hint'},hint||'');
+    const box=h(name==='note'?'textarea':'input',{name,value:value??'',...input}),small=h('small',{id:name+'-hint'},hint||''),title=h('span',{},label);
     box.setAttribute('aria-describedby',small.id);small.hidden=!hint;
-    return {box,row:h('label',{className:'field'},h('span',{},label),box,small),
+    return {box,title,row:h('label',{className:'field'},title,box,small),
       hint(text,isWrong){small.textContent=text||hint||'';small.hidden=!small.textContent;small.classList.toggle('wrong',!!isWrong);box.toggleAttribute('aria-invalid',!!isWrong);}};
   };
+  /* Créer l'œuvre, ou en proposer une qui dit déjà ces mots : ce que le membre a demandé, l'un, l'autre, ou les deux. */
+  const ways=view.ways||['made'];let way=mine?.way||ways[0];const found=()=>way==='found';
+  const choice=ways.length>1&&h('div',{className:'ways',attrs:{role:'group','aria-label':'How you answer'}},[['made','We create it'],['found','We already have it']].map(([value,label])=>
+    h('button',{type:'button',className:'quiet',attrs:{'aria-pressed':way===value},onclick:e=>{way=value;for(const b of e.currentTarget.parentNode.children)b.setAttribute('aria-pressed',b===e.currentTarget);dress();}},label)));
+  const work=field('work','Title of the piece',mine?.work,'',{maxLength:200,autocomplete:'off'});
   const artist=field('artist','The artist',mine?.artist,'',{maxLength:200,autocomplete:'off',spellcheck:false});
   const price=field('price','Price for the member',euros((mine||view).budget_cents),'',{inputMode:'decimal',autocomplete:'off'});
   const time=field('weeks','Time, in weeks',mine?.weeks,due&&'They need it by '+day(due)+'.',{inputMode:'numeric',maxLength:3,autocomplete:'off'});
-  const size=(view.kind==='artwork'||asked.size)&&field('size','Size',mine?.dimensions||asked.size,'',{maxLength:120,autocomplete:'off',placeholder:'H 80 × W 60 cm'});
+  const size=(view.kind==='artwork'||asked.size)&&field('size','Size',mine?.dimensions||(found()?'':asked.size),'',{maxLength:120,autocomplete:'off',placeholder:'H 80 × W 60 cm'});
+  /* L'image : la pièce elle-même quand elle existe, sinon un croquis ou une œuvre de cet artiste, si l'on veut. */
+  let picture=null,kept=!!mine?.photo;
+  const shown=h('img',{alt:'',hidden:true}),file=h('input',{type:'file',name:'photo',accept:'image/jpeg,image/png,image/webp,image/heic,image/heif'}),pick=h('span',{}),tell=h('small',{hidden:true,attrs:{role:'status'}}),title=h('span',{});
+  const drop=h('button',{type:'button',className:'quiet no',onclick:()=>{picture=null;kept=false;shown.hidden=true;file.value='';dress();}},'Remove');
+  const shot=h('div',{className:'shot'},title,shown,h('div',{className:'keys'},h('label',{className:'quiet pick'},pick,file),drop),tell);
+  const about=(words,isWrong)=>{tell.textContent=words;tell.hidden=!words;tell.classList.toggle('wrong',!!isWrong);};
+  if(kept)see('work').then(src=>{if(kept&&!picture){shown.src=src;shown.hidden=false;}},()=>{});
+  file.onchange=async()=>{
+    const chosen=file.files[0];if(!chosen)return;
+    about('Opening your picture…');
+    try{picture=await lighten(chosen);URL.revokeObjectURL(shown.src);shown.src=URL.createObjectURL(picture);shown.hidden=false;about('');}
+    catch{picture=null;about('This picture does not open here. Try a JPEG or a PNG.',true);}
+    file.value='';dress();
+  };
   const note=field('note','A word for the member, if you wish',mine?.note,'',{maxLength:1000,rows:3});
   const send=h('button',{type:'submit',className:'cta'}),said=h('p',{className:'said',attrs:{role:'status'}});
   const clean=text=>text.trim().replace(/\s+/g,' ');
   /* La touche dit ce qu'elle envoie : la demande telle quelle, ou une contre-proposition. */
   const read=()=>{
+    if(found()){price.hint();if(size)size.hint();send.textContent='Propose this piece';return;}
     const changedPrice=cents(price.box.value)!==view.budget_cents,changedSize=size&&clean(size.box.value)!==''&&clean(size.box.value)!==(asked.size||'');
     price.hint(changedPrice&&'They have '+euros(view.budget_cents)+' in mind.');
     if(size)size.hint(changedSize&&asked.size&&'They asked for '+asked.size+'.');
     send.textContent=changedPrice||changedSize?'Send a counter-proposal':'Accept this commission';
   };
+  function dress(){
+    work.row.hidden=!found();title.textContent=found()?'A picture of the piece':'A sketch, or a work by this artist, if you wish';
+    shown.alt=title.textContent;pick.textContent=picture||kept?'Change it':'Choose a picture';drop.hidden=!(picture||kept);
+    artist.title.textContent=found()?'Its artist':'The artist';time.title.textContent=found()?'Delivery, in weeks':'Time, in weeks';
+    if(size&&!mine&&[asked.size||'',''].includes(size.box.value))size.box.value=found()?'':asked.size||'';
+    read();
+  }
   const stop=h('input',{type:'checkbox'});
   const decline=h('button',{type:'button',className:'action no'},'Decline this request');
   const refuse=h('details',{},h('summary',{className:'quiet no'},'Not for us'),h('div',{className:'no-body'},h('label',{className:'tick'},stop,h('span',{},'Send us no more requests')),decline));
-  const form=h('form',{noValidate:true},artist.row,h('div',{className:'pair'},price.row,time.row),size&&size.row,note.row,
+  const form=h('form',{noValidate:true},choice,work.row,shot,artist.row,h('div',{className:'pair'},price.row,time.row),size&&size.row,note.row,
     h('p',{className:'terms'},h('b',{},'Our terms'),view.terms),
     h('div',{className:'send'},send,said,h('p',{className:'legal'},'Nothing commits you before the member accepts a quote. It then details the work, the delivery and the taxes.'),refuse));
   const busy=on=>{for(const e of form.elements)e.disabled=on;form.setAttribute('aria-busy',on);};
-  async function deliver(body,words){
+  async function deliver(body,words,sent){
     busy(true);said.textContent=words;
     try{
-      const back=await ask({action:'answer',answer:body});
+      const back=await ask({action:'answer',answer:body},sent);
       if(!back.error)return paint(back,{stopped:body.stop===true});
       if(back.error==='not_open'||back.error==='not_found')return paint(back.view||back);
       busy(false);said.textContent='';
-      const at={artist,price,price_too_low:price,weeks:time,too_long:note}[back.error];
+      if(back.error==='photo'){about(wrong.photo,true);file.focus();return;}
+      const at={work,artist,price,price_too_low:price,weeks:time,size,too_long:note}[back.error];
       if(!at){said.textContent='Your answer did not leave. Try again.';return;}
       at.hint(back.error==='price_too_low'?'The lowest price for this kind of piece is '+euros(view.minimum_cents)+'.':wrong[at.box.name],true);at.box.focus();
     }catch{busy(false);said.textContent='We could not confirm your answer. Check your connection, then send it again.';}
   }
-  form.addEventListener('input',e=>{if(e.target===price.box||size&&e.target===size.box)read();else if(e.target===artist.box)artist.hint();else if(e.target===time.box)time.hint();said.textContent='';});
+  form.addEventListener('input',e=>{if(e.target===price.box||size&&e.target===size.box)read();else for(const f of [artist,time,work])if(e.target===f.box)f.hint();said.textContent='';});
   price.box.addEventListener('blur',()=>{const c=cents(price.box.value);if(c)price.box.value=euros(c);});
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const body={artist:clean(artist.box.value),budget_cents:cents(price.box.value),weeks:Number(time.box.value.trim()),dimensions:size?clean(size.box.value):'',note:note.box.value.trim()};
-    const bad=body.artist.length<2?[artist,wrong.artist]:!(body.budget_cents>0)?[price,wrong.price]
+    const body={way,artist:clean(artist.box.value),budget_cents:cents(price.box.value),weeks:Number(time.box.value.trim()),dimensions:size?clean(size.box.value):'',note:note.box.value.trim(),
+      ...(found()&&{work:clean(work.box.value)}),...(kept&&!picture&&{photo:true})};
+    if(found()&&!body.work){work.hint(wrong.work,true);work.box.focus();return;}
+    if(found()&&!picture&&!kept){about(wrong.photo,true);file.focus();return;}
+    const bad=body.artist.length<2?[artist,found()?'Name the artist who made it.':wrong.artist]:!(body.budget_cents>0)?[price,wrong.price]
       :body.budget_cents<view.minimum_cents?[price,'The lowest price for this kind of piece is '+euros(view.minimum_cents)+'.']
-      :!/^\d{1,3}$/.test(time.box.value.trim())||body.weeks<1||body.weeks>104?[time,wrong.weeks]:null;
+      :!/^\d{1,3}$/.test(time.box.value.trim())||body.weeks<1||body.weeks>104?[time,wrong.weeks]:found()&&!body.dimensions?[size,wrong.size]:null;
     if(bad){bad[0].hint(bad[1],true);bad[0].box.focus();return;}
-    deliver(body,'Sending your answer…');
+    deliver(body,'Sending your answer…',picture);
   });
   decline.onclick=()=>deliver({decline:true,stop:stop.checked},'Declining…');
-  read();
+  dress();
   return h('section',{attrs:{'aria-labelledby':'answer'}},h('h2',{id:'answer',tabIndex:-1},mine?'Change your answer':'Your answer'),
-    h('p',{className:'sub'},'Send it as it is, or change what you need: the artist, the price, the size, the time.'),form,
+    h('p',{className:'sub'},choice?'Create it, or propose a piece you already have that says these words.':ways[0]==='found'?'Propose the piece you have that says these words.':'Send it as it is, or change what you need: the price, the size, the time.'),form,
     view.expires_at&&h('p',{className:'legal',style:'margin:22px auto 0'},'This page stays open until '+day(view.expires_at)+'.'));
 }
-const recap=(view,a)=>h('dl',{className:'facts'},[['Artist',a.artist],['Price',euros(a.budget_cents)],['Size',a.dimensions],['Time',weeks(a.weeks)],['Your word',a.note],['Engraving',view.name]]
+const recap=(view,a)=>h('dl',{className:'facts'},[['Piece',a.way==='found'?a.work:''],['Artist',a.artist],['Price',euros(a.budget_cents)],['Size',a.dimensions],['Time',weeks(a.weeks)],['Your word',a.note],['Engraving',view.name]]
   .filter(row=>row[1]).map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{dir:'auto',className:label==='Engraving'?'engraved':''},value))));
+
+function picture(a){
+  const img=h('img',{className:'mine',alt:a.work||'The picture you sent',hidden:true});
+  if(a.photo)see('work').then(src=>{img.src=src;img.hidden=false;},()=>{});
+  return img;
+}
 
 /* ── CHAQUE ÉTAT, SA PAGE ── */
 function paint(view,{stopped=false,arrive=false}={}){
@@ -306,15 +399,16 @@ function paint(view,{stopped=false,arrive=false}={}){
   }else if(view.state==='declined'){
     word('You declined this request',stopped?'We send you no more requests. Reply to one of our letters if you change your mind.':'We write again when another request suits your artists.');
   }else{
-    document.documentElement.dataset.kind=view.kind;
+    document.documentElement.dataset.kind=view.kind;document.getElementById('house').textContent=view.kind==='luxury'?'studio':'gallery';
     const a=view.answer,title=article(view.box.kind)+(view.brief.city?' from '+view.brief.city:'');
     const [head,sub]={
-      open:[title+' is looking for its artist',view.kind==='luxury'?'Someone wrote these words and wants an artist to paint them on a piece they own.':'Someone wrote these words and wants an artist to interpret them.'],
+      open:view.kind==='luxury'?[title+' is looking for its artist','Someone wrote these words and wants an artist to draw them on a piece they own.']
+        :[title+' is looking for its artwork','Someone wrote these words and wants to live with the artwork that carries them.'],
       answered:['Your answer is with us','You can change it until the member reads it.'],
       read:['The member has your answer','We write to you as soon as they choose.'],
       chosen:['The member chose your proposal','We now write the quote with you. The work begins once the member has accepted and paid it.'],
     }[view.state];
-    const side=view.state==='open'?answer(view):h('section',{attrs:{'aria-labelledby':'answer'}},h('h2',{id:'answer',tabIndex:-1},view.state==='chosen'?'Your commission':'Your answer'),recap(view,a),
+    const side=view.state==='open'?answer(view):h('section',{attrs:{'aria-labelledby':'answer'}},h('h2',{id:'answer',tabIndex:-1},view.state==='chosen'?'Your commission':'Your answer'),picture(a),recap(view,a),
       view.state==='answered'&&h('div',{className:'send',style:'margin-top:26px'},h('button',{type:'button',className:'quiet',onclick:()=>{const form=answer(view,a);side.replaceWith(form);form.querySelector('h2').focus();}},'Change my answer')));
     page.classList.toggle('arrive',arrive);
     page.replaceChildren(plaque(view,head,sub),h('div',{className:'below'},facts(view),side));
