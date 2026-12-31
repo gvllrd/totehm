@@ -4,6 +4,7 @@
    puis son intention et sa musique. Il en sort une TOTEHM Card, plein écran (`totehm-card.js`), qui se compose sous ses yeux.
    Tout membre fait la sienne. La TOTEHM Certification s'y ajoute avec le TOTEHM Paper : elle dit qui raconte et quand, jamais que la
    maison a fabriqué l'objet. Même interface que `TOTEHM_ORDER.mount`, mêmes pièces (`TOTEHM_ORDER.kit`), mêmes huit étapes.
+   `edit(card)` rouvre une Card : on y ajoute plus tard une voix, un film, un lieu. Certifiée, elle garde son nom et se scelle de nouveau.
    Le serveur (`totehm_card_save`) fait foi ; les fichiers vont dans le dossier privé du membre (`totehm-cards`). */
 globalThis.TOTEHM_OBJECT=(()=>{
   /* Chaque objet, et son mot dans une phrase. */
@@ -48,6 +49,11 @@ globalThis.TOTEHM_OBJECT=(()=>{
     const blank=()=>({media:[],voice:null,shown:ALONE});
     let data=blank(),uid=null,busy=false,pending=0,revision=0,paper=null,cards=null,shut=false,sounds=null;
     const files=new Map();   // clé du fichier (« voice » pour la voix) → {file, src, type, saved…}
+    /* Un fichier déjà dans une Card reste sur le serveur : son adresse se signe quand on le montre, et il ne part que si la Card change. */
+    const links=new Map(),kept=path=>{const l=links.get(path);if(l&&Date.now()-l.at<3e6)return l.url;
+      const url=sb.storage.from(BUCKET).createSignedUrl(path,3600).then(r=>r.data?.signedUrl||'').catch(()=>'').then(u=>{if(!u)links.delete(path);return u;});links.set(path,{url,at:Date.now()});return url;};
+    const from=f=>f?.src||(f?.kept?()=>kept(f.saved):''),hold=(path,type,as)=>{const key=String(path).split('/').pop();files.set(as||key,{key,type,saved:path,kept:true,src:''});return key;};
+    const editing=()=>!!(data.id||data.request);
     const text=key=>String(data[key]??'').trim(),touch=()=>changed('object'),detailed=()=>plan.classList.contains('is-detailed');
     const one=()=>ONE[data.what]||'object',vision=()=>view()==='vision';
     const view=()=>{const s=source.selection();return s?s.project.box.kind:source.lean()==='visions'?'vision':'story';};
@@ -107,15 +113,15 @@ globalThis.TOTEHM_OBJECT=(()=>{
     }
 
     /* ── LA CARTE : la même que tout le monde ouvrira, composée ici. ── */
-    const heard=()=>!data.voice?null:{seconds:data.voice.seconds,src:data.voice.path?()=>signed(data.voice.path):files.get('voice')?.src||''};
+    const heard=()=>!data.voice?null:{seconds:data.voice.seconds,src:data.voice.path?()=>signed(data.voice.path):from(files.get('voice'))};
     const signed=path=>sb.storage.from('element-media').createSignedUrl(path,3600).then(r=>r.data?.signedUrl||'');
     const words=()=>{const t=String(source.selection()?.project.box.text||'').trim();return MICRO.auto(t)?'':t;};
     const tune=()=>{const m=MUSIQUE.lire(text('music'));return m?{url:m.url,title:text('track'),artist:text('by')}:null;};
     function record(){
       const v=view(),me=author(),name=text('signature')||engravable(title());
-      return {name:name?epoch()+name:'',kind:'object',intention:data.intention||'',view:v,words:words(),title:title(),year:text('year'),owner:me.name||'',ownerUrl:me.url||'',voice:heard(),music:tune(),
-        media:data.media.map(m=>({type:m.type,src:files.get(m.key)?.src||'',alt:m.text||title(),text:m.text||''})),facts:TCARD.factsOf(data,v),drawing:TOTEHM_ART.draw('object',data.what||'Other'),
-        certified:paper&&data.mine?{text:'Certified by its owner, with the TOTEHM Paper.'}:null,note:'A preview. Nothing has been sent.'};
+      return {name:name?prefix()+name:'',kind:data.kind||'object',intention:data.intention||'',view:v,words:words(),title:title(),year:text('year'),owner:me.name||'',ownerUrl:me.url||'',voice:heard(),music:tune(),
+        media:data.media.map(m=>({type:m.type,src:from(files.get(m.key)),alt:m.text||title(),text:m.text||''})),facts:TCARD.factsOf(data,v),drawing:TOTEHM_ART.draw('object',data.what||'Other'),
+        certified:data.sealed||paper&&data.mine?{text:'Certified by its owner, with the TOTEHM Paper.'}:null,note:editing()?'A preview. Its Card has not changed yet.':'A preview. Nothing has been sent.'};
     }
     function pose(step){
       const host=P[step].querySelector('[data-card]'),card=TCARD.face(record(),{label:'Open your TOTEHM Card, full screen'});
@@ -131,7 +137,8 @@ globalThis.TOTEHM_OBJECT=(()=>{
     const snap=P.photo.querySelector('.snap'),eye=snap.querySelector('.snap-view'),shot=eye.querySelector('[data-vue]'),ask=eye.querySelector('b'),row=P.photo.querySelector('[data-rang]'),tell=P.photo.querySelector('[data-photo-note]');
     const [camera,gallery]=snap.querySelectorAll('input');let looking='';
     const seen=()=>data.media.find(m=>m.key===looking)||data.media[0];
-    const picture=(m,big)=>{const f=files.get(m.key),el=document.createElement(m.type==='video'?'video':'img');if(m.type==='video'){el.muted=el.loop=el.playsInline=true;el.preload='metadata';el.src=f?.src?f.src+(big?'':'#t=.1'):'';if(big)el.autoplay=true;}else{el.alt='';el.src=f?.src||'';}return el;};
+    const picture=(m,big)=>{const f=files.get(m.key),el=document.createElement(m.type==='video'?'video':'img'),end=m.type==='video'&&!big?'#t=.1':'';if(m.type==='video'){el.muted=el.loop=el.playsInline=true;el.preload='metadata';if(big)el.autoplay=true;}else el.alt='';
+      if(f?.src)el.src=f.src+end;else if(f?.kept)kept(f.saved).then(src=>{if(src)el.src=src+end;});return el;};
     const more=document.createElement('label');more.className='lien-add';
     more.innerHTML='<span class="k2 bq-paper-key">'+ADD+'</span><input type="file" multiple accept="image/*,video/mp4,video/quicktime,video/webm" aria-label="Add photos or films"><small>Add</small>';
     function show(){
@@ -167,7 +174,7 @@ globalThis.TOTEHM_OBJECT=(()=>{
       pending--;snap.classList.remove('is-reading');more.classList.remove('is-reading');show();
       tell.textContent=said;if(!said)allowed();touch();
     }
-    function drop(m){if(!m)return;const f=files.get(m.key);if(f?.src)URL.revokeObjectURL(f.src);files.delete(m.key);vault?.del('object','m-'+m.key);if(f?.saved)sb.storage.from(BUCKET).remove([f.saved]);}
+    function drop(m){if(!m)return;const f=files.get(m.key);if(f?.src)URL.revokeObjectURL(f.src);files.delete(m.key);vault?.del('object','m-'+m.key);if(f?.saved&&!f.kept)sb.storage.from(BUCKET).remove([f.saved]);}
     /* Ce que le Paper ouvre se dit ici, avant l'envoi. */
     const beyond=()=>paper===false&&(data.media.some(m=>m.type==='video')?'Films come with the TOTEHM Paper.':data.media.length>FREE?'Three photos without the TOTEHM Paper. Nine with it, and films.':'')||'';
     function allowed(){
@@ -214,15 +221,16 @@ globalThis.TOTEHM_OBJECT=(()=>{
       forget();const f={file,src:URL.createObjectURL(file),type:'audio',seconds,key:crypto.randomUUID()+'.'+(MICRO.FIN[file.type]||'weba')};
       files.set('voice',f);vault?.put('object','voice',f);data.voice={key:f.key,seconds};delete sound.dataset.of;
     }
-    function forget(){const f=files.get('voice');quiet();if(f){URL.revokeObjectURL(f.src);files.delete('voice');vault?.del('object','voice');if(f.saved)sb.storage.from(BUCKET).remove([f.saved]);}data.voice=null;}
+    function forget(){const f=files.get('voice');quiet();if(f){URL.revokeObjectURL(f.src);files.delete('voice');vault?.del('object','voice');if(f.saved&&!f.kept)sb.storage.from(BUCKET).remove([f.saved]);}data.voice=null;}
     function hush(){run++;take?.jeter();take=null;taking=false;quiet();}
     async function listen(){
       const v=data.voice,of=v?.path||v?.key;if(!v)return;
       if(!sound.paused)return sound.pause();
       if(sound.dataset.of!==of){
         sound.dataset.of=of;
-        if(v.path){sound.src=MICRO.MUET;sound.play().catch(()=>{});const src=await signed(v.path);if(sound.dataset.of!==of||data.voice!==v)return;if(!src){delete sound.dataset.of;mute='This voice could not be played.';voices();return;}sound.src=src;}
-        else sound.src=files.get('voice')?.src||'';
+        const f=v.path?null:files.get('voice');
+        if(v.path||f?.kept){sound.src=MICRO.MUET;sound.play().catch(()=>{});const src=await (v.path?signed(v.path):kept(f.saved));if(sound.dataset.of!==of||data.voice!==v)return;if(!src){delete sound.dataset.of;mute='This voice could not be played.';voices();return;}sound.src=src;}
+        else sound.src=f?.src||'';
       }
       sound.play().catch(e=>{if(e?.name==='AbortError')return;delete sound.dataset.of;mute='This voice could not be played.';voices();});
     }
@@ -261,7 +269,7 @@ globalThis.TOTEHM_OBJECT=(()=>{
       quiet();player.innerHTML=MUSIQUE.hote(m.url,'Its music');MUSIQUE.monter(player);player.dataset.of=m.url;listenKey.textContent='Stop';
     };
     function attune(){
-      if(text('music')&&!data.tuned)return;
+      if(data.tuned===false)return;   // le membre a choisi : sa musique, ou le silence
       const s=sounds?.[data.intention],m=s?.url&&MUSIQUE.lire(s.url);
       if(m){if(data.music!==m.url)Object.assign(data,{music:m.url,track:String(s.kind||'').slice(0,120),by:'',tuned:true});named();}
       else if(data.tuned){for(const k of ['music','track','by','tuned'])delete data[k];}
@@ -283,15 +291,18 @@ globalThis.TOTEHM_OBJECT=(()=>{
     /* ── SON NOM ── */
     const stage=P.name.querySelector('.nom'),available=P.name.querySelector('[data-available]'),ruler=document.createElement('canvas').getContext('2d');
     let checked=null,timer=0,signing=0,base='',rank=1;
-    const answer=(message,ok=false)=>{available.classList.toggle('ok',ok);available.textContent=message;P.name.querySelector('[data-adresse]').textContent=ok?'It opens its Card: totehm.space/'+epoch()+text('signature'):'';};
+    /* Une Card qu'on rouvre garde son nom, époque comprise. Certifiée, ou gravé sur une pièce faite ici, il ne change plus. */
+    const same=()=>!!data.named&&text('signature')===data.named.split('.').slice(1).join('.'),prefix=()=>same()?data.named.split('.')[0]+'.':epoch(),fixed=()=>!!data.named&&(!!data.sealed||(data.kind||'object')!=='object');
+    const answer=(message,ok=false)=>{available.classList.toggle('ok',ok);available.textContent=message;P.name.querySelector('[data-adresse]').textContent=ok?'It opens its Card: totehm.space/'+prefix()+text('signature'):'';};
     function fit(){
       const raw=text('signature');ruler.font='400 100px Quantico,sans-serif';
-      const wide=ruler.measureText(epoch()+raw).width/100+.12,size=Math.min(40,(stage.clientWidth||340)*.8/wide);
+      const wide=ruler.measureText(prefix()+raw).width/100+.12,size=Math.min(40,(stage.clientWidth||340)*.8/wide);
       stage.style.setProperty('--corps',size.toFixed(1)+'px');input('signature').style.width=(raw?ruler.measureText(raw).width/100+.1:.3)+'em';
     }
     function sign(){
-      P.name.querySelector('[data-epoch]').textContent=epoch();fit();
-      const raw=text('signature'),now=++signing;checked=null;clearTimeout(timer);
+      P.name.querySelector('[data-epoch]').textContent=prefix();fit();
+      const raw=text('signature'),now=++signing;checked=null;clearTimeout(timer);input('signature').readOnly=fixed();
+      if(same()){checked=true;return answer(fixed()?data.sealed?'Its name is sealed with it.':'Its name is engraved on the piece.':'It keeps its name.',true);}
       if(raw.length<2)return answer(raw?'At least 2 characters.':'Write the name of your '+one()+'.');
       answer('Checking…');
       timer=setTimeout(async()=>{
@@ -352,10 +363,10 @@ globalThis.TOTEHM_OBJECT=(()=>{
     /* Ce que le membre peut faire, dit par le serveur ; sans réponse, rien n'est affirmé. */
     async function rights(){
       const due=form.querySelector('[data-due]'),right=form.querySelector('[data-right]'),n=++rightsRun,see=form.querySelector('[data-see-requests]');
-      const set=(state,words='')=>{due.dataset.due=state;right.textContent=words;cta.hidden=shut||full();cta.textContent=uid?'Make its TOTEHM Card':'Connect and make its Card';see.hidden=!full();
-        form.querySelector('[data-oui=mine]').hidden=state!=='owned';
-        due.lastElementChild.textContent=state==='owned'?'Your TOTEHM Paper certifies it: who tells this '+(vision()?'Vision':'Story')+', and when.':'The signed TOTEHM Paper adds the TOTEHM Certification: who tells this '+(vision()?'Vision':'Story')+', and when. It opens films too. €500, once and for good.';};
-      const full=()=>!!cards&&cards.length>=(paper?100:FREE);
+      const set=(state,words='')=>{due.dataset.due=state;right.textContent=words;cta.hidden=shut||full();cta.textContent=!uid?'Connect and make its Card':data.id?'Save its TOTEHM Card':'Make its TOTEHM Card';see.hidden=!full();
+        form.querySelector('[data-oui=mine]').hidden=state!=='owned'||!!data.sealed;
+        due.lastElementChild.textContent=data.sealed?'It is certified. What you change here is sealed with today’s date.':state==='owned'?'Your TOTEHM Paper certifies it: who tells this '+(vision()?'Vision':'Story')+', and when.':'The signed TOTEHM Paper adds the TOTEHM Certification: who tells this '+(vision()?'Vision':'Story')+', and when. It opens films too. €500, once and for good.';};
+      const full=()=>!data.id&&!!cards&&cards.length>=(paper?100:FREE);
       if(!uid){paper=null;cards=null;shut=false;set('guest','Connect to make your Card. Your answers stay here.');return;}
       const {data:mine,error}=await sb.rpc('totehm_card_mine');if(n!==rightsRun)return;
       const before=paper;shut=error?.code==='PGRST202';
@@ -379,7 +390,8 @@ globalThis.TOTEHM_OBJECT=(()=>{
       const box=cell('element',v==='vision'?'Its Vision':'Its Story',null,s||!data.voice?'':'Said, '+MICRO.duree(data.voice.seconds));if(s){box.classList.remove('is-empty');box.innerHTML=source.sheet(s.project.box,[]);}
       const t=tune();cell('direction','Its intention',[['Music',t&&([t.title,t.artist].filter(Boolean).join(', ')||'Linked')]],INT[data.intention]?.[0]||'');
       cell('taste','What it is',of(['Made by','Model','Year','Material','Size','Serial number']));cell('artist',v==='vision'?'Where it goes':'Where it has been',[...of([v==='vision'?'Where it goes':'Where it has been']).map(([,x])=>['Place',x]),...of(['The day','With'])]);
-      cell('name','Its name',null,text('signature')?epoch()+text('signature'):'').classList.add('tz-review-name');
+      cell('name','Its name',null,text('signature')?prefix()+text('signature'):'').classList.add('tz-review-name');
+      report.toggleAttribute('data-more',!editing());   // une Card qu'on rouvre montre d'emblée ce qui se change
       note.replaceChildren();paint();pose('review');rights();
     }
     form.querySelector('[data-see-requests]').onclick=()=>onRequests?.();
@@ -405,22 +417,26 @@ globalThis.TOTEHM_OBJECT=(()=>{
     }
     const FAULT={signin:['Connect again, then make your Card.'],name_taken:['This name is already taken.','name'],bad_name:['Choose another name.','name'],title_required:['Name your object.','piece'],intention_required:['Choose its intention.','direction'],
       box_required:['Write its Story or its Vision, or say it.','element'],words_long:['Its words are too long for a Card.','element'],invalid_media:['One file did not arrive whole. Add it again.','photo'],photo_required:['Show it. One photo is enough.','photo'],
+      name_sealed:['Its name is sealed. It cannot change.','name'],not_found:['This Card could not be found. Open My TOTEHM Cards.'],already:['This piece already has its Card. Open My TOTEHM Cards.'],
       invalid_music:['Paste a link from Spotify, YouTube or SoundCloud.','direction'],paper_required:['Films, and more than three photos, come with the TOTEHM Paper.','photo'],too_many:['Nine photos and films at most, three of them films.','photo'],full:['Your Cards are full. Remove one, then try again.']};
     form.onsubmit=async e=>{
       e.preventDefault();if(busy)return;
       if(!uid){login();return;}
       for(const step of path){const message=validate(step,true);if(message)return fail(message,step);}
-      const member=uid,version=revision,valid=()=>uid===member&&version===revision,name=text('signature'),full=epoch()+name,certify=paper===true&&!!data.mine;
+      const member=uid,version=revision,valid=()=>uid===member&&version===revision,name=text('signature'),full=prefix()+name,certify=paper===true&&!!data.mine&&!data.sealed,edited=!!data.id,was=data.was;
       busy=cta.disabled=true;plan.setAttribute('aria-busy','true');note.textContent='Checking its name…';
       const done=async card=>{
         let certified=!!card.certified;
         if(certify&&!certified&&card.id){note.textContent='Certifying it…';const {data:sealed}=await sb.rpc('totehm_card_certify',{p_id:card.id,p_mine:true});if(sealed?.certified){card=sealed;certified=true;}}
         if(!valid())return;
-        clear(true);onSuccess({card,certified,wanted:certify,written});
+        /* Ce que la Card ne montre plus quitte le dossier du membre, maintenant que la Card le sait. */
+        const now=new Set([...card.media||[],card.voice].map(x=>x?.path)),gone=(was?.files||[]).filter(x=>!now.has(x));
+        if(gone.length)sb.storage.from(BUCKET).remove(gone);
+        clear(true);onSuccess({card,certified,wanted:certify,written,edited});
       };
-      let asked=false,written=false;
+      let asked=false,written=false,sent=null;
       try{
-        const free=await sb.rpc('name_available',{candidate:full});if(!valid())return;
+        const free=same()?{data:true}:await sb.rpc('name_available',{candidate:full});if(!valid())return;
         if(free.error)throw free.error;
         if(free.data!==true){checked=false;answer('This name is already taken.');fail('This name is already taken.','name');return;}
         const media=[];
@@ -430,11 +446,13 @@ globalThis.TOTEHM_OBJECT=(()=>{
         }
         let voice=null;
         if(data.voice){note.textContent='Sending your voice…';voice={path:await deposit(await spoken()),seconds:String(Math.min(999,Math.round(data.voice.seconds||0)))};if(!valid())return;}
-        const s=source.selection(),said=words();let ref=null;written=!!s&&!s.project.box.ref;
-        if(s){note.textContent='Keeping its '+(vision()?'Vision':'Story')+' in your TOTEHM…';await within(s.settle(),90000);if(!valid())return;ref=s.project.box.ref?String(s.project.box.ref):null;}
+        /* Des mots que la Card portait déjà restent les siens : rien ne s'écrit de nouveau dans le TOTEHM. */
+        const s=source.selection(),said=words(),told=!!was&&!!s&&!s.project.box.ref&&said===was.words;let ref=told?was.ref:null;written=!!s&&!s.project.box.ref&&!told;
+        if(s&&!told){note.textContent='Keeping its '+(vision()?'Vision':'Story')+' in your TOTEHM…';await within(s.settle(),90000);if(!valid())return;ref=s.project.box.ref?String(s.project.box.ref):null;}
         note.textContent='Making your Card…';asked=true;
         const facts=Object.fromEntries(['what','maker','model','year','material','size','number','place','day','people'].map(k=>[k,text(k)]).filter(([,v])=>v));
-        const {data:made,error}=await sb.rpc('totehm_card_save',{p_card:{name,title:title(),intention:data.intention,view:view(),box_ref:ref,words:said||null,voice,music:tune(),media,facts,shown:data.shown===ALL,exhibitions:!!data.exhibitions}});
+        sent={...(data.id&&{id:data.id}),...(data.request&&{request:data.request}),name,title:title(),intention:data.intention,view:view(),box_ref:ref,words:said||null,voice,music:tune(),media,facts,shown:data.shown===ALL,exhibitions:!!data.exhibitions};
+        const {data:made,error}=await sb.rpc('totehm_card_save',{p_card:sent});
         if(!valid())return;
         if(error)throw error;
         if(made?.id)return await done(made);
@@ -446,16 +464,17 @@ globalThis.TOTEHM_OBJECT=(()=>{
         /* La réponse s'est perdue : on relit mes Cards avant de dire quoi que ce soit. */
         note.textContent='Confirming your Card…';
         const {data:mine,error:lost}=await sb.rpc('totehm_card_mine');if(!valid())return;
-        const kept=!lost&&mine?.cards?.find(c=>c.name===full);
-        if(kept)return await done(kept);
-        fail(lost?'We could not confirm your Card. Open My TOTEHM Cards before making it again.':'Your Card was not made. Try again.');form.querySelector('[data-see-requests]').hidden=!lost;
+        const alike=c=>!edited||c.title===sent.title&&c.intention===sent.intention&&(c.words||null)===sent.words&&!!c.voice===!!sent.voice&&c.shown===sent.shown&&(c.media||[]).map(m=>m.path+(m.text||'')).join()===sent.media.map(m=>m.path+m.text.trim()).join();
+        const found=!lost&&mine?.cards?.find(c=>edited?c.id===sent.id:c.name===full);
+        if(found&&alike(found))return await done(found);
+        fail(lost?'We could not confirm your Card. Open My TOTEHM Cards before making it again.':edited?'Your Card did not change. Try again.':'Your Card was not made. Try again.');form.querySelector('[data-see-requests]').hidden=!lost;
       }finally{busy=cta.disabled=false;plan.removeAttribute('aria-busy');}
     };
 
     /* ── LE BROUILLON : les réponses dans la session, les fichiers dans le coffre. ── */
     function clear(sent=false){
       hush();silence();
-      for(const [key,f] of files){if(f.src)URL.revokeObjectURL(f.src);vault?.del('object',key==='voice'?'voice':'m-'+key);if(f.saved&&!sent)sb.storage.from(BUCKET).remove([f.saved]);}
+      for(const [key,f] of files){if(f.src)URL.revokeObjectURL(f.src);vault?.del('object',key==='voice'?'voice':'m-'+key);if(f.saved&&!f.kept&&!sent)sb.storage.from(BUCKET).remove([f.saved]);}
       files.clear();data=blank();revision++;rightsRun++;pending=0;looking=echoed=mute=naming=base='';rank=1;delete sound.dataset.of;
       snap.classList.remove('is-reading');more.classList.remove('is-reading');tell.replaceChildren();note.replaceChildren();report.replaceChildren();
       show();voices();sign();
@@ -464,16 +483,28 @@ globalThis.TOTEHM_OBJECT=(()=>{
       data={...blank(),...saved,media:[...saved?.media||[]]};const version=revision;
       if(!INT[data.intention])delete data.intention;
       pending++;
-      const back=await Promise.all([...data.media.map(m=>'m-'+m.key),...(data.voice?.key?['voice']:[])].map(role=>vault.get('object',role)));
+      const back=await Promise.all([...data.media.map(m=>m.path?null:'m-'+m.key),...(data.voice?.key&&!data.voice.kept?['voice']:[])].map(role=>role&&vault.get('object',role)));
       if(version!==revision)return;
-      pending--;data.media=data.media.filter((m,i)=>{const f=back[i];if(!f)return false;files.set(m.key,{...f,type:m.type,src:URL.createObjectURL(f.file)});return true;});
-      if(data.voice?.key){const f=back.at(-1);if(f?.key===data.voice.key)files.set('voice',{...f,src:URL.createObjectURL(f.file)});else data.voice=null;}
+      if(data.voice?.kept)hold(data.voice.kept,'audio','voice');
+      pending--;data.media=data.media.filter((m,i)=>{if(m.path){hold(m.path,m.type);return true;}const f=back[i];if(!f)return false;files.set(m.key,{...f,type:m.type,src:URL.createObjectURL(f.file)});return true;});
+      if(data.voice?.key&&!data.voice.kept){const f=back.at(-1);if(f?.key===data.voice.key)files.set('voice',{...f,src:URL.createObjectURL(f.file)});else data.voice=null;}
       show();voices();sign();source.onward();
       if(!P.review.closest('.tzv').inert)review();else if(!P.direction.closest('.tzv').inert)pose('direction');
     }
+    /* ROUVRIR UNE CARD : ses réponses reviennent à leur place. Sans `id`, c'est une pièce faite ici, livrée, qui n'a pas encore la sienne. */
+    function edit(card){
+      clear();
+      const f=card.facts||{},media=(card.media||[]).map(m=>({key:hold(m.path,m.type),type:m.type,path:m.path,text:m.text||''}));
+      data={...blank(),...Object.fromEntries(['maker','model','year','material','size','number','place','day','people'].map(k=>[k,f[k]||''])),
+        ...(card.id?{id:card.id}:{request:card.request_id}),kind:card.kind,named:card.name,sealed:!!card.certified,what:ONE[f.what]?f.what:'Other',title:card.title||'',signature:card.name.split('.').slice(1).join('.'),
+        media,intention:card.intention||'',shown:card.shown?ALL:ALONE,exhibitions:!!card.exhibitions,...((card.id||card.music)&&{tuned:false,music:card.music?.url||'',track:card.music?.title||'',by:card.music?.artist||''}),
+        was:{words:card.words||'',ref:card.box_ref||null,files:[...media.map(m=>m.path),...(card.voice?[card.voice.path]:[])]}};
+      if(card.voice)data.voice={key:hold(card.voice.path,'audio','voice'),kept:card.voice.path,seconds:Number(card.voice.seconds)||0};else if(card.box_ref)data.silent=String(card.box_ref);
+      source.turn(card.view==='vision'?'visions':'stories');attune();show();voices();sign();touch();
+    }
     clear();
     return {
-      reset(){clear();touch();},review,validate,propose,heed,busy:()=>busy,voiced:()=>!!data.voice||taking,
+      reset(){clear();touch();},edit,editing,review,validate,propose,heed,busy:()=>busy,voiced:()=>!!data.voice||taking,
       check:(step,sending)=>{const m=validate(step,sending);return m?[m]:null;},
       right:()=>{if(!busy)rights();},
       soin(){if(!P.review.closest('.tzv').inert)paint();},
@@ -494,7 +525,7 @@ globalThis.TOTEHM_OBJECT=(()=>{
         sb.rpc('totehm_card_mine').then(({data:mine})=>{if(uid!==next||!mine)return;paper=mine.paper===true;cards=Array.isArray(mine.cards)?mine.cards:[];allowed();});
       },
       snapshot:()=>JSON.parse(JSON.stringify(data)),restore,photo(){},
-      started:()=>data.media.length>0||!!data.voice||['what','title','maker','model','year','material','size','number','place','day','people','music','signature'].some(k=>text(k)&&!(k==='signature'&&text(k)===data.proposed)&&!(k==='music'&&data.tuned))
+      started:()=>editing()||data.media.length>0||!!data.voice||['what','title','maker','model','year','material','size','number','place','day','people','music','signature'].some(k=>text(k)&&!(k==='signature'&&text(k)===data.proposed)&&!(k==='music'&&data.tuned))
     };
   }
   return {mount,ONE};

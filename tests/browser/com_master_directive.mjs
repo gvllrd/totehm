@@ -120,6 +120,7 @@ try{
     },functions:{'totehmization-checkout':{enabled:true}}});
     await pg.goto(SPACE+'/artwork?requests=1&request_payment=cancelled');
     await pg.getByText('Payment cancelled.',{exact:true}).waitFor();
+    assert.equal(await pg.locator('#my-cards .tcf').count(),1,'streetwear n’est pas ici');await pg.locator('#my-cards .tcf').click();
     await pg.getByText('Fixture quote',{exact:true}).waitFor();
     assert.equal(await pg.getByText('Streetwear fixture').count(),0);
     assert.equal(await pg.locator('#art-form').isVisible(),false);

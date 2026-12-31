@@ -175,7 +175,7 @@ const TOTEHM_ORDER=(()=>{
         <h3 data-deposit-title></h3><p>10% of your budget. It comes off the final price. If the artist says no, or you refuse the quote, it comes back in full.</p></div>
       <div class="due" data-due><a href="${PAPER_PAGE}?for=${kind}" aria-label="TOTEHM Paper">${TOTEHM_ART.paper()}</a><p></p></div>
       <p class="tz-note" data-right role="status"></p>
-      <button type="button" class="quiet" data-see-requests hidden>Open My requests</button>
+      <button type="button" class="quiet" data-see-requests hidden>Open My TOTEHM Cards</button>
       <a class="quiet" href="${PAPER_PAGE}?for=${kind}" data-paper hidden>Discover the TOTEHM Paper</a>
       <button type="submit" class="cta">Totehmize</button>
       <output class="tz-note" role="status" aria-live="polite"></output></form>`;
@@ -682,7 +682,7 @@ const TOTEHM_ORDER=(()=>{
       body.name=name;body.pick=selection.project.matter.map(item=>({...item}));
       busy=action.disabled=true;plan.setAttribute('aria-busy','true');note.textContent='Checking your request…';
       const valid=()=>uid===startUid&&version===revision;
-      /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My requests quand le paiement est fermé. */
+      /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My TOTEHM Cards quand le paiement est fermé. */
       const done=async(id,cents)=>{
         const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):''};let to=null;
         if(id){
@@ -747,7 +747,7 @@ const TOTEHM_ORDER=(()=>{
           const kept=rows.find(r=>r.kind===kind&&String(r.creation_name||'').toLowerCase()===full);
           if(kept){await done(kept.status==='deposit'?kept.id:null,kept.status==='deposit'?kept.deposit_cents:0);return;}
           fail('Your request was not recorded. Try again.');
-        }catch{if(valid()){fail('We could not confirm your request. Open My requests before sending it again.');P.review.querySelector('[data-see-requests]').hidden=false;}}
+        }catch{if(valid()){fail('We could not confirm your request. Open My TOTEHM Cards before sending it again.');P.review.querySelector('[data-see-requests]').hidden=false;}}
       }finally{busy=action.disabled=false;plan.removeAttribute('aria-busy');}
     };
     function clear(){

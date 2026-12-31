@@ -223,7 +223,7 @@ const TOTEHM_ART=(()=>{
     const own=areas[name]?name:'Handbag',whole=piece[own].match(/class="t" d="([^"]+)"/)[1]+(areas[own].Strap||'');
     return svg('<g class="q">'+piece[own]+'</g>'+[].concat(parts).map(part=>painted(areas[own][part]||whole,'z'+(++serial))).join(''));
   }
-  /* LA PIÈCE D'UNE DEMANDE, au récapitulatif, à l'envoi et dans My requests : l'œuvre choisie, ou la pièce de luxe avec ce que l'artiste y peint. */
+  /* LA PIÈCE D'UNE DEMANDE, au récapitulatif, à l'envoi et dans My TOTEHM Cards : l'œuvre choisie, ou la pièce de luxe avec ce que l'artiste y peint. */
   const wish=({kind,format,item,zones=[]})=>kind!=='luxury'?svg(work[format]||work['Medium painting']):zones.length?zone(item,zones):svg(piece[item]||piece.Handbag);
   const wear={
     New:edge+fine('M38 32H56M38 36H48')+line('M76 26L78 32L84 34L78 36L76 42L74 36L68 34L74 32Z'),

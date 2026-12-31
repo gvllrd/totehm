@@ -22,6 +22,8 @@ dialog.tc.no-music{--foot:26px}dialog.tc.no-music:has(.tc-example){--foot:52px}
 dialog.tc .tc-x{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
 .tc-bars,.tc-foot{color:#fff;transition:color .3s,opacity .25s}
 dialog.tc[data-slide=int] :is(.tc-bars,.tc-foot){color:var(--ink)}
+/* Une photo plein écran passe sous les barres : elles s'éclairent. */
+dialog.tc[data-slide=int]:has(.tc-obj:not(.is-cut,.is-whole)) .tc-bars{color:#fff;filter:drop-shadow(0 0 2px #000a)}
 dialog.tc.is-leaving :is(.tc-bars,.tc-foot,.tc-x){opacity:0}
 
 /* 1 · L'INTENTION : l'objet, teinté par elle. La lumière du papier vient d'en haut. */
@@ -83,6 +85,11 @@ dialog.tc .tc-son{position:absolute;right:max(16px,env(safe-area-inset-right));b
 .tc-seal{display:flex;align-items:center;gap:16px;margin:28px 0 0}
 .tc-seal svg{width:58px;height:58px;flex:none;fill:#fff}.tc-seal .m{fill:none;stroke:#333366;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
 .tc-seal p{display:grid;margin:0}.tc-seal b{font-weight:400;font-size:18px}.tc-seal span{font-size:15px;line-height:1.4;color:#c9c9dc}
+/* Le sceau se pose une fois, sous les yeux de son membre. */
+.tc-seal:focus{outline:none}
+.tc-seal.is-new svg{animation:tc-pose .72s cubic-bezier(.3,.02,.2,1) both}.tc-seal.is-new .m{stroke-dasharray:140;animation:tc-trait .5s ease-out .5s both}.tc-seal.is-new p{animation:tc-word .6s ease-out .5s both}
+@keyframes tc-pose{from{opacity:0;transform:scale(2.4) rotate(-9deg)}60%{opacity:1}}
+@keyframes tc-trait{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
 .tc-acts{display:grid;gap:10px;margin:28px 0 0}
 .tc-acts :is(.cta,.quiet){width:100%;box-sizing:border-box;text-align:center;text-decoration:none}
 .tc-note{margin:20px 0 0;font-size:14px;line-height:1.45;color:#b9b9d0}
@@ -132,9 +139,12 @@ dialog.tc .tc-say>svg{width:30px;height:30px}
 .tcf-box b{display:none;font:400 clamp(13px,7.4cqw,18px)/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif)}
 .tcf-box em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:400 clamp(13px,6.3cqw,18px)/1.34 Quantico,Quant,sans-serif;min-height:2.68em}
 /* Deux cartes de front sur un téléphone : la box dit son nom, ses mots attendent en grand. */
-@container (max-width:204px){.tcf-box em{display:none}.tcf-box b{display:block}}
+@container (max-width:170px){.tcf-box em{display:none}.tcf-box b{display:block}}
 .tcf-end{display:flex;justify-content:space-between;gap:8px;margin:4% 0 0;padding:0 1%;font:400 clamp(13px,6.2cqw,18px)/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);white-space:nowrap}
 .tcf-end span{overflow:hidden;text-overflow:ellipsis}
+.tcf-end span:empty{display:none}.tcf-end>span:first-child{flex:none}
+/* Sa musique : un triangle, puis son titre. */
+.tcf-air::before{content:'';display:inline-block;margin:0 .4em 0 0;border:solid #0000;border-width:.3em 0 .3em .48em;border-left-color:currentColor}
 .tcf-seal{position:absolute!important;right:12.4%;top:13.5%;width:16%;filter:drop-shadow(0 1cqw 1.4cqw #0000005c)}
 /* Le reflet, blanc, là où passe le doigt. */
 .tcf::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60cqw 60cqw at var(--mx,20%) var(--my,-10%),#ffffff5c,#fff0 70%);mix-blend-mode:soft-light}
@@ -147,9 +157,13 @@ dialog.tc .tc-say>svg{width:30px;height:30px}
 .tcf.is-made .tcf-art .ill{color:#c9c9d2}
 .tcf.is-made .tcf-art img{filter:grayscale(1) brightness(.72)}
 .tcf.is-made .tcf-box{background:color-mix(in oklab,var(--box) 78%,#000)}
+/* Son état : deux mots, seuls quand la carte est étroite. Ce qui attend son membre s'allume : la seule ligne blanche du papier noir. */
+.tcf.is-made .tcf-end span:last-child{color:#fff}
+@container (max-width:170px){.tcf.is-made .tcf-end span+span:not(:empty){flex:1}.tcf.is-made .tcf-end:has(span+span:not(:empty))>span:first-child{display:none}}
+.tcf.is-due .tcf-end{margin-top:3%}.tcf.is-due .tcf-end span:last-child{margin:0 -1.2%;padding:1.4% 5%;background:#f4f4f6;color:#0a0a0c}
 /* La place d'une carte à venir : le papier noir, un « + » au milieu. */
 .tcf.is-empty .tcf-art{margin:0;background:none;box-shadow:none}
 .tcf.is-empty svg{width:34%;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;transition:transform .35s cubic-bezier(.2,.8,.25,1)}
 .tcf.is-empty .tcf-end{justify-content:center}
 @media(hover:hover){.tcf.is-empty:hover svg{transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.tcf,.tcf-art img,.tcf.is-empty svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.tcf,.tcf-art img,.tcf.is-empty svg{transition:none}.tc-seal.is-new :is(svg,.m),.tc-seal.is-new p{animation:none}}

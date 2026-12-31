@@ -29,7 +29,7 @@ async function accueil(viewport) {
       separees:keys.every((a, i) => keys.every((b, j) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return i === j || p.right <= q.left + 1 || q.right <= p.left + 1 || p.bottom <= q.top + 1 || q.bottom <= p.top + 1; })) };
   });
   assert.deepEqual(seen, { phrase:'Your Greatness in art.', police:'Futura', graisse:'400', couleur:'rgb(242, 242, 244)', anime:'none', centre:true, sous:true, vide:true, noir:'rgb(255, 255, 255)', x:0, rangee:1,
-    touches:['DISCOVER', 'ARTWORKS LUXURY OBJECT', 'DECODE', 'TURN IT OVER, MY REQUESTS'], doigt:true, separees:true }, w + 'px ' + JSON.stringify(seen));
+    touches:['DISCOVER', 'ARTWORKS LUXURY OBJECT', 'DECODE', 'TURN IT OVER, MY TOTEHM CARDS'], doigt:true, separees:true }, w + 'px ' + JSON.stringify(seen));
   if (out) await pg.screenshot({ path:`${out}/entry_${w}.png` });
   // Une seule touche pour les trois modes : elle dit lequel, sans rien ouvrir ; un autre mot se touche aussi.
   const dit = () => pg.evaluate(() => [...document.querySelectorAll('#mode [data-m]')].filter(e => getComputedStyle(e).fontWeight === '600').map(e => e.dataset.m).join());
@@ -109,7 +109,7 @@ async function adresses() {
   }
   for (const [path, words] of [['/artwork?requests=1', ''], ['/luxury?paid=1', 'Connect with my TOTEHM'], ['/artwork?requests=1&request_payment=cancelled', 'Connect with my TOTEHM']]) {
     await pg.goto(space + path); await pg.locator('#art-requests[open]').waitFor(); if (words) await pg.locator('#art-status', { hasText:words }).waitFor();
-    assert.equal(new URL(pg.url()).pathname, '/materialize');
+    assert.equal(new URL(pg.url()).pathname, '/cards'); await pg.click('#art-requests [data-close]'); await pg.waitForFunction(() => location.pathname === '/materialize');
   }
   await pg.goto(space + '/materialize?piece=timekiller'); await pg.locator('#discover-room[open]').waitFor(); assert(!pg.url().includes('piece='));
   await pg.click('#discover-room>.in>[data-close]'); await pg.click('#decode'); await pg.waitForFunction(() => document.activeElement?.id === 'name'); await pg.fill('#name', '0.road'); await pg.press('#name', 'Enter'); await pg.locator('#answer', { hasText:'Decode is unavailable' }).waitFor();

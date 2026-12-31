@@ -1009,21 +1009,42 @@ body #info>svg{fill:#fff;stroke:none}
 #near-room .corner{transition:opacity .25s}
 #near-room:not(.is-there) .corner{opacity:0}
 body.is-off :is(.tc,.tour,#near-room){opacity:0!important;transition:none!important}
-/* MES DEMANDES */
+/* MY TOTEHM CARDS : deux de front sur un téléphone, la rangée entière sur un grand écran. */
 #art-status{margin:20px auto 0;max-width:44ch;text-align:center;color:#c3c3cc}
 #art-status:empty{display:none}
-#art-request-list{width:min(100%,560px);margin:14px auto 0;display:grid;gap:30px}
-#art-request-list>p,#art-legacy{text-align:center;color:#b8b8c2}
-.ask{--skin:#36498c;--light:color-mix(in oklab,var(--skin) 62%,#dfe3ff);text-align:left;overflow-wrap:anywhere}
-.ask[data-kind=luxury]{--skin:#743169}
-.ask-art{position:absolute;right:20px;top:20px;width:64px;color:#a3a3ad}
-.ask h3{margin:0 76px 2px 0;font:400 24px/1.25 var(--say);color:#fff}
-.ask p{margin:0 76px 0 0;color:#c3c3cc}
-.ask .stage{color:#fff}
+#art-legacy{text-align:center;color:#b8b8c2}
+.cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;width:min(100%,420px);margin:26px auto 0}
+.cartes[hidden]{display:none}
+@media(min-width:600px){.cartes{width:auto;grid-template-columns:repeat(auto-fit,226px);justify-content:center;gap:28px 24px;margin-top:34px}}
+/* Trois places, une par mode, plus petites que les Cards : elles attendent. */
+.cartes.is-places{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:30px}
+@media(min-width:600px){.cartes.is-places{grid-template-columns:repeat(3,140px);gap:20px}}
+.is-places .tcf-end{margin:0;font-size:15px}
+/* Rien encore : les trois places ont l'écran pour elles. */
+#art-requests.is-alone>.in{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column}
+#art-requests.is-alone .is-places{margin-block:auto}
+@media(min-width:760px) and (min-height:520px){#art-requests.is-alone .is-places{grid-template-columns:repeat(3,226px);gap:24px}#art-requests.is-alone .is-places .tcf-end{font-size:18px}}
+#art-closed{margin:34px 0 0;text-align:center}
+#art-closed summary{display:inline-block;min-height:44px;padding:10px 14px;color:#c3c3cc;cursor:pointer}
+/* LE DOSSIER d'une demande, dans la dernière page de sa Card. */
+.ask{margin:18px 0 0;text-align:left;overflow-wrap:anywhere}
+.ask p{margin:0;color:#d8d8e6}
+.ask .stage{margin:0 0 4px;font-size:23px;line-height:1.3;color:#fff}
+.ask .tz-note{margin:12px 0 0;text-align:left}
 .ask .etui{margin:14px 0 0}
 .ask .lien-rang{margin-top:12px}
 .ask details{margin-top:12px}
-.ask summary{min-height:40px;padding:8px 0;color:#c3c3cc;cursor:pointer}
+.ask summary{min-height:40px;padding:8px 0;color:#d8d8e6;cursor:pointer}
+/* CE QUE LE MEMBRE FAIT DE SA CARD : la certifier, puis quatre touches rondes et leur mot. */
+.outils{margin:30px 0 0;text-align:center}
+.outils>:is(.cta,.quiet){box-sizing:border-box;width:100%;margin:0 0 22px;text-align:center;text-decoration:none}
+.outils>div{display:flex;justify-content:space-between;gap:8px;max-width:330px;margin:0 auto}
+.outils span{display:grid;justify-items:center;gap:7px;width:70px}
+.outils small{font-size:14.5px;line-height:1.2;color:#d8d8e6;white-space:nowrap}
+.outils button:disabled{opacity:.42;cursor:default}
+body .outils .k2{--k2-d:50px}
+body .outils .k2:not(.k2-x){--key-color:var(--blue)}
+.outils .tz-note{margin:16px 0 0}
 .ask .says{margin:0 0 10px;font:400 15px/1.55 var(--say);color:#e4e4ed;white-space:pre-line}
 .ask-shots{display:flex;gap:8px;flex-wrap:wrap}
 .ask-shots img{display:block;height:130px;max-width:100%;object-fit:contain;background:#000}
@@ -1221,11 +1242,11 @@ body .mc-terms:hover,
 .piece:hover,
 .concept:hover,
 #art-status:hover,
-#art-request-list>p:hover,
 #art-legacy:hover,
-.ask-art:hover,
+#art-closed summary:hover,
 .ask p:hover,
 .ask summary:hover,
+.outils small:hover,
 .ask .says:hover,
 .galleries small:hover,
 :is(#sheet,#same-space):hover,
@@ -1247,7 +1268,7 @@ body .mc-terms:hover,
 <div class="hi" id="hi" role="button" tabindex="0" aria-label="TOTEHM. Begin your request">
 <div class="slogan" id="slogan">
 <div class="hi-face hi-front"><svg class="mark" viewBox="2.5 0 527 100" aria-hidden="true"><path d="M24 28H60M42 28V75M191 28H237M214 28V75M275 25V75M275 28H311M275 50H306M275 72H312M358 25V75M399 25V75M358 50H399M453 75V30L479 64L505 30V75"/><ellipse cx="130" cy="50" rx="26" ry="22.5"/></svg><svg class="glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="hi-light" width="100" height="100" fill="#000" opacity="0"/></svg></div>
-<div class="hi-face" id="sl-back" aria-hidden="true" inert><svg class="glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="hi-light" width="100" height="100" fill="#000" opacity="0"/></svg><span id="sl-name">My requests</span>
+<div class="hi-face" id="sl-back" aria-hidden="true" inert><svg class="glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="hi-light" width="100" height="100" fill="#000" opacity="0"/></svg><span id="sl-name">My TOTEHM Cards</span>
 <form id="search" role="search" novalidate hidden><input id="name" type="search" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Decode a piece by its engraved name"></form></div>
 </div></div>
 <h1 class="home">Your Greatness in art.</h1>
@@ -1255,7 +1276,7 @@ body .mc-terms:hover,
 <button type="button" id="discover" class="k2r is-start" aria-haspopup="dialog"><i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span></button>
 <button type="button" id="mode" class="k2r is-select" aria-label="Artworks. Change mode"><i class="k2k" aria-hidden="true"></i><span class="k2l"><span data-m="Artworks" class="is-on">Artworks</span><span data-m="Luxury">Luxury</span><span data-m="Object">Object</span></span></button>
 <button type="button" id="decode" class="k2r is-select" aria-pressed="false" aria-label="Decode, search a TOTEHM Card by its engraved name"><i class="k2k" aria-hidden="true"></i><span class="k2l">Decode</span></button>
-<button type="button" id="mine" class="k2 k2-f bq-paper-key" aria-label="Turn it over, my requests" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
+<button type="button" id="mine" class="k2 k2-f bq-paper-key" aria-label="Turn it over, My TOTEHM Cards" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 <div id="side"><div id="map" role="img"><span></span><svg viewBox="0 0 18 42" aria-hidden="true"></svg></div>
 <button type="button" id="info" class="k2 bq-paper-key" aria-label="Information" aria-haspopup="dialog" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="11.6" y="19.4" text-anchor="middle">i</text></svg></button></div>
 </div>
@@ -1346,7 +1367,7 @@ body .mc-terms:hover,
 <p class="sent-name"></p>
 <h2 role="status" id="sent-title">Your request is in the atelier.</h2>
 <p class="hint" id="sent-say">TOTEHM reviews it, then sends your quote. You approve it before work begins. The rest is the artist’s surprise.</p>
-<button type="button" class="cta" id="sent-requests">Open My requests</button>
+<button type="button" class="cta" id="sent-requests">Open My TOTEHM Cards</button>
 <button type="button" class="quiet" id="sent-link" hidden>Copy its link</button>
 <button type="button" class="quiet" id="sent-home">Back to TOTEHM.SPACE</button>
 </div>
@@ -1368,11 +1389,13 @@ body .mc-terms:hover,
 <button type="button" class="k2 k2-x bq-paper-key corner is-right" data-back aria-label="Back to Discover"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button></dialog>
 
 <dialog id="art-requests" class="room" aria-labelledby="art-requests-title"><div class="in">
-<button type="button" class="k2 bq-paper-key corner is-left" id="art-new" aria-label="New request"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
-<button type="button" class="k2 k2-x bq-paper-key corner is-right" data-close aria-label="Close My requests"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
-<h2 id="art-requests-title">My requests</h2>
+<button type="button" class="k2 bq-paper-key corner is-left" id="art-new" aria-label="New TOTEHM Card" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+<button type="button" class="k2 k2-x bq-paper-key corner is-right" data-close aria-label="Close My TOTEHM Cards"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
+<h2 id="art-requests-title">My TOTEHM Cards</h2>
 <p id="art-status" role="status" aria-live="polite"></p>
-<div id="art-request-list"></div>
+<div class="cartes" id="my-cards" hidden></div>
+<div class="cartes is-places" id="my-places" role="group" aria-label="New TOTEHM Card" hidden></div>
+<details id="art-closed" hidden><summary>Closed requests</summary><div class="cartes"></div></details>
 <section id="art-legacy" hidden></section>
 </div></dialog>
 
@@ -1746,7 +1769,7 @@ const TOTEHM_ORDER=(()=>{
         <h3 data-deposit-title></h3><p>10% of your budget. It comes off the final price. If the artist says no, or you refuse the quote, it comes back in full.</p></div>
       <div class="due" data-due><a href="${PAPER_PAGE}?for=${kind}" aria-label="TOTEHM Paper">${TOTEHM_ART.paper()}</a><p></p></div>
       <p class="tz-note" data-right role="status"></p>
-      <button type="button" class="quiet" data-see-requests hidden>Open My requests</button>
+      <button type="button" class="quiet" data-see-requests hidden>Open My TOTEHM Cards</button>
       <a class="quiet" href="${PAPER_PAGE}?for=${kind}" data-paper hidden>Discover the TOTEHM Paper</a>
       <button type="submit" class="cta">Totehmize</button>
       <output class="tz-note" role="status" aria-live="polite"></output></form>`;
@@ -2253,7 +2276,7 @@ const TOTEHM_ORDER=(()=>{
       body.name=name;body.pick=selection.project.matter.map(item=>({...item}));
       busy=action.disabled=true;plan.setAttribute('aria-busy','true');note.textContent='Checking your request…';
       const valid=()=>uid===startUid&&version===revision;
-      /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My requests quand le paiement est fermé. */
+      /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My TOTEHM Cards quand le paiement est fermé. */
       const done=async(id,cents)=>{
         const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):''};let to=null;
         if(id){
@@ -2318,7 +2341,7 @@ const TOTEHM_ORDER=(()=>{
           const kept=rows.find(r=>r.kind===kind&&String(r.creation_name||'').toLowerCase()===full);
           if(kept){await done(kept.status==='deposit'?kept.id:null,kept.status==='deposit'?kept.deposit_cents:0);return;}
           fail('Your request was not recorded. Try again.');
-        }catch{if(valid()){fail('We could not confirm your request. Open My requests before sending it again.');P.review.querySelector('[data-see-requests]').hidden=false;}}
+        }catch{if(valid()){fail('We could not confirm your request. Open My TOTEHM Cards before sending it again.');P.review.querySelector('[data-see-requests]').hidden=false;}}
       }finally{busy=action.disabled=false;plan.removeAttribute('aria-busy');}
     };
     function clear(){
@@ -3186,7 +3209,7 @@ const payment=asked.get('request_payment')||(asked.get('paid')==='1'?'complete':
 /* `/0.nom` : la Card qui porte ce nom. */
 const CARD=/^\/(\d+\.[a-z0-9_-]{2,14})\/?$/i,wantedCard=CARD.exec(location.pathname)?.[1].toLowerCase();
 const wantsRequests=asked.get('requests')==='1'||payment==='complete'||payment==='cancelled'||/^\/cards\/?$/.test(location.pathname);
-if(wantsRequests)history.replaceState(null,'','/materialize?requests=1'+(payment?'&request_payment='+encodeURIComponent(payment):'')+location.hash);
+if(wantsRequests)history.replaceState(null,'','/cards'+(payment?'?request_payment='+encodeURIComponent(payment):'')+location.hash);
 
 /* ══ L'ENCADRÉ SE TOURNE À LA MAIN — le moteur du Higher (boutique/index.html), copié tel quel ══ */
 const HI=(()=>{
@@ -3430,7 +3453,7 @@ orders.object=TOTEHM_OBJECT.mount({
     const record=TCARD.of(sent.card,sign),face=TCARD.face(record),link=location.origin+'/'+record.name,one=record.view==='vision'?'Vision':'Story';
     face.onclick=()=>TCARD.open(record,face);
     $('sent-card').replaceChildren(face);
-    $('sent-title').textContent=sent.certified?'Its TOTEHM Card is certified.':'Its TOTEHM Card is made.';
+    $('sent-title').textContent=sent.edited?'Its TOTEHM Card is saved.':sent.certified?'Its TOTEHM Card is certified.':'Its TOTEHM Card is made.';
     $('sent-say').textContent=(sent.card.shown?'Anyone with its name opens it, on Decode.':'Only you see it.')+(sent.wanted&&!sent.certified?' Its certification did not go through. Certify it from My TOTEHM Cards.':sent.written?' Its '+one+' joined your TOTEHM, private.':'');
     $('sent-link').hidden=!sent.card.shown;$('sent-link').textContent='Copy its link';
     $('sent-link').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('sent-link').textContent='Copied';}catch(_){$('sent-link').textContent=link;}};
@@ -3443,7 +3466,7 @@ function arrived(k){
   const card=k==='object';
   VUE.out.querySelector('.sent-art').hidden=VUE.out.querySelector('.sent-name').hidden=card;$('sent-card').hidden=!card;if(!card)$('sent-link').hidden=true;
   go('out');steps[k]='piece';save();
-  history.replaceState(history.state,'',card?'/cards':'/materialize?requests=1');
+  history.replaceState(history.state,'','/cards');
 }
 const busy=()=>KINDS.some(k=>orders[k].busy());
 /* SIMPLE OU DETAILED : une touche, deux mots, le même choix à toutes les étapes. Il reste avec le brouillon. */
@@ -3522,13 +3545,13 @@ function dock(on,still){
   }
   for(const el of document.querySelectorAll('.home'))el.inert=on;
   $('art-back').hidden=$('tz-x').hidden=!on;
-  $('hi').setAttribute('aria-label',on?'TOTEHM. Turn it over to open My requests':'TOTEHM. Begin your request');
+  $('hi').setAttribute('aria-label',on?'TOTEHM. Turn it over to open My TOTEHM Cards':'TOTEHM. Begin your request');
 }
 function enter(next,{step,still=false,url=true}={}){
   if(busy())return;
   if(ecrit)closeDecode();
   const swapped=inside&&kind!==next,again=inside&&kind===next;
-  if(again){if(here==='out'){history.replaceState(history.state,'','/'+next);return go('piece');}if(!step)return;}
+  if(again){if(here==='out'){history.replaceState(history.state,'','/'+next);return go(step||'piece');}if(!step)return;}
   said.replaceChildren();
   if(swapped||still)plan.classList.add('is-sec');
   if(swapped){VUE[here]?.classList.remove('is-shown');here='center';orders[kind].arrive?.('center');}
@@ -3567,6 +3590,8 @@ const sansDialogue=()=>!document.querySelector('dialog[open]');
 const libre=()=>inside&&!busy()&&sansDialogue()&&!HI.occupe();
 function voisin(d){
   if(here==='out')return null;
+  /* Une Card qu'on rouvre : la réponse changée ramène au récapitulatif. */
+  if(d>0&&here!=='review'&&orders[kind].editing?.())return 'review';
   const i=PATH[kind].indexOf(here)+d;
   return i<0?'center':PATH[kind][i]||null;
 }
@@ -3613,19 +3638,17 @@ $('tz-x').onclick=()=>leave();
 $('art-login').onclick=()=>login();
 $('sent-requests').onclick=()=>requests.open();
 $('sent-home').onclick=()=>leave();
-/* New request : un questionnaire neuf. Une demande commencée ne s'efface jamais sans qu'on le dise. */
-$('art-new').onclick=()=>{
+/* Une nouvelle Card, dans le mode choisi. Un questionnaire commencé ne s'efface jamais sans qu'on le dise. */
+function another(k){
   if($('art-requests').open)$('art-requests').close();
   if(ecrit)closeDecode();
   if(inside)leave();
-  const kept=KINDS.filter(k=>orders[k].started()||draft.source?.[k]);
-  if(!kept.length)return enter(kind);
-  const k=kept.includes(kind)?kind:kept[0];
-  said.replaceChildren('A request is in progress.',document.createElement('br'),key('Resume',()=>enter(k)),key('Start again',()=>{
-    for(const old of KINDS){orders[old].reset();source.release(old);delete steps[old];}
-    write();enter(kind);
+  if(!(orders[k].started()||draft.source?.[k]))return enter(k);
+  said.replaceChildren((k==='object'?'A Card':'A request')+' is in progress.',document.createElement('br'),key('Resume',()=>enter(k)),key('Start again',()=>{
+    orders[k].reset();source.release(k);delete steps[k];
+    write();enter(k);
   }));
-};
+}
 
 /* ── DISCOVER, UN SEUL : deux pièces finies et la place de la tienne, par-dessus la page. Dessous, rien n'a bougé. ── */
 const room=$('discover-room'),nearRoom=$('near-room'),near=$('near');
@@ -3710,7 +3733,7 @@ async function clear(){
     for(const d of document.querySelectorAll('.tc,.tour,#near-room'))for(const a of d.getAnimations({subtree:true}))try{a.finish();}catch(_){}
     await new Promise(done=>setTimeout(done,16));
   }
-  if(room.open)room.close();
+  for(const d of [room,$('art-requests')])if(d.open)d.close();
   document.body.classList.remove('is-off');
 }
 
@@ -3773,32 +3796,37 @@ $('search').onsubmit=e=>{
   find(name);
 };
 ask.oninput=()=>{stop();said.replaceChildren();fit();};
-/* L'encadré : un doigt commence, le verso retourné à la main ouvre mes demandes. */
+/* L'encadré : un doigt commence, le verso retourné à la main ouvre My TOTEHM Cards. */
 const press=()=>{if(HI.occupe()||ecrit||inside)return;enter(kind);};
 $('hi').onclick=press;
 $('hi').onkeydown=e=>{if(e.target===$('hi')&&!ecrit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press();}};
 HI.surVerso=()=>requests.open();
-/* La touche qui retourne : le verso montre « My requests », puis elles s'ouvrent. Fermées, l'encadré revient à l'endroit. */
+/* La touche qui retourne : le verso dit « My TOTEHM Cards », puis elles s'ouvrent. Fermées, l'encadré revient à l'endroit. */
 $('mine').onclick=()=>{
   if(HI.occupe())return;
   if(ecrit){closeDecode();return requests.open();}
   HI.aller(1,()=>requests.open());
 };
 
-/* ── MES DEMANDES : les deux modes, leurs statuts et leurs suites ── */
+/* ── MY TOTEHM CARDS : les Cards du membre, ses demandes en cours et la place de la suivante, dans une seule grille. Une demande est une
+   carte encore noire, avec son état ; livrée, elle prend sa couleur. Son dossier (devis, acompte, accords, annulation) est dans la
+   dernière page de sa Card, et les outils du membre aussi : son lien, qui la voit, la changer, la retirer, la certifier. ── */
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const euros=new Intl.NumberFormat('en',{style:'currency',currency:'EUR'});
 const requests=(()=>{
-  const sheet=$('art-requests'),list=$('art-request-list'),status=$('art-status');
+  const sheet=$('art-requests'),grid=$('my-cards'),places=$('my-places'),closed=$('art-closed'),status=$('art-status');
   const stages={deposit:'Waiting for its deposit',requested:'Request received',qualified:'In the atelier',accepted:'Accepted for review',
     alternative:'Alternative proposed',artist_agreed:'Artist agreed',quoted:'Quote ready',customer_accepted:'Quote accepted',
     paid:'Paid',in_production:'In production',delivered:'Delivered',declined:'Declined',cancelled:'Cancelled',
     suspended:'Paper access needs review',payment_review:'Payment under review'};
+  /* Sur le papier, deux mots ; la phrase entière est dans la Card. */
+  const short={...stages,deposit:'Deposit',requested:'Received',accepted:'Accepted',alternative:'Proposal',customer_accepted:'To pay',suspended:'On hold',payment_review:'In review',delivered:''};
   const costs={artistic_cents:'Artistic work',support_cents:'Materials',delivery_cents:'Delivery',
     fees_cents:'Fees',intermediary_cents:'Intermediary',vat_cents:'VAT',total_cents:'Total'};
   const terminal=new Set(['paid','in_production','delivered','declined','cancelled','payment_review']);
   const artist=r=>r.artist||(r.brief?.artist_choice==='local'?'Local artist requested':'TOTEHM selects the artist');
-  let rows=[],seq=0,working=false,enabled=false;
+  /* `cards` vaut null tant que la base des Cards n'est pas ouverte : la grille garde les demandes et ne promet rien. */
+  let rows=[],cards=null,paper=false,sounds={},published={},seq=0,working=false,enabled=false,held=null,dealt=false;
   const button=(action,label,main='')=>'<button type="button" class="action'+main+'" data-art-action="'+action+'">'+label+'</button>';
   const amount=cents=>euros.format(cents/100);
   /* Un acompte versé, rendu, ce qui reste à payer : l'argent se lit toujours en entier. */
@@ -3808,6 +3836,10 @@ const requests=(()=>{
   const given=r=>r.deposit_paid_at&&!r.deposit_refunded_at;
   const drawing=r=>TOTEHM_ART.wish({kind:r.kind,format:r.brief?.format,item:TOTEHM_ORDER.pieces.find(p=>String(r.brief?.item||'').startsWith(p)),
     zones:/^Zone: (.+)$/m.exec(r.brief?.preferences||'')?.[1].split(' · ')});
+  /* Ce qui attend le membre passe devant ; ce qui est clos passe derrière. */
+  const over=r=>['declined','cancelled'].includes(r.status);
+  const offered=r=>!!r.galleries?.open&&r.galleries.offers.length>0&&!r.galleries.offers.some(o=>o.chosen);
+  const waits=r=>['alternative','quoted','suspended'].includes(r.status)||enabled&&['deposit','customer_accepted'].includes(r.status)||over(r)&&!!given(r)||offered(r);
   function answers(r){
     const b=r.brief||{},out=[];
     const add=(label,value)=>{if(value)out.push(label+': '+value);};
@@ -3833,74 +3865,150 @@ const requests=(()=>{
         +(g.open?'<div class="actions"><button type="button" class="action is-main" data-art-action="choose_gallery" data-offer="'+o.id+'" aria-label="'+escapeText('Choose the proposal of '+o.gallery)+'">Choose this proposal</button></div>':'')+'</article>').join('')
       +'<div class="actions">'+(g.shared_at?button('close_galleries','Close my words to galleries'):button('open_galleries','Open my words to galleries',' is-main'))+'</div></section>';
   }
-  function paint(){
-    list.innerHTML=rows.map((request,i)=>{
-      const stage=request.status, proposal=stage==='alternative'&&request.proposal;
-      const quote=['quoted','customer_accepted','paid','in_production','delivered'].includes(stage)&&request.quote;
-      const choices=[], told=answers(request), shots=['support','reference'].filter(k=>request.brief?.[k]?.path), linked=(request.box?.shots||[]).filter(x=>x?.path);
-      if(stage==='delivered'&&request.creation_name) choices.push(request.decode_consent_at?
-        button('withdraw_decode_consent','Withdraw Decode permission'):button('consent_decode','Allow public Decode of the main element'));
-      if(request.decode_consent_at&&!request.attribution_at) choices.push(button('credit_member','Show my TOTEHM name on Decode'));
-      if(request.decode_consent_at&&!request.mini_consent_at&&request.box?.matter?.length) choices.push(button('share_minis','Show selected related elements on Decode'));
-      if(proposal) choices.push(button('accept_proposal','Accept alternative',' is-main'));
-      if(stage==='quoted'&&quote) choices.push(button('accept_quote','Accept this quote',' is-main'));
-      if(stage==='customer_accepted'&&enabled) choices.push(button('payment','Pay '+(request.due_cents!=null?amount(request.due_cents):'accepted quote'),' is-main'));
-      if(stage==='deposit'&&enabled) choices.push(button('deposit','Pay the deposit, '+amount(request.deposit_cents),' is-main'));
-      if(['cancelled','declined'].includes(stage)&&given(request)) choices.push(button('refund','Get my deposit back',' is-main'));
-      if(stage==='suspended') choices.push(button('resume','Verify Paper access'));
-      if(request.artist_sharing_at) choices.push(button('withdraw_artist_sharing','Withdraw artist access'));
-      else if(request.artist&&!['suspended','declined','cancelled','delivered','payment_review'].includes(stage))
-        choices.push(button('share_with_artist','Allow sharing this element with the artist'));
-      if(!terminal.has(stage)) choices.push(button('cancel','Cancel request'));
-      return '<article class="ask ecrin" data-kind="'+request.kind+'" data-art-request="'+i+'"><span class="ask-art" data-is="'+escapeText((request.box?.is||[]).join(' '))+'">'+drawing(request)+'</span>'
-        +'<h3>'+escapeText(request.creation_name||WORDS[request.kind].label)+'</h3>'
-        +'<p class="stage">'+escapeText(request.fulfillment?.replaceAll('_',' ')||stages[stage]||'Status unavailable')+'</p>'
-        +'<p>'+[WORDS[request.kind].label,request.brief?.brand||request.brief?.format].filter(Boolean).map(escapeText).join(' · ')+'</p>'
-        +'<p>'+escapeText(artist(request))+' · '+amount(request.budget_cents)+'</p>'
-        +(deposit(request)?'<p>'+deposit(request)+'</p>':'')
-        +(proposal?'<p>'+escapeText(proposal.artist)+' · '+amount(proposal.budget_cents)+'</p><p>'+escapeText(proposal.note||'')+'</p>':'')
-        +(quote?'<dl>'+Object.entries(costs).map(([field,label])=>'<div><dt>'+label+'</dt><dd>'
-          +amount(quote[field]||0)+'</dd></div>').join('')+'</dl><p>'+escapeText(quote.terms)+'</p>':'')
-        +(['customer_accepted','deposit'].includes(stage)&&!enabled?'<p>Payment is currently unavailable.</p>':'')
-        +galleries(request)
-        +(request.box?.text?source.sheet(request.box,request.box.matter||[]):'')
-        +(told||shots.length||linked.length?'<details><summary>My answers</summary><p class="says">'+escapeText(told)+'</p>'
-          +(linked.length?'<div class="lien-rang" data-linked></div>':'')
-          +(shots.length?'<div class="ask-shots" data-shots="'+shots.join(' ')+'"></div>':'')+'</details>':'')
-        +'<div class="actions">'+choices.join('')+'</div></article>';
-    }).join('')||'<p>No requests yet.</p>';
+
+  /* ── LE DOSSIER D'UNE DEMANDE ── */
+  const panel=document.createElement('div'),tools=document.createElement('div');panel.className='ask';tools.className='outils';
+  function dossier(request){
+    const stage=request.status, proposal=stage==='alternative'&&request.proposal;
+    const quote=['quoted','customer_accepted','paid','in_production','delivered'].includes(stage)&&request.quote;
+    const choices=[], told=answers(request), shots=['support','reference'].filter(k=>request.brief?.[k]?.path), linked=(request.box?.shots||[]).filter(x=>x?.path);
+    if(stage==='delivered'&&request.creation_name) choices.push(request.decode_consent_at?
+      button('withdraw_decode_consent','Withdraw Decode permission'):button('consent_decode','Allow public Decode of the main element'));
+    if(request.decode_consent_at&&!request.attribution_at) choices.push(button('credit_member','Show my TOTEHM name on Decode'));
+    if(request.decode_consent_at&&!request.mini_consent_at&&request.box?.matter?.length) choices.push(button('share_minis','Show selected related elements on Decode'));
+    if(proposal) choices.push(button('accept_proposal','Accept alternative',' is-main'));
+    if(stage==='quoted'&&quote) choices.push(button('accept_quote','Accept this quote',' is-main'));
+    if(stage==='customer_accepted'&&enabled) choices.push(button('payment','Pay '+(request.due_cents!=null?amount(request.due_cents):'accepted quote'),' is-main'));
+    if(stage==='deposit'&&enabled) choices.push(button('deposit','Pay the deposit, '+amount(request.deposit_cents),' is-main'));
+    if(over(request)&&given(request)) choices.push(button('refund','Get my deposit back',' is-main'));
+    if(stage==='suspended') choices.push(button('resume','Verify Paper access'));
+    if(request.artist_sharing_at) choices.push(button('withdraw_artist_sharing','Withdraw artist access'));
+    else if(request.artist&&!['suspended','declined','cancelled','delivered','payment_review'].includes(stage))
+      choices.push(button('share_with_artist','Allow sharing this element with the artist'));
+    if(!terminal.has(stage)) choices.push(button('cancel','Cancel request'));
+    return '<p class="stage">'+escapeText(request.fulfillment?.replaceAll('_',' ')||stages[stage]||'Status unavailable')+'</p>'
+      +'<p>'+escapeText(artist(request))+' · '+amount(request.budget_cents)+'</p>'
+      +(deposit(request)?'<p>'+deposit(request)+'</p>':'')
+      +(proposal?'<p>'+escapeText(proposal.artist)+' · '+amount(proposal.budget_cents)+'</p><p>'+escapeText(proposal.note||'')+'</p>':'')
+      +(quote?'<dl>'+Object.entries(costs).filter(([field])=>quote[field]||field==='total_cents').map(([field,label])=>'<div><dt>'+label+'</dt><dd>'
+        +amount(quote[field]||0)+'</dd></div>').join('')+'</dl><p>'+escapeText(quote.terms)+'</p>':'')
+      +(['customer_accepted','deposit'].includes(stage)&&!enabled?'<p>Payment is currently unavailable.</p>':'')
+      +'<div class="actions">'+choices.join('')+'</div><p class="tz-note" role="status" data-said></p>'
+      +galleries(request)
+      +(told||shots.length||linked.length||request.box?.matter?.length?'<details><summary>My answers</summary>'
+        +(request.box?.matter?.length?source.sheet(request.box,request.box.matter):'')+'<p class="says">'+escapeText(told)+'</p>'
+        +(linked.length?'<div class="lien-rang" data-linked></div>':'')
+        +(shots.length?'<div class="ask-shots" data-shots="'+shots.join(' ')+'"></div>':'')+'</details>':'');
   }
-  list.addEventListener('toggle',e=>{
-    const request=e.target.open&&rows[Number(e.target.closest('[data-art-request]').dataset.artRequest)];
+  panel.addEventListener('toggle',e=>{
+    const request=e.target.open&&rows.find(r=>r.id===panel.dataset.id);
     if(!request)return;
     const linked=e.target.querySelector('[data-linked]:empty'),holder=e.target.querySelector('[data-shots]:empty');
     linked?.append(...request.box.shots.filter(x=>x?.path).map(x=>{const pic=source.picture(x);pic.title=x.txt||'';return pic;}));
     if(!holder)return;
-    for(const role of holder.dataset.shots.split(' '))sb.storage.from('creation-originals').createSignedUrl(request.brief[role].path,3600).then(({data})=>{
-      if(!data?.signedUrl||!holder.isConnected)return;
-      const img=new Image();img.onerror=()=>img.remove();img.src=data.signedUrl;img.alt=role==='support'&&request.kind==='luxury'?'My piece':'My reference';holder.append(img);
+    for(const role of holder.dataset.shots.split(' '))sign('creation-originals',request.brief[role].path).then(src=>{
+      if(!src||!holder.isConnected)return;
+      const img=new Image();img.onerror=()=>img.remove();img.src=src;img.alt=role==='support'&&request.kind==='luxury'?'My piece':'My reference';holder.append(img);
     });
   },true);
+
+  /* ── LES OUTILS D'UNE CARD ── */
+  const ICON={copy:'<path d="M6.7 9.3 9.3 6.7M7.4 4.7l1.3-1.3a2.75 2.75 0 0 1 3.9 3.9l-1.3 1.3M8.6 11.3l-1.3 1.3a2.75 2.75 0 0 1-3.9-3.9l1.3-1.3"/>',
+    show:'<path d="M1.6 8S4 3.9 8 3.9 14.4 8 14.4 8 12 12.1 8 12.1 1.6 8 1.6 8Z"/><circle cx="8" cy="8" r="1.9"/>',edit:'<path d="M3 13l.8-3 7-7a1.55 1.55 0 0 1 2.2 2.2l-7 7L3 13Z"/>',
+    remove:'<path d="M3 4.7h10M6.3 4.5V3h3.4v1.5M4.4 4.9l.6 8.1h6l.6-8.1"/>'};
+  ICON.hide=ICON.show+'<path d="M3.2 13.2 12.8 2.8"/>';
+  const outil=(act,icon,word,label,off='')=>'<span><button type="button" class="k2 bq-paper-key'+(act==='remove'?' k2-x':'')+'" data-do="'+act+'" aria-label="'+label+'"'+off+'><svg viewBox="0 0 16 16" aria-hidden="true">'+ICON[icon]+'</svg></button><small>'+word+'</small></span>';
+  function equip(c){
+    tools.dataset.id=c.id;
+    tools.innerHTML=(c.certified?'':paper?'<button type="button" class="cta" data-do="certify">Certify it</button>'
+        :'<a class="quiet" href="'+TOTEHM_ORDER.kit.PAPER_PAGE+'?for=object">Certify it with the TOTEHM Paper</a>')
+      +'<div>'+outil('show',c.shown?'show':'hide',c.shown?'Anyone':'Only me',c.shown?'Keep this Card to myself':'Show this Card to anyone with its name')
+      +outil('copy','copy','Copy','Copy its link',c.shown?'':' disabled')+outil('edit','edit','Change','Change this Card')+outil('remove','remove','Remove','Remove this Card')+'</div>'
+      +'<p class="tz-note" role="status" data-said>'+(c.hidden?'TOTEHM took it off Decode.':c.shown?'Anyone with its name opens it, on Decode.':'Only you see it.')+'</p>';
+  }
+
+  /* ── LA GRILLE ── */
+  const HOME={artwork:'vision',luxury:'story'};
+  function items(){
+    const taken=new Map((cards||[]).filter(c=>c.request_id).map(c=>[c.request_id,c])),rank=x=>x.request&&waits(x.request)?0:x.card||x.request.status==='delivered'?2:over(x.request)?3:1;
+    return [...rows.filter(r=>!taken.has(r.id)).map(r=>({id:r.id,request:r,at:r.created_at})),
+      ...(cards||[]).map(c=>({id:c.id,card:c,request:rows.find(r=>r.id===c.request_id),at:c.created_at}))]
+      .map(x=>({...x,record:record(x)})).filter(x=>x.record).sort((a,b)=>rank(a)-rank(b)||String(b.at||'').localeCompare(String(a.at||'')));
+  }
+  const settled=x=>!!x.card||x.request.status==='delivered';
+  function record({card,request:r}){
+    if(card){const own=TCARD.of(card,sign);return own&&{...own,drawing:r?drawing(r):TOTEHM_ART.draw('object',card.facts?.what||'Other'),tools,...(r&&{panel})};}
+    /* Une demande porte sa box et son intention ; sa musique est celle que le TOTEHM donne à cette intention. */
+    const b=r.box||{},int=(Array.isArray(b.is)?b.is:[]).find(i=>TCARD.INT[i])||'',piece=r.kind==='luxury'&&r.brief?.support?.path,tune=sounds[int],shown=published[r.id];
+    const made=settled({request:r});
+    return {name:r.creation_name||TCARD.KINDS[r.kind],kind:r.kind,intention:int,view:TCARD.BOX[b.kind]?b.kind:HOME[r.kind],words:b.text||'',drawing:drawing(r),panel,
+      title:[TCARD.KINDS[r.kind],r.brief?.brand||r.brief?.format].filter(Boolean).join(' · '),music:tune?.url?{url:tune.url,title:tune.kind||''}:null,
+      media:shown?.media?.length?shown.media:piece?[{type:'image',src:()=>sign('creation-originals',piece),alt:'My piece'}]:[],
+      ...(made&&{certified:shown?.certified||null,facts:shown?.facts||[],actions:cards?[{label:'Make its TOTEHM Card',main:true,act:()=>rework(born(r))}]:[]})};
+  }
+  /* Un papier qui n'a pas changé garde sa place, son image et son mouvement : la grille ne se redessine jamais pour rien. */
+  let papers=new Map();
+  const place=(host,list)=>{if(list.length!==host.children.length||list.some((b,i)=>host.children[i]!==b))host.replaceChildren(...list);};
+  function paint(){
+    const now=new Map(),faces=items().map(x=>{
+      const r=x.request,due=!!r&&waits(r),state=settled(x)?'':r.fulfillment?.replaceAll('_',' ')||short[r.status]||'';
+      const key=JSON.stringify([state,due,{...x.record,panel:0,tools:0,drawing:0},x.card?.media?.map(m=>m.path)]),same=papers.get(x.id);let b=same?.key===key&&same.b;
+      if(!b){b=TCARD.face(x.record,{state,due});b.dataset.id=x.id;b.dataset.kind=x.record.kind;b.onclick=()=>show(x.id);}
+      now.set(x.id,{key,b});return {b,off:!!r&&!x.card&&over(r)&&!due};
+    });
+    papers=now;
+    const off=faces.filter(f=>f.off).map(f=>f.b);
+    place(grid,faces.filter(f=>!f.off).map(f=>f.b));grid.hidden=!grid.firstChild;
+    place(closed.lastElementChild,off);closed.hidden=!off.length;sheet.classList.toggle('is-alone',!faces.length);
+    places.hidden=false;plus();once();
+  }
+  const once=()=>{if(!dealt&&sheet.open){dealt=true;deal([...grid.children,...places.children]);}};
+  /* Elles sortent du TOTEHM, une à une : la seule fois où elles bougent d'elles-mêmes. */
+  function deal(list){
+    if(MOUVEMENT_REDUIT.matches)return;
+    const q=$('hi').getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;let i=0;
+    for(const b of list){const r=b.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)continue;
+      b.animate([{translate:(x-r.left-r.width/2)+'px '+(y-r.top-r.height/2)+'px',scale:.42,opacity:0},{opacity:1,offset:.3},{translate:'0px 0px',scale:1,opacity:1}],{duration:620,delay:i++*46,easing:'cubic-bezier(.2,.72,.18,1)',fill:'backwards'});}
+  }
+  const item=id=>items().find(x=>x.id===id),paperOf=id=>sheet.querySelector('.tcf[data-id="'+CSS.escape(id)+'"]');
+  function show(id){
+    const x=item(id);if(!x||working)return;
+    held=id;lay(x);
+    TCARD.open(x.record,()=>paperOf(id),{at:settled(x)?'int':'id',onclose(){held=null;paperOf(id)?.focus({preventScroll:true});}});
+  }
+  /* Le panneau et les outils disent toujours l'état d'aujourd'hui, même quand la Card reste ouverte. */
+  function lay(x){
+    if(x.request){panel.dataset.id=x.request.id;panel.innerHTML=dossier(x.request);}
+    if(x.card)equip(x.card);
+  }
+  const say=text=>{const at=held&&(panel.isConnected?panel:tools).querySelector('[data-said]');if(at)at.textContent=text;else status.textContent=text;};
+
   async function refresh(note=''){
-    const n=++seq, uid=me;
-    working=list.inert=true;
-    status.textContent=note||'Opening your requests…';
-    const {data,error}=await sb.rpc('totehmization_mine');
-    if(n!==seq||uid!==me) return;
-    if(error||!Array.isArray(data)){
-      rows=[]; list.replaceChildren(); working=list.inert=false;
-      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent='Try again';again.onclick=()=>refresh();
-      status.replaceChildren('Your requests are unavailable. ',again); return;
-    }
-    rows=data.filter(row=>KINDS.includes(row.kind));
-    enabled=false;
+    const n=++seq,uid=me,again=()=>{const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent='Try again';b.onclick=()=>refresh();return b;};
+    working=grid.inert=true;if(!held)status.textContent=note||'Opening your Cards…';if(!dealt)places.hidden=true;
+    const [asked,mine,air]=await Promise.all([sb.rpc('totehmization_mine'),sb.rpc('totehm_card_mine'),sb.rpc('intention_sounds')]);
+    if(n!==seq||uid!==me)return;
+    const lost=asked.error||!Array.isArray(asked.data),missing=mine.error?.code==='PGRST202',blind=!!mine.error&&!missing;
+    rows=lost?[]:asked.data.filter(row=>WORDS[row.kind]);cards=mine.error?null:Array.isArray(mine.data?.cards)?mine.data.cards:[];paper=mine.data?.paper===true;
+    sounds=air.data&&typeof air.data==='object'?air.data:{};enabled=false;
     if(rows.some(row=>['customer_accepted','deposit'].includes(row.status))){
       const mode=await sb.functions.invoke('totehmization-checkout',{body:{action:'status'}});
-      if(n!==seq||uid!==me) return;
+      if(n!==seq||uid!==me)return;
       enabled=!mode.error&&mode.data?.enabled===true;
     }
-    paint(); status.textContent=note;
-    working=list.inert=false;
+    paint();working=grid.inert=false;
+    if(held){const x=item(held);if(x)lay(x);say(note);}
+    status.textContent=held?'':note;
+    if(lost||blind)status.replaceChildren(lost&&blind?'Your Cards are unavailable. ':lost?'Your requests are unavailable. ':'Some of your Cards are unavailable. ',again());
+    enrich(n);
+  }
+  /* Une pièce publiée se montre avec les photos de l'atelier. */
+  async function enrich(n){
+    const out=rows.filter(r=>r.status==='delivered'&&r.decode_published_at&&r.creation_name&&!published[r.id]&&!(cards||[]).some(c=>c.request_id===r.id));
+    if(!out.length)return;
+    await Promise.all(out.map(r=>read('totehmization_decode',r.creation_name).then(d=>{const made=TCARD.made(d,sign);if(made)published[r.id]=made;}).catch(()=>{})));
+    await Promise.allSettled([...grid.children].flatMap(b=>b.getAnimations().map(a=>a.finished)));   // la donne finit avant qu'un papier change
+    if(n===seq&&!held)paint();
   }
   async function legacy(){
     const uid=me,{data}=await sb.rpc('my_boutique_board');
@@ -3913,28 +4021,30 @@ const requests=(()=>{
     host.hidden=false;
   }
   function reset(){
-    seq++; rows=[]; enabled=false; working=list.inert=false; list.replaceChildren(); status.replaceChildren();
+    seq++;rows=[];cards=null;paper=enabled=false;sounds={};published={};papers=new Map();working=grid.inert=false;grid.replaceChildren();closed.lastElementChild.replaceChildren();closed.hidden=true;status.replaceChildren();
+    if(held)TCARD.close();
     $('art-legacy').replaceChildren();$('art-legacy').hidden=true;
   }
   let opening='';
   function fill(){
-    if(me===undefined){status.textContent='Opening your requests…';return;}
+    if(me===undefined){status.textContent='Opening your Cards…';return;}
     if(!me){
       const connect=document.createElement('button');connect.type='button';connect.className='cta';
-      connect.textContent='Connect with my TOTEHM';connect.onclick=()=>login('/materialize?requests=1');
-      list.replaceChildren();status.replaceChildren(connect);return;
+      connect.textContent='Connect with my TOTEHM';connect.onclick=()=>login('/cards');
+      grid.replaceChildren();grid.hidden=true;places.hidden=false;sheet.classList.add('is-alone');status.replaceChildren(connect);plus();once();return;
     }
     refresh(opening);opening='';legacy();
   }
-  list.addEventListener('click',async e=>{
-    const control=e.target.closest('button[data-art-action]');
-    const request=control&&rows[Number(control.closest('[data-art-request]').dataset.artRequest)];
+
+  /* ── CE QUE LE MEMBRE FAIT DE SA DEMANDE ── */
+  panel.addEventListener('click',async e=>{
+    const control=e.target.closest('button[data-art-action]'),request=control&&rows.find(r=>r.id===panel.dataset.id);
     if(!request||working||!me) return;
     const action=control.dataset.artAction, uid=me, n=++seq;
     const offer=action==='choose_gallery'&&request.galleries.offers.find(o=>o.id===control.dataset.offer);
     if(action==='cancel'&&!window.confirm('Cancel this '+WORDS[request.kind].one+' request?'+(given(request)?' Your deposit, '+amount(request.deposit_cents)+', comes back to you.':''))) return;
     if(offer&&!window.confirm('Choose '+offer.artist+', from '+offer.gallery+'? The other proposals close.')) return;
-    working=true; control.disabled=true; status.textContent='Updating…';
+    working=true; control.disabled=true; say('Updating…');
     let note='';
     const back=async()=>{const {data,error}=await sb.functions.invoke('totehmization-checkout',{body:{action:'refund',request_id:request.id}});
       return !error&&data?.refunded?'Your deposit is on its way back.':'Your deposit was not returned yet. Tap Get my deposit back.';};
@@ -3964,9 +4074,55 @@ const requests=(()=>{
     }
     refresh(note);
   });
+
+  /* ── CE QUE LE MEMBRE FAIT DE SA CARD ── */
+  tools.addEventListener('click',async e=>{
+    const control=e.target.closest('[data-do]'),act=control?.dataset.do,card=(cards||[]).find(c=>c.id===tools.dataset.id),uid=me;
+    if(!act||!card||working||!uid)return;
+    const said=tools.querySelector('[data-said]'),link=location.origin+'/'+card.name;
+    if(act==='copy'){try{await navigator.clipboard.writeText(link);said.textContent='Its link is copied.';}catch(_){said.textContent=link;}return;}
+    if(act==='edit')return rework(card);
+    if(act==='certify'&&!window.confirm('Certify '+card.name+'? You say that it is yours, and that this is its true '+(card.view==='vision'?'Vision.':'Story.')))return;
+    if(act==='remove'&&!window.confirm('Remove '+card.name+'? Its Card goes, with its photos, its films and its voice. Your TOTEHM keeps its words.'))return;
+    working=control.disabled=true;const n=++seq;
+    const {data,error}=await (act==='show'?sb.rpc('totehm_card_show',{p_id:card.id,p_shown:!card.shown}):act==='certify'?sb.rpc('totehm_card_certify',{p_id:card.id,p_mine:true}):sb.rpc('totehm_card_remove',{p_id:card.id}));
+    if(n!==seq||uid!==me)return;
+    working=false;
+    if(error||data?.error||!(data?.ok||data?.id)){control.disabled=false;said.textContent=data?.error==='paper_required'?'The Certification comes with the TOTEHM Paper.':'Your Card did not change. Try again.';return;}
+    if(act==='remove'){
+      if(data.files?.length)sb.storage.from('totehm-cards').remove(data.files);
+      cards=cards.filter(c=>c!==card);paint();TCARD.close();status.textContent=card.name+' is removed.';return;
+    }
+    cards=cards.map(c=>c===card?data:c);paint();
+    const x=item(card.id);if(!x||held!==card.id)return;
+    equip(data);if(act==='certify')TCARD.update(x.record);else tools.querySelector('[data-do="'+act+'"]')?.focus({preventScroll:true});
+  });
+  /* Une pièce livrée devient une Card : son nom est gravé, ses mots et son intention la suivent. */
+  const WHAT=[[/bag|trunk|suitcase/i,'Bag'],[/shoes/i,'Shoes'],[/clothing/i,'Clothing']];
+  const born=r=>({request_id:r.id,kind:r.kind,name:r.creation_name,title:[r.brief?.brand,r.brief?.item||r.brief?.format].filter(Boolean).join(', ').slice(0,80),
+    intention:(r.box?.is||[]).find(i=>TCARD.INT[i])||'',view:r.box?.kind==='vision'?'vision':'story',words:r.box?.text||'',media:[],
+    facts:{what:r.kind==='artwork'?'Artwork':WHAT.find(([is])=>is.test(r.brief?.item||''))?.[1]||'Other',maker:(r.kind==='artwork'?r.artist:r.brief?.brand)||'',people:r.kind==='luxury'&&r.artist||'',size:r.brief?.dimensions||''}});
+  /* Changer une Card, ou faire celle d'une pièce livrée : ses réponses reviennent dans le questionnaire, ouvert sur son récapitulatif. */
+  async function rework(card){
+    if(orders.object.started()&&!window.confirm('Another Card is in progress. Leave it?'))return;
+    await clear();
+    source.release('object');select('object');orders.object.edit(card);
+    enter('object',{step:card.id?'review':'photo'});
+    const uid=me,placed=card.box_ref&&await source.preselect({kind:card.view,ref:card.box_ref});
+    if(uid!==me||placed)return;
+    if(card.words)await source.restore({object:{...HIGHER_PROJECT.draft(uid,'box',{text:card.words,ref:'',kind:card.view,is:[]}),links:[],written:true}});
+    if(inside&&here==='review')orders.object.review();
+  }
+
+  for(const k of KINDS){const b=TCARD.empty(k==='object'?'New Object, certify something you own':'New '+(k==='luxury'?'Luxury piece':'Artwork'),TCARD.KINDS[k]);b.dataset.place=k;b.onclick=()=>another(k);places.append(b);}
+  /* La touche « + » ramène aux trois places ; elle s'efface quand on les voit. */
+  function plus(){const r=places.getBoundingClientRect(),out=r.height*.4;$('art-new').hidden=places.hidden||r.top+out<sheet.clientHeight&&r.bottom-out>0;}
+  new IntersectionObserver(plus,{root:sheet,threshold:.4}).observe(places);
+  $('art-new').onclick=()=>{places.scrollIntoView({block:'center',behavior:MOUVEMENT_REDUIT.matches?'auto':'smooth'});places.firstElementChild.focus({preventScroll:true});};
   sheet.addEventListener('close',()=>{
+    dealt=false;
     if(HI.face()===1&&!ecrit)HI.aller(0);
-    if(new URLSearchParams(location.search).has('requests')||/^\/cards\/?$/.test(location.pathname))history.replaceState(null,'','/materialize');
+    if(/^\/cards\/?$/.test(location.pathname))history.replaceState(null,'','/materialize');
   });
   return {refresh,reset,fill,open(note=''){opening=note;showRoom(sheet);sheet.scrollTop=0;fill();},isOpen:()=>sheet.open};
 })();

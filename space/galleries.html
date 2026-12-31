@@ -257,7 +257,7 @@ function paint(d){
       h('ul',{className:'lines'},d.leaving.map(l=>h('li',{},h('div',{},h('b',{},l.gallery),h('span',{},kinds[l.kind]||l.kind),l.error&&h('p',{className:'note'},'Still here: '+l.error+'.'))))),
       late&&d.mode!=='off'&&h('div',{className:'keys'},key('Send them now','send',null,null,'Asked again. Open this page in a minute to see what left.',{name:'action go'}))),
     waiting.length>0&&section('Answers to show','The member reads them once you show them.',h('div',{className:'list'},waiting.map(answer))),
-    section('Requests open to galleries',d.requests.length?'':'None for now. A member opens a request from My requests.',d.requests.length>0&&h('ul',{className:'lines'},d.requests.map(r=>h('li',{},
+    section('Requests open to galleries',d.requests.length?'':'None for now. A member opens a request from My TOTEHM Cards.',d.requests.length>0&&h('ul',{className:'lines'},d.requests.map(r=>h('li',{},
       h('div',{},h('b',{},place((r.box==='objective'?'An ':'A ')+r.box[0].toUpperCase()+r.box.slice(1),r.city)),h('span',{},(r.kind==='luxury'?'Luxury':'Artwork')+', '+euros(r.budget_cents))),
       h('small',{},!Number(r.invited)?'No gallery yet':count(r.invited,'gallery','galleries')+', '+count(r.answered,'answer'))))),
       alone.length>0&&h('p',{className:'note'},'A request without a gallery waits for one in the same city or country, or for a gallery you turn on.')),

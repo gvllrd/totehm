@@ -88,11 +88,11 @@ const TCARD=(()=>{
   /* ── LES MOTS : une phrase par ligne. ── */
   const lines=text=>String(text||'').split(/\n+/).flatMap(p=>p.match(/[^.!?…]+(?:[.!?…]+["”’)]*\s*|$)/g)||[p]).map(s=>s.trim()).filter(Boolean);
 
-  /* ── LE LECTEUR ── */
+  /* ── LE LECTEUR ── `from` : ce qu'on a touché, ou une fonction qui le retrouve quand la grille s'est redessinée. ── */
   let now=null;
   function open(record,from=null,{onclose,at:first_=''}={}){
     if(now)return now;
-    const r=record,int=INT[r.intention]||null,[boxName,boxColour]=BOX[r.view]||BOX.vision,media=(r.media||[]).filter(m=>m&&m.src),first=media.find(m=>m.type!=='video');
+    let r=record;const int=INT[r.intention]||null,[boxName,boxColour]=BOX[r.view]||BOX.vision,media=(r.media||[]).filter(m=>m&&m.src),first=media.find(m=>m.type!=='video');
     const d=el('dialog','tc');d.setAttribute('aria-label',r.name+', TOTEHM Card');d.dataset.kind=r.kind;
     d.style.setProperty('--int',int?int[1]:boxColour);d.style.setProperty('--box',boxColour);
     const rail=el('div','tc-rail'),bars=el('nav','tc-bars'),foot=el('div','tc-foot'),stage=el('div','tc-player');foot.dataset.hoverArt='';
@@ -144,28 +144,37 @@ const TCARD=(()=>{
       if(m.text)inn.append(el('p','tc-said',m.text));
     }
 
-    /* 4 · QUI RACONTE, CE QUE C'EST */
+    /* 4 · QUI RACONTE, CE QUE C'EST. `panel` : le dossier d'une demande ; `tools` : ce que son membre peut en faire. */
     const id=add('id',NAVY,'Who and what');
-    id.append(el('h2','tc-name',r.name));
-    if(r.title&&r.title!==r.name)id.append(el('p','tc-title',r.title));
-    if(r.panel)id.append(r.panel);
-    if(r.owner){
-      const who=el(r.ownerUrl?'a':'p','tc-who');if(r.ownerUrl){who.href=r.ownerUrl;who.rel='noopener';}
-      const words=el('span');words.append(el('small','',boxName.replace('My ','')+' by'),el('b','',r.owner));
-      who.innerHTML='<svg class="tc-t" viewBox="0 0 224.88 224.08" aria-hidden="true"><path fill="#fff" d="'+paper(224.88,224.08,13.86,[56.42,112.44,168.46],[56.02,112.04,168.06])+'"/><path fill="'+NAVY+'" d="'+T+'" transform="translate(0 30.6)"/></svg>';
-      who.append(words);if(r.ownerUrl)who.insertAdjacentHTML('beforeend',icon('<path d="M6 3l5 5-5 5"/>'));id.append(who);
+    function who(){
+      id.replaceChildren(el('h2','tc-name',r.name));
+      if(r.title&&r.title!==r.name)id.append(el('p','tc-title',r.title));
+      if(r.panel)id.append(r.panel);
+      if(r.owner){
+        const line=el(r.ownerUrl?'a':'p','tc-who');if(r.ownerUrl){line.href=r.ownerUrl;line.rel='noopener';}
+        const words=el('span');words.append(el('small','',boxName.replace('My ','')+' by'),el('b','',r.owner));
+        line.innerHTML='<svg class="tc-t" viewBox="0 0 224.88 224.08" aria-hidden="true"><path fill="#fff" d="'+paper(224.88,224.08,13.86,[56.42,112.44,168.46],[56.02,112.04,168.06])+'"/><path fill="'+NAVY+'" d="'+T+'" transform="translate(0 30.6)"/></svg>';
+        line.append(words);if(r.ownerUrl)line.insertAdjacentHTML('beforeend',icon('<path d="M6 3l5 5-5 5"/>'));id.append(line);
+      }
+      const facts=el('dl','tc-facts');
+      for(const [k,v] of r.facts||[]){if(!v)continue;const row=el('div');row.append(el('dt','',k),el('dd','',v));facts.append(row);}
+      if(facts.childElementCount)id.append(facts);
+      if(r.certified){
+        const seal=el('div','tc-seal');seal.innerHTML='<svg viewBox="0 0 224.88 224.08" aria-hidden="true"><path d="'+paper(224.88,224.08,13.86,[56.42,112.44,168.46],[56.02,112.04,168.06])+'"/><path class="m" d="M66 114L99 146L160 80"/></svg>';
+        const words=el('p');words.append(el('b','','TOTEHM Certification'),el('span','',r.certified.text));if(r.certified.seal)words.append(el('span','','Seal '+r.certified.seal));seal.append(words);id.append(seal);
+      }
+      const acts=el('div','tc-acts');
+      for(const a of r.actions||[]){const b=el(a.href?'a':'button',a.main?'cta':'quiet',a.label);if(a.href)b.href=a.href;else b.type='button';if(a.act)b.onclick=e=>a.act({event:e,close,button:b});acts.append(b);}
+      if(acts.childElementCount)id.append(acts);
+      if(r.tools)id.append(r.tools);
+      if(r.note)id.append(el('p','tc-note',r.note));
     }
-    const facts=el('dl','tc-facts');
-    for(const [k,v] of r.facts||[]){if(!v)continue;const row=el('div');row.append(el('dt','',k),el('dd','',v));facts.append(row);}
-    if(facts.childElementCount)id.append(facts);
-    if(r.certified){
-      const seal=el('div','tc-seal');seal.innerHTML='<svg viewBox="0 0 224.88 224.08" aria-hidden="true"><path d="'+paper(224.88,224.08,13.86,[56.42,112.44,168.46],[56.02,112.04,168.06])+'"/><path class="m" d="M66 114L99 146L160 80"/></svg>';
-      const words=el('p');words.append(el('b','','TOTEHM Certification'),el('span','',r.certified.text));if(r.certified.seal)words.append(el('span','','Seal '+r.certified.seal));seal.append(words);id.append(seal);
+    who();
+    /* Une Card certifiée sous les yeux de son membre : le sceau se pose, une fois. */
+    function update(next){
+      const fresh=next.certified&&!r.certified;r=next;who();if(!fresh)return;
+      const seal=id.querySelector('.tc-seal');seal.classList.add('is-new');seal.tabIndex=-1;seal.focus({preventScroll:true});seal.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});
     }
-    const acts=el('div','tc-acts');
-    for(const a of r.actions||[]){const b=el(a.href?'a':'button',a.main?'cta':'quiet',a.label);if(a.href)b.href=a.href;else b.type='button';if(a.act)b.onclick=e=>a.act({event:e,close,button:b});acts.append(b);}
-    if(acts.childElementCount)id.append(acts);
-    if(r.note)id.append(el('p','tc-note',r.note));
 
     /* LE BAS DE LA CARTE, le même sur toutes les pages : la musique, son titre, son artiste, puis son lecteur. */
     let tune=null;const track=r.music&&typeof MUSIQUE!=='undefined'&&MUSIQUE.lire(r.music.url)?r.music:null;
@@ -296,14 +305,14 @@ const TCARD=(()=>{
       const to={ArrowRight:at+1,PageDown:at+1,ArrowLeft:at-1,PageUp:at-1,Home:0,End:slides.length-1}[e.key];
       if(to!==undefined){e.preventDefault();go(to);}
     });
-    /* À la souris, la moitié droite avance, la gauche revient ; au doigt, on glisse. */
+    /* À la souris, la moitié droite avance, la gauche revient ; au doigt, on glisse. Un dossier et des outils se touchent, eux. */
     rail.addEventListener('click',e=>{
-      if(e.pointerType==='touch'||e.target.closest('a,button,video,.tc-l'))return;
+      if(e.pointerType==='touch'||e.target.closest('a,button,video,summary,details,.tc-l')||r.panel?.contains(e.target)||r.tools?.contains(e.target))return;
       if(matchMedia('(hover:hover) and (pointer:fine)').matches)go(at+(e.clientX>innerWidth/2?1:-1));
     });
 
     /* OUVRIR, FERMER : la carte sort de ce qu'on a touché, et y rentre. */
-    const place=()=>{const b=from?.isConnected?from.getBoundingClientRect():null;return b&&b.width>2&&b.bottom>0&&b.top<innerHeight?`inset(${Math.max(0,b.top)}px ${Math.max(0,innerWidth-b.right)}px ${Math.max(0,innerHeight-b.bottom)}px ${Math.max(0,b.left)}px)`:'';};
+    const place=()=>{const o=typeof from==='function'?from():from,b=o?.isConnected?o.getBoundingClientRect():null;return b&&b.width>2&&b.bottom>0&&b.top<innerHeight?`inset(${Math.max(0,b.top)}px ${Math.max(0,innerWidth-b.right)}px ${Math.max(0,innerHeight-b.bottom)}px ${Math.max(0,b.left)}px)`:'';};
     const grow=back=>{const clip=place();if(calm.matches)return Promise.resolve();
       return d.animate(clip?[{clipPath:clip},{clipPath:'inset(0px 0px 0px 0px)'}]:[{opacity:0},{opacity:1}],{duration:clip?back?420:640:240,easing:'cubic-bezier(.36,.03,.13,1)',direction:back?'reverse':'normal',fill:'both'}).finished.catch(()=>{});};
     let leaving=null;
@@ -318,23 +327,24 @@ const TCARD=(()=>{
     d.append(rail,bars,off,foot);document.body.append(d);
     d.showModal();at=Math.max(0,slides.findIndex(x=>x.kind===first_));measure();arrive(at);slide();rail.focus({preventScroll:true});
     grow(false).then(()=>{for(const a of d.getAnimations())a.cancel();peek();});
-    now={record:r,close,go,state:()=>({name:r.name,slide:slides[at].kind,at,slides:slides.map(x=>x.kind),true:shown,music:tune?tune.platform:null,playing:!!tune?.playing(),leaving:!!leaving})};
+    now={record,close,go,update,state:()=>({name:r.name,slide:slides[at].kind,at,slides:slides.map(x=>x.kind),true:shown,music:tune?tune.platform:null,playing:!!tune?.playing(),leaving:!!leaving})};
     return now;
   }
 
   /* ── LA CARTE EN PETIT, pour les grilles : le papier perforé, l'intention pour fond, l'objet dans sa fenêtre, les premiers mots de la box. ── */
   let faces=0;
-  function face(r,{state='',label=''}={}){
+  function face(r,{state='',label='',due=false}={}){
     const int=INT[r.intention],[boxName,boxColour]=BOX[r.view]||BOX.vision,first=(r.media||[]).find(m=>m.type!=='video'&&m.src);
-    const b=el('button','tcf'+(state?' is-made':''));b.type='button';b.dataset.kind=r.kind;b.dataset.hoverArt='';b.style.setProperty('--int',int?int[1]:boxColour);b.style.setProperty('--box',boxColour);b.style.setProperty('--n',faces++%7);
-    b.setAttribute('aria-label',label||[r.name,'TOTEHM Card',KINDS[r.kind],state].filter(Boolean).join(', '));
+    const track=r.music?.title&&!state?r.music.title:'';
+    const b=el('button','tcf'+(state?' is-made':'')+(due?' is-due':''));b.type='button';b.dataset.kind=r.kind;b.dataset.hoverArt='';b.style.setProperty('--int',int?int[1]:boxColour);b.style.setProperty('--box',boxColour);b.style.setProperty('--n',faces++%7);
+    b.setAttribute('aria-label',label||[r.name,'TOTEHM Card',KINDS[r.kind],state,track&&'with '+track].filter(Boolean).join(', '));
     const top=el('span','tcf-top'),art=el('span','tcf-art'),low=el('span','tcf-box'),end=el('span','tcf-end');
     top.append(el('b','',r.name||KINDS[r.kind]),el('i','',int?int[0]:''));
-    if(first){const img=new Image();img.alt='';img.decoding='async';img.draggable=false;if(first.cut)img.className='is-cut';img.onerror=()=>img.remove();
+    if(first){const img=new Image();img.alt='';img.decoding='async';img.loading='lazy';img.draggable=false;if(first.cut)img.className='is-cut';img.onerror=()=>img.remove();
       Promise.resolve(typeof first.src==='function'?first.src():first.src).then(src=>{if(src)img.src=src;else img.remove();}).catch(()=>img.remove());art.append(img);}
     else if(r.drawing)art.innerHTML=r.drawing;
     low.append(el('b','',boxName),el('em','',r.voice?'Voice, '+time(r.voice.seconds||0):lines(r.words).slice(0,3).join(' ')));
-    end.append(el('span','',KINDS[r.kind]||''),el('span','',state||r.year||''));
+    end.append(el('span','',KINDS[r.kind]||''),el('span',track?'tcf-air':'',state||track||r.year||''));
     b.append(top,art,low,end);
     if(r.certified)b.insertAdjacentHTML('beforeend','<svg class="tcf-seal" viewBox="0 0 224.88 224.08" aria-hidden="true"><path fill="'+NAVY+'" d="'+paper(224.88,224.08,13.86,[56.42,112.44,168.46],[56.02,112.04,168.06])+'"/><path fill="#fff" d="'+T+'" transform="translate(0 30.6)"/></svg>');
     return lit(b);
@@ -397,6 +407,6 @@ const TCARD=(()=>{
       certified:{text:'Made here from this '+BOX[view][0].replace('My ','')+', published on '+published+'.'}};
   }
 
-  return {open,face,empty,examples,of,made,factsOf,slogan,lines,paper,INT,BOX,KINDS,close:()=>now?.close(),state:()=>now?.state()||null};
+  return {open,face,empty,examples,of,made,factsOf,slogan,lines,paper,INT,BOX,KINDS,update:next=>now?.update(next),close:()=>now?.close(),state:()=>now?.state()||null};
 })();
 globalThis.TCARD=TCARD;

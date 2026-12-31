@@ -1,4 +1,4 @@
-// totehm.space : les deux parcours de bout en bout, du choix du mode à My requests, avec leurs refus et leurs pannes.
+// totehm.space : les deux parcours de bout en bout, du choix du mode à My TOTEHM Cards, avec leurs refus et leurs pannes.
 // Scénarios A (Luxury), B (Artworks), C (Discover) et D (changement de mode), à toutes les largeurs.
 // LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|K|D|E|F|G|H|L|N|P|R|S|T|V|W|X]
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ const story = { id:'11111222-3333-4444-8555-666667777777', text:'Learning to slo
 const vision = { id:'77777777-7777-4777-8777-777777777777', text:'Walk through Paris at dusk', is:['love'] };
 const totehm = { signed_in:true, habits:[{ text:'Run before sunrise', is:['flow'] }], objectives:[], objs:{}, repulsions:[], stories:[story], visions:[vision] };
 const browser = await launch();
-/* Le serveur des tests garde les demandes comme la vraie base : une seule active, relue par My requests. */
+/* Le serveur des tests garde les demandes comme la vraie base : une seule active, relue par My TOTEHM Cards. */
 async function open([width, height] = [390, 844], { rpc = {}, session = true, paper = true, network = null, rows = [], ...rest } = {}) {
   const app = await page(browser, { dir:'space', origin:space, session, totehmPaper:paper, viewport:{ width, height }, hasTouch:width < 800, deviceScaleFactor:width < 800 ? 2 : 1, network,
     tables:{ profiles:[{ pseudo:'Vallerand' }] }, ...rest,
@@ -145,10 +145,11 @@ const send = pg => live(pg).getByRole('button', { name:'Totehmize', exact:true }
 async function found(app, words) {
   const { pg } = app;
   if (!await pg.locator('#art-requests[open]').count()) await pg.locator('#sent-requests').click();
-  const ask = pg.locator('#art-request-list .ask').first();
-  await ask.waitFor(); await ask.locator('summary').click();
-  const text = await ask.innerText();
-  for (const word of words) assert(text.includes(word), `${app.w}px My requests montre « ${word} »\n${text}`);
+  /* Une demande est une carte noire ; elle s'ouvre sur son dossier. */
+  const face = pg.locator('#my-cards .tcf').first(); await face.waitFor(); assert(await face.evaluate(f => f.classList.contains('is-made')), 'une demande en cours est une carte noire');
+  await face.click(); const page = pg.locator('.tc-id'), ask = page.locator('.ask'); await ask.waitFor(); await pg.waitForFunction(() => TCARD.state()?.slide === 'id'); await carte(pg); await ask.locator('summary').click(); assert.equal(await pg.evaluate(() => TCARD.state().slide), 'id', 'ouvrir ses réponses ne tourne pas la page');
+  const text = await page.innerText() + ' ' + (await pg.locator('.tc-words').textContent()).replace(/\s+/g, ' ');   // ses mots ont leur page, plein écran
+  for (const word of words) assert(text.includes(word), `${app.w}px sa Card montre « ${word} »\n${text}`);
   assert.match(text, /Waiting for its deposit/);
 }
 const done = async (app, message) => { assert.deepEqual(app.log.errors, [], message); console.log(`PASS ${app.w}px : ${message}`); await app.ctx.close(); };
@@ -173,22 +174,22 @@ const suites = {
     for (const alien of ['format', 'dimensions', 'medium', 'technique', 'brief']) assert(!(alien in p.p_brief), 'aucun champ Artworks : ' + alien);
     assert.equal(app.log.upload.length, 1); assert(app.log.upload[0].path.startsWith('creation-originals/' + USER.id + '/support/'), app.log.upload[0].path);
     assert.deepEqual(await pg.evaluate(() => window.__files.map(f => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size > 1000)), [true], 'les octets de la photo partent');
-    await found(app, ['0.dusk', 'Hermès', 'Kelly 28, 2019', story.text]); await app.shot('luxury_10_my_requests');
-    await pg.click('#art-requests [data-close]'); await pg.goto(space + '/materialize'); await pg.click('#mine'); await pg.locator('#art-request-list .ask').first().waitFor();
-    await done(app, 'A · Luxury, du choix à My requests, photo déposée, une seule demande');
+    await found(app, ['0.dusk', 'Hermès', 'Kelly 28, 2019', story.text]); await app.shot('luxury_10_my_cards'); await fermer(pg); await app.shot('luxury_11_my_cards');
+    await pg.click('#art-requests [data-close]'); await pg.goto(space + '/materialize'); await pg.click('#mine'); await pg.locator('#my-cards .tcf').first().waitFor();
+    await done(app, 'A · Luxury, du choix à My TOTEHM Cards, photo déposée, une seule demande');
   },
   /* B — Artworks de bout en bout */
   async B(size) {
     const app = await open(size), { pg } = app;
     await pg.goto(space + '/materialize'); await artwork(app); await send(pg); await at(pg, 'out');
-    await pg.reload(); await pg.locator('#art-request-list .ask').first().waitFor(); await pg.click('#art-requests [data-close]'); assert.equal(await pg.evaluate(() => sessionStorage.getItem('totehm-request')?.includes('Levesque') || false), false, 'le brouillon envoyé est effacé');
+    await pg.reload(); await pg.locator('#my-cards .tcf').first().waitFor(); assert.equal(new URL(pg.url()).pathname, '/cards'); await pg.click('#art-requests [data-close]'); assert.equal(await pg.evaluate(() => sessionStorage.getItem('totehm-request')?.includes('Levesque') || false), false, 'le brouillon envoyé est effacé');
     const p = app.sent()[0]; dossier('artwork', p);
     assert.equal(p.p_kind, 'artwork'); assert.equal(p.p_box_kind, 'vision'); assert.equal(p.p_brief.artist, 'Emmanuelle Levesque'); assert.equal(p.p_budget_cents, 150000); assert.equal(p.p_brief.way, 'Found for me');
     assert.equal(p.p_brief.format, 'Large painting'); assert.equal(p.p_brief.dimensions, 'H 200 × W 160.5 cm'); assert.equal(p.p_brief.artist_choice, 'known');
     assert.match(p.p_brief.reference.path, /\/reference\//); assert(p.p_brief.brief.includes('Style: Abstract') && p.p_brief.city === 'Paris', p.p_brief.brief);
     for (const alien of ['brand', 'item', 'support', 'preferences']) assert(!(alien in p.p_brief), 'aucun champ Luxury : ' + alien);
     await pg.click('#mine'); await pg.locator('#art-requests[open]').waitFor(); await found(app, ['0.paris', 'Large painting', 'Emmanuelle Levesque', vision.text]);
-    await done(app, 'B · Artworks, du choix à My requests, dimensions, référence et artiste');
+    await done(app, 'B · Artworks, du choix à My TOTEHM Cards, dimensions, référence et artiste');
   },
   /* M — Simple : une question par étape, le nom vient de la box, et le dossier part entier */
   async M(size) {
@@ -210,7 +211,7 @@ const suites = {
     const asked = [], app = await open(size, { functions:{ 'totehmization-checkout':b => { asked.push(b); return b.action === 'status' ? { enabled:true } : { url:'https://checkout.stripe.com/c/pay/cs_test' }; } }, network:u => u.host === 'checkout.stripe.com' ? { status:200, contentType:'text/html', body:'<h1>Stripe test</h1>' } : null }), { pg } = app;
     await walk(app, 'luxury'); await field(pg, 'place').fill('Lisbon'); await next(pg); await at(pg, 'name'); await live(pg).getByText('0.learning-to is available.').waitFor(); await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor();
     await send(pg); await pg.waitForURL(/checkout\.stripe\.com/); assert.deepEqual(asked.filter(b => b.action === 'deposit'), [{ action:'deposit', request_id:'req-0' }]);
-    await pg.goto(space + '/luxury?requests=1&request_payment=cancelled'); await pg.locator('#art-status', { hasText:'Payment cancelled.' }).waitFor(); await pg.getByRole('button', { name:'Pay the deposit, €50.00' }).click(); await pg.waitForURL(/checkout\.stripe\.com/);
+    await pg.goto(space + '/luxury?requests=1&request_payment=cancelled'); await pg.locator('#art-status', { hasText:'Payment cancelled.' }).waitFor(); await pg.locator('#my-cards .tcf.is-due', { hasText:'Deposit' }).click(); await pg.getByRole('button', { name:'Pay the deposit, €50.00' }).click(); await pg.waitForURL(/checkout\.stripe\.com/);
     await done(app, 'M · l’acompte se paie chez Stripe, tout de suite ou plus tard');
   },
   /* C — Discover ne coûte ni la question en cours, ni sa position, ni une réponse */
@@ -309,7 +310,7 @@ const suites = {
   async E(size) {
     const app = await open(size), { pg } = app;
     await pg.goto(space + '/materialize');
-    await pg.click('#mine'); await pg.locator('#art-requests[open]').waitFor(); await pg.click('#art-new'); await at(pg, 'piece'); await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on'));
+    await pg.click('#mine'); await pg.locator('#art-requests[open]').waitFor(); await pg.click('#my-places [data-place=artwork]'); await at(pg, 'piece'); await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on'));
     await begin(pg, 'artwork'); await at(pg, 'piece'); await choose(pg, 'Medium painting'); await detail(pg);
     await live(pg).locator('[data-size=h]').fill('90'); await live(pg).locator('[data-size=w]').fill('70');
     const wheel = async dy => { await pg.mouse.move(size[0] / 2, size[1] * .7); for (let i = 0; i < 12; i++) await pg.mouse.wheel(0, dy * 90); };
@@ -322,9 +323,9 @@ const suites = {
     await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on'));
     assert.equal(new URL(pg.url()).pathname, '/materialize'); await pg.locator('#answer', { hasText:'Your answers are kept.' }).waitFor();
     await begin(pg, 'luxury'); await at(pg, 'photo'); await pg.goBack(); await pg.waitForFunction(() => !__totehm_materialize().inside);
-    await pg.click('#mine'); await pg.click('#art-new'); await pg.getByRole('button', { name:'Start again' }).click(); await at(pg, 'piece'); assert.equal(await pg.evaluate(() => __totehm_materialize().mode), 'luxury');
+    await pg.click('#mine'); await pg.click('#my-places [data-place=luxury]'); await pg.getByRole('button', { name:'Start again' }).click(); await at(pg, 'piece'); assert.equal(await pg.evaluate(() => __totehm_materialize().mode), 'luxury');
     assert.equal(await live(pg).locator('[aria-pressed=true]:visible').count(), 0);
-    await done(app, 'E · molette, retour, rechargement et New request : le brouillon tient, et ne s’efface que sur demande');
+    await done(app, 'E · molette, retour, rechargement et une nouvelle place : le brouillon tient, et ne s’efface que sur demande');
   },
   /* F — Refus et pannes : jamais de faux succès, jamais d'attente sans fin, jamais une réponse perdue */
   async F(size) {
@@ -446,7 +447,7 @@ Object.assign(suites, {
     const p = app.sent()[0], ajouts = app.log.rpc.filter(c => c.name === 'element_media_add').map(c => c.body);
     assert.deepEqual([...p.p_brief.shots].sort(), ['m1', 'new1', 'new2', 'new3'], 'les quatre partent, tous lisibles par le serveur'); assert.equal(p.p_brief.pick.length, 1);
     assert.deepEqual(ajouts.map(a => [a.p_kind, a.p_ref, a.p_name]), [['v', vision.id, null], ['v', vision.id, 'Spot · Lisbon · 10 Dec 2026'], ['v', vision.id, 'Nebula']]); assert(ajouts.every(a => a.p_path.startsWith(USER.id + '/m-')));
-    await pg.locator('#sent-requests').click(); await pg.locator('.ask summary').first().click(); await pg.locator('.ask [data-linked] .bp-image').nth(3).waitFor(); await pg.locator('.ask .etui .nm', { hasText:vision.text }).waitFor(); await app.shot('artwork_liens_demande');
+    await pg.locator('#sent-requests').click(); await pg.locator('#my-cards .tcf').click(); await pg.locator('.ask summary').click(); await pg.locator('.ask [data-linked] .bp-image').nth(3).waitFor(); await pg.locator('.ask .etui .nm', { hasText:vision.text }).waitFor(); await app.shot('artwork_liens_demande');
     await done(app, 'L · Spots, médias et photo neuve : liés, gardés, montrés, envoyés');
   },
   /* N — Vision → Artworks, Story → Luxury, Grind → Streetwear : le TOTEHM explique la totehmisation */
@@ -613,7 +614,7 @@ Object.assign(suites, {
       await done(app, 'V · ' + kind + ' : « ' + typed + ' » suffit, le dossier dit ' + city + ', ' + country);
     }
   },
-  /* R — My requests : devis, paiement, annulation, et l'encadré retourné à la main */
+  /* R — My TOTEHM Cards : devis, paiement, annulation, et l'encadré retourné à la main */
   async R(size) {
     const quote = { artistic_cents:100000, support_cents:20000, total_cents:120000, terms:'Six weeks.' }, seen = [];
     let url = 'https://evil.example/pay';
@@ -624,13 +625,13 @@ Object.assign(suites, {
     const hi = await pg.locator('#hi').boundingBox(), y = hi.y + hi.height / 2;
     await pg.mouse.move(hi.x + 30, y); await pg.mouse.down(); for (let i = 1; i <= 14; i++) await pg.mouse.move(hi.x + 30 + i * hi.width / 15, y); await pg.mouse.up();
     await pg.locator('#art-requests[open]').waitFor(); await pg.click('#art-requests [data-close]'); await pg.waitForFunction(() => __totehm_materialize().face === 0 && !__totehm_materialize().turning);
-    await pg.click('#mine'); await pg.getByText('€1,200.00').first().waitFor(); await pg.getByRole('button', { name:'Accept this quote' }).click();
-    await pg.getByRole('button', { name:'Pay €1,200.00' }).click(); await pg.locator('#art-status', { hasText:'Checkout is unavailable' }).waitFor();
+    await pg.click('#mine'); await pg.locator('#my-cards .tcf.is-due', { hasText:'Quote ready' }).click(); await pg.getByText('€1,200.00').first().waitFor(); await pg.getByRole('button', { name:'Accept this quote' }).click();
+    await pg.getByRole('button', { name:'Pay €1,200.00' }).click(); await pg.locator('.ask [data-said]', { hasText:'Checkout is unavailable' }).waitFor();
     assert.deepEqual(seen[0], { p_id:'q1', p_action:'accept_quote', p_details:{ quote } }); assert.equal(new URL(pg.url()).host, 'www.totehm.space', 'jamais ailleurs que chez Stripe');
     url = 'https://checkout.stripe.com/c/pay/cs_test'; await pg.getByRole('button', { name:'Pay €1,200.00' }).click(); await pg.waitForURL(/checkout\.stripe\.com/);
-    await pg.goto(space + '/artwork?requests=1&request_payment=cancelled'); await pg.locator('#art-status', { hasText:'Payment cancelled.' }).waitFor();
+    await pg.goto(space + '/artwork?requests=1&request_payment=cancelled'); await pg.locator('#art-status', { hasText:'Payment cancelled.' }).waitFor(); await pg.locator('#my-cards .tcf').click();
     pg.once('dialog', d => d.dismiss()); await pg.getByRole('button', { name:'Cancel request' }).click(); assert.equal(seen.length, 1, 'annuler demande confirmation');
-    pg.once('dialog', d => d.accept()); await pg.getByRole('button', { name:'Cancel request' }).click(); await pg.locator('.ask .stage', { hasText:'Cancelled' }).waitFor();
+    pg.once('dialog', d => d.accept()); await pg.getByRole('button', { name:'Cancel request' }).click(); await pg.locator('.ask .stage', { hasText:'Cancelled' }).waitFor(); await fermer(pg); await pg.locator('#art-closed summary').click(); await pg.locator('#art-closed .tcf', { hasText:'Cancelled' }).waitFor(); assert(!await pg.locator('#my-cards').isVisible(), 'une demande close passe derrière');
     await done(app, 'R · devis accepté, paiement chez Stripe seulement, annulation confirmée, verso de l’encadré');
   }
 });
