@@ -1,0 +1,154 @@
+/* LA TOTEHM CARD, plein écran, et sa petite sœur des grilles. Le dessin ; les gestes sont dans totehm-card.js.
+   La couleur vient de l'intention (--int) et de la box (--box), jamais d'ailleurs ; le reste est noir, blanc et navy. */
+dialog.tc{--ink:#0a0a0c;--foot:88px;--say-tc:var(--say,Futura,'Futura PT',Jost,sans-serif);position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#000;color:#fff;
+  font:400 16px/1.45 var(--say-tc);-webkit-tap-highlight-color:transparent}
+dialog.tc::backdrop{background:none}
+dialog.tc.has-player{--foot:182px}dialog.tc.has-player:has([data-platform=YouTube]){--foot:300px}dialog.tc.has-player:has([data-platform=SoundCloud]){--foot:222px}
+dialog.tc.no-music{--foot:26px}dialog.tc.no-music:has(.tc-example){--foot:52px}
+.tc-example{margin:0;font-size:15px;line-height:1.5}
+.tc-rail{position:absolute;inset:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none}
+.tc-rail::-webkit-scrollbar{display:none}
+/* UNE PAGE est une feuille du papier perforé, à la taille de l'écran : trois trous de chaque côté, noirs comme le bord du téléphone. */
+.tc-s{--trou:clamp(11px,2.1vmin,19px);position:relative;flex:0 0 100%;height:100%;overflow:hidden;background:var(--fond);scroll-snap-align:start;scroll-snap-stop:always}
+.tc-s::after{content:'';position:absolute;z-index:3;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 0 25%,#000 var(--trou),#0000 calc(var(--trou) + .7px)),radial-gradient(circle at 0 50%,#000 var(--trou),#0000 calc(var(--trou) + .7px)),radial-gradient(circle at 0 75%,#000 var(--trou),#0000 calc(var(--trou) + .7px)),radial-gradient(circle at 100% 25%,#000 var(--trou),#0000 calc(var(--trou) + .7px)),radial-gradient(circle at 100% 50%,#000 var(--trou),#0000 calc(var(--trou) + .7px)),radial-gradient(circle at 100% 75%,#000 var(--trou),#0000 calc(var(--trou) + .7px))}
+.tc-in{position:absolute;inset:0;display:flex;flex-direction:column}
+
+/* LE HAUT : un trait par page, et la touche qui ferme. */
+.tc-bars{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:calc(max(18px,env(safe-area-inset-right)) + 58px);display:flex;gap:6px;height:40px;align-items:center}
+.tc-bars button{flex:1;max-width:120px;height:40px;padding:0;border:0;color:inherit;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat;opacity:.34;cursor:pointer;transition:opacity .3s}
+.tc-bars button.is-seen{opacity:1}
+.tc-bars button:focus-visible{outline:1px solid currentColor;outline-offset:-10px}
+dialog.tc .tc-x{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
+.tc-bars,.tc-foot{color:#fff;transition:color .3s,opacity .25s}
+dialog.tc[data-slide=int] :is(.tc-bars,.tc-foot){color:var(--ink)}
+dialog.tc.is-leaving :is(.tc-bars,.tc-foot,.tc-x){opacity:0}
+
+/* 1 · L'INTENTION : l'objet, teinté par elle. La lumière du papier vient d'en haut. */
+.tc-int,.tc-obj:not(.is-cut,.is-whole){background:radial-gradient(120% 70% at 50% 0,#ffffff2e,#0000 62%),var(--int,var(--box))}
+.tc-obj{position:absolute;inset:0;display:block;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(#000 calc(100% - var(--foot) - 34vh),#0000 calc(100% - var(--foot) - 9vh));mask:linear-gradient(#000 calc(100% - var(--foot) - 34vh),#0000 calc(100% - var(--foot) - 9vh));transition:-webkit-mask .5s,mask .5s}
+.tc-obj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;transform:translateX(calc(var(--p,0)*-22%)) scale(1.02)}
+.tc-obj .tc-duo{filter:grayscale(1) contrast(1.12);mix-blend-mode:multiply}
+.tc-obj .tc-true{clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .95s cubic-bezier(.3,.02,.2,1)}
+.tc-obj.is-true .tc-true{clip-path:circle(var(--r,120%) at var(--x,50%) var(--y,50%))}
+/* Une pièce détourée se pose sur la couleur, entière. Une photo que l'écran couperait trop se pose entière aussi. */
+.tc-obj:is(.is-cut,.is-whole){inset:max(76px,12vh) 0 calc(var(--foot) + clamp(96px,19vh,190px));overflow:visible;-webkit-mask:none;mask:none}
+.tc-obj.is-whole img{object-fit:contain;transform:translateX(calc(var(--p,0)*-22%))}
+.tc-obj.is-cut img{inset:0 7vw;width:86vw;object-fit:contain;filter:drop-shadow(0 26px 26px #0000003d)}
+.tc-obj.is-cut .tc-duo{filter:grayscale(1) contrast(1.12) drop-shadow(0 26px 26px #0000003d)}
+.tc-obj:focus-visible{outline:none}.tc-obj:focus-visible img{outline:2px solid var(--ink);outline-offset:-10px}
+.tc-slogan{position:absolute;left:0;right:0;bottom:calc(var(--foot) + clamp(14px,3.4vh,34px));display:grid;place-items:center;pointer-events:none;transition:bottom .5s cubic-bezier(.3,.02,.2,1);transform:translateX(calc(var(--p,0)*16%))}
+.tc-int:not(:has(.tc-obj)) .tc-slogan{top:0;bottom:0}
+.tc-higher{display:block;width:min(calc(var(--long)*160px),86vw,calc(var(--long)*34vh));height:auto;filter:drop-shadow(0 10px 18px #00000038)}
+
+/* 2 · LA BOX, plein écran. Ses mots gardent la lettre du TOTEHM. */
+.tc-box .tc-in{align-items:center;padding:0 max(26px,7vw)}
+.tc-h{position:absolute;z-index:2;top:calc(max(12px,env(safe-area-inset-top)) + 54px);left:0;right:0;margin:0;font:400 17px/1.3 var(--say-tc);color:#ffffffc7;text-align:center}
+.tc-words{width:min(100%,900px);height:100%;box-sizing:border-box;padding:calc(max(12px,env(safe-area-inset-top)) + 96px) 0 calc(var(--foot) + 26px);display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:auto contain;outline:none;touch-action:pan-x pan-y;
+  -webkit-mask:linear-gradient(#0000 90px,#000 150px calc(100% - var(--foot) - 56px),#0000 calc(100% - var(--foot)));mask:linear-gradient(#0000 90px,#000 150px calc(100% - var(--foot) - 56px),#0000 calc(100% - var(--foot)))}
+.tc-words::before,.tc-words::after{content:'';flex:0 0 auto;margin:auto}
+.tc-l{margin:0 0 .5em;font:400 clamp(26px,min(8.4vw,9.4vh),60px)/1.2 Quantico,Quant,sans-serif;color:#fff;overflow-wrap:break-word;text-wrap:pretty}
+.tc-words[data-size=l] .tc-l{font-size:clamp(30px,min(11vw,13.5vh),88px);line-height:1.12}
+.tc-words[data-size=s] .tc-l{font-size:clamp(24px,min(7.4vw,7.6vh),48px);line-height:1.24}
+.tc-words.is-telling .tc-l{cursor:pointer}
+.tc-words.is-telling span{animation:tc-word .55s ease-out calc(var(--t) + var(--since,0ms)) both}
+@keyframes tc-word{from{opacity:.2}}
+/* La voix : le papier entier la prend, ses trous s'ouvrent. */
+.tc-field{position:absolute;inset:0;width:100%;height:100%}
+dialog.tc .tc-say{--k2-d:78px;position:absolute;left:50%;top:50%;translate:-50% -50%}
+.tc-time{position:absolute;left:0;right:0;top:calc(50% + 50px);margin:0;text-align:center;font:400 17px/1.4 var(--say-tc);font-variant-numeric:tabular-nums}
+
+/* 3 · L'OBJET, entier, dans ses vraies couleurs. */
+.tc-med .tc-in{align-items:center;justify-content:center;padding:calc(max(12px,env(safe-area-inset-top)) + 52px) 0 calc(var(--foot) + 8px)}
+.tc-photo,.tc-film{flex:1;min-height:0;width:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;transform:translateX(calc(var(--p,0)*-14%))}
+.tc-photo.is-cut{padding:0 7vw;box-sizing:border-box}
+.tc-said{margin:14px 24px 0;font:400 17px/1.45 var(--say-tc);color:#e4e4ea;text-align:center;text-wrap:balance}
+.tc-miss{margin:auto;color:#8f8f99;font-size:15px}
+dialog.tc .tc-son{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--foot) + 18px)}
+
+/* 4 · QUI RACONTE, CE QUE C'EST : le papier navy du TOTEHM. */
+.tc-id .tc-in{align-items:center;gap:0;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:auto contain;padding:calc(max(12px,env(safe-area-inset-top)) + 66px) max(28px,8vw) calc(var(--foot) + 26px);touch-action:pan-x pan-y;-webkit-mask:linear-gradient(#0000 56px,#000 92px calc(100% - var(--foot) - 34px),#0000 calc(100% - var(--foot)));mask:linear-gradient(#0000 56px,#000 92px calc(100% - var(--foot) - 34px),#0000 calc(100% - var(--foot)))}
+.tc-id .tc-in>*{flex:0 0 auto;width:min(100%,440px)}
+.tc-id .tc-in::before,.tc-id .tc-in::after{content:'';flex:0 0 auto;margin:auto}
+.tc-name{margin:0;font:400 clamp(32px,9vw,46px)/1.15 Quantico,Quant,sans-serif;color:#fff;overflow-wrap:anywhere}
+.tc-title{margin:4px 0 0;font-size:19px;color:#d8d8e6}
+.tc-who{display:flex;align-items:center;gap:14px;margin:22px 0 0;padding:0;color:#fff;text-decoration:none}
+.tc-t{width:52px;height:52px;flex:none}
+.tc-who>span{display:grid;gap:1px;flex:1;min-width:0}
+.tc-who small{font-size:15px;color:#c9c9dc}.tc-who b{font:400 21px/1.2 Quantico,Quant,sans-serif;overflow-wrap:anywhere}
+.tc-who>svg:last-child{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tc-who.is-plain>svg:last-child{display:none}
+.tc-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin:26px 0 0}
+.tc-facts div{min-width:0}.tc-facts dt{font-size:14.5px;color:#c9c9dc}.tc-facts dd{margin:1px 0 0;font-size:18px;line-height:1.32;color:#fff;overflow-wrap:anywhere;white-space:pre-line}
+.tc-seal{display:flex;align-items:center;gap:16px;margin:28px 0 0}
+.tc-seal svg{width:58px;height:58px;flex:none;fill:#fff}.tc-seal .m{fill:none;stroke:#333366;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.tc-seal p{display:grid;margin:0}.tc-seal b{font-weight:400;font-size:18px}.tc-seal span{font-size:15px;line-height:1.4;color:#c9c9dc}
+.tc-acts{display:grid;gap:10px;margin:28px 0 0}
+.tc-acts :is(.cta,.quiet){width:100%;box-sizing:border-box;text-align:center;text-decoration:none}
+.tc-note{margin:20px 0 0;font-size:14px;line-height:1.45;color:#b9b9d0}
+
+/* LE BAS : la musique, son titre, son artiste, puis le lecteur de sa plateforme, toujours visible. */
+.tc-foot{position:absolute;z-index:5;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;pointer-events:none}
+.tc-foot>*{pointer-events:auto}
+dialog.tc .tc-play{--k2-d:54px}
+dialog.tc :is(.tc-play,.tc-say,.tc-son)>svg .plein{fill:#fff;stroke:none}
+dialog.tc .tc-say>svg{width:30px;height:30px}
+.tc-track{display:grid;margin:0;min-width:0;max-width:300px}
+.tc-track b,.tc-track span{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-track b{font-size:17px;line-height:1.3}.tc-track span{font-size:15px;line-height:1.35;opacity:.78}
+.tc-player{flex:0 0 min(100%,460px);margin:0 calc(50% - min(50%,230px))}
+.tc-player:empty{display:none}
+.tc-player iframe{display:block;width:100%;height:80px;margin-top:12px;border:0;border-radius:12px;background:#0c0c0e;color-scheme:normal}
+.tc-player[data-platform=YouTube]{flex-basis:min(100%,356px);margin:0 calc(50% - min(50%,178px))}.tc-player[data-platform=YouTube] iframe{height:200px;border-radius:4px}
+.tc-player[data-platform=SoundCloud] iframe{height:120px;border-radius:4px}
+/* Un téléphone couché : le lecteur se range à droite, la page garde sa hauteur. */
+@media(max-height:560px) and (min-width:600px){
+  dialog.tc.has-player{--foot:26px!important}
+  dialog.tc.has-player .tc-in{right:292px}
+  dialog.tc.has-player .tc-foot{left:auto;width:264px}
+  dialog.tc .tc-player{flex-basis:264px!important;margin:0!important}
+  .tc-player[data-platform=YouTube] iframe{height:200px}
+  .tc-obj:is(.is-cut,.is-whole){inset:54px 0 calc(var(--foot) + 78px)}
+  .tc-h{top:calc(max(12px,env(safe-area-inset-top)) + 8px)}
+  .tc-words{padding-top:70px;-webkit-mask:linear-gradient(#0000 44px,#000 74px calc(100% - var(--foot) - 30px),#0000 calc(100% - var(--foot)));mask:linear-gradient(#0000 44px,#000 74px calc(100% - var(--foot) - 30px),#0000 calc(100% - var(--foot)))}
+}
+@media(prefers-reduced-motion:reduce){.tc-obj .tc-true,.tc-slogan,.tc-obj{transition:none}}
+
+/* LA CARTE EN PETIT : le papier perforé, au format d'une carte à jouer. L'intention est son fond ; l'objet est dans sa fenêtre. */
+.tcf{--coupe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 350'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='250' height='350' fill='%23fff'/%3E%3Cg fill='%23000'%3E%3Ccircle cx='62.5' r='11'/%3E%3Ccircle cx='125' r='11'/%3E%3Ccircle cx='187.5' r='11'/%3E%3Ccircle cx='62.5' cy='350' r='11'/%3E%3Ccircle cx='125' cy='350' r='11'/%3E%3Ccircle cx='187.5' cy='350' r='11'/%3E%3Ccircle cy='70' r='11'/%3E%3Ccircle cy='140' r='11'/%3E%3Ccircle cy='210' r='11'/%3E%3Ccircle cy='280' r='11'/%3E%3Ccircle cx='250' cy='70' r='11'/%3E%3Ccircle cx='250' cy='140' r='11'/%3E%3Ccircle cx='250' cy='210' r='11'/%3E%3Ccircle cx='250' cy='280' r='11'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='250' height='350' mask='url(%23m)'/%3E%3C/svg%3E");
+  position:relative;display:flex;flex-direction:column;width:100%;aspect-ratio:5/7;box-sizing:border-box;padding:7.4% 9% 6.6%;border:0;color:#0a0a0c;text-align:left;cursor:pointer;container-type:inline-size;
+  background:linear-gradient(165deg,#ffffff38,#fff0 42%),var(--int);-webkit-mask:var(--coupe) center/100% 100% no-repeat;mask:var(--coupe) center/100% 100% no-repeat;
+  transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.25,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tcf>*{position:relative;min-width:0}
+.tcf-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:0 1%}
+.tcf-top b{font:400 clamp(15px,9.2cqw,27px)/1.2 Quantico,Quant,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcf-top i{font:400 clamp(13px,6.8cqw,20px)/1.2 var(--say,Futura,'Futura PT',Jost,sans-serif)}
+.tcf-art{flex:1;min-height:0;margin:3.4% 0 0;overflow:hidden;display:grid;place-items:center;background:#0000001f;box-shadow:inset 0 0 0 1px #0000002e}
+.tcf-art img{width:100%;height:100%;object-fit:cover;min-height:0;-webkit-user-drag:none}
+.tcf-art img.is-cut{object-fit:contain;padding:5%;box-sizing:border-box;filter:drop-shadow(0 2cqw 2.4cqw #00000052)}
+.tcf-art .ill{width:62%;color:#0a0a0c}
+.tcf-box{display:block;margin:0;padding:4.4% 5%;background:var(--box);color:#fff}
+.tcf-box b{display:none;font:400 clamp(13px,7.4cqw,18px)/1.3 var(--say,Futura,'Futura PT',Jost,sans-serif)}
+.tcf-box em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:400 clamp(13px,6.3cqw,18px)/1.34 Quantico,Quant,sans-serif;min-height:2.68em}
+/* Deux cartes de front sur un téléphone : la box dit son nom, ses mots attendent en grand. */
+@container (max-width:204px){.tcf-box em{display:none}.tcf-box b{display:block}}
+.tcf-end{display:flex;justify-content:space-between;gap:8px;margin:4% 0 0;padding:0 1%;font:400 clamp(13px,6.2cqw,18px)/1.25 var(--say,Futura,'Futura PT',Jost,sans-serif);white-space:nowrap}
+.tcf-end span{overflow:hidden;text-overflow:ellipsis}
+.tcf-seal{position:absolute!important;right:12.4%;top:13.5%;width:16%;filter:drop-shadow(0 1cqw 1.4cqw #0000005c)}
+/* Le reflet, blanc, là où passe le doigt. */
+.tcf::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60cqw 60cqw at var(--mx,20%) var(--my,-10%),#ffffff5c,#fff0 70%);mix-blend-mode:soft-light}
+.tcf:focus-visible{outline:none}.tcf:focus-visible::before{content:'';position:absolute;inset:4.5%;border:2px solid #0a0a0c;pointer-events:none}
+.tcf:active{transform:perspective(800px) scale(.985)}
+/* En cours : le papier est encore noir, l'intention n'est qu'un trait. Il prend sa couleur quand la pièce est là. */
+.tcf.is-made{color:#f2f2f4;background:linear-gradient(165deg,#ffffff1f,#fff0 46%),#16161a}
+.tcf.is-made .tcf-top i{color:color-mix(in oklab,var(--int) 72%,#fff)}
+.tcf.is-made .tcf-art{background:#0b0b0d;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--int) 62%,#0000)}
+.tcf.is-made .tcf-art .ill{color:#c9c9d2}
+.tcf.is-made .tcf-art img{filter:grayscale(1) brightness(.72)}
+.tcf.is-made .tcf-box{background:color-mix(in oklab,var(--box) 78%,#000)}
+/* La place d'une carte à venir : le papier noir, un « + » au milieu. */
+.tcf.is-empty .tcf-art{margin:0;background:none;box-shadow:none}
+.tcf.is-empty svg{width:34%;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;transition:transform .35s cubic-bezier(.2,.8,.25,1)}
+.tcf.is-empty .tcf-end{justify-content:center}
+@media(hover:hover){.tcf.is-empty:hover svg{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.tcf,.tcf.is-empty svg{transition:none}}

@@ -44,7 +44,9 @@ function interne(dir, f){
   for(const r of rw){
     if(!r.destination.startsWith('/')) continue;
     if(r.has) continue;   /* 20/12 : une réécriture conditionnelle (ex. les robots d'aperçu, par user-agent) ne vise jamais le navigateur des tests */
-    const motif = new RegExp('^' + r.source.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/:\w+\*/g, '.*').replace(/:\w+/g, '[^/]+') + '$');
+    /* `/:name(motif)` : le motif de Vercel est déjà une expression ; le reste de l'adresse se lit tel quel. */
+    const motifs = [], source = r.source.replace(/:\w+\(((?:[^()]|\([^()]*\))*)\)/g, (_, x) => '\0' + (motifs.push(x) - 1) + '\0');
+    const motif = new RegExp('^' + source.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/:\w+\*/g, '.*').replace(/:\w+/g, '[^/]+').replace(/\0(\d+)\0/g, (_, i) => '(?:' + motifs[i] + ')') + '$');
     if(motif.test(f)) return r.destination.split('?')[0];
   }
   return null;

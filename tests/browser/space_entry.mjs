@@ -63,20 +63,19 @@ async function accueil(viewport) {
   }
   await pg.fill('#name', '0.'); await pg.press('#name', 'Enter'); await pg.locator('#answer', { hasText:/name/i }).waitFor();
   await pg.fill('#name', '0.nobody'); await pg.press('#name', 'Enter'); await pg.locator('#answer', { hasText:'No published piece' }).waitFor();
-  for (const [typed, name] of [[' 0.Road ', '0.road'], ['0.clock', '0.clock']]) {
-    await pg.fill('#name', typed); await pg.press('#name', 'Enter'); await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.waitForTimeout(1100);
-    await pg.click('#dismiss19'); await pg.waitForFunction(() => !document.getElementById('lookup').open); assert((await state()).decode);
-  }
-  await pg.click('#undecode'); await pg.waitForFunction(() => { const m = __totehm_materialize(); return !m.decode && m.face === 0 && !m.turning; });
-  // La vraie Card : ce qui est publié, rien d'autre. Une fiche courte n'a pas de page vide ; une fiche pleine dit la box, l'artiste et la date.
-  await pg.click('#decode'); await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
-  for (const [name, chapters, bridge] of [['0.clock', ['Words', 'Record'], 'My Vision became a luxury piece.'], ['0.blue', ['Words', 'Artist', 'Record'], 'My Vision became an artwork, Blue hour, by Ana Prata.']]) {
-    await pg.fill('#name', name); await pg.press('#name', 'Enter'); await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.waitForTimeout(1100);
-    assert.deepEqual(await pg.locator('#lookup .dots20 button').allInnerTexts(), chapters); assert.equal(await pg.locator('#lookup .bridge27').innerText(), bridge);
-    if (name === '0.blue') { await pg.locator('#lookup .dots20 button', { hasText:'Artist' }).click(); await pg.locator('#lookup .grid20', { hasText:'2 Nov 2026' }).waitFor(); }
-    const brand = pg.locator('#lookup #roles22 button', { hasText:'Brand' }); await (await brand.isVisible() ? brand : pg.locator('#lookup .dots20 button').last()).click(); assert.equal(await pg.locator('#lookup .dots20 [aria-pressed=true]').innerText(), 'Record');
-    await pg.locator('#lookup .sceau[aria-label=TOTEHM] svg').waitFor(); assert.equal(await pg.locator('#class20').innerText().then(t => /example/i.test(t)), false, 'la vraie Card ne se dit jamais exemple');
-    await pg.click('#dismiss19'); await pg.waitForFunction(() => !document.getElementById('lookup').open);
+  // La pièce publiée d'abord ; sinon l'exemple du Discover, qui se dit exemple. Une fiche courte n'a pas de page vide ; une fiche pleine dit l'artiste, la date et qui l'a rêvée.
+  const known = '20 December 2026.', book = [[' 0.Road ', '0.road', ['int', 'box', 'id'], {}, true], ['0.clock', '0.clock', ['int', 'box', 'id'], {}, true],
+    ['0.blue', '0.blue', ['int', 'box', 'id'], { Artist:'Ana Prata', Technique:'Oil on linen', Size:'H 100 × W 80 cm', Finished:'2 November 2026' }, true], ['timekiller', '0.timekiller', ['int', 'box', 'med', 'med', 'id'], { Artist:'Anastasia Vandycheva', Technique:'Acrylic on Epsom calfskin', Signature:'Laser-engraved terracotta leather' }, false]];
+  for (const [typed, name, slides, facts, real] of book) {
+    await pg.fill('#name', typed); await pg.press('#name', 'Enter'); await pg.waitForFunction(n => window.TCARD?.state()?.name === n, name);
+    assert.deepEqual(await pg.evaluate(() => TCARD.state().slides), slides); assert.equal(new URL(pg.url()).pathname, '/' + name, 'la Card a son adresse');
+    await pg.keyboard.press('End'); await pg.waitForFunction(() => TCARD.state().slide === 'id');
+    const card = await pg.locator('.tc').evaluate(d => ({ facts:Object.fromEntries([...d.querySelectorAll('.tc-facts div')].map(r => [...r.children].map(e => e.textContent))), example:/example/i.test(d.querySelector('.tc-foot').textContent), seal:d.querySelector('.tc-seal')?.innerText || '', by:d.querySelector('.tc-who')?.innerText.replace(/\s+/g, ' ') || '', go:d.querySelector('.tc-acts .cta').textContent }));
+    assert.deepEqual([card.facts, card.example, card.seal.endsWith(known), card.go], [facts, !real, real, 'Totehmize'], name + ' ' + JSON.stringify(card)); if (name === '0.blue') assert.equal(card.by, 'Vision by kai');
+    if (out && name === '0.blue') { await pg.waitForTimeout(700); await pg.screenshot({ path:`${out}/entry_${w}_decode.png` }); }
+    /* La croix ou le retour du téléphone : la même chose, et l'adresse revient. */
+    if (name === '0.clock') await pg.goBack(); else await pg.click('.tc-x');
+    await pg.waitForFunction(() => !TCARD.state() && location.pathname === '/materialize'); assert((await state()).decode);
   }
   await pg.click('#undecode'); await pg.waitForFunction(() => { const m = __totehm_materialize(); return !m.decode && m.face === 0 && !m.turning; });
   console.log(`PASS ${w}px : Decode retourne l'encadré, trouve une œuvre comme un sac et ouvre leur TOTEHM Card sur place, sans page vide`);
@@ -84,17 +83,16 @@ async function accueil(viewport) {
   for (const [k, mode, name] of [['bag', 'luxury', '0.timekiller'], ['art', 'artwork', '0.road']]) {
     await pg.click('#discover'); await pg.click(`.piece[data-piece=${k}]`); await pg.locator('#near-room.is-there').waitFor(); await pg.click('#near');
     await pg.waitForFunction(() => document.querySelector('.tour.is-near')); await pg.click('.tour-near');
-    await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.locator('#lookup .settled27').waitFor();
+    await pg.waitForFunction(n => window.TCARD?.state()?.name === n, name); await pg.waitForTimeout(800);
     if (out && k === 'bag') await pg.screenshot({ path:`${out}/entry_${w}_card.png` });
-    if (k === 'bag') { await pg.waitForTimeout(500); await pg.click('#dismiss19'); await pg.locator('.tour').waitFor({ state:'detached' }); await pg.waitForFunction(() => !document.getElementById('near-room').open); assert(await pg.locator('#discover-room[open]').count()); await pg.click('#discover-room>.in>[data-close]'); assert.deepEqual(await state(), repos); continue; }
-    for (let i = 0; i < 5; i++) await pg.keyboard.press('ArrowRight');
-    await pg.waitForTimeout(450); assert.equal(await pg.locator('#class20:visible').innerText(), 'Example', 'la Card du Discover se dit exemple'); assert.equal(await pg.locator('#lookup .begin27').innerText(), 'Totehmize'); await pg.click('#lookup .begin27');
+    if (k === 'bag') { await pg.click('.tc-x'); await pg.locator('.tour').waitFor({ state:'detached' }); await pg.waitForFunction(() => !document.getElementById('near-room').open); assert(await pg.locator('#discover-room[open]').count()); await pg.click('#discover-room>.in>[data-close]'); assert.deepEqual(await state(), repos); continue; }
+    assert.equal(await pg.locator('.tc-foot').innerText(), 'Example', 'la Card du Discover se dit exemple'); await pg.keyboard.press('End'); await pg.waitForFunction(() => TCARD.state().slide === 'id'); assert.equal(await pg.locator('.tc-acts .cta').innerText(), 'Totehmize'); await pg.click('.tc-acts .cta');
     await pg.waitForFunction(m => __totehm_materialize().inside && __totehm_materialize().mode === m, mode); assert.equal(new URL(pg.url()).pathname, '/' + mode);
   }
   await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside);
   console.log(`PASS ${w}px : Discover, de la pièce à sa Card ; son dernier chapitre ouvre le bon questionnaire dans la même page`);
   // Jamais de surlignement ni de corail ; Quantico et Space Mono nulle part hors du TOTEHM et de ses boxes.
-  const faute = await pg.evaluate(() => { const say = [], chez = '.dc-bx,.plate,#lookup,.tour,#conn-bar,#name,.sfv,.tdiv-root';
+  const faute = await pg.evaluate(() => { const say = [], chez = '.dc-bx,.plate,#lookup,.tc,.tour,#conn-bar,#name,.sfv,.tdiv-root';
     for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e), mots = [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()); if (!mots || /^(SCRIPT|STYLE|TITLE)$/.test(e.tagName) || e.closest(chez)) continue;
       if (c.textDecorationLine !== 'none' || c.color === 'rgb(251, 213, 202)' || /quantico|mono/i.test(c.fontFamily)) say.push([e.tagName, e.id || e.className, c.textDecorationLine, c.color, c.fontFamily.slice(0, 20)]); } return say; });
   assert.deepEqual(faute, []);
@@ -114,7 +112,11 @@ async function adresses() {
   }
   await pg.goto(space + '/materialize?piece=timekiller'); await pg.locator('#discover-room[open]').waitFor(); assert(!pg.url().includes('piece='));
   await pg.click('#discover-room>.in>[data-close]'); await pg.click('#decode'); await pg.waitForFunction(() => document.activeElement?.id === 'name'); await pg.fill('#name', '0.road'); await pg.press('#name', 'Enter'); await pg.locator('#answer', { hasText:'Decode is unavailable' }).waitFor();
-  console.log('PASS les anciennes adresses, les retours de paiement et ?piece= arrivent au bon endroit ; Decode en panne le dit');
+  /* L'adresse d'une Card : `/0.road` ; un nom inconnu le dit et rend l'accueil. La base sans `totehm_card` (404) laisse le Decode entier. */
+  const card = await page(browser, { dir:'space', origin:space, session:false, network:url => url.pathname.endsWith('/rpc/totehm_card') ? { status:404, body:'{}' } : garde(url), rpc }); card.pg.setDefaultTimeout(7000);
+  await card.pg.goto(space + '/0.blue'); await card.pg.waitForFunction(() => window.TCARD?.state()?.name === '0.blue'); assert.equal(new URL(card.pg.url()).pathname, '/0.blue'); await card.pg.click('.tc-x'); await card.pg.waitForFunction(() => !TCARD.state() && location.pathname === '/materialize');
+  await card.pg.goto(space + '/0.nobody'); await card.pg.locator('#answer', { hasText:'No published piece' }).waitFor({ state:'attached' }); await card.pg.waitForFunction(() => location.pathname === '/materialize'); await card.ctx.close();
+  console.log('PASS les anciennes adresses, les retours de paiement et ?piece= arrivent au bon endroit ; `/0.nom` ouvre sa Card ; Decode en panne le dit');
   await pg.goto(space + '/materialize'); await pg.locator('#conn-bar', { hasText:'CONNECT' }).waitFor(); await pg.click('#conn-bar');
   await pg.waitForURL(u => u.hostname === 'www.totehm.com' && u.pathname === '/auth').catch(() => {});
   const auth = asks.at(-1); assert(auth && auth.get('client') === 'space' && auth.get('return') === '/materialize' && !auth.has('prompt'), 'CONNECT part vers totehm.com/auth ' + auth);

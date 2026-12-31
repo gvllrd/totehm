@@ -562,7 +562,7 @@ const cardStyle=document.querySelector('link[href="/card.css"]')?Promise.resolve
 });
 let touring=null;
 /* `piece` : l'élément de la page qui grandit ; `tag` : son étiquette, en parts de ce cadre. */
-async function tour(k,piece,tag,onclose){
+async function tour(k,piece,tag,onclose,project){
  if(touring)return;
  const T=TOURS[k],name=items[k].name,calm=!motionAllowed.matches,d=document.createElement('dialog');
  touring=d;d.className='tour';d.dataset.k=k;d.setAttribute('aria-label',name);
@@ -611,6 +611,8 @@ async function tour(k,piece,tag,onclose){
   await arrive;
   if(leaving||archive19.open)return;
   d.classList.add('is-named');
+  /* `project` : une page peut projeter sa propre carte depuis le nom gravé (la TOTEHM Card plein écran de totehm.space). */
+  if(project)return project(halo,leave);
   archive19.addEventListener('close',leave,{once:true});
   find19(k,halo);
  };

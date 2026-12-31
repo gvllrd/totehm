@@ -73,19 +73,18 @@ async function steady(app, where) {
 }
 /* Les papiers du TOTEHM sont carrés, dans Safari aussi : une rangée qui les étire (align-items:stretch) leur y ôte leur hauteur. */
 const papers = () => { window.squares = where => { const all = [...where.querySelectorAll('.sfv-sq')].filter(e => e.offsetParent); return !!all.length && getComputedStyle(all[0].parentElement).alignItems !== 'stretch' && all.every(e => Math.abs(e.offsetWidth - e.offsetHeight) <= 1 && e.offsetWidth > 24); }; };
-/* La TOTEHM Card est un rectangle, comme celui qui est gravé : angles nets, mots lisibles dans leur box, rien qui dépasse. */
-async function rectangle(pg) {
-  await pg.waitForFunction(() => { const b = document.querySelector('#lookup .settled27') && document.querySelector('#lookup .box27'); return b && !b.getAnimations().some(a => a.playState === 'running'); });
-  await pg.evaluate(papers);
-  const card = await pg.evaluate(() => { const at = e => e.getBoundingClientRect(), c = document.getElementById('lookup'), b = c.querySelector('.box27'), w = b.querySelector('.words27'), r = at(c), x = at(b), k = at(document.getElementById('dismiss19')), first = at(w), n = at(document.getElementById('cardName'));
-    return { ratio:r.width / r.height, radius:parseFloat(getComputedStyle(c).borderTopLeftRadius), share:x.width / r.width, high:x.height / r.height, whole:b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1, clear:first.top >= n.bottom - 4 || first.left > n.right || first.right < n.left,
-      seen:!!document.elementFromPoint(first.left + first.width / 2, first.top + 8)?.closest('.box27') && getComputedStyle(b).clipPath === 'none' && getComputedStyle(b).opacity === '1',
-      square:squares(c), inside:r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, close:k.left >= 0 && k.right <= innerWidth && k.top >= 0, page:document.documentElement.scrollWidth <= innerWidth, words:parseFloat(getComputedStyle(w).fontSize) }; });
-  assert(card.ratio > 1.38 && card.ratio < 2.6 && card.radius <= 4, 'un rectangle allongé, aux angles nets ' + JSON.stringify(card));
-  assert(card.inside && card.close && card.page && card.seen && card.clear && card.words >= 13, 'les mots se lisent, dans la Card, dans l’écran ' + JSON.stringify(card));
-  assert(card.share > .45 && card.high > .5 && card.square, 'la box tient la première page, le TOTEHM reste carré ' + JSON.stringify(card));
+/* La TOTEHM Card prend tout l'écran, page après page : rien ne dépasse, ses mots se lisent, sa croix est à portée. */
+async function carte(pg) {
+  await pg.waitForFunction(() => window.TCARD?.state() && !TCARD.state().leaving && !document.querySelector('.tc').getAnimations().length && !document.querySelector('.tc-rail').style.scrollSnapType);
+  const card = await pg.evaluate(() => { const at = e => e.getBoundingClientRect(), d = document.querySelector('.tc'), s = TCARD.state(), p = d.querySelectorAll('.tc-s')[s.at], r = at(p), k = at(d.querySelector('.tc-x')), w = p.querySelector('.tc-words'), l = p.querySelector('.tc-l'), first = l && at(l), imgs = [...p.querySelectorAll('img')], label = p.querySelector('.tc-slogan svg'), g = label && at(label);
+    return { ...s, full:Math.abs(r.left) < 1 && Math.abs(r.width - innerWidth) < 1 && Math.abs(r.top) < 1 && Math.abs(r.height - innerHeight) < 1, close:k.left >= 0 && k.right <= innerWidth && k.top >= 0 && !!document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2)?.closest('.tc-x'), page:document.documentElement.scrollWidth <= innerWidth,
+      shots:imgs.every(i => i.naturalWidth > 0), slogan:!g || (g.left >= 0 && g.right <= innerWidth && g.top > 0 && g.bottom < innerHeight), whole:!w || w.scrollHeight <= w.clientHeight + 2, words:l ? parseFloat(getComputedStyle(l).fontSize) : 0, read:!first || (first.left >= 0 && first.right <= innerWidth && first.top > k.bottom - 2) }; });
+  assert(card.full && card.close && card.page && card.shots && card.slogan && card.read, 'la Card tient l’écran ' + JSON.stringify(card));
+  if (card.slide === 'box') assert(card.words >= 24, 'ses mots se lisent de loin ' + card.words);
   return card;
 }
+const slide = async (pg, i) => { await pg.locator('.tc-bars button').nth(i).click(); await pg.waitForFunction(i => TCARD.state()?.at === i && Math.abs(document.querySelector('.tc-rail').scrollLeft - i * innerWidth) < 1, i); return carte(pg); };
+const fermer = async pg => { await pg.click('.tc-x'); await pg.waitForFunction(() => !TCARD.state()); };
 /* Le TOTEHM s'ouvre tout seul sur la vue du mode : My Vision pour Artworks, My Story pour Luxury. */
 const BOX = '#art-picked .dc-bx .nm';
 async function element(app) {
@@ -225,25 +224,20 @@ const suites = {
     await begin(pg, 'luxury'); await at(pg, 'piece'); await choose(pg, 'Gucci'); await choose(pg, 'Shoes');
     await next(pg); await at(pg, 'photo'); await detail(pg); await field(pg, 'model').fill('Horsebit 1953');
     const before = await live(pg).evaluate(v => { v.scrollTop = 80; return [__totehm_materialize().step, v.scrollTop]; });
-    for (const [k, name, box, words] of [['art', '0.road', 'visions', 'This one becomes an original artwork.'], ['bag', '0.timekiller', 'stories', 'This one is painted on a luxury piece.']]) {
+    for (const [k, name, box, words, intention, artist] of [['art', '0.road', 'My Vision', 'I dream of walking through Paris at dusk', 'Love Higher', 'Emmanuelle Levesque'], ['bag', '0.timekiller', 'My Story', 'No more social media.', 'Focus Higher', 'Anastasia Vandycheva']]) {
       await pg.click('#discover'); const small = await pg.locator(`.piece[data-piece=${k}] i`).evaluate(e => e.getBoundingClientRect().width);
       await pg.click(`.piece[data-piece=${k}]`); await pg.locator('#near-room.is-there').waitFor(); assert.equal(await pg.evaluate(() => __totehm_materialize().discover), 'piece'); await app.shot('discover_' + k + '_1');
       const plate = await pg.locator('#near i').evaluate(e => { const r = e.getBoundingClientRect(); return { w:r.width, seen:r.left > 0 && r.right < innerWidth && r.top > 0 && r.bottom < innerHeight }; });
       assert(plate.w > small * 1.4 && plate.seen, 'la pièce s’approche, sa plaque à l’écran ' + JSON.stringify([small, plate]));
       await pg.click('#near'); await pg.locator('.tour.is-near').waitFor(); await app.shot('discover_' + k + '_2');
-      await pg.click('.tour-near'); await pg.locator('#cardName', { hasText:name }).waitFor(); await pg.locator('#lookup .settled27').waitFor(); await pg.waitForTimeout(1200); await app.shot('discover_' + k + '_3');
-      assert.equal(await pg.locator('#lookup').getAttribute('data-view'), box); assert((await pg.locator('#page21').innerText()).includes(words));
-      const card = await rectangle(pg); assert(card.whole, 'les mots entiers ' + JSON.stringify(card));
-      /* chaque page : rien ne déborde, et la touche de la dernière se voit entière */
-      const total = await pg.locator('#lookup .dots20 button').count();
-      for (let i = 1; i < total; i++) {
-        await pg.locator('#lookup .dots20 button').nth(i).click(); await pg.waitForTimeout(520);
-        const page = await pg.evaluate(() => { const c = document.getElementById('lookup'), r = c.getBoundingClientRect(), p = document.getElementById('page21').getBoundingClientRect(), shot = [...c.querySelectorAll('#shot img')].filter(e => e.offsetParent), go = c.querySelector('.begin27'), g = go?.getBoundingClientRect();
-          return { ratio:r.width / r.height, text:p.left >= 0 && p.right <= innerWidth + 9 && p.bottom <= innerHeight && p.height > 30, shot:shot.every(i => !/gallery\.webp/.test(i.currentSrc) && i.naturalWidth > 0), go:!g || (g.top >= 0 && g.bottom <= innerHeight && document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2)?.closest('.begin27') === go), page:document.documentElement.scrollWidth <= innerWidth }; });
-        assert(page.text && page.shot && page.go && page.page && Math.abs(page.ratio - card.ratio) < .05, `page ${i} de la Card ` + JSON.stringify(page));
-        if (/^(gallery|yours)$/i.test((await pg.locator('#lookup .dots20 button').nth(i).innerText()).trim())) await app.shot('card_' + k + '_' + i);
-      }
-      await pg.click('#dismiss19'); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
+      await pg.click('.tour-near'); await pg.waitForFunction(n => window.TCARD?.state()?.name === n, name); const card = await carte(pg); await app.shot('discover_' + k + '_3');
+      /* l'intention, la box, les deux images, puis qui raconte : chaque page tient l'écran */
+      assert.deepEqual(card.slides, ['int', 'box', 'med', 'med', 'id']); assert.equal(await pg.locator('.tc-slogan svg').getAttribute('aria-label'), intention); assert.equal(await pg.locator('.tc-foot').innerText(), 'Example');
+      await pg.click('.tc-obj'); await pg.waitForFunction(() => TCARD.state().true); await pg.click('.tc-obj'); await pg.waitForFunction(() => !TCARD.state().true);
+      for (let i = 1; i < card.slides.length; i++) { await slide(pg, i); if (i !== 3) await app.shot('card_' + k + '_' + i); if (card.slides[i] === 'box') { assert.equal(await pg.locator('.tc-h').innerText(), box); assert((await pg.locator('.tc-words').innerText()).startsWith(words)); } }
+      const who = await pg.locator('.tc-id').evaluate(e => { const go = e.querySelector('.tc-acts .cta'); go.scrollIntoView({ block:'nearest' }); const g = go.getBoundingClientRect(); return { name:e.querySelector('.tc-name').textContent, by:e.querySelector('a.tc-who').href, artist:e.querySelector('.tc-facts dd').textContent, go:go.textContent, seen:g.top > 0 && g.bottom <= innerHeight && document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) === go }; });
+      assert.deepEqual(who, { name, by:'https://www.totehm.com/@wah', artist, go:'Totehmize', seen:true });
+      await fermer(pg); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
       await pg.locator('#discover-room>.in>[data-close]').click();
     }
     assert.deepEqual(await live(pg).evaluate(v => [__totehm_materialize().step, v.scrollTop]), before, 'la même question, à la même hauteur');
@@ -256,30 +250,32 @@ const suites = {
   async K(size) {
     const base = { found:true, manual:true, public:true, level:'public', stage:'shipped', published_at:'2026-12-20T10:00:00Z', line:'artwork', view:'visions', owner:'kai', is:['love'], exhibits:{} };
     const long = 'Unhurried afternoons along the river, everyone I love at the same table, laughing about the years we thought we had lost. '.repeat(3).slice(0, 300).trim();
-    const cards = { '0.long':{ ...base, name:'0.long', public_id:'p1', text:long, matter:{ objectives:[{ text:'Cook for twelve people every last Sunday of the month' }], habits:[{ text:'Call one friend before breakfast' }] } }, '0.calm':{ ...base, name:'0.calm', public_id:'p2', view:'stories', line:'luxury', text:'Slow down' } };
+    const cards = { '0.long':{ ...base, name:'0.long', public_id:'p1', text:long, matter:{ objective:[{ text:'Cook for twelve people every last Sunday of the month' }], habit:[{ text:'Call one friend before breakfast' }] } }, '0.calm':{ ...base, name:'0.calm', public_id:'p2', view:'stories', line:'luxury', text:'Slow down' } };
     const app = await open(size, { session:false, rpc:{ totehmization_decode:b => cards[b.p_name] || { found:false } } }), { pg } = app;
-    const page = () => pg.locator('#lookup .dots20 button').evaluateAll(all => all.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
-    const turned = async (n, say) => { await pg.waitForFunction(k => [...document.querySelectorAll('#lookup .dots20 button')].findIndex(b => b.getAttribute('aria-pressed') === 'true') === k, n).catch(async () => assert.fail(say + ' : page ' + await page() + ' au lieu de ' + n)); await pg.waitForTimeout(470); };
+    const page = () => pg.evaluate(() => TCARD.state()?.at);
+    const turned = async (n, say) => { await pg.waitForFunction(k => TCARD.state()?.at === k && Math.abs(document.querySelector('.tc-rail').scrollLeft - k * innerWidth) < 1, n).catch(async () => assert.fail(say + ' : page ' + await page() + ' au lieu de ' + n)); await pg.waitForTimeout(640); };
+    const decode = async name => { await pg.fill('#name', name); await pg.press('#name', 'Enter'); await pg.waitForFunction(n => TCARD.state()?.name === n, name); return carte(pg); };
     await pg.goto(space + '/materialize'); await pg.click('#discover'); await pg.click('.piece[data-piece=art]'); await pg.locator('#near-room.is-there').waitFor(); await pg.click('#near'); await pg.locator('.tour.is-near').waitFor(); await pg.click('.tour-near');
-    await pg.locator('#lookup .settled27').waitFor(); await rectangle(pg);
+    await pg.waitForFunction(() => window.TCARD?.state()); await carte(pg);
     await pg.keyboard.press('ArrowRight'); await turned(1, 'flèche droite'); await pg.keyboard.press('End'); await turned(4, 'fin'); await pg.keyboard.press('ArrowLeft'); await turned(3, 'flèche gauche'); await pg.keyboard.press('Home'); await turned(0, 'début');
-    const on = await pg.locator('#lookup').boundingBox(), x = on.x + on.width * .6, y = on.y + on.height / 2;
-    if (size[0] >= 700) { await pg.mouse.move(x, y); await pg.mouse.wheel(0, 120); await turned(1, 'molette'); await pg.mouse.wheel(0, 120); await turned(2, 'molette'); await pg.mouse.wheel(0, -120); await turned(1, 'molette arrière'); }
+    const x = size[0] * .6, y = size[1] / 2;
+    if (size[0] >= 700) { await pg.mouse.move(x, y); await pg.mouse.wheel(0, 120); await turned(1, 'molette'); await pg.keyboard.press('PageDown'); await turned(2, 'page suivante'); await pg.mouse.wheel(0, -120); await turned(1, 'molette arrière'); }
     else { const hand = await app.ctx.newCDPSession(pg), touch = (type, dx) => hand.send('Input.dispatchTouchEvent', { type, touchPoints:type === 'touchEnd' ? [] : [{ x:x + dx, y:y + dx / 12 }] });
-      for (const [dx, n] of [[-90, 1], [-90, 2], [90, 1]]) { await touch('touchStart', 0); for (const part of [.25, .5, .75, 1]) await touch('touchMove', dx * part); await touch('touchEnd'); await turned(n, 'glissé du doigt'); } }
-    await pg.keyboard.press('Escape'); await pg.waitForFunction(() => !document.getElementById('lookup').open); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
+      for (const [dx, n] of [[-110, 1], [-110, 2], [110, 1]]) { await touch('touchStart', 0); for (const part of [.15, .3, .5, .75, 1]) { await touch('touchMove', dx * part); await pg.waitForTimeout(16); } await touch('touchEnd'); await turned(n, 'glissé du doigt'); } }
+    await pg.keyboard.press('Escape'); await pg.waitForFunction(() => !TCARD.state()); await pg.waitForFunction(() => __totehm_materialize().discover === 'room' && !document.getElementById('near-room').open);
     await pg.locator('#discover-room>.in>[data-close]').click();
-    /* sans mouvement : le même rectangle, ses mots là d'emblée */
+    /* sans mouvement : la même Card, ses mots là d'emblée */
     await pg.emulateMedia({ reducedMotion:'reduce' }); await pg.click('#decode'); await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
-    await pg.fill('#name', '0.long'); await pg.press('#name', 'Enter'); await pg.locator('#cardName', { hasText:'0.long' }).waitFor(); const card = await rectangle(pg); await app.shot('card_long');
-    assert.equal(await pg.evaluate(() => document.getElementById('lookup').getAnimations({ subtree:true }).filter(a => a.playState === 'running').length), 0, 'rien ne bouge');
-    /* 300 caractères et leur matière : lus en entier, ou en défilant dans la box sans tourner la page */
-    if (!card.whole) { const b = await pg.locator('#lookup .box27').boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.wheel(0, 400); await pg.waitForFunction(() => { const e = document.querySelector('#lookup .box27'); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }); assert.equal(await page(), 0, 'la molette lit les mots, elle ne tourne pas la page'); }
-    assert((await pg.locator('#lookup .box27').innerText()).includes(long.slice(-40)), 'les 300 caractères');
-    await pg.click('#dismiss19'); await pg.waitForFunction(() => !document.getElementById('lookup').open); if (await pg.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches)) await pg.waitForFunction(() => document.activeElement?.id === 'name'); else assert.notEqual(size[0], 1366, 'un ordinateur a un clavier');
+    await decode('0.long'); await slide(pg, 1); await app.shot('card_long');
+    assert.equal(await pg.evaluate(() => document.querySelector('.tc').getAnimations({ subtree:true }).filter(a => a.playState === 'running').length), 0, 'rien ne bouge');
+    /* 300 caractères : lus en entier, ou en défilant dans la box sans tourner la page */
+    if (!(await carte(pg)).whole) { await pg.mouse.move(x, y); await pg.mouse.wheel(0, 2400); await pg.waitForFunction(() => { const e = document.querySelector('.tc-words'); return e.scrollTop + e.clientHeight >= e.scrollHeight - 2; }); assert.equal(await page(), 1, 'la molette lit les mots, elle ne tourne pas la page'); }
+    assert((await pg.locator('.tc-words').innerText()).replace(/\s+/g, ' ').includes(long.slice(-40)), 'les 300 caractères');
+    /* ce qui l'entoure, avec les mots d'aujourd'hui, et qui l'a faite */
+    await slide(pg, 2); const facts = await pg.locator('.tc-facts div').allInnerTexts(); assert(facts.some(f => /^Objectives\nCook for twelve/.test(f)) && facts.some(f => /^Actions\nCall one friend/.test(f)), facts.join(' / ')); assert.equal(await pg.locator('.tc-who').getAttribute('href'), 'https://www.totehm.com/@kai');
+    await fermer(pg); if (await pg.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches)) await pg.waitForFunction(() => document.activeElement?.id === 'name'); else assert.notEqual(size[0], 1366, 'un ordinateur a un clavier');
     /* deux mots tiennent la page, en grand */
-    await pg.emulateMedia({ reducedMotion:'no-preference' }); await pg.fill('#name', '0.calm'); await pg.press('#name', 'Enter'); await pg.locator('#cardName', { hasText:'0.calm' }).waitFor(); await pg.locator('#lookup .settled27').waitFor(); await pg.waitForTimeout(1200);
-    const short = await rectangle(pg); assert(short.whole && short.words >= (size[0] < 700 ? 21 : 28), 'deux mots se lisent en grand ' + short.words); await app.shot('card_calm');
+    await pg.emulateMedia({ reducedMotion:'no-preference' }); await decode('0.calm'); const short = await slide(pg, 1); assert(short.whole && short.words >= 30, 'deux mots se lisent en grand ' + short.words); await app.shot('card_calm');
     await done(app, 'K · la Card au clavier, à la molette ou au doigt, sans mouvement ; 300 caractères, puis deux mots');
   },
   /* D — Un mode ne contamine jamais l'autre */
