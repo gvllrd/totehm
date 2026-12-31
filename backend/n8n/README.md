@@ -166,6 +166,6 @@ Recette avec `node tests/fn/totehmization-sql.mjs`, `node tests/n8n/streetwear/o
 
 ## Galeries
 
-`workflows/n8n_gallery_offers.js` porte le passage du jour des lettres aux galeries : rappel, délai, galerie suivante, nouvel essai après une panne. Il appelle la fonction `gallery` avec la clé de service, puis contrôle son reçu : `locked` (secret Supabase fermé), `off`, `review` ou `auto`, avec ce qui est écrit, parti, en attente et en échec. L’exécution échoue si aucune lettre ne peut partir. Le reste du temps, la base réveille la fonction elle-même à chaque geste, sans n8n.
+`workflows/n8n_gallery_offers.js` porte le passage du jour des appels d’offres : ville à lire, rappel, délai, nouvel essai après une panne. Il appelle la fonction `gallery` avec la clé de service, puis contrôle son reçu : `locked` (secret Supabase fermé), `off`, `review` ou `auto`, avec ce qui est écrit, parti, en attente et en échec. L’exécution échoue si aucune lettre ne peut partir. Le reste du temps, la base réveille la fonction elle-même à chaque geste, sans n8n.
 
 Recette avec `node tests/n8n/gallery-offers.mjs`. La source est dans le dépôt, le flux n’est pas créé dans n8n : voir [Galeries](../../TOTEHM_OS/GALERIES.md#ouvrir).

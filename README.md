@@ -5,10 +5,10 @@ ligne une minute plus tard (Vercel).
 
 | site | dossier | ce que c'est |
 |---|---|---|
-| **totehm.com** | `com/` | la creator economy : ton TOTEHM et ses cinq vues, Higher my ChatGPT, chercher l'écosystème d'un membre et s'y abonner, être payé pour le sien |
-| **figher.club** | `club/` | Intentional Action, Time, Place, People. « Don’t stay in your place. » : un autre lieu chaque jour, avec sa musique ; les Shorts, Radar, Grid et la publication d’un spot ; gratuit, il suffit d’avoir un TOTEHM |
+| **totehm.com** | `com/` | la creator economy : s'abonner au TOTEHM d'un membre qui inspire, ouvrir le sien (places, prix par an, abonnés) ; ses cinq vues, Higher my ChatGPT |
+| **figher.club** | `club/` | Strategic and Intentional Action, Time, Place, People. « Don’t stay in your place. » : un autre lieu chaque jour, et sa musique que l’on joue sur place ; les Shorts, Radar, Grid et la publication d’un spot ; gratuit, il suffit d’avoir un TOTEHM |
 | **higher.boutique** | `boutique/` | Higher : choisis ton intention, mets ta musique, prends le Paper signé (500 €). Il ouvre Stoner, Play the Lisbon Street, New York et Origins, où wahigher raconte la naissance du logo. Le Streetwear totehmisé vit sur `/streetwear` |
-| **totehm.space** | `space/` | la Totehmisation haut de gamme, en collaboration avec un artiste : Artwork dès 1 500 €, Luxury dès 500 €. Un losange : un budget, une histoire ou une vision, deux photos ; 10 % d’avance, rendus en cas de refus. **C'est la référence de marque des quatre sites** ([La marque](MARQUE.md#totehmspace-la-référence)) |
+| **totehm.space** | `space/` | la Totehmisation haut de gamme, en collaboration avec un artiste : Artworks dès 1 500 €, Luxury dès 500 €, et Object pour un objet que l’on possède. Huit étapes, simples ou détaillées ; 10 % d’avance, rendus en cas de refus. Chaque pièce a sa TOTEHM Card, plein écran, en musique. **C'est la référence de marque des quatre sites** ([La marque](MARQUE.md#totehmspace-la-référence)) |
 | — | `backend/` | le serveur : la base Supabase des sites (+ `supabase/os/` pour Totehm OS), les fonctions, l'argent (Stripe), le bot, les automatisations n8n |
 
 ```
@@ -18,13 +18,13 @@ ligne une minute plus tard (Vercel).
 ```
 
 Un tap sur **●** déploie le TOTEHM : HABITS · OBJECTIVES · REPULSIONS · VISIONS · MY STORY. Chaque box est une PHRASE
-(why · trigger · instead of · how · vision…) ; on la touche, elle se décolle et vient au premier plan pour s'écrire. Le verso, c'est le
+(why · trigger · instead of · how · vision…) ; on la touche, elle se décolle et vient au premier plan pour s'écrire ; une Story ou une Vision peut se dire à voix haute et porte sa musique. Le verso, c'est le
 compte : **Go Higher** (ma pratique sur 7 ou 28 jours, TotehmBot) et **Monetize my TOTEHM** (mon prix, ce que je gagne).
 Sur ordinateur, recto et verso ont le même format et se retournent l'un sur l'autre.
 Higher GPT et TotehmBot lisent les mêmes Habits, MY STORY et liens why que l'app : la date distingue l'objectif de la
 vision. Le connecteur et le bot utilisent les noms natifs et les anciens ponts de la base restent en place jusqu'à leur lot de retrait.
 
-À l’écran on dit **Action** et **Strategy** ; dans le code, Habit et Grind. Une Habit Box représente une action répétée. Une Grind Box montre cette action, son WHY (Objectives et Visions) et ses Repulsions. Un Spot situe cette stratégie dans le temps et l’espace.
+À l’écran on dit **Action** et **Strategic Action** ; dans le code, Habit et Grind. Une Habit Box représente une action répétée. Une Grind Box montre cette action, son WHY (Objectives et Visions) et ses Repulsions. Un Spot situe cette stratégie dans le temps et l’espace.
 
 **Ce qui se vend.** Un seul abonnement : celui d'un membre à un autre membre, à l'année, au prix choisi par le créateur,
 80 % pour lui (versés le 1er dès 25 €). Higher my ChatGPT et TotehmBot sont gratuits. Les vêtements, le Luxe et les
