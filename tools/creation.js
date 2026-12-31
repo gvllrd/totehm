@@ -170,7 +170,8 @@ const TOTEHM_ORDER=(()=>{
         <label>Height<input type="range" data-key="plaque_height" name="plaque_height" min="${high[0]}" max="${high[1]}" step="1" aria-label="Plaque height in millimetres"></label></div>
       <p class="hint">Engraved twice: on the plaque, and in the web. Tap to write<span data-more>, pull the edges to size it</span>.</p>`;
     P.review.innerHTML=`<form novalidate><h2>Your request</h2>${SOIN}<div class="atelier-report"></div>
-      <div class="freedom"><h3>An artistic interpretation</h3><p>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p>
+      <div class="freedom"><div data-call hidden><h3></h3><p></p><button type="button" class="soin side" role="switch" aria-label="Ask them"><span>Not now</span><i aria-hidden="true"></i><span>Ask them</span></button></div>
+        <h3>An artistic interpretation</h3><p>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p>
         <div data-more><h3>Within reach</h3><div data-within></div><p>If the size, the date or the budget cannot be met, you receive another proposal. You approve the quote before work begins.</p></div>
         <h3 data-deposit-title></h3><p>10% of your budget. It comes off the final price. If the artist says no, or you refuse the quote, it comes back in full.</p></div>
       <div class="due" data-due><a href="${PAPER_PAGE}?for=${kind}" aria-label="TOTEHM Paper">${TOTEHM_ART.paper()}</a><p></p></div>
@@ -579,6 +580,19 @@ const TOTEHM_ORDER=(()=>{
       return missing?missing[0]:'';
     }
 
+    /* ── L'APPEL D'OFFRES : la demande part d'elle-même à toutes les galeries de la ville, ou à tous ses salons de tatouage. La page le
+       dit avant l'envoi, une touche la retient. Rien ne s'affiche tant que le serveur n'a pas ouvert ce chemin. ── */
+    const called=P.review.querySelector('[data-call]'),ask=called.querySelector('button');let ready=false;
+    const calls=()=>ready&&data.artist_choice!=='known'&&town().length>1;
+    const every=()=>'every '+(luxury?'tattoo studio':'gallery')+' in '+town();
+    function call(){
+      const way={'Created for me':'create your piece','Found for me':'propose one they already have'}[data.way]||'create your piece or propose one they already have';
+      called.hidden=!calls();ask.setAttribute('aria-checked',String(data.call!==false));
+      called.querySelector('h3').textContent='Sent to '+every();
+      called.querySelector('p').textContent='They read your words, your photos, your city and your budget, then '+(luxury?'propose their hand and their price':way)+'. You choose. They never read your name.';
+    }
+    ask.onclick=()=>{data.call=data.call===false;call();touch();};
+
     /* ── CE QUE LIT L'ATELIER : les champs du dossier quand ils existent, des lignes nommées pour le reste ── */
     function brief(){
       const lines=[],out={artist_choice:data.artist_choice};
@@ -596,6 +610,7 @@ const TOTEHM_ORDER=(()=>{
       add('Colours',said('palette'));add('Needed by',said('date'));
       if(town().length>1)Object.assign(out,{city:town().slice(0,120),country:(data.country||UNKNOWN).slice(0,120)});
       if(data.artist_choice==='known')out.artist=text('artist').slice(0,200);
+      if(calls()&&data.call!==false)out.call=true;
       add('Plaque',plaqueText());add('Idea',text('idea'));
       out[luxury?'preferences':'brief']=lines.join('\n').slice(0,1800);
       return out;
@@ -661,7 +676,8 @@ const TOTEHM_ORDER=(()=>{
       P.review.querySelector('[data-within]').replaceChildren(...reach().filter(n=>!n.firm).map(n=>Object.assign(document.createElement('p'),{textContent:n.text})));
       note.replaceChildren();
       const see=P.review.querySelector('[data-see-requests]');see.hidden=true;
-      rights();
+      rights();call();
+      if(!ready)sb.rpc('gallery_ready').then(({data:open})=>{if(open===true){ready=true;call();}},()=>{});
       if(uid)mine().then(rows=>{const now=rows.find(r=>open.has(r.status));if(run!==reviewRun||!now)return;
         note.textContent=(now.creation_name||'A request')+(now.status==='deposit'?' waits for its deposit. This request replaces it.':' is already in progress. One request at a time.');see.hidden=false;},()=>{});
     }
@@ -684,7 +700,7 @@ const TOTEHM_ORDER=(()=>{
       const valid=()=>uid===startUid&&version===revision;
       /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My TOTEHM Cards quand le paiement est fermé. */
       const done=async(id,cents)=>{
-        const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):''};let to=null;
+        const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):'',to:body.call?every():''};let to=null;
         if(id){
           note.textContent='Opening the payment…';
           const paid=await within(sb.functions.invoke('totehmization-checkout',{body:{action:'deposit',request_id:id}}),30000).catch(error=>({error}));

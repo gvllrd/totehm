@@ -1,6 +1,6 @@
 // totehm.space : les deux parcours de bout en bout, du choix du mode à My TOTEHM Cards, avec leurs refus et leurs pannes.
 // Scénarios A (Luxury), B (Artworks), C (Discover) et D (changement de mode), à toutes les largeurs.
-// LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|K|D|E|F|G|H|L|N|P|R|S|T|V|W|X]
+// LANCER : node space_request.mjs [dossier de captures] [A|B|M|C|K|D|E|F|G|H|L|N|P|Q|R|S|T|V|W|X]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, page, USER } from './harness.mjs';
@@ -614,6 +614,29 @@ Object.assign(suites, {
       await done(app, 'V · ' + kind + ' : « ' + typed + ' » suffit, le dossier dit ' + city + ', ' + country);
     }
   },
+  /* Q — L'appel d'offres : le récapitulatif dit à qui la demande part et ce qui s'y lit, une touche la retient. Fermé côté serveur, ou l'artiste nommé, il n'en dit rien */
+  async Q(size) {
+    for (const [kind, who, how, sends, ready] of [['artwork', 'every gallery in Lisbon', /then create your piece or propose one they already have\./, true, true], ['luxury', 'every tattoo studio in Lisbon', /then propose their hand and their price\./, false, true], ['luxury', 'every tattoo studio in Lisbon', null, false, false]]) {
+      const app = await open(size, { rpc:{ gallery_ready:ready } }), { pg } = app, call = live(pg).locator('[data-call]:visible');
+      await walk(app, kind, 'artist'); await field(pg, 'place').fill('Lisbon'); await next(pg); if (kind === 'artwork') { await at(pg, 'place'); await next(pg); }
+      await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('call'); await live(pg).getByText('0.call is available.').waitFor(); await next(pg); await at(pg, 'review');
+      await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor();
+      if (!ready) { assert(app.log.rpc.some(c => c.name === 'gallery_ready')); assert.equal(await call.count(), 0, 'le chemin fermé ne se promet pas'); }
+      else {
+        await call.getByRole('heading', { name:'Sent to ' + who }).waitFor(); assert.match(await call.locator('p').innerText(), how); assert.match(await call.locator('p').innerText(), /^They read your words, your photos, your city and your budget,[\s\S]+They never read your name\.$/);
+        const ask = call.getByRole('switch', { name:'Ask them' }); assert.equal(await ask.getAttribute('aria-checked'), 'true'); await steady(app, 'appel ' + kind); await call.scrollIntoViewIfNeeded(); await app.shot('appel_' + kind);
+        if (!sends) { const whole = await pg.evaluate(() => document.querySelector('.is-detailed') !== null); await ask.click(); assert.deepEqual([await ask.getAttribute('aria-checked'), await pg.evaluate(() => document.querySelector('.is-detailed') !== null)], ['false', whole], 'cette touche ne change que l’appel'); }
+      }
+      await send(pg); await at(pg, 'out');
+      assert.equal(app.sent()[0].p_brief.call, sends ? true : undefined);
+      await pg.locator('#sent-say', { hasText:'It leaves for ' + (sends ? who : 'the atelier') + ' with its deposit, €' + (kind === 'artwork' ? 150 : 50) + '. The deposit comes off the final price.' }).waitFor();
+      await done(app, 'Q · ' + kind + (sends ? ' : la demande part à ' + who : ready ? ' : retenue d’une touche' : ' : chemin fermé, rien ne s’affiche'));
+    }
+    const app = await open(size, { rpc:{ gallery_ready:true } }), { pg } = app;
+    await walk(app, 'artwork', 'artist'); await detail(pg); await choose(pg, 'known'); await field(pg, 'artist').fill('Emmanuelle Levesque'); await field(pg, 'place').fill('Lisbon'); await next(pg); await at(pg, 'place'); await next(pg); await at(pg, 'name');
+    await live(pg).locator('[name=signature]:visible').fill('known'); await live(pg).getByText('0.known is available.').waitFor(); await next(pg); await at(pg, 'review'); await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor();
+    assert.equal(await live(pg).locator('[data-call]:visible').count(), 0); await send(pg); await at(pg, 'out'); assert.equal(app.sent()[0].p_brief.call, undefined); await done(app, 'Q · un artiste nommé : la demande va à lui, à personne d’autre');
+  },
   /* R — My TOTEHM Cards : devis, paiement, annulation, et l'encadré retourné à la main */
   async R(size) {
     const quote = { artistic_cents:100000, support_cents:20000, total_cents:120000, terms:'Six weeks.' }, seen = [];
@@ -637,7 +660,7 @@ Object.assign(suites, {
 });
 const failed = [];
 try {
-  for (const [name, sizes] of Object.entries({ A:SIZES, B:SIZES, M:[[390, 844]], C:SIZES, K:[[320, 568], [390, 844], [768, 1024], [1366, 768]], D:[[320, 568], [390, 844], [1366, 768]], E:[[390, 844], [1366, 768]], F:[[390, 844]], G:[[390, 844]], P:[[320, 568], [390, 844], [1366, 768]], H:[[390, 844]], L:[[320, 568], [390, 844], [1366, 768]], N:[[320, 568], [390, 844], [1366, 768]], T:[[320, 568], [390, 844], [1366, 768]], S:[[390, 844]], V:[[320, 568], [390, 844]], W:[[320, 568], [390, 844], [1366, 768]], X:[[320, 568], [390, 844], [1366, 768]], R:[[390, 844], [1366, 768]] })) {
+  for (const [name, sizes] of Object.entries({ A:SIZES, B:SIZES, M:[[390, 844]], C:SIZES, K:[[320, 568], [390, 844], [768, 1024], [1366, 768]], D:[[320, 568], [390, 844], [1366, 768]], E:[[390, 844], [1366, 768]], F:[[390, 844]], G:[[390, 844]], Q:[[320, 568], [390, 844], [1366, 768]], P:[[320, 568], [390, 844], [1366, 768]], H:[[390, 844]], L:[[320, 568], [390, 844], [1366, 768]], N:[[320, 568], [390, 844], [1366, 768]], T:[[320, 568], [390, 844], [1366, 768]], S:[[390, 844]], V:[[320, 568], [390, 844]], W:[[320, 568], [390, 844], [1366, 768]], X:[[320, 568], [390, 844], [1366, 768]], R:[[390, 844], [1366, 768]] })) {
     if (only && !only.includes(name)) continue;
     await Promise.all(sizes.map(size => suites[name](size).catch(error => { failed.push(name + size[0]); console.log(`FAIL ${name} ${size[0]}px : ${String(error?.stack || error).slice(0, 900)}`); })));
   }

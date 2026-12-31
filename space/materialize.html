@@ -1052,11 +1052,13 @@ body .outils .k2:not(.k2-x){--key-color:var(--blue)}
 .ask dl div{display:flex;justify-content:space-between;gap:16px;margin:6px 0}
 .ask dd{margin:0;text-align:right}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;row-gap:14px}
-/* Les propositions des galeries, l'une sous l'autre, séparées d'un filet. */
+/* Les propositions des galeries et des salons, l'une sous l'autre, séparées d'un filet. */
 .galleries,.galleries article{margin-top:16px;padding-top:15px;border-top:1px solid var(--ligne)}
 .ask .galleries p{margin:0}
 .galleries h4,.galleries h5{margin:0 0 3px;font:400 18px/1.3 var(--say);color:#fff}
 .galleries small{display:block;font-size:14px;color:#a3a3ad}
+.galleries img{display:block;width:100%;max-height:380px;margin:12px 0 4px;object-fit:contain;object-position:0 0;border-radius:3px}
+.galleries img[hidden]{display:none}
 .action{min-height:44px}
 .action.is-main{--key-color:var(--blue)}
 .action:is([data-art-action=cancel],[data-art-action^=withdraw],[data-art-action^=close]){--key-color:var(--rep)}
@@ -1764,7 +1766,8 @@ const TOTEHM_ORDER=(()=>{
         <label>Height<input type="range" data-key="plaque_height" name="plaque_height" min="${high[0]}" max="${high[1]}" step="1" aria-label="Plaque height in millimetres"></label></div>
       <p class="hint">Engraved twice: on the plaque, and in the web. Tap to write<span data-more>, pull the edges to size it</span>.</p>`;
     P.review.innerHTML=`<form novalidate><h2>Your request</h2>${SOIN}<div class="atelier-report"></div>
-      <div class="freedom"><h3>An artistic interpretation</h3><p>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p>
+      <div class="freedom"><div data-call hidden><h3></h3><p></p><button type="button" class="soin side" role="switch" aria-label="Ask them"><span>Not now</span><i aria-hidden="true"></i><span>Ask them</span></button></div>
+        <h3>An artistic interpretation</h3><p>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p>
         <div data-more><h3>Within reach</h3><div data-within></div><p>If the size, the date or the budget cannot be met, you receive another proposal. You approve the quote before work begins.</p></div>
         <h3 data-deposit-title></h3><p>10% of your budget. It comes off the final price. If the artist says no, or you refuse the quote, it comes back in full.</p></div>
       <div class="due" data-due><a href="${PAPER_PAGE}?for=${kind}" aria-label="TOTEHM Paper">${TOTEHM_ART.paper()}</a><p></p></div>
@@ -2173,6 +2176,19 @@ const TOTEHM_ORDER=(()=>{
       return missing?missing[0]:'';
     }
 
+    /* ── L'APPEL D'OFFRES : la demande part d'elle-même à toutes les galeries de la ville, ou à tous ses salons de tatouage. La page le
+       dit avant l'envoi, une touche la retient. Rien ne s'affiche tant que le serveur n'a pas ouvert ce chemin. ── */
+    const called=P.review.querySelector('[data-call]'),ask=called.querySelector('button');let ready=false;
+    const calls=()=>ready&&data.artist_choice!=='known'&&town().length>1;
+    const every=()=>'every '+(luxury?'tattoo studio':'gallery')+' in '+town();
+    function call(){
+      const way={'Created for me':'create your piece','Found for me':'propose one they already have'}[data.way]||'create your piece or propose one they already have';
+      called.hidden=!calls();ask.setAttribute('aria-checked',String(data.call!==false));
+      called.querySelector('h3').textContent='Sent to '+every();
+      called.querySelector('p').textContent='They read your words, your photos, your city and your budget, then '+(luxury?'propose their hand and their price':way)+'. You choose. They never read your name.';
+    }
+    ask.onclick=()=>{data.call=data.call===false;call();touch();};
+
     /* ── CE QUE LIT L'ATELIER : les champs du dossier quand ils existent, des lignes nommées pour le reste ── */
     function brief(){
       const lines=[],out={artist_choice:data.artist_choice};
@@ -2190,6 +2206,7 @@ const TOTEHM_ORDER=(()=>{
       add('Colours',said('palette'));add('Needed by',said('date'));
       if(town().length>1)Object.assign(out,{city:town().slice(0,120),country:(data.country||UNKNOWN).slice(0,120)});
       if(data.artist_choice==='known')out.artist=text('artist').slice(0,200);
+      if(calls()&&data.call!==false)out.call=true;
       add('Plaque',plaqueText());add('Idea',text('idea'));
       out[luxury?'preferences':'brief']=lines.join('\n').slice(0,1800);
       return out;
@@ -2255,7 +2272,8 @@ const TOTEHM_ORDER=(()=>{
       P.review.querySelector('[data-within]').replaceChildren(...reach().filter(n=>!n.firm).map(n=>Object.assign(document.createElement('p'),{textContent:n.text})));
       note.replaceChildren();
       const see=P.review.querySelector('[data-see-requests]');see.hidden=true;
-      rights();
+      rights();call();
+      if(!ready)sb.rpc('gallery_ready').then(({data:open})=>{if(open===true){ready=true;call();}},()=>{});
       if(uid)mine().then(rows=>{const now=rows.find(r=>open.has(r.status));if(run!==reviewRun||!now)return;
         note.textContent=(now.creation_name||'A request')+(now.status==='deposit'?' waits for its deposit. This request replaces it.':' is already in progress. One request at a time.');see.hidden=false;},()=>{});
     }
@@ -2278,7 +2296,7 @@ const TOTEHM_ORDER=(()=>{
       const valid=()=>uid===startUid&&version===revision;
       /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My TOTEHM Cards quand le paiement est fermé. */
       const done=async(id,cents)=>{
-        const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):''};let to=null;
+        const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):'',to:body.call?every():''};let to=null;
         if(id){
           note.textContent='Opening the payment…';
           const paid=await within(sb.functions.invoke('totehmization-checkout',{body:{action:'deposit',request_id:id}}),30000).catch(error=>({error}));
@@ -3441,7 +3459,7 @@ const orders=Object.fromEntries(['artwork','luxury'].map(k=>[k,TOTEHM_ORDER.moun
     out.querySelector('.sent-name').textContent=sent.name;
     /* Écrite, pas encore payée : la page ne dit jamais « dans l'atelier » avant l'acompte. */
     $('sent-title').textContent=sent.deposit?'Your request is written.':'Your request is in the atelier.';
-    $('sent-say').textContent=sent.deposit?'It leaves for the atelier with its deposit, '+sent.deposit+'. It comes off the final price.':'TOTEHM reviews it, then sends your quote. You approve it before work begins. The rest is the artist’s surprise.';
+    $('sent-say').textContent=sent.deposit?'It leaves for '+(sent.to||'the atelier')+' with its deposit, '+sent.deposit+'. The deposit comes off the final price.':'TOTEHM reviews it, then sends your quote. You approve it before work begins. The rest is the artist’s surprise.';
     arrived(k);
   }
 })]));
@@ -3848,22 +3866,26 @@ const requests=(()=>{
     for(const long of [b.preferences,b.brief])if(long)out.push(long);
     return out.join('\n');
   }
-  /* Le membre ouvre ses mots aux galeries, lit leurs propositions, en choisit une. Le serveur n'en dit rien tant que ce chemin est fermé : la page non plus. */
+  /* L'APPEL D'OFFRES : les mots partent à toutes les galeries de la ville, ou à tous ses salons de tatouage. Le membre lit leurs propositions,
+     en choisit une, ou referme tout. Le serveur n'en dit rien tant que ce chemin est fermé : la page non plus. */
+  const houses=r=>r.kind==='luxury'?['tattoo studio','tattoo studios','studio']:['gallery','galleries','gallery'];
+  const everyone=r=>'every '+houses(r)[0]+' in '+(r.brief?.city||'your city');
   function galleries(request){
-    const g=request.galleries,chosen=g?.offers.some(o=>o.chosen);
+    const g=request.galleries,chosen=g?.offers.some(o=>o.chosen),[one,many,house]=houses(request);
     if(!g||!g.open&&!chosen)return '';
-    const words=!g.shared_at?'They can read your words, then propose an artist, a price and a time. They also read your intentions, your brief, your city, your budget and your photos. Never your name.'
-      :chosen?'You chose this proposal. We prepare the quote with the gallery.'
+    const words=!g.shared_at?'They read your words, your photos, your city and your budget, then '+(request.kind==='luxury'?'propose their hand and their price':'create your piece or propose one they already have')+'. They never read your name.'
+      :chosen?'You chose this proposal. We prepare the quote with the '+house+'.'
       :g.offers.length?'Choose a proposal and its artist reads your words, your brief and your photos. You pay nothing until you accept a quote.'
       :!g.on?'They are not reading requests for now. Yours stays with the atelier.'
-      :g.reading?(g.reading===1?'One gallery is':g.reading+' galleries are')+' reading your words. Every proposal appears here.':'Your words are open to them. Every proposal appears here.';
+      :g.asked?(g.asked===1?'One '+one+' has':g.asked+' '+many+' have')+' your words. Every proposal appears here.':'Your words leave for '+everyone(request)+'. Every proposal appears here.';
     const wanted=request.brief?.dimensions,row=(label,value,asked)=>value?'<div><dt>'+label+'</dt><dd>'+escapeText(value)+(asked?'<small>You asked for '+escapeText(asked)+'</small>':'')+'</dd></div>':'';
-    return '<section class="galleries"><h4>Galleries</h4><p>'+words+'</p>'+g.offers.map(o=>'<article><h5>'+escapeText([o.gallery,o.city].filter(Boolean).join(', '))+'</h5><dl>'
-        +row('Artist',o.artist)+row('Price',amount(o.budget_cents),!chosen&&o.budget_cents!==request.budget_cents&&amount(request.budget_cents))
+    return '<section class="galleries"><h4>'+many[0].toUpperCase()+many.slice(1)+'</h4><p>'+escapeText(words)+'</p>'+g.offers.map(o=>'<article><h5>'+escapeText([o.gallery,o.city].filter(Boolean).join(', '))+'</h5>'
+        +(o.photo?'<img data-work="'+escapeText(o.photo)+'" alt="'+escapeText(o.work||'A picture from '+o.gallery)+'" hidden>':'')+'<dl>'
+        +row('Piece',o.work)+row('Artist',o.artist)+row('Price',amount(o.budget_cents),!chosen&&o.budget_cents!==request.budget_cents&&amount(request.budget_cents))
         +row('Size',o.dimensions,wanted&&o.dimensions&&o.dimensions!==wanted.replace(/\s+/g,' ').trim()&&wanted)+row('Time',o.weeks+(o.weeks===1?' week':' weeks'))+'</dl>'
         +(o.note?'<p class="says">'+escapeText(o.note)+'</p>':'')
         +(g.open?'<div class="actions"><button type="button" class="action is-main" data-art-action="choose_gallery" data-offer="'+o.id+'" aria-label="'+escapeText('Choose the proposal of '+o.gallery)+'">Choose this proposal</button></div>':'')+'</article>').join('')
-      +'<div class="actions">'+(g.shared_at?button('close_galleries','Close my words to galleries'):button('open_galleries','Open my words to galleries',' is-main'))+'</div></section>';
+      +'<div class="actions">'+(g.shared_at?button('close_galleries','Close my words'):button('open_galleries',escapeText('Ask '+everyone(request)),' is-main'))+'</div></section>';
   }
 
   /* ── LE DOSSIER D'UNE DEMANDE ── */
@@ -3970,6 +3992,7 @@ const requests=(()=>{
     for(const b of list){const r=b.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)continue;
       b.animate([{translate:(x-r.left-r.width/2)+'px '+(y-r.top-r.height/2)+'px',scale:.42,opacity:0},{opacity:1,offset:.3},{translate:'0px 0px',scale:1,opacity:1}],{duration:620,delay:i++*46,easing:'cubic-bezier(.2,.72,.18,1)',fill:'backwards'});}
   }
+  const works=new Map();   // l'image d'une proposition : une seule adresse signée, même quand le dossier se relit
   const item=id=>items().find(x=>x.id===id),paperOf=id=>sheet.querySelector('.tcf[data-id="'+CSS.escape(id)+'"]');
   function show(id){
     const x=item(id);if(!x||working)return;
@@ -3978,7 +4001,12 @@ const requests=(()=>{
   }
   /* Le panneau et les outils disent toujours l'état d'aujourd'hui, même quand la Card reste ouverte. */
   function lay(x){
-    if(x.request){panel.dataset.id=x.request.id;panel.innerHTML=dossier(x.request);}
+    if(x.request){
+      panel.dataset.id=x.request.id;panel.innerHTML=dossier(x.request);
+      for(const img of panel.querySelectorAll('[data-work]')){const path=img.dataset.work;
+        if(!works.has(path))works.set(path,sign('creation-originals',path));
+        works.get(path).then(src=>{if(src){img.onerror=()=>img.remove();img.src=src;img.hidden=false;}});}
+    }
     if(x.card)equip(x.card);
   }
   const say=text=>{const at=held&&(panel.isConnected?panel:tools).querySelector('[data-said]');if(at)at.textContent=text;else status.textContent=text;};
@@ -4060,9 +4088,9 @@ const requests=(()=>{
       const {data,error}=await (offer?sb.rpc('gallery_choose',{p_offer:offer.id}):sb.rpc('gallery_share',{p_request:request.id,p_on:action==='open_galleries'}));
       if(n!==seq||uid!==me) return;
       note=data?.error==='paper_required'?'Confirm your Paper access before continuing.'
-        :data?.error==='not_open'?(offer?'This proposal is closed. Read the others below.':'This request is no longer open to galleries.')
+        :data?.error==='not_open'?(offer?'This proposal is closed. Read the others below.':'This request is no longer open to proposals.')
         :error||data?.error?'The request could not be updated. Try again.'
-        :offer?'You chose '+offer.artist+'. We prepare the quote with '+offer.gallery+'.':action==='open_galleries'?'Your words are open to galleries.':'Your words are closed to galleries.';
+        :offer?'You chose '+offer.artist+'. We prepare the quote with '+offer.gallery+'.':action==='open_galleries'?'Your words leave for '+everyone(request)+'.':'Your words are closed.';
     }else{
       const {data,error}=await sb.rpc('totehmization_action',{
         p_id:request.id,p_action:action,p_details:action==='accept_quote'?{quote:request.quote}:{}
