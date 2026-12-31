@@ -38,7 +38,7 @@ async function imageURL(s){
 function page(res, s, id, hasImage){
   const target = s ? '/?spot=' + encodeURIComponent(id) : '/';
   const title = s ? s.habit : 'TOTEHM.SPACE';
-  const desc = s ? [s.creator && 'by ' + s.creator, s.city, 'a strategic habit, lived'].filter(Boolean).join(' · ') : 'Strategic habits, lived. No selfie, no music: the place and its sound.';
+  const desc = s ? [s.creator && 'by ' + s.creator, s.city, 'a Strategic Action, lived'].filter(Boolean).join(' · ') : 'Strategic Actions, lived. No selfie: the place and its sound.';
   const img = s && hasImage ? SITE + '/s/' + id + '/i' : SITE + '/assets/img/totehm_logo.png';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');

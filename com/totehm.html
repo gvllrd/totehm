@@ -6921,7 +6921,7 @@ let MEMBERS0=(()=>{ try{ const u=new URLSearchParams(location.search); if(!u.has
 /* ══ 18/11 · LE FIGHER CLUB, LU AU SERVEUR ══ Wah : « la recherche est accessible seulement aux membres du figher.club ».
    Membre du Club = un TOTEHM avec une Habit, un objectif, une répulsion : c'est le serveur qui le dit (`figher_access().member`,
    la règle `_figher`), la page ne fait que le relire — à l'entrée d'un compte, au retour d'onglet, et à chaque refus. */
-const HORS_CLUB='Search is for Figher Club members: a TOTEHM with a Habit and a dated objective.';
+const HORS_CLUB='Search is for Figher Club members: a TOTEHM with an Action and a dated objective.';
 const CLUB={uid:null, member:false, t:0, seq:0};
 async function lireClub(force){
   if(!me){ CLUB.uid=null; CLUB.member=false; CLUB.seq++; return false; }
