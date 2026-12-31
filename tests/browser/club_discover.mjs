@@ -1,4 +1,4 @@
-// CLUB — le front de figher.club : « Don't stay in your place », puis Intentional Action, Time, Place, People, une seule Terre (moteur `tools/discover.*`
+// CLUB — le front de figher.club : Strategic and Intentional Action · Time · Place · People en grand et le voyage, puis un mot par écran, une seule Terre (moteur `tools/discover.*`
 // copié). Il accueille chaque visite sans compte, puis START l'ouvre. Base simulée. LANCER : node club_discover.mjs
 import {launch,page,ok} from './harness.mjs';
 const browser=await launch();const origin='https://www.figher.club';
@@ -27,11 +27,13 @@ try{
   await pg.waitForFunction(()=>document.querySelector('#cd .dc-h').textContent.endsWith('in your place.'));   /* le titre s'écrit lettre à lettre */
   let d=await E(pg);
   const v=await pg.evaluate(()=>{const h=document.getElementById('cd'),r=h.getBoundingClientRect();return {plein:r.width===innerWidth&&r.height===innerHeight,fond:getComputedStyle(h).backgroundColor,
-    titres:[...h.querySelectorAll('.dc-s')].map(s=>[s.querySelector('.dc-h').textContent.replace('stayin','stay in').trim(),s.querySelector('.dc-p').textContent.trim()].join(' '))};});
+    titres:[...h.querySelectorAll('.dc-s')].map(s=>[s.querySelector('.dc-h').textContent.trim(),s.querySelector('.dc-p').textContent.trim()].join(' '))};});
   ok(d.ouvert&&d.n===5&&v.plein&&v.fond==='rgb(0, 0, 0)',nom+' · cinq écrans noirs, plein écran');
-  ok(v.titres.map(t=>t.slice(0,18)).join('|')==='Don’t stay in your|Intentional Action|Time. Now, or when|Place. Every place|People. They live ',nom+' · ne pas rester en place, puis les quatre mots → '+v.titres.join(' / '));
+  ok(v.titres.map(t=>t.slice(0,18)).join('|')==='Don’t stay in your|Strategic and Inte|Time. Now, or when|Place. Every place|People. In a good ',nom+' · ne pas rester en place, puis les quatre mots → '+v.titres.join(' / '));
   const quatre=()=>pg.locator('.cd-quatre button').evaluateAll(l=>l.map(b=>[b.textContent,b.className,+getComputedStyle(b).opacity,b.getBoundingClientRect().left>=0&&b.getBoundingClientRect().right<=innerWidth]));
-  ok(JSON.stringify(await quatre())===JSON.stringify(['Intentional Action','Time','Place','People'].map(m=>[m,'',1,true])),nom+' · les quatre mots sont là dès l’arrivée, tous allumés');
+  const corps=()=>pg.locator('.cd-quatre').evaluate(n=>({px:parseFloat(getComputedStyle(n).fontSize),titre:parseFloat(getComputedStyle(document.querySelector('#cd .dc-s.is-on .dc-h')).fontSize)}));
+  const c0=await corps();
+  ok(JSON.stringify(await quatre())===JSON.stringify(['Strategic and Intentional Action','Time','Place','People'].map(m=>[m,'',1,true]))&&c0.px>c0.titre,nom+' · les quatre mots sont le titre de l’arrivée, tous allumés, plus grands que la phrase → '+JSON.stringify(c0));
   ok(d.porte===(session?'Find my Spot':'Connect with my TOTEHM'),nom+' · la porte sous chaque écran : « '+d.porte+' »');
   await pg.waitForFunction(()=>getComputedStyle(document.getElementById('cd-cta'),'::before').clipPath.startsWith('path(evenodd,'));
   ok(await pg.locator('#cd-cta').evaluate(b=>{
@@ -43,7 +45,7 @@ try{
   const p0=await peau();
   await pg.keyboard.press('ArrowDown');await pg.waitForTimeout(1500);
   ok(await pg.locator('#cd-box .habit .v-name').isVisible()&&await pg.locator('#cd-box .v-name').textContent()==='Run at sunrise'
-    &&(await quatre()).filter(m=>m[1]==='is-on').map(m=>m[0]).join()==='Intentional Action',nom+' · ↓ : l’Action est une box native, son mot reste allumé');
+    &&(await quatre()).filter(m=>m[1]==='is-on').map(m=>m[0]).join()==='Strategic and Intentional Action'&&(await quatre()).every(m=>m[3])&&(await corps()).px<c0.px,nom+' · ↓ : les mots se rangent en haut, l’Action est une box native, son mot reste allumé');
   await pg.locator('.cd-quatre button',{hasText:'Time'}).click();await pg.waitForTimeout(2300);
   const p1=await peau(), ici=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit'}), h=await pg.locator('.dc-o[data-o="2"] .cd-coord').textContent();
   ok((await E(pg)).i===2&&p0.n>40&&p1.n>20&&p0.s!==p1.s&&[0,6e4].some(d=>h==='Lisbon   '+ici.format(new Date(Date.now()-d))),nom+' · Time : le mot mène à la Terre d’en ce moment et à l’heure de la ville → '+h);

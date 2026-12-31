@@ -11,7 +11,7 @@ const browser=await launch();
 const photo=await readFile(new URL('../../com/assets/discover/lisbon-1.webp',import.meta.url));
 const cadres=[['ordinateur',1280,800,false],['mobile',390,844,true],['paysage',667,375,true],['compact',320,568,true]];
 const site={com:'https://www.totehm.com',club:'https://www.figher.club'};
-const cap='#cap-row > button';
+const cap='#cap-row > button:not([hidden])';
 const fixe=p=>p.waitForFunction(()=>window.__totehm_lv().vue==='d'&&!window.__totehm_lv().bouge
   &&['left','top'].every(k=>Math.abs(document.getElementById('lv-d').getBoundingClientRect()[k])<.05));
 const proche=(a,b)=>Math.abs(a-b)<1;

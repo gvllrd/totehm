@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#000000">
 <title>Figher Club</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Intentional Action, Time, Place, People. Don't stay in your place: another one every day, with the best people.">
+<meta name="description" content="Strategic and Intentional Action, Time, Place, People. Don't stay in your place: try other places, with a good energy.">
 <script>
 /* ══ LA POSITION DES SPOTS — tools/spot_location.js ══ */
 function creerLocalisation(){
@@ -357,7 +357,7 @@ body.rdr-grid::after{opacity:1}
 .ns-in::placeholder{color:#85858e}
 .ns-in:focus{background:#0e0e11;box-shadow:var(--trou-on)}
 .ns-min{width:92px}
-.ns-place{width:100%;resize:none}
+.ns-place,.ns-lien{width:100%;resize:none}
 .ns-mot{width:100%;resize:vertical;cursor:text;line-height:1.45;font-family:var(--q);
   white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;text-overflow:clip}
 .ns-note:empty{display:none}
@@ -534,12 +534,19 @@ a.sd-tag{color:#fff}
 @media(hover:hover){.spot-loupe:hover{color:#fff}}
 /* LE SON D'UN SPOT : quatre barres qui battent, et le nom de ce qui y passe. */
 .son{display:inline-flex;align-items:center;gap:8px}
+button.son{border:0;padding:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+button.son[aria-expanded=false] rect{animation-play-state:paused}   /* les barres battent quand il joue */
+.sd-row+.mus{width:auto;margin:6px -24px 0 0}
 .son svg{width:14px;height:12px;flex:none;fill:currentColor;overflow:visible}
 .son rect{transform-box:fill-box;transform-origin:50% 100%;animation:son-bat .9s ease-in-out infinite alternate}
 .son rect:nth-child(2){animation-duration:.62s}.son rect:nth-child(3){animation-duration:1.1s}.son rect:nth-child(4){animation-duration:.74s}
 @keyframes son-bat{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.son rect{animation:none}}
 /* ══ fin LES TOUCHES D'UN SPOT ══ */
+/* ══ LA MUSIQUE D'UNE INTENTION — tools/musique.css ══ Le lecteur de la plateforme, dans l'hôte que la page dessine (`tools/musique.js`). */
+.mus{display:block;width:100%;overflow:hidden;background:#000}
+.mus iframe{display:block;width:100%;border:0}
+/* ══ fin LA MUSIQUE D'UNE INTENTION (css) ══ */
 /* Une tuile ouvre le flux vertical, à la hauteur de son spot. */
 #detail{position:fixed;inset:0;z-index:110;background:#000;visibility:hidden;transform:translateY(104%);
   transition:transform .32s var(--ease),visibility 0s .32s;overflow:hidden}
@@ -569,6 +576,22 @@ a.sd-tag{color:#fff}
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.06em}
 .dt-ou{margin:-4px 0 4px;font:400 15px/1.4 var(--say);color:#d0d0d8}
 .dt-son{margin:-6px 0 4px;color:#fff;font:400 16px/1.3 var(--say)}
+/* LA MUSIQUE DU LIEU (`AIR`) : la touche qui l'appelle ; le lecteur s'ouvre dessous, à la place de la box sur un écran bas. */
+.dt-air{width:100%;display:flex;flex-direction:column;gap:6px;margin:-8px 0 2px}
+.dt-airl{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+.dt-airl button{min-height:44px;margin:0;padding:0;border:0;background:none;color:#a3a3ad;font:400 15px/1.2 var(--say);text-align:left;cursor:pointer}
+.dt-airl button:is(.dt-son,[aria-pressed=true]){color:#fff}.dt-airl [data-air-change]{margin-left:auto}
+.dt-airl .dt-son{display:inline-flex;align-items:center;gap:12px;font-size:16px}
+.dt-son .k2{--k2-d:36px;--key-color:var(--blue,#36498c)}.dt-son[aria-busy=true]{opacity:.6}
+:is(.dt-son,.dt-lien) .plein{fill:currentColor;stroke:none}
+.dt-son[aria-expanded=false] rect{animation-play-state:paused}
+.dt-lien{display:flex;align-items:center;gap:10px;margin:0}.dt-lien input{flex:1;min-width:0;min-height:46px;padding:0 15px;border-radius:var(--r)}
+.dt-lien .k2{--k2-d:44px;--key-color:var(--blue,#36498c)}
+.dt-air .note:empty{display:none}
+.dt-airl button:focus-visible{outline:1px solid #fff;outline-offset:3px;border-radius:12px}
+@media(max-height:720px){.dt-lieu:has([data-air-qui]) .habit{display:none}}
+@media(max-height:600px){.dt-lieu:has([data-air-qui]) .dt-ou{display:none}}
+@media(max-height:520px) and (orientation:landscape){.dt-lieu:has([data-air-qui]) .dt-qui{display:none}.dt-air .mus{max-width:300px}}
 .dt-lieu .habit{width:100%;margin:0}
 .dt-lieu .btn{margin-top:4px;min-width:148px}
 body:not(.media-nu) .dt-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
@@ -892,16 +915,24 @@ body.rdr-grid #terms{opacity:0;visibility:hidden;pointer-events:none;transition:
   text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000,0 0 14px #000,0 0 20px #000}
 #cd .cd-coord.is-on{opacity:1}
 #cd .cd-coord .son{display:flex;justify-content:center;margin-top:10px;font:400 17px/1.2 var(--say);letter-spacing:0;color:#fff}
-/* LES QUATRE MOTS : le Club entier, toujours sous les yeux. Tous allumés à l'arrivée ; ensuite, celui qu'on regarde. */
-#cd .cd-quatre{position:absolute;top:calc(58px + var(--top));left:50%;transform:translateX(-50%);z-index:3;display:flex;white-space:nowrap}
-#cd .cd-quatre button{min-height:44px;padding:0 clamp(7px,2.4vw,16px);background:none;border:0;cursor:pointer;color:#fff;font:400 clamp(14px,4vw,17px)/1.2 var(--say);opacity:.42;transition:opacity .3s ease}
-#cd .cd-quatre button:is(.is-on,:hover,:focus-visible),#cd[data-i="0"] .cd-quatre button{opacity:1}
+/* LES QUATRE MOTS, « le front du front » (Wah, 31/12) : à l'arrivée ils sont le titre, tous allumés ; on avance, ils montent se
+   ranger en haut (`ranger`) et celui qu'on regarde reste allumé. */
+#cd .cd-quatre{position:absolute;top:calc(58px + var(--top));left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;white-space:nowrap;
+  font:400 clamp(12.5px,3.7vw,17px)/1.2 var(--say);pointer-events:none}
+#cd .cd-quatre button{min-height:44px;padding:0 .46em;background:none;border:0;cursor:pointer;color:#fff;font:inherit;opacity:.42;transition:opacity .3s ease;pointer-events:auto}
+#cd .cd-quatre span{display:block;transform-origin:0 0}
+#cd.is-front .cd-quatre{top:calc(62px + var(--top));font-size:clamp(20px,6.5vw,46px)}
+#cd .cd-quatre button:is(.is-on,:hover,:focus-visible),#cd.is-front .cd-quatre button{opacity:1}
+#cd .cd-front{--dc-ill-h:clamp(112px,min(40dvh,100dvh - 476px),460px);padding-top:74px}
+#cd .cd-front .cd-title{order:1}#cd .cd-front .cd-copy{order:2;margin-top:-12px}
+@media(max-width:699px){#cd.is-front .cd-quatre button:first-child{flex:0 0 100%}}
+@media(min-width:700px){#cd.is-front .cd-quatre{top:calc(70px + var(--top));font-size:clamp(26px,3.5vw,54px)}#cd.is-front .cd-quatre button{padding:0 .5em}}
 #cd .cd-box{width:max(100%,236px);max-width:300px;margin:auto;position:relative;left:50%;translate:-50% 0}
 #cd .cd-box .habit{margin:0;box-shadow:0 26px 60px -18px #8f9ad699}
 @media(max-width:600px){#cd .cd-copy{max-width:325px}}
 @media(max-height:700px){#cd{--dc-ill-h:clamp(118px,27dvh,186px)}}
-@media(max-height:570px){#cd{--dc-ill-h:clamp(96px,23dvh,132px)}#cd .cd-mark{display:none}#cd .cd-quatre{top:calc(46px + var(--top))}}
-@media(max-height:570px) and (min-width:500px){#cd .cd-quatre{top:calc(4px + var(--top))}}
+@media(max-height:570px){#cd{--dc-ill-h:clamp(96px,23dvh,132px)}#cd .cd-mark{display:none}#cd .cd-quatre,#cd.is-front .cd-quatre{top:calc(46px + var(--top))}}
+@media(max-height:570px) and (min-width:500px){#cd .cd-quatre,#cd.is-front .cd-quatre{top:calc(4px + var(--top))}#cd.is-front .cd-quatre{font-size:clamp(17px,2.9vw,26px)}#cd .cd-front{padding-top:0}}
 @media(prefers-reduced-motion:reduce){#cd :is(.cd-coord,.cd-quatre button){transition:none!important}}
 /* ══ LES TOUCHES DE MANETTE — copié de tools/ps2.css dans chaque page (jamais importé) ══
    La manette est l'objet de référence de toute l'interface : on navigue au MANCHE, on ferme et on commande à la TOUCHE.
@@ -1329,6 +1360,7 @@ div:not(:has(> :not(br,wbr))):hover,
 .spot-loupe:hover,
 #detail .dt-qui .by:hover,
 .dt-ou:hover,
+.dt-airl button:hover,
 #detail .media-sel .k2l:hover,
 .mc-terms:hover,
 .dc:hover,
@@ -1401,13 +1433,13 @@ div:not(:has(> :not(br,wbr))):hover,
     <div class="dc-o" data-o="3"><p class="cd-coord"></p></div>
   </div>
   <p class="cd-mark" aria-hidden="true"><img src="/favicon.svg" alt="">Figher Club</p>
-  <nav class="cd-quatre" aria-label="Figher Club"><button type="button">Intentional Action</button><button type="button">Time</button><button type="button">Place</button><button type="button">People</button></nav>
+  <nav class="cd-quatre" aria-label="Figher Club"><button type="button"><span>Strategic and Intentional Action</span></button><button type="button"><span>Time</span></button><button type="button"><span>Place</span></button><button type="button"><span>People</span></button></nav>
   <div class="dc-stage">
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Don’t stay<br>in your place.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Another one every day, with the best people.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Intentional Action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">What you do, and the intention behind it.</p></div>
+    <div class="dc-s cd-scene cd-front"><h2 class="dc-h dc-tw cd-title">Don’t stay in your place.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Try other places, with a good energy.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Strategic and Intentional Action.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">What you do, why you do it, and where it takes you.</p></div>
     <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Time.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Now, or when you will be there.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Place.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Every place has its mood. You see what plays there.</p></div>
-    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">People.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">They live the same Action as you.<br>Free. All you need is a <span data-tw>TOTEHM</span>.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">Place.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">Every place has its energy.<br>Call its music, play it there.</p></div>
+    <div class="dc-s cd-scene"><h2 class="dc-h dc-tw cd-title">People.</h2><div class="dc-ill" aria-hidden="true"></div><p class="dc-p cd-copy">In a good mood, with Strategic Actions like yours. The energy becomes collective.<br>Free. All you need is a <span data-tw>TOTEHM</span>.</p></div>
   </div>
   <div class="dc-cta"><button class="dc-btn" id="cd-cta" type="button">Connect with my TOTEHM</button></div>
   <button data-hover-art class="dc-x k2 k2-x side-close" id="cd-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button>
@@ -2070,7 +2102,7 @@ function spotHTML(z){
     +'<div class="sdata spot-data" aria-label="Where and when">'+loupeSpot()+'<div class="sd-row">'
     +etiquetteTempsSpot(state)+sdTag(state==='am'?'until '+hhmm(end):esc(dayOf(st))+' '+hhmm(st))+placeHTML(z)+'</div>'
     +'<div class="sd-row">'+how+(z.duration_min?sdTag(fmtDur(z.duration_min)):'')
-    +(kinMot(z)?sdTag(kinMot(z)):'')+(z.sound?'<span class="sd-tag">'+sonSpot(z.sound)+'</span>':'')+'</div>'
+    +(kinMot(z)?sdTag(kinMot(z)):'')+(z.sound||MUSIQUE.lire(z.music)?'<span class="sd-tag">'+sonSpot(z.sound,z.music)+'</span>':'')+'</div>'
     +(z.comment?'<p class="sd-say" tabindex="0">'+esc(z.comment)+'</p>':'')+'</div>'
     +boxSpot(z);
 }
@@ -3467,6 +3499,49 @@ const PASS=creerPassSpot({sb,session:()=>me?.id,versCreateur:nom=>ssoVersDomaine
   if(error) console.error('[creator-cut-off]',error.message);
   return !error&&!!data?.ok;
 }});
+/* ══ LA MUSIQUE D'UNE INTENTION — tools/musique.js ══ copiée dans chaque page (jamais importée). Wah (31/12) : « il faut que la musique
+   intentionnelle puisse être mise dans toutes les boxes » · « on doit pouvoir appeler et jouer la musique dans le spot ». Un lien Spotify,
+   YouTube ou SoundCloud ouvre le lecteur de sa plateforme, au toucher seulement ; aucun autre lien n'entre dans un cadre (la Boutique lit les
+   mêmes : `boutique/music.mjs`, `tests/node/musique.mjs`). La page dessine `hote(url, mot)` là où la musique joue, puis `monter(racine)`
+   y pose le lecteur ; l'hôte retiré de la page, la musique s'arrête. */
+const MUSIQUE=(()=>{
+  const diag={posees:0};
+  function lire(brut){
+    let u; try{ u=new URL(String(brut==null?'':brut).trim()); }catch(_){ return null; }
+    if(u.protocol!=='https:'||u.username||u.password) return null;
+    const h=u.hostname.replace(/^(?:www|m|music)\./,'');
+    if(h==='open.spotify.com'){
+      const m=/^\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})\/?$/.exec(u.pathname);
+      return m&&{platform:'Spotify',url:'https://open.spotify.com/'+m[1]+'/'+m[2],src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?theme=0',height:152};
+    }
+    if(h==='youtube.com'||h==='youtu.be'){
+      const id=h==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')||(/^\/(?:shorts|live|embed)\/([^/]+)/.exec(u.pathname)||[])[1];
+      if(/^[\w-]{11}$/.test(id||'')) return {platform:'YouTube',url:'https://www.youtube.com/watch?v='+id,src:'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1',height:0};
+      const l=u.searchParams.get('list')||'';
+      return /^[\w-]{12,60}$/.test(l)?{platform:'YouTube',url:'https://www.youtube.com/playlist?list='+l,src:'https://www.youtube-nocookie.com/embed/videoseries?list='+l+'&autoplay=1&playsinline=1',height:0}:null;
+    }
+    if(h==='soundcloud.com'&&/^\/[\w-]+\/[\w-]+(?:\/[\w-]+)?\/?$/.test(u.pathname)){
+      const url='https://soundcloud.com'+u.pathname;
+      return {platform:'SoundCloud',url,src:'https://w.soundcloud.com/player/?url='+encodeURIComponent(url)+'&auto_play=true&color=%23333366&visual=false',height:166};
+    }
+    return null;
+  }
+  const attr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const hote=(url,mot)=>{ const m=lire(url); return m?'<span class="mus" data-mus="'+attr(m.url)+'" data-mot="'+attr(mot||'Music')+'"></span>':''; };
+  function monter(racine){
+    (racine||document).querySelectorAll('[data-mus]').forEach(h=>{
+      if(h.firstChild) return;
+      const m=lire(h.dataset.mus); if(!m) return;
+      const c=document.createElement('iframe');
+      c.src=m.src; c.title=h.dataset.mot+' · '+m.platform; c.allow='autoplay; encrypted-media; picture-in-picture'; c.referrerPolicy='strict-origin-when-cross-origin';
+      if(m.height) c.style.height=m.height+'px'; else c.style.aspectRatio='16/9';
+      h.appendChild(c); diag.posees++;
+    });
+  }
+  return {lire,hote,monter,etat:()=>({...diag})};
+})();
+window.__totehm_musique=()=>MUSIQUE.etat();
+/* ══ fin LA MUSIQUE D'UNE INTENTION ══ */
 /* ══ LES COMMANDES D'UN SPOT — tools/spot_card.js ══ */
 function etiquetteTempsSpot(etat){
   const texte={was:'I was there',am:'I am here',will:'I will be here'}[etat];
@@ -3502,8 +3577,14 @@ function zoomSpot(b){
   b.setAttribute('aria-label',on?'Smaller':'Bigger');
   b.querySelector('path').setAttribute('d','M15 15l6 6M7.5 10h5'+(on?'':'M10 7.5v5'));
 }
-/* LE SON D'UN SPOT : un mot choisi par son auteur, jamais un lecteur. */
-const sonSpot=son=>'<span class="son"><svg viewBox="0 0 14 12" aria-hidden="true"><rect width="2" height="12"/><rect x="4" width="2" height="12"/><rect x="8" width="2" height="12"/><rect x="12" width="2" height="12"/></svg><span>'+esc(son)+'</span></span>';
+/* LE SON D'UN SPOT : un mot de son auteur. Avec un lien, c'est une touche : il joue là, sous sa ligne (`tools/musique.js`). */
+const sonSpot=(son,lien)=>{ const m=MUSIQUE.lire(lien), mot='<svg viewBox="0 0 14 12" aria-hidden="true"><rect width="2" height="12"/><rect x="4" width="2" height="12"/><rect x="8" width="2" height="12"/><rect x="12" width="2" height="12"/></svg><span>'+esc(son||'Its music')+'</span>';
+  return m?'<button type="button" class="son" data-son-lien="'+esc(m.url)+'" aria-expanded="false" aria-label="Play '+esc(son||'its music')+'">'+mot+'</button>':'<span class="son">'+mot+'</span>'; };
+function jouerSonSpot(b){
+  const l=b.closest('.sd-row'), joue=l.nextElementSibling?.classList.contains('mus');
+  if(joue) l.nextElementSibling.remove(); else{ l.insertAdjacentHTML('afterend',MUSIQUE.hote(b.dataset.sonLien,b.textContent)); MUSIQUE.monter(l.parentElement); }
+  b.setAttribute('aria-expanded',String(!joue));
+}
 /* ══ fin LES COMMANDES D'UN SPOT ══ */
 
 /* ══ LA TERRE DU CLUB ══ une sphère noire, perforée comme un TOTEHM : ses continents sont des trous de lumière. Le Discover la
@@ -3565,13 +3646,14 @@ const TERRE=(()=>{
     g=c.createLinearGradient(cx-R*.75,cy-R*.75,cx+R*.75,cy+R*.75);
     g.addColorStop(0,'#ffffffb8'); g.addColorStop(.2,'#8f9ad666'); g.addColorStop(.5,'#ffffff14'); g.addColorStop(.86,'#8f9ad68c'); g.addColorStop(1,'#8f9ad633');
     c.beginPath(); c.arc(cx,cy,R-.5,0,2*Math.PI); c.strokeStyle=g; c.lineWidth=1.1; c.stroke();
-    for(const {a,b,couleur,de=0} of liens){
-      const part=CALME.matches?1:Math.max(0,Math.min(1,(t-de)/900)); if(!part) continue;
+    for(const {a,b,couleur,de=0,passe=0} of liens){   /* `passe` : le trait est un voyage, sa trace s'efface derrière lui */
+      const part=CALME.matches?1:Math.max(0,Math.min(1,(t-de)/900)), trace=passe&&!CALME.matches?Math.max(0,Math.min(1,(t-de-passe)/900)):0; if(!part||trace===1) continue;
       const u=vecteur(a.lat,a.lng), o=vecteur(b.lat,b.lng), w0=Math.acos(Math.max(-1,Math.min(1,u[0]*o[0]+u[1]*o[1]+u[2]*o[2])))||1e-6;
-      c.beginPath();
-      for(let k=0;k<=36*part;k++){ const f=k/36, m=Math.sin((1-f)*w0)/Math.sin(w0), n=Math.sin(f*w0)/Math.sin(w0), e=1+.35*w0*Math.sin(f*Math.PI);
-        const q=projeter((u[0]*m+o[0]*n)*e,(u[1]*m+o[1]*n)*e,(u[2]*m+o[2]*n)*e); if(k) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }
-      c.strokeStyle=couleur; c.lineWidth=1.2; c.globalAlpha=.8; c.stroke(); c.globalAlpha=1;
+      c.beginPath(); let q=null;
+      for(let k=0;k<=36;k++){ const f=trace+(part-trace)*k/36, m=Math.sin((1-f)*w0)/Math.sin(w0), n=Math.sin(f*w0)/Math.sin(w0), e=1+.35*w0*Math.sin(f*Math.PI);
+        q=projeter((u[0]*m+o[0]*n)*e,(u[1]*m+o[1]*n)*e,(u[2]*m+o[2]*n)*e); if(k) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }
+      c.strokeStyle=couleur; c.lineWidth=passe?1.6:1.2; c.globalAlpha=.8; c.stroke(); c.globalAlpha=1;
+      if(passe&&part<1){ g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],11); g.addColorStop(0,'#fff'); g.addColorStop(.3,couleur); g.addColorStop(1,couleur+'00'); rond(q[0],q[1],11,g); }
     }
     for(const s of points){
       const [px,py,p]=projeter(...vecteur(s.lat,s.lng)); if(p<.06) continue;
@@ -3637,6 +3719,60 @@ function mediaHTML(z){
   if(z.video) return '<div class="portrait-media"><video data-moment-v="' + esc(String(z.video)) + '" playsinline muted loop preload="none"></video></div>';
   return '';
 }
+/* ══ LA MUSIQUE DU LIEU ══ Wah (31/12) : « comme sur higher.boutique avec la méthode Stoner, on doit pouvoir appeler et jouer la musique
+   dans le spot ». Dans un Short la touche appelle celle du lieu (`spot_plans.music`, le lien de son auteur) ; à côté, ma musique de chaque
+   intention du spot. Celle qui manque se pose là : la mienne rejoint mon TOTEHM, celle de mon spot reste avec lui. Changer de lieu l'arrête. */
+const AIR=(()=>{
+  let miens=null, vol=null, spot='', qui='', change=false, mot='';
+  const nom=i=>i.charAt(0).toUpperCase()+i.slice(1), ints=z=>(z.intentions?.length?z.intentions:z.habit_box?.ints)||[];
+  const lire=()=>miens||!me?Promise.resolve(miens||{}):vol||=(async()=>{ const uid=me.id, {data,error}=await sb.rpc('intention_sounds'); vol=null;
+    if(error) console.error('[intention_sounds]',error.message); else if(uid===me?.id) miens=data&&typeof data==='object'?data:{}; return miens||{}; })();
+  const mienne=i=>({qui:i,mot:'My '+nom(i)+' music',url:miens?.[i]?.url||''});
+  const choix=z=>[...(MUSIQUE.lire(z.music)||z.mine?[{qui:'lieu',mot:z.sound||'Its music',url:z.music||''}]:[]),...(me?ints(z).map(mienne):[])];
+  const lue=(z,l=choix(z))=>l.find(x=>x.qui===qui)||l.find(x=>MUSIQUE.lire(x.url))||l[0];
+  function html(z){
+    const l=choix(z), on=spot===String(z.id), c=on&&lue(z,l), m=c&&!change&&MUSIQUE.lire(c.url);
+    if(!l.length) return z.sound?'<p class="dt-son">'+sonSpot(z.sound)+'</p>':'';
+    const cle='<i class="k2 is-s" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="plein" d="'+(on?'M6.5 6.5h11v11h-11z':'M8.5 5.8v12.4L18.4 12Z')+'"/></svg></i>';
+    return '<div class="dt-air"><div class="dt-airl"><button type="button" class="dt-son" data-air aria-expanded="'+on+'"'+(on?' aria-label="Stop the music"':'')+'>'+cle+(on?'':sonSpot(z.sound||'Call the music'))+'</button>'
+      +(on?l.map(x=>'<button type="button" data-air-qui="'+esc(x.qui)+'" aria-pressed="'+(x===c)+'">'+(x===c&&m?sonSpot(x.mot):esc(x.mot))+'</button>').join('')
+          +(m&&(c.qui!=='lieu'||z.mine)?'<button type="button" data-air-change>Change</button>':'')+'</div>'
+        +(m?MUSIQUE.hote(m.url,c.mot):'<form class="dt-lien" novalidate><input class="ns-in" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Spotify, YouTube or SoundCloud link" aria-label="Link to '
+          +esc(c.qui==='lieu'?'the music of this place':c.mot.replace('My','my'))+'" value="'+esc(c.url)+'"><button class="k2" type="submit" aria-label="Play it"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M8.5 5.8v12.4L18.4 12Z"/></svg></button></form>')
+        +'<span class="note" role="status">'+esc(mot)+'</span>':'</div>')+'</div>';
+  }
+  function peindre(sec,z,cible){
+    const h=sec?.querySelector('.dt-air'); if(!h) return;
+    h.outerHTML=html(z); MUSIQUE.monter(sec); if(cible) sec.querySelector(cible)?.focus({preventScroll:true});
+  }
+  /* `true` : le geste est pris. */
+  function geste(t,z,sec){
+    const touche=t.closest('[data-air]'), q=t.closest('[data-air-qui]'), ch=t.closest('[data-air-change]');
+    if(touche){
+      if(spot===String(z.id)){ taire(sec); return true; }
+      touche.setAttribute('aria-busy','true');
+      lire().then(()=>{ if(sec!==dtSection) return; spot=String(z.id); qui=''; change=false; mot=''; sec.querySelectorAll('.dt-info .mus').forEach(x=>x.remove()); peindre(sec,z,'[data-air]'); });
+      return true;
+    }
+    if(q){ qui=q.dataset.airQui; change=false; mot=''; peindre(sec,z,'[data-air-qui="'+qui+'"]'); return true; }
+    if(ch){ qui=lue(z).qui; change=true; mot=''; peindre(sec,z,'.dt-lien input'); return true; }
+    return false;
+  }
+  async function poser(f,z,sec){
+    const champ=f.querySelector('input'), m=MUSIQUE.lire(champ.value), c=lue(z), uid=me?.id;
+    if(!m){ sec.querySelector('.dt-air .note').textContent=champ.value.trim()?'Paste the link of a track on Spotify, YouTube or SoundCloud.':'Paste a link first.'; champ.setAttribute('aria-invalid','true'); champ.focus(); return; }
+    const son=miens?.[c.qui]?.kind||'';
+    if(c.qui==='lieu') z.music=m.url; else (miens||={})[c.qui]={kind:son,url:m.url};
+    qui=c.qui; change=false; mot=''; peindre(sec,z,'[data-air]');
+    const {data,error}=await (c.qui==='lieu'?sb.rpc('spot_music_set',{p_spot:z.id,p_music:m.url}):sb.rpc('intention_sound_set',{p_intention:c.qui,p_kind:son,p_url:m.url}));
+    if(!error&&data?.ok!==false) return;
+    console.error('[spot music]',error?.message||data?.why); mot='It plays here, but it was not saved. Try again later.';
+    const n=uid===me?.id&&sec.querySelector('.dt-air .note'); if(n) n.textContent=mot;
+  }
+  function taire(sec){ if(!spot) return; const z=dtSpots.get(spot)?.spot; spot=''; qui=''; change=false; mot=''; if(z&&sec) peindre(sec,z,sec.contains(document.activeElement)?'[data-air]':''); }
+  return {html,geste,poser,taire,oublier(){ miens=null; vol=null; },mesMusiques:async l=>{ await lire(); return l.map(mienne).filter(a=>MUSIQUE.lire(a.url)); },etat:()=>({spot,qui,change})};
+})();
+window.__totehm_air=()=>AIR.etat();
 /* LE LIEU D'ABORD : chaque Short ouvre un endroit. [Info] déplie tout le reste (`spotHTML`). */
 const aMedia=z=>!!(z.clip?.id||z.photo||z.video);
 function lieuHTML(z){
@@ -3647,7 +3783,7 @@ function lieuHTML(z){
     etat==='am'?'until '+hhmm(fin):dayOf(deb)+' '+hhmm(deb)].filter(Boolean).join(' · ');
   return '<div class="dt-lieu"><div class="dt-qui">'+etiquetteTempsSpot(etat)
     +(!z.mine&&z.creator?'<span class="by">by <button class="tname" type="button" data-com="/@'+encodeURIComponent(z.creator)+'">'+esc(z.creator)+'</button></span>':'')+'</div>'
-    +'<h2 class="dt-nom">'+esc(nom)+'</h2><p class="dt-ou">'+esc(ligne)+'</p>'+(z.sound?'<p class="dt-son">'+sonSpot(z.sound)+'</p>':'')+boxSpot(z,true)
+    +'<h2 class="dt-nom">'+esc(nom)+'</h2><p class="dt-ou">'+esc(ligne)+'</p>'+AIR.html(z)+boxSpot(z,true)
     +(exact?'<button type="button" class="btn" data-go="'+esc(String(z.id))+'">Go there</button>':'')
     +'<p class="note acts-note" role="status" hidden></p></div>';
 }
@@ -3715,7 +3851,7 @@ function finirShorts(){
   if(dtFlux.lastElementChild!==fin) dtFlux.appendChild(fin);
 }
 function lacherShort(sec){
-  sec?._terre?.arreter();
+  sec?._terre?.arreter(); AIR.taire(sec); sec?.querySelectorAll('.dt-info .mus').forEach(x=>x.remove());
   const v=sec?.querySelector('video'); if(!v) return;
   BUNNY.lacher(v);
   v.pause(); v.removeAttribute('src'); v.load(); v.parentElement.remove();
@@ -3878,6 +4014,7 @@ function icsFor(z){
     if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); fermerDetail(); }
   });
 }
+$('detail').addEventListener('submit',e=>{ if(!e.target.matches('.dt-lien')) return; e.preventDefault(); if(DETAIL) AIR.poser(e.target,DETAIL,dtSection); });
 $('detail').addEventListener('click', async e => {
   const t = e.target instanceof Element ? e.target : null; if(!t) return;
   if(t.closest('[data-close]')) return fermerDetail();
@@ -3885,6 +4022,9 @@ $('detail').addEventListener('click', async e => {
   if(t.closest('[data-suite]')) return pasShort(1);
   const zoom=t.closest('[data-spot-zoom]');
   if(zoom) return zoomSpot(zoom);
+  if(DETAIL&&AIR.geste(t,DETAIL,dtSection)) return;
+  const son=t.closest('[data-son-lien]');
+  if(son){ AIR.taire(dtSection); return jouerSonSpot(son); }
   const pa=t.closest('[data-pass],[data-passes]');
   if(pa&&DETAIL) return pa.dataset.pass?PASS.mien(DETAIL):PASS.liste(DETAIL);
   const com = t.closest('[data-com]'); if(com){ e.preventDefault(); return ssoVersDomaine(sb, 'com', COM + com.dataset.com); }
@@ -4309,7 +4449,7 @@ const CAP=creerCapture(()=>!!me);
    Now relève ma position. Later donne accès à la date, à l'adresse et à la carte.
    La visibilité de la box limite le choix d'accès et le serveur valide la publication. */
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
-  audienceFixe='',connexion,avantOuvrir,apresPublier}){
+  audienceFixe='',musiques=async()=>[],connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
   const SONS=['Silence','Nature','Jazz','Soul','Hip-hop','House','Techno','Afro','Latin','Rock','Classical'];
   const CLUB='an action, its why, its repulsions — the closest thing to public.';
@@ -4336,7 +4476,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     N={etape:'media', mediaOk:false, mediaSeq:0, h:null, quand:'', media:null, path:'', aud:audienceFixe, boxBusy:false, confirmerBox:'', mode:'', ou:'',
       pt:null, ptSrc:'', ptVille:'', ptNom:'', posErr:false, posBusy:false,
       adr:'', hits:[], hit:-1, adrBusy:false, adrErr:'', adrSeq:0, adrReq:null,
-      dur:0, mot:'', son:'', date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+      dur:0, mot:'', son:'', lien:'', airs:[], date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
       time:pad(d.getHours())+':'+pad(d.getMinutes()), place:'', occupe:false, note:''};
   }
   neuf();
@@ -4369,6 +4509,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   }
   function aller(k){
     if(N.occupe||!accessible(k)) return;
+    if(k==='when'){ const d=N; musiques(N.h).then(l=>{ d.airs=l; }).catch(e=>console.error('[spot music]',e?.message||e)); }
     N.etape=k; N.note=''; peindre();
   }
   function actualiserSuite(){
@@ -4594,10 +4735,13 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     +esc(N.dur&&!DURS.includes(N.dur)?String(N.dur):'')+'">');
   const motHTML=()=>'<div class="sfg"><div class="sfl">a word · optional</div><textarea class="sfc ns-in ns-mot" maxlength="400" rows="3"'
     +' placeholder="A word" aria-label="A word" enterkeyhint="enter" data-nsi="mot">\n'+esc(N.mot)+'</textarea></div>';
-  /* WHAT PLAYS THERE : le son du lieu, en un mot. Facultatif ; un second tap l'efface. */
+  /* WHAT PLAYS THERE : le son du lieu, en un mot, et la musique qu'on y joue : la mienne pour cette Action, ou un lien. Facultatif ; un second tap l'efface. */
   const sonHTML=()=>grp('what plays there · optional',SONS.map(s=>chip('data-ns="son" data-v="'+s+'"',s,N.son===s)).join('')
     +'<input class="sfc ns-in" type="text" maxlength="40" autocomplete="off" placeholder="Another sound" aria-label="Another sound" data-nsi="son" value="'
-    +esc(SONS.includes(N.son)?'':N.son)+'">');
+    +esc(SONS.includes(N.son)?'':N.son)+'">')
+    +grp('its music · optional',N.airs.map(a=>chip('data-ns="lien" data-v="'+esc(a.url)+'"',a.mot,N.lien===a.url)).join('')
+    +'<input class="sfc ns-in ns-lien" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="Spotify, YouTube or SoundCloud link" aria-label="Link to its music" data-nsi="lien" value="'
+    +esc(N.airs.some(a=>a.url===N.lien)?'':N.lien)+'">');
   function publierHTML(){
     const plan=N.quand==='later';
     const date=plan?new Date(N.date+'T'+N.time).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Now';
@@ -4655,6 +4799,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     if(N.occupe||!autorise()||N.etape!=='publish') return;
     const manque=ETAPES.slice(0,-1).find(([id])=>!termine(id));
     if(manque){ aller(manque[0]); return; }
+    if(N.lien.trim()&&!MUSIQUE.lire(N.lien)){ dire('paste the link of a track on Spotify, YouTube or SoundCloud'); pan().querySelector('.ns-lien')?.focus(); return; }
     const draft=N, plan=N.quand==='later', uid=session();
     const courant=()=>draft===N&&uid===session();
     const suivre=t=>{ if(courant()) dire(t); };
@@ -4711,6 +4856,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     if(son.length>1){
       const {data,error}=await sb.rpc('spot_sound_set',{p_spot:id,p_sound:son});
       if(error||!data?.ok) console.error('[spot_sound_set]',error?.message||data?.why);
+      if(!courant()) return;
+    }
+    const air=MUSIQUE.lire(draft.lien);
+    if(air){
+      const {data,error}=await sb.rpc('spot_music_set',{p_spot:id,p_music:air.url});
+      if(error||!data?.ok) console.error('[spot_music_set]',error?.message||data?.why);
       if(!courant()) return;
     }
     diag.publies++;
@@ -4831,6 +4982,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       else if(c==='mode'){ N.mode=v; return aller('duration'); }
       else if(c==='dur'){ N.dur=+v; return aller('publish'); }
       else if(c==='son') N.son=N.son===v?'':v;
+      else if(c==='lien'){ N.lien=N.lien===v?'':v; N.note=''; }
       else return;
       peindre();
     });
@@ -4840,7 +4992,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       const f=e.target.closest('[data-nsi]'); if(!f||N.occupe) return;
       const k=f.dataset.nsi;
       if(k==='mot') N.mot=f.value;
-      else if(k==='son'){ N.son=f.value; p.querySelectorAll('[data-ns="son"]').forEach(b=>{ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); }); }
+      else if(k==='son'||k==='lien'){ N[k]=f.value; p.querySelectorAll('[data-ns="'+k+'"]').forEach(b=>{ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); }); }
       else if(k==='place') N.place=f.value;
       else if(k==='adr') modifierAdresse(p,f.value);
       else if(k==='date'||k==='time'||k==='dur'){
@@ -4906,7 +5058,7 @@ const NSPOT=creerPriseSpot({
       if(data?.ok) h.audience=data.audience;
       return !!data?.ok;
     }},
-  audienceFixe:'figher',session:()=>me?.id,autorise:()=>!!me,connexion:()=>ssoLogin(false),
+  audienceFixe:'figher',musiques:h=>AIR.mesMusiques(h?.ints||[]),session:()=>me?.id,autorise:()=>!!me,connexion:()=>ssoLogin(false),
   avantOuvrir:()=>{ fermerDetail(); sfOpen(false); },
   apresPublier:(quand,pasMedia)=>{ CLUBSP.montrer(quand); dire(pasMedia?'announced · the media did not go':''); }
 });
@@ -4922,12 +5074,12 @@ function paintMember(){
   $('terms').classList.toggle('hide', !!me);
 }
 $('member').onclick = () => me ? ssoVersDomaine(sb, 'com', COM + '/totehm#in') : ssoLogin(false);
-/* ══ FIGHER CLUB DISCOVER ══ le front du Club, en cinq écrans et UN objet : la Terre. « Don't stay in your place », puis ses quatre
-   mots : l'Action en box, l'heure qu'il est vraiment là-bas, le lieu et ce qui y passe, ceux qui vivent la même Action. */
+/* ══ FIGHER CLUB DISCOVER ══ le front du Club, en cinq écrans et UN objet : la Terre. À l'arrivée ses quatre mots en grand et le voyage,
+   d'un lieu à l'autre ; puis un mot par écran : l'Action en box, l'heure qu'il est vraiment là-bas, le lieu et sa musique, les gens. */
 const CD = (() => {
   const el = $('cd'), cta = $('cd-cta'), D=['fight','flow','enrich','love','express','focus','celebrate'].map(icol);
-  const mots=[...el.querySelectorAll('.cd-quatre button')], noms=[...el.querySelectorAll('.cd-coord')];
-  let dc = null, ouvert = false, t = 0, origine = null, ecran = 0, etape = 0, saut = 0;
+  const mots=[...el.querySelectorAll('.cd-quatre button')], noms=[...el.querySelectorAll('.cd-coord')], calme=matchMedia('(prefers-reduced-motion:reduce)');
+  let dc = null, ouvert = false, t = 0, origine = null, ecran = 0, etape = 0, saut = 0, escale = null, vus = [], traits = [];
   const peindre = () => { cta.textContent = me ? 'Find my Spot' : 'Connect with my TOTEHM'; };
   /* Des points de la carte, sans nom ni promesse : l'illustration ne dit pas qu'un spot s'y tient. */
   const MONDE=[[38.72,-9.14],[48.86,2.35],[51.5,-.12],[33.57,-7.59],[14.7,-17.45],[6.52,3.38],[-1.29,36.8],[-33.92,18.42],[41.01,28.97],[30.04,31.24],[25.2,55.27],[19.07,72.88],
@@ -4954,13 +5106,28 @@ const CD = (() => {
     noms.forEach(n=>n.classList.remove('is-on')); clearTimeout(sauter.t);
     sauter.t=setTimeout(()=>{ if(place) nom.innerHTML=deg(l.lat,'N','S')+'   '+deg(l.lng,'E','W')+sonSpot(l.son); else nom.textContent=heure(l); nom.classList.add('is-on'); },etape?900:700);
   }
+  /* Les quatre mots passent du titre à la rangée, et l'inverse : chaque mot garde sa place à l'écran et glisse jusqu'à l'autre. */
+  function ranger(front){
+    if(el.classList.contains('is-front')===front) return;
+    const l=mots.map(b=>b.firstElementChild), ou=()=>l.map(s=>s.getBoundingClientRect()), avant=el.classList.contains('is-open')&&!calme.matches?ou():null;
+    el.classList.toggle('is-front',front); if(!avant) return;
+    ou().forEach((r,k)=>{ const a=avant[k]; l[k].animate([{transform:'translate('+(a.left-r.left)+'px,'+(a.top-r.top)+'px) scale('+a.width/r.width+')'},{transform:'none'}],
+      {duration:620,easing:'cubic-bezier(.22,1,.36,1)'}); });
+  }
+  /* Le voyage : d'un lieu à l'autre, toujours devant, pendant que la Terre tourne. */
+  function voyager(){
+    const lon=ciel.vue()?.lon??-20, est=p=>((p.lng-lon)%360+540)%360-180, vers=MONDE.filter(p=>!vus.includes(p)).sort((a,b)=>Math.abs(est(a)-14)-Math.abs(est(b)-14))[0];
+    if(escale) ciel.liens(traits=[...traits.slice(-3),{a:escale,b:vers,couleur:vers.couleur,de:ciel.depuis(),passe:2300}]);
+    escale=vers; vus=[...vus,vers].slice(-9);
+  }
   function scene(i){
-    ecran=i; etape=0; clearInterval(saut); clearTimeout(sauter.t); noms.forEach(n=>n.classList.remove('is-on'));
+    ecran=i; etape=0; clearInterval(saut); clearTimeout(sauter.t); noms.forEach(n=>n.classList.remove('is-on')); ranger(!i);
     mots.forEach((b,k)=>{ b.classList.toggle('is-on',k===i-1); if(k===i-1) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
     const t0=ciel.depuis(); ciel.liens([]); ciel.derive(i===0?7:i===1?2.4:0); ciel.jour(i===2);
-    if(i===2||i===3){ sauter(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches) saut=setInterval(()=>{ etape++; sauter(); },3100); return; }
+    if(i===2||i===3){ sauter(); if(!calme.matches) saut=setInterval(()=>{ etape++; sauter(); },3100); return; }
     ciel.points(i===4?[ICI,...PROCHES.map(p=>({...p,de:t0+p.de+700}))]:i===0?MONDE.map(p=>({...p,de:t0+p.de})):[]);
     if(i===4) ciel.liens(PROCHES.map(p=>({a:p,b:ICI,couleur:ICI.couleur,de:t0+p.de+900})));
+    if(!i){ escale=null; vus=[]; traits=[]; if(calme.matches) ciel.liens([[0,1],[1,8],[8,9],[9,6]].map(([a,b])=>({a:MONDE[a],b:MONDE[b],couleur:MONDE[b].couleur}))); else saut=setInterval(voyager,1500); }
     ciel.viser(1250);
   }
   function ouvrir(){
@@ -5139,7 +5306,7 @@ sb.auth.onAuthStateChange((ev, s) => {
   if(!DEMARRE) return;
   const id = s?.user?.id || null;
   if(id === (me ? me.id : null)) return;
-  me = s?.user || null; PSEUDO = null; HABITS = null; habitsEnCours=null; VITRINE = []; VID.oublier();
+  me = s?.user || null; PSEUDO = null; HABITS = null; habitsEnCours=null; VITRINE = []; VID.oublier(); AIR.oublier();
   SF.ints.clear(); Object.assign(SF,{type:'',ou:'',mode:'',akin:'',exact:false,replie:false,rayon:50,etape:'habit'});
   NSPOT.fermer(); fermerDetail(); CLUBSP.reinitialiser();
   SANS_TOTEHM=false; paintMember(); peindreMode(); CLUBSP.lire().then(()=>{ if(me?.id===id) SHORTS.arriver(); });

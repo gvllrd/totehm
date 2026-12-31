@@ -3,7 +3,7 @@
    Now relève ma position. Later donne accès à la date, à l'adresse et à la carte.
    La visibilité de la box limite le choix d'accès et le serveur valide la publication. */
 function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,session,autorise,
-  audienceFixe='',connexion,avantOuvrir,apresPublier}){
+  audienceFixe='',musiques=async()=>[],connexion,avantOuvrir,apresPublier}){
   const DURS=[15,30,45,60,90,120,180];
   const SONS=['Silence','Nature','Jazz','Soul','Hip-hop','House','Techno','Afro','Latin','Rock','Classical'];
   const CLUB='an action, its why, its repulsions — the closest thing to public.';
@@ -30,7 +30,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     N={etape:'media', mediaOk:false, mediaSeq:0, h:null, quand:'', media:null, path:'', aud:audienceFixe, boxBusy:false, confirmerBox:'', mode:'', ou:'',
       pt:null, ptSrc:'', ptVille:'', ptNom:'', posErr:false, posBusy:false,
       adr:'', hits:[], hit:-1, adrBusy:false, adrErr:'', adrSeq:0, adrReq:null,
-      dur:0, mot:'', son:'', date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+      dur:0, mot:'', son:'', lien:'', airs:[], date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
       time:pad(d.getHours())+':'+pad(d.getMinutes()), place:'', occupe:false, note:''};
   }
   neuf();
@@ -63,6 +63,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
   }
   function aller(k){
     if(N.occupe||!accessible(k)) return;
+    if(k==='when'){ const d=N; musiques(N.h).then(l=>{ d.airs=l; }).catch(e=>console.error('[spot music]',e?.message||e)); }
     N.etape=k; N.note=''; peindre();
   }
   function actualiserSuite(){
@@ -288,10 +289,13 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     +esc(N.dur&&!DURS.includes(N.dur)?String(N.dur):'')+'">');
   const motHTML=()=>'<div class="sfg"><div class="sfl">a word · optional</div><textarea class="sfc ns-in ns-mot" maxlength="400" rows="3"'
     +' placeholder="A word" aria-label="A word" enterkeyhint="enter" data-nsi="mot">\n'+esc(N.mot)+'</textarea></div>';
-  /* WHAT PLAYS THERE : le son du lieu, en un mot. Facultatif ; un second tap l'efface. */
+  /* WHAT PLAYS THERE : le son du lieu, en un mot, et la musique qu'on y joue : la mienne pour cette Action, ou un lien. Facultatif ; un second tap l'efface. */
   const sonHTML=()=>grp('what plays there · optional',SONS.map(s=>chip('data-ns="son" data-v="'+s+'"',s,N.son===s)).join('')
     +'<input class="sfc ns-in" type="text" maxlength="40" autocomplete="off" placeholder="Another sound" aria-label="Another sound" data-nsi="son" value="'
-    +esc(SONS.includes(N.son)?'':N.son)+'">');
+    +esc(SONS.includes(N.son)?'':N.son)+'">')
+    +grp('its music · optional',N.airs.map(a=>chip('data-ns="lien" data-v="'+esc(a.url)+'"',a.mot,N.lien===a.url)).join('')
+    +'<input class="sfc ns-in ns-lien" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="Spotify, YouTube or SoundCloud link" aria-label="Link to its music" data-nsi="lien" value="'
+    +esc(N.airs.some(a=>a.url===N.lien)?'':N.lien)+'">');
   function publierHTML(){
     const plan=N.quand==='later';
     const date=plan?new Date(N.date+'T'+N.time).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Now';
@@ -349,6 +353,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     if(N.occupe||!autorise()||N.etape!=='publish') return;
     const manque=ETAPES.slice(0,-1).find(([id])=>!termine(id));
     if(manque){ aller(manque[0]); return; }
+    if(N.lien.trim()&&!MUSIQUE.lire(N.lien)){ dire('paste the link of a track on Spotify, YouTube or SoundCloud'); pan().querySelector('.ns-lien')?.focus(); return; }
     const draft=N, plan=N.quand==='later', uid=session();
     const courant=()=>draft===N&&uid===session();
     const suivre=t=>{ if(courant()) dire(t); };
@@ -405,6 +410,12 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
     if(son.length>1){
       const {data,error}=await sb.rpc('spot_sound_set',{p_spot:id,p_sound:son});
       if(error||!data?.ok) console.error('[spot_sound_set]',error?.message||data?.why);
+      if(!courant()) return;
+    }
+    const air=MUSIQUE.lire(draft.lien);
+    if(air){
+      const {data,error}=await sb.rpc('spot_music_set',{p_spot:id,p_music:air.url});
+      if(error||!data?.ok) console.error('[spot_music_set]',error?.message||data?.why);
       if(!courant()) return;
     }
     diag.publies++;
@@ -525,6 +536,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       else if(c==='mode'){ N.mode=v; return aller('duration'); }
       else if(c==='dur'){ N.dur=+v; return aller('publish'); }
       else if(c==='son') N.son=N.son===v?'':v;
+      else if(c==='lien'){ N.lien=N.lien===v?'':v; N.note=''; }
       else return;
       peindre();
     });
@@ -534,7 +546,7 @@ function creerPriseSpot({sb,VID,CAP,villeDe,vignette,position,habits,carte,sessi
       const f=e.target.closest('[data-nsi]'); if(!f||N.occupe) return;
       const k=f.dataset.nsi;
       if(k==='mot') N.mot=f.value;
-      else if(k==='son'){ N.son=f.value; p.querySelectorAll('[data-ns="son"]').forEach(b=>{ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); }); }
+      else if(k==='son'||k==='lien'){ N[k]=f.value; p.querySelectorAll('[data-ns="'+k+'"]').forEach(b=>{ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); }); }
       else if(k==='place') N.place=f.value;
       else if(k==='adr') modifierAdresse(p,f.value);
       else if(k==='date'||k==='time'||k==='dur'){
