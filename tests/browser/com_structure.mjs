@@ -35,12 +35,12 @@ const branche=pg=>pg.evaluate(()=>{const s=document.getElementById('gate-asteroi
   const section=y=>traits.map(t=>{const l=t[1];for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];
     if(a[1]<=y&&b[1]>=y&&b[1]>a[1])return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);}return null;});
   const largeur=xs=>xs.every(x=>x!==null)?Math.max(...xs)-Math.min(...xs):Infinity;
-  const acts=document.getElementById('lv-c-acts').getBoundingClientRect(),pts=[...document.querySelectorAll('#lvj-box .k2j-c')],cap=getComputedStyle(pts[0]),gros=getComputedStyle(document.getElementById('lvj-box'));
+  const sous=s.bottom+40,pts=[...document.querySelectorAll('#lvj-box .k2j-c')],cap=getComputedStyle(pts[0]),gros=getComputedStyle(document.getElementById('lvj-box'));
   const Jy=jb.top+jb.height/2;
   const pad=document.getElementById('lvjoy').getBoundingClientRect();
   const H0=pad.height/2+22, H1=pad.height/2+14;   /* au-dessus de la manette entière, mesuré SUR elle (25/11 : elle a grandi) */
-  const larg=[];for(let y=acts.bottom+20;y<=Jy-H0;y+=6)larg.push(largeur(section(y)));
-  const tronc={sous:largeur(section(acts.bottom+20)),elargit:larg.every((v,i)=>v>=47.5&&v<=56.5&&(!i||v>=larg[i-1]-.2)),
+  const larg=[];for(let y=sous;y<=Jy-H0;y+=6)larg.push(largeur(section(y)));
+  const tronc={sous:largeur(section(sous)),elargit:larg.every((v,i)=>v>=47.5&&v<=56.5&&(!i||v>=larg[i-1]-.2)),
     apres:largeur(section(Jy-H0)),avantManette:largeur(section(Jy-H1))};
   const trois={n:pts.length,manche:cap.backgroundImage,fond:cap.backgroundColor,boite:gros.backgroundColor,d:pts[0].getBoundingClientRect().width,
     /* 25/11 (Wah) : « pas d'ombres blanches dessus et pas de noir autour » — aucun cerclage (`::before`), aucun reflet */
@@ -84,12 +84,12 @@ try{
      &&b.tronc.apres>=55&&b.tronc.apres<=57&&b.tronc.avantManette>=55&&b.tronc.avantManette<=57,
      nom+' · le tronc FERMÉ : sept rails parallèles (48 px) sous le papier, qui ne font que s’élargir jusqu’à la manette (56 px), puis les racines se séparent → '+JSON.stringify(b.tronc));
   /* 25/11 (Wah) : « le joystick très simple, rond uniforme … plus gros et imposant … minimalisme » : UN capuchon, nu
-     et pas de boîte carrée ; ses trois points, couchés, montrent les deux côtés (rouge à gauche, bleu à droite). */
+     et pas de boîte carrée. 31/12 (Wah) : aucun point de couleur dessus. */
   /* 26/11 (Wah) : le DÔME de la manette, le blanc réduit, et RIEN autour — ni cerclage (`::before`), ni ombre
      PORTÉE (le relief ne se lit que par des ombres INTÉRIEURES). */
-  ok(b.manche.n===1&&b.manche.pointsAbs===1&&b.manche.boite==='rgba(0, 0, 0, 0)'&&/radial-gradient/.test(b.manche.manche)
+  ok(b.manche.n===1&&b.manche.pointsAbs===0&&b.manche.boite==='rgba(0, 0, 0, 0)'&&/radial-gradient/.test(b.manche.manche)
      &&b.manche.puits==='none'&&b.manche.ombre!=='none'&&!b.manche.ombre.split(/\),/).some(s=>!/inset/.test(s))&&b.manche.d>=60,
-     nom+' · le manche : le dôme de la manette ('+Math.round(b.manche.d)+' px), sans cerclage ni ombre portée → '+JSON.stringify(b.manche));
+     nom+' · le manche : le dôme de la manette ('+Math.round(b.manche.d)+' px), sans cerclage, ombre portée ni point de couleur → '+JSON.stringify(b.manche));
   ok(b.coeur==='coeur',nom+' · 26/10 · au repos, le cœur (le TOTEHM) bat → '+b.coeur);
   const r0=await reseau(pg);
   /* 10/11 — au téléphone, l'arbre est INVISIBLE (`#lv-ram` en `visibility:hidden`) : ses impulsions ne tournent plus, elles

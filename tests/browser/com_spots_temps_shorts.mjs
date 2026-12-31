@@ -169,16 +169,13 @@ try{
   ok(await select.getAttribute('aria-pressed')==='true'&&!await locate.isVisible(),
      nom+' · SELECT sans icône indique que Grid est la vue active');
   const tuile=await pg.locator('#rdr-g .tl[data-cle]').first().evaluate(e=>{
-    const disque=e.getBoundingClientRect(), box=e.querySelector('.tl-bx').getBoundingClientRect();
-    const css=getComputedStyle(e), nom=getComputedStyle(e.querySelector('.v-name'));
-    return {rond:css.borderRadius, largeur:Math.abs(box.width-disque.width)<1,
-      base:Math.abs(box.bottom-disque.bottom)<1, fraction:box.height/disque.height,
-      intention:css.getPropertyValue('--spot-intent').trim().toLowerCase(), halo:css.boxShadow,
-      trait:!!e.querySelector('.tl-traits'), taille:parseFloat(nom.fontSize)};
+    const papier=e.getBoundingClientRect(), box=e.querySelector('.tl-bx').getBoundingClientRect(), css=getComputedStyle(e);
+    return {coins:css.borderRadius, trous:getComputedStyle(e.querySelector('.tl-ph')).maskImage.includes('svg'), boxEntiere:getComputedStyle(e.querySelector('.tl-bx')).maskImage==='none',
+      dedans:box.left>=papier.left&&box.right<=papier.right&&box.bottom<=papier.bottom, intention:css.getPropertyValue('--spot-intent').trim().toLowerCase(),
+      halo:css.filter, taille:parseFloat(getComputedStyle(e.querySelector('.v-name')).fontSize)};
   });
-  ok(tuile.rond==='50%'&&tuile.largeur&&tuile.base&&tuile.fraction<.31&&tuile.intention==='#e24b4a'&&
-    tuile.halo!=='none'&&!tuile.trait&&tuile.taille>=12,
-    nom+' · la box reste dans le rond, le halo Fight reprend la carte et le texte est lisible → '+JSON.stringify(tuile));
+  ok(tuile.coins==='0px'&&tuile.trous&&tuile.boxEntiere&&tuile.dedans&&tuile.intention==='#e24b4a'&&tuile.halo.startsWith('drop-shadow')&&tuile.taille>=12,
+    nom+' · un spot de la grille est en papier perforé, sa box entière dessus, le halo Fight autour et le texte lisible → '+JSON.stringify(tuile));
   /* ── plusieurs temps ── */
   const tuiles=()=>pg.evaluate(()=>[...document.querySelectorAll('#rdr-g .tl[data-cle]')].map(t=>t.dataset.cle.slice(3)).join(','));
   ok((await tuiles()).split(',').length===6,nom+' · la grille retrouve les six spots chargés en Map');
@@ -317,7 +314,8 @@ try{
     await pg.locator('#spass [data-sp="abo"]').click();
   }else await pg.locator('#vx [data-who]:visible').first().click();
   await pg.waitForFunction(()=>!window.__totehm_vx().ouvert&&document.getElementById('vx').hidden&&window.__totehm_lv().mode==='members'&&!window.__totehm_lv().bouge);
-  ok(await pg.evaluate(()=>!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#gate-hero')&&!document.querySelector('#spass:not([hidden])')),
+  ok(await pg.evaluate(()=>{ const r=document.getElementById('gate-asteroid').getBoundingClientRect();
+    return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('#gate-hero')&&!document.querySelector('#spass:not([hidden])')&&/Subscribe/.test(document.getElementById('mb-lock').innerText); }),
      nom+' · VX se ferme : le TOTEHM de kai, verrouillé sur son offre, est devant');
   const erreurs=log.errors.filter(e=>e.startsWith('pageerror'));
   ok(!erreurs.length,nom+' · aucune exception JavaScript '+erreurs.join(' | '));
