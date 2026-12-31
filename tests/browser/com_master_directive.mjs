@@ -19,7 +19,7 @@ const take=async(pg,name)=>{
 const browser=await launch();
 async function unfold(pg,view='habits'){
   await pg.locator('#tz-totem').click({timeout:8000});
-  if(view==='habits') await pg.getByRole('button',{name:'My Strategic Action',exact:true}).click({timeout:8000});
+  if(view==='habits') await pg.getByRole('button',{name:'My Strategic Actions',exact:true}).click({timeout:8000});
   await pg.locator('[data-bv-view="'+view+'"]').click();
   assert.equal(await pg.locator('[data-bv-view="'+view+'"] span').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
 }

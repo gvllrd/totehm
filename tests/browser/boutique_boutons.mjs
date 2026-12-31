@@ -39,7 +39,7 @@ try{
   await pg.waitForFunction(() => window.__totehm_boutique && window.__totehm_boutique().tz.on);
   await pg.click('#tz-totem');
   await pg.waitForFunction(() => document.getElementById('tz-papers').classList.contains('is-split'));
-  const grind=pg.getByRole('button',{name:'My Strategic Action',exact:true});
+  const grind=pg.getByRole('button',{name:'My Strategic Actions',exact:true});
   ok(await grind.isVisible() && await grind.getAttribute('aria-expanded')==='false' &&
     await pg.locator('#bv-grind-views').evaluate(pile=>pile.inert), 'My Grind apparaît avant ses trois choix');
   await capture(pg, 'grind_ferme');
@@ -50,23 +50,25 @@ try{
     return views.length===5 && [...papers.querySelectorAll('.sfv-sq')].length===3 &&
       [...papers.querySelectorAll('.sfv-sq')].every(paper=>{
         const face=getComputedStyle(paper,'::after');
-        return face.maskImage!=='none' && face.transform==='none' && face.boxShadow==='none';
+        return face.maskImage!=='none' && face.backgroundImage.includes('linear-gradient');
       });
-  }), 'les cinq vues sont inscrites sur les trois papiers perforés');
+  }), 'les cinq vues sont inscrites sur les trois papiers perforés, en relief');
   ok(await pg.locator('#bv-grind-views').evaluate(pile=>{
     const buttons=[...pile.children];
     const [objective,habit,repulsion]=buttons.map(button=>getComputedStyle(button,'::before'));
-    return objective.backgroundColor==='rgb(54, 73, 140)' && habit.backgroundColor==='rgb(51, 51, 102)' &&
+    return objective.backgroundColor==='rgb(54, 73, 140)' && habit.backgroundColor==='rgb(58, 58, 112)' &&
       repulsion.backgroundColor==='rgb(116, 49, 105)' &&
-      buttons.map(button=>button.textContent.trim()).join('|')==='Objectives|Actions|Repulsions' &&
+      buttons.map(button=>button.textContent.trim()).join('|')==='My Objectives|My Actions|My Repulsions' &&
       Math.abs(parseFloat(objective.height)-parseFloat(habit.height))<.1 && Math.abs(parseFloat(repulsion.height)-parseFloat(habit.height))<.1 &&
-      getComputedStyle(buttons[1]).zIndex==='1' && habit.boxShadow!=='none' && habit.boxShadow!==objective.boxShadow;
-  }), 'les trois rectangles TOTEHM ont la même hauteur, avec Habits surélevé');
+      buttons.slice(1).every((b,i)=>b.getBoundingClientRect().top-buttons[i].getBoundingClientRect().bottom>=4) && [objective,habit,repulsion].every(s=>s.boxShadow!=='none');
+  }), 'les trois touches TOTEHM ont la même hauteur, un relief et un écart (pièce jointe de Wah, 31/12)');
+  ok(await grind.count()===0 && await pg.locator('#bv-grind-toggle').evaluate(b=>{ b.hidden=false; const p=b.parentElement.getBoundingClientRect(), r=document.createRange(); r.selectNodeContents(b.firstElementChild);
+    const tient=[...r.getClientRects()].every(x=>x.left>=p.left+p.width*.07&&x.right<=p.right-p.width*.07); b.hidden=true; return tient; }), '« My Strategic Actions » tient dans son papier');
   const views=pg.locator('#tz-papers [data-bv-view]');
   ok(await views.evaluateAll(nodes=>nodes.every(node=>{
     const type=getComputedStyle(node);
-    return type.fontFamily.includes('Space Mono') && type.fontWeight==='400' && parseFloat(type.fontSize)<=12;
-  })), 'les cinq libellés sont petits et fins en Space Mono');
+    return type.fontFamily.includes('Space Mono') && type.fontWeight==='700' && parseFloat(type.fontSize)<=12;
+  })), 'les cinq libellés sont petits, en Space Mono gras');
   const story=pg.locator('#bv-story');
   const paperStyle=view=>view.evaluate(button=>{
     const label=getComputedStyle(button.firstElementChild);
@@ -83,7 +85,7 @@ try{
   const habitRepos=await paperStyle(habits);
   await habits.tap();
   ok(await habits.getAttribute('aria-pressed')==='true' &&
-    JSON.stringify(await paperStyle(habits))===JSON.stringify(habitRepos), 'le toucher sélectionne Habits sans le surligner');
+    JSON.stringify((await paperStyle(habits)).toSpliced(4,1))===JSON.stringify(habitRepos.toSpliced(4,1)) && (await paperStyle(habits))[4].includes('inset'), 'le toucher enfonce Actions sans le surligner');
   await story.click();
   ok(await story.getAttribute('aria-pressed')==='true' &&
     JSON.stringify(await paperStyle(story))===JSON.stringify(rested), 'le clic sélectionne My story sans le surligner');

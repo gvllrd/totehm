@@ -314,43 +314,7 @@ body:not(.gate) #bottom-doors{display:none!important}
 /* ⚠️ UNE SEULE RÈGLE ICI AUSSI. Même piège que le T : deux `#wordmark
    svg` séparés par vingt lignes, et c'est le second qui gagnait. */
 #wordmark svg{height:44px;width:auto;display:block}
-/* ══ LE LOGO DIT OÙ L'ON EST · 06/09/2026 ════════════════════════════
-   Le O du wordmark clignote sur les OBJECTIFS, le H sur les HABITUDES.
-   C'est la lettre elle-même qui signale, pas une icône posée à côté : le
-   logo n'illustre pas l'écran, il EST l'écran. Les deux glyphes sont
-   nommés dans le SVG servi (`#wm-O`, `#wm-H`), rien n'est redessiné.
-   Il n'y a pas de lettre pour les répulsions : TOTEHM n'en contient pas,
-   et inventer un clignotement sans lettre serait du décor. La couleur des
-   boîtes et le carré rouge disent déjà où l'on est. */
-/* LE LOGO RESPIRE, IL NE CLIGNOTE PAS. le pas-à-pas CSS (`step-end`) allumait et
-   éteignait d'un coup — dur, mécanique, une alarme. `ease-in-out` sur
-   2,8 s fait une RESPIRATION : la lettre s'efface et revient. C'est la
-   différence entre un voyant et un être vivant.
-   Il n'y a pas de lettre pour les répulsions — TOTEHM n'en contient pas —
-   alors c'est le PIED du T qui respire. Inventer un glyphe serait du
-   décor ; faire respirer une pièce du logo, non. */
-#wm-O,#wm-H,#t-bar,#t-stem,#t-foot{transition:opacity .3s}
-/* Le logo garde un souffle plus marqué : lui, il ne demande rien, il
-   DIT où l'on est. Une signature peut s'effacer, une invitation non. */
-@keyframes respire-logo{0%,100%{opacity:1}50%{opacity:.22}}
-body.v-objectives  #wm-O  {animation:respire-logo 2.8s ease-in-out infinite}
-body.v-habits      #wm-H  {animation:respire-logo 2.8s ease-in-out infinite}
-/* ⚠️ LE H RESPIRE AUSSI SUR LES RÉPULSIONS · 09/09/2026. Une répulsion
-   EST une habitude — une mauvaise. C'est même tout le sujet de la vue :
-   « habits to kill ». La même lettre, donc, et le pied du T avec elle :
-   c'est la même chose vue par son revers. */
-/* ⚠️ LE H NE RESPIRE PLUS SUR LES RÉPULSIONS · 22/09/2026.
-   Il respirait sur les habitudes ET sur les répulsions, au motif que
-   c'est « la même chose vue par son revers ». Wah : non. Et il a raison
-   — une lettre qui clignote sur deux vues ne dit plus laquelle : elle
-   dit seulement « tu es quelque part par là ». Le pied du T (`#t-foot`)
-   suffit à signer les répulsions, et le H redevient la signature des
-   habitudes, d'elles seules. */
-body.v-repulsions  #t-foot{animation:respire-logo 2.8s ease-in-out infinite}
-/* 06/12 (Wah) : dans MY STORY, le T ENTIER respire ; dans MY OBJECTIVES, le O comme avant, plus la barre du haut
-   et le fût du T — jamais son pied (le pied reste la signature des répulsions). */
-body.v-stories     :is(#t-bar,#t-stem,#t-foot){animation:respire-logo 2.8s ease-in-out infinite}
-body.v-objectives  :is(#t-bar,#t-stem){animation:respire-logo 2.8s ease-in-out infinite}
+/* LE T ET LE MOT TOTEHM SONT FIXES dans le TOTEHM ouvert (Wah, 31/12) : ni souffle, ni clignotement, dans aucune vue. */
 /* ⚠️ CE N'ÉTAIT PLUS UNE RESPIRATION, C'ÉTAIT UN CLIGNOTANT · 15/09/2026.
    Descendre à .18 d'opacité fait DISPARAÎTRE l'élément une demi-seconde
    sur trois : l'œil le lit comme une alarme, pas comme une invitation.
@@ -358,14 +322,6 @@ body.v-objectives  :is(#t-bar,#t-stem){animation:respire-logo 2.8s ease-in-out i
    la voit jamais s'éteindre. Et la période passe de 2,8 à 4,2 s : plus
    lent qu'une respiration humaine au repos, donc calme. */
 @keyframes breathe{0%,100%{opacity:1}50%{opacity:.62}}
-@keyframes wm-blink{0%,55%{opacity:1}56%,100%{opacity:.18}}
-/* Les lettres du TOTEHM déployé cessent de respirer derrière le portail. */
-body.gate :is(#wm-O,#wm-H,#t-bar,#t-stem,#t-foot){animation:none}
-@media(prefers-reduced-motion:reduce){
-  #wm-O,#wm-H,#t-bar,#t-stem,#t-foot{animation:none!important}
-  body.v-objectives #wm-O,body.v-habits #wm-H,body.v-repulsions #t-foot{opacity:1}
-}
-
 /* Get Higher (haut droite) + Real inspiration (bas droite) */
 /* Petite flèche cliquable centrée juste sous le TOTEHM.png du bas — ouvre le menu paramètres */
 /* `#menu-arrow` a disparu · 09/09/2026 — voir `#bottom-doors`. Le
@@ -3017,13 +2973,13 @@ body.lv-h #gate-enter{visibility:hidden;pointer-events:none}
 .totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{opacity:0;pointer-events:none}
 .totehm-views .sfcmd.is-logo .sfv-s{transform:translateX(calc(100% + 3px))}
 .totehm-views .sfcmd.is-logo .sfv-v{transform:translateX(calc(-100% - 3px))}
-/* 1 · le fond prend le dessus : le rail, le T et le mot fondent */
-.totehm-views .sf-lg{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease,filter .5s ease,transform .5s ease}
+/* 1 · le fond prend le dessus : le rail, le T et le mot s'effacent d'un coup, sans animation (Wah, 31/12) */
+.totehm-views .sf-lg{position:absolute;inset:0;pointer-events:none}
 .totehm-views .sf-lg .gl{position:absolute;display:block;overflow:visible;fill:#fff}
 .totehm-views .sf-lg .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
 .totehm-views .sf-lg .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
 .totehm-views .sf-lg .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
-.totehm-views .sfcmd.is-melt .sf-lg{opacity:0;filter:blur(9px);transform:scale(1.14)}
+.totehm-views .sfcmd:is(.is-melt,.is-split) .sf-lg{opacity:0}
 .totehm-views .sf-lab{opacity:0;transition:opacity .4s ease}
 .totehm-views .sfcmd.is-melt .sf-lab{opacity:1}
 .totehm-views .sfcmd.is-grind .sf-lab{opacity:0}
@@ -3102,25 +3058,11 @@ body.lv-h #gate-enter{visibility:hidden;pointer-events:none}
 .totehm-views .sf-key[hidden]{display:none!important}
 .totehm-views .sfv-s{--skin:#743169}
 .totehm-views .sfv-v{--skin:#36498c}
-.totehm-views .sf-lg.is-diffusing{filter:url(#selector-absorption)}
 .totehm-views .sfcmd.is-logo .sfv-s,.totehm-views .sfcmd.is-logo .sfv-v{visibility:visible}
 .totehm-views .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-6px}
-/* Face plate du Paper Discover. Le focus clavier reste un contour, sans souligner les libellés. */
-.totehm-views .sf-touch .sfv-sq::before{display:none}
-.totehm-views .sf-touch .sfv-sq::after,
-.totehm-views .sf-touch.is-split .sfv-sq::after,
-.totehm-views .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none;filter:none}
-.totehm-views .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
-.totehm-views .sf-touch :is(#bv-grind-toggle,.sfv-g>.sf-key>.sf-lab){white-space:normal!important;text-wrap:balance}
-.totehm-views .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(82%,105px);translate:-50% -50%;
-  grid-template-rows:repeat(3,24px);gap:0}
-.totehm-views .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04}
-.totehm-views .sf-touch .sfpile [data-v=habits]{--skin:#333366;z-index:1}
-.totehm-views .sf-touch .sfpile .sf-key::before,
-.totehm-views .sf-touch .sfpile .sf-key[aria-pressed="true"]::before{background-image:none;box-shadow:0 1px 2px #0006;filter:none}
-.totehm-views .sf-touch .sfpile [data-v=habits]::before,
-.totehm-views .sf-touch .sfpile [data-v=habits][aria-pressed="true"]::before{box-shadow:0 2px 0 #202040,0 4px 5px #0009}
 .totehm-views .sf-touch .sf-key:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+/* My Strategic Actions tient dans son papier, entre les perforations : deux lignes, trois quand il est petit. */
+.totehm-views .sf-touch :is(#bv-grind-toggle,.sfv-g>.sf-key>.sf-lab){padding-inline:9%;white-space:normal!important;text-wrap:balance}
 /* ══ fin Sélecteur natif à cinq vues ══ */
 
 /* ══ Présentation des trois exemples Totehmize ══ */
@@ -3995,13 +3937,13 @@ body.lv-g.papier-haut.sf-nait #gate-asteroid{opacity:0}
 .lsh-sf .sfcmd.is-logo .sfv-s{transform:translateX(calc(100% + 3px))}
 .lsh-sf .sfcmd.is-logo .sfv-v{transform:translateX(calc(-100% - 3px))}
 /* 1 · le fond prend le dessus : le rail, le T et le mot fondent */
-.lsh-sf .sf-lg{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease,filter .5s ease,transform .5s ease}
+.lsh-sf .sf-lg{position:absolute;inset:0;pointer-events:none}
 .lsh-sf .sf-lg .gl{position:absolute;display:block;overflow:visible;fill:#fff}
 .lsh-sf .sf-lg .g-rail{left:9.2%;top:.1%;width:7.65%;height:99.799%}
 .lsh-sf .sf-lg .g-t{left:35.501%;top:21.386%;width:29.7%;height:29.87%}
 .lsh-sf .sf-lg .g-wm{left:33.349%;top:54.268%;width:34.5%;height:20.834%}
-.lsh-sf .sfcmd.is-melt .sf-lg{opacity:0;filter:blur(9px);transform:scale(1.14)}
-.lsh-sf .sf-lab{opacity:0;white-space:normal;text-wrap:balance;transition:opacity .4s ease}
+.lsh-sf .sfcmd.is-melt .sf-lg{opacity:0}
+.lsh-sf .sf-lab{opacity:0;padding-inline:9%;white-space:normal;text-wrap:balance;transition:opacity .4s ease}
 .lsh-sf .sfcmd.is-melt .sf-lab{opacity:1}
 .lsh-sf .sfcmd.is-grind .sf-lab{opacity:0}
 /* 2 · les trois boutons, empilés AU CENTRE du navy — c'est là qu'ils raccourcissent */
@@ -4072,30 +4014,6 @@ body.lv-g.papier-haut.sf-nait #gate-asteroid{opacity:0}
   .lsh-sf .sf-touch .sfpile .sf-key:hover:not(:active,.is-press)::before{filter:brightness(1.1)}}
 @media(prefers-reduced-motion:reduce){
   .lsh-sf .sf-touch .sfv-sq::after,.lsh-sf .sf-touch .sf-key::before,.lsh-sf .sf-touch .sf-key>span{transition:none}
-}
-/* ══ LE DISCOVER PREND LE PAPIER DE HIGHER.BOUTIQUE · 05/12 (Wah) ═══════════════════════════════════════════
-   « le sélecteur des cinq vues au format papier, celui de la sélection de box pour la totémisation » : la source
-   est `#tz-papers` de `boutique/index.html`. Trois papiers perforés PLATS (ni socle ni dégradé), le libellé fin
-   (Space Mono 400, .04em) ; dans le Grind, trois rectangles de même hauteur, étroits, Habits surélevé ; au survol
-   fin, le papier s'incline à peine. Seulement dans le Discover (`.dc-sf`) : Refine garde sa manette. */
-#lvd .dc-sf .sf-touch .sfv-sq::before{display:none}
-#lvd .dc-sf .sf-touch .sfv-sq::after,#lvd .dc-sf .sf-touch.is-split .sfv-sq::after,
-#lvd .dc-sf .sf-touch.is-split.is-grind .sfv-g::after{background-image:none;box-shadow:none;transform:none}
-#lvd .dc-sf .sf-touch .sf-key{font:400 clamp(9px,2.4vw,12px)/1.2 'Space Mono',monospace;letter-spacing:.04em}
-#lvd .dc-sf .sf-touch .sf-key>span:not(.sf-lg){transform:none}
-#lvd .dc-sf .sf-touch .sfpile{inset:auto;top:50%;left:50%;width:min(78%,92px);translate:-50% -50%;
-  grid-template-rows:repeat(3,24px);gap:0}
-#lvd .dc-sf .sf-touch .sfpile .sf-key{font-size:clamp(8px,2.15vw,10px);letter-spacing:0;white-space:normal;line-height:1.04;padding:0 2px}
-#lvd .dc-sf .sf-touch .sfpile .sf-key::before{inset:1.5px 0;background-image:none;transform:none;
-  box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.16)}
-#lvd .dc-sf .sf-touch .sfpile [data-v=habits]{z-index:1}
-#lvd .dc-sf .sf-touch .sfpile [data-v=habits]::before{box-shadow:0 2px 0 #202040,0 4px 5px rgba(0,0,0,.62)}
-#lvd .dc-sf .sf-touch .sfpile .sf-key:is([aria-pressed="true"],:active,.is-press)::before{box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.16);filter:none}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  #lvd .dc-sf .sf-touch .sfv-sq::after,#lvd .dc-sf .sf-touch .sfpile .sf-key::before,#lvd .dc-sf .sf-touch .sf-key>span{
-    transform-origin:30% 80%;transition:translate .2s ease,rotate .2s ease}
-  #lvd .dc-sf .sf-touch .sfv-sq:has(>.sf-key:hover)::after,#lvd .dc-sf .sf-touch .sfv-sq>.sf-key:hover>span,
-  #lvd .dc-sf .sf-touch .sfpile .sf-key:hover::before,#lvd .dc-sf .sf-touch .sfpile .sf-key:hover>span{translate:0 -1px;rotate:-.7deg;filter:none}
 }
 .lsh-sf .sfbx{display:flex;flex-direction:column;gap:3px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
 @media(max-height:620px){.lsh-sf .sfbx{max-height:calc(40vh - 16px)}}
@@ -4889,9 +4807,8 @@ body.is-dc:has(#lvd.is-overlay.is-open) #ast-front #gate-logo{visibility:hidden}
   translate:calc((var(--lvh-app) + var(--lvh-app-gap)) / -2) 0}
 /* Le clone de l'atterrissage reste dans le panneau central pendant son ouverture. */
 #lvd .lvh-logo{position:absolute;inset:0;z-index:0;pointer-events:none}
-#lvd .lvh-ink-mask,#lvd .lvh-ink{position:absolute;inset:0}
-#lvd .lvh-ink-mask{z-index:2;mask:var(--perfo) center/100% 100% no-repeat}
-#lvd .lvh-ink.is-diffusing{filter:url(#lvd-absorption)}
+#lvd .lvh-logo .glayer:not(#gl-bg,.g-bg){transition:none}
+#lvd .is-nu .glayer:not(#gl-bg,.g-bg){opacity:0}
 #lvd .dc-sf .sf-touch .sf-lab{text-transform:none;white-space:normal;text-wrap:balance;transition:opacity var(--lvh-retrait) ease}
 /* Le film se cale sur le même carré que le logo. */
 #lvd .lvh-vid{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity var(--lvh-fondu) ease;pointer-events:none;
@@ -6078,15 +5995,6 @@ setTimeout(function(){document.body.classList.remove('ses-attente');},9000);</sc
      d'un membre et par là la monétisation », puis « l'axer davantage sur la creator economy ») : la greatness, le TOTEHM,
      l'abonnement et la monétisation (une fiche par touche), puis les spots du créateur, avec le pass de l'abonné (radar). -->
 <div class="dc is-overlay is-illustre is-hero is-carre is-compact-art has-x" id="lvd" tabindex="-1" role="dialog" aria-modal="true" aria-label="Discover TOTEHM" hidden>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <filter id="lvd-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feGaussianBlur id="lvd-ink-wet" stdDeviation="0" result="wet"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
-        <feDisplacementMap id="lvd-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
   <div class="dc-hero lvh-anchor"><div class="dc-o" data-o="0 1 2 3" id="lvd-o"></div></div>
   <div class="dc-stage">
     <div class="dc-s lvh-screen" data-scene="intro">
@@ -6709,32 +6617,25 @@ const TOTEHM_EXAMPLES=(()=>{
 
 /* ══ Commandes du sélecteur natif ══ */
 const TOTEHM_VIEWS=(()=>{
-  const names={stories:'My Story',objectives:'Objectives',habits:'Actions',repulsions:'Repulsions',visions:'My Vision'};
+  const names={stories:'My Story',objectives:'My Objectives',habits:'My Actions',repulsions:'My Repulsions',visions:'My Vision'};
   const grindViews=['objectives','habits','repulsions'];
   const ids={stories:' id="bv-story"',visions:' id="bv-vision"'};
   const touch=view=>'<button type="button" class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></button>';
   function mount(host,{onView,onUnfold=()=>true,onOpen=()=>{}}={}){
     host.classList.add('totehm-views');
-    host.innerHTML=`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="selector-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feGaussianBlur id="selector-ink-wet" stdDeviation="0" result="wet"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
-        <feDisplacementMap id="selector-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-      </filter></defs></svg>
-      <div class="sfcmd sf-touch" role="group" aria-label="My TOTEHM">
+    host.innerHTML=`<div class="sfcmd sf-touch" role="group" aria-label="My TOTEHM">
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <button type="button" class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></button>
-          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategic Action</span></button>
-          <div class="sfpile" id="bv-grind-views" aria-label="Strategic Action views" role="group">${grindViews.map(touch).join('')}</div>
+          <button type="button" class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategic Actions</span></button>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategic Actions views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;
-    const q=s=>host.querySelector(s), shape=q('.sfcmd'), logo=q('#tz-totem'), ink=q('.sf-lg');
+    const q=s=>host.querySelector(s), shape=q('.sfcmd'), logo=q('#tz-totem');
     const sides=[q('.sfv-s'),q('.sfv-v')], layers=q('.sfpile'), grind=q('#bv-grind-toggle');
-    const wet=q('#selector-ink-wet'), fibers=q('#selector-ink-fibers');
     const buttons=[...host.querySelectorAll('[data-bv-view]')];
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let opened=false, layered=false, chosen='', frame=0;
+    let opened=false, layered=false, chosen='';
     function paint(){
       shape.classList.toggle('is-logo',!opened);
       shape.classList.toggle('is-split',opened);
@@ -6749,29 +6650,11 @@ const TOTEHM_VIEWS=(()=>{
       layers.inert=!(opened&&layered);
       for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.bvView===chosen));
     }
-    function phase(value){
-      ink.style.opacity=1-Math.pow(value,1.35);
-      ink.classList.toggle('is-diffusing',value>0&&value<1);
-      wet.setAttribute('stdDeviation',(value*3.4).toFixed(2));
-      fibers.setAttribute('scale',(Math.sin(value*Math.PI/2)*15).toFixed(2));
-    }
-    function set({open=false,layer=false,view=''}={}){
-      cancelAnimationFrame(frame); frame=0;
-      opened=open; layered=layer; chosen=view;
-      phase(open?1:0); paint();
-    }
+    function set({open=false,layer=false,view=''}={}){ opened=open; layered=layer; chosen=view; paint(); }
+    /* Le papier s'ouvre d'un coup : le T et le mot TOTEHM ne s'animent plus (Wah, 31/12). */
     logo.addEventListener('click',e=>{
-      if(opened||frame||onUnfold()===false) return;
-      const keyboard=e.detail===0;
-      if(reduced.matches){set({open:true,layer:layered,view:chosen}); onOpen(); if(keyboard)grind.focus(); return;}
-      const start=performance.now();
-      function tick(now){
-        const p=Math.min(1,(now-start)/1050);
-        phase(p);
-        if(p>=.68&&!opened){ opened=true; paint(); onOpen(); if(keyboard)grind.focus(); }
-        frame=p<1?requestAnimationFrame(tick):0;
-      }
-      frame=requestAnimationFrame(tick);
+      if(opened||onUnfold()===false) return;
+      opened=true; paint(); onOpen(); if(e.detail===0) grind.focus();
     });
     grind.addEventListener('click',e=>{
       layered=true; paint();
@@ -9562,7 +9445,7 @@ function creerFeed(conf){
   const VUE_K={habits:'h',objectives:'t',repulsions:'r',stories:'w',visions:'v'};
   /* 24/10 (Wah) : « c'est my vision, my objectives, my habits, my repulsions et my wisdom story » ; 26/10 : « MY WISDOM (et pas STORY) ». */
   /* 19/11 (Wah : « les mots que j'utilise reflètent le backend ») : la 5e box s'appelle STORY, ici comme partout. */
-  const MOT={habits:'my actions',objectives:'my objectives',repulsions:'my repulsions',stories:'my story',visions:'my vision',grind:'my strategic action'};
+  const MOT={habits:'my actions',objectives:'my objectives',repulsions:'my repulsions',stories:'my story',visions:'my vision',grind:'my strategic actions'};
   /* 23/11 : GRIND = objectifs + habits + répulsions, choisissable tel quel */
   const GRIND=['objectives','habits','repulsions'], dansVue=(v,cur)=>cur==='grind'?GRIND.includes(v):v===cur;
   const txtDe=(k,o)=>!o?'':((k==='t'||k==='r')?String(o.text||''):String(o.t||''));
@@ -9894,10 +9777,10 @@ function creerFeed(conf){
       let h=sansBloc(m)?'':'<div class="sfg"><div class="sfcmd sf-touch'+(SF.plie?' is-logo':' is-melt is-split')+(gOn?' is-grind':'')
         +'" role="group" aria-label="My TOTEHM">'+vb('stories','sfv-s')
         +'<div class="sfv sfv-sq sfv-g'+(gOn?' is-on':'')+'"><button type="button" class="k2 sf-key" data-sf="grind"'
-        +' aria-label="'+(SF.plie?'Unfold my TOTEHM':'My strategic action')+'" aria-expanded="'+(!SF.plie&&gOn)+'">'
+        +' aria-label="'+(SF.plie?'Unfold my TOTEHM':'My strategic actions')+'" aria-expanded="'+(!SF.plie&&gOn)+'">'
         +'<span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg>'
         +'<svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span>'
-        +'<span class="sf-lab" aria-hidden="true">my strategic action</span></button><div class="sfpile" role="group" aria-label="Strategic Action views">'+pile+'</div></div>'
+        +'<span class="sf-lab" aria-hidden="true">my strategic actions</span></button><div class="sfpile" role="group" aria-label="Strategic Actions views">'+pile+'</div></div>'
         +vb('visions','sfv-v')+'</div></div>';
       if(cur){
         /* 24/11 (Wah) : « quand on sélectionne une box, il faut que les autres se ferment ; quand tu rappuies sur la box
@@ -17487,13 +17370,6 @@ window.addEventListener('pageshow',e=>{
        b  CHATGPT      en bas : le papier devient profil ; pitch gratuit, sans conversation locale
      UNE table (`VOISINS`), UNE fonction (`aller`) : le doigt, le trackpad, la molette, les flèches et les deux
      chevrons y mènent tous. Une transition à la fois (`bouge`) : jamais deux navigations, jamais une saisie perdue. */
-  function peindreEncre(couche,mouille,fibres,phase){
-    couche.style.opacity=1-Math.pow(phase,1.35);
-    couche.classList.toggle('is-diffusing',phase>0&&phase<1);
-    // L’encre gonfle dans les fibres du papier avant de se fondre dans le navy.
-    mouille.setAttribute('stdDeviation',(phase*3.4).toFixed(2));
-    fibres.setAttribute('scale',(Math.sin(phase*Math.PI/2)*15).toFixed(2));
-  }
   const LV=(()=>{
     /* CINQ VUES AUTOUR DU TOTEHM :
          ↑ d · MY SPOTS      la carte ou la grille, le polaroid par-dessus (`SPOTS`)
@@ -18657,7 +18533,7 @@ function installerBoutonsPerfo(selecteur){
             +'<span class="sfv sfv-sq sfv-s blk-w"><span class="k2 sf-key">My Story</span></span>'
             +'<span class="sfv sfv-sq sfv-g">'
               +clonerLogo('lvdl-',' lvh-center-copy')
-              +'<span class="k2 sf-key"><span class="sf-lab">My Strategic Action</span></span><span class="sfpile">'
+              +'<span class="k2 sf-key"><span class="sf-lab">My Strategic Actions</span></span><span class="sfpile">'
                 +'<span class="k2 sf-key" data-v="objectives">My Objectives</span>'
                 +'<span class="k2 sf-key" data-v="habits">My Actions</span>'
                 +'<span class="k2 sf-key" data-v="repulsions">My Repulsions</span>'
@@ -18769,60 +18645,22 @@ function installerBoutonsPerfo(selecteur){
         }
         v.play().catch(()=>{});
       }
-      const encre=(()=>{
-        const mouille=$('lvd-ink-wet'), fibres=$('lvd-ink-fibers');
-        let masque=null, couche=null, phase=0, raf=0;
-        function peindre(p){
-          phase=p;
-          peindreEncre(couche,mouille,fibres,p);
-        }
-        function poser(papier){
-          masque=document.createElement('span'); masque.className='lvh-ink-mask';
-          couche=document.createElement('span'); couche.className='lvh-ink';
-          const glyphes=papier.querySelectorAll('.glayer:not(#gl-bg,.g-bg)');
-          glyphes[0].before(masque); masque.append(couche); couche.append(...glyphes);
-          peindre(0);
-        }
-        function vers(cible,ms,fin){
-          cancelAnimationFrame(raf);
-          const depart=phase, duree=ms*Math.abs(cible-depart);
-          if(!duree||mouvementReduit()){ peindre(cible); fin?.(); return; }
-          const debut=performance.now();
-          function image(temps){
-            const p=Math.max(0,Math.min(1,(temps-debut)/duree));
-            peindre(depart+(cible-depart)*p);
-            if(p<1) raf=requestAnimationFrame(image);
-            else fin?.();
-          }
-          raf=requestAnimationFrame(image);
-        }
-        function rendre(){
-          cancelAnimationFrame(raf);
-          masque.replaceWith(...couche.children);
-          masque=couche=null;
-        }
-        return {poser,vers,rendre};
-      })();
+      /* Le papier devient nu d'un coup : ni le rail, ni le T, ni le mot TOTEHM ne s'animent (Wah, 31/12). */
+      let papier=null;
+      const nu=on=>papier?.classList.toggle('is-nu',on);
       const poserGrind=(...etats)=>{ $('lvd-sf').className=['sfcmd','sf-touch',...etats].join(' '); };
       const ouvrirGrind=()=>poserGrind('is-melt','is-split','is-grind-ready','is-grind');
       function deplierGrind(delai=0){
         clearTimeout(ouvertureTimer);
-        if(mouvementReduit()){ encre.vers(1,0,ouvrirGrind); return; }
-        const fondre=()=>{
-          poserGrind('is-logo');
-          encre.vers(1,rythme,()=>{
-            poserGrind('is-logo','is-melt');
-            ouvertureTimer=setTimeout(ouvrirGrind,rythme*.46);
-          });
-        };
-        if(delai) ouvertureTimer=setTimeout(fondre,delai);
-        else fondre();
+        if(mouvementReduit()){ nu(true); ouvrirGrind(); return; }
+        const separer=()=>{ nu(true); poserGrind('is-logo','is-melt'); ouvertureTimer=setTimeout(ouvrirGrind,rythme*.46); };
+        if(delai) ouvertureTimer=setTimeout(separer,delai);
+        else separer();
       }
       function replierGrind(){
         clearTimeout(ouvertureTimer);
-        const forme=$('lvd-sf').classList;
-        const ouvert=forme.contains('is-grind');
-        const retrouver=()=>{ poserGrind('is-logo'); encre.vers(0,rythme*.73); };
+        const ouvert=$('lvd-sf').classList.contains('is-grind');
+        const retrouver=()=>{ poserGrind('is-logo'); nu(false); };
         if(mouvementReduit()||!ouvert){ retrouver(); return; }
         poserGrind('is-logo','is-melt');
         ouvertureTimer=setTimeout(retrouver,rythme*.2);
@@ -18922,7 +18760,7 @@ function installerBoutonsPerfo(selecteur){
         el.hidden=false; illustrer();
         sceneActive='';
         if(voyage) $('lvd-sf').querySelector('.sfv-g').prepend(logo);
-        encre.poser(voyage?logo:el.querySelector('.lvh-center-copy'));
+        papier=voyage?logo:el.querySelector('.lvh-center-copy'); nu(false);
         if(!dc){
           dc=window.TOTEHM_DISCOVER.monter(el,{surChangement:peindre,surEtape:etapeRecit,texteDabord:true});
           el.querySelectorAll('.dc-rail,.dc-next').forEach(n=>n.classList.add('lvh-nav'));
@@ -18944,7 +18782,7 @@ function installerBoutonsPerfo(selecteur){
       function rendreAccueil(){
         clearTimeout(ouvertureTimer);
         RADAR.off(); video(false);
-        encre.rendre();
+        nu(false); papier=null;
         if(spatial()){
           logoOrigine.insertBefore(logo,logoSuivant);
           logo.classList.remove('lvh-logo');

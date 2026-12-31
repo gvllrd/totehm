@@ -141,7 +141,7 @@ try{
     assert.equal(intro.n,4);
     assert(await pg.locator('#lvd-copy-intro').isVisible());
     assert(await pg.locator('#lvd-sf.is-logo:not(.is-melt)').count());
-    assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'1');
+    assert.equal(await pg.locator('#lvd .is-nu').count(),0);
     const tempo=await pg.evaluate(()=>{
       const recit=document.getElementById('lvd');
       return ['.lvh-anchor','.lvh-pp','.lvh-companion'].map(sel=>{
@@ -161,12 +161,11 @@ try{
     if(mobile) await gestes(pg,true);
     else await pg.keyboard.press('ArrowUp');
     await pret(pg,'totehm');
-    await pg.waitForFunction(()=>document.querySelector('#lvd .lvh-ink.is-diffusing')&&
-      +document.getElementById('lvd-ink-fibers').getAttribute('scale')>6);
-    assert.equal(await pg.locator('#lvd .lvh-ink-mask').evaluate(n=>n.offsetWidth),largeur);
+    /* Le rail, le T et le mot TOTEHM s'effacent d'un coup : aucun fondu, aucun filtre (Wah, 31/12). */
     await pg.waitForSelector('#lvd-sf.is-logo.is-melt');
-    assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'0');
-    assert.equal(await pg.locator('#lvd-sf .sf-lab').innerText(),'My Strategic Action');
+    assert.deepEqual(await pg.evaluate(()=>['gl-rail','gl-t','gl-wm'].map(id=>{const e=document.querySelector('#lvd .is-nu #'+id)||document.querySelector('#lvd .is-nu .'+id.replace('gl-','g-')),s=getComputedStyle(e);return [s.opacity,s.filter,s.transitionDuration];})),
+      Array(3).fill(['0','none','0s']));
+    assert.equal(await pg.locator('#lvd-sf .sf-lab').innerText(),'My Strategic Actions');
     await pg.waitForSelector('#lvd-sf.is-grind');
     assert.equal(await pg.locator('#lvd-sf :is(.sfv-s>.sf-key,.sfv-v>.sf-key,.sfpile .sf-key)').count(),5);
     await pg.waitForFunction(()=>getComputedStyle(document.querySelector('#lvd-sf .sfv-s')).opacity==='1');
@@ -242,7 +241,7 @@ try{
       await transitions(pg);
       await pg.mouse.wheel(0,-100); await pret(pg,'intro');
       await transitions(pg);
-      assert.equal(await pg.locator('#lvd .lvh-ink').evaluate(n=>getComputedStyle(n).opacity),'1');
+      assert.equal(await pg.locator('#lvd .is-nu').count(),0);
       await pg.mouse.wheel(0,-100);
       await pg.waitForSelector('body.lv-c:not(.is-dc)');
     }else{

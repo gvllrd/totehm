@@ -29,26 +29,19 @@ const TOTEHM_VIEWS=(()=>{
   const touch=view=>'<span class="k2 sf-key"'+(ids[view]||'')+' data-v="'+view+'" data-bv-view="'+view+'" aria-pressed="false"><span>'+names[view]+'</span></span>';
   function mount(host,{onView,onUnfold=()=>true,onOpen=()=>{}}={}){
     host.classList.add('totehm-views');
-    host.innerHTML=`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="selector-absorption" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feGaussianBlur id="selector-ink-wet" stdDeviation="0" result="wet"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".16 .34" numOctaves="2" seed="11" result="fibers"/>
-        <feDisplacementMap id="selector-ink-fibers" in="wet" in2="fibers" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-      </filter></defs></svg>
-      <div class="sfcmd sf-touch" role="group" aria-label="My TOTEHM">
+    host.innerHTML=`<div class="sfcmd sf-touch" role="group" aria-label="My TOTEHM">
         <div class="sfv sfv-sq sfv-s">${touch('stories')}</div>
         <div class="sfv sfv-sq sfv-g">
           <span class="k2 sf-key" id="tz-totem" aria-label="Unfold my TOTEHM" aria-expanded="false"><span class="sf-lg" aria-hidden="true"><svg class="gl g-rail"><use href="#lg-rail"/></svg><svg class="gl g-t"><use href="#lg-t"/></svg><svg class="gl g-wm"><use href="#lg-wm"/></svg></span></span>
-          <span class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategic Action</span></span>
-          <div class="sfpile" id="bv-grind-views" aria-label="Strategic Action views" role="group">${grindViews.map(touch).join('')}</div>
+          <span class="k2 sf-key" id="bv-grind-toggle" hidden aria-expanded="false"><span>My Strategic Actions</span></span>
+          <div class="sfpile" id="bv-grind-views" aria-label="Strategic Actions views" role="group">${grindViews.map(touch).join('')}</div>
         </div>
         <div class="sfv sfv-sq sfv-v">${touch('visions')}</div>
       </div>`;
-    const q=s=>host.querySelector(s), shape=q('.sfcmd'), logo=q('#tz-totem'), ink=q('.sf-lg');
+    const q=s=>host.querySelector(s), shape=q('.sfcmd'), logo=q('#tz-totem');
     const sides=[q('.sfv-s'),q('.sfv-v')], layers=q('.sfpile'), grind=q('#bv-grind-toggle');
-    const wet=q('#selector-ink-wet'), fibers=q('#selector-ink-fibers');
     const buttons=[...host.querySelectorAll('[data-bv-view]')];
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let opened=false, layered=false, chosen='', frame=0;
+    let opened=false, layered=false, chosen='';
     function paint(){
       shape.classList.toggle('is-logo',!opened);
       shape.classList.toggle('is-split',opened);
@@ -63,29 +56,11 @@ const TOTEHM_VIEWS=(()=>{
       layers.inert=!(opened&&layered);
       for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.bvView===chosen));
     }
-    function phase(value){
-      ink.style.opacity=1-Math.pow(value,1.35);
-      ink.classList.toggle('is-diffusing',value>0&&value<1);
-      wet.setAttribute('stdDeviation',(value*3.4).toFixed(2));
-      fibers.setAttribute('scale',(Math.sin(value*Math.PI/2)*15).toFixed(2));
-    }
-    function set({open=false,layer=false,view=''}={}){
-      cancelAnimationFrame(frame); frame=0;
-      opened=open; layered=layer; chosen=view;
-      phase(open?1:0); paint();
-    }
-    logo.addEventListener('click',e=>{
-      if(opened||frame||onUnfold()===false) return;
-      const keyboard=e.detail===0;
-      if(reduced.matches){set({open:true,layer:layered,view:chosen}); onOpen();  return;}
-      const start=performance.now();
-      function tick(now){
-        const p=Math.min(1,(now-start)/1050);
-        phase(p);
-        if(p>=.68&&!opened){ opened=true; paint(); onOpen();  }
-        frame=p<1?requestAnimationFrame(tick):0;
-      }
-      frame=requestAnimationFrame(tick);
+    function set({open=false,layer=false,view=''}={}){ opened=open; layered=layer; chosen=view; paint(); }
+    /* Le papier s'ouvre d'un coup : le T et le mot TOTEHM ne s'animent plus (Wah, 31/12). */
+    logo.addEventListener('click',()=>{
+      if(opened||onUnfold()===false) return;
+      opened=true; paint(); onOpen();
     });
     grind.addEventListener('click',e=>{
       layered=true; paint();
