@@ -114,6 +114,24 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 @keyframes lueur{from{opacity:0}}
 @keyframes pose{from{opacity:0;transform:translateY(-12px)}}
 @keyframes fil{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* ══ SURVOL — BLOC GÉNÉRÉ, NE PAS ÉDITER À LA MAIN (hover.py) ══ */
+/* Tout texte devient blanc sous la souris. Les dessins, surfaces
+   et contrôles désactivés gardent leur apparence. */
+@media(hover:hover) and (pointer:fine){
+:is(
+:is(a,abbr,address,b,bdi,bdo,blockquote,button,caption,cite,code,dd,del,dfn,dt,em,figcaption,h1,h2,h3,h4,h5,h6,i,input,kbd,label,legend,li,mark,option,output,p,pre,q,rp,rt,ruby,s,samp,small,span,strong,sub,summary,sup,td,textarea,th,time,u,var):hover,
+div:not(:has(> :not(br,wbr))):hover,
+.hint:hover,
+.legal:hover,
+:is(.quiet,.cta,.action,:where(.snap-acts) button):hover,
+:is(.legal,.state) a:hover,
+.say:hover,
+.price span:hover,
+.state:hover,
+.opens .ill:hover,
+.opens p:hover):where(:not(svg,svg *,img,video,canvas,:empty:not(input,textarea,[contenteditable]),[data-hover-art],[data-hover-art] *,:disabled,[disabled],[aria-disabled="true"],:disabled *,[disabled] *,[aria-disabled="true"] *)){color:#fff!important}
+}
+/* ══ FIN DU BLOC GÉNÉRÉ ══ */
 </style>
 </head>
 <body>
@@ -166,9 +184,9 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 const $=id=>document.getElementById(id);
 const SB_URL='https://abujjbkbbiumxrokozph.supabase.co',FN=SB_URL+'/functions/v1/';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFidWpqYmtiYml1bXhyb2tvenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NTUyODIsImV4cCI6MjA5MDUzMTI4Mn0.1baPwPzAeT91Re9xj6afBrNso-Ri46fvIIwvATZL2us';
-/* On arrive de sa demande, sur totehm.space ou higher.boutique : la page sait y ramener, et la page de vente aussi. */
+/* On arrive de sa demande ou de son objet, sur totehm.space ou higher.boutique : la page sait y ramener, et la page de vente aussi. */
 const kind=new URLSearchParams(location.search).get('for');
-const from=new Map([['artwork','https://www.totehm.space/artwork-totehmisation'],['luxury','https://www.totehm.space/luxury-totehmisation'],['streetwear','https://www.higher.boutique/streetwear']]).get(kind);
+const from=new Map([['artwork','https://www.totehm.space/artwork-totehmisation'],['luxury','https://www.totehm.space/luxury-totehmisation'],['object','https://www.totehm.space/object'],['streetwear','https://www.higher.boutique/streetwear']]).get(kind);
 const head=token=>({'content-type':'application/json',apikey:SB_ANON,authorization:'Bearer '+(token||SB_ANON)});
 let sb,session=null,quote,paper=null,run=0;
 
@@ -194,7 +212,8 @@ async function right(){
 function paint(){
   const mine=paper?.owned===true,open=quote?.primary_open===true&&quote.left>0&&(!paper||paper.primary_open!==false);
   const price=quote&&new Intl.NumberFormat('en',{style:'currency',currency:quote.currency,minimumFractionDigits:quote.amount%100?2:0}).format(quote.amount/100);
-  $('say').textContent=mine?'It is yours. You can ask an artist to interpret your Vision or your Story.'
+  $('say').textContent=kind==='object'?(mine?'It is yours. It certifies your object, and opens films on its Card.':'Your Card waits for you. The Paper certifies your object, and opens films on its Card.')
+    :mine?'It is yours. You can ask an artist to interpret your Vision or your Story.'
     :from?'Your request is composed. The Paper gives you the right to send it.':'It gives you the right to ask an artist to interpret your Vision or your Story.';
   $('price').hidden=mine||!price;
   $('price').textContent=price||'';
@@ -214,7 +233,7 @@ async function refresh(){
   if(n!==run)return;
   quote=q;paper=p;paint();
 }
-if(from){$('get').href+='?for='+kind;$('return').href=$('back').href=from;$('back').setAttribute('aria-label','Back to my request');$('return').hidden=false;}
+if(from){$('get').href+='?for='+kind;$('return').href=$('back').href=from;if(kind==='object')$('return').textContent='Back to my object';$('back').setAttribute('aria-label',$('return').textContent);$('return').hidden=false;}
 $('again').onclick=()=>{$('again').hidden=true;$('state').textContent='Checking the sale…';refresh();};
 /* Le membre connecté ici arrive connecté à la vente (sso-mint, comme depuis l'accueil) ; sinon le lien suffit. */
 $('get').addEventListener('click',async e=>{

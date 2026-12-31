@@ -120,11 +120,11 @@ let state = 'loading';
 let paper;
 let quote;
 
-/* La demande d'où vient le membre : Artworks et Luxury sur totehm.space, Streetwear ici. La liste est fermée : aucune adresse n'est
+/* D'où vient le membre : Artworks, Luxury et Object sur totehm.space, Streetwear ici. La liste est fermée : aucune adresse n'est
    lue dans l'URL. Le serveur fixe le retour de Stripe (`/paper?payment=…`) : l'onglet garde le mot le temps du paiement, puis le
    rend à l'adresse. */
 const REQUESTS = new Map([['artwork', 'https://www.totehm.space/artwork-totehmisation'], ['luxury', 'https://www.totehm.space/luxury-totehmisation'],
-  ['streetwear', 'https://www.higher.boutique/streetwear']]);
+  ['object', 'https://www.totehm.space/object'], ['streetwear', 'https://www.higher.boutique/streetwear']]);
 const CAME = 'totehm_paper_for';   // sessionStorage : la demande en attente pendant le paiement
 const came = [returnUrl.searchParams.get('for'), payment && ssoRead(sessionStorage, CAME)].find(kind => REQUESTS.has(kind)) || null;
 ssoStore(sessionStorage, CAME, null);
@@ -133,6 +133,7 @@ if (came) {
   history.replaceState(history.state, '', returnUrl.pathname + returnUrl.search + location.hash);
   $('paper-request').href = REQUESTS.get(came);
   $('paper-request').hidden = false;
+  if (came === 'object') $('paper-request').textContent = 'Back to my object';
   $('back').href += '?for=' + came;
 }
 

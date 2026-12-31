@@ -173,7 +173,7 @@ begin
   if n>9 or clips>3 then return jsonb_build_object('error','too_many'); end if;
 
   select coalesce(jsonb_object_agg(k,left(btrim(v#>>'{}'),120)),'{}') into c.facts from jsonb_each(case when jsonb_typeof(p_card->'facts')='object' then p_card->'facts' else '{}' end) e(k,v)
-    where jsonb_typeof(v)='string' and btrim(v#>>'{}')<>'' and k in ('what','maker','model','year','material','number','size','place','people');
+    where jsonb_typeof(v)='string' and btrim(v#>>'{}')<>'' and k in ('what','maker','model','year','material','number','size','place','day','people');
   c.shown := coalesce(p_card->>'shown','')='true'; c.exhibitions := coalesce(p_card->>'exhibitions','')='true';
 
   if c.request_id is null then

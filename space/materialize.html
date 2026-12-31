@@ -734,10 +734,35 @@ input.say-in{field-sizing:fixed}
 @keyframes se-pose{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){.spec-face{animation:none}.tile,.tile span{transition:none}}
 /* ══ fin Présentation de la demande artistique ══ */
+/* ══ LA RANGÉE D'UNE VOIX — tools/voix.css ══ copiée dans chaque page (jamais importée), avec tools/voix.js. Les trous du papier perforé
+   tiennent lieu de mots : chacun s'étire sur le niveau du micro pendant qu'on parle, puis s'allume quand la voix passe dessus. */
+.voix{display:flex;align-items:center;gap:10px;min-width:0;min-height:26px;font:400 13px/1 'Quantico',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.voix+.voix{margin-top:6px}
+.voix-k{flex:0 0 26px;width:26px;height:26px;padding:0;display:grid;place-items:center;position:relative;border:1px solid transparent;border-radius:50%;cursor:pointer;color:#ececf2;
+  --key-color:#36498c;--key-light:color-mix(in oklab,var(--key-color) 58%,#dfe3ff);background:var(--face,radial-gradient(130% 120% at 50% -30%,#3a3a43,#19191d 58%,#101013) padding-box,linear-gradient(180deg,#ffffff4d,#ffffff14 45%,var(--key-light)) border-box);
+  box-shadow:var(--lueur,0 5px 14px -5px var(--key-color),0 14px 26px -14px var(--key-light));-webkit-tap-highlight-color:transparent;transition:filter .15s ease,transform .12s ease}
+.voix-k::after{content:"";position:absolute;inset:-9px}
+.voix-k:active{transform:translateY(1px);filter:brightness(1.3)}
+.voix-k:focus-visible,.voix-x:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.voix-k svg{width:44%;height:44%;fill:currentColor;display:block}
+.voix-k :is(.pau,.arr),.voix.is-joue .lec,.voix.is-rec .lec{display:none}
+.voix.is-joue .pau,.voix.is-rec .arr{display:block}
+.voix-t{--trou:5px;flex:1 1 auto;min-width:0;max-width:300px;height:22px;display:flex;align-items:center;justify-content:space-between}
+.voix-t i{flex:none;width:var(--trou);height:calc(var(--trou) + (100% - var(--trou)) * var(--v,0));border-radius:calc(var(--trou) / 2);background:#000;box-shadow:inset 0 1px 1px #000,0 1px 0 #ffffff2e}
+.voix-t i.on{background:#fff;box-shadow:0 0 9px -1px #fff}
+.voix-d{flex:none;min-width:2.4em;text-align:right;color:#ffffffc2}
+.voix-x{flex:none;background:none;border:0;padding:8px 6px;margin:-4px -4px -4px 0;color:#ffffff9c;font:400 13px/1 'Quantico',sans-serif;cursor:pointer}
+.voix.is-rec .voix-k{--key-color:#743169}
+.voix.is-rec .voix-t i{background:#fff;box-shadow:none;transition:height .09s linear}
+/* ══ fin LA RANGÉE D'UNE VOIX ══ */
+/* ══ LA MUSIQUE D'UNE INTENTION — tools/musique.css ══ Le lecteur de la plateforme, dans l'hôte que la page dessine (`tools/musique.js`). */
+.mus{display:block;width:100%;overflow:hidden;background:#000}
+.mus iframe{display:block;width:100%;border:0}
+/* ══ fin LA MUSIQUE D'UNE INTENTION (css) ══ */
 </style>
 <style>
 /* TOTEHM.SPACE, UNE SEULE PAGE. L'arrivée est celle de higher.boutique : l'encadré TOTEHM, une rangée de touches PS2, le vide.
-   UNE touche SELECT porte les deux modes, Artworks et Luxury. Au défilement, l'encadré et ses touches montent, le questionnaire
+   UNE touche SELECT porte les trois modes, Artworks, Luxury et Object. Au défilement, l'encadré et ses touches montent, le questionnaire
    du mode choisi arrive dessous ; la même touche en change. L'encadré reste noir partout. La matière est celle de la TOTEHM Card :
    noire, une tranche de lumière, une lueur dans la couleur du mode. Quantico et Space Mono pour le TOTEHM et ses boxes, Futura pour
    tout le reste ; aucun corail, aucun surlignement. */
@@ -755,9 +780,9 @@ input.say-in{field-sizing:fixed}
   --hi-w:min(74vw,310px,100vw - 116px);--hi-h:calc(var(--hi-w) * .19);
   --tz-higher-top:max(14px,env(safe-area-inset-top));--tz-higher-height:calc(var(--hi-h) + 54px)}
 body{margin:0;background:#000;color:#f2f2f4;font:400 15px/1.5 var(--say);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-/* La couleur du mode : My Vision pour Artworks, My Story pour Luxury. */
+/* La couleur du mode : My Vision pour Artworks, My Story pour Luxury, l'une ou l'autre pour un objet. */
 body{--skin:#36498c;--light:color-mix(in oklab,var(--skin) 62%,#dfe3ff);transition:--skin .5s ease}
-body[data-art=luxury]{--skin:#743169}
+body:is([data-art=luxury],[data-art=object][data-side=Story]){--skin:#743169}
 body.is-atelier,body.is-room{overflow:hidden}
 a{color:inherit;text-decoration:none}
 :is(button,h1,h2,h3,label,summary,.hint,.k2l){-webkit-user-select:none;user-select:none}
@@ -804,9 +829,9 @@ body.is-atelier .home{opacity:0;visibility:hidden;transition:opacity .2s ease,vi
   color:#fff;caret-color:currentColor;font:400 23px/1 Quantico,sans-serif;text-transform:lowercase;-webkit-user-select:text;user-select:text}
 #name::-webkit-search-cancel-button{display:none}
 #sl-name{color:#fff;font:400 19px/1 var(--say)}
-/* LA RANGÉE DE HIGHER : START Discover, SELECT Artworks · Luxury, SELECT Decode, et la touche qui retourne l'encadré.
+/* LA RANGÉE DE HIGHER : START Discover, SELECT Artworks · Luxury · Object, SELECT Decode, et la touche qui retourne l'encadré.
    Au défilement elle monte avec l'encadré : Discover à gauche, le mode au centre, l'information à droite. */
-#keys{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4.6vw,26px);max-width:100%}
+#keys{display:flex;align-items:center;justify-content:space-between;gap:4px;width:min(100vw - 32px,370px)}
 #keys .k2r{min-width:44px;min-height:46px;padding:4px 2px 5px;gap:7px;touch-action:manipulation}
 #keys .is-select{--k2r-w:34px;--k2r-h:18px}
 #keys .k2l{font:400 13px/1.1 var(--say);letter-spacing:0;text-transform:none;color:#d0d0d8;opacity:1;text-decoration:none}
@@ -824,11 +849,11 @@ body.is-atelier .home{opacity:0;visibility:hidden;transition:opacity .2s ease,vi
 #keys .k2r:focus-visible .k2l{text-decoration:none}
 @media(hover:hover){#keys .k2r:hover .k2k{filter:brightness(1.25)}}
 #mode .k2l{display:flex;gap:9px;color:#8a8a92}
-#mode [data-m]{transition:color .2s}
+#mode [data-m]{pointer-events:auto;padding:12px 0;margin:-12px 0;transition:color .2s}
 #mode [data-m]::after{content:attr(data-m);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:600}
-#mode[aria-checked=false] [data-m=Artworks],#mode[aria-checked=true] [data-m=Luxury]{color:#fff;font-weight:600}
-#side{display:none;align-items:center;gap:10px}
-body.is-atelier #keys{display:grid;grid-template-columns:1fr auto 1fr;width:min(100vw - 28px,540px)}
+#mode [data-m].is-on{color:#fff;font-weight:600}
+#side{display:none;align-items:center;gap:8px}
+body.is-atelier #keys{display:grid;grid-template-columns:1fr auto 1fr;justify-content:normal;gap:6px;width:min(100vw - 28px,540px)}
 body.is-atelier #keys>:is(#decode,#mine){display:none}
 body.is-atelier #discover{justify-self:start}
 body.is-atelier #side{display:flex;justify-self:end}
@@ -895,6 +920,44 @@ body #info>svg{fill:#fff;stroke:none}
 @keyframes se-pousse{from{stroke-dasharray:0 300}to{stroke-dasharray:300 300}}
 .tzv[data-pos=out] .ecrin{display:grid;justify-items:center;gap:16px;text-align:center}
 .sent-name{margin:0;font:400 clamp(24px,7vw,32px)/1.2 var(--say);color:#fff;text-align:center;overflow-wrap:anywhere}
+/* OBJECT (`object.js`) : ses seules pièces propres. Le reste est celui d'Artworks et de Luxury. */
+.tzv .side span{width:auto;min-width:4.9em}
+.une-carte{width:min(47vw,190px);margin:4px auto 8px}
+.une-carte.is-grande{width:min(66vw,252px)}
+#sent-card{width:min(54vw,216px)}
+.is-int .tile{flex-basis:calc((100% - 24px) / 4);justify-content:center;min-height:48px;padding:8px 4px;font-size:14px}
+.snap-view>span{display:contents}
+[data-tiles=shown] .tile{justify-content:center}
+[data-rang]{justify-content:safe center}
+.snap-view video{display:block;max-width:100%;max-height:min(40svh,340px);background:#000}
+.lien-rang .bp-image video{display:block;width:100%;height:100%;object-fit:cover}
+.lien[data-media]>span{opacity:.6;transition:opacity .2s}.lien[aria-current=true]>span{opacity:1}
+.lien:has(video)::before{content:'';position:absolute;z-index:1;left:31px;top:29px;border:9px solid transparent;border-left:14px solid #fff;border-right:0;filter:drop-shadow(0 1px 3px #000);pointer-events:none}
+.un-air{display:grid;gap:12px;justify-items:center;width:100%}
+.un-air[hidden]{display:none}
+[data-lecteur]{width:min(100%,380px)}[data-lecteur]:empty{display:none}
+/* Son nom, sur le papier perforé du TOTEHM. */
+.nom{position:relative;display:block;width:min(100%,360px);aspect-ratio:440/200;cursor:text}
+.nom svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--navy);transition:filter .3s}
+.nom:focus-within svg{filter:drop-shadow(0 10px 22px #40407e)}
+.nom span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 var(--corps,40px)/1.4 Quantico,sans-serif;color:#fff}
+.nom :is(b,input){flex:none;height:1.4em;margin:0;padding:0;border:0;border-radius:0;outline:none;background:none;color:inherit;font:inherit;caret-color:#fff}
+/* Dire oui : un trou de papier qu'on remplit. */
+.jure{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 13px;align-items:center;width:min(100%,380px);min-height:48px;padding:6px 4px;border:0;background:none;color:#dcdce4;font:400 16px/1.4 var(--say);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.jure[hidden]{display:none}
+.jure small{display:block;margin-top:2px;font-size:14px;color:#a3a3ad}
+.jure i{width:28px;height:28px;border-radius:50%;background:#050506;box-shadow:inset 0 1px 4px #000,inset 0 0 0 1.5px #ffffff80;transition:box-shadow .2s,background .2s}
+.jure[aria-checked=true]{color:#fff}
+.jure[aria-checked=true] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.4 14.6l3.8 3.8 7.6-8.6'/%3E%3C/svg%3E") var(--blue);box-shadow:0 5px 14px -4px var(--blue)}
+.jure:focus-visible{outline:none}.jure:focus-visible i{outline:1px solid #ffffffb0;outline-offset:4px}
+/* Sa voix, à la place des mots. */
+#art-voix{display:grid;justify-items:center;gap:8px;width:100%}
+#art-voix[hidden],#art-voix:empty{display:none}
+#art-voix .voix{width:min(100%,380px);gap:14px;min-height:48px;font-size:15px}
+#art-voix .voix-k{flex-basis:46px;width:46px;height:46px}#art-voix .voix-k::after{inset:-3px}
+#art-voix .voix-t{--trou:7px;height:44px;max-width:none}
+#art-voix .voix-x{min-width:36px;min-height:44px;margin:0 -8px 0 0;font-size:16px}
+#art-voix .tz-note{margin:0;text-align:center}
 /* ── LES PIÈCES OUVERTES PAR-DESSUS : Discover et Mes demandes. Dessous, rien ne bouge. ── */
 .room{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#f2f2f4;overflow:auto;overscroll-behavior:contain;
   font:400 15px/1.5 var(--say);opacity:0;transition:opacity .28s ease,display .28s allow-discrete,overlay .28s allow-discrete}
@@ -907,14 +970,16 @@ body #info>svg{fill:#fff;stroke:none}
 .room .corner.is-left{left:max(12px,calc(50vw - 518px))}
 .room h2::before{content:'';position:fixed;z-index:-1;inset:0 0 auto;height:88px;background:linear-gradient(#000 66%,#0000);pointer-events:none}
 #discover-room .corner.is-right{right:max(12px,env(safe-area-inset-right))!important}
-/* DISCOVER : deux pièces finies, rien d'autre. On touche la pièce, elle s'approche ; on touche sa plaque, puis le nom gravé, et la
+/* DISCOVER : deux pièces finies et la place de la tienne, rien d'autre. On touche la pièce, elle s'approche ; on touche sa plaque, puis le nom gravé, et la
    TOTEHM Card se projette. Un même filet montre, à chaque distance, où poser le doigt. */
 #discover-room>.in{width:100%;min-height:100%;display:grid;grid-template-rows:1fr auto;justify-items:center;padding-inline:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
-.pieces{--tall:calc((100svh - 212px)/2);display:grid;gap:22px;justify-items:center;align-content:center;padding-top:34px}
+.pieces{--bas:min(calc((100vw - 62px) / 2.3212),24svh,190px);display:grid;grid-template-columns:auto auto;gap:22px;justify-content:center;justify-items:center;align-content:center;align-items:end;padding-top:34px}
 .piece{display:grid;justify-items:center;gap:10px;padding:0;border:0;background:none;color:#d0d0d8;cursor:zoom-in;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .piece>span,#near>span{position:relative;display:block;width:var(--w);aspect-ratio:var(--r)}
-.piece[data-piece=art]{--r:.9464;--w:min(100vw - 40px,var(--tall)*.9464)}
-.piece[data-piece=bag]{--r:1.6069;--w:min(100vw - 40px,var(--tall)*1.6069)}
+.piece[data-piece=art]{--r:.9464;--w:min(100vw - 40px,(100svh - 236px - var(--bas))*.9464);grid-column:1/-1}
+.piece[data-piece=bag]{--r:1.6069;--w:calc(var(--bas)*1.6069)}
+.piece[data-piece=object]{--r:.7143;--w:calc(var(--bas)*.7143);cursor:pointer}
+.piece>.tcf{display:flex}
 .piece img,#near img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .piece b{font:400 14.5px/1.2 var(--say)}
 .piece i,#near i{position:absolute;outline:1px solid var(--tone,#d8b25c);outline-offset:3px;opacity:0;pointer-events:none}
@@ -930,8 +995,10 @@ body #info>svg{fill:#fff;stroke:none}
 @media(hover:hover){.piece:hover{color:#fff}}
 .concept{margin:18px 0 0;font-size:13px;line-height:1.45;color:#8f8f99;text-align:center}
 @media(min-aspect-ratio:1/1){
-  .pieces{--tall:min(100svh - 150px,560px);grid-auto-flow:column;gap:clamp(28px,7vw,110px);align-items:end;padding-top:8px}
-  .piece[data-piece=bag]{--w:min(44vw,var(--tall)*1.12)}
+  .pieces{--tall:min(100svh - 150px,560px,31vw);grid-template-columns:none;grid-auto-flow:column;gap:clamp(24px,6vw,96px);padding-top:8px}
+  .piece[data-piece=art]{--w:calc(var(--tall)*.9464);grid-column:auto}
+  .piece[data-piece=bag]{--w:calc(var(--tall)*1.12)}
+  .piece[data-piece=object]{--w:calc(var(--tall)*.45)}
 }
 /* LA PIÈCE DE PRÈS */
 #near-room{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#000}
@@ -1020,7 +1087,8 @@ dialog.tour .tour-close:active::before{transform:translateY(1px);filter:brightne
 dialog.tour .tour-close:active svg{transform:translateY(1px)}
 /* Les trois papiers du TOTEHM restent carrés dans Safari aussi : étirés par leur rangée, ils y perdent leur hauteur. */
 .totehm-views .sfcmd.sf-touch{align-items:start}
-@media(max-width:350px){#keys .k2l{font-size:12px}#map>span{display:none}.ecrin{padding-inline:14px}}
+@media(max-width:380px){#map>span{display:none}}
+@media(max-width:350px){#keys .k2l{font-size:12px}#mode .k2l{gap:6px}.ecrin{padding-inline:14px}}
 @media(max-height:560px){#place{margin-top:clamp(20px,20svh,84px)}#anchor{gap:18px}#answer{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}}
 /* ══ LE COIN MEMBRE — copié de tools/member_corner.css dans chaque page (jamais importé), EN DERNIER dans son style ══
@@ -1135,6 +1203,9 @@ div:not(:has(> :not(br,wbr))):hover,
 .plate-mark:hover,
 .plate-stage output:hover,
 .plate-size label:hover,
+.voix-k:hover,
+.voix-d:hover,
+.voix-x:hover,
 h1:hover,
 #keys .k2l:hover,
 #mode .k2l:hover,
@@ -1144,6 +1215,8 @@ h1:hover,
 body .mc-terms:hover,
 .tz-note[data-alert]:hover,
 .sent-art:hover,
+.jure:hover,
+.jure small:hover,
 .room:hover,
 .piece:hover,
 .concept:hover,
@@ -1180,7 +1253,7 @@ body .mc-terms:hover,
 <h1 class="home">Your Greatness in art.</h1>
 <div id="keys" role="group" aria-label="TOTEHM.SPACE">
 <button type="button" id="discover" class="k2r is-start" aria-haspopup="dialog"><i class="k2k" aria-hidden="true"></i><span class="k2l">Discover</span></button>
-<button type="button" id="mode" class="k2r is-select" role="switch" aria-checked="false" aria-label="Luxury instead of Artworks"><i class="k2k" aria-hidden="true"></i><span class="k2l"><span data-m="Artworks">Artworks</span><span data-m="Luxury">Luxury</span></span></button>
+<button type="button" id="mode" class="k2r is-select" aria-label="Artworks. Change mode"><i class="k2k" aria-hidden="true"></i><span class="k2l"><span data-m="Artworks" class="is-on">Artworks</span><span data-m="Luxury">Luxury</span><span data-m="Object">Object</span></span></button>
 <button type="button" id="decode" class="k2r is-select" aria-pressed="false" aria-label="Decode, search a TOTEHM Card by its engraved name"><i class="k2k" aria-hidden="true"></i><span class="k2l">Decode</span></button>
 <button type="button" id="mine" class="k2 k2-f bq-paper-key" aria-label="Turn it over, my requests" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9.2-2.3M13 9.5a5 5 0 0 1-9.2 2.3"/><path d="M12.6 1.6v2.8H9.8M3.4 14.4v-2.8h2.8"/></svg></button>
 <div id="side"><div id="map" role="img"><span></span><svg viewBox="0 0 18 42" aria-hidden="true"></svg></div>
@@ -1199,23 +1272,27 @@ body .mc-terms:hover,
 <section class="tzv" data-pos="piece" tabindex="-1" aria-label="Your piece" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="artwork" hidden></div>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 <p class="tz-note" data-alert role="status"></p>
 <button type="button" class="k2 bq-paper-key tz-advance" data-next aria-label="Continue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
 </section>
 <section class="tzv" data-pos="photo" tabindex="-1" aria-label="Your piece in photo" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 <p class="tz-note" data-alert role="status"></p>
 <button type="button" class="k2 bq-paper-key tz-advance" data-next aria-label="Continue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
 </section>
 <section class="tzv" data-pos="direction" tabindex="-1" aria-label="Artistic style" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="artwork" hidden></div>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 <p class="tz-note" data-alert role="status"></p>
 <button type="button" class="k2 bq-paper-key tz-advance" data-next aria-label="Continue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
 </section>
 <section class="tzv" data-pos="element" tabindex="-1" aria-label="Your box" aria-hidden="true" inert>
 <div id="art-stage" class="ecrin">
 <h2 id="art-title"></h2>
+<button type="button" class="soin side" id="art-side" role="switch" aria-checked="false" aria-label="My Vision instead of My Story" hidden><span>My Story</span><i aria-hidden="true"></i><span>My Vision</span></button>
 <button type="button" class="soin" id="art-soin" role="switch" aria-checked="false" aria-label="Detailed" hidden><span>Simple</span><i aria-hidden="true"></i><span>Detailed</span></button>
 <p class="hint" id="art-why"></p>
 <div id="art-views" data-source-paper></div>
@@ -1223,6 +1300,7 @@ body .mc-terms:hover,
 <button type="button" class="td-element is-blank" id="art-blank" data-source-blank></button>
 <div id="art-elements" data-source-list aria-label="My boxes"></div>
 <div id="art-picked" data-source-editor hidden></div>
+<div id="art-voix" hidden></div>
 <button type="button" class="quiet" data-source-change hidden>Change box</button>
 <p data-source-note role="status"></p>
 <button class="cta" id="art-login" type="button" hidden>Connect with my TOTEHM</button>
@@ -1233,12 +1311,14 @@ body .mc-terms:hover,
 <section class="tzv" data-pos="taste" tabindex="-1" aria-label="Preferences" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="artwork" hidden></div>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 <p class="tz-note" data-alert role="status"></p>
 <button type="button" class="k2 bq-paper-key tz-advance" data-next aria-label="Continue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
 </section>
 <section class="tzv" data-pos="artist" tabindex="-1" aria-label="Artist" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="artwork" hidden></div>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 <p class="tz-note" data-alert role="status"></p>
 <button type="button" class="k2 bq-paper-key tz-advance" data-next aria-label="Continue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
 </section>
@@ -1250,20 +1330,24 @@ body .mc-terms:hover,
 <section class="tzv" data-pos="name" tabindex="-1" aria-label="Engraving" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="artwork" hidden></div>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 <p class="tz-note" data-alert role="status"></p>
 <button type="button" class="k2 bq-paper-key tz-advance" data-next aria-label="Continue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l-5 8Z" transform="rotate(-90 8 8)"/></svg></button>
 </section>
 <section class="tzv" data-pos="review" tabindex="-1" aria-label="Review and send" aria-hidden="true" inert>
 <div class="creation ecrin" data-order="artwork" hidden></div>
 <div class="creation ecrin" data-order="luxury" hidden></div>
+<div class="creation ecrin" data-order="object" hidden></div>
 </section>
 <section class="tzv" data-pos="out" tabindex="-1" aria-label="Request sent" aria-hidden="true" inert>
 <div class="ecrin">
 <div class="sent-art" aria-hidden="true"></div>
+<div class="une-carte" id="sent-card" hidden></div>
 <p class="sent-name"></p>
 <h2 role="status" id="sent-title">Your request is in the atelier.</h2>
 <p class="hint" id="sent-say">TOTEHM reviews it, then sends your quote. You approve it before work begins. The rest is the artist’s surprise.</p>
 <button type="button" class="cta" id="sent-requests">Open My requests</button>
+<button type="button" class="quiet" id="sent-link" hidden>Copy its link</button>
 <button type="button" class="quiet" id="sent-home">Back to TOTEHM.SPACE</button>
 </div>
 </section>
@@ -1275,6 +1359,7 @@ body .mc-terms:hover,
 <div class="pieces">
 <button type="button" class="piece" data-piece="art" aria-label="0.road, an original artwork. Come closer"><span><img src="/assets/story/art-cut.webp" alt="" loading="lazy"><i></i></span><b>Artworks</b></button>
 <button type="button" class="piece" data-piece="bag" aria-label="0.timekiller, a luxury piece painted by hand. Come closer"><span><img src="/assets/story/bag-cut.webp" alt="" loading="lazy"><i></i></span><b>Luxury</b></button>
+<button type="button" class="piece" data-piece="object" aria-label="Object. Make the TOTEHM Card of something you own"><span class="tcf is-made is-empty"><span class="tcf-art"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v32M8 24h32"/></svg></span></span><b>Object</b></button>
 </div>
 <p class="concept">Concept previews. No affiliation with Hermès.</p>
 </div></dialog>
@@ -1295,13 +1380,15 @@ body .mc-terms:hover,
 <ul>
 <li style="--c:#36498c"><b>My Vision becomes an artwork.</b>Abstract, dreamlike, made by an artist. <span data-minimum="artwork"></span>.</li>
 <li style="--c:#743169"><b>My Story becomes a luxury piece.</b>Painted by hand on your Hermès, Gucci or Louis Vuitton. <span data-minimum="luxury"></span>.</li>
+<li style="--c:#a3a3ad"><b>My object receives its TOTEHM Card.</b>Its Story or its Vision, its intention and its music. Three Cards with your TOTEHM, a hundred with the TOTEHM Paper.</li>
 <li style="--c:#333366"><b>My Strategic Actions become streetwear.</b>For everyday life, on <a href="https://www.higher.boutique/streetwear">higher.boutique</a>.</li>
 </ul>
 <p><b>An artistic interpretation.</b>The artist reads your box and your answers freely, and may follow them or not. The finished piece is delivered as the artist made it: a surprise.</p>
 <p><b>As open as you like.</b>Simple asks one thing at a time. Detailed lets you say it all. Your answers stay here until you send them.</p>
 <p><b>10% today.</b>It comes off the final price. If the artist says no, or you refuse the quote, it comes back in full.</p>
 <p><b>The signed Paper, €500.</b>It opens totehm.space, once and for good. See it on <a href="https://www.totehm.com/paper">totehm.com/paper</a>.</p>
-<p><b>Decode.</b>Finds a piece by the name engraved on it. Only pieces their owner has published appear.</p>
+<p><b>TOTEHM Certification.</b>It says who tells the Story of an object, and when, with the TOTEHM Paper. It never says who made the object.</p>
+<p><b>Decode.</b>Finds a piece or an object by its name. Only what its owner shows appears.</p>
 <p class="legal">Independent artistic customization service. TOTEHM is not affiliated with, endorsed by or sponsored by Hermès, Gucci or Louis Vuitton.</p></div></dialog>
 
 <dialog id="same-space" class="ecrin" aria-labelledby="same-title"><header><h2 id="same-title">The same space.</h2><button type="button" class="k2 k2-x bq-paper-key" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13"/></svg></button></header><div>
@@ -1312,6 +1399,7 @@ body .mc-terms:hover,
 <script src="/illustrations.js" defer></script>
 <script src="/card.js" defer></script>
 <script src="/totehm-card.js" defer></script>
+<script src="/object.js" defer></script>
 <script defer>
 /* ══ L'APPUI D'UNE TOUCHE — copié de tools/ps2.js dans chaque page (jamais importé) ══
    Wah (26/11) : « sur version mobile ET ordinateur, on doit vraiment sentir que c'est des boutons quand on appuie
@@ -1384,11 +1472,18 @@ window.__totehm_musique=()=>MUSIQUE.etat();
 /* ══ fin LA MUSIQUE D'UNE INTENTION ══ */
 /* ══ LE MICRO — tools/voix.js ══ copié dans chaque page (jamais importé). Wah (31/12) : « possibilité d'ajouter dans Story et vision des
    vocaux au lieu d'écrire » · « possibilité d'ajouter une note vocal […] dans les Totehm Object Card ». Une prise : le micro, son niveau,
-   son temps, puis un fichier que tous les téléphones relisent. Cinq minutes au plus. Le titre d'une voix sans mot : « Voice · 0:42 ». */
+   son temps, puis un fichier que tous les téléphones relisent. Cinq minutes au plus. Le titre d'une voix sans mot : « Voice · 0:42 ».
+   Et sa rangée à l'écran (`tools/voix.css`) : les trous du papier, l'icône, le souffle muet qui ouvre le son d'un iPhone. */
 const MICRO=(()=>{
   const MAX=300, AUTO=/^Voice · \d+:[0-5]\d$/;
   const TYPES=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
   const FIN={'audio/mp4':'m4a','audio/webm':'weba','audio/ogg':'ogg','audio/mpeg':'mp3'};
+  /* un souffle muet : joué DANS le geste, il laisse un iPhone jouer la voix quand son adresse signée arrive */
+  const MUET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  const ICO='<svg viewBox="0 0 12 12" aria-hidden="true"><path class="lec" d="M3 1.2v9.6L10.6 6z"/><path class="pau" d="M2.4 1.4h2.7v9.2H2.4zM6.9 1.4h2.7v9.2H6.9z"/><path class="arr" d="M2.4 2.4h7.2v7.2H2.4z"/></svg>';
+  const TROUS=22, trous=part=>Array.from({length:TROUS},(_,i)=>'<i'+(i<Math.round(part*TROUS)?' class="on"':'')+'></i>').join('');
+  /* la voix entre par la droite : chaque perforation s'étire sur le vrai niveau du micro */
+  const onde=(l,n)=>{ if(!l||!l.firstChild) return; const p=l.firstChild; p.style.setProperty('--v',n.toFixed(2)); l.appendChild(p); };
   const peut=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   const duree=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   const auto=t=>AUTO.test(String(t||''));
@@ -1411,13 +1506,13 @@ const MICRO=(()=>{
     flux.getAudioTracks().forEach(p=>{ p.onended=fin; });
     return {fin, jeter(){ clos=true; rec.onstop=null; if(rec.state!=='inactive') rec.stop(); ranger(); }, secondes:()=>clos?s:(performance.now()-t0)/1000};
   }
-  return {MAX,FIN,peut,duree,auto,secondes,ecoute};
+  return {MAX,FIN,MUET,ICO,TROUS,trous,onde,peut,duree,auto,secondes,ecoute};
 })();
 /* ══ fin LE MICRO ══ */
 </script>
 <script type="module">
 /* UN FICHIER PERDU EN ROUTE se redemande ; après trois essais, la page le dit et se recharge d'une touche. Jamais une page muette. */
-for(const [name,file] of [['TOTEHM_ART','illustrations'],['TOTEHM_CARD','card'],['TCARD','totehm-card']])for(let n=1;!globalThis[name];n++){
+for(const [name,file] of [['TOTEHM_ART','illustrations'],['TOTEHM_CARD','card'],['TCARD','totehm-card'],['TOTEHM_OBJECT','object']])for(let n=1;!globalThis[name];n++){
   if(n===4){
     const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent='Try again';again.onclick=()=>location.reload();
     document.getElementById('answer').replaceChildren('The connection dropped. ',again);throw new Error(file+'.js missing');
@@ -1437,7 +1532,7 @@ const client=(async()=>{
   }
 })();
 const sb=(()=>{
-  const LIMIT={totehmization_submit_v3:30000};
+  const LIMIT={totehmization_submit_v3:30000,totehm_card_save:30000,totehm_card_certify:30000};
   const call=(job,ms=15000)=>{
     let timer;
     return Promise.race([client.then(job),new Promise((_,fail)=>{timer=setTimeout(()=>fail(new Error('timeout')),ms);})])
@@ -2245,7 +2340,8 @@ const TOTEHM_ORDER=(()=>{
       photo(role,record){if(record&&!photos.has(role)&&slots.has(role)){slots.get(role).show(record);touch();}},
       started(){const now=data,empty=blank();return photos.size>0||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(empty[k])&&(Array.isArray(now[k])||typeof now[k]==='object'?Object.values(now[k]).some(Boolean):!!now[k]));}};
   }
-  return {mount,pieces,formats};
+  /* Le troisième mode (Object, `space/object.js`) pose ses questions avec les mêmes pièces : une saisie, un choix, une photo, un nom. */
+  return {mount,pieces,formats,kit:{SOIN,MARK,PAPER_PAGE,epoch,esc,engravable,say,line,tiles,within,readable}};
 })();
 /* ══ fin Demande artistique ══ */
 
@@ -2431,21 +2527,25 @@ return {render,groups,selected};
 /* LA BOX DE DÉPART, sur totehm.space. Un mode, une vue : My Vision, abstraite et rêveuse, devient une œuvre (Artworks) ; My Story, une
    pièce de luxe (Luxury). Le TOTEHM s'ouvre sur cette vue-là et sur aucune autre. On y choisit une box, ou on l'écrit ici, sans passer
    par le TOTEHM : une feuille vierge glisse dans l'étui. Elle reste dans le brouillon et ne rejoint le TOTEHM, privée, qu'à l'envoi ou
-   avec sa première photo. Les mots liés, les Spots et les médias du TOTEHM se lient à la box. */
+   avec sa première photo. Les mots liés, les Spots et les médias du TOTEHM se lient à la box.
+   Un objet (Object) part de l'une ou de l'autre : sa Story dit d'où il vient, sa Vision où il va. `lean` les échange, et la Card a ses
+   propres photos : ici, seulement les mots. */
 const TOTEHM_SOURCE=(()=>{
   const views={
     habits:['habit','#333366','Actions'],objectives:['objective','#36498c','Objectives'],repulsions:['repulsion','#743169','Repulsions'],
     stories:['story','#743169','My Story'],visions:['vision','#36498c','My Vision']
   };
-  const HOME={artwork:'visions',luxury:'stories'},LETTER={vision:'v',story:'w'};
+  const HOME={artwork:'visions',luxury:'stories'},BOTH=['stories','visions'],LETTER={vision:'v',story:'w'};
   const WORDS={habits:'how',objectives:'why',repulsions:'instead',stories:'learned from',visions:'sees'},TONE={objectives:'o',repulsions:'r',stories:'w',visions:'v'};
   const MAX=12,LONG=300;   // le serveur garde les douze photos les plus récentes d'une box, et les 300 premiers signes de ses mots
   const MAKE={vision:'vision_create',story:'story_create'},AMEND={vision:'vision_rename',story:'story_rename'};
   const NOUN={vision:'Vision',story:'Story'},ASKS={vision:'What do you see that no one sees yet?',story:'What made you who you are?'};
+  const ASKS_OBJECT={vision:'Where do you see it go?',story:'What did you live with it?'};
   const bare=value=>String(value??'').replace(/\s+/g,' ').trim();
   const perKind=kind=>Object.keys(views).find(view=>views[view][0]===kind);
   /* La branche d'une box : le mode qui la reçoit, ou null pour le Grind. */
   const branch=kind=>Object.keys(HOME).find(mode=>views[HOME[mode]][0]===kind)||null;
+  const fits=(kind,mode)=>mode==='object'?BOTH.includes(perKind(kind)):branch(kind)===mode;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const boxHTML=(row,more='')=>{
     const view=perKind(row.kind)||'visions';
@@ -2455,14 +2555,16 @@ const TOTEHM_SOURCE=(()=>{
   const sheet=(row,items=[])=>'<div class="etui">'+boxHTML(row,TOTEHM_ELEMENT.selected(items))+'</div>';
   const day=at=>{const t=Date.parse(at);return Number.isFinite(t)?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(t):'';};
 
-  function mount({sb,host,login,changed=()=>{}}){
+  function mount({sb,host,login,changed=()=>{},enough=()=>false}){
     const q=s=>host.querySelector(s);
     const paper=q('[data-source-paper]'),blank=q('[data-source-blank]'),list=q('[data-source-list]'),edit=q('[data-source-editor]'),change=q('[data-source-change]');
     const note=q('[data-source-note]'),onward=q('[data-source-next]');
     let uid=null,rows=null,loading=null,project=null,view='',version=0,selectionVersion=0,own=null,owning=null,album=null,albumLoading=null;
     let slot='';const kept={},words={},signed=new Map();   // une box par mode : passer d'Artworks à Luxury ne mélange rien
-    let tell=()=>{};
-    const home=()=>HOME[slot];
+    let tell=()=>{},lean='stories';
+    const object=()=>slot==='object',home=()=>object()?lean:HOME[slot],asks=kind=>(object()?ASKS_OBJECT:ASKS)[kind];
+    /* La flèche qui continue : une box choisie, ou ce qui en tient lieu (`enough` : la voix d'un objet). */
+    const go=(on=!!project&&!edit.hidden)=>{onward.hidden=!(on||enough());};
     const picker=TOTEHM_VIEWS.mount(paper,{
       onUnfold(){if(!uid){login();return false;}return true;},
       /* Le TOTEHM se déplie sur la vue du mode, à sa place ; le clavier l'y suit. */
@@ -2639,7 +2741,7 @@ const TOTEHM_SOURCE=(()=>{
       if(!slot)return;
       const kind=views[home()][0],said=bare(words[slot]);
       blank.hidden=paper.hidden;blank.classList.toggle('is-said',!!said);
-      blank.innerHTML=boxHTML({kind,text:said||ASKS[kind]});
+      blank.innerHTML=boxHTML({kind,text:said||asks(kind)});
       blank.setAttribute('aria-label',said?'Your words: '+said:'Write your '+NOUN[kind]);
     }
     blank.onclick=()=>{
@@ -2650,13 +2752,14 @@ const TOTEHM_SOURCE=(()=>{
     function page(p,sleeve){
       const kind=p.box.kind,field=document.createElement('textarea'),fate=edit.querySelector('[data-fate]');
       sleeve.innerHTML=boxHTML({...p.box,text:''});
-      Object.assign(field,{className:'nm',rows:1,maxLength:LONG,placeholder:ASKS[kind],value:p.box.text,enterKeyHint:'done'});
+      Object.assign(field,{className:'nm',rows:1,maxLength:LONG,placeholder:asks(kind),value:p.box.text,enterKeyHint:'done'});
       field.setAttribute('aria-label','Your '+NOUN[kind]);
       sleeve.querySelector('.nm').replaceWith(field);
       const grow=()=>{if(CSS.supports('field-sizing','content')||!field.scrollHeight)return;field.style.height='auto';field.style.height=field.scrollHeight+'px';};
       tell=()=>{
         const left=LONG-field.value.length,at=views[perKind(kind)][2];
         const line=left<=40?left+' characters left.':p.box.ref?'It is now in '+at+' in your TOTEHM, private.':
+          object()?'It stays here until your Card is made. It then joins '+at+' in your TOTEHM, private.':
           uid?'It stays here until you send. It then joins '+at+' in your TOTEHM, private.':'It stays here until you send. Connect to link your Spots and photos to it.';
         if(fate.textContent!==line)fate.textContent=line;
       };
@@ -2699,7 +2802,7 @@ const TOTEHM_SOURCE=(()=>{
     async function compose(){
       const p=project;own=p.box.ref?null:[];owning=null;tell=()=>{};
       const draw=matter=>{
-        const groups=Object.entries(matter?.matter||{}).filter(([,xs])=>Array.isArray(xs)&&xs.length).map(([kind,xs])=>{
+        const groups=object()?'':Object.entries(matter?.matter||{}).filter(([,xs])=>Array.isArray(xs)&&xs.length).map(([kind,xs])=>{
           const v=WORDS[kind]?kind:'stories';   // la base garde un ancien nom de Story
           return '<div class="dc-grp" data-more><span class="grp-label">'+esc(WORDS[v]||v)+'</span>'+xs.map(x=>'<button type="button" class="dc-mi '+(TONE[v]||'')+'" data-word data-kind="'+esc(kind)+'" data-text="'+esc(x.text)+'" aria-pressed="'+p.matter.some(m=>m.kind===kind&&m.text===x.text)+'">'+esc(x.text)+'</button>').join('')+'</div>';
         }).join('');
@@ -2709,7 +2812,7 @@ const TOTEHM_SOURCE=(()=>{
       edit.innerHTML='<div class="etui is-in"></div>'+(p.written?'<p class="hint" data-fate role="status"></p>':'<p class="hint" data-words data-more hidden>Tap the linked words you want to include.</p>')+
         '<div data-liens data-more></div><p class="tz-note" data-lien-note role="status"></p>';
       if(p.written)page(p,edit.querySelector('.etui'));else draw(null);
-      if(uid)liens();
+      if(uid&&!object())liens();
       if(p.written)return;
       const {data,error}=await sb.rpc('my_box_matter',{p_kind:p.box.kind,p_ref:p.box.ref});
       if(project===p&&!error&&data?.text)draw(data);
@@ -2745,20 +2848,22 @@ const TOTEHM_SOURCE=(()=>{
     function show(){
       view=perKind(project.box.kind);
       picker.set({view});
-      paper.hidden=blank.hidden=true;change.hidden=edit.hidden=false;change.textContent='Change box';onward.hidden=false;
+      paper.hidden=blank.hidden=true;change.hidden=edit.hidden=false;change.textContent='Change box';go();
+      if(object())lean=paper.dataset.home=view;
       list.replaceChildren();note.textContent='';
       compose();
       kept[slot]=project;changed();
     }
     change.onclick=()=>{
       if(!paper.hidden){
-        paper.hidden=blank.hidden=true;edit.hidden=onward.hidden=false;list.replaceChildren();note.textContent='';
-        change.textContent='Change box';
+        paper.hidden=blank.hidden=true;edit.hidden=false;list.replaceChildren();note.textContent='';
+        if(object())lean=paper.dataset.home=perKind(project.box.kind);
+        go();change.textContent='Change box';changed();
         return;
       }
       if(!written(project)){release();return;}   // une feuille restée blanche ne se garde pas
-      paper.hidden=false;edit.hidden=onward.hidden=true;change.textContent='Keep this box';
-      picker.set({view});invite();
+      paper.hidden=false;edit.hidden=true;go();change.textContent='Keep this box';
+      picker.set({view});invite();changed();
       if(uid)paper.querySelector('#tz-totem').click();
     };
     async function preselect(want,options){
@@ -2766,7 +2871,7 @@ const TOTEHM_SOURCE=(()=>{
       const member=uid,run=selectionVersion;
       await load();
       if(member!==uid||run!==selectionVersion||!rows)return false;
-      const row=branch(want.kind)===slot&&rows?.[perKind(want.kind)]?.find(item=>item.ref===String(want.ref));
+      const row=fits(want.kind,slot)&&rows?.[perKind(want.kind)]?.find(item=>item.ref===String(want.ref));
       if(!row){note.textContent='The previous box is unavailable. Choose another.';return false;}
       choose(row,{...options,focus:false});return true;
     }
@@ -2786,23 +2891,33 @@ const TOTEHM_SOURCE=(()=>{
     }
     /* Le chantier nu : aucune box choisie, le TOTEHM replié. */
     function clear(){
-      selectionVersion++;project=null;own=owning=null;view='';tell=()=>{};edit.replaceChildren();edit.hidden=onward.hidden=true;
+      selectionVersion++;project=null;own=owning=null;view='';tell=()=>{};edit.replaceChildren();edit.hidden=true;go();
       note.textContent='';list.replaceChildren();paper.hidden=false;change.hidden=true;picker.set();invite();
     }
     function reset(){
-      version++;rows=loading=album=albumLoading=null;signed.clear();for(const key of Object.keys(HOME)){delete kept[key];delete words[key];}clear();
+      version++;rows=loading=album=albumLoading=null;signed.clear();for(const all of [kept,words])for(const key of Object.keys(all))delete all[key];clear();
     }
     function swap(next){
       if(slot===next)return;
-      slot=next;paper.dataset.home=home();clear();
-      const mine=kept[next];
+      slot=next;const mine=kept[next];
+      if(object()&&mine)lean=perKind(mine.box.kind);
+      paper.dataset.home=home();clear();
       if(mine&&(mine.owner||null)===uid)choose(mine.box,{remembered:mine,focus:false});
+    }
+    /* Un objet : sa Story, ou sa Vision. Les mots déjà écrits ici changent de vue ; une box du TOTEHM garde la sienne. */
+    const fixed=()=>object()&&!!project&&!edit.hidden&&(!project.written||!!project.box.ref);
+    function turn(next){
+      if(!object()||lean===next||!BOTH.includes(next)||fixed())return;
+      lean=paper.dataset.home=next;
+      if(project&&!edit.hidden){project.box.kind=views[next][0];show();return;}
+      if(picker.state().open){view=next;picker.set({open:true,view});load().then(paint);}else picker.set();
+      note.textContent='';invite();changed();
     }
     /* La demande est partie : sa box est rendue, l'autre mode garde la sienne. */
     function release(key=slot){delete kept[key];delete words[key];if(key===slot)clear();changed();}
     /* Avant de savoir qui est là, seule revient une box écrite ici sans être connecté ; celles d'un membre attendent son retour. */
     async function restore(saved){
-      for(const [key,p] of Object.entries(saved||{}))if(p?.box&&(p.owner||null)===uid&&(uid||p.written)&&!kept[key]&&branch(p.box.kind)===key)kept[key]={...p,links:p.links||[],uploads:[]};
+      for(const [key,p] of Object.entries(saved||{}))if(p?.box&&(p.owner||null)===uid&&(uid||p.written)&&!kept[key]&&fits(p.box.kind,key))kept[key]={...p,links:p.links||[],uploads:[]};
       const mine=kept[slot];
       if(!mine||project)return;
       if(mine.written)choose(mine.box,{remembered:mine,focus:false});
@@ -2814,11 +2929,11 @@ const TOTEHM_SOURCE=(()=>{
       if(uid||!Object.keys(kept).length){reset();uid=member;return;}
       uid=member;   // écrite avant la connexion, la box suit son auteur ; rien ne bouge sous sa plume
       for(const p of Object.values(kept))p.owner=uid;
-      tell();if(project)liens();
+      tell();if(project&&!object())liens();
     }
-    return {user,load,preselect,redeem,reset,swap,release,restore,snapshot,sheet,picture,chosen:()=>!!project,selection:()=>project&&written(project)?{project,photos,settle}:null};
+    return {user,load,preselect,redeem,reset,swap,release,restore,snapshot,sheet,picture,turn,fixed,onward:()=>go(),lean:()=>lean,open:()=>!!project&&!edit.hidden,chosen:()=>!!project,selection:()=>project&&written(project)?{project,photos,settle}:null};
   }
-  return {mount,branch};
+  return {mount,branch,fits};
 })();
 /* ══ fin Élément de départ Totehmize ══ */
 
@@ -3059,17 +3174,18 @@ const ATELIER_STEPS=(()=>{
 /* ══ fin Atelier · séquence Higher ══ */
 
 const BUILD='2026-12-26-meme-lieu';
-const KINDS=['artwork','luxury'];
-const WORDS={artwork:{one:'artwork',label:'Artworks'},luxury:{one:'luxury',label:'Luxury'}};
+const KINDS=['artwork','luxury','object'];
+const WORDS={artwork:{one:'artwork',label:'Artworks'},luxury:{one:'luxury',label:'Luxury'},object:{one:'object',label:'Object'}};
 const MOUVEMENT_REDUIT=matchMedia('(prefers-reduced-motion:reduce)');
 /* Ce que l'adresse demande, lu une fois. Les liens de la boutique, de totehm.com et de Stripe arrivent ici. */
 const asked=new URLSearchParams(location.search);
 const wantedKind=/^\/luxury(?:\.html)?\/?$/.test(location.pathname)||asked.get('mode')==='luxury'?'luxury':
-  /^\/artwork(?:\.html)?\/?$/.test(location.pathname)||asked.get('mode')==='artwork'?'artwork':null;
+  /^\/artwork(?:\.html)?\/?$/.test(location.pathname)||asked.get('mode')==='artwork'?'artwork':
+  /^\/object(?:\.html)?\/?$/.test(location.pathname)||asked.get('mode')==='object'?'object':null;
 const payment=asked.get('request_payment')||(asked.get('paid')==='1'?'complete':asked.get('cancel')==='1'?'cancelled':null);
 /* `/0.nom` : la Card qui porte ce nom. */
 const CARD=/^\/(\d+\.[a-z0-9_-]{2,14})\/?$/i,wantedCard=CARD.exec(location.pathname)?.[1].toLowerCase();
-const wantsRequests=asked.get('requests')==='1'||payment==='complete'||payment==='cancelled';
+const wantsRequests=asked.get('requests')==='1'||payment==='complete'||payment==='cancelled'||/^\/cards\/?$/.test(location.pathname);
 if(wantsRequests)history.replaceState(null,'','/materialize?requests=1'+(payment?'&request_payment='+encodeURIComponent(payment):'')+location.hash);
 
 /* ══ L'ENCADRÉ SE TOURNE À LA MAIN — le moteur du Higher (boutique/index.html), copié tel quel ══ */
@@ -3238,7 +3354,7 @@ const vault=(()=>{
   };
   const name=(kind,role)=>draft.id+'/'+kind+'/'+role;
   return {
-    put:(kind,role,{file,width,height,key})=>run('readwrite',s=>s.put({file,width,height,key,at:Date.now()},name(kind,role))),
+    put:(kind,role,{file,width,height,key,type,seconds})=>run('readwrite',s=>s.put({file,width,height,key,type,seconds,at:Date.now()},name(kind,role))),
     get:(kind,role)=>run('readonly',s=>s.get(name(kind,role))),
     del:(kind,role)=>run('readwrite',s=>{for(const r of role?[role]:['support','reference'])s.delete(name(kind,r));}),
     sweep:()=>run('readwrite',s=>{s.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;if(Date.now()-(c.value?.at||0)>DAY)c.delete();c.continue();};})
@@ -3259,11 +3375,15 @@ addEventListener('pagehide',()=>{if(writing)write();});
 /* ── L'ATELIER : huit questions, deux losanges posés l'un sur l'autre ── */
 const PATH={
   luxury:['piece','photo','direction','element','taste','artist','name','review'],
-  artwork:['piece','direction','element','taste','artist','place','name','review']
+  artwork:['piece','direction','element','taste','artist','place','name','review'],
+  object:['piece','photo','element','direction','taste','artist','name','review']
 };
+/* Les mêmes places, les questions d'un objet. */
+const ITS={piece:'Your object',photo:'Show it',element:'Its Story or its Vision',direction:'Its intention',taste:'What it is',artist:'Its places',name:'Its name',review:'Your TOTEHM Card',out:'Your TOTEHM Card'};
 const SPOTS=[[0,-1],[-1,0],[1,0],[0,1],[0,2],[-1,3],[1,3],[0,4],[0,5]];
 const plan=$('tz'),roll=$('tz-roll'),anchor=$('anchor'),said=$('answer'),ask=$('name'),mode=$('mode');
 const VUE=Object.fromEntries([...plan.querySelectorAll('.tzv')].map(v=>[v.dataset.pos,v]));
+const CALLED=Object.fromEntries(Object.entries(VUE).map(([step,v])=>[step,v.getAttribute('aria-label')]));
 const steps={};
 let me,kind=null,inside=false,here='center',ecrit=false,run=null,touched=false;
 for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{touched=true;},{once:true,capture:true});
@@ -3274,17 +3394,21 @@ const BECOMES={
   luxury:{view:'My Story',title:'Begin with a Story',why:'My Story is what made you. It becomes a luxury piece.'},
   grind:'My Strategic Actions are everyday life. They become streetwear on higher.boutique.'
 };
+/* Un objet part de sa Story ou de sa Vision : la touche entre les deux mots les échange. */
 const title=()=>{
-  const b=BECOMES[kind],one=kind==='luxury'?'Story':'Vision';
-  if(!b)return;
-  $('art-soin').hidden=!(me&&source.chosen());
-  $('art-title').textContent=source.chosen()?'Your '+one:b.title;
-  $('art-unfold').textContent=me?'Tap your TOTEHM to unfold it, or write your '+one+' here.':'Write your '+one+' here, or connect to choose one from your TOTEHM.';
+  if(!kind)return;
+  const its=kind==='object',one=(its?source.lean()==='stories':kind==='luxury')?'Story':'Vision',b=BECOMES[kind];
+  document.body.dataset.side=one;
+  $('art-soin').hidden=its||!(me&&source.chosen());
+  $('art-why').textContent=b?b.why:one==='Story'?'Its Story is where it has been.':'Its Vision is where it goes.';
+  $('art-title').textContent=its?(source.open()?'Its ':'Begin with its ')+one:source.chosen()?'Your '+one:b.title;
+  $('art-unfold').textContent=(me?'Tap your TOTEHM to unfold it, or write ':'Write ')+(its?'its ':'your ')+one+(me?' here.':' here, or connect to choose one from your TOTEHM.');
 };
 const key=(text,act)=>{const b=document.createElement(typeof act==='string'?'a':'button');b.className='quiet';b.textContent=text;if(typeof act==='string')b.href=act;else{b.type='button';b.onclick=act;}return b;};
 const street=want=>'https://www.higher.boutique/streetwear'+(want?'?wear='+encodeURIComponent(want.kind+':'+want.ref):'');
-const source=TOTEHM_SOURCE.mount({sb,host:VUE.element,login:()=>login(),changed(){title();save();}});
-const orders=Object.fromEntries(KINDS.map(k=>[k,TOTEHM_ORDER.mount({
+let voiced=()=>false,alias='';
+const source=TOTEHM_SOURCE.mount({sb,host:VUE.element,login:()=>login(),enough:()=>voiced(),changed(){title();if(kind==='object')orders.object.heed();save();}});
+const orders=Object.fromEntries(['artwork','luxury'].map(k=>[k,TOTEHM_ORDER.mount({
   sb,kind:k,plan,path:PATH[k],source,vault,login:()=>login(),go,changed:save,dream:(...it)=>sameSpace(...it),onRequests:()=>requests.open(),
   detail:()=>soin(true),
   onSuccess(sent){
@@ -3295,19 +3419,41 @@ const orders=Object.fromEntries(KINDS.map(k=>[k,TOTEHM_ORDER.mount({
     /* Écrite, pas encore payée : la page ne dit jamais « dans l'atelier » avant l'acompte. */
     $('sent-title').textContent=sent.deposit?'Your request is written.':'Your request is in the atelier.';
     $('sent-say').textContent=sent.deposit?'It leaves for the atelier with its deposit, '+sent.deposit+'. It comes off the final price.':'TOTEHM reviews it, then sends your quote. You approve it before work begins. The rest is the artist’s surprise.';
-    go('out');steps[k]='piece';save();
-    history.replaceState(history.state,'','/materialize?requests=1');   // recharger ici montre la demande envoyée
+    arrived(k);
   }
 })]));
+orders.object=TOTEHM_OBJECT.mount({
+  sb,kit:TOTEHM_ORDER.kit,plan,path:PATH.object,source,vault,login:()=>login(),go,changed:save,onRequests:()=>requests.open(),talk:$('art-voix'),side:$('art-side'),
+  author:()=>alias?{name:alias,url:'https://www.totehm.com/@'+encodeURIComponent(alias)}:{},
+  onSuccess(sent){
+    source.release('object');
+    const record=TCARD.of(sent.card,sign),face=TCARD.face(record),link=location.origin+'/'+record.name,one=record.view==='vision'?'Vision':'Story';
+    face.onclick=()=>TCARD.open(record,face);
+    $('sent-card').replaceChildren(face);
+    $('sent-title').textContent=sent.certified?'Its TOTEHM Card is certified.':'Its TOTEHM Card is made.';
+    $('sent-say').textContent=(sent.card.shown?'Anyone with its name opens it, on Decode.':'Only you see it.')+(sent.wanted&&!sent.certified?' Its certification did not go through. Certify it from My TOTEHM Cards.':sent.written?' Its '+one+' joined your TOTEHM, private.':'');
+    $('sent-link').hidden=!sent.card.shown;$('sent-link').textContent='Copy its link';
+    $('sent-link').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('sent-link').textContent='Copied';}catch(_){$('sent-link').textContent=link;}};
+    arrived('object');
+  }
+});
+voiced=()=>kind==='object'&&orders.object.voiced();
+/* Envoyée : l'écran de fin, et une adresse qui montre ce qu'on vient d'envoyer si on la recharge. */
+function arrived(k){
+  const card=k==='object';
+  VUE.out.querySelector('.sent-art').hidden=VUE.out.querySelector('.sent-name').hidden=card;$('sent-card').hidden=!card;if(!card)$('sent-link').hidden=true;
+  go('out');steps[k]='piece';save();
+  history.replaceState(history.state,'',card?'/cards':'/materialize?requests=1');
+}
 const busy=()=>KINDS.some(k=>orders[k].busy());
 /* SIMPLE OU DETAILED : une touche, deux mots, le même choix à toutes les étapes. Il reste avec le brouillon. */
 function soin(on){
   draft.detailed=on;plan.classList.toggle('is-detailed',on);
-  for(const b of plan.querySelectorAll('.soin'))b.setAttribute('aria-checked',String(on));
+  for(const b of plan.querySelectorAll('.soin:not(.side)'))b.setAttribute('aria-checked',String(on));
   for(const k of KINDS)orders[k].soin();
   save();
 }
-plan.addEventListener('click',e=>{if(e.target.closest('.soin'))soin(!draft.detailed);});
+plan.addEventListener('click',e=>{if(e.target.closest('.soin:not(.side)'))soin(!draft.detailed);});
 const spot=step=>step==='center'?[0,0]:SPOTS[step==='out'?8:PATH[kind].indexOf(step)];
 /* La carte du parcours : où l'on est, sur les deux losanges. */
 function chart(){
@@ -3335,6 +3481,7 @@ function go(step,message=''){
     view.inert=key!==step;view.setAttribute('aria-hidden',String(view.inert));
   }
   if(moved)setTimeout(()=>{if(here!==previous)VUE[previous]?.classList.remove('is-shown');},500);
+  orders[kind]?.arrive?.(step);
   if(step==='center')return;
   chart();
   if(step==='review')orders[kind].review();
@@ -3346,18 +3493,21 @@ function go(step,message=''){
   $('art-back').hidden=step==='out';
   save();
 }
-/* Une touche, deux modes : les questions de l'un prennent la place de celles de l'autre, qui garde ses réponses. */
+/* Une touche, trois modes : les questions de l'un prennent la place de celles de l'autre, qui garde ses réponses. */
 function select(next){
   if(next===kind)return;
   kind=next;document.body.dataset.art=next;
   for(const area of plan.querySelectorAll('[data-order]'))area.hidden=area.dataset.order!==next;
-  mode.setAttribute('aria-checked',String(next==='luxury'));
+  for(const word of mode.querySelectorAll('[data-m]'))word.classList.toggle('is-on',word.dataset.m===WORDS[next].label);
+  mode.setAttribute('aria-label',WORDS[next].label+'. Change mode');
   for(const [step,view] of Object.entries(VUE)){
     const i=step==='out'?8:PATH[next].indexOf(step),[x,y]=SPOTS[Math.max(i,0)];
     view.hidden=i<0;view.style.setProperty('--vx',x);view.style.setProperty('--vy',y);
+    view.setAttribute('aria-label',next==='object'?ITS[step]||CALLED[step]:CALLED[step]);
   }
-  $('art-why').textContent=BECOMES[next].why;
+  $('art-voix').hidden=$('art-side').hidden=next!=='object';
   source.swap(next);title();
+  if(next==='object')orders.object.heed();
 }
 /* L'encadré et ses touches montent chacun à leur place, à la même échelle, et redescendent de même : jamais redessinés. */
 const RISE=['hi','discover','mode'];
@@ -3381,7 +3531,7 @@ function enter(next,{step,still=false,url=true}={}){
   if(again){if(here==='out'){history.replaceState(history.state,'','/'+next);return go('piece');}if(!step)return;}
   said.replaceChildren();
   if(swapped||still)plan.classList.add('is-sec');
-  if(swapped){VUE[here]?.classList.remove('is-shown');here='center';}
+  if(swapped){VUE[here]?.classList.remove('is-shown');here='center';orders[kind].arrive?.('center');}
   select(next);
   if(!inside){inside=true;plan.classList.add('is-on');dock(true,still);}
   if(!plan.classList.contains('is-sec')||still)void roll.offsetWidth;
@@ -3410,7 +3560,7 @@ function leave({url=true}={}){
 const TITLE=document.title;
 addEventListener('popstate',()=>{
   if(TCARD.state())return CARD.test(location.pathname)?undefined:void TCARD.close();
-  const m=/^\/(artwork|luxury)\/?$/.exec(location.pathname)?.[1];
+  const m=/^\/(artwork|luxury|object)\/?$/.exec(location.pathname)?.[1];
   if(m)enter(m,{url:false});else leave({url:false});
 });
 const sansDialogue=()=>!document.querySelector('dialog[open]');
@@ -3432,9 +3582,10 @@ const atBottom=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-2;
 ATELIER_STEPS.bind({current:()=>here,active:()=>inside,VUE,sansDialogue,libre,
   accueilLibre:()=>!inside&&!ecrit&&sansDialogue()&&!HI.occupe()&&atBottom(),
   commencer:()=>enter(kind),voisin,aller,close:()=>leave()});
-mode.onclick=()=>{
+/* Toucher un autre mot le choisit ; toucher la touche, ou le mot déjà choisi, passe au suivant. */
+mode.onclick=e=>{
   if(busy()||HI.occupe())return;
-  const next=kind==='luxury'?'artwork':'luxury';
+  const word=e.target.closest('[data-m]')?.dataset.m,next=KINDS.find(k=>k!==kind&&WORDS[k].label===word)||KINDS[(KINDS.indexOf(kind)+1)%KINDS.length];
   if(inside)return enter(next);
   select(next);save();
 };
@@ -3476,7 +3627,7 @@ $('art-new').onclick=()=>{
   }));
 };
 
-/* ── DISCOVER, UN SEUL : deux pièces finies, par-dessus la page. Dessous, rien n'a bougé. ── */
+/* ── DISCOVER, UN SEUL : deux pièces finies et la place de la tienne, par-dessus la page. Dessous, rien n'a bougé. ── */
 const room=$('discover-room'),nearRoom=$('near-room'),near=$('near');
 for(const d of [room,$('art-requests'),$('sheet'),$('same-space')]){
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});
@@ -3499,7 +3650,7 @@ function sameSpace(k,city){
 /* La place de la plaque, en parts de l'image : le filet s'y pose, l'approche la prend pour centre. */
 const TAG={art:[.466,.906,.547,.941],bag:[.652,.832,.733,.898]};
 const ring=(i,[a,b,c,d])=>Object.assign(i.style,{left:a*100+'%',top:b*100+'%',width:(c-a)*100+'%',height:(d-b)*100+'%'});
-for(const el of room.querySelectorAll('.piece'))ring(el.querySelector('i'),TAG[el.dataset.piece]);
+for(const el of room.querySelectorAll('.piece'))if(TAG[el.dataset.piece])ring(el.querySelector('i'),TAG[el.dataset.piece]);
 /* On touche la pièce : elle vient à nous, sa plaque au centre. On touche la plaque : la gravure remplit l'écran. On touche le nom :
    la TOTEHM Card s'ouvre en grand, depuis lui. La plaque est celle de card.js, la même sur Higher. Fermer ramène aux pièces. */
 let piece=null,moving=null;
@@ -3535,7 +3686,10 @@ async function retreat(){
   nearRoom.classList.remove('is-leaving');if(nearRoom.open)nearRoom.close();
   if(room.open)from.focus({preventScroll:true});
 }
-room.addEventListener('click',e=>{const el=e.target.closest('.piece');if(el)approach(el);});
+room.addEventListener('click',e=>{
+  const el=e.target.closest('.piece');if(!el)return;
+  if(el.dataset.piece==='object'){room.close();enter('object');}else approach(el);
+});
 const SHOWN={art:'road',bag:'timekiller'};
 near.onclick=async()=>{
   await moving;if(!piece||TOTEHM_CARD.touring())return;
@@ -3812,7 +3966,7 @@ const requests=(()=>{
   });
   sheet.addEventListener('close',()=>{
     if(HI.face()===1&&!ecrit)HI.aller(0);
-    if(new URLSearchParams(location.search).has('requests'))history.replaceState(null,'','/materialize');
+    if(new URLSearchParams(location.search).has('requests')||/^\/cards\/?$/.test(location.pathname))history.replaceState(null,'','/materialize');
   });
   return {refresh,reset,fill,open(note=''){opening=note;showRoom(sheet);sheet.scrollTop=0;fill();},isOpen:()=>sheet.open};
 })();
@@ -3828,6 +3982,7 @@ async function badge(){
     pseudo=String(data?.pseudo||'').trim();
   }
   if(n!==naming)return;
+  alias=pseudo;
   bar.textContent=uid?(pseudo||'My TOTEHM'):'CONNECT';
   if(!uid)bar.setAttribute('aria-label','Connect with my TOTEHM');
   bar.classList.toggle('is-in',!!uid);bar.hidden=false;
@@ -3863,12 +4018,13 @@ async function member(user,sure=true){
     for(const name of ['request','wear','shot'])asked.delete(name);
     const url=new URL(location.href);url.searchParams.delete('wear');url.searchParams.delete('shot');
     history.replaceState(history.state,'',url.pathname+url.search+url.hash);
-    /* La box choisit son mode : une Vision ouvre Artworks, une Story ouvre Luxury, le Grind continue sur higher.boutique. */
-    const to=want&&TOTEHM_SOURCE.branch(want.kind);
+    /* La box choisit son mode : une Vision ouvre Artworks, une Story ouvre Luxury, un objet garde l'une et l'autre ; My Strategic
+       Actions continuent sur higher.boutique. */
+    const to=want&&(kind==='object'&&TOTEHM_SOURCE.fits(want.kind,'object')?'object':TOTEHM_SOURCE.branch(want.kind));
     if(to&&to!==kind){if(inside)enter(to);else select(to);}
     const placed=to?await source.preselect(want,{shot}):false;
     if(me!==uid)return;
-    const words=placed?['Your '+(to==='luxury'?'Story':'Vision')+' is in place. It becomes '+(to==='luxury'?'a luxury piece.':'an artwork.')]:
+    const words=placed?['Your '+(want.kind==='story'?'Story':'Vision')+' is in place. It becomes '+({luxury:'a luxury piece.',object:'the TOTEHM Card of your object.'}[to]||'an artwork.')]:
       want&&!to?[BECOMES.grind,document.createElement('br'),key('Take this box to higher.boutique',street(want))]:['This box is unavailable. You will choose another.'];
     if(!inside)said.replaceChildren(...words);else if(here==='piece')VUE.piece.querySelector('[data-alert]').replaceChildren(...words);
   }

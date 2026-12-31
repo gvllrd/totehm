@@ -70,10 +70,16 @@ try {
       const plain = await open([390, 844], { session:true, mint:{} }); await plain.pg.locator('#price', { hasText:'€500' }).waitFor(); await plain.pg.click('#get'); await plain.pg.waitForURL(sale); await plain.done('sans code de passage, le lien suffit');
     }),
     run('demande', async () => {
-      for (const [kind, home] of [['artwork', 'https://www.totehm.space/artwork-totehmisation'], ['luxury', 'https://www.totehm.space/luxury-totehmisation'], ['streetwear', 'https://www.higher.boutique/streetwear']]) {
+      for (const [kind, home] of [['artwork', 'https://www.totehm.space/artwork-totehmisation'], ['luxury', 'https://www.totehm.space/luxury-totehmisation'], ['object', 'https://www.totehm.space/object'], ['streetwear', 'https://www.higher.boutique/streetwear']]) {
         const guest = await open([390, 844], {}, '/paper?for=' + kind); await guest.pg.locator('#price', { hasText:'€500' }).waitFor(); assert.equal(await guest.pg.locator('#get').getAttribute('href'), sale + '?for=' + kind); assert.equal(await guest.pg.locator('#return').getAttribute('href'), home); await guest.done('la vente sait de quelle demande vient le visiteur (' + kind + ')');
       }
       const app = await open([390, 844], { session:true }, '/paper?for=luxury'); await app.pg.locator('#price', { hasText:'€500' }).waitFor(); await app.pg.click('#get'); await app.pg.waitForURL(sale + '?for=luxury#sso=' + 'a'.repeat(64)); await app.done('le membre arrive connecté, avec sa demande');
+    }),
+    run('objet', async () => {
+      const guest = await open([390, 844], {}, '/paper?for=object'); await guest.pg.locator('#price', { hasText:'€500' }).waitFor(); assert.deepEqual(await guest.keys(), ['Get my TOTEHM Paper', 'Back to my object']);
+      assert.equal(await guest.pg.locator('#say').textContent(), 'Your Card waits for you. The Paper certifies your object, and opens films on its Card.'); assert.equal(await guest.pg.locator('#back').getAttribute('aria-label'), 'Back to my object'); await guest.done('venu de son objet, on lit ce que le Paper lui apporte');
+      const mine = await open([390, 844], { session:true, right:{ ...NONE, owned:true, edition_no:11 } }, '/paper?for=object'); await mine.said('Your Paper № 11'); assert.deepEqual(await mine.keys(), ['Back to my object']);
+      assert.equal(await mine.pg.locator('#say').textContent(), 'It is yours. It certifies your object, and opens films on its Card.'); await mine.done('le titulaire revient certifier son objet');
     }),
     /* Dans les réglages du TOTEHM, « Get Higher » ouvre d'abord cette page, sur le même domaine : la session y est déjà. */
     run('depuis le TOTEHM', async () => {

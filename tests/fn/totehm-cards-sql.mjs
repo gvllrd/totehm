@@ -32,7 +32,7 @@ const file=async(who,n,mime,size=90000)=>{await owner();const name=who+'/'+F(n)+
 const save=card=>val('select totehm_card_save($1)',[JSON.stringify(card)]);
 const [p1,p2,p3,p4]=await Promise.all([1,2,3,4].map(n=>file(A,n,'image/webp'))),film=await file(A,5,'video/mp4'),voice=await file(A,6,'audio/mp4'),theirs=await file(B,7,'image/webp'),heavy=await file(A,8,'video/mp4',99999999);
 const watch={name:'Speed',title:'  My father’s   watch ',intention:'focus',view:'story',box_ref:'s1',words:'He gave it to me the day I left.',media:[{path:p1}],
-  music:{url:'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',title:'A song',artist:'Someone'},facts:{maker:'Omega',year:'1969',number:'ST105.012-24536517',secret:'no',size:' '}};
+  music:{url:'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',title:'A song',artist:'Someone'},facts:{maker:'Omega',year:'1969',number:'ST105.012-24536517',day:'2 June 1987',secret:'no',size:' '}};
 
 // Ce qui n'entre pas.
 await as(null,'anon');await assert.rejects(save(watch),/permission denied/);await assert.rejects(db.query('select * from totehm_cards'),/permission denied/);
@@ -45,7 +45,7 @@ for(const [change,error] of [[{title:'x'},'title_required'],[{intention:'hope'},
 // Sans Paper : la Card existe, privée, à son nom.
 const one=await save(watch);
 assert.match(one.name,/^\d+\.speed$/);assert.deepEqual([one.title,one.shown,one.paper,one.owner,one.certified],['My father’s watch',false,false,'wahigher',undefined]);
-assert.deepEqual(one.facts,{maker:'Omega',year:'1969',number:'ST105.012-24536517'});assert.deepEqual(one.media,[{path:p1,type:'image'}]);
+assert.deepEqual(one.facts,{maker:'Omega',year:'1969',number:'ST105.012-24536517',day:'2 June 1987'});assert.deepEqual(one.media,[{path:p1,type:'image'}]);
 assert.equal((await save({...watch,title:'Another'})).error,'name_taken');
 await owner();assert.equal(await val('select _cloth_name_free($1,null)',[one.name]),false);
 await as(B);assert.equal(await val('select totehm_card($1)',[one.name]),null,'privée');assert.equal((await val('select totehm_card_show($1,true)',[one.id])).error,'not_found');

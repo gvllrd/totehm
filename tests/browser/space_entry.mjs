@@ -1,6 +1,6 @@
-// L'entrée de totehm.space, celle de higher.boutique : l'encadré TOTEHM noir, le slogan dessous, une rangée de touches dont UNE pour Artworks · Luxury ;
+// L'entrée de totehm.space, celle de higher.boutique : l'encadré TOTEHM noir, le slogan dessous, une rangée de touches dont UNE pour Artworks · Luxury · Object ;
 // le défilement, Decode, Discover, les Cards, la connexion.
-// Les deux questionnaires et l'envoi sont dans space_request.mjs.
+// Les questionnaires et l'envoi sont dans space_request.mjs (Artworks, Luxury) et space_object.mjs (Object).
 import assert from 'node:assert/strict';
 import { launch, page } from './harness.mjs';
 
@@ -29,11 +29,12 @@ async function accueil(viewport) {
       separees:keys.every((a, i) => keys.every((b, j) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return i === j || p.right <= q.left + 1 || q.right <= p.left + 1 || p.bottom <= q.top + 1 || q.bottom <= p.top + 1; })) };
   });
   assert.deepEqual(seen, { phrase:'Your Greatness in art.', police:'Futura', graisse:'400', couleur:'rgb(242, 242, 244)', anime:'none', centre:true, sous:true, vide:true, noir:'rgb(255, 255, 255)', x:0, rangee:1,
-    touches:['DISCOVER', 'ARTWORKS LUXURY', 'DECODE', 'TURN IT OVER, MY REQUESTS'], doigt:true, separees:true }, w + 'px ' + JSON.stringify(seen));
+    touches:['DISCOVER', 'ARTWORKS LUXURY OBJECT', 'DECODE', 'TURN IT OVER, MY REQUESTS'], doigt:true, separees:true }, w + 'px ' + JSON.stringify(seen));
   if (out) await pg.screenshot({ path:`${out}/entry_${w}.png` });
-  // Une seule touche pour les deux modes : elle dit lequel, sans rien ouvrir.
+  // Une seule touche pour les trois modes : elle dit lequel, sans rien ouvrir ; un autre mot se touche aussi.
   const dit = () => pg.evaluate(() => [...document.querySelectorAll('#mode [data-m]')].filter(e => getComputedStyle(e).fontWeight === '600').map(e => e.dataset.m).join());
-  assert.equal(await dit(), 'Artworks'); await pg.click('#mode'); assert.equal(await dit(), 'Luxury'); assert.deepEqual(await state(), { ...repos, mode:'luxury' }); await pg.click('#mode'); assert.deepEqual(await state(), repos);
+  assert.equal(await dit(), 'Artworks'); for (const [label, mode] of [['Luxury', 'luxury'], ['Object', 'object'], ['Artworks', 'artwork']]) { await pg.locator('#mode').evaluate(b => b.click()); assert.equal(await dit(), label); assert.deepEqual(await state(), { ...repos, mode }); }
+  await pg.click('#mode [data-m=Object]'); assert.equal(await dit(), 'Object'); await pg.click('#mode [data-m=Artworks]'); assert.deepEqual(await state(), repos);
   // Le défilement, le doigt, la flèche, la phrase du bas ou l'encadré : tous lancent le même questionnaire ; la touche monte sous l'encadré.
   const lance = { molette:async () => { await pg.mouse.move(w / 2, viewport.height * .8); await pg.mouse.wheel(0, 200); }, fleche:() => pg.keyboard.press('ArrowDown'), phrase:() => pg.click('#begin'), encadre:() => pg.click('#hi') };
   if (w < 800) lance.doigt = () => pg.evaluate(() => { const t = y => new Touch({ identifier:1, target:document.body, clientX:100, clientY:y }), say = (n, on, y) => document.body.dispatchEvent(new TouchEvent(n, { bubbles:true, touches:on ? [t(y)] : [], changedTouches:[t(y)] })); say('touchstart', 1, 400); say('touchend', 0, 250); });
@@ -42,7 +43,7 @@ async function accueil(viewport) {
     const haut = await pg.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), hi = r('#hi'), m = r('#mode'), d = r('#discover'), i = r('#info'), v = r('.tzv:not([inert]) h2');
       return { place:hi.top < 30 && m.top >= hi.bottom && m.bottom <= v.top + 1, axe:Math.abs(m.x + m.width / 2 - innerWidth / 2) < 2, cotes:d.right <= m.left && i.left >= m.right && i.right <= innerWidth }; });
     assert.deepEqual(haut, { place:true, axe:true, cotes:true }, `${w}px ${nom} ${JSON.stringify(haut)}`);
-    if (nom === 'phrase') { await pg.click('#info'); await pg.locator('#sheet', { hasText:'10% today.' }).waitFor(); await pg.click('#sheet [data-close]'); await pg.click('#mode'); await pg.waitForFunction(() => __totehm_materialize().mode === 'luxury'); await pg.locator('.tzv:not([inert]) [data-value=Gucci]:visible').waitFor(); await pg.click('#mode'); await pg.locator('.tzv:not([inert]) [data-value=Sculpture]:visible').waitFor(); }
+    if (nom === 'phrase') { await pg.click('#info'); await pg.locator('#sheet', { hasText:'10% today.' }).waitFor(); await pg.click('#sheet [data-close]'); await pg.click('#mode [data-m=Luxury]'); await pg.waitForFunction(() => __totehm_materialize().mode === 'luxury'); await pg.locator('.tzv:not([inert]) [data-value=Gucci]:visible').waitFor(); await pg.click('#mode [data-m=Object]'); await pg.locator('.tzv:not([inert]) [data-value=Watch]:visible').waitFor(); await pg.click('#mode [data-m=Artworks]'); await pg.locator('.tzv:not([inert]) [data-value=Sculpture]:visible').waitFor(); }
     await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside && !document.getElementById('tz').classList.contains('is-on')); await pg.waitForTimeout(400);
   }
   await pg.goto(space + '/materialize'); await pg.waitForTimeout(400);
@@ -50,7 +51,7 @@ async function accueil(viewport) {
   const croix = await pg.evaluate(() => ['#discover-room>.in>[data-close]', '#art-requests [data-close]', '#near-room [data-back]', '#sheet [data-close]', '#tz-x'].map(s => {
     const b = document.querySelector(s), svg = b.querySelector('svg'), k = getComputedStyle(b, '::before'); return [s, getComputedStyle(svg).stroke, svg.getAttribute('viewBox'), k.boxShadow.includes('rgb(116, 49, 105)'), /116, 49, 105|743169/.test(k.backgroundImage)]; }));
   for (const [s, ...dessin] of croix) assert.deepEqual(dessin, ['rgb(236, 236, 242)', '0 0 16 16', true, false], s);
-  console.log(`PASS ${w}px : l'arrivée de Higher, UNE touche Artworks · Luxury, cinq façons de commencer, une seule touche de fermeture`);
+  console.log(`PASS ${w}px : l'arrivée de Higher, UNE touche Artworks · Luxury · Object, cinq façons de commencer, une seule touche de fermeture`);
 
   await pg.click('#decode');
   await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
@@ -92,7 +93,7 @@ async function accueil(viewport) {
   await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside);
   console.log(`PASS ${w}px : Discover, de la pièce à sa Card ; son dernier chapitre ouvre le bon questionnaire dans la même page`);
   // Jamais de surlignement ni de corail ; Quantico et Space Mono nulle part hors du TOTEHM et de ses boxes.
-  const faute = await pg.evaluate(() => { const say = [], chez = '.dc-bx,.plate,#lookup,.tc,.tour,#conn-bar,#name,.sfv,.tdiv-root';
+  const faute = await pg.evaluate(() => { const say = [], chez = '.dc-bx,.plate,.nom,#lookup,.tc,.tour,#conn-bar,#name,.sfv,.tdiv-root';
     for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e), mots = [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()); if (!mots || /^(SCRIPT|STYLE|TITLE)$/.test(e.tagName) || e.closest(chez)) continue;
       if (c.textDecorationLine !== 'none' || c.color === 'rgb(251, 213, 202)' || /quantico|mono/i.test(c.fontFamily)) say.push([e.tagName, e.id || e.className, c.textDecorationLine, c.color, c.fontFamily.slice(0, 20)]); } return say; });
   assert.deepEqual(faute, []);
@@ -102,7 +103,7 @@ async function adresses() {
   const { pg, ctx } = await page(browser, { dir:'space', origin:space, session:false, network:url => url.pathname.endsWith('totehmization_decode') ? { status:503, body:'{}' } : garde(url) });
   pg.setDefaultTimeout(7000);
   const inside = m => pg.waitForFunction(m => typeof __totehm_materialize === 'function' && __totehm_materialize().inside && __totehm_materialize().mode === m, m);
-  for (const [path, mode] of [['/luxury?from=materialize', 'luxury'], ['/artwork?from=materialize', 'artwork'], ['/materialize?mode=luxury', 'luxury']]) {
+  for (const [path, mode] of [['/object?from=materialize', 'object'], ['/luxury?from=materialize', 'luxury'], ['/artwork?from=materialize', 'artwork'], ['/materialize?mode=luxury', 'luxury']]) {
     await pg.goto(space + path); await inside(mode); assert.equal(new URL(pg.url()).pathname, '/' + mode);
     await pg.click('#tz-x'); await pg.waitForFunction(() => !__totehm_materialize().inside); assert.equal(new URL(pg.url()).pathname, '/materialize');
   }

@@ -769,6 +769,7 @@ const TOTEHM_ORDER=(()=>{
       photo(role,record){if(record&&!photos.has(role)&&slots.has(role)){slots.get(role).show(record);touch();}},
       started(){const now=data,empty=blank();return photos.size>0||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(empty[k])&&(Array.isArray(now[k])||typeof now[k]==='object'?Object.values(now[k]).some(Boolean):!!now[k]));}};
   }
-  return {mount,pieces,formats};
+  /* Le troisième mode (Object, `space/object.js`) pose ses questions avec les mêmes pièces : une saisie, un choix, une photo, un nom. */
+  return {mount,pieces,formats,kit:{SOIN,MARK,PAPER_PAGE,epoch,esc,engravable,say,line,tiles,within,readable}};
 })();
 /* ══ fin Demande artistique ══ */

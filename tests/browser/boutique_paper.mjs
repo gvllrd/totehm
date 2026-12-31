@@ -7,7 +7,7 @@ import { launch, page } from './harness.mjs';
 
 const origin = 'https://www.higher.boutique', out = process.argv[2];
 const stripe = 'https://checkout.stripe.com/c/pay/cs_test_fixture', space = 'https://www.totehm.space', discover = 'https://www.totehm.com/paper';
-const HOME = { artwork:space + '/artwork-totehmisation', luxury:space + '/luxury-totehmisation', streetwear:origin + '/streetwear' };
+const HOME = { artwork:space + '/artwork-totehmisation', luxury:space + '/luxury-totehmisation', object:space + '/object', streetwear:origin + '/streetwear' };
 const version = 'paper-immediate-access-2026-12-12';
 const consent = 'I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access begins.';
 const OPEN = { amount:50000, currency:'eur', left:776990, primary_open:true, resale_open:false, consent_version:version, consent_text:consent };
@@ -64,12 +64,13 @@ try {
     }),
     /* Venu d'une demande : le retour de Stripe est fixe, l'onglet garde d'où l'on vient. */
     ...Object.keys(HOME).map(kind => run('retour ' + kind, async () => {
+      const back = kind === 'object' ? 'Back to my object' : 'Back to my request';
       let right = NONE; const app = await open([390, 844], { right:() => right }, '/paper?for=' + kind), { pg } = app; await app.pay();
-      await pg.goto(origin + '/paper?payment=success'); await app.said('Checking your Paper…'); assert.deepEqual(await app.keys(), ['Back to my request', 'Discover Stoner'], 'rien à toucher pendant la vérification'); right = MINE;
-      await app.said('Your Paper № 11'); assert.deepEqual(await app.keys(), ['Back to my request', 'Practise with Stoner', 'My collection', 'Discover Stoner']); await brand(app); await app.shot('vente_titulaire_' + kind);
-      assert(await app.key('Back to my request').evaluate(e => e.classList.contains('cta')), 'la suite devient la touche principale'); assert.equal(new URL(pg.url()).search, '?for=' + kind, 'le retour de Stripe quitte l’adresse, la demande y reste');
-      await pg.reload(); await app.said('Your Paper № 11'); assert.equal((await app.keys())[0], 'Back to my request', 'une page rechargée n’oublie pas la demande');
-      assert.equal(await app.key('Back to my request').getAttribute('href'), HOME[kind]); await app.done('payé : le membre retourne à sa demande (' + kind + ')');
+      await pg.goto(origin + '/paper?payment=success'); await app.said('Checking your Paper…'); assert.deepEqual(await app.keys(), [back, 'Discover Stoner'], 'rien à toucher pendant la vérification'); right = MINE;
+      await app.said('Your Paper № 11'); assert.deepEqual(await app.keys(), [back, 'Practise with Stoner', 'My collection', 'Discover Stoner']); await brand(app); await app.shot('vente_titulaire_' + kind);
+      assert(await app.key(back).evaluate(e => e.classList.contains('cta')), 'la suite devient la touche principale'); assert.equal(new URL(pg.url()).search, '?for=' + kind, 'le retour de Stripe quitte l’adresse, la demande y reste');
+      await pg.reload(); await app.said('Your Paper № 11'); assert.equal((await app.keys())[0], back, 'une page rechargée n’oublie pas la demande');
+      assert.equal(await app.key(back).getAttribute('href'), HOME[kind]); await app.done('payé : le membre retourne à sa demande (' + kind + ')');
     })),
     run('annulé', async () => {
       const app = await open([390, 844], {}, '/paper?for=artwork'), { pg } = app; await app.pay(); await pg.goto(origin + '/paper?payment=cancelled');

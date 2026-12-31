@@ -94,7 +94,7 @@ const TCARD=(()=>{
     if(now)return now;
     const r=record,int=INT[r.intention]||null,[boxName,boxColour]=BOX[r.view]||BOX.vision,media=(r.media||[]).filter(m=>m&&m.src),first=media.find(m=>m.type!=='video');
     const d=el('dialog','tc');d.setAttribute('aria-label',r.name+', TOTEHM Card');d.dataset.kind=r.kind;
-    if(int)d.style.setProperty('--int',int[1]);d.style.setProperty('--box',boxColour);
+    d.style.setProperty('--int',int?int[1]:boxColour);d.style.setProperty('--box',boxColour);
     const rail=el('div','tc-rail'),bars=el('nav','tc-bars'),foot=el('div','tc-foot'),stage=el('div','tc-player');foot.dataset.hoverArt='';
     rail.tabIndex=0;rail.setAttribute('role','group');rail.setAttribute('aria-label','Slide to read');bars.setAttribute('aria-label','Slides');
     const slides=[],gone=[];
@@ -372,14 +372,16 @@ const TCARD=(()=>{
       'Painting your own piece starts at €500, with the TOTEHM Paper at €500. Artist participation unconfirmed. No affiliation with Hermès.')
   };
   /* Une Card enregistrée : `totehm_card` et `totehm_card_mine`. */
-  const FACTS={maker:'Made by',model:'Model',year:'Year',material:'Material',size:'Size',number:'Serial number',place:'Where it has been',people:'With'};
+  const FACTS={maker:'Made by',model:'Model',year:'Year',material:'Material',size:'Size',number:'Serial number',place:'Where it has been',day:'The day',people:'With'};
+  /* Une Story dit d'où vient l'objet, une Vision où il va. */
+  const factsOf=(f,view)=>Object.entries(FACTS).map(([k,label])=>[k==='place'&&view==='vision'?'Where it goes':label,text(f?.[k])]);
   function of(c,sign){
     if(!c||!text(c.name)||!BOX[c.view]||!INT[c.intention])return null;
     const file=path=>()=>sign('totehm-cards',path),f=c.facts||{},owner=text(c.owner),sure=c.certified,at=date(sure?.at),later=date(sure?.sealed_at),title=text(c.title);
     return {name:c.name,kind:KINDS[c.kind]?c.kind:'object',title,intention:c.intention,view:c.view,words:text(c.words),owner,ownerUrl:home(owner),year:text(f.year),card:c,
       voice:text(c.voice?.path)?{src:file(c.voice.path),seconds:Number(c.voice.seconds)||0}:null,music:c.music||null,
       media:(Array.isArray(c.media)?c.media:[]).filter(m=>text(m?.path)).map(m=>({type:m.type==='video'?'video':'image',src:file(m.path),alt:text(m.text)||title,text:text(m.text)})),
-      facts:Object.entries(FACTS).map(([k,label])=>[label,text(f[k])]),
+      facts:factsOf(f,c.view),
       certified:sure&&at?{text:'Certified by its owner on '+at+', with Paper '+sure.paper_no+' of 777.'+(later&&later!==at?' Last changed on '+later+'.':''),seal:text(sure.seal).slice(0,12).replace(/(.{4})(?=.)/g,'$1 ')}:null};
   }
   /* Une pièce totehmisée : la réponse de `totehmization_decode`. Seul ce qui est publié se montre. */
@@ -395,6 +397,6 @@ const TCARD=(()=>{
       certified:{text:'Made here from this '+BOX[view][0].replace('My ','')+', published on '+published+'.'}};
   }
 
-  return {open,face,empty,examples,of,made,slogan,lines,INT,BOX,KINDS,close:()=>now?.close(),state:()=>now?.state()||null};
+  return {open,face,empty,examples,of,made,factsOf,slogan,lines,paper,INT,BOX,KINDS,close:()=>now?.close(),state:()=>now?.state()||null};
 })();
 globalThis.TCARD=TCARD;

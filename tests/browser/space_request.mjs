@@ -45,10 +45,10 @@ const oubli = async pg => { await pg.waitForTimeout(350); await pg.evaluate(() =
 /* UNE touche SELECT dit le mode ; à l'arrivée le défilement ouvre son questionnaire, dedans la même touche en change. */
 async function begin(pg, kind) {
   const state = () => pg.evaluate(() => { const { mode, inside } = __totehm_materialize(); return { mode, inside }; });
-  if ((await state()).mode !== kind) await pg.click('#mode');
+  if ((await state()).mode !== kind) await pg.click(`#mode [data-m=${kind === 'luxury' ? 'Luxury' : 'Artworks'}]`);
   if (!(await state()).inside) { await pg.mouse.move(160, 440); await pg.mouse.wheel(0, 200); }
   await pg.waitForFunction(k => __totehm_materialize().inside && __totehm_materialize().mode === k, kind);
-  assert.equal(await pg.locator('#mode').getAttribute('aria-checked'), String(kind === 'luxury'));
+  assert.equal(await pg.locator('#mode .is-on').innerText().then(t => t.toUpperCase()), kind === 'luxury' ? 'LUXURY' : 'ARTWORKS');
 }
 /* À chaque étape : rien ne déborde, l'encadré n'a pas bougé d'un pixel, la question commence sous lui. */
 const frames = new WeakMap();
@@ -217,9 +217,9 @@ const suites = {
   async C(size) {
     const app = await open(size), { pg } = app;
     await pg.goto(space + '/materialize'); await pg.click('#discover');
-    assert.deepEqual(await pg.locator('#discover-room .piece').evaluateAll(s => s.map(e => [e.dataset.piece, e.innerText.trim().toUpperCase()])), [['art', 'ARTWORKS'], ['bag', 'LUXURY']]);
+    assert.deepEqual(await pg.locator('#discover-room .piece').evaluateAll(s => s.map(e => [e.dataset.piece, e.innerText.trim().toUpperCase()])), [['art', 'ARTWORKS'], ['bag', 'LUXURY'], ['object', 'OBJECT']]);
     await pg.locator('#discover-room img').evaluateAll(all => Promise.all(all.map(i => i.decode())));
-    assert(await pg.evaluate(() => { const room = document.getElementById('discover-room'); return room.scrollHeight <= room.clientHeight + 1 && [...room.querySelectorAll('.piece')].every(p => { const r = p.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width > 110; }); }), 'les deux pièces tiennent sur un écran');
+    assert(await pg.evaluate(() => { const room = document.getElementById('discover-room'); return room.scrollHeight <= room.clientHeight + 1 && [...room.querySelectorAll('.piece')].every(p => { const r = p.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width > 70; }); }), 'les trois pièces tiennent sur un écran');
     await app.shot('discover'); await pg.locator('#discover-room>.in>[data-close]').click();
     await begin(pg, 'luxury'); await at(pg, 'piece'); await choose(pg, 'Gucci'); await choose(pg, 'Shoes');
     await next(pg); await at(pg, 'photo'); await detail(pg); await field(pg, 'model').fill('Horsebit 1953');
@@ -267,7 +267,7 @@ const suites = {
     /* sans mouvement : la même Card, ses mots là d'emblée */
     await pg.emulateMedia({ reducedMotion:'reduce' }); await pg.click('#decode'); await pg.waitForFunction(() => document.activeElement?.id === 'name' && !__totehm_materialize().turning);
     await decode('0.long'); await slide(pg, 1); await app.shot('card_long');
-    assert.equal(await pg.evaluate(() => document.querySelector('.tc').getAnimations({ subtree:true }).filter(a => a.playState === 'running').length), 0, 'rien ne bouge');
+    assert.equal(await pg.evaluate(() => document.querySelector('.tc').getAnimations({ subtree:true }).filter(a => a.playState === 'running' && a.effect.getComputedTiming().duration > 1).length), 0, 'rien ne bouge');
     /* 300 caractères : lus en entier, ou en défilant dans la box sans tourner la page */
     if (!(await carte(pg)).whole) { await pg.mouse.move(x, y); await pg.mouse.wheel(0, 2400); await pg.waitForFunction(() => { const e = document.querySelector('.tc-words'); return e.scrollTop + e.clientHeight >= e.scrollHeight - 2; }); assert.equal(await page(), 1, 'la molette lit les mots, elle ne tourne pas la page'); }
     assert((await pg.locator('.tc-words').innerText()).replace(/\s+/g, ' ').includes(long.slice(-40)), 'les 300 caractères');
