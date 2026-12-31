@@ -56,6 +56,8 @@ begin
     details := details-array['city','country'];
   end if;
   details := details-'artist'||jsonb_build_object('artist_choice',choice);
+  -- The member lets the galleries, or the tattoo studios, of that city read this request once its deposit is in.
+  if p_brief->'call'='true'::jsonb and choice<>'known' and details ? 'city' then details := details||'{"call":true}'; end if;
 
   -- `support` is the piece to paint, or the memory behind an artwork. `reference` is a style the member loves.
   foreach role_key in array array['support','reference'] loop

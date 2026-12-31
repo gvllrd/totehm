@@ -30,6 +30,7 @@ export async function openGalleries(){
   create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
   create table storage.objects(bucket_id text,name text,metadata jsonb);
   alter table storage.objects enable row level security;
+  grant usage on schema storage to anon,authenticated; grant select on storage.objects to anon,authenticated;
   create table totehm_cloth_support(id uuid primary key,title text,active boolean,max_pieces integer,claimed integer,image_url text,storage_folder text,printful_variant_map jsonb,position integer);
   create table totehm_clothes(name text,status text,user_id uuid);
   create table luxury_quotes(name text,status text);
@@ -53,37 +54,53 @@ export async function openGalleries(){
     .exec(await read('backend/supabase/migrations/20260904093833_local_agendas.sql'))[0]);
   for(const name of ['20261112090000_conquer_les_prospects','20261212120010_totehmization_requests','20261213151322_totehmization_founder_research','20261215120000_creation_v2',
     '20261215121000_creation_decode','20261216114427_totehmization_diamond','20261217124500_creation_choices','20261217164000_creation_dispatch','20261219180000_conquer_les_createurs',
-    '20261226210000_gallery_offers'])await db.exec(await read('backend/supabase/migrations/'+name+'.sql'));
+    '20261230100000_totehmize_deposit','20261231120000_totehmize_every_answer','20261231140000_gallery_offers'])await db.exec(await read('backend/supabase/migrations/'+name+'.sql'));
   await sql('insert into boutique_admins values($1)',[founder]);
   await sql("insert into auth.users values($1,'founder@example.test'),($2,'ana@example.test'),($3,'bo@example.test'),($4,'cy@example.test')",[founder,ana,bo,cy]);
 
   const dossiers=JSON.parse(await read('tests/fixtures/space_requests.json'));
   let names=0;
-  /* Une demande réelle, telle que la base la reçoit : rien ne la qualifie d'office (le tri automatique est en pause). */
+  /* Une demande réelle, telle que la base la reçoit, puis son acompte : rien ne la qualifie d'office (le tri automatique est en pause).
+     `call` : le membre laisse la demande partir aux galeries ou aux salons de sa ville. */
+  const service=async(q,args)=>{await as(null,'service_role');return val(q,args);};
+  const pay=async(member,r,cents,meanwhile=async()=>{})=>{
+    const step=await service('select totehmization_deposit_begin($1,$2,false)',[member,r]),session='cs_'+r;
+    assert.equal(await service('select totehmization_deposit_bind($1,$2,$3,$4)',[member,r,step.attempt,session]),true);
+    await meanwhile();
+    return service("select totehmization_deposit_settle($1,$2,$3,$4,'eur',false)",[r,session,'pi_'+r,cents]);
+  };
   const request=async(member,kind,change={})=>{
     await root("insert into profiles values($1,'Secret Name') on conflict do nothing",[member]);
     if(!(await sql('select 1 from art_editions where owner_id=$1',[member])).length)await sql("insert into art_editions values(gen_random_uuid(),$1,'confirmed')",[member]);
     const d=structuredClone(dossiers[kind]),photo=slot=>`${member}/${slot}/${id(50)}.jpg`;
-    Object.assign(d.p_brief,change.brief);
+    Object.assign(d.p_brief,{name:'n'+(++names)},change.brief);
     for(const slot of ['support','reference'])if(d.p_brief[slot]){
       d.p_brief[slot].path=photo(slot);
       await sql(`insert into storage.objects values('creation-originals',$1,'{"size":2000,"mimetype":"image/jpeg"}')`,[photo(slot)]);
     }
     await as(member);
-    const sent=await val('select totehmization_submit_v2(p_kind=>$1,p_box_kind=>$2,p_box_ref=>$3,p_artist=>$4,p_budget_cents=>$5,p_creation_name=>$6,p_brief=>$7)',
-      [d.p_kind,d.p_box_kind,d.p_box_ref,d.p_artist,change.budget||d.p_budget_cents,'n'+(++names),JSON.stringify(d.p_brief)]);
-    assert.equal(sent.status,'requested',JSON.stringify(sent));
+    const sent=await val('select totehmization_submit_v3(p_kind=>$1,p_box_kind=>$2,p_box_ref=>$3,p_budget_cents=>$4,p_brief=>$5)',
+      [d.p_kind,d.p_box_kind,d.p_box_ref,change.budget||d.p_budget_cents,JSON.stringify(d.p_brief)]);
+    assert.equal(sent.status,'deposit',JSON.stringify(sent));
+    if(change.paid!==false)assert.equal((await pay(member,sent.id,sent.deposit_cents)).status,'requested');
     return sent.id;
   };
-  const gallery=async(name,city,country,{rank=1,on=true,email=name.toLowerCase().replace(/\W/g,'')+'@example.test',status='to_contact'}={})=>{
-    await root("insert into outreach_prospects(segment,name,city,country,rank,email,status) values('gallery',$1,$2,$3,$4,$5,$6)",[name,city,country,rank,email,status]);
+  const gallery=async(name,city,country,{segment='gallery',rank=1,on=true,email=name.toLowerCase().replace(/\W/g,'')+'@example.test',status='listed'}={})=>{
+    await root("insert into outreach_prospects(segment,name,city,country,rank,email,status) values($1,$2,$3,$4,$5,$6,$7)",[segment,name,city,country,rank,email,status]);
     const g=await val('select id from outreach_prospects where name=$1',[name]);
-    if(on){await as(founder);const said=await act('gallery',g,'on');assert.equal(said.ok,email&&status==='to_contact'?true:undefined,name);}
+    if(!on){await as(founder);assert.equal((await act('gallery',g,'off')).ok,true,name);}
     return g;
   };
   const act=(action,on=null,value=null)=>val('select gallery_act($1,$2,$3)',[action,on,value]);
   const desk=async()=>{await as(founder);return val('select gallery_desk()');};
-  const tick=async(limit=20)=>{await as(null,'service_role');return val('select gallery_tick($1)',[limit]);};
+  /* Un passage, tel que la fonction le mène : la base nomme une ville à lire, la carte répond, puis les lettres partent. */
+  const pass=limit=>service('select gallery_tick($1)',[limit]);
+  const found=(town,places,error=null)=>service('select gallery_found($1,$2,$3)',[town,places&&JSON.stringify(places),error]);
+  const tick=async(limit=20,map={})=>{
+    let ran=await pass(limit),planned=ran.planned,letters=ran.letters;
+    while(ran.city){await found(ran.city.id,map[ran.city.city]||[]);ran=await pass(limit);planned+=ran.planned;letters=[...letters,...ran.letters];}
+    return {...ran,planned,letters};
+  };
   const news=async()=>{await as(null,'service_role');return val('select gallery_news()');};
   const receipt=async(letter,result='sent',error=null)=>{await as(null,'service_role');return val('select gallery_sent($1,$2,$3,$4)',[letter,result,result==='sent'?'re_1':null,error]);};
   const reads=async token=>{await as(null,'service_role');return val('select gallery_read($1)',[token]);};
@@ -95,13 +112,16 @@ export async function openGalleries(){
   const letters=offer=>root('select * from gallery_letters where offer_id=$1 order by kind',[offer]);
   const byGallery=async(request,name)=>(await offers(request)).find(o=>o.gallery===name);
   /* La fonction `gallery` telle qu'elle est déployée, branchée sur cette base : seuls le fournisseur d'emails et le stockage sont imités. */
+  const works=[];
   const door=(change={})=>galleryHandler({
     headers:()=>({'Content-Type':'application/json'}),service:async req=>req.headers.get('apikey')==='service',approved:()=>true,wait:async()=>{},
     rpc:async(name,args)=>{await as(null,'service_role');const keys=Object.keys(args);
       return val(`select ${name}(${keys.map((k,i)=>k+'=>$'+(i+1))})`,keys.map(k=>args[k]&&typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));},
-    photo:async path=>new Blob([path],{type:'image/jpeg'}),mail:async()=>({result:'sent',provider:'re_1'}),...change});
+    photo:async path=>new Blob([path],{type:'image/jpeg'}),mail:async()=>({result:'sent',provider:'re_1'}),city:async()=>[],later:work=>works.push(work),
+    keep:async(path,file)=>{await root("delete from storage.objects where bucket_id='creation-originals' and name=$1",[path]);
+      await sql("insert into storage.objects values('creation-originals',$1,$2)",[path,JSON.stringify({size:file.size,mimetype:file.type})]);},...change});
   /* Ce que la base a demandé depuis la dernière fois, puis la même chose portée à la vraie porte. */
   const calls=()=>root('with c as (delete from net.calls returning *) select url,headers,body from c order by id');
-  const woken=async handler=>{const said=[];for(const c of await calls()){const r=await handler(new Request(c.url,{method:'POST',headers:c.headers,body:JSON.stringify(c.body)}));said.push({status:r.status,...await r.json()});}return said;};
-  return {db,sql,val,as,root,ana,bo,cy,founder,request,gallery,act,desk,tick,news,receipt,reads,answers,mine,share,choose,offers,letters,byGallery,door,calls,woken};
+  const woken=async handler=>{const said=[];for(const c of await calls()){const r=await handler(new Request(c.url,{method:'POST',headers:c.headers,body:JSON.stringify(c.body)}));said.push({status:r.status,...await r.json(),...await works.pop()});}return said;};
+  return {db,sql,val,as,root,service,ana,bo,cy,founder,request,pay,gallery,act,desk,pass,found,tick,news,receipt,reads,answers,mine,share,choose,offers,letters,byGallery,door,calls,woken};
 }

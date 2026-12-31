@@ -1,24 +1,43 @@
--- A member opens a request to galleries. Each invited gallery reads it on totehm.space/invitation, then accepts it,
--- proposes another artist, price, size or time, or declines. The member chooses. TOTEHM engraves the words in the web;
--- the gallery and its artist make the work.
+-- A call for offers. Once its deposit is in, a request goes to every gallery of the member's city (Artworks), or to every
+-- tattoo studio (Luxury), that publishes its address. Each one reads it on totehm.space/invitation or replies to the letter:
+-- it creates the piece, proposes one it already has, changes the artist, the price, the size or the time, or declines. The
+-- member chooses. TOTEHM engraves the words in the web; the gallery or the studio and its artist make the work.
 --
 -- `gallery_mode` decides what leaves:
---   off     (its value here) nothing is planned, written or sent;
---   review  every letter waits until the founder has read it, with its exact recipient;
+--   off     (its value here) nothing is read, planned, written or sent;
+--   review  a call waits until the founder has read its letter and its exact recipients. One approval sends one call;
 --   auto    letters leave by themselves and the member reads each answer at once.
 -- An empty `sender_footer` or `gallery_terms` stops everything too: no gallery answers without knowing the terms.
 -- A letter is frozen when it is written, so what is approved is what leaves. It is claimed before it is sent and keeps
 -- one key at the provider, so a retry never writes twice.
 --
--- The machine sleeps. A member who opens a request, a gallery that answers and the founder who approves wake it, once
--- the change is committed (`_gallery_wake`). One run a day, from n8n, takes care of what depends on a date.
+-- The addresses come from OpenStreetMap, where the galleries and the studios publish them (© OpenStreetMap contributors, ODbL),
+-- and from the founder. A city is read when a request needs it, then again after ninety days. No website is ever searched.
+--
+-- The machine sleeps. A deposit that arrives, a member who opens a request, a gallery that answers and the founder who
+-- approves wake it, once the change is committed (`_gallery_wake`). One run a day, from n8n, takes care of what depends on a date.
 
-alter table public.outreach_prospects add column requests_ok boolean not null default false;
-comment on column public.outreach_prospects.requests_ok is
-  'The founder lets this gallery receive the requests of members.';
+-- « Montréal » and « montreal » are one place. Nothing is no place.
+create function public._gallery_place(p_name text) returns text
+language sql immutable set search_path = '' as $$
+  select nullif(btrim(regexp_replace(lower(regexp_replace(normalize(p_name,NFD),'[\u0300-\u036f]','','g')),'[[:space:]''’.-]+',' ','g')),'');
+$$;
+-- `listed`: read on the map or written at the desk. It receives the calls of its city, and Conquer never writes to it.
+alter table public.outreach_prospects drop constraint outreach_prospects_segment_check, drop constraint outreach_prospects_status_check,
+  add constraint outreach_prospects_segment_check check (segment in ('gallery','tattoo','hotel','concierge','leather','creator','other')),
+  add constraint outreach_prospects_status_check check (status in ('listed','to_contact','contacted','followed','replied','meeting','signed','refused','bounced','stopped')),
+  add column requests_ok boolean not null default true,
+  add column osm_ref text,
+  add column place text generated always as (public._gallery_place(city)) stored,
+  add column land text generated always as (public._gallery_place(country)) stored;
+comment on column public.outreach_prospects.requests_ok is 'This gallery or this studio receives the calls of its city. The founder can turn it off.';
+comment on column public.outreach_prospects.osm_ref is 'Where its address was read, on OpenStreetMap. Empty: the founder wrote it.';
+comment on column public.outreach_prospects.place is 'The city, without accents or capitals. `land` is the country, the same way.';
+create index outreach_prospects_place on public.outreach_prospects (segment, place) where email is not null;
+create index outreach_prospects_email on public.outreach_prospects (lower(email)) where email is not null;
 alter table public.totehmization_requests add column galleries_at timestamptz;
 comment on column public.totehmization_requests.galleries_at is
-  'The member lets galleries read the box, the brief and the photos of this request. Empty: no gallery reads anything.';
+  'The member lets the galleries, or the tattoo studios, of the city read the box, the brief and the photos of this request. Empty: nobody does.';
 
 create table public.gallery_offers (
   id uuid primary key default gen_random_uuid(),
@@ -30,6 +49,9 @@ create table public.gallery_offers (
   closed_why text check (closed_why in ('expired','undelivered','skipped','set_aside','stopped','another','request_closed')),
   days integer not null check (days between 5 and 30),
   terms text not null,
+  way text not null default 'made' check (way in ('made','found')),
+  work text check (length(work) between 1 and 200),
+  photo text,
   artist text check (length(artist) between 2 and 200),
   budget_cents bigint check (budget_cents > 0),
   dimensions text check (length(dimensions) between 1 and 200),
@@ -44,11 +66,15 @@ create table public.gallery_offers (
   created_at timestamptz not null default clock_timestamp(),
   unique (request_id, gallery_id),
   check (status not in ('accepted','countered','chosen') or
-    (artist is not null and budget_cents is not null and weeks is not null and answered_at is not null))
+    (artist is not null and budget_cents is not null and weeks is not null and answered_at is not null
+      and (way = 'made' or work is not null and photo is not null)))
 );
 comment on table public.gallery_offers is '[SPACE] One request read by one gallery, and its answer. Read and written by function only.';
 comment on column public.gallery_offers.told_at is 'The founder was told once that this answer waits.';
+comment on column public.gallery_offers.way is 'made: the gallery creates the piece. found: it proposes one it already has, with its title (`work`) and its photo.';
+comment on column public.gallery_offers.photo is 'The picture the gallery sent with its answer, offer/<id>.jpg in creation-originals.';
 create index gallery_offers_gallery on public.gallery_offers (gallery_id);
+create index gallery_offers_photo on public.gallery_offers (photo) where photo is not null;
 create index gallery_offers_expiry on public.gallery_offers (expires_at) where status in ('sent','opened');
 create unique index gallery_offers_one_choice on public.gallery_offers (request_id) where status = 'chosen';
 alter table public.gallery_offers enable row level security;
@@ -83,9 +109,29 @@ create index gallery_letters_open on public.gallery_letters (status, due_at) whe
 alter table public.gallery_letters enable row level security;
 revoke all on public.gallery_letters from public, anon, authenticated, service_role;
 
+-- The cities a call has met, and what OpenStreetMap says of them.
+create table public.gallery_cities (
+  id uuid primary key default gen_random_uuid(),
+  segment text not null check (segment in ('gallery','tattoo')),
+  city text not null check (length(city) between 1 and 120),
+  country text check (length(country) between 1 and 120),
+  known integer check (known >= 0),
+  silent jsonb not null default '[]',
+  tried_at timestamptz,
+  read_at timestamptz,
+  last_error text,
+  created_at timestamptz not null default now()
+);
+comment on table public.gallery_cities is '[SPACE] A city read on OpenStreetMap for its galleries or its tattoo studios. Read and written by function only.';
+comment on column public.gallery_cities.known is 'How many the map knows there, with or without an address.';
+comment on column public.gallery_cities.silent is 'Those without a public address, for the founder to complete: ref, name, site.';
+alter table public.gallery_cities enable row level security;
+revoke all on public.gallery_cities from public, anon, authenticated, service_role;
+
 insert into public.outreach_settings (key, value, note) values
-('gallery_mode', 'off', 'Letters to galleries: off, review (the founder approves each one) or auto.'),
-('gallery_count', '3', 'Galleries reading one request at the same time, 1 to 10.'),
+('gallery_mode', 'off', 'Calls for offers: off, review (the founder approves each call) or auto.'),
+('gallery_least', '3', 'Galleries asked at least for one request, 1 to 10. When the city has fewer, its country completes.'),
+('gallery_most', '100', 'Galleries asked at most for one request, 1 to 500.'),
 ('gallery_days', '7', 'Days a gallery has to answer, 5 to 30. One reminder leaves two to three days before the end.'),
 ('gallery_terms', '', 'What a gallery accepts with a request: commission, who sells, when it is paid. Empty: nothing starts. Each invitation keeps its own.'),
 ('gallery_page', 'https://www.totehm.space/invitation', 'The page a gallery opens from its letter.'),
@@ -95,16 +141,18 @@ on conflict (key) do nothing;
 
 -- The words, editable without a deployment. A field without a value stops the letter.
 insert into public.outreach_templates (slug, subject, body) values
-('invitation', '{{title}} is looking for its artist', $t$Hello {{gallery}},
+('invitation', '{{title}} is looking for its artwork', $t$Hello {{gallery}},
 
-Someone wrote {{words}} on TOTEHM and wants an artist to interpret it{{on}}.
+Someone in {{city}} wrote {{words}} on TOTEHM and wants to live with the artwork that carries it. You can create it, or propose a piece you already have that matches.
 
 {{facts}}
 
 Read the words and answer here:
 {{link}}
 
-You can accept the request as it is, propose another artist, price, size or time, or decline. You need no account, and nothing commits you before the member accepts a quote. The page stays open for {{days}} days.
+You can also reply to this email: we write your answer down for you.
+
+It is a call for offers, so other galleries read it too, and the member chooses. You need no account, and nothing commits you before the member accepts a quote. The page stays open for {{days}} days.
 
 Our terms:
 {{terms}}
@@ -115,8 +163,33 @@ Wah
 Founder, TOTEHM
 
 {{sender_footer}}
+Reference {{ref}}. {{source}}
 No more invitations: {{stop_link}}$t$),
-('invitation_reminder', '{{title}} is still looking for its artist', $t$Hello {{gallery}},
+('invitation_studio', '{{title}} is looking for its artist', $t$Hello {{gallery}},
+
+Someone in {{city}} wrote {{words}} on TOTEHM and wants to carry it on a piece they own. They are looking for the hand that will draw it.
+
+{{facts}}
+
+Read the words, see the piece and answer here:
+{{link}}
+
+You can also reply to this email: we write your answer down for you.
+
+It is a call for offers, so other tattoo studios read it too, and the member chooses. You need no account, and nothing commits you before the member accepts a quote. The page stays open for {{days}} days.
+
+Our terms:
+{{terms}}
+
+TOTEHM engraves Visions and Stories in the web. The studio and its artist make the work.
+
+Wah
+Founder, TOTEHM
+
+{{sender_footer}}
+Reference {{ref}}. {{source}}
+No more invitations: {{stop_link}}$t$),
+('invitation_reminder', '{{title}} is still open', $t$Hello {{gallery}},
 
 This request is still open. Its page stays open for at least two more days.
 
@@ -124,17 +197,18 @@ This request is still open. Its page stays open for at least two more days.
 
 {{link}}
 
-Accept it, change it or decline it. This is our only reminder.
+Accept it, change it or decline it, on its page or by replying to this email. This is our only reminder.
 
 Wah
 Founder, TOTEHM
 
 {{sender_footer}}
+Reference {{ref}}. {{source}}
 No more invitations: {{stop_link}}$t$),
-('invitation_answer', '{{gallery}} answered your {{box}}', $t${{gallery}} read your {{box}} and proposes {{artist}}, for {{price}}, in {{weeks}}.
+('invitation_answer', '{{gallery}} answered your {{box}}', $t${{gallery}} read your {{box}} and proposes {{proposal}}, for {{price}}, in {{weeks}}.
 
-Read the proposal and choose:
-https://www.totehm.space/materialize?requests=1
+See the proposal and choose:
+https://www.totehm.space/cards
 
 You pay nothing until you accept a quote.
 
@@ -143,7 +217,7 @@ TOTEHM
 {{sender_footer}}$t$),
 ('invitation_chosen', 'Your proposal was chosen', $t$Hello {{gallery}},
 
-The member chose your proposal: {{artist}}, for {{price}}, in {{weeks}}.
+The member chose your proposal: {{proposal}}, for {{price}}, in {{weeks}}.
 
 {{facts}}
 
@@ -181,18 +255,6 @@ create function public._gallery_on() returns boolean
 language sql stable set search_path = '' as $$
   select coalesce(public._gallery_setting('gallery_mode') in ('review','auto'), false);
 $$;
--- Galleries take part while no artist is named and no quote exists.
-create function public._gallery_open(r public.totehmization_requests) returns boolean
-language sql stable set search_path = '' as $$
-  select r.kind in ('artwork','luxury') and r.artist is null
-    and public._totehmization_effective(r) in ('requested','qualified','accepted','alternative');
-$$;
-
--- « Montréal » and « montreal » are one place. Nothing is no place.
-create function public._gallery_place(p_name text) returns text
-language sql immutable set search_path = '' as $$
-  select nullif(btrim(regexp_replace(lower(regexp_replace(normalize(p_name,NFD),'[\u0300-\u036f]','','g')),'[[:space:]''’.-]+',' ','g')),'');
-$$;
 create function public._gallery_euros(p_cents bigint) returns text
 language sql immutable set search_path = '' as $$
   select '€' || to_char(p_cents / 100, 'FM999,999,990') || case when p_cents % 100 = 0 then '' else '.' || lpad((p_cents % 100)::text,2,'0') end;
@@ -203,42 +265,76 @@ language sql immutable set search_path = '' as $$
   select nullif(btrim(substring(coalesce(p_brief->>'brief', p_brief->>'preferences', '') from '(?n)^' || p_label || ': (.+)$')),'');
 $$;
 create function public._gallery_city(p_brief jsonb) returns text
-language sql immutable set search_path = '' as $$
-  select coalesce(nullif(p_brief->>'city',''), nullif(btrim(split_part(public._gallery_line(p_brief,'Location'),',',1)),''));
-$$;
+language sql immutable set search_path = '' as $$ select nullif(btrim(p_brief->>'city'),''); $$;
+-- « To confirm » : the member typed a city that totehm.space does not know.
 create function public._gallery_country(p_brief jsonb) returns text
+language sql immutable set search_path = '' as $$ select nullif(nullif(btrim(p_brief->>'country'),''),'To confirm'); $$;
+-- An artwork goes to galleries, a piece to customise goes to tattoo studios.
+create function public._gallery_segment(p_kind text) returns text
+language sql immutable set search_path = '' as $$ select case p_kind when 'luxury' then 'tattoo' when 'artwork' then 'gallery' end; $$;
+-- The same city: its name, and its country when both are known.
+create function public._gallery_here(p_city text, p_country text, p_brief jsonb) returns boolean
 language sql immutable set search_path = '' as $$
-  select coalesce(nullif(nullif(p_brief->>'country',''),'To confirm'),
-    nullif(btrim(substring(public._gallery_line(p_brief,'Location') from '^[^,]*,(.*)$')),''));
+  select coalesce(public._gallery_place(p_city) = public._gallery_place(public._gallery_city(p_brief)), false)
+    and coalesce(public._gallery_place(p_country) = public._gallery_place(public._gallery_country(p_brief)), true);
+$$;
+-- A call goes out while no artist is named and no quote exists, and once its city is known.
+create function public._gallery_open(r public.totehmization_requests) returns boolean
+language sql stable set search_path = '' as $$
+  select r.kind in ('artwork','luxury') and r.artist is null and public._gallery_place(public._gallery_city(r.brief)) is not null
+    and public._totehmization_effective(r) in ('requested','qualified','accepted','alternative');
+$$;
+-- What the member asked for: a piece made for them, one that already exists, or either.
+create function public._gallery_ways(r public.totehmization_requests) returns text[]
+language sql immutable set search_path = '' as $$
+  select case when r.kind = 'luxury' or r.brief->>'way' = 'Created for me' then array['made']
+    when r.brief->>'way' = 'Found for me' then array['found'] else array['made','found'] end;
 $$;
 create function public._gallery_size(p_brief jsonb) returns text
 language sql immutable set search_path = '' as $$
   select nullif(btrim(regexp_replace(coalesce(nullif(p_brief->>'dimensions',''), public._gallery_line(p_brief,'Size')),'[[:space:]]+',' ','g')),'');
 $$;
 
+create function public._gallery_title(r public.totehmization_requests) returns text
+language sql stable set search_path = '' as $$
+  select case r.box_kind when 'objective' then 'An ' else 'A ' end || initcap(r.box_kind) || coalesce(' from ' || public._gallery_city(r.brief),'');
+$$;
+create function public._gallery_facts(r public.totehmization_requests) returns text
+language sql stable set search_path = '' as $$
+  select concat_ws(E'\n',
+      nullif(case r.kind when 'luxury' then concat_ws(', ', r.brief->>'brand', r.brief->>'item')
+        else concat_ws(', ', r.brief->>'format', r.brief->>'dimensions') end,''),
+      'Style: ' || public._gallery_line(r.brief,'Style'),
+      'Zone: ' || public._gallery_line(r.brief,'Zone'),
+      'Material: ' || public._gallery_line(r.brief,'Material'),
+      'City: ' || nullif(concat_ws(', ', public._gallery_city(r.brief), public._gallery_country(r.brief)),''),
+      'Needed by: ' || public._gallery_line(r.brief,'Needed by'),
+      'Budget: ' || public._gallery_euros(r.budget_cents));
+$$;
+create function public._gallery_link(o public.gallery_offers) returns text
+language sql stable set search_path = '' as $$ select public._gallery_setting('gallery_page') || '#' || o.token; $$;
+-- Said on the phone or written in a reply, it finds the offer again.
+create function public._gallery_ref(o public.gallery_offers) returns text
+language sql immutable set search_path = '' as $$ select upper(left(o.id::text,6)); $$;
 create function public._gallery_fields(o public.gallery_offers, g public.outreach_prospects, r public.totehmization_requests)
 returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object(
     'gallery', g.name,
     'box', initcap(r.box_kind),
     'words', case r.box_kind when 'objective' then 'an ' else 'a ' end || initcap(r.box_kind),
-    'title', case r.box_kind when 'objective' then 'An ' else 'A ' end || initcap(r.box_kind) || coalesce(' from ' || public._gallery_city(r.brief),''),
-    'on', case r.kind when 'luxury' then ' on a piece they own' else ' in a work of art' end,
-    'facts', concat_ws(E'\n',
-      nullif(case r.kind when 'luxury' then concat_ws(', ', r.brief->>'brand', r.brief->>'item')
-        else concat_ws(', ', r.brief->>'format', r.brief->>'dimensions') end,''),
-      'Style: ' || public._gallery_line(r.brief,'Style'),
-      'City: ' || nullif(concat_ws(', ', public._gallery_city(r.brief), public._gallery_country(r.brief)),''),
-      'Needed by: ' || public._gallery_line(r.brief,'Needed by'),
-      'Budget: ' || public._gallery_euros(r.budget_cents)),
-    'link', public._gallery_setting('gallery_page') || '#' || o.token,
+    'title', public._gallery_title(r),
+    'city', public._gallery_city(r.brief),
+    'facts', public._gallery_facts(r),
+    'link', public._gallery_link(o),
     'days', o.days::text,
     'terms', o.terms,
-    'artist', o.artist,
+    'proposal', case o.way when 'found' then '“' || o.work || '”, by ' || o.artist else o.artist end,
     'price', public._gallery_euros(o.budget_cents),
     'weeks', o.weeks || case when o.weeks = 1 then ' week' else ' weeks' end,
     'reason', case o.closed_why when 'another' then 'The member chose another proposal.'
       when 'set_aside' then 'We did not keep this proposal.' else 'This request was withdrawn.' end,
+    'ref', public._gallery_ref(o),
+    'source', case when g.osm_ref is not null then 'Your address comes from OpenStreetMap, where it is public.' else 'We write to the professional address that you publish.' end,
     'sender_footer', public._gallery_setting('sender_footer'),
     'stop_link', public._gallery_setting('stop_url') || g.stop_token);
 $$;
@@ -262,9 +358,9 @@ create function public._gallery_blocked() returns text
 language sql stable set search_path = '' as $$
   select case when public._gallery_setting('sender_footer') is null then 'sender_footer'
     when public._gallery_setting('gallery_terms') is null then 'gallery_terms' else
-    (select w->>'error' from unnest(array['invitation','invitation_reminder','invitation_answer','invitation_chosen','invitation_closed']) slug
-      cross join lateral public._gallery_write(slug, (select jsonb_object_agg(k,'-') from unnest(array['gallery','box','words','title','on','facts',
-          'days','terms','artist','price','weeks','reason','sender_footer']) k)
+    (select w->>'error' from unnest(array['invitation','invitation_studio','invitation_reminder','invitation_answer','invitation_chosen','invitation_closed']) slug
+      cross join lateral public._gallery_write(slug, (select jsonb_object_agg(k,'-') from unnest(array['gallery','box','words','title','city','facts',
+          'days','terms','proposal','price','weeks','reason','ref','source','sender_footer']) k)
         || jsonb_build_object('link', public._gallery_setting('gallery_page'), 'stop_link', public._gallery_setting('stop_url'))) w
       where w ? 'error' limit 1) end;
 $$;
@@ -277,7 +373,8 @@ begin
   select * into o from public.gallery_offers where id = p_offer;
   select * into g from public.outreach_prospects where id = o.gallery_id;
   select * into r from public.totehmization_requests where id = o.request_id;
-  letter := public._gallery_write(case p_kind when 'invitation' then p_kind else 'invitation_' || p_kind end, public._gallery_fields(o,g,r));
+  letter := public._gallery_write(case when p_kind <> 'invitation' then 'invitation_' || p_kind when r.kind = 'luxury' then 'invitation_studio' else 'invitation' end,
+    public._gallery_fields(o,g,r));
   insert into public.gallery_letters as l (offer_id, kind, recipient, subject, body, status, last_error)
     values (o.id, p_kind, case when p_kind <> 'answer' then g.email end, coalesce(letter->>'subject',''), coalesce(letter->>'body',''),
       case when letter ? 'error' then 'failed' when p_kind = 'reminder' or public._gallery_setting('gallery_mode') is distinct from 'auto' then 'held' else 'ready' end,
@@ -296,7 +393,7 @@ begin
   insert into public.edge_tokens(token, purpose) values (once, 'gallery');
   perform net.http_post(url := 'https://abujjbkbbiumxrokozph.supabase.co/functions/v1/gallery',
     headers := jsonb_build_object('Content-Type','application/json','x-tick-token',once),
-    body := jsonb_build_object('action','deliver'), timeout_milliseconds := 55000);
+    body := jsonb_build_object('action','deliver'), timeout_milliseconds := 10000);
 exception when others then
   raise warning 'gallery wake: %', sqlerrm;
 end $$;
@@ -329,52 +426,77 @@ create trigger gallery_follow after update of status, artist, galleries_at on pu
   for each row when (old.galleries_at is not null and (old.status, old.artist, old.galleries_at) is distinct from (new.status, new.artist, new.galleries_at))
   execute function public._gallery_follow();
 
--- The next galleries of each open request: the member's city, then the country, then the rank. A gallery reads three
--- requests at most at the same time, and never the same one twice.
+-- The deposit is in and the member asked for the call: it opens by itself.
+create function public._gallery_start() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if public._gallery_on() then
+    new.galleries_at := now();
+    insert into public.totehmization_decisions(request_id,actor_id,action) values(new.id,new.member_id,'open_galleries');
+    perform public._gallery_wake();
+  end if;
+  return new;
+end $$;
+create trigger gallery_start before update of status on public.totehmization_requests
+  for each row when (old.status in ('deposit','suspended') and new.status = 'requested' and new.artist is null and new.galleries_at is null and new.brief->'call' = 'true'::jsonb)
+  execute function public._gallery_start();
+-- The questionnaire asks before it promises anything: does a call leave today?
+create function public.gallery_ready() returns boolean
+language sql stable security definer set search_path = '' as $$ select public._gallery_on() and public._gallery_blocked() is null; $$;
+
+-- Who reads each open request: every gallery, or every tattoo studio, of the member's city; when the city has too few, its
+-- country completes. A house reads three requests at most at the same time, and an address never reads the same one twice.
+-- A refusal follows the address wherever it is written.
 create function public._gallery_plan() returns integer
 language plpgsql volatile set search_path = '' as $$
-declare wanted integer := public._gallery_number('gallery_count',3,1,10); answer_days integer := public._gallery_number('gallery_days',7,5,30);
-  r public.totehmization_requests; g record; o uuid; live integer; planned integer := 0;
+declare least_asked integer := public._gallery_number('gallery_least',3,1,10); most_asked integer := public._gallery_number('gallery_most',100,1,500);
+  answer_days integer := public._gallery_number('gallery_days',7,5,30); trade text; v_town text; v_land text;
+  r public.totehmization_requests; g record; o uuid; live integer; asked integer; planned integer := 0;
 begin
-  if not public._gallery_on() or public._gallery_blocked() is not null then return 0; end if;
   for r in select q.* from public.totehmization_requests q
     where q.galleries_at is not null and q.artist is null and q.status in ('requested','qualified','accepted')
     order by q.galleries_at limit 50 for update skip locked
   loop
-    continue when not public._gallery_open(r);
-    select count(*) into live from public.gallery_offers
-      where request_id = r.id and status in ('planned','sent','opened','accepted','countered');
+    trade := public._gallery_segment(r.kind); v_town := public._gallery_place(public._gallery_city(r.brief));
+    v_land := public._gallery_place(public._gallery_country(r.brief));
+    -- Its city is read first, so the call leaves whole. A reading that never came back holds nobody.
+    continue when not public._gallery_open(r) or exists (select 1 from public.gallery_cities c
+      where c.segment = trade and public._gallery_here(c.city, c.country, r.brief)
+        and c.read_at is null and c.last_error is null and coalesce(c.tried_at, now()) > now() - interval '10 minutes');
+    select count(*), count(*) filter (where status in ('planned','sent','opened','accepted','countered')) into asked, live
+      from public.gallery_offers where request_id = r.id;
     for g in
-      select p.id from public.outreach_prospects p
-        cross join lateral (select
-          coalesce(public._gallery_place(p.city) = public._gallery_place(public._gallery_city(r.brief)),false) as city,
-          coalesce(public._gallery_place(p.country) = public._gallery_place(public._gallery_country(r.brief)),false) as country) near
-        where p.segment = 'gallery' and p.requests_ok and p.email is not null and p.status not in ('refused','bounced','stopped')
-          and (near.city or near.country or r.brief->>'artist_choice' is distinct from 'local')
-          and not exists (select 1 from public.gallery_offers x where x.request_id = r.id and x.gallery_id = p.id)
-          and (select count(*) from public.gallery_offers x where x.gallery_id = p.id and x.status in ('planned','sent','opened')) < 3
-        order by near.city desc, near.country desc, p.rank desc, p.created_at, p.id
-        limit greatest(wanted - live, 0)
+      select a.* from (
+        select distinct on (lower(p.email)) p.id, p.rank, p.created_at, h.here
+          from public.outreach_prospects p cross join lateral (select coalesce(p.place = v_town, false) and coalesce(p.land = v_land, true) as here) h
+          where p.segment = trade and p.requests_ok and p.email is not null and (h.here or p.land = v_land)
+            and not exists (select 1 from public.outreach_prospects z where lower(z.email) = lower(p.email) and z.status in ('refused','bounced','stopped'))
+            and not exists (select 1 from public.gallery_offers x join public.outreach_prospects y on y.id = x.gallery_id
+              where x.request_id = r.id and lower(y.email) = lower(p.email))
+            and (select count(*) from public.gallery_offers x where x.gallery_id = p.id and x.status in ('planned','sent','opened')) < 3
+          order by lower(p.email), h.here desc, p.rank desc, p.created_at, p.id) a
+        order by a.here desc, a.rank desc, a.created_at, a.id
     loop
+      exit when asked >= most_asked or not g.here and live >= least_asked;
       insert into public.gallery_offers (request_id, gallery_id, days, terms)
         values (r.id, g.id, answer_days, public._gallery_setting('gallery_terms')) returning id into o;
       perform public._gallery_letter(o, 'invitation');
       perform public._gallery_letter(o, 'reminder');
-      planned := planned + 1;
+      asked := asked + 1; live := live + 1; planned := planned + 1;
     end loop;
   end loop;
   return planned;
 end $$;
 
--- One run of the machine: end what expired, plan, then claim the letters that are due. Two runs never overlap: the second
--- waits a moment, so what woke it is never missed.
+-- One run of the machine: end what expired, name one city to read, plan, then claim the letters that are due. Two runs
+-- never overlap: the second waits a moment, so what woke it is never missed.
 create function public.gallery_tick(p_limit integer default 8) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare planned integer; letters jsonb;
+declare planned integer := 0; letters jsonb; town jsonb;
 begin
   perform pg_advisory_xact_lock(174490028, 243);
   update public.outreach_settings set value = now()::text, updated_at = now() where key = 'gallery_run_at';
-  if not public._gallery_on() then return jsonb_build_object('mode','off','planned',0,'letters','[]'::jsonb); end if;
+  if not public._gallery_on() then return jsonb_build_object('mode','off','planned',0,'letters','[]'::jsonb,'city',null); end if;
   update public.gallery_offers set status = 'closed', closed_why = 'expired' where status in ('sent','opened') and expires_at <= now();
   update public.gallery_offers o set status = 'closed', closed_why = 'stopped' from public.outreach_prospects g
     where g.id = o.gallery_id and g.status in ('refused','bounced','stopped') and o.status in ('planned','sent','opened');
@@ -386,7 +508,25 @@ begin
   update public.gallery_letters set status = 'ready', unsure_since = coalesce(unsure_since, claimed_at), last_error = 'unconfirmed'
     where status = 'sending' and claimed_at < now() - interval '15 minutes';
   update public.gallery_letters set status = 'failed', last_error = 'unconfirmed', told_at = null where status = 'ready' and unsure_since < now() - interval '23 hours';
-  planned := public._gallery_plan();
+  -- The bodies of closed letters stay ninety days, then only the record of who was written to.
+  update public.gallery_letters set body = '' where body <> '' and status in ('sent','dropped') and created_at < now() - interval '90 days';
+
+  if public._gallery_blocked() is null then
+    -- One city per run, only when an open request needs it, and an hour between two tries.
+    insert into public.gallery_cities (segment, city, country)
+      select distinct on (w.segment, public._gallery_place(w.city)) w.* from (
+        select public._gallery_segment(r.kind) as segment, public._gallery_city(r.brief) as city, public._gallery_country(r.brief) as country
+          from public.totehmization_requests r where r.galleries_at is not null and r.artist is null and public._gallery_open(r) and not exists
+            (select 1 from public.gallery_cities c where c.segment = public._gallery_segment(r.kind) and public._gallery_here(c.city, c.country, r.brief))) w
+        order by w.segment, public._gallery_place(w.city), w.country nulls last;
+    update public.gallery_cities t set tried_at = now(), last_error = null where t.id = (select c.id from public.gallery_cities c
+        where coalesce(c.read_at, '-infinity') < now() - interval '90 days' and coalesce(c.tried_at, '-infinity') < now() - interval '1 hour'
+          and exists (select 1 from public.totehmization_requests r where r.galleries_at is not null and r.artist is null
+            and public._gallery_open(r) and public._gallery_segment(r.kind) = c.segment and public._gallery_here(c.city, c.country, r.brief))
+        order by c.tried_at nulls first, c.created_at limit 1)
+      returning jsonb_build_object('id', t.id, 'segment', t.segment, 'city', t.city, 'country', t.country) into town;
+    planned := public._gallery_plan();
+  end if;
 
   -- The page of an invitation opens with its claim, so the link already works when the letter arrives.
   with due as (
@@ -404,7 +544,33 @@ begin
       'stop', case when c.kind <> 'answer' then public._gallery_setting('stop_url') || g.stop_token end) order by c.due_at, c.created_at),'[]')
     into letters from claimed c join public.gallery_offers o on o.id = c.offer_id
       join public.totehmization_requests r on r.id = o.request_id join public.outreach_prospects g on g.id = o.gallery_id;
-  return jsonb_build_object('mode', public._gallery_setting('gallery_mode'), 'planned', planned, 'letters', letters);
+  return jsonb_build_object('mode', public._gallery_setting('gallery_mode'), 'planned', planned, 'letters', letters, 'city', town);
+end $$;
+
+-- What the map said of a city: who publishes an address joins the calls, the others wait for the founder to complete them.
+-- An error is kept, and the call leaves with the houses the base already knows.
+create function public.gallery_found(p_id uuid, p_places jsonb, p_error text default null) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare c public.gallery_cities; added integer;
+begin
+  select * into c from public.gallery_cities where id = p_id for update;
+  if not found then return jsonb_build_object('error','not_found'); end if;
+  if p_error is not null or jsonb_typeof(p_places) is distinct from 'array' then
+    update public.gallery_cities set last_error = left(coalesce(p_error,'no_answer'),300) where id = c.id;
+    return jsonb_build_object('ok',true,'added',0);
+  end if;
+  insert into public.outreach_prospects (segment, name, city, country, email, site, osm_ref, status)
+    select c.segment, left(btrim(x.name),120), left(c.city,80), c.country, lower(btrim(x.email)), left(x.site,300), left(x.ref,40), 'listed'
+      from jsonb_to_recordset(p_places) x(ref text, name text, email text, site text)
+      where btrim(x.name) <> '' and length(x.email) <= 200 and btrim(x.email) ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'
+    on conflict do nothing;
+  get diagnostics added = row_count;
+  update public.gallery_cities set read_at = now(), last_error = null, known = jsonb_array_length(p_places),
+      silent = (select coalesce(jsonb_agg(jsonb_build_object('ref', left(x.ref,40), 'name', left(btrim(x.name),120), 'site', left(x.site,300)) order by x.site is null, x.name),'[]')
+        from (select * from jsonb_to_recordset(p_places) p(ref text, name text, email text, site text) where p.email is null and btrim(p.name) <> ''
+          order by p.site is null, p.name limit 300) x)
+    where id = c.id;
+  return jsonb_build_object('ok',true,'added',added);
 end $$;
 
 -- sent     the provider has the letter;
@@ -451,7 +617,8 @@ begin
   update public.gallery_offers set told_at = now() where told_at is null and shown_at is null and status in ('accepted','countered');
   if not (fresh or found) and public._gallery_setting('gallery_digest_at')::timestamptz > now() - interval '12 hours' then return null; end if;
   select jsonb_build_object(
-      'letters', (select count(*) from public.gallery_letters where status = 'held' and kind <> 'reminder'),
+      'calls', (select count(distinct o.request_id) from public.gallery_letters l join public.gallery_offers o on o.id = l.offer_id where l.status = 'held' and l.kind = 'invitation'),
+      'letters', (select count(*) from public.gallery_letters where status = 'held' and kind not in ('invitation','reminder')),
       'answers', (select count(*) from public.gallery_offers where status in ('accepted','countered') and shown_at is null),
       'failed', (select count(*) from public.gallery_letters where status = 'failed')) into waiting;
   if not exists (select 1 from jsonb_each_text(waiting) w where w.value <> '0') then return null; end if;
@@ -475,15 +642,15 @@ language sql stable set search_path = '' as $$
     || case when s.state not in ('closed','declined') and r.galleries_at is not null then jsonb_build_object(
       'box', jsonb_build_object('kind', r.box_kind, 'text', r.box_snapshot->'text', 'is', coalesce(r.box_snapshot->'is','[]')),
       'brief', jsonb_strip_nulls(jsonb_build_object('format', r.brief->'format', 'medium', r.brief->'medium', 'technique', r.brief->'technique',
-        'brand', r.brief->'brand', 'item', r.brief->'item', 'title', r.brief->'title', 'reference_artist', r.brief->'reference_artist',
+        'brand', r.brief->'brand', 'item', r.brief->'item',
         'city', public._gallery_city(r.brief), 'country', public._gallery_country(r.brief), 'size', public._gallery_size(r.brief),
-        'lines', nullif(btrim(regexp_replace(coalesce(r.brief->>'brief', r.brief->>'preferences',''),'(?n)^(Value|Location): .*$\n?','','g'),E'\n '),''))),
+        'lines', nullif(btrim(regexp_replace(coalesce(r.brief->>'brief', r.brief->>'preferences',''),'(?n)^Value: .*$\n?','','g'),E'\n '),''))),
       'photos', (select coalesce(jsonb_agg(k),'[]') from unnest(array['support','reference']) k where r.brief->k->>'path' is not null),
-      'budget_cents', r.budget_cents, 'minimum_cents', coalesce(r.minimum_budget_cents,70000), 'terms', o.terms,
+      'ways', to_jsonb(public._gallery_ways(r)), 'budget_cents', r.budget_cents, 'minimum_cents', coalesce(r.minimum_budget_cents,70000), 'terms', o.terms,
       'expires_at', case when s.state = 'open' then o.expires_at end,
       'name', case when s.state = 'chosen' then r.creation_name end,
-      'answer', case when o.answered_at is not null then jsonb_build_object('artist', o.artist, 'budget_cents', o.budget_cents,
-        'dimensions', o.dimensions, 'weeks', o.weeks, 'note', o.note) end)
+      'answer', case when o.answered_at is not null then jsonb_build_object('way', o.way, 'work', o.work, 'photo', o.photo is not null,
+        'artist', o.artist, 'budget_cents', o.budget_cents, 'dimensions', o.dimensions, 'weeks', o.weeks, 'note', o.note) end)
       else '{}'::jsonb end
   from public.totehmization_requests r, public.outreach_prospects g, public._gallery_state(o) as s(state)
   where r.id = o.request_id and g.id = o.gallery_id and s.state is not null;
@@ -499,10 +666,25 @@ end $$;
 -- The path of one photo, for the server alone: the page receives the picture, never its address.
 create function public.gallery_photo(p_token uuid, p_slot text) returns text
 language sql stable security definer set search_path = '' as $$
-  select r.brief->p_slot->>'path' from public.gallery_offers o join public.totehmization_requests r on r.id = o.request_id
-    where o.token = p_token and p_slot in ('support','reference') and r.galleries_at is not null
+  select case p_slot when 'work' then o.photo else r.brief->p_slot->>'path' end from public.gallery_offers o join public.totehmization_requests r on r.id = o.request_id
+    where o.token = p_token and p_slot in ('support','reference','work') and r.galleries_at is not null
       and public._gallery_state(o) in ('open','answered','read','chosen');
 $$;
+-- Where the picture sent with an answer goes: one per offer, rewritten until the member reads it.
+create function public.gallery_shelf(p_token uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select 'offer/' || o.id || '.jpg' from public.gallery_offers o join public.totehmization_requests r on r.id = o.request_id
+    where o.token = p_token and r.galleries_at is not null and public._gallery_state(o) in ('open','answered');
+$$;
+-- The founder sees that picture first. The member sees it with the answer.
+create function public.gallery_offer_file(p_path text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.gallery_offers o join public.totehmization_requests r on r.id = o.request_id
+    where o.photo = p_path and (r.member_id = auth.uid() and o.shown_at is not null and o.status in ('accepted','countered','chosen')
+      or public._boutique_admin(auth.uid()) is true));
+$$;
+create policy gallery_offer_read on storage.objects for select to authenticated
+  using (bucket_id = 'creation-originals' and public.gallery_offer_file(name));
 
 -- Same lock order as submissions, Paper transfers and member actions: the member, the request, then its offers.
 create function public._gallery_lock(p_request uuid) returns public.totehmization_requests
@@ -525,6 +707,8 @@ end $$;
 create function public.gallery_answer(p_token uuid, p_answer jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare o public.gallery_offers; r public.totehmization_requests; asked text;
+  v_way text := coalesce(p_answer->>'way','made'); v_photo text;
+  v_work text := nullif(btrim(regexp_replace(p_answer->>'work','[[:space:]]+',' ','g')),'');
   v_artist text := nullif(btrim(regexp_replace(p_answer->>'artist','[[:space:]]+',' ','g')),'');
   v_size text := nullif(btrim(regexp_replace(p_answer->>'dimensions','[[:space:]]+',' ','g')),'');
   v_note text := nullif(btrim(p_answer->>'note'),''); v_price text := p_answer->>'budget_cents'; v_weeks text := p_answer->>'weeks';
@@ -536,7 +720,7 @@ begin
   if coalesce(public._gallery_state(o),'') not in ('open','answered') then
     return jsonb_build_object('error','not_open','view',public._gallery_view(o));
   end if;
-  if length(v_size) > 120 or length(v_note) > 1000 then return jsonb_build_object('error','too_long'); end if;
+  if length(v_size) > 120 or length(v_note) > 1000 or length(v_work) > 200 then return jsonb_build_object('error','too_long'); end if;
   if p_answer->'decline' = 'true'::jsonb then
     update public.gallery_offers set status = 'declined', answered_at = now(), note = v_note where id = o.id returning * into o;
     update public.gallery_letters set status = 'dropped' where offer_id = o.id and status in ('held','ready');
@@ -546,13 +730,22 @@ begin
     perform public._gallery_wake();
     return public._gallery_view(o);
   end if;
+  if not v_way = any(public._gallery_ways(r)) then return jsonb_build_object('error','way'); end if;
+  if p_answer->'photo' = 'true'::jsonb then
+    select f.name into v_photo from storage.objects f where f.bucket_id = 'creation-originals' and f.name = 'offer/' || o.id || '.jpg'
+      and f.metadata->>'mimetype' = 'image/jpeg' and (f.metadata->>'size')::bigint between 1 and 8388608;
+    if v_photo is null then return jsonb_build_object('error','photo'); end if;
+  end if;
+  if v_way = 'found' and v_photo is null then return jsonb_build_object('error','photo'); end if;
+  if v_way = 'found' and v_work is null then return jsonb_build_object('error','work'); end if;
+  if v_way = 'found' and v_size is null then return jsonb_build_object('error','size'); end if;
   if coalesce(length(v_artist),0) not between 2 and 200 then return jsonb_build_object('error','artist'); end if;
   if coalesce(v_price,'') !~ '^[0-9]{1,8}$' then return jsonb_build_object('error','price'); end if;
   if v_price::bigint < coalesce(r.minimum_budget_cents,70000) then return jsonb_build_object('error','price_too_low'); end if;
   if coalesce(v_weeks,'') !~ '^[0-9]{1,3}$' or v_weeks::integer not between 1 and 104 then return jsonb_build_object('error','weeks'); end if;
   asked := public._gallery_size(r.brief);
-  update public.gallery_offers set artist = v_artist, budget_cents = v_price::bigint, weeks = v_weeks::integer, dimensions = coalesce(v_size,asked),
-      note = v_note, answered_at = coalesce(answered_at, now()),
+  update public.gallery_offers set way = v_way, work = case v_way when 'found' then v_work end, photo = v_photo, artist = v_artist,
+      budget_cents = v_price::bigint, weeks = v_weeks::integer, dimensions = coalesce(v_size,asked), note = v_note, answered_at = coalesce(answered_at, now()),
       status = case when v_price::bigint = r.budget_cents and coalesce(v_size,asked) is not distinct from asked then 'accepted' else 'countered' end
     where id = o.id;
   update public.gallery_letters set status = 'dropped' where offer_id = o.id and kind = 'reminder' and status in ('held','ready');
@@ -569,8 +762,9 @@ language sql stable set search_path = '' as $$
     'on', public._gallery_on(), 'open', public._gallery_open(r), 'shared_at', r.galleries_at,
     'reading', (select count(*) from public.gallery_offers o join public.gallery_letters l on l.offer_id = o.id and l.kind = 'invitation' and l.status = 'sent'
       where o.request_id = r.id and o.status in ('sent','opened') and o.expires_at > now()),
-    'offers', (select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'gallery', g.name, 'city', g.city, 'artist', o.artist, 'budget_cents', o.budget_cents,
-        'dimensions', o.dimensions, 'weeks', o.weeks, 'note', o.note, 'as_asked', o.status = 'accepted', 'chosen', o.status = 'chosen') order by o.shown_at, o.id),'[]')
+    'asked', (select count(*) from public.gallery_offers o join public.gallery_letters l on l.offer_id = o.id and l.kind = 'invitation' and l.status = 'sent' where o.request_id = r.id),
+    'offers', (select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'gallery', g.name, 'city', g.city, 'way', o.way, 'work', o.work, 'photo', o.photo,
+        'artist', o.artist, 'budget_cents', o.budget_cents, 'dimensions', o.dimensions, 'weeks', o.weeks, 'note', o.note, 'as_asked', o.status = 'accepted', 'chosen', o.status = 'chosen') order by o.shown_at, o.id),'[]')
       from public.gallery_offers o join public.outreach_prospects g on g.id = o.gallery_id
       where o.request_id = r.id and o.shown_at is not null and o.status in ('accepted','countered','chosen'))) end;
 $$;
@@ -591,7 +785,7 @@ begin
   r := public._gallery_lock(p_request);
   if p_on and not (public._gallery_on() and public._gallery_open(r)) then return jsonb_build_object('error','not_open'); end if;
   if coalesce(p_on,false) <> (r.galleries_at is not null) then
-    update public.totehmization_requests set galleries_at = case when p_on then now() end, updated_at = now() where id = r.id;
+    update public.totehmization_requests set galleries_at = case when p_on then now() end, brief = brief - 'call', updated_at = now() where id = r.id;
     insert into public.totehmization_decisions(request_id,actor_id,action) values(r.id,member,case when p_on then 'open_galleries' else 'close_galleries' end);
     if p_on then perform public._gallery_wake(); end if;   -- closing wakes it through gallery_follow
   end if;
@@ -609,7 +803,7 @@ begin
   if not public._paper_can_totehmize(member) then return jsonb_build_object('error','paper_required'); end if;
   if o.status not in ('accepted','countered') or o.shown_at is null or not public._gallery_open(r) then return jsonb_build_object('error','not_open'); end if;
   select * into g from public.outreach_prospects where id = o.gallery_id;
-  told := left(concat_ws(' · ', g.name || ', ' || g.city, o.dimensions, o.weeks || case when o.weeks = 1 then ' week' else ' weeks' end, o.note),2000);
+  told := left(concat_ws(' · ', case o.way when 'found' then '“' || o.work || '”' end, g.name || ', ' || g.city, o.dimensions, o.weeks || case when o.weeks = 1 then ' week' else ' weeks' end, o.note),2000);
   update public.gallery_offers set status = 'chosen' where id = o.id;
   update public.gallery_letters set status = 'dropped' where offer_id = o.id and status in ('held','ready');
   -- The same landing as an accepted alternative: the atelier records the artist's agreement, then writes the quote.
@@ -621,7 +815,7 @@ begin
   return jsonb_build_object('ok',true);
 end $$;
 
--- The founder's desk.
+-- The founder's desk: each call whole, its words, its letter, its recipients, and what each one answered.
 create function public.gallery_desk() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -629,37 +823,44 @@ begin
   return jsonb_build_object('mode', coalesce(public._gallery_setting('gallery_mode'),'off'), 'blocked', public._gallery_blocked(),
     'ran_at', public._gallery_setting('gallery_run_at')::timestamptz,
     'terms', public._gallery_setting('gallery_terms'), 'footer', public._gallery_setting('sender_footer'),
+    'calls', (select coalesce(jsonb_agg(jsonb_build_object('id',r.id,'kind',r.kind,'title',public._gallery_title(r),'text',r.box_snapshot->'text','facts',public._gallery_facts(r),
+          'opened_at',r.galleries_at,
+          'city',(select jsonb_build_object('known',c.known,'read_at',c.read_at,'error',c.last_error) from public.gallery_cities c
+            where c.segment=public._gallery_segment(r.kind) and public._gallery_here(c.city,c.country,r.brief) order by c.read_at desc nulls last limit 1),
+          'offers',(select coalesce(jsonb_agg(jsonb_build_object('gallery',g.name,'place',g.city,'status',o.status,'why',o.closed_why,'ref',public._gallery_ref(o),
+                'link',case when public._gallery_state(o) in ('open','answered') then public._gallery_link(o) end,
+                'letter',case when l.status='held' then jsonb_build_object('id',l.id,'to',l.recipient,'subject',l.subject,'body',l.body,
+                  'reminder',(select jsonb_build_object('subject',m.subject,'body',m.body) from public.gallery_letters m where m.offer_id=o.id and m.kind='reminder' and m.status='held')) end)
+                order by l.status='held' desc, o.answered_at, l.created_at, o.id),'[]')
+              from public.gallery_offers o join public.outreach_prospects g on g.id=o.gallery_id join public.gallery_letters l on l.offer_id=o.id and l.kind='invitation'
+              where o.request_id=r.id)) order by r.galleries_at),'[]')
+        from (select * from public.totehmization_requests where galleries_at is not null and artist is null order by galleries_at desc limit 50) r
+        where public._gallery_open(r)),
     'letters', (select coalesce(jsonb_agg(jsonb_build_object('id',l.id,'kind',l.kind,'status',l.status,'error',l.last_error,'gallery',g.name,'city',g.city,
-          'to',coalesce(l.recipient,(select u.email from auth.users u where u.id=r.member_id)),'subject',l.subject,'body',l.body,
-          'reminder',case when l.kind='invitation' then (select jsonb_build_object('subject',m.subject,'body',m.body) from public.gallery_letters m
-            where m.offer_id=o.id and m.kind='reminder' and m.status='held') end) order by l.created_at),'[]')
+          'to',coalesce(l.recipient,(select u.email from auth.users u where u.id=r.member_id)),'subject',l.subject,'body',l.body) order by l.created_at),'[]')
         from public.gallery_letters l join public.gallery_offers o on o.id=l.offer_id join public.outreach_prospects g on g.id=o.gallery_id
-          join public.totehmization_requests r on r.id=o.request_id where l.status='held' and l.kind<>'reminder' or l.status='failed'),
-    -- Approved, not gone yet: they leave within a minute, or the mail provider's own words say why they are still here.
+          join public.totehmization_requests r on r.id=o.request_id where l.status='held' and l.kind not in ('invitation','reminder') or l.status='failed'),
+    -- Approved, not gone yet: they leave within a minute or two, or the mail provider's own words say why they are still here.
     'leaving', (select coalesce(jsonb_agg(jsonb_build_object('gallery',g.name,'kind',l.kind,'error',l.last_error,'due_at',l.due_at) order by l.due_at),'[]')
         from public.gallery_letters l join public.gallery_offers o on o.id=l.offer_id join public.outreach_prospects g on g.id=o.gallery_id
         where l.status in ('ready','sending') and (l.due_at <= now() or l.attempts > 0)),
-    'answers', (select coalesce(jsonb_agg(jsonb_build_object('id',o.id,'gallery',g.name,'city',g.city,'status',o.status,'title',f->>'title','facts',f->>'facts',
-          'artist',o.artist,'budget_cents',o.budget_cents,'dimensions',o.dimensions,'weeks',o.weeks,'note',o.note,'shown_at',o.shown_at) order by o.answered_at desc),'[]')
+    'answers', (select coalesce(jsonb_agg(jsonb_build_object('id',o.id,'gallery',g.name,'city',g.city,'status',o.status,'title',public._gallery_title(r),'facts',public._gallery_facts(r),
+          'way',o.way,'work',o.work,'photo',o.photo,'artist',o.artist,'budget_cents',o.budget_cents,'dimensions',o.dimensions,'weeks',o.weeks,'note',o.note,'shown_at',o.shown_at)
+          order by o.answered_at desc),'[]')
         from (select * from public.gallery_offers where status in ('accepted','countered','chosen') order by answered_at desc limit 50) o
-          join public.outreach_prospects g on g.id=o.gallery_id join public.totehmization_requests r on r.id=o.request_id
-          cross join lateral public._gallery_fields(o,g,r) f),
-    'requests', (select coalesce(jsonb_agg(jsonb_build_object('id',r.id,'kind',r.kind,'box',r.box_kind,'city',public._gallery_city(r.brief),'budget_cents',r.budget_cents,
-          'invited',n.invited,'reading',n.reading,'answered',n.answered) order by r.galleries_at),'[]')
-        from (select * from public.totehmization_requests where galleries_at is not null and artist is null order by galleries_at desc limit 50) r
-          cross join lateral (select count(*) as invited, count(*) filter (where status in ('sent','opened')) as reading,
-            count(*) filter (where status in ('accepted','countered')) as answered from public.gallery_offers where request_id=r.id) n
-        where public._gallery_open(r)),
+          join public.outreach_prospects g on g.id=o.gallery_id join public.totehmization_requests r on r.id=o.request_id),
     'history', (select coalesce(jsonb_agg(jsonb_build_object('gallery',g.name,'kind',l.kind,'sent_at',l.sent_at) order by l.sent_at desc),'[]')
         from (select * from public.gallery_letters where sent_at is not null order by sent_at desc limit 20) l
           join public.gallery_offers o on o.id=l.offer_id join public.outreach_prospects g on g.id=o.gallery_id),
-    'galleries', (select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'city',city,'country',country,'email',email,'status',status,'on',requests_ok)
-          order by requests_ok desc, rank desc, city, name),'[]')
-        from (select * from public.outreach_prospects where segment='gallery' order by requests_ok desc, rank desc, created_at limit 200) g));
+    'cities', (select coalesce(jsonb_agg(jsonb_build_object('id',id,'segment',segment,'city',city,'country',country,'known',known,'read_at',read_at,'error',last_error,'silent',silent)
+          order by city, segment),'[]') from public.gallery_cities),
+    'galleries', (select coalesce(jsonb_agg(jsonb_build_object('id',id,'segment',segment,'name',name,'city',city,'country',country,'email',email,'status',status,'on',requests_ok)
+          order by city, rank desc, name),'[]')
+        from (select * from public.outreach_prospects where segment in ('gallery','tattoo') order by created_at desc limit 1000) g));
 end $$;
 create function public.gallery_act(p_action text, p_id uuid default null, p_value text default null) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare actor uuid := auth.uid(); o public.gallery_offers; l public.gallery_letters; done boolean := true;
+declare actor uuid := auth.uid(); o public.gallery_offers; l public.gallery_letters; r public.totehmization_requests; house jsonb; done boolean := true;
 begin
   if public._boutique_admin(actor) is distinct from true then return jsonb_build_object('error','forbidden'); end if;
   if p_action = 'mode' then
@@ -671,9 +872,36 @@ begin
     update public.outreach_settings set value = btrim(p_value), updated_at = now()
       where key = case p_action when 'terms' then 'gallery_terms' else 'sender_footer' end;
   elsif p_action = 'gallery' then
-    update public.outreach_prospects set requests_ok = p_value = 'on', updated_at = now() where id = p_id and segment = 'gallery'
+    update public.outreach_prospects set requests_ok = p_value = 'on', updated_at = now() where id = p_id and segment in ('gallery','tattoo')
       and (p_value = 'off' or p_value = 'on' and email is not null and status not in ('refused','bounced','stopped'));
     done := found;
+  elsif p_action = 'add' then   -- a house the founder knows, or one that the map lists without its address
+    if p_value is not json object then return jsonb_build_object('error','invalid'); end if;
+    house := p_value::jsonb;
+    if btrim(coalesce(house->>'email','')) !~ '^[^@[:space:]]{1,100}@[^@[:space:]]+[.][^@[:space:]]{2,}$' then return jsonb_build_object('error','email'); end if;
+    if not (coalesce(house->>'segment','') in ('gallery','tattoo') and length(btrim(coalesce(house->>'name',''))) between 1 and 120
+      and length(btrim(coalesce(house->>'city',''))) between 1 and 80) then return jsonb_build_object('error','invalid'); end if;
+    insert into public.outreach_prospects (segment, name, city, country, email, site, status)
+      values (house->>'segment', btrim(house->>'name'), btrim(house->>'city'), left(nullif(btrim(house->>'country'),''),80), lower(btrim(house->>'email')), left(nullif(house->>'site',''),300), 'listed')
+      on conflict do nothing;
+    if not found then return jsonb_build_object('error','known'); end if;
+    update public.gallery_cities set silent = (select coalesce(jsonb_agg(x order by n),'[]') from jsonb_array_elements(silent) with ordinality e(x,n)
+      where x->>'ref' is distinct from house->>'ref') where id = p_id;
+  elsif p_action = 'call' then   -- the founder read this letter and these recipients: they leave, and nobody else
+    if p_value is not json array then return jsonb_build_object('error','invalid'); end if;
+    r := public._gallery_lock(p_id);
+    update public.gallery_letters x set approved_by = actor, approved_at = now(), due_at = now(), status = 'ready' from public.gallery_offers y
+      where y.id = x.offer_id and y.request_id = r.id and y.status = 'planned' and r.galleries_at is not null
+        and x.kind = 'invitation' and x.status = 'held' and x.id::text in (select jsonb_array_elements_text(p_value::jsonb));
+    done := found;
+    update public.gallery_letters x set approved_by = actor, approved_at = now() from public.gallery_offers y, public.gallery_letters i
+      where y.request_id = r.id and x.offer_id = y.id and x.kind = 'reminder' and x.status = 'held'
+        and i.offer_id = y.id and i.kind = 'invitation' and i.approved_by is not null;
+  elsif p_action = 'close' then   -- this call does not leave: its words close, the request stays with the atelier
+    r := public._gallery_lock(p_id);
+    update public.totehmization_requests set galleries_at = null, brief = brief - 'call', updated_at = now() where id = r.id and galleries_at is not null;
+    done := found;
+    if done then insert into public.totehmization_decisions(request_id,actor_id,action) values(r.id,actor,'close_galleries'); end if;
   elsif p_action = 'send' then   -- what already tried to leave tries again now
     update public.gallery_letters set due_at = now() where status = 'ready' and attempts > 0 and due_at > now();
   else
@@ -682,9 +910,8 @@ begin
     perform public._gallery_lock(o.request_id);
     select * into o from public.gallery_offers where id = o.id for update;
     select * into l from public.gallery_letters where id = p_id for update;
-    if p_action = 'approve' and l.status = 'held' and l.kind <> 'reminder' then
-      update public.gallery_letters set approved_by = actor, approved_at = now(), due_at = now(), status = case when kind = 'reminder' then 'held' else 'ready' end
-        where id = l.id or l.kind = 'invitation' and offer_id = o.id and kind = 'reminder' and status = 'held';
+    if p_action = 'approve' and l.status = 'held' and l.kind not in ('invitation','reminder') then
+      update public.gallery_letters set approved_by = actor, approved_at = now(), due_at = now(), status = 'ready' where id = l.id;
     elsif p_action = 'skip' and (l.status = 'held' and l.kind <> 'reminder' or l.status = 'failed') then
       update public.gallery_letters set status = 'dropped' where id = l.id or l.kind = 'invitation' and offer_id = o.id and status = 'held';
       update public.gallery_offers set status = 'closed', closed_why = 'skipped' where id = o.id and l.kind = 'invitation' and status = 'planned';
@@ -703,17 +930,25 @@ begin
   return jsonb_build_object('ok',true);
 end $$;
 
--- Pages reach two functions as a member and two as the founder. The rest belongs to the server.
+-- The questionnaire reaches one function, a member two and the founder two. The rest belongs to the server.
 revoke all on function public._gallery_setting(text), public._gallery_number(text,integer,integer,integer), public._gallery_on(),
-  public._gallery_open(public.totehmization_requests), public._gallery_place(text), public._gallery_euros(bigint), public._gallery_line(jsonb,text),
-  public._gallery_city(jsonb), public._gallery_country(jsonb), public._gallery_size(jsonb),
+  public._gallery_open(public.totehmization_requests), public._gallery_euros(bigint), public._gallery_line(jsonb,text),
+  public._gallery_city(jsonb), public._gallery_country(jsonb), public._gallery_size(jsonb), public._gallery_segment(text), public._gallery_here(text,text,jsonb),
+  public._gallery_ways(public.totehmization_requests), public._gallery_title(public.totehmization_requests), public._gallery_facts(public.totehmization_requests),
+  public._gallery_link(public.gallery_offers), public._gallery_ref(public.gallery_offers), public._gallery_start(),
   public._gallery_fields(public.gallery_offers,public.outreach_prospects,public.totehmization_requests), public._gallery_write(text,jsonb), public._gallery_blocked(),
   public._gallery_letter(uuid,text), public._gallery_wake(), public._gallery_close(uuid,text), public._gallery_follow(), public._gallery_plan(),
   public._gallery_state(public.gallery_offers), public._gallery_view(public.gallery_offers), public._gallery_lock(uuid), public._gallery_show(uuid),
   public._gallery_mine(public.totehmization_requests) from public, anon, authenticated, service_role;
-revoke all on function public.gallery_tick(integer), public.gallery_news(), public.gallery_sent(uuid,text,text,text), public.gallery_read(uuid), public.gallery_photo(uuid,text),
-  public.gallery_answer(uuid,jsonb) from public, anon, authenticated;
-grant execute on function public.gallery_tick(integer), public.gallery_news(), public.gallery_sent(uuid,text,text,text), public.gallery_read(uuid), public.gallery_photo(uuid,text),
-  public.gallery_answer(uuid,jsonb) to service_role;
+revoke all on function public.gallery_tick(integer), public.gallery_found(uuid,jsonb,text), public.gallery_news(), public.gallery_sent(uuid,text,text,text), public.gallery_read(uuid),
+  public.gallery_photo(uuid,text), public.gallery_shelf(uuid), public.gallery_answer(uuid,jsonb) from public, anon, authenticated;
+grant execute on function public.gallery_tick(integer), public.gallery_found(uuid,jsonb,text), public.gallery_news(), public.gallery_sent(uuid,text,text,text), public.gallery_read(uuid),
+  public.gallery_photo(uuid,text), public.gallery_shelf(uuid), public.gallery_answer(uuid,jsonb) to service_role;
+revoke all on function public._gallery_place(text) from public, anon, authenticated;   -- the server writes the columns it fills
+grant execute on function public._gallery_place(text) to service_role;
+revoke all on function public.gallery_ready() from public;
+grant execute on function public.gallery_ready() to anon, authenticated;
+revoke all on function public.gallery_offer_file(text) from public, anon;
+grant execute on function public.gallery_offer_file(text) to authenticated;
 revoke all on function public.gallery_share(uuid,boolean), public.gallery_choose(uuid), public.gallery_desk(), public.gallery_act(text,uuid,text) from public, anon;
 grant execute on function public.gallery_share(uuid,boolean), public.gallery_choose(uuid), public.gallery_desk(), public.gallery_act(text,uuid,text) to authenticated;
