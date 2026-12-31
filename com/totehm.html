@@ -12575,28 +12575,18 @@ const MUSIQUE=(()=>{
 })();
 window.__totehm_musique=()=>MUSIQUE.etat();
 /* ══ fin LA MUSIQUE D'UNE INTENTION ══ */
-/* ══ UNE VOIX AU LIEU DES MOTS · 31/12 ══ Wah : « possibilité d'ajouter dans Story et vision des vocaux au lieu d'écrire ». On parle dans
-   la box : la voix est un fichier de la box (`element-media`), au niveau de la box — mes abonnés l'entendent si elle leur est ouverte.
-   Sans un mot écrit, la box s'appelle « Voice · 0:42 » (la base, la Card et la recherche ont un titre) ; les mots reprennent la main dès
-   qu'on en met. Rien ne part avant la fin de la prise ; refermer la box termine la prise et la garde. */
-const VOIX=(()=>{
-  const MAX=300, TROUS=22, AUTO=/^Voice · \d+:[0-5]\d$/;
+/* ══ LE MICRO — tools/voix.js ══ copié dans chaque page (jamais importé). Wah (31/12) : « possibilité d'ajouter dans Story et vision des
+   vocaux au lieu d'écrire » · « possibilité d'ajouter une note vocal […] dans les Totehm Object Card ». Une prise : le micro, son niveau,
+   son temps, puis un fichier que tous les téléphones relisent. Cinq minutes au plus. Le titre d'une voix sans mot : « Voice · 0:42 ». */
+const MICRO=(()=>{
+  const MAX=300, AUTO=/^Voice · \d+:[0-5]\d$/;
   const TYPES=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
-  /* un souffle muet : joué DANS le geste, il laisse un iPhone jouer la voix quand son adresse signée arrive */
-  const MUET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-  const ICO='<svg viewBox="0 0 12 12" aria-hidden="true"><path class="lec" d="M3 1.2v9.6L10.6 6z"/><path class="pau" d="M2.4 1.4h2.7v9.2H2.4zM6.9 1.4h2.7v9.2H6.9z"/><path class="arr" d="M2.4 2.4h7.2v7.2H2.4z"/></svg>';
-  const diag={prises:0, gardees:0, ecoutes:0, refus:0};
-  const son=new Audio(); son.preload='none';
-  let prise=null, joue='', dites=[], note=null, serie=0, essai=null;
+  const FIN={'audio/mp4':'m4a','audio/webm':'weba','audio/ogg':'ogg','audio/mpeg':'mp3'};
   const peut=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   const duree=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   const auto=t=>AUTO.test(String(t||''));
   const secondes=t=>{ const m=auto(t)&&/(\d+):(\d\d)$/.exec(t); return m?+m[1]*60+ +m[2]:0; };
-  const trous=part=>Array.from({length:TROUS},(_,i)=>'<i'+(i<Math.round(part*TROUS)?' class="on"':'')+'></i>').join('');
-  /* la voix entre par la droite : chaque perforation s'étire sur le vrai niveau du micro */
-  const onde=(l,n)=>{ if(!l||!l.firstChild) return; const p=l.firstChild; p.style.setProperty('--v',n.toFixed(2)); l.appendChild(p); };
-
-  /* LE MICRO, partagé avec « Add a media » (`CAP`). Rend {fin, jeter, secondes} ; `fini(fichier, titre)` reçoit null si rien n'est audible. */
+  /* Rend {fin, jeter, secondes} ; `fini(fichier, titre, secondes)` reçoit null si rien n'est audible. */
   async function ecoute({niveau,temps,fini}){
     const flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     const t=TYPES.find(x=>MediaRecorder.isTypeSupported(x)), bouts=[], ondes=new Uint8Array(512), taire=()=>flux.getTracks().forEach(p=>p.stop());
@@ -12609,11 +12599,29 @@ const VOIX=(()=>{
     const ranger=()=>{ clearInterval(tic); taire(); if(ctx) ctx.close().catch(()=>{}); };
     rec.ondataavailable=e=>{ if(e.data&&e.data.size) bouts.push(e.data); };
     rec.onstop=()=>{ ranger(); const type=(rec.mimeType||t||'audio/webm').split(';')[0], b=new Blob(bouts,{type});
-      fini(b.size&&s>=.6?new File([b],'voice.'+(EM_MIMES[type]||'weba'),{type}):null,'Voice · '+duree(Math.max(1,s))); };
+      fini(b.size&&s>=.6?new File([b],'voice.'+(FIN[type]||'weba'),{type}):null,'Voice · '+duree(Math.max(1,s)),Math.max(1,Math.round(s))); };
     function fin(){ if(clos) return; clos=true; s=(performance.now()-t0)/1000; if(rec.state!=='inactive') rec.stop(); }
     flux.getAudioTracks().forEach(p=>{ p.onended=fin; });
     return {fin, jeter(){ clos=true; rec.onstop=null; if(rec.state!=='inactive') rec.stop(); ranger(); }, secondes:()=>clos?s:(performance.now()-t0)/1000};
   }
+  return {MAX,FIN,peut,duree,auto,secondes,ecoute};
+})();
+/* ══ fin LE MICRO ══ */
+/* ══ UNE VOIX AU LIEU DES MOTS · 31/12 ══ Wah : « possibilité d'ajouter dans Story et vision des vocaux au lieu d'écrire ». On parle dans
+   la box : la voix est un fichier de la box (`element-media`), au niveau de la box — mes abonnés l'entendent si elle leur est ouverte.
+   Sans un mot écrit, la box s'appelle « Voice · 0:42 » (la base, la Card et la recherche ont un titre) ; les mots reprennent la main dès
+   qu'on en met. Rien ne part avant la fin de la prise ; refermer la box termine la prise et la garde. */
+const VOIX=(()=>{
+  const TROUS=22, {peut,duree,auto,secondes,ecoute}=MICRO;   /* le micro : tools/voix.js, partagé avec « Add a media » (`CAP`) et totehm.space */
+  /* un souffle muet : joué DANS le geste, il laisse un iPhone jouer la voix quand son adresse signée arrive */
+  const MUET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  const ICO='<svg viewBox="0 0 12 12" aria-hidden="true"><path class="lec" d="M3 1.2v9.6L10.6 6z"/><path class="pau" d="M2.4 1.4h2.7v9.2H2.4zM6.9 1.4h2.7v9.2H6.9z"/><path class="arr" d="M2.4 2.4h7.2v7.2H2.4z"/></svg>';
+  const diag={prises:0, gardees:0, ecoutes:0, refus:0};
+  const son=new Audio(); son.preload='none';
+  let prise=null, joue='', dites=[], note=null, serie=0, essai=null;
+  const trous=part=>Array.from({length:TROUS},(_,i)=>'<i'+(i<Math.round(part*TROUS)?' class="on"':'')+'></i>').join('');
+  /* la voix entre par la droite : chaque perforation s'étire sur le vrai niveau du micro */
+  const onde=(l,n)=>{ if(!l||!l.firstChild) return; const p=l.firstChild; p.style.setProperty('--v',n.toFixed(2)); l.appendChild(p); };
 
   /* LES VOIX D'UNE BOX : celles qui partent, les miennes (ou celles du membre que je lis), celles du créateur chez qui je l'ai copiée. */
   function liste(k,id){
