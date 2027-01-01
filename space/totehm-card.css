@@ -22,8 +22,10 @@ dialog.tc.no-music{--foot:26px}dialog.tc.no-music:has(.tc-example){--foot:52px}
 dialog.tc .tc-x{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
 .tc-bars,.tc-foot{color:#fff;transition:color .3s,opacity .25s}
 dialog.tc[data-slide=int] :is(.tc-bars,.tc-foot){color:var(--ink)}
-/* Une photo plein écran passe sous les barres : elles s'éclairent. */
-dialog.tc[data-slide=int]:has(.tc-obj:not(.is-cut,.is-whole)) .tc-bars{color:#fff;filter:drop-shadow(0 0 2px #000a)}
+/* Une photo plein écran passe sous les barres : bordées de noir, elles se voient sur un fond blanc comme sur un fond noir. */
+dialog.tc[data-slide=int]:has(.tc-obj:not(.is-cut,.is-whole)) .tc-bars{color:#ffffff94}
+dialog.tc[data-slide=int]:has(.tc-obj:not(.is-cut,.is-whole)) .tc-bars button{opacity:1;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(#00000061,#00000061) center/100% 4px no-repeat}
+dialog.tc[data-slide=int]:has(.tc-obj:not(.is-cut,.is-whole)) .tc-bars .is-seen{color:#fff;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(#000c,#000c) center/100% 4px no-repeat}
 dialog.tc.is-leaving :is(.tc-bars,.tc-foot,.tc-x){opacity:0}
 
 /* 1 · L'INTENTION : l'objet, teinté par elle. La lumière du papier vient d'en haut. */
