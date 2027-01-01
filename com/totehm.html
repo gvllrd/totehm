@@ -3837,8 +3837,8 @@ body.gate:not(.entered):not(.folding) #ast-front{clip-path:circle(72% at 50% 50%
 .tl-vus:active{filter:brightness(1.4)}
 .tl-vus:focus-visible{outline:1px solid #fff;outline-offset:1px}
 @media(hover:hover){.tl-vus:hover{color:#fff}}
-.tl.is-prive::before{content:"";position:absolute;left:9px;top:9px;z-index:2;width:15px;height:15px;pointer-events:none;filter:drop-shadow(0 0 3px #000);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Crect x='3' y='7' width='10' height='7' rx='1.2'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
+.tl.is-prive::before{content:"";position:absolute;left:8px;top:8px;z-index:2;width:25px;height:25px;border-radius:50%;pointer-events:none;
+  background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Crect x='3' y='7' width='10' height='7' rx='1.2'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center 5px/14px no-repeat}
 #rdr-vus{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + var(--spot-haut) + 46px);z-index:5;display:flex;justify-content:center;pointer-events:none}
 #rdr-vus .tl-vus{pointer-events:auto;text-shadow:0 0 6px #000,0 0 2px #000}
 body:is(.rdr-grid,.rdr-voir,.is-nspot,.rdr-pique) #rdr-vus{display:none}
@@ -3889,7 +3889,7 @@ body:is(.rdr-grid,.rdr-voir,.is-nspot,.rdr-pique) #rdr-vus{display:none}
    des spots, la touche vit dans un dock collant de hauteur nulle : elle voyage avec le fil sans décaler l'aimant. */
 .media-sel{position:absolute;z-index:23;left:50%;transform:translateX(-50%);top:calc(max(6px,env(safe-area-inset-top)) + 32px)}
 /* La photo peut être claire juste derrière ce mot : son halo noir le garde lisible. */
-.media-sel .k2l{color:#e4e4ed;text-shadow:0 0 2px #000,0 0 5px #000,0 0 10px #000,0 0 18px #000}
+.media-sel .k2l{color:#e4e4ed;text-shadow:0 0 2px #000,0 0 2px #000,0 0 4px #000,0 0 5px #000,0 0 10px #000,0 0 18px #000}
 .media-sel-dock{position:sticky;top:0;height:0;z-index:23}
 :is(#tlv .tlv-b,#rdr-sh .ssp-info){transition:opacity .22s ease,visibility 0s linear 0s}
 body.media-nu :is(#tlv .tlv-b,#rdr-sh .ssp-info){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
