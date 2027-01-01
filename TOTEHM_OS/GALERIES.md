@@ -77,6 +77,10 @@ Réglages dans `outreach_settings` : `gallery_least` (3), `gallery_most` (100), 
 
 **Arrêter** : « Off » sur le bureau. Plus rien ne s'écrit ni ne part. Les pages déjà ouvertes se lisent jusqu'à leur date et les réponses s'enregistrent.
 
+## Après l'ouverture
+
+**Les expositions** (Wah, 31/12/2026) : les maisons qui répondent forment un réseau où totehm.space expose les objets racontés, les pièces Luxury reprises par un artiste, puis les œuvres. Rien n'est construit, aucune page n'en parle : une exposition s'annonce quand une maison a dit oui.
+
 ## Vérifier
 
 ```bash
