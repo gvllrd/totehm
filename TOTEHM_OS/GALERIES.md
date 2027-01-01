@@ -1,6 +1,6 @@
 # APPELS D'OFFRES : la demande d'un membre part aux maisons de sa ville
 
-> **Prêt et éteint.** Les migrations ne sont pas appliquées, la fonction n'est pas déployée, le flux n8n n'existe que dans le dépôt. Aucune galerie, aucun salon n'est contacté. Chaque étape d'ouverture demande le oui de Wah.
+> **En place et éteint.** La base et les pages sont en ligne, le mode est `off`. La fonction `gallery` n'est pas déployée, le flux n8n n'existe que dans le dépôt. Aucune galerie, aucun salon n'est contacté. Chaque étape d'ouverture demande le oui de Wah.
 
 Une demande **Artworks** part aux galeries de la ville du membre : elles créent l'œuvre, ou proposent une pièce qu'elles ont déjà et qui dit ses mots. Une demande **Luxury** part aux salons de tatouage de la ville. TOTEHM tient l'interface et grave ; **la galerie, le salon et leur artiste font l'œuvre.**
 
@@ -68,18 +68,18 @@ Réglages dans `outreach_settings` : `gallery_least` (3), `gallery_most` (100), 
 
 ## Ouvrir
 
-1. Mettre `space` en ligne : sans clé, `POST /api/houses` répond 404 `not_found`.
-2. Sauvegarder, puis appliquer les deux migrations. Rejouer `select value from outreach_settings where key = 'gallery_mode'` : `off`.
-3. Déployer la fonction `gallery` sans vérification JWT.
-4. Créer le flux n8n (un passage par jour) et l'exécuter une fois : son reçu dit `locked`.
-5. Écrire les conditions et le pied de mail sur le bureau. Passer en « With my approval ».
-6. Passer `TOTEHM_OUTREACH_APPROVED` à `enabled`. Dérouler une demande de test dans une ville où la seule adresse est à soi : ajouter cette adresse sur le bureau, retirer toutes les autres de l'appel, aller jusqu'au choix.
+La base et les pages sont en ligne. Contrôle avant de commencer : `select value from outreach_settings where key = 'gallery_mode'` rend `off`, et `POST https://www.totehm.space/api/houses` sans clé répond 404 `not_found`.
+
+1. Déployer la fonction `gallery` sans vérification JWT.
+2. Créer le flux n8n (un passage par jour) et l'exécuter une fois : son reçu dit `locked`.
+3. Écrire les conditions et le pied de mail sur le bureau. Passer en « With my approval ».
+4. Passer `TOTEHM_OUTREACH_APPROVED` à `enabled`. Dérouler une demande de test dans une ville où la seule adresse est à soi : ajouter cette adresse sur le bureau, retirer toutes les autres de l'appel, aller jusqu'au choix.
 
 **Arrêter** : « Off » sur le bureau. Plus rien ne s'écrit ni ne part. Les pages déjà ouvertes se lisent jusqu'à leur date et les réponses s'enregistrent.
 
 ## Après l'ouverture
 
-**Les expositions** (Wah, 31/12/2026) : les maisons qui répondent forment un réseau où totehm.space expose les objets racontés, les pièces Luxury reprises par un artiste, puis les œuvres. Rien n'est construit, aucune page n'en parle : une exposition s'annonce quand une maison a dit oui.
+**Les expositions** (Wah, 31/12/2026) : les maisons qui répondent forment un réseau où totehm.space expose les objets racontés, les pièces Luxury reprises par un artiste, puis les œuvres. Le propriétaire d'un objet peut déjà dire sur sa Card qu'il l'ouvre aux expositions (« Open to exhibitions », `totehm_cards.exhibitions`) : TOTEHM peut le lui demander, rien ne sort sans son oui. Le reste n'est pas construit, et une exposition ne s'annonce que lorsqu'une maison a dit oui.
 
 ## Vérifier
 

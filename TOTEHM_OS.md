@@ -24,7 +24,7 @@ Lire l'index puis seulement les documents utiles, pas toute la base à chaque cy
 - [Vente créateurs](TOTEHM_OS/VENTE-CREATEURS.md) · prospection des influenceurs par `atelier` : base appliquée, fonction déployée, envoi coupé jusqu'à la validation des textes et du pied de mail.
 - [Losange Totehmize](TOTEHM_OS/TOTEHMIZE-LOSANGE.md) · trois destinations, marques, budgets et recette locale du 16 décembre.
 - [Fondations locales de la Totehmisation V2](TOTEHM_OS/TOTEHMISATION_V2.md) · trois demandes, galerie Decode, droits et recette hors ligne.
-- [Appels d’offres](TOTEHM_OS/GALERIES.md) · la demande d'un membre transmise à toutes les galeries de sa ville (Artworks) ou à tous ses salons de tatouage (Luxury), qui créent l’œuvre ou en proposent une : base, fonction, lecture de la carte, flux et pages testés hors ligne. Rien n'est appliqué ni envoyé avant les conditions et le oui de Wah.
+- [Appels d’offres](TOTEHM_OS/GALERIES.md) · la demande d'un membre transmise à toutes les galeries de sa ville (Artworks) ou à tous ses salons de tatouage (Luxury), qui créent l’œuvre ou en proposent une : base et pages en ligne, mode `off` ; fonction et flux prêts, non déployés. Rien n'est envoyé avant les conditions et le oui de Wah.
 - [Vente du TOTEHM Paper](backend/supabase/PAPER_RELEASE.md) · base, fonctions et pages en service, vente fermée. Huit points à valider, puis un geste d'ouverture et un geste de fermeture prêts et testés.
 
 - [Totehmize et Artwork Space](TOTEHM_OS/DOS-PAPER-MASTER-DIRECTIVE.md#correctif-du-13-décembre--artwork-dans-space) · décisions Supabase 77 à 81 · branche `codex/directive-artwork-space`. La validation porte sur les trois interfaces et la recherche interne. L’activation commerciale du Paper suit son lot propre.

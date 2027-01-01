@@ -10,7 +10,7 @@
 | `totehm-card.js` · `.css` | | **la TOTEHM Card** (`TCARD`), plein écran, la même partout : grille, Discover, Decode, `/story` |
 | `card.js` · `card.css` | | la plaque vue de près et la carte des Totehm Cloths décodés, communes au Studio et à higher.boutique ; `python3 tools/carte.py` les recopie dans `boutique/` (`--check` vérifie) |
 | `illustrations.js` · `cities.json` | | les dessins au trait et les sept fils · 7 342 villes (Natural Earth), lues sur place : la ville ne part vers aucun service |
-| `galleries.html` · `invitation.html` | `/galleries`, `/invitation` | le bureau de Wah et la page d’une galerie ou d’un salon : [l’appel d’offres](../TOTEHM_OS/GALERIES.md), prêt et éteint. Tant qu’il est fermé, ni le questionnaire ni les Cards n’en parlent |
+| `galleries.html` · `invitation.html` | `/galleries`, `/invitation` | le bureau de Wah et la page d’une galerie ou d’un salon : [l’appel d’offres](../TOTEHM_OS/GALERIES.md), en place et éteint. Tant qu’il est fermé, ni le questionnaire ni les Cards n’en parlent |
 | `story.html` | `/story?piece=road`, `timekiller` | l’histoire derrière l’œuvre, ouverte depuis les emails aux galeries : la pièce, son nom gravé, puis sa Card |
 | `studio.html` · `pieces.html` | `/studio` | graver le nom d'une pièce, retrouver une pièce ; `pieces.html` est l'ancienne vitrine, conservée sans être servie |
 | `social.html` · `desktop.html` | `/social`, `/desktop` | le lecteur ouvert par totehm.com `/x/space` ; la page du téléphone |
@@ -33,7 +33,7 @@
 - Le TOTEHM Paper se découvre sur `totehm.com/paper` (`?for=artwork`, `luxury` ou `object`), s’achète sur higher.boutique, et la demande attend le membre.
 - Prix, droits, montants et remboursements viennent du serveur (`totehmization_submit_v3`, `totehmization-checkout`, `stripe-webhook`, `totehm_card_*`). Une réponse perdue se relit dans My TOTEHM Cards. Le paiement des demandes reste fermé tant que `TOTEHMIZATION_CHECKOUT_MODE` n’est pas posé.
 - Les anciennes adresses `/totehmize`, `/artwork-totehmisation` et `/luxury-totehmisation` mènent aux deux modes ; un retour de paiement mène toujours à `/cards`.
-- Attendent le oui de Wah en base : `20261231120000_totehmize_every_answer` (sans elle, la page marche mais la base ne garde que l’essentiel) et `20261231130000_totehm_cards` (sans elle, la grille garde les demandes et Object ne peut pas enregistrer).
+- En base : `20261231120000_totehmize_every_answer` garde chaque réponse d’une demande, `20261231130000_totehm_cards` les Cards et leurs fichiers.
 
 ## Ce qui dort ici
 
