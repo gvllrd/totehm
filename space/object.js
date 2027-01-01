@@ -47,7 +47,7 @@ globalThis.TOTEHM_OBJECT=(()=>{
     const {SOIN,PAPER_PAGE,epoch,esc,engravable,say,line,tiles,within}=kit,{INT}=TCARD;
     const P=Object.fromEntries(path.filter(step=>step!=='element').map(step=>[step,plan.querySelector('[data-pos="'+step+'"] [data-order="object"]')]));
     const blank=()=>({media:[],voice:null,shown:ALONE});
-    let data=blank(),uid=null,busy=false,pending=0,revision=0,paper=null,cards=null,shut=false,sounds=null;
+    let data=blank(),uid,busy=false,pending=0,revision=0,paper=null,cards=null,shut=false,sounds=null;
     const files=new Map();   // clé du fichier (« voice » pour la voix) → {file, src, type, saved…}
     /* Un fichier déjà dans une Card reste sur le serveur : son adresse se signe quand on le montre, et il ne part que si la Card change. */
     const links=new Map(),kept=path=>{const l=links.get(path);if(l&&Date.now()-l.at<3e6)return l.url;
@@ -367,6 +367,7 @@ globalThis.TOTEHM_OBJECT=(()=>{
         form.querySelector('[data-oui=mine]').hidden=state!=='owned'||!!data.sealed;
         due.lastElementChild.textContent=data.sealed?'It is certified. What you change here is sealed with today’s date.':state==='owned'?'Your TOTEHM Paper certifies it: who tells this '+(vision()?'Vision':'Story')+', and when.':'The signed TOTEHM Paper adds the TOTEHM Certification: who tells this '+(vision()?'Vision':'Story')+', and when. It opens films too. €500, once and for good.';};
       const full=()=>!data.id&&!!cards&&cards.length>=(paper?100:FREE);
+      if(uid===undefined){set('wait');cta.hidden=true;return;}   // la session n'est pas encore lue
       if(!uid){paper=null;cards=null;shut=false;set('guest','Connect to make your Card. Your answers stay here.');return;}
       const {data:mine,error}=await sb.rpc('totehm_card_mine');if(n!==rightsRun)return;
       const before=paper;shut=error?.code==='PGRST202';

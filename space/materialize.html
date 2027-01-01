@@ -1783,7 +1783,7 @@ const TOTEHM_ORDER=(()=>{
     const input=key=>all('[data-key="'+key+'"]')[0];
     const report=P.review.querySelector('.atelier-report'),note=P.review.querySelector('output'),action=P.review.querySelector('[type=submit]');
     const photos=new Map(),slots=new Map();
-    let uid=null,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0,checked=null,timer=0,signatureRun=0;
+    let uid,busy=false,pending=0,revision=0,rightsRun=0,reviewRun=0,checked=null,timer=0,signatureRun=0;
     const touch=()=>changed(kind);
 
     /* ── LES DIMENSIONS ── */
@@ -2219,8 +2219,9 @@ const TOTEHM_ORDER=(()=>{
     /* Le TOTEHM Paper ferme le parcours : il se découvre sur totehm.com, et lui seul ouvre l'envoi. Sans réponse du serveur, rien n'est affirmé. */
     async function rights(){
       const status=P.review.querySelector('[data-right]'),due=P.review.querySelector('[data-due]'),way=P.review.querySelector('[data-paper]'),run=++rightsRun;
-      const say=(state,words='',ask='')=>{due.dataset.due=state;status.textContent=words;way.hidden=state==='owned'||state==='unknown';way.className=state==='missing'?'cta':'quiet';action.hidden=state==='missing';action.textContent=ask||'Totehmize';
+      const say=(state,words='',ask='')=>{due.dataset.due=state;status.textContent=words;way.hidden=['owned','unknown','wait'].includes(state);way.className=state==='missing'?'cta':'quiet';action.hidden=['missing','wait'].includes(state);action.textContent=ask||'Totehmize';
         due.lastElementChild.textContent=state==='owned'?'Your TOTEHM Paper opens this request.':'The signed TOTEHM Paper gives you the right to ask an artist to interpret your '+OWN+'. €500, once and for good.';};
+      if(uid===undefined){say('wait');return null;}   // la session n'est pas encore lue : un membre ne se voit jamais traité en visiteur
       if(!uid){say('guest','Connect to send your request. Your answers stay here.','Connect and totehmize');return false;}
       const {data:paper,error}=await sb.rpc('paper_status');
       if(run!==rightsRun)return null;

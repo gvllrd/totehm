@@ -34,7 +34,7 @@ async function open([width, height] = [390, 844], { rpc = {}, session = true, pa
   return app;
 }
 const live = pg => pg.locator('.tzv:not([inert])');
-const at = (pg, step) => pg.waitForFunction(s => __totehm_materialize().step === s && !document.getElementById('tz-roll').getAnimations().some(a => a.playState === 'running'), step);
+const at = (pg, step) => pg.waitForFunction(s => window.__totehm_materialize?.().step === s && !document.getElementById('tz-roll').getAnimations().some(a => a.playState === 'running'), step);
 const next = pg => live(pg).locator('.tz-advance:visible').click();
 const choose = (pg, value) => live(pg).locator(`[data-value="${value}"]:visible`).click();
 /* Simple d'abord, partout ; une touche sous le titre ouvre l'étape entière, et le choix vaut pour tout le parcours. */
@@ -346,7 +346,7 @@ const suites = {
     await done(lost, 'F · réponse perdue après enregistrement : la demande est retrouvée, pas renvoyée');
     const down = await open(size, { network:url => url.pathname.includes('/storage/v1/object/creation-originals') ? { status:500, contentType:'application/json', body:'{"message":"down"}' } : null });
     await down.pg.goto(space + '/luxury'); await luxury(down, { name:'photo' }); await send(down.pg);
-    await live(down.pg).getByText(/photo/i).last().waitFor(); await down.pg.waitForFunction(() => { const b = [...document.querySelectorAll('.tzv:not([inert]) .cta')].find(b => b.textContent === 'Totehmize'); return b && !b.disabled; });
+    await live(down.pg).getByText(/photo/i).locator('visible=true').last().waitFor(); await down.pg.waitForFunction(() => { const b = [...document.querySelectorAll('.tzv:not([inert]) .cta')].find(b => b.textContent === 'Totehmize'); return b && !b.disabled; });
     assert.equal(down.sent().length, 0, 'aucune demande sans sa photo');
     down.log.errors = down.log.errors.filter(e => !/500/.test(e));
     await done(down, 'F · dépôt de la photo refusé : aucune demande créée, la touche revient');
@@ -377,7 +377,9 @@ Object.assign(suites, {
     let mine = false;
     const right = () => ({ owned:mine, edition_id:mine ? 'ed-FIXTURE' : null, edition_no:mine ? 11 : null, stoner:mine, totehmize:mine, art_experiences:mine, primary_open:true });
     const app = await open(size, { rows, ecosystem:true, rpc:{ paper_status:right }, functions:{ 'higher-checkout':b => b.quote ? sale : { url:stripe }, 'sso-mint':{} }, network:url => url.href === stripe ? { contentType:'text/html', body:'<h1>Stripe</h1>' } : null }), { pg } = app;
-    const keys = () => live(pg).locator('.cta:visible,.quiet:visible').allTextContents();
+    const keys = () => live(pg).locator('.cta:visible,.quiet:visible').allTextContents(), known = state => live(pg).locator('[data-due=' + state + ']:visible').waitFor();
+    /* Un membre qui revient du Paper n'est jamais traité en visiteur, même le temps que sa session se relise. */
+    await pg.addInitScript(() => new MutationObserver(() => { if (document.querySelector('.tzv:not([inert]) [data-due=guest]')) sessionStorage.setItem('vu-visiteur', '1'); }).observe(document, { subtree:true, childList:true, attributes:true, attributeFilter:['data-due'] }));
     await walk(app, 'luxury'); await field(pg, 'place').fill('Lisbon'); await next(pg); await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('amber'); await live(pg).getByText('0.amber is available.').waitFor();
     await next(pg); await at(pg, 'review'); const link = live(pg).getByRole('link', { name:'Discover the TOTEHM Paper' }); await link.waitFor();
     assert.deepEqual(await keys(), ['Discover the TOTEHM Paper'], 'sans Paper, une seule suite : le découvrir');
@@ -386,13 +388,14 @@ Object.assign(suites, {
     await link.click(); await pg.waitForURL(pay + 'luxury'); await pg.getByRole('heading', { name:'TOTEHM Paper' }).waitFor(); await pg.getByText('€500').first().waitFor(); await app.shot('paper_2_page');
     await pg.locator('#return').click(); await at(pg, 'review'); await live(pg).locator('.tz-slot', { hasText:'0.amber' }).waitFor(); await live(pg).locator('.tz-review-image').first().waitFor();
     /* Acheté dans un autre onglet : au retour, le droit se relit sans recharger la page. */
-    assert.deepEqual(await keys(), ['Discover the TOTEHM Paper']); mine = true; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await known('missing'); assert.deepEqual(await keys(), ['Discover the TOTEHM Paper']); mine = true; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); assert.deepEqual(await keys(), ['Totehmize']);
     /* Acheté dans cet onglet : la page du Paper, la vente, Stripe, puis la touche qui rend le membre à sa demande. */
     mine = false; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await link.click(); await pg.waitForURL(pay + 'luxury'); await pg.getByRole('link', { name:'Get my TOTEHM Paper' }).click(); await pg.waitForURL(shop + '?for=luxury');
     await pg.getByRole('checkbox').check(); await pg.getByRole('button', { name:'Continue to checkout' }).click(); await pg.waitForURL(stripe); mine = true; await pg.goto(shop + '?payment=success'); await pg.getByText('Your Paper № 11').waitFor(); await app.shot('paper_3_achete');
     await pg.getByRole('link', { name:'Back to my request' }).click(); await pg.waitForURL(space + '/luxury'); await at(pg, 'review'); await live(pg).locator('.tz-slot', { hasText:'0.amber' }).waitFor(); await live(pg).locator('.tz-review-image').first().waitFor();
     await live(pg).getByText('Your TOTEHM Paper opens this request.').waitFor(); assert.deepEqual(await keys(), ['Totehmize']);
+    assert.equal(await pg.evaluate(() => sessionStorage.getItem('vu-visiteur')), null, 'un membre ne lit jamais « Connect »');
     await send(pg); await at(pg, 'out'); assert.equal(app.sent().length, 1); assert.equal(app.sent()[0].p_brief.name, 'amber');
     await done(app, 'P · le Paper au bout du parcours, sa page sur totehm.com, sa vente sur higher.boutique, la demande intacte au retour');
     const guest = await open(size, { session:false, ecosystem:true }); await walk(guest, 'artwork', 'element');
