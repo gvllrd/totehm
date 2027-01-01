@@ -101,7 +101,7 @@ const TCARD=(()=>{
     const add=(kind,colour,label)=>{const s=el('section','tc-s tc-'+kind);s.setAttribute('aria-label',label);s.style.setProperty('--fond',colour);const inn=el('div','tc-in');s.append(inn);rail.append(s);slides.push({kind,colour,label,s,inn});return inn;};
     /* Une image privée arrive quand elle est signée ; si elle manque, la place reste nue et se dit. */
     const picture=(m,cls)=>{
-      const img=new Image();img.className=cls;img.alt=m.alt||'';img.decoding='async';img.draggable=false;img.referrerPolicy='no-referrer';
+      const img=new Image();img.className=cls;img.alt=m.alt||'';img.decoding='async';img.draggable=false;img.referrerPolicy='no-referrer';if(m.zoom)img.style.setProperty('--z',m.zoom);
       img.onerror=()=>{img.replaceWith(el('span','tc-miss','Image unavailable'));};
       Promise.resolve(typeof m.src==='function'?m.src():m.src).then(src=>{if(!src)throw 0;img.src=src;}).catch(()=>img.onerror?.());
       return img;
@@ -368,12 +368,13 @@ const TCARD=(()=>{
   const text=v=>typeof v==='string'?v.trim():'',home=name=>name?'https://www.totehm.com/@'+encodeURIComponent(name):'';
   const date=v=>{const d=new Date(text(v));return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});};
   const example=(name,kind,intention,view,title,words,facts,shots,note)=>({name,kind,intention,view,title,words,facts,note,example:true,owner:'wah',ownerUrl:home('wah'),
-    media:shots.map(([file,alt,cut])=>({type:'image',src:'/assets/story/'+file+'.webp',alt,cut:!!cut}))});
+    media:shots.map(([file,alt,cut,zoom])=>({type:'image',src:'/assets/story/'+file+'.webp',alt,cut:!!cut,zoom}))});
   const examples={
     road:example('0.road','artwork','love','vision','On the Road',
       'I dream of walking through Paris at dusk, hand in hand with the love of my life. The rain has stopped. A courtyard door swings open and for a moment I can’t tell where the scent of jasmine ends and your perfume begins. You pull me into the doorway. I feel you smile against my lips.',
       [['Artist','Emmanuelle Levesque'],['Technique','Oil on canvas'],['Signature','Laser-engraved brass']],
-      [['art-cut','On the Road, oil on canvas'],['art-plaque','Its brass plaque, engraved 0.road']],
+      /* Plein écran, l'œuvre se cadre sur sa peinture : son passe-partout ne fait pas de bande. */
+      [['art-cut','On the Road, oil on canvas',false,1.28],['art-plaque','Its brass plaque, engraved 0.road']],
       'An original artwork starts at €1,500, with the TOTEHM Paper at €500. No commission or artist partnership is implied.'),
     timekiller:example('0.timekiller','luxury','focus','story','Hermès, Sac à dépêches 21',
       'No more social media. One short video turns into an hour I’ll never get back. I can’t remember a single clip. I can still hear myself saying “just a second” to someone I love. Put the phone down. Be there.',

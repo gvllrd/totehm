@@ -31,7 +31,7 @@ dialog.tc.is-leaving :is(.tc-bars,.tc-foot,.tc-x){opacity:0}
 /* 1 · L'INTENTION : l'objet, teinté par elle. La lumière du papier vient d'en haut. */
 .tc-int,.tc-obj:not(.is-cut,.is-whole){background:radial-gradient(120% 70% at 50% 0,#ffffff2e,#0000 62%),var(--int,var(--box))}
 .tc-obj{position:absolute;inset:0;display:block;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(#000 calc(100% - var(--foot) - 34vh),#0000 calc(100% - var(--foot) - 9vh));mask:linear-gradient(#000 calc(100% - var(--foot) - 34vh),#0000 calc(100% - var(--foot) - 9vh));transition:-webkit-mask .5s,mask .5s}
-.tc-obj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;transform:translateX(calc(var(--p,0)*-22%)) scale(1.02)}
+.tc-obj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;transform:translateX(calc(var(--p,0)*-22%)) scale(var(--z,1.02))}
 .tc-obj .tc-duo{filter:grayscale(1) contrast(1.12);mix-blend-mode:multiply}
 .tc-obj .tc-true{clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .95s cubic-bezier(.3,.02,.2,1)}
 .tc-obj.is-true .tc-true{clip-path:circle(var(--r,120%) at var(--x,50%) var(--y,50%))}

@@ -973,11 +973,11 @@ body #info>svg{fill:#fff;stroke:none}
 /* DISCOVER : deux pièces finies et la place de la tienne, rien d'autre. On touche la pièce, elle s'approche ; on touche sa plaque, puis le nom gravé, et la
    TOTEHM Card se projette. Un même filet montre, à chaque distance, où poser le doigt. */
 #discover-room>.in{width:100%;min-height:100%;display:grid;grid-template-rows:1fr auto;justify-items:center;padding-inline:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
-.pieces{--bas:min(calc((100vw - 62px) / 2.3212),24svh,190px);display:grid;grid-template-columns:auto auto;gap:22px;justify-content:center;justify-items:center;align-content:center;align-items:end;padding-top:34px}
+.pieces{--bas:min(calc((100vw - 62px) / 2.4871),24svh,190px);display:grid;grid-template-columns:auto auto;gap:22px;justify-content:center;justify-items:center;align-content:center;align-items:end;padding-top:34px}
 .piece{display:grid;justify-items:center;gap:10px;padding:0;border:0;background:none;color:#d0d0d8;cursor:zoom-in;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .piece>span,#near>span{position:relative;display:block;width:var(--w);aspect-ratio:var(--r)}
 .piece[data-piece=art]{--r:.9464;--w:min(100vw - 40px,(100svh - 236px - var(--bas))*.9464);grid-column:1/-1}
-.piece[data-piece=bag]{--r:1.6069;--w:calc(var(--bas)*1.6069)}
+.piece[data-piece=bag]{--r:1.7728;--w:calc(var(--bas)*1.7728)}
 .piece[data-piece=object]{--r:.7143;--w:calc(var(--bas)*.7143);cursor:pointer}
 .piece>.tcf{display:flex}
 .piece img,#near img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -997,7 +997,7 @@ body #info>svg{fill:#fff;stroke:none}
 @media(min-aspect-ratio:1/1){
   .pieces{--tall:min(100svh - 150px,560px,31vw);grid-template-columns:none;grid-auto-flow:column;gap:clamp(24px,6vw,96px);padding-top:8px}
   .piece[data-piece=art]{--w:calc(var(--tall)*.9464);grid-column:auto}
-  .piece[data-piece=bag]{--w:calc(var(--tall)*1.12)}
+  .piece[data-piece=bag]{--w:calc(var(--tall)*1.24)}
   .piece[data-piece=object]{--w:calc(var(--tall)*.45)}
 }
 /* LA PIÈCE DE PRÈS */
@@ -3690,7 +3690,7 @@ function sameSpace(k,city){
   $('same-space').querySelector('div').scrollTop=0;$('same-space').showModal();
 }
 /* La place de la plaque, en parts de l'image : le filet s'y pose, l'approche la prend pour centre. */
-const TAG={art:[.466,.906,.547,.941],bag:[.652,.832,.733,.898]};
+const TAG={art:[.466,.906,.547,.941],bag:[.553,.782,.62,.842]};
 const ring=(i,[a,b,c,d])=>Object.assign(i.style,{left:a*100+'%',top:b*100+'%',width:(c-a)*100+'%',height:(d-b)*100+'%'});
 for(const el of room.querySelectorAll('.piece'))if(TAG[el.dataset.piece])ring(el.querySelector('i'),TAG[el.dataset.piece]);
 /* On touche la pièce : elle vient à nous, sa plaque au centre. On touche la plaque : la gravure remplit l'écran. On touche le nom :
