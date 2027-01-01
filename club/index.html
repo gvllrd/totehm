@@ -562,14 +562,21 @@ button.son[aria-expanded=false] rect{animation-play-state:paused}   /* les barre
 #detail .portrait-media{position:absolute;inset:0;margin-inline:auto;width:min(100%,calc(100dvh * 9 / 16));aspect-ratio:auto;background:none}
 @media(max-aspect-ratio:4/5){#detail .portrait-media{width:100%}}
 #detail .portrait-media :is(img,video){object-fit:cover;object-position:50% 50%;background:none}
-#detail .portrait-media::after,.dt-terre+.dt-lieu::before{content:'';position:absolute;inset:0;pointer-events:none;
+#detail .portrait-media::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(#000a,#0000 17%),linear-gradient(#0000 42%,#0009 66%,#000e 86%,#000)}
 /* Sans média, le lieu se montre sur la Terre : une sphère perforée comme un TOTEHM, le point à la couleur du spot. */
 .dt-terre{position:absolute;inset:0;width:100%;height:100%;display:block}
-.dt-terre+.dt-lieu::before{display:none}
 /* LE LIEU : ce qu'un Short dit d'abord. Où, quand, quelle Habit, et la touche pour y aller. */
 .dt-lieu{position:absolute;z-index:2;left:50%;bottom:calc(26px + var(--bot));transform:translateX(-50%);width:min(calc(100% - 40px),440px,max(300px,calc(100dvh * 9 / 16 - 40px)));
   display:flex;flex-direction:column;align-items:flex-start;gap:12px;transition:opacity .22s ease,visibility 0s linear 0s}
+/* Le voile monte avec les mots : nom long, musique ouverte, photo claire, tout se lit ; le reste de la photo garde sa lumière.
+   Sur la Terre, il s'efface en bas, où la lumière navy éclaire l'action. */
+@media(min-height:521px),(orientation:portrait){
+  body.media-nu #detail .portrait-media::after{background:linear-gradient(#000a,#0000 17%)}
+  :is(.portrait-media,.dt-terre)+.dt-lieu::before{content:'';position:absolute;z-index:-1;pointer-events:none;top:-110px;bottom:calc(-26px - var(--bot));left:50%;transform:translateX(-50%);
+    width:min(100vw,calc(100dvh * 9 / 16));background:linear-gradient(#0000,#0003 38px,#0007 72px,#000b 110px,#000e 62%,#000)}
+  .dt-terre+.dt-lieu::before{width:100vw;background:linear-gradient(#0000,#0003 38px,#0007 72px,#000c 110px,#000c calc(100% - 230px),#0000 calc(100% - 110px))}}
+@media(max-aspect-ratio:4/5){.portrait-media+.dt-lieu::before{width:100vw}}
 .dt-qui{display:flex;align-items:center;gap:12px;min-height:26px}
 #detail .dt-qui .by{color:#c3c3cc;font:400 14px/1.2 var(--say)}
 .dt-nom{margin:0;font:400 clamp(30px,8.6vw,42px)/1.06 var(--say);letter-spacing:-.012em;color:#fff;text-wrap:balance;overflow-wrap:anywhere;

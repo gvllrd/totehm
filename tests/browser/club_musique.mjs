@@ -13,7 +13,28 @@ const rpc=(sons,refus)=>({sso_epoch:1,space_habits:{ok:true,habits:[{name:'Run t
   intention_sounds:()=>sons,intention_sound_set:refus?{ok:false,why:'x'}:{ok:true},spot_music_set:b=>({ok:true,music:b.p_music}),spot_create_audience:{ok:true,id:'new'},spot_box_set:{ok:true},spot_sound_set:{ok:true}});
 const reseau=(u,req)=>u.pathname.includes('/moments/')&&req.method()==='GET'?{status:200,contentType:'image/png',body:PNG}:/spotify|youtube|soundcloud/.test(u.host)?{status:200,contentType:'text/html',body:'<body style="background:#222;color:#fff;font:16px sans-serif">'+u.host}:null;
 const browser=await launch();
+/* Le contraste vrai de chaque mot posé sur la photo : sa couleur, contre le point le plus clair derrière lui. */
+const contraste=async pg=>{
+  const mots=await pg.evaluate(()=>{const lieu=document.querySelector('#detail .dt-s:not([inert]) .dt-lieu'),w=document.createTreeWalker(lieu,NodeFilter.SHOW_TEXT),out=[];
+    while(w.nextNode()){const e=w.currentNode.parentElement;if(!w.currentNode.data.trim()||!e.checkVisibility()||e.closest('.habit,.btn'))continue;let n=e;while(n!==lieu&&/rgba\(0, 0, 0, 0\)/.test(getComputedStyle(n).backgroundColor))n=n.parentElement;if(n!==lieu)continue;
+      const r=document.createRange();r.selectNodeContents(w.currentNode);for(const q of r.getClientRects())if(q.width>2)out.push({mot:w.currentNode.data.trim(),c:getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number),grand:parseFloat(getComputedStyle(e).fontSize)>=24,x:q.left,y:q.top,w:q.width,h:q.height});}
+    return out;});
+  const nu=await pg.addStyleTag({content:'.dt-lieu *{color:transparent!important}.dt-lieu svg{visibility:hidden}'}); await pg.waitForTimeout(250);
+  const png=(await pg.screenshot({scale:'css'})).toString('base64'); await nu.evaluate(e=>e.remove());
+  return pg.evaluate(async([png,mots])=>{const im=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'})),c=Object.assign(document.createElement('canvas'),{width:im.width,height:im.height}).getContext('2d');c.drawImage(im,0,0);
+    const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,L=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
+    return mots.map(m=>{const d=c.getImageData(m.x,m.y,Math.ceil(m.w),Math.ceil(m.h)).data;let b=0;for(let i=0;i<d.length;i+=4)b=Math.max(b,L(d[i],d[i+1],d[i+2]));const t=L(...m.c);return {mot:m.mot,r:+((Math.max(t,b)+.05)/(Math.min(t,b)+.05)).toFixed(1),ok:(Math.max(t,b)+.05)/(Math.min(t,b)+.05)>=(m.grand?3:4.5)};});},[png,mots]);
+};
 try{
+ for(const [nom,viewport,fond] of [['téléphone',{width:390,height:844}],['petit téléphone',{width:320,height:568}],['tablette',{width:768,height:1024}],['ordinateur',{width:1280,height:800}]].flatMap(t=>[[...t,'une photo blanche'],[...t,'la Terre']])){
+  const blanc={...sp('a',{sound:'Afro house',music:YT}),...(fond==='la Terre'?{photo:null}:{}),exact:{lat:48.86,lng:2.34,place:'Musée d’Art Moderne de la Ville de Paris, Paris'}};
+  const {pg}=await page(browser,{dir:'club',origin,viewport,hasTouch:viewport.width<700,tables:{profiles:[{pseudo:'wahigher'}]},rpc:{...rpc({focus:{kind:'Techno',url:SP}}),club_spots:b=>({ok:true,period:b.p_period,items:b.p_period==='now'?[blanc]:[],total:1,has_more:false,next_offset:1,as_of:new Date(now).toISOString()})},
+   network:(u,req)=>u.pathname.includes('/moments/')&&req.method()==='GET'?{status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="#fff"/></svg>'}:reseau(u,req)});
+  await pg.goto(origin+'/'); await pg.waitForFunction(()=>window.__totehm_club?.().accueil,null,{timeout:12000}); await pg.waitForFunction(()=>document.querySelector('.dt-s:not([inert]) .portrait-media img')?.naturalWidth>0||document.querySelector('.dt-s:not([inert]) .dt-terre')); await pg.waitForTimeout(500);
+  const ferme=await contraste(pg); await pg.locator('#detail .dt-s:not([inert]) .dt-air [data-air]').click(); await pg.locator('.dt-s:not([inert]) .dt-air iframe').waitFor(); await pg.waitForTimeout(250); const joue=await contraste(pg);
+  ok(ferme.length>=4&&joue.length>=5&&[...ferme,...joue].every(m=>m.ok),nom+' · sur '+fond+', chaque mot du lieu se lit, musique fermée ou ouverte → '+JSON.stringify([...ferme,...joue].sort((a,b)=>a.r-b.r).slice(0,3).map(m=>[m.mot.slice(0,18),m.r])));
+  await pg.context().close();
+ }
  for(const [nom,viewport,tel] of [['téléphone',{width:390,height:844},true],['petit téléphone',{width:320,height:568},true],['couché',{width:844,height:390},true],['ordinateur',{width:1280,height:800},false]]){
   const {pg,log}=await page(browser,{dir:'club',origin,viewport,hasTouch:tel,tables:{profiles:[{pseudo:'wahigher'}]},rpc:rpc({focus:{kind:'Techno',url:SP}}),network:reseau});
   await pg.goto(origin+'/'); await pg.waitForFunction(()=>window.__totehm_club?.().accueil,null,{timeout:12000}); await pg.waitForTimeout(500);
