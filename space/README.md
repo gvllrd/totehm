@@ -14,7 +14,7 @@
 | `story.html` | `/story?piece=road`, `timekiller` | l’histoire derrière l’œuvre, ouverte depuis les emails aux galeries : la pièce, son nom gravé, puis sa Card |
 | `studio.html` · `pieces.html` | `/studio` | graver le nom d'une pièce, retrouver une pièce ; `pieces.html` est l'ancienne vitrine, conservée sans être servie |
 | `social.html` · `desktop.html` | `/social`, `/desktop` | le lecteur ouvert par totehm.com `/x/space` ; la page du téléphone |
-| `vercel.json` · `api/card.js` · `api/location.js` | | les adresses, le spot en lien partagé, le diagnostic du pays |
+| `vercel.json` · `api/card.js` · `api/location.js` · `api/houses.mjs` | | les adresses, le spot en lien partagé, le diagnostic du pays, la lecture d’une ville pour un appel d’offres (deux bibliothèques dans `package.json`) |
 
 ## Les trois modes
 

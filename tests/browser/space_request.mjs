@@ -619,7 +619,7 @@ Object.assign(suites, {
   },
   /* Q — L'appel d'offres : le récapitulatif dit à qui la demande part et ce qui s'y lit, une touche la retient. Fermé côté serveur, ou l'artiste nommé, il n'en dit rien */
   async Q(size) {
-    for (const [kind, who, how, sends, ready] of [['artwork', 'every gallery in Lisbon', /then create your piece or propose one they already have\./, true, true], ['luxury', 'every tattoo studio in Lisbon', /then propose their hand and their price\./, false, true], ['luxury', 'every tattoo studio in Lisbon', null, false, false]]) {
+    for (const [kind, who, how, sends, ready] of [['artwork', 'the galleries of Lisbon', /then create your piece or propose one they already have\./, true, true], ['luxury', 'the tattoo studios of Lisbon', /then propose their hand and their price\./, false, true], ['luxury', 'the tattoo studios of Lisbon', null, false, false]]) {
       const app = await open(size, { rpc:{ gallery_ready:ready } }), { pg } = app, call = live(pg).locator('[data-call]:visible');
       await walk(app, kind, 'artist'); await field(pg, 'place').fill('Lisbon'); await next(pg); if (kind === 'artwork') { await at(pg, 'place'); await next(pg); }
       await at(pg, 'name'); await live(pg).locator('[name=signature]:visible').fill('call'); await live(pg).getByText('0.call is available.').waitFor(); await next(pg); await at(pg, 'review');

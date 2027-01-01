@@ -1,5 +1,5 @@
--- A call for offers. Once its deposit is in, a request goes to every gallery of the member's city (Artworks), or to every
--- tattoo studio (Luxury), that publishes its address. Each one reads it on totehm.space/invitation or replies to the letter:
+-- A call for offers. Once its deposit is in, a request goes to the galleries of the member's city (Artworks), or to its
+-- tattoo studios (Luxury), that publish their address. Each one reads it on totehm.space/invitation or replies to the letter:
 -- it creates the piece, proposes one it already has, changes the artist, the price, the size or the time, or declines. The
 -- member chooses. TOTEHM engraves the words in the web; the gallery or the studio and its artist make the work.
 --
@@ -11,8 +11,9 @@
 -- A letter is frozen when it is written, so what is approved is what leaves. It is claimed before it is sent and keeps
 -- one key at the provider, so a retry never writes twice.
 --
--- The addresses come from OpenStreetMap, where the galleries and the studios publish them (© OpenStreetMap contributors, ODbL),
--- and from the founder. A city is read when a request needs it, then again after ninety days. No website is ever searched.
+-- The addresses come from Overture Maps, an open directory of places, and from the founder. A city is read when a request needs it,
+-- then again after ninety days. totehm.space/api/houses reads it, because a function of this project may compute for two seconds
+-- only. No website is ever searched.
 --
 -- The machine sleeps. A deposit that arrives, a member who opens a request, a gallery that answers and the founder who
 -- approves wake it, once the change is committed (`_gallery_wake`). One run a day, from n8n, takes care of what depends on a date.
@@ -27,11 +28,11 @@ alter table public.outreach_prospects drop constraint outreach_prospects_segment
   add constraint outreach_prospects_segment_check check (segment in ('gallery','tattoo','hotel','concierge','leather','creator','other')),
   add constraint outreach_prospects_status_check check (status in ('listed','to_contact','contacted','followed','replied','meeting','signed','refused','bounced','stopped')),
   add column requests_ok boolean not null default true,
-  add column osm_ref text,
+  add column map_ref text,
   add column place text generated always as (public._gallery_place(city)) stored,
   add column land text generated always as (public._gallery_place(country)) stored;
 comment on column public.outreach_prospects.requests_ok is 'This gallery or this studio receives the calls of its city. The founder can turn it off.';
-comment on column public.outreach_prospects.osm_ref is 'Where its address was read, on OpenStreetMap. Empty: the founder wrote it.';
+comment on column public.outreach_prospects.map_ref is 'Where its address was read, in the open directory. Empty: the founder wrote it.';
 comment on column public.outreach_prospects.place is 'The city, without accents or capitals. `land` is the country, the same way.';
 create index outreach_prospects_place on public.outreach_prospects (segment, place) where email is not null;
 create index outreach_prospects_email on public.outreach_prospects (lower(email)) where email is not null;
@@ -109,7 +110,7 @@ create index gallery_letters_open on public.gallery_letters (status, due_at) whe
 alter table public.gallery_letters enable row level security;
 revoke all on public.gallery_letters from public, anon, authenticated, service_role;
 
--- The cities a call has met, and what OpenStreetMap says of them.
+-- The cities a call has met, and what the open directory says of them.
 create table public.gallery_cities (
   id uuid primary key default gen_random_uuid(),
   segment text not null check (segment in ('gallery','tattoo')),
@@ -117,13 +118,15 @@ create table public.gallery_cities (
   country text check (length(country) between 1 and 120),
   known integer check (known >= 0),
   silent jsonb not null default '[]',
+  key uuid,
   tried_at timestamptz,
   read_at timestamptz,
   last_error text,
   created_at timestamptz not null default now()
 );
-comment on table public.gallery_cities is '[SPACE] A city read on OpenStreetMap for its galleries or its tattoo studios. Read and written by function only.';
-comment on column public.gallery_cities.known is 'How many the map knows there, with or without an address.';
+comment on table public.gallery_cities is '[SPACE] A city read in the open directory for its galleries or its tattoo studios. Read and written by function only.';
+comment on column public.gallery_cities.known is 'How many the directory knows there, with or without an address.';
+comment on column public.gallery_cities.key is 'What the reader of the city shows to be told which one to read. It lives ten minutes at most.';
 comment on column public.gallery_cities.silent is 'Those without a public address, for the founder to complete: ref, name, site.';
 alter table public.gallery_cities enable row level security;
 revoke all on public.gallery_cities from public, anon, authenticated, service_role;
@@ -131,7 +134,7 @@ revoke all on public.gallery_cities from public, anon, authenticated, service_ro
 insert into public.outreach_settings (key, value, note) values
 ('gallery_mode', 'off', 'Calls for offers: off, review (the founder approves each call) or auto.'),
 ('gallery_least', '3', 'Galleries asked at least for one request, 1 to 10. When the city has fewer, its country completes.'),
-('gallery_most', '100', 'Galleries asked at most for one request, 1 to 500.'),
+('gallery_most', '100', 'Galleries asked at most for one request, 1 to 500, the surest addresses first.'),
 ('gallery_days', '7', 'Days a gallery has to answer, 5 to 30. One reminder leaves two to three days before the end.'),
 ('gallery_terms', '', 'What a gallery accepts with a request: commission, who sells, when it is paid. Empty: nothing starts. Each invitation keeps its own.'),
 ('gallery_page', 'https://www.totehm.space/invitation', 'The page a gallery opens from its letter.'),
@@ -334,7 +337,7 @@ returns jsonb language sql stable set search_path = '' as $$
     'reason', case o.closed_why when 'another' then 'The member chose another proposal.'
       when 'set_aside' then 'We did not keep this proposal.' else 'This request was withdrawn.' end,
     'ref', public._gallery_ref(o),
-    'source', case when g.osm_ref is not null then 'Your address comes from OpenStreetMap, where it is public.' else 'We write to the professional address that you publish.' end,
+    'source', case when g.map_ref is not null then 'Your address comes from Overture Maps, an open directory of places.' else 'We write to the professional address that you publish.' end,
     'sender_footer', public._gallery_setting('sender_footer'),
     'stop_link', public._gallery_setting('stop_url') || g.stop_token);
 $$;
@@ -444,7 +447,7 @@ create trigger gallery_start before update of status on public.totehmization_req
 create function public.gallery_ready() returns boolean
 language sql stable security definer set search_path = '' as $$ select public._gallery_on() and public._gallery_blocked() is null; $$;
 
--- Who reads each open request: every gallery, or every tattoo studio, of the member's city; when the city has too few, its
+-- Who reads each open request: the galleries, or the tattoo studios, of the member's city; when the city has too few, its
 -- country completes. A house reads three requests at most at the same time, and an address never reads the same one twice.
 -- A refusal follows the address wherever it is written.
 create function public._gallery_plan() returns integer
@@ -467,7 +470,7 @@ begin
       from public.gallery_offers where request_id = r.id;
     for g in
       select a.* from (
-        select distinct on (lower(p.email)) p.id, p.rank, p.created_at, h.here
+        select distinct on (lower(p.email)) p.id, p.rank, p.map_ref is not null as mapped, p.created_at, h.here
           from public.outreach_prospects p cross join lateral (select coalesce(p.place = v_town, false) and coalesce(p.land = v_land, true) as here) h
           where p.segment = trade and p.requests_ok and p.email is not null and (h.here or p.land = v_land)
             and not exists (select 1 from public.outreach_prospects z where lower(z.email) = lower(p.email) and z.status in ('refused','bounced','stopped'))
@@ -475,7 +478,7 @@ begin
               where x.request_id = r.id and lower(y.email) = lower(p.email))
             and (select count(*) from public.gallery_offers x where x.gallery_id = p.id and x.status in ('planned','sent','opened')) < 3
           order by lower(p.email), h.here desc, p.rank desc, p.created_at, p.id) a
-        order by a.here desc, a.rank desc, a.created_at, a.id
+        order by a.here desc, a.rank desc, a.mapped, a.created_at, a.id   -- the houses the founder wrote, then the surest
     loop
       exit when asked >= most_asked or not g.here and live >= least_asked;
       insert into public.gallery_offers (request_id, gallery_id, days, terms)
@@ -519,12 +522,12 @@ begin
           from public.totehmization_requests r where r.galleries_at is not null and r.artist is null and public._gallery_open(r) and not exists
             (select 1 from public.gallery_cities c where c.segment = public._gallery_segment(r.kind) and public._gallery_here(c.city, c.country, r.brief))) w
         order by w.segment, public._gallery_place(w.city), w.country nulls last;
-    update public.gallery_cities t set tried_at = now(), last_error = null where t.id = (select c.id from public.gallery_cities c
+    update public.gallery_cities t set tried_at = now(), last_error = null, key = gen_random_uuid() where t.id = (select c.id from public.gallery_cities c
         where coalesce(c.read_at, '-infinity') < now() - interval '90 days' and coalesce(c.tried_at, '-infinity') < now() - interval '1 hour'
           and exists (select 1 from public.totehmization_requests r where r.galleries_at is not null and r.artist is null
             and public._gallery_open(r) and public._gallery_segment(r.kind) = c.segment and public._gallery_here(c.city, c.country, r.brief))
         order by c.tried_at nulls first, c.created_at limit 1)
-      returning jsonb_build_object('id', t.id, 'segment', t.segment, 'city', t.city, 'country', t.country) into town;
+      returning jsonb_build_object('id', t.id, 'key', t.key, 'segment', t.segment, 'city', t.city, 'country', t.country) into town;
     planned := public._gallery_plan();
   end if;
 
@@ -547,8 +550,15 @@ begin
   return jsonb_build_object('mode', public._gallery_setting('gallery_mode'), 'planned', planned, 'letters', letters, 'city', town);
 end $$;
 
--- What the map said of a city: who publishes an address joins the calls, the others wait for the founder to complete them.
--- An error is kept, and the call leaves with the houses the base already knows.
+-- totehm.space/api/houses holds no secret of this base. It brings the key of the run, and learns which city to read.
+create function public.gallery_town(p_key uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('segment', segment, 'city', city, 'country', country) from public.gallery_cities
+    where key = p_key and tried_at > now() - interval '10 minutes';
+$$;
+-- What the directory said of a city, the surest house first: who publishes an address joins the calls, the others wait for the
+-- founder to complete them. Five hundred addresses at most are kept, as many as the largest call can ask.
+-- An error is kept too, and the call leaves with the houses the base already knows.
 create function public.gallery_found(p_id uuid, p_places jsonb, p_error text default null) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare c public.gallery_cities; added integer;
@@ -556,16 +566,18 @@ begin
   select * into c from public.gallery_cities where id = p_id for update;
   if not found then return jsonb_build_object('error','not_found'); end if;
   if p_error is not null or jsonb_typeof(p_places) is distinct from 'array' then
-    update public.gallery_cities set last_error = left(coalesce(p_error,'no_answer'),300) where id = c.id;
+    update public.gallery_cities set last_error = left(coalesce(p_error,'no_answer'),300), key = null where id = c.id;
     return jsonb_build_object('ok',true,'added',0);
   end if;
-  insert into public.outreach_prospects (segment, name, city, country, email, site, osm_ref, status)
-    select c.segment, left(btrim(x.name),120), left(c.city,80), c.country, lower(btrim(x.email)), left(x.site,300), left(x.ref,40), 'listed'
-      from jsonb_to_recordset(p_places) x(ref text, name text, email text, site text)
+  insert into public.outreach_prospects (segment, name, city, country, email, site, map_ref, status, created_at)
+    select c.segment, left(btrim(x.name),120), left(c.city,80), c.country, lower(btrim(x.email)), left(x.site,300), left(x.ref,40), 'listed',
+        now() + x.n * interval '1 microsecond'   -- the order of the directory, kept where the plan reads it
+      from rows from (jsonb_to_recordset(p_places) as (ref text, name text, email text, site text)) with ordinality x(ref, name, email, site, n)
       where btrim(x.name) <> '' and length(x.email) <= 200 and btrim(x.email) ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'
+      order by x.n limit 500
     on conflict do nothing;
   get diagnostics added = row_count;
-  update public.gallery_cities set read_at = now(), last_error = null, known = jsonb_array_length(p_places),
+  update public.gallery_cities set read_at = now(), last_error = null, key = null, known = jsonb_array_length(p_places),
       silent = (select coalesce(jsonb_agg(jsonb_build_object('ref', left(x.ref,40), 'name', left(btrim(x.name),120), 'site', left(x.site,300)) order by x.site is null, x.name),'[]')
         from (select * from jsonb_to_recordset(p_places) p(ref text, name text, email text, site text) where p.email is null and btrim(p.name) <> ''
           order by p.site is null, p.name limit 300) x)
@@ -821,6 +833,7 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   if public._boutique_admin(auth.uid()) is distinct from true then return jsonb_build_object('error','forbidden'); end if;
   return jsonb_build_object('mode', coalesce(public._gallery_setting('gallery_mode'),'off'), 'blocked', public._gallery_blocked(),
+    'most', public._gallery_number('gallery_most',100,1,500),
     'ran_at', public._gallery_setting('gallery_run_at')::timestamptz,
     'terms', public._gallery_setting('gallery_terms'), 'footer', public._gallery_setting('sender_footer'),
     'calls', (select coalesce(jsonb_agg(jsonb_build_object('id',r.id,'kind',r.kind,'title',public._gallery_title(r),'text',r.box_snapshot->'text','facts',public._gallery_facts(r),
@@ -930,7 +943,7 @@ begin
   return jsonb_build_object('ok',true);
 end $$;
 
--- The questionnaire reaches one function, a member two and the founder two. The rest belongs to the server.
+-- The questionnaire reaches one function, the reader of cities one, a member two and the founder two. The rest belongs to the server.
 revoke all on function public._gallery_setting(text), public._gallery_number(text,integer,integer,integer), public._gallery_on(),
   public._gallery_open(public.totehmization_requests), public._gallery_euros(bigint), public._gallery_line(jsonb,text),
   public._gallery_city(jsonb), public._gallery_country(jsonb), public._gallery_size(jsonb), public._gallery_segment(text), public._gallery_here(text,text,jsonb),
@@ -946,8 +959,8 @@ grant execute on function public.gallery_tick(integer), public.gallery_found(uui
   public.gallery_photo(uuid,text), public.gallery_shelf(uuid), public.gallery_answer(uuid,jsonb) to service_role;
 revoke all on function public._gallery_place(text) from public, anon, authenticated;   -- the server writes the columns it fills
 grant execute on function public._gallery_place(text) to service_role;
-revoke all on function public.gallery_ready() from public;
-grant execute on function public.gallery_ready() to anon, authenticated;
+revoke all on function public.gallery_ready(), public.gallery_town(uuid) from public;
+grant execute on function public.gallery_ready(), public.gallery_town(uuid) to anon, authenticated;
 revoke all on function public.gallery_offer_file(text) from public, anon;
 grant execute on function public.gallery_offer_file(text) to authenticated;
 revoke all on function public.gallery_share(uuid,boolean), public.gallery_choose(uuid), public.gallery_desk(), public.gallery_act(text,uuid,text) from public, anon;

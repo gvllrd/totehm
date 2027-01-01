@@ -294,7 +294,7 @@ function paint(d){
   /* UN APPEL : les mots, la lettre entière, chaque adresse, une seule touche. Ce qui est parti se suit dans la même carte. */
   const call=c=>{
     const [one,many]=kindOf(c),ready=c.offers.filter(o=>o.letter),out=c.offers.filter(o=>!o.letter),first=ready[0]?.letter,answered=out.filter(o=>['accepted','countered','chosen'].includes(o.status)).length;
-    const map=c.city?.read_at?count(c.city.known,one,many)+' on the map.':c.city?.error?'The map did not answer: '+c.city.error+'. The next run asks again.':d.mode==='off'?'Its city is read once the mode is on.':'Its city has not been read yet.';
+    const map=c.city?.read_at?count(c.city.known,one,many)+' on the map.'+(c.offers.length>=d.most?' This call asks the '+d.most+' surest addresses.':''):c.city?.error?'The map did not answer: '+c.city.error+'. The next run asks again.':d.mode==='off'?'Its city is read once the mode is on.':'Its city has not been read yet.';
     return h('article',{className:'ecrin'},h('h3',{},c.title),h('p',{className:'to'},'Opened on '+when(c.opened_at)+'. '+map),
       c.text&&h('blockquote',{className:'theirs',dir:'auto'},c.text),
       !first&&facts(c.facts.split('\n').map(line=>/^([A-Z][a-z ]+): (.+)$/.exec(line)?.slice(1)||[c.kind==='luxury'?'Piece':'Artwork',line])),
@@ -358,7 +358,7 @@ function paint(d){
   show(
     h('section',{className:'center'},h('h1',{tabIndex:-1},'Calls for offers'),h('p',{className:'lead'},modes.find(m=>m[0]===d.mode)[2]),
       h('div',{className:'keys',attrs:{role:'group','aria-label':'Mode'}},modes.map(([value,label])=>h('button',{type:'button',className:'quiet',attrs:{'aria-pressed':d.mode===value},onclick:()=>{
-        if(d.mode===value||value==='auto'&&!confirm('Each call leaves to every address of its city without your reading, and members read each answer at once. Continue?'))return;
+        if(d.mode===value||value==='auto'&&!confirm('Each call leaves for the houses of its city without your reading, and members read each answer at once. Continue?'))return;
         act('mode',null,value,modes.find(m=>m[0]===value)[2]);}},label))),
       d.blocked&&h('p',{className:'said'},blocked(d.blocked)),h('p',{className:'note'},machine(d))),
     failed.length>0&&section('Letters that did not leave','',h('div',{className:'list'},failed.map(letter))),
@@ -374,7 +374,7 @@ function paint(d){
         words('terms','Your terms','Your commission, who sells the work, who invoices, when each one is paid.',d.terms),
         words('footer','Legal footer','Company name and postal address. The letters to creators carry it too.',d.footer)),!written)),
     section('Addresses',on?count(on,'address','addresses')+' can receive a call. Galleries receive the artworks, tattoo studios the pieces to customise.':'None yet. The first call of a city reads them on the map.',
-      d.cities.length>0&&h('div',{},d.cities.map(city),h('p',{className:'note'},'The map is ',h('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener'},'© OpenStreetMap contributors'),'. A city is read again after ninety days.')),
+      d.cities.length>0&&h('div',{},d.cities.map(city),h('p',{className:'note'},'The houses come from ',h('a',{href:'https://docs.overturemaps.org/attribution',target:'_blank',rel:'noopener'},'Overture Maps'),', the borders of a city from ',h('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener'},'© OpenStreetMap contributors'),'. A city is read again after ninety days.')),
       fold('add','Add an address',()=>add),
       groups.length>0&&fold('all','See every address',()=>h('div',{},groups.map(group)))),
     shown.length>0&&section('Answers shown','',h('div',{className:'list'},shown.map(answer))),

@@ -11,6 +11,9 @@
   "functions": {
     "api/origin-world.mjs": {
       "includeFiles": "api/_origin-world.mjs"
+    },
+    "api/houses.mjs": {
+      "maxDuration": 60
     }
   },
   "trailingSlash": false,

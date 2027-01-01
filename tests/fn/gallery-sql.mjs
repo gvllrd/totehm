@@ -96,12 +96,18 @@ const gone=async()=>{const ran=await tick();for(const l of ran.letters)await rec
   assert.deepEqual([ran.planned,town.segment,town.city,town.country],[0,'gallery','Lisbon','Portugal']);
   assert.deepEqual([(await pass(20)).city,(await pass(20)).planned],[null,0],'une ville en cours de lecture ne se demande pas deux fois, et l’appel l’attend');
   assert.equal((await found(id(1),[])).error,'not_found');
+  /* La clé du passage dit la ville à celui qui la lit, sans compte ni secret, dix minutes au plus. */
+  const reads_=async key=>{await as(null,'anon');return val('select gallery_town($1)',[key]);};
+  assert.deepEqual([await reads_(town.key),await reads_(id(1)),await reads_(null)],[{segment:'gallery',city:'Lisbon',country:'Portugal'},null,null]);
+  await root("update gallery_cities set tried_at=now()-interval '11 minutes'");assert.equal(await reads_(town.key),null,'une clé oubliée s’éteint');
+  await root('update gallery_cities set tried_at=now()');
   const map=[{ref:'n1',name:'  Lisbon Two ',email:'Two@Example.test',site:'https://two.example.test'},{ref:'n2',name:'Lisbon Three',email:'three@example.test',site:null},
     {ref:'w3',name:'Lisbon Three Annex',email:'three@example.test',site:null},{ref:'n4',name:'Lisbon Site',email:null,site:'https://site.example.test'},{ref:'n5',name:'Lisbon Nothing',email:null,site:null},
     {ref:'n6',name:'Lisbon Broken',email:'not an address',site:null},{ref:'n7',name:'Lisbon Gone Too',email:'LisbonGone@example.test',site:null}];
   assert.deepEqual(await found(town.id,map),{ok:true,added:2},'une adresse entre une fois, une adresse fausse jamais, une adresse arrêtée reste arrêtée');
-  assert.deepEqual((await root("select name,city,country,email,status,requests_ok,osm_ref from outreach_prospects where osm_ref is not null order by osm_ref")),
-    [{name:'Lisbon Two',city:'Lisbon',country:'Portugal',email:'two@example.test',status:'listed',requests_ok:true,osm_ref:'n1'},{name:'Lisbon Three',city:'Lisbon',country:'Portugal',email:'three@example.test',status:'listed',requests_ok:true,osm_ref:'n2'}]);
+  assert.equal(await reads_(town.key),null,'une ville lue referme sa clé');
+  assert.deepEqual((await root("select name,city,country,email,status,requests_ok,map_ref from outreach_prospects where map_ref is not null order by map_ref")),
+    [{name:'Lisbon Two',city:'Lisbon',country:'Portugal',email:'two@example.test',status:'listed',requests_ok:true,map_ref:'n1'},{name:'Lisbon Three',city:'Lisbon',country:'Portugal',email:'three@example.test',status:'listed',requests_ok:true,map_ref:'n2'}]);
   assert.deepEqual((await root("select outreach_claim('first',null,40)->'jobs' as jobs"))[0].jobs,[],'Conquer n’écrit jamais aux adresses de la carte');
   const listed=(await desk()).cities[0];
   assert.deepEqual([listed.known,listed.error,listed.silent],[7,null,[{ref:'n4',name:'Lisbon Site',site:'https://site.example.test'},{ref:'n5',name:'Lisbon Nothing',site:null}]],'le bureau dit ce que la carte connaît, et qui n’a pas d’adresse');
@@ -132,7 +138,7 @@ const gone=async()=>{const ran=await tick();for(const l of ran.letters)await rec
   for(const said of ['Hello Lisbon One,','Someone in Lisbon wrote a Vision on TOTEHM','You can create it, or propose a piece you already have','Fine-art photography','Style: Minimal','City: Lisbon, Portugal','Budget: €1,500','https://www.totehm.space/invitation#'+token,
     'You can also reply to this email','other galleries read it too, and the member chooses','open for 7 days','TOTEHM engraves Visions and Stories in the web','1 Example Street','Reference '+ref+'. We write to the professional address that you publish.','atelier?stop='])
     assert.ok(first.body.includes(said),'la lettre dit : '+said);
-  assert.ok(held(read_).find(o=>o.gallery==='Lisbon Two').letter.body.includes('Your address comes from OpenStreetMap, where it is public.'),'elle dit d’où vient l’adresse');
+  assert.ok(held(read_).find(o=>o.gallery==='Lisbon Two').letter.body.includes('Your address comes from Overture Maps, an open directory of places.'),'elle dit d’où vient l’adresse');
   for(const never of ['Secret Name','walk through Paris','ana@','{{'])assert.ok(!(first.subject+first.body+first.reminder.body).includes(never),'la lettre tait : '+never);
   assert.ok(first.body.includes('Our terms:\nThe gallery sells and invoices.\nTOTEHM link receives nothing in this test.\n'),'tes conditions sont dans la lettre ; des accolades tapées n’y deviennent jamais un champ');
   assert.equal((await reads(token)).error,'not_found','une invitation qui n’est pas partie n’ouvre rien');
@@ -271,8 +277,8 @@ const gone=async()=>{const ran=await tick();for(const l of ran.letters)await rec
   await gallery('Madrid Ink','Madrid','Spain',{segment:'tattoo',rank:3});
   let ran=await pass(20);
   assert.deepEqual([ran.city.segment,ran.city.city],['tattoo','Lisbon'],'les salons d’une ville se lisent à part de ses galeries');
-  await found(ran.city.id,null,'overpass 504');
-  assert.equal((await desk()).cities.find(c=>c.segment==='tattoo').error,'overpass 504');
+  await found(ran.city.id,null,'totehm.space 504');
+  assert.equal((await desk()).cities.find(c=>c.segment==='tattoo').error,'totehm.space 504');
   ran=await tick();
   assert.equal(ran.planned,2,'la carte en panne n’arrête pas l’appel : il part avec les adresses connues');
   assert.deepEqual((await offers(r)).map(o=>o.gallery),['Lisbon Ink','Porto Ink'],'même ville, puis même pays tant qu’il en manque ; jamais une galerie, jamais Madrid');
@@ -474,11 +480,18 @@ const gone=async()=>{const ran=await tick();for(const l of ran.letters)await rec
   assert.deepEqual([(await tick()).planned,(await tick()).planned],[4,0]);
   await as(founder);await act('skip',held(await call(many))[0].letter.id);
   assert.equal((await tick()).planned,0,'le plafond compte toutes les galeries écrites, pas seulement celles qui restent');
+  /* L'annuaire range ses maisons de la plus sûre à la moins sûre : l'appel garde cet ordre, après celles que le fondateur a écrites. */
+  await gallery('Turin Mine','Turin','Italy');
+  const turin=await request(id(12),'artwork_minimal',{brief:{call:true,city:'Turin',country:'Italy'}});
+  assert.equal((await tick(20,{Turin:Array.from({length:600},(_,i)=>({ref:'t'+i,name:'Turin '+(600-i),email:'t'+i+'@example.test',site:null}))})).planned,4);
+  assert.deepEqual((await offers(turin)).map(o=>o.gallery).sort(),['Turin 598','Turin 599','Turin 600','Turin Mine']);
+  assert.equal((await root("select count(*)::int n from outreach_prospects where city='Turin' and map_ref is not null"))[0].n,500,'cinq cents adresses au plus par ville, autant que le plus grand appel');
+  await as(founder);assert.deepEqual([(await desk()).most,(await desk()).cities.find(c=>c.city==='Turin').known],[4,600]);
   /* Les mots d'une lettre close s'effacent après quatre-vingt-dix jours ; la trace de l'envoi reste. */
   const old=(await root("select id from gallery_letters where status='sent' limit 1"))[0].id;
   await root("update gallery_letters set created_at=now()-interval '91 days' where id=$1",[old]);await tick();
   assert.deepEqual((await root('select body,recipient is null as empty from gallery_letters where id=$1',[old]))[0].body,'');
-  console.log('PASS pace: three requests per gallery, a ceiling per call, a reminder that keeps its word, news told once, then the next morning, old words erased');
+  console.log('PASS pace: three requests per gallery, a ceiling per call, the founder’s houses then the surest, a reminder that keeps its word, news told once, then the next morning, old words erased');
 }
 
 /* ── 9 · Le retour en arrière ferme les portes et garde la trace ── */

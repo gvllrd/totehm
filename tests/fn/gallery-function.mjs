@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { openGalleries } from './gallery-fixture.mjs';
-import { sendLetter } from '../../backend/supabase/functions/_shared/gallery.ts';
-import { readCity } from '../../backend/supabase/functions/_shared/directory.ts';
+import { readCity, sendLetter } from '../../backend/supabase/functions/_shared/gallery.ts';
 
 /* La fonction `gallery` contre la vraie base : ce qui part, ce qui s'arrête, ce qu'une page reçoit. */
 const {as,root,ana,bo,cy,founder,request,gallery,act,share,offers,desk,door,byGallery,mine,calls,woken}=await openGalleries();
@@ -152,30 +151,22 @@ const art=await request(ana,'artwork_minimal',{brief:{call:true}});
   /* Une ville entière : la carte la donne, trente lettres partent dans le même passage. */
   let asked=0;const whole=resend(),houses=Array.from({length:32},(_,i)=>({ref:'n'+i,name:'Tokyo '+i,email:i<30?i+'@tokyo.example.test':null,site:null}));
   await request('10000000-0000-4000-8000-000000000006','artwork_minimal',{brief:{call:true,city:'Tokyo',country:'Japan'}});
-  assert.deepEqual((await woken(door({...whole,city:async town=>{asked++;assert.deepEqual([town.segment,town.city,town.country],['gallery','Tokyo','Japan']);if(asked===1)throw new Error('overpass-api.de 504');return houses;}}))).filter(r=>r.planned).map(r=>[r.planned,r.sent]),[[30,30]]);
+  assert.deepEqual((await woken(door({...whole,city:async town=>{asked++;assert.deepEqual([town.segment,town.city,town.country],['gallery','Tokyo','Japan']);assert.match(town.key,/^[0-9a-f-]{36}$/);if(asked===1)throw new Error('totehm.space 504');return houses;}}))).filter(r=>r.planned).map(r=>[r.planned,r.sent]),[[30,30]]);
   assert.equal(asked,2,'une carte occupée se redemande une fois');
   assert.equal(whole.out.length,30);
   console.log('PASS reach: a wake sends at once, a run takes every letter that waits and never wakes itself');
 }
-/* ── La carte : où une ville commence, ce qu'une maison y publie ── */
+/* ── La ville : totehm.space la lit avec la clé du passage (tests/node/houses.mjs) ── */
 {
-  const asked=[],map=(spot,elements,remark)=>async(url,o)=>{asked.push([url,o]);return Response.json(url.includes('nominatim')?spot:{elements,remark});};
-  const town={segment:'gallery',city:'Lisbon',country:'Portugal'};
-  const places=await readCity(town,map([{osm_type:'relation',osm_id:5400890,lat:'38.7',lon:'-9.1'}],[
-    {type:'node',id:1,tags:{name:' Galeria Um ',email:'Hello@Um.example.test; other@um.example.test',website:'um.example.test'}},
-    {type:'way',id:2,tags:{name:'Dois','contact:email':'dois@example.test','contact:website':'https://dois.example.test'}},
-    {type:'relation',id:3,tags:{name:'Três',email:'see our site',phone:'+351'}},{type:'node',id:4,tags:{email:'nameless@example.test'}},{type:'node',id:5}]));
-  assert.deepEqual(places,[{ref:'n1',name:'Galeria Um',email:'hello@um.example.test',site:'https://um.example.test'},{ref:'w2',name:'Dois',email:'dois@example.test',site:'https://dois.example.test'},{ref:'r3',name:'Três',email:null,site:null}]);
-  const [[where,a],[over,b]]=asked;
-  assert.equal(where,'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&featureType=city&city=Lisbon&country=Portugal');
-  assert.deepEqual([over,b.method,b.body.get('data')],['https://overpass-api.de/api/interpreter','POST','[out:json][timeout:25];(nwr["tourism"="gallery"](area:3605400890);nwr["shop"="art"](area:3605400890););out tags;']);
-  for(const o of [a,b])assert.equal(o.headers['User-Agent'],'TOTEHM/1.0 (+https://www.totehm.space)','la carte sait qui la lit');
-  asked.length=0;await readCity({segment:'tattoo',city:'Nazaré',country:null},map([{osm_type:'node',osm_id:9,lat:'39.6',lon:'-9.07'}],[]));
-  assert.ok(!asked[0][0].includes('country'));assert.equal(asked[1][1].body.get('data'),'[out:json][timeout:25];(nwr["shop"="tattoo"](around:8000,39.6,-9.07););out tags;');
-  await assert.rejects(readCity(town,map([],[])),/not_on_the_map/);
-  await assert.rejects(readCity(town,map([{osm_type:'way',osm_id:1}],[],'runtime error: Query timed out in "query" at line 1')),/timed out/,'une réponse coupée n’est pas une ville vide');
-  await assert.rejects(readCity(town,async()=>new Response('busy',{status:429})),/nominatim\.openstreetmap\.org 429/);
-  console.log('PASS map: a city and its borders, the addresses its houses publish themselves, and nothing guessed');
+  const town={id:'1',key:'10000000-0000-4000-8000-00000000000a',segment:'gallery',city:'Lisbon',country:'Portugal'},asked=[];
+  const site=(body,status=200)=>async(url,o)=>{asked.push([url,o.method,JSON.parse(o.body)]);return typeof body==='string'?new Response(body,{status}):Response.json(body,{status});};
+  const places=[{ref:'1',name:'Um',email:'um@example.test',site:null}];
+  assert.deepEqual(await readCity(town,site({places})),places);
+  assert.deepEqual(asked,[['https://www.totehm.space/api/houses','POST',{key:town.key}]],'la clé seule voyage : la base dira la ville');
+  await assert.rejects(readCity(town,site({error:'not_on_the_map'},502)),/^Error: not_on_the_map$/);
+  await assert.rejects(readCity(town,site('<html>',504)),/totehm\.space 504/);
+  await assert.rejects(readCity(town,site({})),/totehm\.space 200/,'une réponse sans liste n’est pas une ville vide');
+  console.log('PASS city: the key of the run reads it, and a reading that fails says why');
 }
 /* ── La note au fondateur ── */
 {

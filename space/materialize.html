@@ -2176,15 +2176,15 @@ const TOTEHM_ORDER=(()=>{
       return missing?missing[0]:'';
     }
 
-    /* ── L'APPEL D'OFFRES : la demande part d'elle-même à toutes les galeries de la ville, ou à tous ses salons de tatouage. La page le
+    /* ── L'APPEL D'OFFRES : la demande part d'elle-même aux galeries de la ville, ou à ses salons de tatouage. La page le
        dit avant l'envoi, une touche la retient. Rien ne s'affiche tant que le serveur n'a pas ouvert ce chemin. ── */
     const called=P.review.querySelector('[data-call]'),ask=called.querySelector('button');let ready=false;
     const calls=()=>ready&&data.artist_choice!=='known'&&town().length>1;
-    const every=()=>'every '+(luxury?'tattoo studio':'gallery')+' in '+town();
+    const houses=()=>'the '+(luxury?'tattoo studios':'galleries')+' of '+town();
     function call(){
       const way={'Created for me':'create your piece','Found for me':'propose one they already have'}[data.way]||'create your piece or propose one they already have';
       called.hidden=!calls();ask.setAttribute('aria-checked',String(data.call!==false));
-      called.querySelector('h3').textContent='Sent to '+every();
+      called.querySelector('h3').textContent='Sent to '+houses();
       called.querySelector('p').textContent='They read your words, your photos, your city and your budget, then '+(luxury?'propose their hand and their price':way)+'. You choose. They never read your name.';
     }
     ask.onclick=()=>{data.call=data.call===false;call();touch();};
@@ -2297,7 +2297,7 @@ const TOTEHM_ORDER=(()=>{
       const valid=()=>uid===startUid&&version===revision;
       /* La demande est écrite : son acompte s'ouvre chez Stripe, ou l'attend dans My TOTEHM Cards quand le paiement est fermé. */
       const done=async(id,cents)=>{
-        const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):'',to:body.call?every():''};let to=null;
+        const sent={kind,name:full,art:wish(selection),deposit:cents?money_(cents):'',to:body.call?houses():''};let to=null;
         if(id){
           note.textContent='Opening the payment…';
           const paid=await within(sb.functions.invoke('totehmization-checkout',{body:{action:'deposit',request_id:id}}),30000).catch(error=>({error}));
@@ -3870,7 +3870,7 @@ const requests=(()=>{
   /* L'APPEL D'OFFRES : les mots partent à toutes les galeries de la ville, ou à tous ses salons de tatouage. Le membre lit leurs propositions,
      en choisit une, ou referme tout. Le serveur n'en dit rien tant que ce chemin est fermé : la page non plus. */
   const houses=r=>r.kind==='luxury'?['tattoo studio','tattoo studios','studio']:['gallery','galleries','gallery'];
-  const everyone=r=>'every '+houses(r)[0]+' in '+(r.brief?.city||'your city');
+  const everyone=r=>'the '+houses(r)[1]+' of '+(r.brief?.city||'your city');
   function galleries(request){
     const g=request.galleries,chosen=g?.offers.some(o=>o.chosen),[one,many,house]=houses(request);
     if(!g||!g.open&&!chosen)return '';

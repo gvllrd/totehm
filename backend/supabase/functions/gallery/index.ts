@@ -6,8 +6,7 @@
 // Nothing leaves, and no city is read, unless TOTEHM_OUTREACH_APPROVED is "enabled" and `gallery_mode` is review or auto.
 import { corsHeaders, SITE_SPACE } from "../_shared/origins.ts";
 import { streetwearAdmin, streetwearServiceRequest } from "../_shared/streetwear-auth.ts";
-import { galleryHandler, sendLetter } from "../_shared/gallery.ts";
-import { readCity } from "../_shared/directory.ts";
+import { galleryHandler, readCity, sendLetter } from "../_shared/gallery.ts";
 
 const admin = streetwearAdmin();
 const originals = () => admin.storage.from("creation-originals");

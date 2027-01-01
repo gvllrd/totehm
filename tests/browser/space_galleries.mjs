@@ -76,7 +76,7 @@ async function story(width){
   const mine=member.pg.locator('.galleries');await mine.waitFor();
   assert.match(await mine.textContent(),/They read your words, your photos, your city and your budget, then create your piece or propose one they already have\. They never read your name\./);
   await mine.scrollIntoViewIfNeeded();await member.look('member_closed','.ask');
-  await press(member,'Ask every gallery in Lisbon');await told('Your words leave for every gallery in Lisbon.');
+  await press(member,'Ask the galleries of Lisbon');await told('Your words leave for the galleries of Lisbon.');
   await mine.getByText('Every proposal appears here.').waitFor();
 
   /* ── 3 · La carte donne la ville, puis rien ne part avant la lecture du fondateur : une lettre entière, chaque adresse, une touche ── */
@@ -88,7 +88,7 @@ async function story(width){
   await desk.pg.getByText('exactly what leaves, in plain text, from '+box[0].reply_to).waitFor();   // l'expéditeur affiché est celui de la fonction
   assert.match(await call.locator('.theirs').innerText(),/^I dream of walking through Paris at dusk/,'le fondateur lit aussi les mots que la lettre annonce');
   const letters=(await alone(()=>g.desk())).calls[0].offers.map(o=>o.letter.to);
-  for(const said of ['A Vision from Lisbon is looking for its artwork','Hello Lisbon ','You can create it, or propose a piece you already have that matches.','Our terms:\nThe gallery sells the work and invoices the member.','TOTEHM, 1 Example Street, Lisbon','Your address comes from OpenStreetMap, where it is public.'])assert.ok((await call.locator('.mail').first().innerText()).includes(said),said);
+  for(const said of ['A Vision from Lisbon is looking for its artwork','Hello Lisbon ','You can create it, or propose a piece you already have that matches.','Our terms:\nThe gallery sells the work and invoices the member.','TOTEHM, 1 Example Street, Lisbon','Your address comes from Overture Maps, an open directory of places.'])assert.ok((await call.locator('.mail').first().innerText()).includes(said),said);
   assert.equal(await call.locator('.lines li').count(),letters.length);
   await call.locator('.lines li',{hasText:'lisbonfour@example.test'}).locator('summary').click();
   assert.match(await call.locator('.lines li',{hasText:'lisbonfour@example.test'}).locator('.mail').innerText(),/Hello Lisbon Four,/,'chaque lettre se lit entière');
@@ -225,15 +225,15 @@ async function full(width){
   const invited=i=>({gallery:i?'Studio '+i:long,place:'Lisbon',status:'planned',why:null,ref:'AB12F'+i%10,link:null,letter:{id:'i'+i,to:i?i+'@example.test':'a'.repeat(60)+'@example.test',subject:'A Story from Lisbon is looking for its artist',body:mail,reminder:{subject:'Two days left',body:mail}}});
   const call=(id,offers,change)=>({id,kind:'luxury',title:'A Story from Lisbon',text:'Put the phone down. '+'x'.repeat(90),facts:'Hermès, Handbag\nCity: Lisbon, Portugal\nBudget: €550',opened_at:now,city:{known:31,read_at:now,error:null},offers,...change});
   const answered={title:'A Vision from Lisbon',facts:'Painting\nBudget: €1,500',way:'made',work:null,photo:null,dimensions:null,note:null,shown_at:null};
-  const data={mode:'auto',blocked:'invitation_reminder:member',ran_at:new Date(Date.now()-1e8).toISOString(),terms:'Terms.',footer:'Footer.',
+  const data={mode:'auto',most:30,blocked:'invitation_reminder:member',ran_at:new Date(Date.now()-1e8).toISOString(),terms:'Terms.',footer:'Footer.',
     calls:[call('6',Array.from({length:30},(_,i)=>invited(i))),call('61',[{gallery:long,place:'Lisbon',status:'opened',why:null,ref:'AB12F0',link:space+'/invitation#1',letter:null},{gallery:'Late',place:'Lisbon',status:'closed',why:'expired',ref:'AB12F1',link:null,letter:null}]),
-      call('62',[],{city:{known:null,read_at:null,error:'overpass-api.de 504'}})],
+      call('62',[],{city:{known:null,read_at:null,error:'totehm.space 504'}})],
     letters:[letter('1','held'),letter('2','failed','unconfirmed'),letter('3','failed','422 Invalid `to` field')],
     leaving:[{gallery:long,kind:'reminder',error:'403 {"message":"The higher.boutique domain is not verified"}',due_at:now},...Array.from({length:12},(_,i)=>({gallery:'Lisbon '+i,kind:'invitation',error:null,due_at:now}))],
     answers:[{...answered,id:'4',gallery:long,city:'Lisbon',status:'countered',artist:'Maria '+'Silva'.repeat(20),budget_cents:12345678,dimensions:'H 200 × W 300 cm',weeks:1,note:'n'.repeat(400)},
       {...answered,id:'5',gallery:'Lisbon One',city:'Lisbon',status:'chosen',artist:'Bo',budget_cents:150000,weeks:4,shown_at:now}],
     history:[{gallery:long,kind:'closed',sent_at:now}],
-    cities:[{id:'c1',segment:'tattoo',city:'Lisbon',country:'Portugal',known:31,read_at:now,error:null,silent:[{ref:'n1',name:long,site:'https://www.'+'w'.repeat(70)+'.example.test/'}]},{id:'c2',segment:'gallery',city:'Oslo',country:'Norway',known:null,read_at:null,error:'overpass-api.de 504',silent:[]}],
+    cities:[{id:'c1',segment:'tattoo',city:'Lisbon',country:'Portugal',known:31,read_at:now,error:null,silent:[{ref:'n1',name:long,site:'https://www.'+'w'.repeat(70)+'.example.test/'}]},{id:'c2',segment:'gallery',city:'Oslo',country:'Norway',known:null,read_at:null,error:'totehm.space 504',silent:[]}],
     galleries:[{id:'7',segment:'gallery',name:long,city:'Lisbon',country:null,email:'b'.repeat(50)+'@example.test',status:'listed',on:true},{id:'8',segment:'gallery',name:'Off',city:'Lisbon',country:null,email:'c@example.test',status:'contacted',on:false},{id:'9',segment:'tattoo',name:'No',city:'Porto',country:null,email:'d@example.test',status:'refused',on:false}]};
   let down=false;
   const app=await page(browser,{dir:'space',origin:space,viewport:{width,height:SIZES[width][1]},hasTouch:width<800,network:async url=>down&&url.pathname.endsWith('/gallery_act')?{status:500,contentType:'application/json',body:'{"message":"down"}'}:null,rpc:{gallery_desk:data,gallery_act:{error:'not_open'}}}),{pg}=app;
@@ -241,7 +241,7 @@ async function full(width){
   for(let i=0;i<200&&await pg.locator('details:not([open])>summary').count();i++){await pg.locator('details:not([open])>summary').first().click();await pg.waitForTimeout(12);}   // tout s'ouvre, et rien ne dépasse
   const m=await measure(pg);assert.deepEqual([m.wide,m.out,m.marked,m.small,m.empty],[0,[],[],[],''],'bureau plein '+width);
   const said=await pg.locator('main').innerText();
-  for(const words of ['The letter “invitation_reminder” holds a field that nothing fills: member.','Its daily n8n flow looks stopped.','No receipt came back.','It did not leave: 422 Invalid','Still here: 403','31 tattoo studios on the map.','30 addresses, each with its own name and link','Send to 30 tattoo studios','2 tattoo studios asked, 0 answers','No answer in time','The map did not answer: overpass-api.de 504.','No address yet.','12 letters','and 6 more','31 on the map, 30 with an address','the map did not answer','© OpenStreetMap contributors','Said no'])assert.ok(said.includes(words),words);
+  for(const words of ['The letter “invitation_reminder” holds a field that nothing fills: member.','Its daily n8n flow looks stopped.','No receipt came back.','It did not leave: 422 Invalid','Still here: 403','31 tattoo studios on the map. This call asks the 30 surest addresses.','30 addresses, each with its own name and link','Send to 30 tattoo studios','2 tattoo studios asked, 0 answers','No answer in time','The map did not answer: totehm.space 504.','No address yet.','12 letters','and 6 more','31 on the map, 30 with an address','the map did not answer','Overture Maps','© OpenStreetMap contributors','Said no'])assert.ok(said.includes(words),words);
   if(out)await pg.screenshot({path:`${out}/desk_full_${width}.png`,fullPage:true});
   await pg.getByRole('button',{name:'Try again'}).first().click();await pg.locator('#said',{hasText:'This has changed since you opened the page.'}).waitFor();
   await pg.getByRole('button',{name:'Send to 30 tattoo studios'}).click();await pg.waitForTimeout(300);const sent=app.log.rpc.filter(r=>r.name==='gallery_act').at(-1).body;assert.deepEqual([sent.p_action,sent.p_id,JSON.parse(sent.p_value).length],['call','6',30],'l’accord nomme chaque lettre lue');

@@ -1,11 +1,13 @@
 // The two doors of a call for offers: the page a gallery or a tattoo studio opens from its letter, and the run that an event starts.
 // Everything that decides lives in the database (20261231140000_gallery_offers.sql); this file carries it.
-import type { Place, Town } from "./directory.ts";
-
+/** A city to read, and the key that opens it to its reader. */
+export interface Town { id: string; key: string; segment: string; city: string; country: string | null }
+/** One house of the open directory. Without an email, it waits for the founder to complete it. */
+export interface Place { ref: string; name: string; email: string | null; site: string | null }
 export interface Letter { id: string; kind: string; to: string | string[] | null; subject: string; body: string; stop?: string | null }
 /** `halt` stops the run: the provider refuses the account or does not answer, so the next letters would meet the same wall. */
 export interface Receipt { result: "sent" | "refused" | "later" | "unknown"; provider?: string; error?: string; halt?: boolean }
-interface Run { mode: string; planned: number; letters: Letter[]; city: (Town & { id: string }) | null }
+interface Run { mode: string; planned: number; letters: Letter[]; city: Town | null }
 export interface GalleryDeps {
   headers(req: Request): Record<string, string>;
   service(req: Request): Promise<boolean>;
@@ -49,6 +51,16 @@ export async function sendLetter(letter: Letter, key: string | undefined, fetche
   if ((response.status === 400 || response.status === 422) && /`to`|recipient/i.test(text)) return { result: "refused", error };
   if (response.status === 409 || response.status >= 500) return { result: "unknown", error, halt: response.status >= 500 };
   return { result: "later", error, halt: true };
+}
+
+/** The houses of a city. totehm.space reads them (space/api/houses.mjs): this function may compute for two seconds, a large city takes five. */
+export async function readCity(town: Town, fetcher: typeof fetch = fetch): Promise<Place[]> {
+  const response = await fetcher("https://www.totehm.space/api/houses", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: town.key }), signal: AbortSignal.timeout(45_000),
+  });
+  const said = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(said?.places)) throw new Error(said?.error ?? "totehm.space " + response.status);
+  return said.places;
 }
 
 const some = (n: number, one: string, many: string) => n ? [`${n} ${n === 1 ? one : many}`] : [];

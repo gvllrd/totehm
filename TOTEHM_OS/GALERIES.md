@@ -1,14 +1,14 @@
-# APPELS D'OFFRES : la demande d'un membre part à toute sa ville
+# APPELS D'OFFRES : la demande d'un membre part aux maisons de sa ville
 
 > **Prêt et éteint.** Les migrations ne sont pas appliquées, la fonction n'est pas déployée, le flux n8n n'existe que dans le dépôt. Aucune galerie, aucun salon n'est contacté. Chaque étape d'ouverture demande le oui de Wah.
 
-Une demande **Artworks** part à toutes les galeries de la ville du membre : elles créent l'œuvre, ou proposent une pièce qu'elles ont déjà et qui dit ses mots. Une demande **Luxury** part à tous les salons de tatouage de la ville. TOTEHM tient l'interface et grave ; **la galerie, le salon et leur artiste font l'œuvre.**
+Une demande **Artworks** part aux galeries de la ville du membre : elles créent l'œuvre, ou proposent une pièce qu'elles ont déjà et qui dit ses mots. Une demande **Luxury** part aux salons de tatouage de la ville. TOTEHM tient l'interface et grave ; **la galerie, le salon et leur artiste font l'œuvre.**
 
 ## Le parcours
 
-1. **Le membre envoie sa demande.** Le récapitulatif de totehm.space dit à qui elle part (« Sent to every gallery in Lisbon ») et ce qui s'y lit : ses mots, ses photos, sa ville, son budget. Jamais son nom, ni la valeur d'assurance. Une touche la retient (« Not now »). Son acompte payé ouvre l'appel. Il peut aussi l'ouvrir ou le refermer depuis sa TOTEHM Card (`/cards`).
-2. **La machine lit la ville**, une fois tous les quatre-vingt-dix jours, sur OpenStreetMap : les galeries (`tourism=gallery`, `shop=art`) ou les salons (`shop=tattoo`), et l'adresse email qu'ils y publient eux-mêmes. Aucun site n'est ouvert, aucune adresse n'est devinée. Les maisons sans adresse attendent sur le bureau, avec leur site.
-3. **Elle écrit à toute la ville.** Le pays ne complète que si la ville a moins de trois maisons, jamais plus loin. Cent lettres au plus par demande, trois demandes à la fois par maison, une adresse jamais deux fois, un refus vaut partout.
+1. **Le membre envoie sa demande.** Le récapitulatif de totehm.space dit à qui elle part (« Sent to the galleries of Lisbon ») et ce qui s'y lit : ses mots, ses photos, sa ville, son budget. Jamais son nom, ni la valeur d'assurance. Une touche la retient (« Not now »). Son acompte payé ouvre l'appel. Il peut aussi l'ouvrir ou le refermer depuis sa TOTEHM Card (`/cards`).
+2. **La machine lit la ville**, une fois tous les quatre-vingt-dix jours, dans Overture Maps, un annuaire ouvert des lieux : les galeries ou les salons situés dans ses vraies limites, avec l'adresse email qu'ils publient. Ni maison fermée, ni maison douteuse. À Lisbonne, 256 galeries dont 187 avec une adresse ; à Paris, 1 870 dont 1 053 (version 2026-12-16.0). Aucun site n'est ouvert, aucune adresse n'est devinée. Les maisons sans adresse attendent sur le bureau, avec leur site.
+3. **Elle écrit aux maisons de la ville** : d'abord celles que Wah a ajoutées, puis les plus sûres de l'annuaire, cent au plus par demande (`gallery_most`, jusqu'à cinq cents). Le bureau le dit quand la ville en compte davantage. Le pays ne complète que si la ville a moins de trois maisons, jamais plus loin. Trois demandes à la fois par maison, une adresse jamais deux fois, un refus vaut partout.
 4. **Wah lit l'appel entier** sur `totehm.space/galleries` : les mots, la lettre, chaque adresse et sa lettre. Il en retire, en ajoute, puis donne un seul accord. Seules les lettres qu'il a lues partent.
 5. **La maison répond** depuis son lien privé, sans compte, ou par retour d'email à `atelier@higher.boutique` : Wah retrouve sa référence sur le bureau et écrit la réponse à sa place (« Write their answer »). Elle dit l'artiste, le prix, la taille, le délai ; pour une pièce existante, le titre, la taille et une photo sont obligatoires. Sept jours, un seul rappel.
 6. **Wah montre la réponse au membre** ou l'écarte.
@@ -32,6 +32,7 @@ Une demande **Artworks** part à toutes les galeries de la ville du membre : ell
 - **Les adresses de la carte ne servent qu'aux appels.** Leur statut `listed` les tient hors de la file de prospection de Conquer.
 - **Une lettre, une fois.** Elle est réservée avant l'envoi et garde sa clé chez Resend. Un envoi sans reçu se réessaie pendant 23 heures, puis passe dans « Letters that did not leave ».
 - **Aucune boucle.** La base appelle la fonction une fois par geste (`_gallery_wake`), avec une clé qui sert une fois ; la fonction répond aussitôt et travaille derrière. Un seul passage par jour, par n8n, porte ce qui dépend d'une date.
+- **Aucun secret chez Vercel.** La page qui lit les villes n'a que la clé publique. La base lui nomme une ville contre une clé tirée à chaque lecture, qui vit dix minutes : sans elle, rien n'est lu.
 - **Les données restent au serveur.** Tables fermées par RLS. Le lien privé est la clé de la page, son jeton reste dans le fragment. La photo d'une réponse se range hors du dossier du membre, qui ne la lit qu'une fois la proposition montrée. Refermer l'appel ferme les pages et les photos. Les lettres closes perdent leur texte après quatre-vingt-dix jours.
 - **Wah reçoit une note** quand un appel, une lettre ou une réponse l'attend.
 
@@ -41,7 +42,8 @@ Une demande **Artworks** part à toutes les galeries de la ville du membre : ell
 |---|---|
 | `backend/supabase/migrations/20261231120000_totehmize_every_answer.sql` | Le dossier complet du membre, et son accord (`call`) |
 | `backend/supabase/migrations/20261231140000_gallery_offers.sql` | Tables, règles, rythme, textes. Retours arrière dans `backend/supabase/rollback/` |
-| `backend/supabase/functions/gallery/`, `_shared/gallery.ts`, `_shared/directory.ts` | La porte de la maison, l'envoi, la lecture d'une ville (à déployer sans vérification JWT) |
+| `backend/supabase/functions/gallery/`, `_shared/gallery.ts` | La porte de la maison, l'envoi (à déployer sans vérification JWT) |
+| `space/api/houses.mjs` | La lecture d'une ville : les maisons dans Overture Maps, ses limites dans OpenStreetMap. Chez Vercel, parce qu'une fonction Supabase calcule deux secondes au plus et qu'une grande ville en demande cinq |
 | `backend/n8n/workflows/n8n_gallery_offers.js` | Le passage du jour, avec contrôle du reçu |
 | `space/invitation.html` · `space/galleries.html` | La page de la maison · le bureau de Wah |
 | `tools/creation.js` · `space/materialize.html` | L'accord dans le récapitulatif · les propositions dans la Card |
@@ -59,17 +61,19 @@ Réglages dans `outreach_settings` : `gallery_least` (3), `gallery_most` (100), 
 **À vérifier**
 - [ ] Un avocat relit, pays par pays : la prospection professionnelle, l'adresse d'un tatoueur indépendant (donnée personnelle), sa conservation, le partage des mots et des photos du membre, la politique de confidentialité qui doit le nommer.
 - [ ] `atelier@higher.boutique` reçoit bien les réponses (alias ImprovMX, voir [backend](../backend/README.md)).
-- [ ] Le plafond d'emails du compte Resend : une seule ville peut demander cent lettres, plus leurs rappels.
+- [ ] Le plafond d'emails du compte Resend : une seule demande peut écrire cent lettres, plus leurs rappels.
+- [ ] La réputation de `higher.boutique`, qui porte aussi les emails des membres : un sous-domaine réservé aux appels, et `gallery_most` bas au début, relevé peu à peu.
 - [ ] Les salons de tatouage travaillent-ils le cuir ? Leur lettre parle d'une pièce que le membre possède ; les premières réponses le diront.
 - [ ] `gallery_first` et `gallery_followup`, les anciennes lettres de Conquer, annoncent d'autres conditions (acompte, parts, exclusivité). Ne pas les envoyer avant de les accorder avec celles-ci.
 
 ## Ouvrir
 
-1. Sauvegarder, puis appliquer les deux migrations. Rejouer `select value from outreach_settings where key = 'gallery_mode'` : `off`.
-2. Déployer la fonction `gallery` sans vérification JWT.
-3. Créer le flux n8n (un passage par jour) et l'exécuter une fois : son reçu dit `locked`.
-4. Écrire les conditions et le pied de mail sur le bureau. Passer en « With my approval ».
-5. Passer `TOTEHM_OUTREACH_APPROVED` à `enabled`. Dérouler une demande de test dans une ville où la seule adresse est à soi : ajouter cette adresse sur le bureau, retirer toutes les autres de l'appel, aller jusqu'au choix.
+1. Mettre `space` en ligne : sans clé, `POST /api/houses` répond 404 `not_found`.
+2. Sauvegarder, puis appliquer les deux migrations. Rejouer `select value from outreach_settings where key = 'gallery_mode'` : `off`.
+3. Déployer la fonction `gallery` sans vérification JWT.
+4. Créer le flux n8n (un passage par jour) et l'exécuter une fois : son reçu dit `locked`.
+5. Écrire les conditions et le pied de mail sur le bureau. Passer en « With my approval ».
+6. Passer `TOTEHM_OUTREACH_APPROVED` à `enabled`. Dérouler une demande de test dans une ville où la seule adresse est à soi : ajouter cette adresse sur le bureau, retirer toutes les autres de l'appel, aller jusqu'au choix.
 
 **Arrêter** : « Off » sur le bureau. Plus rien ne s'écrit ni ne part. Les pages déjà ouvertes se lisent jusqu'à leur date et les réponses s'enregistrent.
 
@@ -79,6 +83,7 @@ Réglages dans `outreach_settings` : `gallery_least` (3), `gallery_most` (100), 
 node tests/fn/gallery-sql.mjs
 node tests/fn/gallery-function.mjs
 node tests/n8n/gallery-offers.mjs
+npm install && node tests/node/houses.mjs
 cd tests/browser && node space_galleries.mjs && node space_request.mjs - Q
 ```
 
